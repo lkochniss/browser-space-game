@@ -66,9 +66,11 @@ Planet mit mehreren Gebäudestufen und zwei HUBs.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-24 13:06 · created as Draft
 - 2026-12-24 13:06 · Draft → Ready · refined with user: dead ends
+- 2026-12-24 16:22 · base 20ea6e2
+- 2026-12-24 16:22 · Ready → In Progress · delivery started, lean mode
