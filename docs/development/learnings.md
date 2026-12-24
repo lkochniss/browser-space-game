@@ -80,3 +80,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 236 | sonnet | tester | fit | Building | right: Wirkungen über Planet, Player, Handel |
 | 2026-12-24 | 236 | sonnet | qa | pitfall | Building | getEffectiveLevel(null) liefert still level - 1: jeder neue Aufrufer braucht einen Test mit fertigem Gebäude. |
 | 2026-12-24 | 236 | sonnet | qa | fit | Building | right: alle Aufrufer prüfen |
+| 2026-12-24 | 213 | opus | dev | pitfall | Resource | Neue gemappte Spalten machen alte Demo-Spielstände ungültig: Eintrag wie ADDED_SHIP_COLUMNS plus Backfill in DemoSession. |
+| 2026-12-24 | 213 | opus | dev | pitfall | Resource | Hunger tötet auch gebundene Bevölkerung: Freigaben immer über StockLedger::releasePopulation(), das kappt. |
+| 2026-12-24 | 213 | opus | dev | fit | Resource | right: 20 Aufrufstellen und Schema-Änderung |

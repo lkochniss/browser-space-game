@@ -63,9 +63,16 @@ Werden im Refinement festgelegt.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-24 · dev · pitfall · Neue gemappte Spalten machen alte Demo-Spielstände ungültig: Eintrag wie ADDED_SHIP_COLUMNS plus Backfill in DemoSession.
+- 2026-12-24 · dev · pitfall · Hunger tötet auch gebundene Bevölkerung: Freigaben immer über StockLedger::releasePopulation(), das kappt.
+- 2026-12-24 · dev · fit · right: 20 Aufrufstellen und Schema-Änderung
+
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
 - 2026-12-24 10:58 · Draft → Ready · refined with user: integrity rules
 - 2026-12-24 12:15 · base 3fe9d35
 - 2026-12-24 12:15 · Ready → In Progress · delivery started
+- 2026-12-24 12:26 · dev done: StockLedger, home planet columns, 892 tests
