@@ -32,6 +32,10 @@ Auf der Heimat treffen nach einer Wartezeit neue Siedler ein, sobald Versorgung 
 
 Wartezeit 96 Ticks mit Bevölkerung 0 und vorhandenem Wasser und Nahrung (Vorrat oder Produktion). Dann 50 Siedler, wie beim Start. Ohne diese Voraussetzung läuft die Wartezeit nicht; gibt es weder Vorrat noch Versorger, stellt die Ankunft einen Notvorrat für 96 Ticks mit, damit man nachbauen kann. (PO)
 
+### 2026-12-24 · Je Gut getrennt
+
+Wasser und Nahrung werden einzeln beurteilt: ein fehlendes Gut ohne Versorger bringt Notvorrat mit; die Wartezeit ruht nur, solange dafür ein Versorger im Bau ist. Verworfen: wörtliche Lesart (eine Heimat mit nur einem der beiden Güter bliebe für immer tot). (PO)
+
 ## Open Questions
 
 None
@@ -66,9 +70,15 @@ Heimat und Kolonie mit 0 Einwohnern.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-24 · dev · pitfall · Neue planets-Spalte: nullable, Migration, DemoSession::ADDED_PLANET_COLUMNS und der Alt-Spielstand-Test.
+- 2026-12-24 · dev · fit · right: Widerspruch im Ticket
+
 ## Progress Log
 
 - 2026-12-24 13:06 · created as Draft
 - 2026-12-24 13:06 · Draft → Ready · refined with user: dead ends
 - 2026-12-24 14:45 · base 7b3dfb4
 - 2026-12-24 14:45 · Ready → In Progress · delivery started
+- 2026-12-24 14:48 · dev done: processor 15, migration, per-good emergency supply
