@@ -63,9 +63,16 @@ Werden im Refinement festgelegt.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-24 · dev · pitfall · Gespeicherter Offset macht Fehlsprünge dauerhaft: Vorspulen ist bis Jahr 9000 begrenzt. now() einmal je Rechnung holen.
+- 2026-12-24 · dev · aha · Neue Tabelle für alte Demo-Spielstände: DemoSession::addMissingWorldClock() (SchemaTool mit einer Entity), kein Reset.
+- 2026-12-24 · dev · fit · right: Verdrahtung und alte Spielstände
+
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
 - 2026-12-24 10:57 · Draft → Ready · refined with user: demo block
 - 2026-12-24 11:07 · base 38c536f, dev in worktree
 - 2026-12-24 11:07 · Ready → In Progress · delivery started
+- 2026-12-24 11:10 · dev done: StoredClock with offset in world_clock, old saves keep working
