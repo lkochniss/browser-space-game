@@ -27,16 +27,18 @@ Beenden verloren, gespeicherte Fertigstellungs-Zeitpunkte bleiben.
 
 Auto-Setup: erkennt fehlendes Schema, erstellt es, seedet Faction + Player +
 Galaxy via `ClaimStartPlanetCommand`. Mit `--reset` zusätzlich Schema-Drop.
+Der Einstieg dafür ist `DemoSession` (T-198): nur sie kennt den Demo-Spieler,
+alle anderen Services bekommen die Spieler-ID.
 
 ## Demo-Buff (T-082b + T-082e)
 
-`applyDemoBuff()` nach Bootstrap:
+`DemoSession::applyDemoBuff()` nach Bootstrap (`reset()`):
 - Zusätzlich zu HQ und Eisenmine (aus dem Claim) ein Hub L1, ohne den es keinen Strom gibt
 - Resource-Buff für Day-1-Komfort:
   - 3000 IRON_ORE, 800 COAL, 400 COPPER_ORE, 300 SILICON, 200 IRON_BAR
   - 1500 W/F/O (genug bis Renewable-Producer T-097a stehen)
 
-`ensureDemoGalaxyContent()` garantiert:
+`DemoSession::ensureDemoGalaxyContent()` garantiert:
 - 1 AsteroidField (falls noch keiner) im Heimat-System
 - 1 Wormhole-Pair Heimat ↔ random anderes System
 - 1 DebrisField (T-021) im Heimat-System
@@ -47,7 +49,7 @@ Galaxy via `ClaimStartPlanetCommand`. Mit `--reset` zusätzlich Schema-Drop.
 
 | Action | Backing-Command/Service |
 |--------|-------------------------|
-| Status | Planet, Resources, Pop, Buildings, Ships, Fleets, POIs |
+| Status | `PlayerStatusService` (Planet, Resources, Pop, Buildings, Ships, Fleets, POIs) |
 | **Goals** (T-082c) | `DemoGoalChecker` — 5 Mini-Quests mit ✓/✗ |
 | Galaxy Overview | `SolarSystemRepository` filterd auf entdeckte (T-018) |
 | Cancel Build | `CancelBuildCommand` |
@@ -61,7 +63,7 @@ Galaxy via `ClaimStartPlanetCommand`. Mit `--reset` zusätzlich Schema-Drop.
 | Load/Unload Cargo | `Load/UnloadCargoCommand` |
 | Start/Stop Salvage | `Start/StopSalvageCommand` (polymorph: Asteroid + Debris) |
 | Colonize Planet | `ColonizePlanetCommand` |
-| **Tick Forward** | Choice 15min/1h/4h/1d/custom → `AdjustableClock.advanceSeconds` + `TickEngine.run` + `FleetArrivalService` + `SalvageProcessor` + `TelescopeDiscoveryService` + `ResearchCompletionService` |
+| **Tick Forward** | Choice 15min/1h/4h/1d/custom → `TimeAdvanceService::advance()` (siehe [tick.md](tick.md)): `AdjustableClock.advanceSeconds` + `TickEngine.run` + `FleetArrivalService` + `SalvageProcessor` + `TelescopeDiscoveryService` + `ResearchCompletionService` + `CrewTrainingCompletionService` |
 | **Export Log** (T-082d) | Zeigt Pfad + letzte 20 Action-Log-Einträge auf stdout |
 | **Forschung** (T-025) | Cost+Duration-Preview je Node; ein laufendes Research mit ETA; bei Abschluss Level++ |
 | Reset Demo | Drop+Recreate Schema + Re-Seed (+ Log-Backup `.bak`) |
@@ -118,11 +120,15 @@ Session geben.
 
 `AdjustableClock` (im `when@demo:` services-Block als ClockInterface aliased)
 erlaubt deterministisches Vorspulen via `advanceSeconds(int)`. Tick-Forward
-Action wickelt das mit Tick-Engine + Globalen Tick-Services in einem Schritt.
+Action ruft `TimeAdvanceService::advance()` auf, das Clock, Tick-Engine und
+globale Tick-Services in einem Schritt ausführt.
 
 ## Files
 
-- `src/Demo/Command/InteractiveDemoCommand.php` (zentraler Command, Choice-Loop)
+- `src/Demo/Command/InteractiveDemoCommand.php` (zentraler Command, Choice-Loop, nur Menü und Ausgabe)
+- `src/Demo/Service/DemoSession.php` (T-198: Demo-Spieler, Reset, Demo-Buff, Galaxy-Content)
+- `src/Tick/Service/TimeAdvanceService.php` (T-198: Zeit vorspulen, einziger Einstieg für Konsole und Web)
+- `src/GameState/Service/PlayerStatusService.php` (T-198: Status-Daten als View-Objekte)
 - `src/Demo/Service/DemoGoalChecker.php` (T-082c)
 - `src/Demo/Service/DemoActionLogger.php` (T-082d, JSONL-Append, Backup-on-Reset)
 - `src/Demo/Service/StateSnapshotter.php` (T-082d, vollständiger Player-Snapshot)
@@ -135,9 +141,11 @@ Action wickelt das mit Tick-Engine + Globalen Tick-Services in einem Schritt.
 ## Cross-Domain
 
 Demo-CLI ist reiner User der Domain-Commands — keine eigene Game-Logic.
-Die eine Ausnahme: `applyDemoBuff` + `ensureDemoGalaxyContent` mutieren Galaxy
-direkt um Demo-Tauglichkeit zu garantieren (würde im Web-Layer Test/Fixture-
-Domäne sein).
+Die Ausnahmen liegen in `DemoSession`: `applyDemoBuff` + `ensureDemoGalaxyContent`
+mutieren Galaxy direkt um Demo-Tauglichkeit zu garantieren (würde im Web-Layer
+Test/Fixture-Domäne sein). Zeit vorspulen (`TimeAdvanceService`) und Status
+(`PlayerStatusService`) liegen in den Domänen-Services, nicht im Command, damit
+Konsole und Web denselben Code nutzen.
 
 ## Nicht in der Demo
 

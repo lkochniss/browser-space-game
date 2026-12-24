@@ -38,10 +38,26 @@ Produktion wie `+15min`. Bauzeiten, Flüge, Salvage und Forschung rechnen dagege
 Das Zielmodell (Weltuhr, nummerierte Ticks, Echtzeit-Aufträge) steht im
 [Architektur-Review](../architecture-review-2026-12-24.md#zeitmodell-ziel-noch-nicht-gebaut).
 
+## Einstieg: TimeAdvanceService
+
+`TimeAdvanceService::advance(PlayerId, int $seconds): TimeAdvanceResult` ist der
+einzige Einstieg, um die Zeit vorzuspulen. Demo-CLI (Tick Forward) und Web rufen
+ihn gleich auf. Er führt in fester Reihenfolge aus:
+
+1. `AdjustableClock::advanceSeconds()`
+2. `TickEngine::run()` (Processors, siehe oben)
+3. die globalen Tick-Services unten
+4. liefert `TimeAdvanceResult` (Uhrzeit und Zähler je Service)
+
+Ein Aufruf ist genau ein Produktions-Tick, egal wie viele Sekunden vergehen.
+Der Spieler wird per ID geladen (`PlayerNotFoundException`, wenn er fehlt).
+
 ## Globale Tick-Services (NICHT TickProcessorInterface)
 
-| Service | Aufruf in der Demo-CLI |
-|---------|------------------------|
+Alle Services laufen im `TimeAdvanceService`, nicht im Command:
+
+| Service | Aufruf in `TimeAdvanceService` |
+|---------|--------------------------------|
 | `FleetArrivalService::resolveArrivedFleets()` | ja |
 | `SalvageProcessor::runTick()` | ja |
 | `TelescopeDiscoveryService::runTickForPlayer()` | ja |
@@ -58,6 +74,8 @@ Das Zielmodell (Weltuhr, nummerierte Ticks, Echtzeit-Aufträge) steht im
 
 ## Files
 
+- `src/Tick/Service/TimeAdvanceService.php` (Einstieg, Reihenfolge der Ticks)
+- `src/Tick/ValueObject/TimeAdvanceResult.php` (Ergebnis eines Aufrufs)
 - `src/Tick/Engine/TickEngine.php` (atomic, `tagged_iterator`)
 - `src/Tick/Interface/TickProcessorInterface.php`
 - `src/Tick/Processor/*Processor.php` (7 Processors)

@@ -108,7 +108,11 @@ Secrets gehören nicht ins Repo (es ist öffentlich): lokale Werte in `.env.loca
 | Pfad | Inhalt |
 |------|--------|
 | `src/<Domain>/` | Domänen mit `Command/`, `Service/`, `Model/`, `Repository/`, `ValueObject/`, `Exception/` |
+| `src/Tick/Service/` | `TimeAdvanceService`: Zeit vorspulen, einziger Einstieg für Konsole und Web |
 | `src/Tick/` | Tick-Engine und Processors |
+| `src/GameState/Service/` | Lesende Status-Services für Konsole und Web (`PlayerStatusService`) |
+| `src/GameState/` | Spielstand-Kontext (Player + Uhr) und View-Objekte |
+| `src/Demo/Service/` | `DemoSession`: Demo-Spieler, Reset, Demo-Buff |
 | `src/Demo/` | Konsolen-Demo |
 | `src/Controller/` | leer, künftiges Web |
 | `tests/` | PHPUnit, je Domäne |
