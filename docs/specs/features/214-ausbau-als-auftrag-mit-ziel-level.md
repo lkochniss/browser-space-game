@@ -11,16 +11,16 @@ description: "Während des Ausbaus arbeitet das alte Level weiter, Abbruch stell
 - **Type**: Feature
 - **Epic**: Building System
 - **Domain**: Building
-- **Blocked By**: 210
-- **Dev Model**: opus
+- **Blocked By**: None
+- **Dev Model**: sonnet
 
 ## Summary
 
-Während des Ausbaus arbeitet das alte Level weiter, Abbruch stellt den alten Zustand her.
+Während eines Ausbaus arbeitet das Gebäude auf der alten Stufe weiter, auch Produktion, Strom, Verteidigung und Freischaltungen.
 
 ## Context
 
-Heute wird das Level sofort erhöht und das Gebäude ist bis zur Fertigstellung wirkungslos (T-062). Daraus folgt Exploit E1. Siehe [Architektur-Review](../../development/architecture-review-2026-12-24.md), Punkt 4. Vor dem Refinement mit T-173 (Ready, HQ deckelt Gebäude-Level) abstimmen, beide ändern den Ausbau.
+Seit 236 zählt für Lager und Boni `Building::getEffectiveLevel($now)`. Produktion, Strom, Verteidigung und Freischaltungen prüfen noch `isReady` und fallen beim Ausbau aus. Siehe [Buildings](../../development/reference/buildings.md) und 253 (HP nach Abbruch).
 
 ## Decisions
 
@@ -28,19 +28,27 @@ Heute wird das Level sofort erhöht und das Gebäude ist bis zur Fertigstellung 
 
 Während des Ausbaus arbeitet das Gebäude auf der alten Stufe weiter. Ändert T-062. Verworfen: Stillstand beim Ausbau. (User)
 
+### 2026-12-24 · Abbruch
+
+Abbruch erstattet die Hälfte, wie heute. Verworfen: nach Restzeit; alles. (User)
+
+### 2026-12-24 · Ohne Auftrags-Umbau
+
+Die Abhängigkeit von 210 entfällt: die alte Stufe folgt aus `getEffectiveLevel`. Verbrauch (z. B. Strom) richtet sich während des Ausbaus ebenfalls nach der alten Stufe. (PO)
+
 ## Open Questions
 
-Keine.
+None
 
 ## Acceptance Criteria
 
-- [ ] Während eines Ausbaus produziert das Gebäude mit dem alten Level (Test)
-- [ ] Nach Fälligkeit gilt das Ziel-Level (Test)
-- [ ] Abbruch belässt das alte Level und erstattet anteilig (Test)
-- [ ] Abbruch eines Ausbaus kann nie ein höheres Level oder sofortige Fertigstellung ergeben (Test)
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
-- [ ] Auch Strom, Verteidigung und Freischaltungen (Werft, Labor, Teleskop, Akademie) wirken während eines Ausbaus auf alter Stufe weiter (Test)
+- [ ] Während eines Ausbaus produzieren Minen, Versorger und Hütten mit der alten Stufe (Test, schlägt ohne Fix fehl)
+- [ ] Strom (Erzeugung und Verbrauch), Verteidigung und Freischaltungen (Werft, Labor, Teleskop, Akademie) wirken während eines Ausbaus auf der alten Stufe (Test)
+- [ ] Nach Fälligkeit gilt die neue Stufe (Test)
+- [ ] Ein Neubau wirkt bis zur Fertigstellung nirgends (Test)
 - [ ] Ein Ausbau des einzigen Versorgungsgebäudes unterbricht die Versorgung nicht (Test)
+- [ ] Abbruch eines Ausbaus belässt die alte Stufe, erstattet die Hälfte und kann nie eine höhere Stufe oder sofortige Fertigstellung ergeben (Test)
+- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
 
 ## Manual Verification
 
@@ -59,12 +67,13 @@ None
 
 ## Fixtures Needed
 
-Werden im Refinement festgelegt.
+Planet mit je einem Gebäude im Ausbau (Stufe 3 auf 4, damit alte, neue und keine Wirkung verschieden sind).
 
 ## Status
 
-`Draft`
+`Ready`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
+- 2026-12-24 13:09 · Draft → Ready · refined with user: cancel refunds half
