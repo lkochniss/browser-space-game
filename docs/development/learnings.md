@@ -76,3 +76,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 236 | sonnet | dev | pitfall | Building | Building::isReady(null) wertet jedes Gebäude mit finishedAt als unfertig: Wirkungsberechnungen brauchen die Spielzeit. |
 | 2026-12-24 | 236 | sonnet | dev | aha | Building | Building::getEffectiveLevel($now) für Ticket 214 (Produktion und Strom) wiederverwenden. |
 | 2026-12-24 | 236 | sonnet | dev | fit | Building | right: Ausbau-Fall und 231-Tests |
+| 2026-12-24 | 236 | sonnet | tester | pitfall | Building | TradeRouteProcessor::runTick fängt jedes Throwable und pausiert die Route: kaputte Fixtures zeigen sich nur als falsche Mengen. |
+| 2026-12-24 | 236 | sonnet | tester | fit | Building | right: Wirkungen über Planet, Player, Handel |
