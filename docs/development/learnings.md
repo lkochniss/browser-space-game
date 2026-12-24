@@ -34,3 +34,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 199 | sonnet | tester | fit | Tick | right: eine Klasse plus Verdrahtung |
 | 2026-12-24 | 199 | sonnet | qa | pitfall | Tick | 034 und 199 überschnitten sich in reference/demo.md: nach Uhr-Änderungen die Referenz nach 'Uhr' durchsuchen. |
 | 2026-12-24 | 199 | sonnet | qa | fit | Tick | right: nur eine Doku-Zeile offen |
+| 2026-12-24 | 250 | sonnet | dev | pitfall | - | --reset darf nicht zuerst findPlayer() aufrufen, sonst ist ein veralteter Spielstand nie zu verwerfen. |
+| 2026-12-24 | 250 | sonnet | dev | fit | - | right: ein Service |
