@@ -64,9 +64,11 @@ Heimat und Kolonie mit 0 Einwohnern.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-24 13:06 · created as Draft
 - 2026-12-24 13:06 · Draft → Ready · refined with user: dead ends
+- 2026-12-24 14:45 · base 7b3dfb4
+- 2026-12-24 14:45 · Ready → In Progress · delivery started
