@@ -218,3 +218,4 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [255-planeten-vorkommen-halten-jahre.md](255-planeten-vorkommen-halten-jahre.md) | Feature | None | None | Blocked | 257 | Vorkommen auf Planeten so groß, dass eine Mine auf Stufe 5 zwei Spieljahre fördert. |
 | [256-konzeptsammlung-ein-grosses-reich-koordinieren.md](256-konzeptsammlung-ein-grosses-reich-koordinieren.md) | Feature | None | None | Draft | None | Konzepte für später rund um Entfernung, Unruhe und Personen; Ergänzung zum Gouverneur (254). |
 | [257-lager-pro-art-mit-depot.md](257-lager-pro-art-mit-depot.md) | Feature | None | None | In Progress | None | Fünf getrennte Lagerarten; ein Depot-Gebäude vergrößert je Stufe eine davon. |
+| [258-spielphasen-und-gestufte-delegation.md](258-spielphasen-und-gestufte-delegation.md) | Feature | None | None | Draft | None | Konzept für später: vom Siedler zum Lenker, mit Bauvorlage, Verwalter und Gouverneur. |
