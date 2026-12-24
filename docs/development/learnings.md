@@ -172,3 +172,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 283 | sonnet | dev | pitfall | - | Mehr Planeten brechen feste Zählungen; findOneBy(['player' => null]) trifft zufällige Typen. |
 | 2026-12-24 | 286 | sonnet | qa | pitfall | - | RefinementRecipe.inputs zählen je erzeugter Einheit, nicht je outputAmount. |
 | 2026-12-24 | 287 | sonnet | dev | fit | - | hard: Bewegung, Bergung, Routen, Vorschau, Konsole, alte Stände greifen ineinander |
+| 2026-12-24 | 287 | sonnet | dev | pitfall | - | Rückflugreserve mit dem Tempo des langsamsten Schiffs der Flotte rechnen; Routen vor dem Laden prüfen. |

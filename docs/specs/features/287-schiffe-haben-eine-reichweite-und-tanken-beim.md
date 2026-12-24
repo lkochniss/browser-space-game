@@ -71,11 +71,12 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-24 · dev · fit · hard: Bewegung, Bergung, Routen, Vorschau, Konsole, alte Stände greifen ineinander
+- 2026-12-24 · dev · pitfall · Rückflugreserve mit dem Tempo des langsamsten Schiffs der Flotte rechnen; Routen vor dem Laden prüfen.
 
 ## Progress Log
 
@@ -83,3 +84,4 @@ None
 - 2026-12-24 18:00 · Draft → Ready · user agreed 2026-12-24
 - 2026-12-24 18:06 · base 3af9be8
 - 2026-12-24 18:06 · Ready → In Progress · delivery started, lean mode
+- 2026-12-24 18:19 · In Progress → In QA · dev done, 1240 green
