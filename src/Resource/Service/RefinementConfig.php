@@ -28,7 +28,8 @@ class RefinementConfig
             // T-003 Foundation
             new RefinementRecipe(
                 output: ResourceType::IRON_BAR,
-                outputAmount: 1,
+                // T-286: je Stufe und Tick; `inputs` gelten je Barren
+                outputAmount: 3,
                 inputs: [
                     ResourceType::IRON_ORE->value => 2,
                     ResourceType::COAL->value => 1,

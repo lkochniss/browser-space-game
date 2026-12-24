@@ -13,6 +13,7 @@ use App\Common\Interface\CommandBusInterface;
 use App\Demo\Exception\OutdatedSaveException;
 use App\Demo\Service\DemoSession;
 use App\Faction\Service\FactionSeedService;
+use App\Planet\Service\HomeSystemPlanetService;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\Repository\PlayerRepository;
@@ -153,6 +154,7 @@ final class DemoSessionTest extends IntegrationTestCase
             $container->get(CommandBusInterface::class),
             $container->get(ClockInterface::class),
             $container->get(WorldTickStore::class),
+            new HomeSystemPlanetService(),
             'test',
         );
 
@@ -494,6 +496,7 @@ final class DemoSessionTest extends IntegrationTestCase
             $bus,
             self::getContainer()->get(ClockInterface::class),
             self::getContainer()->get(WorldTickStore::class),
+            new HomeSystemPlanetService(),
             $env,
         );
 

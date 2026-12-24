@@ -80,7 +80,7 @@ final class UpgradeKeepsOldLevelTest extends IntegrationTestCase
 
         self::getContainer()->get(RefinementProductionProcessor::class)->process($planet, new DateTimeImmutable($at));
 
-        self::assertSame($effective, $planet->getResourceAmount(ResourceType::IRON_BAR));
+        self::assertSame(3 * $effective, $planet->getResourceAmount(ResourceType::IRON_BAR));
     }
 
     #[DataProvider('phases')]

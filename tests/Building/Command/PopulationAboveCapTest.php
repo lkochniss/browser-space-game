@@ -52,10 +52,10 @@ final class PopulationAboveCapTest extends IntegrationTestCase
         $this->bus->dispatch(new UpgradeBuildingCommand($planetId, $buildings['hub']->getId()));
 
         $this->bus->dispatch(new BuildBuildingCommand($planetId, BuildingType::HUB));
-        self::assertPopulation(total: 200, assigned: 15, cap: 200, planet: $this->reload($planetId));
+        self::assertPopulation(total: 200, assigned: 0, cap: 200, planet: $this->reload($planetId));
 
         $this->bus->dispatch(new BuildBuildingCommand($planetId, BuildingType::IRON_MINE));
-        self::assertPopulation(total: 200, assigned: 20, cap: 200, planet: $this->reload($planetId));
+        self::assertPopulation(total: 200, assigned: 5, cap: 200, planet: $this->reload($planetId));
     }
 
     public function test_second_upgrade_and_cancels_during_upgrade_keep_total(): void
@@ -66,13 +66,13 @@ final class PopulationAboveCapTest extends IntegrationTestCase
         $hqId = $buildings['hq']->getId();
 
         $this->bus->dispatch(new UpgradeBuildingCommand($planetId, $hubId));
-        self::assertPopulation(total: 225, assigned: 10, cap: 225, planet: $this->reload($planetId));
+        self::assertPopulation(total: 225, assigned: 0, cap: 225, planet: $this->reload($planetId));
 
         $this->bus->dispatch(new UpgradeBuildingCommand($planetId, $hqId));
-        self::assertPopulation(total: 225, assigned: 50, cap: 225, planet: $this->reload($planetId));
+        self::assertPopulation(total: 225, assigned: 40, cap: 225, planet: $this->reload($planetId));
 
         $this->bus->dispatch(new CancelBuildCommand($planetId, $hqId));
-        self::assertPopulation(total: 225, assigned: 10, cap: 225, planet: $this->reload($planetId));
+        self::assertPopulation(total: 225, assigned: 0, cap: 225, planet: $this->reload($planetId));
 
         $this->bus->dispatch(new CancelBuildCommand($planetId, $hubId));
         self::assertPopulation(total: 225, assigned: 0, cap: 225, planet: $this->reload($planetId));
@@ -89,7 +89,7 @@ final class PopulationAboveCapTest extends IntegrationTestCase
             self::fail('Upgrade of an unfinished building must be rejected.');
         } catch (BuildingUnderConstructionException) {
         }
-        self::assertPopulation(total: 200, assigned: 10, cap: 200, planet: $this->reload($planetId));
+        self::assertPopulation(total: 200, assigned: 0, cap: 200, planet: $this->reload($planetId));
 
         $this->bus->dispatch(new CancelBuildCommand($planetId, $hubId));
         self::assertPopulation(total: 200, assigned: 0, cap: 200, planet: $this->reload($planetId));
@@ -103,6 +103,37 @@ final class PopulationAboveCapTest extends IntegrationTestCase
 
         $this->bus->dispatch(new CancelBuildCommand($planetId, $mine->getId()));
 
+        self::assertPopulation(total: 200, assigned: 0, cap: 200, planet: $this->reload($planetId));
+    }
+
+    /** T-285: Kurz vor der Grenze wächst die Bevölkerung um mindestens 1 und erreicht sie genau. */
+    public function test_supplied_population_reaches_the_cap_exactly(): void
+    {
+        [$playerId, $planetId] = $this->seedFullPlanet(BuildingType::HUB);
+        $planet = $this->reload($planetId);
+        $planet->addResource(Resource::generateWithAmount(ResourceType::WATER, 500));
+        $planet->addResource(Resource::generateWithAmount(ResourceType::FOOD, 500));
+        $planet->getPopulation()->kill(4);
+        $this->em->flush();
+
+        $this->tick($playerId, 6 * 900);
+
+        self::assertPopulation(total: 200, assigned: 0, cap: 200, planet: $this->reload($planetId));
+    }
+
+    /** T-285: Alter Spielstand, HUB-Ausbau bezahlt mit 10 Gebundenen: Abbruch geht nicht ins Minus. */
+    public function test_old_save_with_people_bound_by_a_hub_stays_non_negative(): void
+    {
+        [, $planetId, $buildings] = $this->seedFullPlanet(BuildingType::HUB);
+        $hubId = $buildings['hub']->getId();
+        $this->bus->dispatch(new UpgradeBuildingCommand($planetId, $hubId));
+        $planet = $this->reload($planetId);
+        $planet->getPopulation()->assign(10);
+        $this->em->flush();
+
+        $this->bus->dispatch(new CancelBuildCommand($planetId, $hubId));
+
+        // Die früher Gebundenen bleiben gebunden, niemand geht ins Minus
         self::assertPopulation(total: 200, assigned: 10, cap: 200, planet: $this->reload($planetId));
     }
 

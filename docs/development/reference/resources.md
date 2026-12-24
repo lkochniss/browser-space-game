@@ -33,7 +33,7 @@ description: "Ist-Stand: Resources"
 | `WATER` | water | RENEWABLE | — (T-005/T-006) | 5.0 | 100 | nein |
 | `FOOD` | food | RENEWABLE | — | 3.0 | 100 | nein |
 | `OXYGEN` | oxygen | RENEWABLE | — | 0.0 | 100 | nein |
-| `IRON_BAR` | iron_bar | REFINED | `IRON_SMELTER` (2 Iron + 1 Coal → 1 Bar) | linear × Level | — | nein, lazy auto-create |
+| `IRON_BAR` | iron_bar | REFINED | `IRON_SMELTER` (2 Iron + 1 Coal → 1 Bar, 3 Bars je Stufe) | linear × Level | — | nein, lazy auto-create |
 | `ALUMINUM_BAR` (T-067) | aluminum_bar | REFINED | `ALUMINUM_REFINERY` (2 Al-Ore + 1 Coal → 1) | linear × Level | — | nein |
 | `COPPER_BAR` (T-067) | copper_bar | REFINED | `COPPER_REFINERY` (2 Cu-Ore + 1 Coal → 1) | linear × Level | — | nein |
 | `TITANIUM_BAR` (T-067) | titanium_bar | REFINED | `TITANIUM_REFINERY` (2 Ti-Ore + 1 Coal → 1) | linear × Level | — | nein |
@@ -69,7 +69,7 @@ Der Start-Planet hat Eisen-, Kohle-, Kupfer-, Silizium-, Aluminium- und Titan-De
 
 | Output | Building | Inputs (pro Output-Einheit) |
 |--------|----------|------------------------------|
-| `IRON_BAR` | `IRON_SMELTER` | 2 IRON_ORE + 1 COAL |
+| `IRON_BAR` | `IRON_SMELTER` | 2 IRON_ORE + 1 COAL (`outputAmount` 3: je Stufe und Tick 6 Erz + 3 Kohle → 3 Barren, T-286) |
 | `ALUMINUM_BAR` (T-067) | `ALUMINUM_REFINERY` | 2 ALUMINUM_ORE + 1 COAL |
 | `COPPER_BAR` (T-067) | `COPPER_REFINERY` | 2 COPPER_ORE + 1 COAL |
 | `TITANIUM_BAR` (T-067) | `TITANIUM_REFINERY` | 2 TITANIUM_ORE + 1 COAL |

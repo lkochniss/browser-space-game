@@ -91,7 +91,7 @@ run() { docker compose run --rm --no-deps -u "$(id -u):$(id -g)" "$@"; }
 - `-e APP_ENV=test` ist nötig, weil Compose `APP_ENV=dev` setzt. Ohne schlagen viele Tests fehl.
 - `--env=demo` ist nötig, sonst ruft sich die Demo endlos selbst auf.
 - Lint- oder Static-Analysis-Werkzeuge sind nicht eingerichtet, eine CI auch nicht. Maßgeblich ist die
-  volle Testsuite (1219 Tests, mit paratest ca. 15 s). Die Zahl der Assertions schwankt, weil Tests
+  volle Testsuite (1224 Tests, mit paratest ca. 15 s). Die Zahl der Assertions schwankt, weil Tests
   zufällige Galaxien erzeugen.
 - Versionen: `composer.json` / `composer.lock`, Testkonfiguration `phpunit.dist.xml`. Tests nutzen
   SQLite im Speicher (`.env.test`).

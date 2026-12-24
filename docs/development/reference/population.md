@@ -39,6 +39,8 @@ description: "Ist-Stand: Population"
 
 - Neuer Planet (generate): `(0, 0, 100)`
 - Claim Start-Planet: HQ + HUB, `grow(50)` → `(50, 0, 225)`
+- HUB-Bau und -Ausbau binden keine Bevölkerung (T-285, `populationCost: 0`). In alten Spielständen für
+  HUBs Gebundene bleiben gebunden; Abbruch und Abriss geben für den HUB nichts frei
 
 ## Tick-Verbrauch (T-005)
 
@@ -49,7 +51,7 @@ Implementiert via `PopulationConsumptionProcessor` (`src/Tick/Processor/Populati
 | Wasser per capita / Tick | 0.1 |
 | Nahrung per capita / Tick | 0.1 |
 | Wachstumsrate (logistic) | r = 0.1 |
-| Wachstumsformel | `delta = round(r * P * (1 - P/cap))` |
+| Wachstumsformel | `delta = max(1, round(r * P * (1 - P/cap)))` unter dem Limit, sonst 0 (T-285) |
 | Mangel → Tote / Tick (T-265) | `max(1, floor(total × 0.01 × Fehlanteil))`, siehe [Hunger](#hunger-t-265) |
 | Fehlanteil | `max(Fehlmenge / Bedarf)` über W und F, zählt also nicht doppelt |
 | Tot-Reihenfolge | free first, dann assigned (`Population::kill`) |

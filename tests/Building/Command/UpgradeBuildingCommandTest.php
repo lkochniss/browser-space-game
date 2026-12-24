@@ -54,13 +54,13 @@ final class UpgradeBuildingCommandTest extends IntegrationTestCase
     public function test_upgrade_hub_keeps_old_cap_during_construction(): void
     {
         // T-236: Während des Ausbaus wirkt der Hub mit der alten Stufe weiter.
-        // T-172: HUB +100/Level. L1-Cap=200, Upgrade-Cost(L1→L2) = 50×2=100 IRON + 25×2=50 COAL + 5×2=10 pop.
+        // T-172: HUB +100/Level. L1-Cap=200, Upgrade-Cost(L1→L2) = 50×2=100 IRON + 25×2=50 COAL, keine Bevölkerung (T-285).
         [$planet, $building] = $this->seedPlanetWithBuilding(
             type: BuildingType::HUB,
             iron: 500,
             coal: 200,
             popTotal: 100,
-            assignedFromBuild: 5,
+            assignedFromBuild: 0,
         );
 
         // Pre-upgrade: HUB L1 finishedAt = null → ready → cap = 200
@@ -77,7 +77,7 @@ final class UpgradeBuildingCommandTest extends IntegrationTestCase
         self::assertGreaterThan(new \DateTimeImmutable(), $reloaded->getBuildings()->first()->getFinishedAt());
         self::assertSame(400, $reloaded->getResource(ResourceType::IRON_ORE)->getAmount()); // 500 - 100
         self::assertSame(150, $reloaded->getResource(ResourceType::COAL)->getAmount()); // 200 - 50
-        self::assertSame(15, $reloaded->getPopulation()->getAssigned()); // 5 (build) + 10 (upgrade)
+        self::assertSame(0, $reloaded->getPopulation()->getAssigned());
     }
 
     public function test_hub_upgrade_with_full_population_keeps_total(): void
@@ -87,7 +87,7 @@ final class UpgradeBuildingCommandTest extends IntegrationTestCase
             iron: 500,
             coal: 200,
             popTotal: 100,
-            assignedFromBuild: 5,
+            assignedFromBuild: 0,
         );
         $planet->getPopulation()->grow(100);
         $this->em->flush();
@@ -100,7 +100,7 @@ final class UpgradeBuildingCommandTest extends IntegrationTestCase
 
         self::assertSame(200, $reloaded->getPopulation()->getCap());
         self::assertSame(200, $reloaded->getPopulation()->getTotal());
-        self::assertSame(15, $reloaded->getPopulation()->getAssigned());
+        self::assertSame(0, $reloaded->getPopulation()->getAssigned());
     }
 
     public function test_throws_when_resources_insufficient_for_upgrade(): void

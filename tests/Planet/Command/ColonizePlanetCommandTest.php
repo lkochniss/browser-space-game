@@ -139,7 +139,7 @@ final class ColonizePlanetCommandTest extends IntegrationTestCase
 
         $home = $this->em->find(Planet::class, $home->getId());
         self::assertSame(2000, $home->getResourceAmount(ResourceType::WATER));
-        self::assertSame(250, $home->getResourceAmount(ResourceType::IRON_ORE));
+        self::assertSame(700, $home->getResourceAmount(ResourceType::IRON_ORE));
         self::assertSame(100, $home->getPopulation()->getTotal());
         self::assertNull($this->em->find(Planet::class, $target->getId())->getPlayer());
         self::assertNotNull(self::getContainer()->get(ShipRepository::class)->find($ship->getId()));
@@ -311,7 +311,7 @@ final class ColonizePlanetCommandTest extends IntegrationTestCase
         (new StockLedger())->credit($home, ResourceType::WATER, 2000, null);
         (new StockLedger())->credit($home, ResourceType::FOOD, 1600, null);
         // ... und das Baumaterial ihrer Versorger
-        (new StockLedger())->credit($home, ResourceType::IRON_ORE, 250, null);
+        (new StockLedger())->credit($home, ResourceType::IRON_ORE, 700, null);
         (new StockLedger())->credit($home, ResourceType::COAL, 25, null);
         $home->getPopulation()->grow($popHomeTotal);
         if ($popHomeAssigned > 0) {

@@ -52,7 +52,7 @@ final class BuildBuildingCommandTest extends IntegrationTestCase
 
     public function test_build_hub_in_progress_does_not_raise_cap(): void
     {
-        // T-062/T-172: HUB-Bau (50 IRON + 25 COAL + 5 pop) hat Bauzeit, kein Cap-Bonus während Bau.
+        // T-062/T-172: HUB-Bau (50 IRON + 25 COAL) hat Bauzeit, kein Cap-Bonus während Bau.
         $planet = $this->seedPlanet(iron: 200, coal: 100, popTotal: 80);
         $planetId = $planet->getId();
 
@@ -65,7 +65,7 @@ final class BuildBuildingCommandTest extends IntegrationTestCase
         self::assertSame(100, $reloaded->getPopulation()->getCap());
         self::assertSame(150, $reloaded->getResource(ResourceType::IRON_ORE)->getAmount());
         self::assertSame(75, $reloaded->getResource(ResourceType::COAL)->getAmount());
-        self::assertSame(5, $reloaded->getPopulation()->getAssigned());
+        self::assertSame(0, $reloaded->getPopulation()->getAssigned());
         $hub = $reloaded->getBuildings()->first();
         self::assertGreaterThan(new \DateTimeImmutable(), $hub->getFinishedAt());
     }

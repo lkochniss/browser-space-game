@@ -102,10 +102,10 @@ final class ClaimStartPlanetCommandServiceTest extends IntegrationTestCase
 
         self::assertCount(5, $allSystems);
 
-        // Each system has exactly 1 planet
-        foreach ($allSystems as $system) {
-            self::assertCount(1, $system->getPlanets(), 'System ' . $system->getName());
-        }
+        // T-283: Heimatsystem mit 4 Planeten, die anderen mit einem
+        $sizes = array_map(static fn ($system): int => $system->getPlanets()->count(), $allSystems);
+        sort($sizes);
+        self::assertSame([1, 1, 1, 1, 4], $sizes);
     }
 
     public function test_start_planet_belongs_to_a_system(): void
@@ -124,7 +124,7 @@ final class ClaimStartPlanetCommandServiceTest extends IntegrationTestCase
         $allPlanets = $this->em->getRepository(\App\Planet\Model\Planet::class)->findAll();
         $owned = array_filter($allPlanets, fn ($p) => $p->getPlayer() !== null);
 
-        self::assertCount(5, $allPlanets, '5 planets total (1 per system)');
+        self::assertCount(8, $allPlanets, '4 in the home system, 1 in each other');
         self::assertCount(1, $owned, 'only the start planet is claimed');
     }
 
@@ -144,7 +144,7 @@ final class ClaimStartPlanetCommandServiceTest extends IntegrationTestCase
         $allPlanets = $this->em->getRepository(\App\Planet\Model\Planet::class)->findAll();
         $unowned = array_filter($allPlanets, fn ($p) => $p->getPlayer() === null);
 
-        self::assertCount(4, $unowned);
+        self::assertCount(7, $unowned);
         foreach ($unowned as $planet) {
             self::assertInstanceOf(\App\Planet\ValueObject\PlanetType::class, $planet->getType());
             self::assertInstanceOf(\App\Planet\ValueObject\PlanetSize::class, $planet->getSize());
@@ -160,7 +160,7 @@ final class ClaimStartPlanetCommandServiceTest extends IntegrationTestCase
         $this->em->clear();
 
         $unowned = $this->em->getRepository(\App\Planet\Model\Planet::class)->findBy(['player' => null]);
-        self::assertCount(20, $unowned);
+        self::assertCount(35, $unowned);
         foreach ($unowned as $planet) {
             $actual = [];
             foreach ($planet->getResourceDeposits() as $deposit) {

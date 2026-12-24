@@ -10,6 +10,8 @@ use App\Common\Model\WorldClock;
 use App\Demo\Exception\OutdatedSaveException;
 use App\Faction\Service\FactionSeedService;
 use App\Planet\Command\ClaimStartPlanetCommand;
+use App\Planet\Model\Planet;
+use App\Planet\Service\HomeSystemPlanetService;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\Exception\PlayerNotFoundException;
 use App\Player\Model\Player;
@@ -64,6 +66,7 @@ readonly class DemoSession
         private CommandBusInterface $bus,
         private ClockInterface $clock,
         private WorldTickStore $tickStore,
+        private HomeSystemPlanetService $homeSystemPlanets,
         #[Autowire('%kernel.environment%')]
         private string $kernelEnv,
         private StockLedger $stock = new StockLedger(),
@@ -108,6 +111,7 @@ readonly class DemoSession
         $this->addMissingShipColumns();
         $this->addMissingBuildingColumns();
         $this->addMissingPlanetColumns();
+        $this->addMissingHomeSystemPlanets();
 
         return $this->playerRepository->findAll()[0] ?? null;
     }
@@ -281,6 +285,29 @@ readonly class DemoSession
                 sprintf('ALTER TABLE planets ADD COLUMN %s %s DEFAULT NULL', $column, $type),
             );
         }
+    }
+
+    /** T-283: In Spielständen von vorher besteht das Heimatsystem nur aus dem Startplaneten. */
+    private function addMissingHomeSystemPlanets(): void
+    {
+        if (!$this->mayChangeSchema()) {
+            return;
+        }
+
+        $added = [];
+        foreach ($this->em->getRepository(Planet::class)->findBy(['isHomePlanet' => true]) as $home) {
+            $system = $home->getSolarSystem();
+            if ($system !== null) {
+                $added = [...$added, ...$this->homeSystemPlanets->fill($system)];
+            }
+        }
+        if ($added === []) {
+            return;
+        }
+        foreach ($added as $planet) {
+            $this->em->persist($planet);
+        }
+        $this->em->flush();
     }
 
     /**

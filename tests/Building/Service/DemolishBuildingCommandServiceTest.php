@@ -70,7 +70,8 @@ final class DemolishBuildingCommandServiceTest extends IntegrationTestCase
         $this->clock->advanceSeconds($seconds - 1);
         $this->complete();
         self::assertSame($slots + BuildingType::HUB->getSlotSize(), $this->planet->getBuildingSlotsUsed());
-        self::assertGreaterThan($assigned, $this->planet->getPopulation()->getAssigned());
+        // T-285: der HUB bindet niemanden
+        self::assertSame($assigned, $this->planet->getPopulation()->getAssigned());
 
         $this->clock->advanceSeconds(1);
         $this->complete();

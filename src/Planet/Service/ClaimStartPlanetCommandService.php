@@ -76,6 +76,7 @@ class ClaimStartPlanetCommandService
         private readonly ClockInterface $clock,
         private readonly TelescopeDiscoveryService $telescopeDiscovery,
         private readonly StockLedger $stock,
+        private readonly HomeSystemPlanetService $homeSystemPlanets,
     ) {
     }
 
@@ -117,6 +118,7 @@ class ClaimStartPlanetCommandService
 
         $startSystem = SolarSystem::generate(SolarSystemId::generate());
         $startSystem->addPlanet($startPlanet);
+        $this->homeSystemPlanets->fill($startSystem);
         $this->generateAsteroidFields($startSystem);
         $this->maybeGenerateNebula($startSystem);
         $systems[] = $startSystem;

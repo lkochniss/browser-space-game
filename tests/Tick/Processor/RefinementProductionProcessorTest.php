@@ -25,32 +25,32 @@ final class RefinementProductionProcessorTest extends TestCase
         $this->processor = new RefinementProductionProcessor(new RefinementConfig());
     }
 
-    public function test_l1_smelter_produces_one_bar_per_tick(): void
+    public function test_l1_smelter_produces_three_bars_per_tick(): void
     {
         $planet = $this->makePlanet(smelterLevel: 1, iron: 100, coal: 100);
 
         $this->processor->process($planet);
 
-        self::assertSame(98, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(99, $planet->getResource(ResourceType::COAL)->getAmount());
-        self::assertSame(1, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
-    }
-
-    public function test_l3_smelter_produces_three_bars(): void
-    {
-        $planet = $this->makePlanet(smelterLevel: 3, iron: 100, coal: 100);
-
-        $this->processor->process($planet);
-
-        // 3 bars × (2 iron + 1 coal)
         self::assertSame(94, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
         self::assertSame(97, $planet->getResource(ResourceType::COAL)->getAmount());
         self::assertSame(3, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
     }
 
+    public function test_l3_smelter_produces_nine_bars(): void
+    {
+        $planet = $this->makePlanet(smelterLevel: 3, iron: 100, coal: 100);
+
+        $this->processor->process($planet);
+
+        // 9 bars × (2 iron + 1 coal)
+        self::assertSame(82, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(91, $planet->getResource(ResourceType::COAL)->getAmount());
+        self::assertSame(9, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
+    }
+
     public function test_iron_limited_production(): void
     {
-        // L3 wants 6 iron + 3 coal, only 4 iron available → max 2 bars (4 iron + 2 coal)
+        // L3 wants 18 iron + 9 coal, only 4 iron available → max 2 bars (4 iron + 2 coal)
         $planet = $this->makePlanet(smelterLevel: 3, iron: 4, coal: 100);
 
         $this->processor->process($planet);
@@ -62,7 +62,7 @@ final class RefinementProductionProcessorTest extends TestCase
 
     public function test_coal_limited_production(): void
     {
-        // L3 wants 6 iron + 3 coal, only 1 coal available → max 1 bar (2 iron + 1 coal)
+        // L3 wants 18 iron + 9 coal, only 1 coal available → max 1 bar (2 iron + 1 coal)
         $planet = $this->makePlanet(smelterLevel: 3, iron: 100, coal: 1);
 
         $this->processor->process($planet);
@@ -105,7 +105,7 @@ final class RefinementProductionProcessorTest extends TestCase
         $this->processor->process($planet);
 
         self::assertNotNull($this->findResource($planet, ResourceType::IRON_BAR));
-        self::assertSame(1, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
+        self::assertSame(3, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
     }
 
     public function test_multiple_smelters_stack_output(): void
@@ -116,10 +116,10 @@ final class RefinementProductionProcessorTest extends TestCase
 
         $this->processor->process($planet);
 
-        // L1 produces 1, L2 produces 2 → 3 bars total (6 iron + 3 coal)
-        self::assertSame(94, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(97, $planet->getResource(ResourceType::COAL)->getAmount());
-        self::assertSame(3, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
+        // L1 produces 3, L2 produces 6 → 9 bars total (18 iron + 9 coal)
+        self::assertSame(82, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(91, $planet->getResource(ResourceType::COAL)->getAmount());
+        self::assertSame(9, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
     }
 
     public function test_refinement_keeps_its_inputs_when_the_output_has_no_room(): void
@@ -167,7 +167,7 @@ final class RefinementProductionProcessorTest extends TestCase
 
     public function test_finished_warehouse_makes_room_for_refinement(): void
     {
-        // T-236: ohne Depot passt nur 1 Barren (siehe oben), mit fertigem Depot alle 3.
+        // T-236: ohne Depot passt nur 1 Barren (siehe oben), mit fertigem Depot so viele, wie 10 Erz hergeben (5).
         $planet = $this->makePlanet(smelterLevel: 3, iron: 10, coal: 10);
         $planet->getResource(ResourceType::IRON_BAR)->setAmount(1432);
         $planet->setStorageLimitPercent(ResourceType::IRON_BAR, 100);
@@ -177,7 +177,7 @@ final class RefinementProductionProcessorTest extends TestCase
 
         $this->processor->process($planet, new \DateTimeImmutable());
 
-        self::assertSame(1435, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
+        self::assertSame(1437, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
     }
 
     private function makePlanet(int $smelterLevel, int $iron, int $coal, bool $prefillBars = true): Planet

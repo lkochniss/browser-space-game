@@ -151,10 +151,10 @@ final class TickPersistenceTest extends IntegrationTestCase
         $this->em->clear();
 
         $after = $this->em->find(Planet::class, $planetId);
-        // L1 smelter: 1 bar from 2 iron + 1 coal
-        self::assertSame(98, $after->getResource(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(99, $after->getResource(ResourceType::COAL)->getAmount());
-        self::assertSame(1, $after->getResource(ResourceType::IRON_BAR)->getAmount());
+        // L1 smelter: 3 bars from 6 iron + 3 coal
+        self::assertSame(94, $after->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(97, $after->getResource(ResourceType::COAL)->getAmount());
+        self::assertSame(3, $after->getResource(ResourceType::IRON_BAR)->getAmount());
     }
 
     private function buildEngine(): TickEngine

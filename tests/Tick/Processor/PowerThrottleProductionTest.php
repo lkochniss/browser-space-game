@@ -79,11 +79,11 @@ final class PowerThrottleProductionTest extends TestCase
 
     public function test_refinement_throttled_proportionally(): void
     {
-        // L3 IRON_SMELTER → desired = 3 BARs. Power-Throttle 0.5 → floor(3×0.5)=1.
+        // L3 IRON_SMELTER → desired = 9 BARs. Power-Throttle 0.5 → floor(9×0.5)=4.
         // HUB L1 = 75 produced. IRON_SMELTER L3 = 24 consumed + HUB self 1 = 25.
         // Wir brauchen ratio ≈ 0.5 → produced ≈ consumed/2.
         // Setup: HUB L1 produced=75. Add SHIPYARD L9 (135 consumed) + HUB self 1 + Smelter 24 = 160.
-        // Ratio = 75/160 ≈ 0.469. floor(3 × 0.469) = 1.
+        // Ratio = 75/160 ≈ 0.469. floor(9 × 0.469) = 4.
         $planet = Planet::generatePlanet(PlanetId::generate());
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::HUB, 1));
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::SHIPYARD, 9));
@@ -94,10 +94,10 @@ final class PowerThrottleProductionTest extends TestCase
 
         $this->refinementProcessor()->process($planet);
 
-        // 1 BAR produziert: 2 iron + 1 coal verbraucht
-        self::assertSame(1, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
-        self::assertSame(98, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(99, $planet->getResource(ResourceType::COAL)->getAmount());
+        // 4 BARs produziert: 8 iron + 4 coal verbraucht
+        self::assertSame(4, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
+        self::assertSame(92, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(96, $planet->getResource(ResourceType::COAL)->getAmount());
     }
 
     public function test_refinement_zero_power_no_output(): void

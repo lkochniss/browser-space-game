@@ -252,7 +252,7 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
 
         // Unbewohnte Planeten beider Galaxien bekommen keine Startausstattung
         $unowned = $this->em->getRepository(Planet::class)->findBy(['player' => null]);
-        self::assertCount(8, $unowned);
+        self::assertCount(14, $unowned);
         foreach ($unowned as $planet) {
             self::assertCount(0, $planet->getBuildings());
         }
@@ -564,7 +564,13 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $this->retry($player, 'build colony ship', fn () => self::getContainer()->get(CommandBusInterface::class)
             ->dispatch(new BuildShipCommand($this->planet($this->reload($player))->getId(), ShipType::COLONY_SHIP)));
 
-        $target = $this->em->getRepository(Planet::class)->findOneBy(['player' => null]);
+        // T-283: ein Planet mit Eisen im Heimatsystem
+        $free = $this->planet($this->reload($player))->getSolarSystem()->getPlanets()->filter(
+            static fn (Planet $p): bool => $p->getPlayer() === null
+                && array_key_exists(ResourceType::IRON_ORE->value, $p->getType()->getBaseDeposits()),
+        );
+        self::assertGreaterThanOrEqual(2, $free->count());
+        $target = $free->first();
         $targetId = $target->getId();
         $ship = $this->em->getRepository(Ship::class)->findOneBy(['type' => ShipType::COLONY_SHIP]);
         $shipId = $ship->getId();
@@ -631,6 +637,45 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
                 $type->value,
             );
         }
+    }
+
+    /** T-283 */
+    public function test_every_home_system_has_three_free_planets_two_of_them_with_iron(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->assertFreeHomePlanets($this->claimFreshPlayer());
+        }
+    }
+
+    /** T-283: Spielstände mit dem Startplaneten allein bekommen die Planeten beim Laden, nur einmal. */
+    public function test_save_with_a_lonely_start_planet_gets_the_home_planets_once(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $start = $this->planet($session->getOrCreatePlayer());
+        foreach ($start->getSolarSystem()->getPlanets()->toArray() as $other) {
+            if ($other !== $start) {
+                $this->em->remove($other);
+            }
+        }
+        $this->em->flush();
+        $this->em->clear();
+
+        $this->assertFreeHomePlanets($session->findPlayer());
+        $this->em->clear();
+        $this->assertFreeHomePlanets($session->findPlayer());
+    }
+
+    private function assertFreeHomePlanets(Player $player): void
+    {
+        $id = $this->planet($player)->getId();
+        $this->em->clear();
+        $planets = $this->em->find(Planet::class, $id)->getSolarSystem()->getPlanets();
+        $free = $planets->filter(static fn (Planet $p): bool => $p->getPlayer() === null);
+        self::assertCount(3, $free);
+        $withIron = $free->filter(static fn (Planet $p): bool => $p->getResourceDeposits()->exists(
+            static fn (int $i, ResourceDeposit $d): bool => $d->getResourceType() === ResourceType::IRON_ORE,
+        ));
+        self::assertGreaterThanOrEqual(2, $withIron->count());
     }
 
     private function setStorageLimit(Player $player, ResourceType $resource, int $percent): void

@@ -20,7 +20,7 @@ description: "Ist-Stand: Buildings"
 | `TITANIUM_MINE` | 100 IRON_ORE | 5 | 5 min | 1 | nein | -3 | 50 | `advanced_mining` 1 |
 | `URANIUM_MINE` | 100 IRON_ORE, 30 COAL | 10 | 5 min | 1 | nein | -3 | 50 | `advanced_mining` 1 |
 | `HQ` | 200 IRON_ORE, 100 COAL | 20 | 60 min | 3 | ja | -1 | 25 | frei |
-| `HUB` | 50 IRON_ORE, 25 COAL | 5 | 15 min | 1 | nein | +75 (L1) | 0 | frei |
+| `HUB` | 50 IRON_ORE, 25 COAL | 0 | 15 min | 1 | nein | +75 (L1) | 0 | frei |
 | `IRON_SMELTER` | 200 IRON_ORE, 100 COAL | 15 | 30 min | 1 | nein | -8 | 50 | `metallurgy` 1 |
 | `SHIPYARD` | 500 IRON_ORE, 100 COAL, 200 ALUMINUM_ORE, 50 TITANIUM_ORE | 30 | 60 min | 3 | ja | -15 | 0 | `shipbuilding` 1 |
 | `PROBE_LAB` | 200 IRON_ORE, 100 SILICON, 50 COPPER_ORE | 15 | 30 min | 2 | ja | -10 | 0 | `astronomy` 1 |

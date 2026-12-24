@@ -78,8 +78,8 @@ final class Tier2RefinementCascadeTest extends TestCase
 
         $this->processor->process($planet);
 
-        // IRON_SMELTER produziert 1 IRON_BAR
-        self::assertSame(1, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
+        // IRON_SMELTER produziert 3 IRON_BAR
+        self::assertSame(3, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
         // STEEL_SMELTER sieht den frischen IRON_BAR NICHT (Snapshot war 0) →
         // keine STEEL-Produktion in diesem Tick
         self::assertSame(0, $planet->getResource(ResourceType::STEEL)->getAmount());
@@ -93,17 +93,17 @@ final class Tier2RefinementCascadeTest extends TestCase
         $planet->addResource(Resource::generateWithAmount(ResourceType::COAL, 100));
         $planet->addResource(Resource::generateEmptyResource(ResourceType::IRON_BAR));
         $planet->addResource(Resource::generateEmptyResource(ResourceType::STEEL));
-        // L3 IRON_SMELTER → 3 IRON_BAR/Tick; L1 STEEL_SMELTER braucht 2 IRON_BAR (per Output)
+        // L3 IRON_SMELTER → 9 IRON_BAR/Tick; L1 STEEL_SMELTER braucht 2 IRON_BAR (per Output)
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::IRON_SMELTER, 3));
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::STEEL_SMELTER, 1));
 
         $this->processor->process($planet);   // Tick 1
         $this->processor->process($planet);   // Tick 2
 
-        // Tick 1: IRON_BAR 0→3 (von IRON_SMELTER), STEEL 0→0 (snapshot war 0)
-        // Tick 2: STEEL_SMELTER sieht IRON_BAR snapshot=3, verbraucht 2 → STEEL=1.
-        //          IRON_SMELTER produziert +3 IRON_BAR. IRON_BAR live = 3+3-2 = 4.
-        self::assertSame(4, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
+        // Tick 1: IRON_BAR 0→9 (von IRON_SMELTER), STEEL 0→0 (snapshot war 0)
+        // Tick 2: STEEL_SMELTER sieht IRON_BAR snapshot=9, verbraucht 2 → STEEL=1.
+        //          IRON_SMELTER produziert +9 IRON_BAR. IRON_BAR live = 9+9-2 = 16.
+        self::assertSame(16, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
         self::assertSame(1, $planet->getResource(ResourceType::STEEL)->getAmount());
     }
 

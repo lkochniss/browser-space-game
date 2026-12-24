@@ -42,7 +42,7 @@ final class TickOrderBehaviourTest extends IntegrationTestCase
     public function test_ore_mined_in_a_tick_is_refined_in_the_same_tick(): void
     {
         $planet = $this->planetWith(BuildingType::HUB, BuildingType::IRON_MINE, BuildingType::IRON_SMELTER);
-        // Ohne Erz im Lager: nur Förderung aus diesem Tick kann einen Barren liefern.
+        // Ohne Erz im Lager: nur Förderung aus diesem Tick kann Barren liefern.
         $planet->addResource(Resource::generateWithAmount(ResourceType::IRON_ORE, 0));
         $planet->addResource(Resource::generateWithAmount(ResourceType::COAL, 10));
         $planet->addResource(Resource::generateWithAmount(ResourceType::IRON_BAR, 0));
@@ -51,9 +51,9 @@ final class TickOrderBehaviourTest extends IntegrationTestCase
         $after = $this->tick($this->persist($planet));
 
         self::assertSame(990, $after->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(1, $after->getResource(ResourceType::IRON_BAR)->getAmount());
-        self::assertSame(8, $after->getResource(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(9, $after->getResource(ResourceType::COAL)->getAmount());
+        self::assertSame(3, $after->getResource(ResourceType::IRON_BAR)->getAmount());
+        self::assertSame(4, $after->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(7, $after->getResource(ResourceType::COAL)->getAmount());
     }
 
     public function test_recycling_output_is_usable_only_from_the_next_tick(): void
@@ -82,9 +82,9 @@ final class TickOrderBehaviourTest extends IntegrationTestCase
 
         $second = $this->tick($planetId);
 
-        self::assertSame(1, $second->getResource(ResourceType::IRON_BAR)->getAmount());
-        self::assertSame(8, $second->getResource(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(9, $second->getResource(ResourceType::COAL)->getAmount());
+        self::assertSame(3, $second->getResource(ResourceType::IRON_BAR)->getAmount());
+        self::assertSame(4, $second->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(7, $second->getResource(ResourceType::COAL)->getAmount());
     }
 
     private function planetWith(BuildingType ...$types): Planet

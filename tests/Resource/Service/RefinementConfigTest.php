@@ -18,7 +18,7 @@ final class RefinementConfigTest extends TestCase
 
         self::assertNotNull($recipe);
         self::assertSame(ResourceType::IRON_BAR, $recipe->output);
-        self::assertSame(1, $recipe->outputAmount);
+        self::assertSame(3, $recipe->outputAmount);
         self::assertSame(2, $recipe->inputs[ResourceType::IRON_ORE->value]);
         self::assertSame(1, $recipe->inputs[ResourceType::COAL->value]);
     }

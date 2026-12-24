@@ -18,6 +18,7 @@ use App\Planet\Exception\ShipNotReadyException;
 use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
+use App\Planet\ValueObject\PlanetType;
 use App\Resource\Service\PopulationConsumptionConfig;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
@@ -36,6 +37,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * - T-101: Player hat Planet-Cap nicht erreicht
  * - T-227: der Heimatplanet des Schiffs gibt Wasser und Nahrung für PROVISION_TICKS Ticks
  *   und das Baumaterial der SUPPLY_BUILDINGS ab
+ * - T-284: dazu Zusatzeisen, je nach Planetentyp des Ziels
  * - Pop-Transfer: der Heimatplanet (ship.homePlanet) verliert die gebundene Pop, Target erhält sie (T-213)
  * - Player claimt Target-Planet
  * - Schiff wird gelöscht
@@ -47,6 +49,9 @@ readonly class ColonizePlanetCommandService
 {
     /** T-227: So lange reichen die mitgebrachten Vorräte mindestens. */
     private const PROVISION_TICKS = 96;
+
+    /** T-284: Reicht für die erste Eisenmine nach den Versorgern. */
+    private const EXTRA_IRON = 50;
 
     /** T-227: Was eine Kolonie zur eigenen Versorgung baut: Strom, Wasser, Nahrung. */
     private const SUPPLY_BUILDINGS = [BuildingType::HUB, BuildingType::WATER_RECLAIMER, BuildingType::AGRI_DOME];
@@ -158,6 +163,19 @@ readonly class ColonizePlanetCommandService
             }
         }
 
+        $provisions[ResourceType::IRON_ORE->value] += self::EXTRA_IRON + $this->extraIronFor($target->getType());
+
         return $provisions;
+    }
+
+    /** T-284: Wo die Versorger weniger tragen oder es kein Eisen gibt, braucht es mehr davon. */
+    private function extraIronFor(PlanetType $type): int
+    {
+        return match ($type) {
+            PlanetType::ICE, PlanetType::OCEAN => 100,
+            PlanetType::GAS_GIANT => 200,
+            PlanetType::DESERT => 400,
+            PlanetType::TERRAN, PlanetType::BARREN, PlanetType::VOLCANIC => 0,
+        };
     }
 }

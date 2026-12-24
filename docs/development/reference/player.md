@@ -152,6 +152,7 @@ Aluminium- und Titanmine (`advanced_mining`) liefern die Erze für die Werft. Na
 | Konstante | Wert | Quelle |
 |-----------|------|--------|
 | `START_GALAXY_SYSTEM_COUNT` | 5 | T-007 |
+| Freie Planeten im Heimatsystem | 3, die ersten 2 aus TERRAN, BARREN, VOLCANIC (mit Eisen) | T-283 |
 | `START_POPULATION` | 50 | T-004 |
 | `RENEWABLE_START_AMOUNT` | 100 W/F/O | T-001 |
 | `START_DEPOSITS` | IRON_ORE, COAL, COPPER_ORE, SILICON; Menge aus `ResourceProductionConfig::getDepositAmount()` | T-255 |
@@ -159,6 +160,13 @@ Aluminium- und Titanmine (`advanced_mining`) liefern die Erze für die Werft. Na
 | `ASTEROID_FIELD_MAX_PER_SYSTEM` | 2 | T-020 |
 | `NEBULA_SPAWN_CHANCE_PERCENT` | 30 | T-022 |
 | `WORMHOLE_PAIRS_PER_GALAXY` | 1 | T-085 |
+
+## Heimatsystem (T-283)
+
+`HomeSystemPlanetService::fill()` füllt das Heimatsystem auf vier Planeten auf (besiedelte zählen mit, es
+wächst also nichts nach). Typ des dritten Planeten und alle Größen sind zufällig. Aufgerufen beim Claim und,
+für alte Spielstände, beim Laden (`DemoSession::findPlayer()`, nur `demo`/`test`). Die übrigen vier Systeme
+haben je einen Planeten.
 
 ## Geplant
 

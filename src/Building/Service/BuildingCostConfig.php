@@ -67,7 +67,8 @@ class BuildingCostConfig
                     ResourceType::IRON_ORE->value => 50,
                     ResourceType::COAL->value => 25,
                 ],
-                populationCost: 5,
+                // T-285: Wohnraum bindet niemanden, sonst sperrt er sich selbst
+                populationCost: 0,
             ),
             BuildingType::IRON_SMELTER->value => new BuildingCost(
                 resources: [

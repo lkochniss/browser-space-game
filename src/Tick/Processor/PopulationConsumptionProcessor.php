@@ -78,7 +78,8 @@ readonly class PopulationConsumptionProcessor implements TickProcessorInterface
             * $this->softCap->popGrowthMultiplier($total);
         $delta = $rate * $total * (1.0 - $total / $cap);
 
-        return (int) round($delta);
+        // T-285: unter der Grenze mindestens 1, sonst rundet das Wachstum kurz davor auf 0.
+        return max(1, (int) round($delta));
     }
 }
 

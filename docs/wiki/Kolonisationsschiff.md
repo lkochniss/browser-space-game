@@ -4,7 +4,7 @@ Die Besatzung und alle Passagiere verlassen ihren Heimatplaneten und werden zur 
 
 Die Siedler nehmen [[Wasser]] und [[Nahrung]] für 96 [[Tick]]s aus dem Lager des Heimatplaneten mit, auf dem das Schiff gebaut wurde. Je nach Art des Zielplaneten sind das 480 bis 1536 Wasser und 960 bis 1536 Nahrung.
 
-Dazu kommt das Baumaterial für einen [[Hub]], einen Wasseraufbereiter und eine Agrarkuppel: 250 [[Eisenerz]] und 25 [[Kohle]]. Fehlt etwas, startet die Besiedlung nicht und das Schiff bleibt erhalten.
+Dazu kommt das Baumaterial für einen [[Hub]], einen Wasseraufbereiter und eine Agrarkuppel: 250 [[Eisenerz]] und 25 [[Kohle]]. Zusätzlich reisen 50 Eisenerz für die erste Eisenmine mit, auf Eis- und Ozeanwelten weitere 100, auf Gasriesen 200, auf Wüstenwelten 400. Insgesamt sind das 300 bis 700 Eisenerz. Für mehr als 400 musst du auf dem Heimatplaneten die Lagergrenze für Eisenerz anheben. Fehlt etwas, startet die Besiedlung nicht und das Schiff bleibt erhalten.
 
 Baue die drei Gebäude gleich nach der Ankunft. Der Hub liefert den Strom. Mit nur je einem Versorger trägt die Kolonie etwa 100 Einwohner, je nach Planetentyp etwa 65 bis 120. Wächst sie darüber hinaus, schrumpft sie später wieder. Für mehr braucht sie weitere Versorger.
 

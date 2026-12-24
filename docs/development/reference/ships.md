@@ -206,10 +206,14 @@ Aktiv-Salvage Polymorph (T-021):
   (das Schiff bleibt). Die Fracht an Bord zählt nicht als Vorrat
 - **Baumaterial** (T-227): in derselben Umbuchung, alles oder nichts, die Neubaukosten von HUB,
   Wasseraufbereiter und Agrarkuppel aus `BuildingCostConfig` (heute 250 Eisenerz, 25 Kohle). Die drei sind
-  ohne Forschung baubar, belegen 3 Bauplätze und 3 Plätze der Bauschleife und binden 15 Einwohner; der HUB
+  ohne Forschung baubar, belegen 3 Bauplätze und 3 Plätze der Bauschleife und binden 10 Einwohner (der HUB keine, T-285); der HUB
   liefert den Strom. Eine Stufe 1 trägt das Wachstum bis zum neuen Limit (200) nicht: die Bevölkerung
   schrumpft auf das, was der knappere Versorger ernährt (Wasser 10, Nahrung 12 je Tick, geteilt durch
   0.1 × Verbrauchsfaktor: Terran 100, je nach Typ rund 66 bis 120)
+- **Zusatzeisen** (T-284): dazu 50 Eisenerz für die erste Eisenmine, bei ICE und OCEAN weitere 100,
+  GAS_GIANT 200, DESERT 400 (`ColonizePlanetCommandService`). Eisen insgesamt also 300 (TERRAN, BARREN,
+  VOLCANIC), 400, 500 oder 700. Am Heimatplaneten liegt die Vorgabe-Grenze für Eisenerz bei 400: für
+  Gasriese und Wüste muss der Spieler sie anheben
 
 ## Domain-Exceptions
 
