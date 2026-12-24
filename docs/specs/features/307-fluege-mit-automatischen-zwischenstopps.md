@@ -1,0 +1,74 @@
+---
+title: "Flüge mit automatischen Zwischenstopps"
+date: 2026-12-24
+description: "Liegt ein Ziel außer Reichweite, muss jede Etappe selbst gestartet werden; die Flotte soll eigene Planeten automatisch anfliegen."
+---
+
+# 307 — Flüge mit automatischen Zwischenstopps
+
+## Type, Epic, Domain
+
+- **Type**: Feature
+- **Epic**: None
+- **Domain**: None
+- **Blocked By**: None
+- **Dev Model**: sonnet
+
+## Summary
+
+Liegt ein Ziel außer Reichweite, muss jede Etappe selbst gestartet werden; die Flotte soll eigene Planeten automatisch anfliegen.
+
+## Context
+
+Baut auf 287, 294, 295 und 306 auf.
+
+## Decisions
+
+### 2026-12-24 · Automatisch anfliegen
+
+Bei mehreren Stopps fliegt die Flotte die Planeten selbst an. (User)
+
+### 2026-12-24 · Stopps
+
+Nur eigene Planeten, weil nur dort getankt werden darf; bei fehlendem Vorrat warten statt ablehnen. (PO)
+
+## Open Questions
+
+Keine
+
+## Acceptance Criteria
+
+- [ ] Liegt das Ziel außer Sprungweite oder Tank, wählt das Spiel eine Route über eigene Planeten und fliegt sie ohne weitere Aktion, auch für Kolonieschiffe (Test über mindestens 2 Zwischenstopps, auch in einem einzigen Zeitsprung)
+- [ ] An jedem Zwischenstopp wird nach Bedarf getankt; fehlt Vorrat, wartet die Flotte dort und fliegt automatisch weiter, sobald er da ist, niemand stirbt (Test)
+- [ ] Es wird die schnellste machbare Route gewählt, bei Gleichstand die mit weniger Stopps (Test)
+- [ ] Die Konsole zeigt vor dem Start Stopps, Gesamtdauer und Verbrauch, unterwegs die aktuelle Etappe; eine wartende Flotte nennt den Grund (Test)
+- [ ] Ein laufender Mehrfachflug lässt sich abbrechen, die Flotte endet am nächsten eigenen Planeten (Test)
+- [ ] Gibt es keine machbare Route, wird ohne Zustandsänderung abgelehnt (Test)
+- [ ] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+
+## Fixtures Needed
+
+None
+
+## Status
+
+`Ready`
+
+## Progress Log
+
+- 2026-12-24 21:23 · created as Draft
+- 2026-12-24 21:23 · Draft → Ready · user requirement 2026-12-24; after QA of 302-306

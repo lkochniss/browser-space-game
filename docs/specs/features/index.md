@@ -251,3 +251,4 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [304-arbeiter-wachsen-gleichmaessig-je-gebaeudestufe.md](304-arbeiter-wachsen-gleichmaessig-je-gebaeudestufe.md) | Feature | None | None | In QA | None | Gebundene Einwohner verdoppeln sich je Stufe; die Heimat sperrt sich um Stufe 6. |
 | [305-start-mit-wasser-fuer-einen-tag.md](305-start-mit-wasser-fuer-einen-tag.md) | Feature | None | None | In QA | None | Wer alle 8 Stunden spielt, hat ab Tick 29 kein Wasser. |
 | [306-tanken-nur-nach-bedarf.md](306-tanken-nur-nach-bedarf.md) | Feature | None | None | In QA | None | Schiffe tanken immer voll, mit großen Antrieben leert ein kurzer Flug den Planeten. |
+| [307-fluege-mit-automatischen-zwischenstopps.md](307-fluege-mit-automatischen-zwischenstopps.md) | Feature | None | None | Ready | None | Liegt ein Ziel außer Reichweite, muss jede Etappe selbst gestartet werden; die Flotte soll eigene Planeten automatisch anfliegen. |
