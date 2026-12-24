@@ -30,3 +30,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 199 | sonnet | dev | pitfall | Tick | Gespeicherter Offset macht Fehlsprünge dauerhaft: Vorspulen ist bis Jahr 9000 begrenzt. now() einmal je Rechnung holen. |
 | 2026-12-24 | 199 | sonnet | dev | aha | Tick | Neue Tabelle für alte Demo-Spielstände: DemoSession::addMissingWorldClock() (SchemaTool mit einer Entity), kein Reset. |
 | 2026-12-24 | 199 | sonnet | dev | fit | Tick | right: Verdrahtung und alte Spielstände |
+| 2026-12-24 | 199 | sonnet | tester | aha | Tick | Private Aliase je Umgebung prüfen: tests/Common/ClockWiringTest.php (anonymer Kernel + CompilerPass). |
+| 2026-12-24 | 199 | sonnet | tester | fit | Tick | right: eine Klasse plus Verdrahtung |

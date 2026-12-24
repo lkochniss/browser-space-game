@@ -61,13 +61,15 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-24 · dev · pitfall · Gespeicherter Offset macht Fehlsprünge dauerhaft: Vorspulen ist bis Jahr 9000 begrenzt. now() einmal je Rechnung holen.
 - 2026-12-24 · dev · aha · Neue Tabelle für alte Demo-Spielstände: DemoSession::addMissingWorldClock() (SchemaTool mit einer Entity), kein Reset.
 - 2026-12-24 · dev · fit · right: Verdrahtung und alte Spielstände
+- 2026-12-24 · tester · aha · Private Aliase je Umgebung prüfen: tests/Common/ClockWiringTest.php (anonymer Kernel + CompilerPass).
+- 2026-12-24 · tester · fit · right: eine Klasse plus Verdrahtung
 
 ## Progress Log
 
@@ -76,3 +78,4 @@ Werden im Refinement festgelegt.
 - 2026-12-24 11:07 · base 38c536f, dev in worktree
 - 2026-12-24 11:07 · Ready → In Progress · delivery started
 - 2026-12-24 11:10 · dev done: StoredClock with offset in world_clock, old saves keep working
+- 2026-12-24 11:12 · In Progress → In QA
