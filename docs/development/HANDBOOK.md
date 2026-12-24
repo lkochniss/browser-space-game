@@ -7,7 +7,7 @@ description: "Setup, Befehle, Projektregeln, Projektkarte"
 # Handbuch
 
 Browser-Weltraumspiel (Aufbau, Forschung, Flotten). PHP 8.2+ und Symfony 7.3. Spiellogik und eine
-Konsolen-Demo gibt es, ein Web-Frontend noch nicht.
+Konsolen-Demo gibt es, das Web-Frontend besteht erst aus der Startseite.
 
 ## Projektregeln
 
@@ -70,6 +70,7 @@ run() { docker compose run --rm --no-deps -u "$(id -u):$(id -g)" "$@"; }
 | Ein Test | `run -e APP_ENV=test php vendor/bin/phpunit --filter <Name>` |
 | Demo fortsetzen | `run php bin/console app:demo:run --env=demo` |
 | Demo neu beginnen | `run php bin/console app:demo:run --env=demo --reset` |
+| Web-Demo (http://localhost:8080) | `run -p 127.0.0.1:8080:8000 -e APP_ENV=demo php php -S 0.0.0.0:8000 -t public` |
 | Lager-Volumen je Rohstoff | `run php bin/console app:debug:resource-volume` |
 | Container-Prüfung | `run php bin/console lint:container` |
 
@@ -97,9 +98,13 @@ Details: [reference/demo.md](reference/demo.md).
 
 ## Web und Datenbank
 
-Es gibt noch keine Route außer der Fehler-Vorschau. `docker compose up` startet nginx (Port 8080), PHP
-und MySQL (Port 3306); ist 3306 belegt, startet der Stack nicht. Die Migrationen laufen zurzeit nicht
-durch (siehe [Bug-Tickets](../specs/bugs/index.md)). Für die Konsole wird keines davon gebraucht.
+Die Web-Demo (Befehl oben) läuft mit dem eingebauten PHP-Server in der Demo-Umgebung und braucht weder
+MySQL noch nginx. Sie nutzt dieselbe `var/demo.db` wie die Konsole, beide sehen denselben Spielstand. Ohne
+Spielstand legt die Startseite den Demo-Spieler an. Beenden mit Strg+C.
+
+`docker compose up` startet nginx (Port 8080), PHP und MySQL (Port 3306) in der Umgebung `dev`. Für die
+Demo ist dieser Stack nicht gedacht: ist 3306 belegt, startet er nicht, und die Migrationen laufen
+zurzeit nicht durch (siehe [Bug-Tickets](../specs/bugs/index.md)).
 
 Secrets gehören nicht ins Repo (es ist öffentlich): lokale Werte in `.env.local` (gitignored).
 
@@ -114,7 +119,7 @@ Secrets gehören nicht ins Repo (es ist öffentlich): lokale Werte in `.env.loca
 | `src/GameState/` | Spielstand-Kontext (Player + Uhr) und View-Objekte |
 | `src/Demo/Service/` | `DemoSession`: Demo-Spieler, Reset, Demo-Buff |
 | `src/Demo/` | Konsolen-Demo |
-| `src/Controller/` | leer, künftiges Web |
+| `src/Controller/` | Web-Controller, dünn (`HomeController` für `/`) |
 | `tests/` | PHPUnit, je Domäne |
 | `migrations/` | Doctrine-Migrationen |
 | `docs/development/` | technische Doku |

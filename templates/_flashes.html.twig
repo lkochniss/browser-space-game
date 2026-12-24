@@ -1,0 +1,9 @@
+{# Platz für Meldungen: addFlash('success'|'error'|'info', ...). Der Typ steht auch als Text da. #}
+{% set labels = {success: 'Erfolg', error: 'Fehler'} %}
+<div data-flashes aria-live="polite">
+    {% for type, messages in flashes %}
+        {% for message in messages %}
+            <p data-flash="{{ type }}"><strong>{{ labels[type]|default('Hinweis') }}:</strong> {{ message }}</p>
+        {% endfor %}
+    {% endfor %}
+</div>
