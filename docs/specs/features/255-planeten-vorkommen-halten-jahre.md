@@ -68,10 +68,17 @@ Frischer Claim; erzeugte Planeten je Typ und Größe.
 
 ## Status
 
-`Blocked`
+`In Progress`
+
+## Learnings
+
+- 2026-12-24 · po · aha · Blockiertes Ticket: Stand als wip-Commit sichern und nach dem Blocker per cherry-pick auf main setzen.
 
 ## Progress Log
 
 - 2026-12-24 12:35 · created as Draft
 - 2026-12-24 12:35 · Draft → Ready · user: level 5 mine lasts 2 years
 - 2026-12-24 12:57 · Ready → Blocked
+- 2026-12-24 13:22 · Blocked → Ready · 257 done
+- 2026-12-24 13:22 · base ef4b019; dev applied on top of 257, 974 tests green
+- 2026-12-24 13:22 · Ready → In Progress · delivery continued
