@@ -20,3 +20,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 198 | opus | tester | aha | Demo | InteractiveDemoCommand in-process testen: per Reflection aus dem Test-Container bauen, kernelEnv/projectDir/logger ersetzen, CommandTester::setInputs. |
 | 2026-12-24 | 198 | opus | tester | pitfall | Demo | Bevölkerungs-Cap des Startplaneten ist 225 (Basis 100 + HQ 25 + HUB 100). |
 | 2026-12-24 | 198 | opus | tester | fit | Demo | right: kleine Services, Konsolentest |
+| 2026-12-24 | 198 | opus | qa | fit | Demo | right: Extraktion |

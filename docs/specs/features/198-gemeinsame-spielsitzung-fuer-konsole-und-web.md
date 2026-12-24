@@ -42,11 +42,11 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Ein Service liefert den festen Demo-Spieler und legt ihn mit Startguthaben an, falls er fehlt (Test für beides)
-- [ ] Ein Service "Zeit vorspulen" ruft TickEngine und alle globalen Tick-Services in heutiger Reihenfolge auf und liefert die Zähler (Test)
-- [ ] Ein Service liefert Status je Planet (Rohstoffe, Bevölkerung, Gebäude mit Fertigstellung, Strom, Lager, Queue, Slots) als View-Objekt ohne Konsolen-Formatierung (Test)
-- [ ] Die Konsole nutzt diese Services, Menü und Ausgaben bleiben unverändert (bestehende Tests grün, Smoke-Test Status und Tick Forward)
-- [ ] Kein Spielaktions-Code liegt nur im Konsolen-Command
+- [x] Ein Service liefert den festen Demo-Spieler und legt ihn mit Startguthaben an, falls er fehlt (Test für beides)
+- [x] Ein Service "Zeit vorspulen" ruft TickEngine und alle globalen Tick-Services in heutiger Reihenfolge auf und liefert die Zähler (Test)
+- [x] Ein Service liefert Status je Planet (Rohstoffe, Bevölkerung, Gebäude mit Fertigstellung, Strom, Lager, Queue, Slots) als View-Objekt ohne Konsolen-Formatierung (Test)
+- [x] Die Konsole nutzt diese Services, Menü und Ausgaben bleiben unverändert (bestehende Tests grün, Smoke-Test Status und Tick Forward)
+- [x] Kein Spielaktions-Code liegt nur im Konsolen-Command
 
 ## Manual Verification
 
@@ -69,7 +69,7 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -81,6 +81,7 @@ Werden im Refinement festgelegt.
 - 2026-12-24 · tester · aha · InteractiveDemoCommand in-process testen: per Reflection aus dem Test-Container bauen, kernelEnv/projectDir/logger ersetzen, CommandTester::setInputs.
 - 2026-12-24 · tester · pitfall · Bevölkerungs-Cap des Startplaneten ist 225 (Basis 100 + HQ 25 + HUB 100).
 - 2026-12-24 · tester · fit · right: kleine Services, Konsolentest
+- 2026-12-24 · qa · fit · right: Extraktion
 
 ## Progress Log
 
@@ -91,3 +92,5 @@ Werden im Refinement festgelegt.
 - 2026-12-24 11:01 · dev done: DemoSession, TimeAdvanceService, PlayerStatusService; console output identical
 - 2026-12-24 11:03 · tests: 757 green, AC5 for QA review
 - 2026-12-24 11:03 · In Progress → In QA
+- 2026-12-24 11:05 · In QA → In Acceptance · QA pass: 757 tests
+- 2026-12-24 11:05 · In Acceptance → Done
