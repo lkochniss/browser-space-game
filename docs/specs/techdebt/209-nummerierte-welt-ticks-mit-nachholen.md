@@ -63,7 +63,7 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -71,6 +71,7 @@ Werden im Refinement festgelegt.
 - 2026-12-24 · dev · pitfall · Nach langem advance() hungern geparkte Testschiffe: nur bis arrivedAt vorspulen.
 - 2026-12-24 · dev · fit · right: opus angemessen
 - 2026-12-24 · qa · pitfall · Sortieren nach Zufalls-UUID ist je Spielstand fest, je Testlauf zufällig: planetenübergreifende Effekte wackeln; ein grüner Lauf zeigt es nicht.
+- 2026-12-24 · dev · pitfall · Lange Sprünge mit Debug messen: Doctrine-Query-Log sprengt sonst 128 MB. Processor für alle Planeten nacheinander, nicht Planet für Planet.
 
 ## Progress Log
 
@@ -81,3 +82,4 @@ Werden im Refinement festgelegt.
 - 2026-12-24 17:10 · In Progress → In QA · dev done, 1213 green
 - 2026-12-24 17:17 · REJECTED by qa (1/2) · Planetenreihenfolge nach Zufalls-UUID macht Ergebnis und Test nicht deterministisch; Claim schützt nicht vor veralteten Objekten
 - 2026-12-24 17:17 · In QA → In Progress · rework loop 1/2
+- 2026-12-24 17:25 · In Progress → In QA · rework done, 1219 green
