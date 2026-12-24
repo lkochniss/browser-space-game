@@ -28,6 +28,14 @@ B2/B3: nach Kolonisation fehlt Wasser, Mine auf neuem Deposit hat keinen Bestand
 
 Eine fehlende Zeile zählt als Bestand 0 und wird beim ersten Buchen angelegt; keine Sonderfälle je Erzeuger. (PO)
 
+### 2026-12-24 · Ausrüstung der Kolonie
+
+Beim Kolonisieren wird zusätzlich Material für die Versorger von der Heimat abgebucht; fehlt es, geht die Kolonisation nicht. Verworfen: ausgerüstete Kolonie; nur Nachschub per Schiff. (User)
+
+### 2026-12-24 · Umfang
+
+Material für alles, was die Versorgung braucht: HUB (Strom), Wasseraufbereiter und Farm, nach den Baukosten. (PO)
+
 ## Open Questions
 
 None
@@ -40,6 +48,8 @@ None
 - [ ] Volle Testsuite grün
 - [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
 - [ ] Die Kette vom echten Start bis zur besiedelten Kolonie läuft danach 100 Ticks ohne Fehler; die Kolonie hat beim Besiedeln Wasser und Nahrung für mindestens 96 Ticks dabei (Test)
+- [ ] Beim Kolonisieren wandert das Baumaterial für HUB, Wasseraufbereiter und Farm von der Heimat zur Kolonie; fehlt etwas, wird ohne Zustandsänderung abgelehnt (Test)
+- [ ] Die Kolonie baut mit dem Mitgebrachten die drei Gebäude und hat nach 1000 Ticks Einwohner (Test, schlägt ohne Fix fehl)
 
 ## Manual Verification
 
