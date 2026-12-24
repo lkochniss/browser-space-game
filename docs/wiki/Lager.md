@@ -8,9 +8,20 @@ Jeder [[Planet]] hat fünf Lagerarten. Jede hat ihre eigene Grenze, und jeder [[
 | Schüttgutlager | Erze, [[Kohle]], [[Silizium]], Kunstharz, [[Trümmer]] | 5.000 m³ |
 | Lagerhaus | Barren und andere [[Erzeugnis]]se | 2.000 m³ |
 
-Ist eine Lagerart voll, pausiert nur, was dort hineingehört. Ein volles Schüttgutlager hält also weder Wasser noch Nahrung auf. Innerhalb einer Art teilen sich alle Stoffe den Platz: Viel [[Eisenerz]] nimmt auch Kupfer und Silizium den Platz weg. Dann hilft es, Erz zu verbrauchen oder das Schüttgutlager zu vergrößern.
+Ist eine Lagerart voll, pausiert nur, was dort hineingehört. Ein volles Schüttgutlager hält also weder Wasser noch Nahrung auf.
 
 Die [[Bevölkerung]] braucht nur Wohnraum und belegt kein Lager.
+
+## Grenzen
+
+In Schüttgutlager und Lagerhaus teilen sich viele Stoffe den Platz. Damit [[Eisenerz]] nicht alles füllt, bevor Kupfer und Silizium Platz finden, hat jeder Stoff eine eigene Grenze. Sie ist ein Anteil seiner Lagerart und wächst mit, wenn man die Lagerart vergrößert.
+
+- Anfangs liegt sie bei 25 % in Schüttgutlager und Lagerhaus und bei 100 % für Wasser, Sauerstoff und Nahrung.
+- Man kann sie für jeden Planeten und jeden Stoff zwischen 0 und 100 % einstellen. Zusammen dürfen die Grenzen mehr als 100 % ergeben.
+- Ist die Grenze erreicht, pausieren Mine, Hütte oder Versorgungsgebäude. Verloren geht nichts.
+- Sie bremst nur die Produktion. Entladen, [[Recycling-Anlage|Recycling]] und Erstattungen dürfen darüber hinausgehen, solange die Lagerart Platz hat.
+
+Kostet ein Bau mehr, als die Grenze zulässt, muss man sie erhöhen oder ein Depot bauen. Mit 0 % schaltet man die Produktion eines Stoffs ab, auch die von Wasser oder Nahrung.
 
 ## Depot
 

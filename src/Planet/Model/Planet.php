@@ -7,6 +7,7 @@ namespace App\Planet\Model;
 use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Doctrine\Type\PlanetIdType;
+use App\Planet\Exception\InvalidStorageLimitException;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
 use App\Planet\ValueObject\PlanetSize;
@@ -72,6 +73,15 @@ class Planet
      */
     #[ORM\Column(name: 'is_home_planet', type: 'boolean', options: ['default' => false])]
     private bool $isHomePlanet = false;
+
+    /**
+     * T-257: Vom Spieler gesetzte Grenzen in Prozent der Lagerart. Ohne Eintrag gilt
+     * `StorageKind::getDefaultLimitPercent()`.
+     *
+     * @var array<string, int>|null ResourceType-Wert => Prozent
+     */
+    #[ORM\Column(name: 'storage_limits', type: 'json', nullable: true)]
+    private ?array $storageLimits = null;
 
     public function __construct(
         #[ORM\Id]
@@ -525,9 +535,54 @@ class Planet
         return min($quantity, (int) floor($free / ResourceVolumeConfig::getMultiForResource($type)));
     }
 
-    public function canAddItem(ResourceType $type, int $quantity, ?DateTimeImmutable $now = null): bool
+    public function getStorageLimitPercent(ResourceType $type): int
     {
-        return $this->maxAddableQuantity($type, $quantity, $now) >= $quantity;
+        return $this->storageLimits[$type->value] ?? $type->getStorageKind()->getDefaultLimitPercent();
+    }
+
+    public function hasCustomStorageLimit(ResourceType $type): bool
+    {
+        return isset($this->storageLimits[$type->value]);
+    }
+
+    /**
+     * @throws InvalidStorageLimitException
+     */
+    public function setStorageLimitPercent(ResourceType $type, int $percent): void
+    {
+        if ($percent < 0 || $percent > 100) {
+            throw new InvalidStorageLimitException($percent);
+        }
+        $this->storageLimits = [...$this->storageLimits ?? [], $type->value => $percent];
+    }
+
+    /**
+     * T-257: Bestand, ab dem die Produktion dieses Rohstoffs pausiert. Der Anteil wächst mit
+     * der Lagerart.
+     */
+    public function getStorageLimitQuantity(ResourceType $type, ?DateTimeImmutable $now = null): int
+    {
+        $volume = $this->getStorageVolumeCapacity($type->getStorageKind(), $now) * $this->getStorageLimitPercent($type) / 100;
+
+        return (int) floor($volume / ResourceVolumeConfig::getMultiForResource($type));
+    }
+
+    /**
+     * T-257: Wie viele von `quantity` Einheiten die Produktion noch einlagern darf: begrenzt
+     * durch die Lagerart und die Grenze des Rohstoffs. Gutschriften aus Entladen, Recycling
+     * und Erstattung begrenzt nur `maxAddableQuantity()`.
+     */
+    public function maxProducibleQuantity(ResourceType $type, int $quantity, ?DateTimeImmutable $now = null): int
+    {
+        $stored = 0;
+        foreach ($this->resources as $resource) {
+            if ($resource->getType() === $type) {
+                $stored = $resource->getAmount();
+            }
+        }
+        $room = max(0, $this->getStorageLimitQuantity($type, $now) - $stored);
+
+        return min($this->maxAddableQuantity($type, $quantity, $now), $room);
     }
 
     /**

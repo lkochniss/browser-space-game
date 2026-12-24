@@ -186,19 +186,38 @@ cap(Art) = Art.getBaseVolume() + Σ building.getStorageVolume(Art, $now)
 | `getStorageVolumeUsed(StorageKind): int` | Σ Menge × m³ der Rohstoffe dieser Art |
 | `getStorageVolumeFree(StorageKind, ?now): int` | freier Platz, mindestens 0 |
 | `maxAddableQuantity(R, qty, ?now): int` | wie viel davon in das Lager der Art von R passt |
-| `canAddItem(R, qty, ?now): bool` | passt die ganze Menge? |
 
 `PlanetStatus::$storages` liefert Belegung und Grenze je Art, `BuildingStatus::$storageKinds` die Arten eines Depots.
 
 ### Volles Lager (T-213)
 
-Produktion pausiert, wenn das Lager ihrer Art voll ist: Vorkommen und Zutaten bleiben erhalten. Überschuss aus
+Produktion pausiert, wenn das Lager ihrer Art voll oder die Grenze des Rohstoffs erreicht ist: Vorkommen und Zutaten bleiben erhalten. Überschuss aus
 Recycling, Erstattung und Entladen verfällt. Die Grenze setzt `StockLedger` durch, siehe
 [resources.md](resources.md#bestandsänderungen-t-213).
 
-**Bekannte Lücke:** Erze, Kohle und Silizium teilen sich das Schüttgutlager. Füllen Eisen und Kohle es, bekommen
-Kupfer und Silizium nur Platz, wenn Schüttgut verbraucht wird. Die heutigen Startvorkommen (zusammen rund
-7.400 m³) sind irgendwann leer, dann schafft jeder Verbrauch bleibend Platz. Bei deutlich größeren Vorkommen nicht.
+### Grenze je Rohstoff
+
+Damit der erste Rohstoff eine geteilte Art nicht allein füllt, hat jeder Rohstoff je Planet eine Grenze in Prozent
+der Kapazität seiner Lagerart. Sie wächst mit dem Depot.
+
+- Vorgabe (`StorageKind::getDefaultLimitPercent()`): 25 % in Arten mit mehreren Rohstoffen (Schüttgutlager,
+  Lagerhaus), sonst 100 %. Im Grundlager sind das 625 Erz, 694 Kohle oder Silizium und 333 Barren.
+- Der Spieler setzt 0 bis 100 % mit `SetStorageLimitCommand(playerId, planetId, resource, percent)`. Andere Werte:
+  `InvalidStorageLimitException`. Fremder Planet: `PlanetNotFoundException`. Die Summe darf über 100 % liegen.
+- Die Grenze bremst nur die Produktion (`mine`, `refine`, `produce`). Entladen, Recycling und Erstattung begrenzt
+  allein die Lagerart. Ein Bestand über der Grenze bleibt, bis er verbraucht ist, pausiert die Produktion.
+- `planets.storage_limits` (JSON, Rohstoff → Prozent) enthält nur gesetzte Werte. `NULL` heißt: überall die Vorgabe.
+- Kostet ein Bau mehr als die Grenze, muss der Spieler sie erhöhen oder ein Depot bauen (z. B. `TRANSPORT_LARGE`:
+  1000 IRON_BAR, Vorgabe im Grundlager 333).
+
+| Methode auf `Planet` | Zweck |
+|----------------------|-------|
+| `getStorageLimitPercent(R): int` | gesetzter Wert oder Vorgabe |
+| `setStorageLimitPercent(R, percent)` | setzen, 0 bis 100 |
+| `getStorageLimitQuantity(R, ?now): int` | Grenze als Menge, abgerundet |
+| `maxProducibleQuantity(R, qty, ?now): int` | wie viel die Produktion noch einlagern darf (Lagerart und Grenze) |
+
+`PlanetStatus::$storageLimits` liefert je Rohstoff Prozent, Bestand, Grenze und ob der Spieler sie gesetzt hat.
 
 ## Defense-Buildings (T-068)
 

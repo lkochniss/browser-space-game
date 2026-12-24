@@ -10,6 +10,7 @@ use App\Fleet\Repository\FleetRepository;
 use App\Player\Model\Player;
 use App\Research\Repository\ActiveResearchRepository;
 use App\Research\Repository\PlayerResearchRepository;
+use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StorageKind;
 use App\Ship\Repository\ShipRepository;
 
@@ -65,6 +66,11 @@ readonly class StateSnapshotter
                 ];
             }
 
+            $storageLimits = [];
+            foreach (ResourceType::cases() as $type) {
+                $storageLimits[$type->value] = $planet->getStorageLimitPercent($type);
+            }
+
             $deposits = [];
             foreach ($planet->getResourceDeposits() as $d) {
                 $deposits[] = [
@@ -82,6 +88,7 @@ readonly class StateSnapshotter
                 'system_id' => (string) ($planet->getSolarSystem()?->getId() ?? ''),
                 'resources' => $resources,
                 'storage' => $storage,
+                'storage_limits' => $storageLimits,
                 'pop' => [
                     'total' => $pop->getTotal(),
                     'assigned' => $pop->getAssigned(),

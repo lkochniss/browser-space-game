@@ -30,6 +30,20 @@ enum StorageKind: string
         };
     }
 
+    /**
+     * Vorgabe für die Grenze eines Rohstoffs in Prozent dieser Lagerart: teilen sich mehrere
+     * die Art, soll keiner sie allein füllen.
+     */
+    public function getDefaultLimitPercent(): int
+    {
+        $resources = array_filter(
+            ResourceType::cases(),
+            fn (ResourceType $type): bool => $type->getStorageKind() === $this,
+        );
+
+        return count($resources) > 1 ? 25 : 100;
+    }
+
     public function getLabel(): string
     {
         return match ($this) {

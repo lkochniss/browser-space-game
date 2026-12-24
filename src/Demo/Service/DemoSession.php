@@ -44,6 +44,11 @@ readonly class DemoSession
         'storage_kinds' => 'CLOB',
     ];
 
+    /** T-257: Spalten von `planets`, die Spielständen von vorher fehlen dürfen. */
+    private const ADDED_PLANET_COLUMNS = [
+        'storage_limits' => 'CLOB',
+    ];
+
     public function __construct(
         private EntityManagerInterface $em,
         private PlayerRepository $playerRepository,
@@ -93,6 +98,7 @@ readonly class DemoSession
         $this->addMissingWorldClock();
         $this->addMissingShipColumns();
         $this->addMissingBuildingColumns();
+        $this->addMissingPlanetColumns();
 
         return $this->playerRepository->findAll()[0] ?? null;
     }
@@ -235,6 +241,21 @@ readonly class DemoSession
     }
 
     /**
+     * T-257: Ohne Eintrag gelten die Vorgaben für die Lagergrenzen.
+     */
+    private function addMissingPlanetColumns(): void
+    {
+        if (!$this->mayChangeSchema()) {
+            return;
+        }
+        foreach ($this->missingColumns('planets', self::ADDED_PLANET_COLUMNS) as $column => $type) {
+            $this->em->getConnection()->executeStatement(
+                sprintf('ALTER TABLE planets ADD COLUMN %s %s DEFAULT NULL', $column, $type),
+            );
+        }
+    }
+
+    /**
      * @param array<string, string> $added Spaltenname => SQL-Typ
      *
      * @return array<string, string> die davon fehlenden Spalten
@@ -251,7 +272,7 @@ readonly class DemoSession
 
     /**
      * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
-     * werden die Weltuhr-Tabelle und die Spalten aus T-213 (Schiffe) und T-257 (Gebäude).
+     * werden die Weltuhr-Tabelle und die Spalten aus T-213 (Schiffe) und T-257 (Gebäude, Planeten).
      *
      * @throws OutdatedSaveException
      */
@@ -262,7 +283,11 @@ readonly class DemoSession
         $expected = (new SchemaTool($this->em))
             ->getSchemaFromMetadata($this->em->getMetadataFactory()->getAllMetadata());
         $addableColumns = $this->mayChangeSchema()
-            ? ['ships' => self::ADDED_SHIP_COLUMNS, 'buildings' => self::ADDED_BUILDING_COLUMNS]
+            ? [
+                'ships' => self::ADDED_SHIP_COLUMNS,
+                'buildings' => self::ADDED_BUILDING_COLUMNS,
+                'planets' => self::ADDED_PLANET_COLUMNS,
+            ]
             : [];
         $optional = $this->em->getClassMetadata(WorldClock::class)->getTableName();
 

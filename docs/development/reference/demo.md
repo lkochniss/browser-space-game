@@ -26,7 +26,8 @@ php bin/console app:demo:run --env=demo --reset    # neu beginnen
 Die Uhr (`StoredClock`, siehe [tick.md](tick.md#weltuhr-t-199)) zeigt echte Zeit plus gespeicherten Offset:
 Vorspulen überlebt das Beenden, die Zeit läuft auch bei geschlossener Demo weiter. Reset setzt den Offset auf 0.
 Spielständen von vor T-199 fehlt die Tabelle `world_clock`, vor T-213 die Spalten `ships.home_planet_id` und
-`ships.cargo_pop_origins`, vor T-257 `buildings.storage_kinds`. `DemoSession::findPlayer()` ergänzt alles, der
+`ships.cargo_pop_origins`, vor T-257 `buildings.storage_kinds` und
+`planets.storage_limits` (leer: es gelten die Vorgaben). `DemoSession::findPlayer()` ergänzt alles, der
 Spielstand bleibt erhalten. Lagerhäuser werden zu Depots, deren Stufen als Schüttgutlager zählen. Bestände bleiben,
 auch über der neuen Grenze, ebenso zu viele belegte Bauplätze. Heimat alter
 Schiffe ist der Liegeplatz mit Raumwerft, sonst der Startplanet. Passagiere gelten als dort gebunden, außer der
@@ -77,7 +78,8 @@ Fehlerseite. Geprüft wird nur, ob gemappte Tabellen und Spalten vorhanden sind,
   - 900 IRON_ORE, 300 COAL, 200 COPPER_ORE, 200 SILICON, 100 IRON_BAR: reicht für die drei Versorger, das Labor und HQ L2
   - 300 W/F/O (ohne Versorger nach 20 bis 25 Ticks aufgebraucht, weil die Bevölkerung wächst)
 - Es passt je Lagerart ins Grundlager (T-257): 3.100 von 5.000 m³ Schüttgut, 150 von 2.000 m³ Lagerhaus,
-  Wasser 300 und Nahrung 360 von je 2.000 m³, Sauerstoff 90 von 1.000 m³
+  Wasser 300 und Nahrung 360 von je 2.000 m³, Sauerstoff 90 von 1.000 m³. Das Eisenerz liegt über seiner Grenze
+  von 25 %: Die Eisenmine pausiert, bis davon genug verbaut ist
 
 `DemoSession::ensureDemoGalaxyContent()` garantiert:
 - 1 AsteroidField (falls noch keiner) im Heimat-System
@@ -90,10 +92,11 @@ Fehlerseite. Geprüft wird nur, ob gemappte Tabellen und Spalten vorhanden sind,
 
 | Action | Backing-Command/Service |
 |--------|-------------------------|
-| Status | `PlayerStatusService` (Planet, Resources, Belegung je Lagerart, Pop, Buildings); Ships, Fleets, POIs liest der Command noch aus den Repositories |
+| Status | `PlayerStatusService` (Planet, Resources, Belegung je Lagerart, Lagergrenzen der vorhandenen oder eingestellten Rohstoffe, Pop, Buildings); Ships, Fleets, POIs liest der Command noch aus den Repositories |
 | **Goals** (T-082c) | `DemoGoalChecker` — 5 Mini-Quests mit ✓/✗ |
 | Galaxy Overview | `SolarSystemRepository` filterd auf entdeckte (T-018) |
 | Cancel Build | `CancelBuildCommand` |
+| Lagergrenzen | `SetStorageLimitCommand`: Planet, Rohstoff, dann 0 bis 100 % (T-257) |
 | Crew: Train / Assign / Boost | Crew-Commands |
 | Set Background | `SetPlayerBackgroundCommand` |
 | Build Building | `BuildBuildingCommand` mit Cost-Preview im Label; locked Buildings mit 🔒 + Forschungs-Reason (T-170). Beim Depot folgt die Frage nach der Lagerart (T-257) |

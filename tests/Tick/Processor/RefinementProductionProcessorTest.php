@@ -142,6 +142,7 @@ final class RefinementProductionProcessorTest extends TestCase
         // Free = 2 m³ = 1 bar. Verbrauchtes Erz schafft nur im Schüttgutlager Platz.
         $planet = $this->makePlanet(smelterLevel: 3, iron: 10, coal: 10);
         $planet->getResource(ResourceType::IRON_BAR)->setAmount(1432);
+        $planet->setStorageLimitPercent(ResourceType::IRON_BAR, 100);
 
         $this->processor->process($planet);
 
@@ -169,6 +170,7 @@ final class RefinementProductionProcessorTest extends TestCase
         // T-236: ohne Depot passt nur 1 Barren (siehe oben), mit fertigem Depot alle 3.
         $planet = $this->makePlanet(smelterLevel: 3, iron: 10, coal: 10);
         $planet->getResource(ResourceType::IRON_BAR)->setAmount(1432);
+        $planet->setStorageLimitPercent(ResourceType::IRON_BAR, 100);
         $warehouse = Building::createNewBuilding(BuildingType::DEPOT, StorageKind::WAREHOUSE);
         $warehouse->setFinishedAt(new \DateTimeImmutable('-1 minute'));
         $planet->addBuilding($warehouse);

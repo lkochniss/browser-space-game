@@ -28,6 +28,7 @@ use App\Fleet\Command\MoveFleetCommand;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FleetStatus;
 use App\GameState\Service\PlayerStatusService;
+use App\GameState\ValueObject\StorageLimitStatus;
 use App\GameState\ValueObject\StorageStatus;
 use App\Planet\Model\Planet;
 use App\POI\Model\AsteroidField;
@@ -37,6 +38,8 @@ use App\POI\Model\SpaceStation;
 use App\POI\Model\Wormhole;
 use App\POI\Repository\PoiRepository;
 use App\Planet\Command\ColonizePlanetCommand;
+use App\Planet\Command\SetStorageLimitCommand;
+use App\Planet\Exception\InvalidStorageLimitException;
 use App\Planet\Repository\PlanetRepository;
 use App\Probe\Service\ProbeCostConfig;
 use App\Player\Model\Player;
@@ -202,6 +205,7 @@ class InteractiveDemoCommand extends Command
                     'Build Building' => $this->buildBuilding($io, $player),
                     'Upgrade Building' => $this->upgradeBuilding($io, $player),
                     'Cancel Build' => $this->cancelBuild($io, $player),
+                    'Lagergrenzen' => $this->setStorageLimit($io, $player),
                     'Build Ship' => $this->buildShip($io, $player),
                     'Build Probe' => $this->buildProbe($io, $player),
                     'Create Fleet' => $this->createFleet($io, $player),
@@ -286,6 +290,7 @@ class InteractiveDemoCommand extends Command
             'Build Building',
             'Upgrade Building',
             'Cancel Build',
+            'Lagergrenzen',
             'Build Ship',
             'Build Probe',
             'Create Fleet',
@@ -362,6 +367,14 @@ class InteractiveDemoCommand extends Command
             }
             // T-257: Belegung je Lagerart
             $io->text('  Lager: ' . implode(', ', array_map($this->storageLabel(...), $planet->storages)));
+            // T-257: Grenzen der Rohstoffe, die es hier gibt oder für die der Spieler eine gesetzt hat
+            $limits = array_filter(
+                $planet->storageLimits,
+                static fn (StorageLimitStatus $limit): bool => $limit->custom || isset($planet->resources[$limit->resource->value]),
+            );
+            if ($limits !== []) {
+                $io->text('  Lagergrenzen: ' . implode(', ', array_map($this->storageLimitLabel(...), $limits)));
+            }
 
             if ($planet->buildings !== []) {
                 $bLines = [];
@@ -700,6 +713,51 @@ class InteractiveDemoCommand extends Command
     private function storageLabel(StorageStatus $storage): string
     {
         return sprintf('%s %d/%d m³', $storage->kind->getLabel(), $storage->used, $storage->capacity);
+    }
+
+    private function storageLimitLabel(StorageLimitStatus $limit): string
+    {
+        return sprintf('%s %d %% (%d/%d)', $limit->resource->value, $limit->percent, $limit->amount, $limit->limit);
+    }
+
+    /**
+     * T-257: Bis zu welchem Anteil der Lagerart ein Rohstoff produziert wird.
+     */
+    private function setStorageLimit(SymfonyStyle $io, Player $player): bool
+    {
+        $planet = $this->choosePlayerPlanet($io, $player);
+        if ($planet === null) {
+            return true;
+        }
+
+        $choices = [];
+        foreach ($this->statusService->getStatus($player->getId())->planets as $status) {
+            if ($status->id !== (string) $planet->getId()) {
+                continue;
+            }
+            foreach ($status->storageLimits as $limit) {
+                $choices[$limit->resource->value] = $this->storageLimitLabel($limit);
+            }
+        }
+        $resource = ResourceType::from((string) $io->choice('Rohstoff', $choices));
+        $answer = trim((string) $io->ask(
+            sprintf('Grenze in %% von %s (0-100)', $resource->getStorageKind()->getLabel()),
+            (string) $planet->getStorageLimitPercent($resource),
+        ));
+        $this->lastActionParams = [
+            'planet_id' => (string) $planet->getId(),
+            'resource' => $resource->value,
+            'percent' => $answer,
+        ];
+        $percent = filter_var($answer, FILTER_VALIDATE_INT);
+        if ($percent === false) {
+            throw new InvalidStorageLimitException($answer);
+        }
+
+        $this->bus->dispatch(new SetStorageLimitCommand($player->getId(), $planet->getId(), $resource, $percent));
+        $io->success(sprintf('%s wird bis %d %% von %s produziert.', $resource->value, $percent, $resource->getStorageKind()->getLabel()));
+
+        return true;
     }
 
     private function cancelBuild(SymfonyStyle $io, Player $player): bool

@@ -28,7 +28,8 @@ use Symfony\Contracts\Service\ResetInterface;
  * - Kein Bestand wird negativ.
  * - Gutschriften enden am Volumen der Lagerart (T-257), der Überschuss verfällt und steht in
  *   `pullOverflow()` für den Hinweis bereit.
- * - Produktion verliert nichts: Minen, Hütten und Versorger pausieren bei vollem Lager.
+ * - Produktion verliert nichts: Minen, Hütten und Versorger pausieren bei vollem Lager
+ *   und an der Grenze, die der Spieler für den Rohstoff setzt (T-257).
  * - Gebundene Bevölkerung (Besatzung, Passagiere) wird an ihrem Heimatplaneten
  *   freigegeben oder abgezogen, nie am Liegeplatz.
  *
@@ -108,8 +109,8 @@ class StockLedger implements ResetInterface
     }
 
     /**
-     * Ertrag ohne Einsatz (Wasser, Nahrung, Sauerstoff): was nicht ins Lager passt, wird
-     * nicht erzeugt. Anders als bei credit() verfällt nichts, also gibt es keinen Hinweis.
+     * Ertrag ohne Einsatz (Wasser, Nahrung, Sauerstoff): was nicht ins Lager passt oder über
+     * der Grenze des Rohstoffs liegt (T-257), wird nicht erzeugt. Anders als bei credit() verfällt nichts, also gibt es keinen Hinweis.
      *
      * @return int die tatsächlich erzeugte Menge
      */
@@ -117,7 +118,7 @@ class StockLedger implements ResetInterface
     {
         $this->requireNonNegative($amount);
 
-        return $this->credit($planet, $type, $planet->maxAddableQuantity($type, $amount, $now), $now);
+        return $this->credit($planet, $type, $planet->maxProducibleQuantity($type, $amount, $now), $now);
     }
 
     /**
@@ -153,7 +154,7 @@ class StockLedger implements ResetInterface
             foreach ($recipe->iterateInputs() as [$input, $perUnit]) {
                 $this->debit($planet, $input, $perUnit * $units);
             }
-            if ($planet->canAddItem($recipe->output, $units, $now)) {
+            if ($planet->maxProducibleQuantity($recipe->output, $units, $now) === $units) {
                 return $this->produce($planet, $recipe->output, $units, $now);
             }
             foreach ($recipe->iterateInputs() as [$input, $perUnit]) {

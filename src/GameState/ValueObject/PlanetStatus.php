@@ -33,6 +33,8 @@ readonly class PlanetStatus
         public float $powerRatio,
         /** @var list<StorageStatus> je Lagerart */
         public array $storages,
+        /** @var list<StorageLimitStatus> je Rohstoff */
+        public array $storageLimits,
     ) {
     }
 

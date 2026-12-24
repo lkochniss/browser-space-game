@@ -83,6 +83,7 @@ final class ResourceProductionProcessorTest extends TestCase
         // die Mine pausiert (T-213).
         $planet = $this->makePlanet(buildingLevel: 1, depositAmount: 10_000);
         $planet->getResource(ResourceType::IRON_ORE)->setAmount(2525);
+        $planet->setStorageLimitPercent(ResourceType::IRON_ORE, 100);
 
         $this->processor->process($planet);
 
@@ -96,6 +97,7 @@ final class ResourceProductionProcessorTest extends TestCase
         // → 5 IRON_ORE addable. Mine L1 will 10, fördert nur 5 (T-213).
         $planet = $this->makePlanet(buildingLevel: 1, depositAmount: 10_000);
         $planet->getResource(ResourceType::IRON_ORE)->setAmount(2520);
+        $planet->setStorageLimitPercent(ResourceType::IRON_ORE, 100);
 
         $this->processor->process($planet);
 
@@ -178,6 +180,7 @@ final class ResourceProductionProcessorTest extends TestCase
         // T-236: 2525 Erz füllen 5050 m³. Nur das fertige Depot (+1000) schafft Platz.
         $planet = $this->makePlanet(buildingLevel: 1, depositAmount: 1000);
         $planet->getResource(ResourceType::IRON_ORE)->setAmount(2525);
+        $planet->setStorageLimitPercent(ResourceType::IRON_ORE, 100);
         $this->addFinished($planet, BuildingType::DEPOT, 1);
 
         $this->processor->process($planet, new \DateTimeImmutable());

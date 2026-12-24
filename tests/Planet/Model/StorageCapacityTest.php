@@ -93,7 +93,6 @@ final class StorageCapacityTest extends TestCase
         $planet = Planet::generatePlanet(PlanetId::generate());
 
         // Base 5000 m³, IRON_ORE = 2 m³ → 2500 Einheiten max
-        self::assertTrue($planet->canAddItem(ResourceType::IRON_ORE, 100));
         self::assertSame(100, $planet->maxAddableQuantity(ResourceType::IRON_ORE, 100));
     }
 
@@ -113,6 +112,6 @@ final class StorageCapacityTest extends TestCase
         $planet->addResource(Resource::generateWithAmount(ResourceType::IRON_ORE, 2500));
 
         self::assertSame(0, $planet->getStorageVolumeFree(StorageKind::BULK));
-        self::assertFalse($planet->canAddItem(ResourceType::IRON_ORE, 1));
+        self::assertSame(0, $planet->maxAddableQuantity(ResourceType::IRON_ORE, 1));
     }
 }

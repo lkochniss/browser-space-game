@@ -9,6 +9,7 @@ use App\Common\Interface\ClockInterface;
 use App\GameState\ValueObject\BuildingStatus;
 use App\GameState\ValueObject\PlanetStatus;
 use App\GameState\ValueObject\PlayerStatus;
+use App\GameState\ValueObject\StorageLimitStatus;
 use App\GameState\ValueObject\StorageStatus;
 use App\Planet\Model\Planet;
 use App\Planet\Service\PlayerPlanetCapCalculator;
@@ -16,6 +17,7 @@ use App\Player\Exception\PlayerNotFoundException;
 use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
+use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StorageKind;
 use DateTimeImmutable;
 
@@ -98,6 +100,16 @@ readonly class PlayerStatusService
                     $planet->getStorageVolumeCapacity($kind, $now),
                 ),
                 StorageKind::cases(),
+            ),
+            storageLimits: array_map(
+                static fn (ResourceType $type): StorageLimitStatus => new StorageLimitStatus(
+                    $type,
+                    $planet->getStorageLimitPercent($type),
+                    $resources[$type->value] ?? 0,
+                    $planet->getStorageLimitQuantity($type, $now),
+                    $planet->hasCustomStorageLimit($type),
+                ),
+                ResourceType::cases(),
             ),
         );
     }

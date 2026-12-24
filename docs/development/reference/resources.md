@@ -126,6 +126,7 @@ Die tatsächliche Reihenfolge steht in [tick.md](tick.md#tick-reihenfolge-ist-st
 ## Storage
 
 Fünf Lagerarten je Planet mit eigener Grenze in m³ (T-257), siehe [buildings.md](buildings.md#lager-je-art-t-257).
+Dazu eine einstellbare Produktionsgrenze je Rohstoff, siehe [Grenze je Rohstoff](buildings.md#grenze-je-rohstoff).
 Die Base-Cap-Spalte je Kategorie oben ist seit T-177 ohne Wirkung. `app:debug:resource-volume` zeigt die Lagerart je Rohstoff.
 
 ## Volume-System (T-180 Foundation)
@@ -179,7 +180,7 @@ mit Namespace oder Alias) und Schreibzugriffe über SQL, DBAL, DQL und QueryBuil
 | `debit(planet, type, amount)` | Bucht genau die Menge ab oder wirft `InsufficientStockException`, ohne etwas zu ändern |
 | `consume(planet, type, amount)` | Bucht höchstens die Menge ab, liefert die verbrauchte |
 | `debitPlayer(player, type, amount)` | Über alle Planeten des Spielers, ganz oder gar nicht |
-| `produce(planet, type, amount, now)` | Wie `credit`, aber was nicht passt, wird nicht erzeugt: kein Hinweis |
+| `produce(planet, type, amount, now)` | Wie `credit`, aber höchstens bis zur Grenze des Rohstoffs. Was nicht passt, wird nicht erzeugt: kein Hinweis |
 | `mine(planet, deposit, amount, now)` | Vorkommen → Lager, höchstens was passt. Das Vorkommen sinkt nur um diese Menge |
 | `refine(planet, recipe, units, now)` | Zutaten → Erzeugnis, höchstens was danach passt. Liefert die erzeugten Einheiten |
 | `createDeposit(planet, type, amount)` | Legt ein neues Vorkommen an |
@@ -189,7 +190,7 @@ mit Namespace oder Alias) und Schreibzugriffe über SQL, DBAL, DQL und QueryBuil
 
 - `$now` ist immer die Spielzeit, sonst zählen gerade fertige Depots nicht mit.
 - **Überschuss verfällt** mit Hinweis bei Recycling, Abbruch-Erstattung und Entladen.
-- **Produktion pausiert** bei vollem Lager, ohne Hinweis: Minen, Hütten und Versorger erzeugen nur, was passt.
+- **Produktion pausiert** bei vollem Lager oder an der Grenze des Rohstoffs, ohne Hinweis: Minen, Hütten und Versorger erzeugen nur, was passt.
   Vorkommen und Zutaten sinken nur um den genutzten Teil.
 - Bei der Verhüttung zählt der Platz mit, den Zutaten derselben Lagerart freigeben (z. B. Eisenbarren → Stahl).
   Verbrauchtes Erz schafft keinen Platz für Barren: ist das Lagerhaus voll, pausiert die Hütte.
@@ -206,7 +207,7 @@ mit Namespace oder Alias) und Schreibzugriffe über SQL, DBAL, DQL und QueryBuil
 
 - `src/Resource/ValueObject/ResourceType.php` (Enum + getCategory + getStorageKind)
 - `src/Resource/ValueObject/ResourceCategory.php` (Enum)
-- `src/Resource/ValueObject/StorageKind.php` (Lagerarten, Grundlager, T-257)
+- `src/Resource/ValueObject/StorageKind.php` (Lagerarten, Grundlager, Vorgabe der Grenzen, T-257)
 - `src/Resource/ValueObject/RefinementRecipe.php` (VO)
 - `src/Resource/Service/ResourceProductionConfig.php` (Mining-Werte)
 - `src/Resource/Service/RefinementConfig.php` (Recipes)
