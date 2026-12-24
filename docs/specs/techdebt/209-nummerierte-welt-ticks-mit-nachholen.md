@@ -30,7 +30,7 @@ Ein vor der Tick-Grenze fertiges Gebäude liefert den vollen Ertrag dieses Ticks
 
 ## Open Questions
 
-Keine.
+Keine
 
 ## Acceptance Criteria
 
