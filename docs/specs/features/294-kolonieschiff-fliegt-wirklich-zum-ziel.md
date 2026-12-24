@@ -34,13 +34,13 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Kolonisieren startet einen Flug; die Kolonie entsteht erst bei Ankunft, Vorräte und Material gehen beim Abflug vom Abflugplaneten mit (Test)
-- [ ] In ein fremdes System geht das nur mit ftl_hyperdrive (Test)
-- [ ] Das Kolonieschiff braucht Tank nur für den Hinweg (Test)
-- [ ] Ist das Ziel bei Ankunft nicht mehr frei oder der Flug abgebrochen, geht weder Schiff noch Ladung verloren (Test)
-- [ ] Von einer neuen, versorgten Kolonie aus ist ein weiteres System erreichbar und kolonisierbar, das von der Heimat außer Reichweite liegt (Test)
-- [ ] Konsole zeigt Flugzeit und Fehlgrund vor dem Start (Test)
-- [ ] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
+- [x] Kolonisieren startet einen Flug; die Kolonie entsteht erst bei Ankunft, Vorräte und Material gehen beim Abflug vom Abflugplaneten mit (Test)
+- [x] In ein fremdes System geht das nur mit ftl_hyperdrive (Test)
+- [x] Das Kolonieschiff braucht Tank nur für den Hinweg (Test)
+- [x] Ist das Ziel bei Ankunft nicht mehr frei oder der Flug abgebrochen, geht weder Schiff noch Ladung verloren (Test)
+- [x] Von einer neuen, versorgten Kolonie aus ist ein weiteres System erreichbar und kolonisierbar, das von der Heimat außer Reichweite liegt (Test)
+- [x] Konsole zeigt Flugzeit und Fehlgrund vor dem Start (Test)
+- [x] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
 
 ## Manual Verification
 
@@ -62,7 +62,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -75,3 +75,5 @@ None
 - 2026-12-24 18:24 · base 7f2b2ad
 - 2026-12-24 18:24 · Ready → In Progress · delivery started, lean mode
 - 2026-12-24 18:40 · In Progress → In QA · dev done, 1267 green
+- 2026-12-24 18:43 · In QA → In Acceptance
+- 2026-12-24 18:43 · In Acceptance → Done

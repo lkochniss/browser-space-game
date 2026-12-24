@@ -38,11 +38,11 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Jedes System hat eine Position; neue und bestehende Spielstände (Test)
-- [ ] Ein Flug dauert 6 Stunden je Schritt, geteilt durch das Schiffstempo; im selben System wie bisher (Test)
-- [ ] Mindestens ein System liegt 1 Schritt von der Heimat, keines ohne Vorgänger in höchstens 2 Schritten (Test)
-- [ ] Alle Schiffe außer dem kleinen Transporter erreichen 2 Schritte hin und zurück, der kleine 1 Schritt, das Kolonieschiff 2 Schritte hin (Test je Typ)
-- [ ] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
+- [x] Jedes System hat eine Position; neue und bestehende Spielstände (Test)
+- [x] Ein Flug dauert 6 Stunden je Schritt, geteilt durch das Schiffstempo; im selben System wie bisher (Test)
+- [x] Mindestens ein System liegt 1 Schritt von der Heimat, keines ohne Vorgänger in höchstens 2 Schritten (Test)
+- [x] Alle Schiffe außer dem kleinen Transporter erreichen 2 Schritte hin und zurück, der kleine 1 Schritt, das Kolonieschiff 2 Schritte hin (Test je Typ)
+- [x] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
 
 ## Manual Verification
 
@@ -64,7 +64,11 @@ None
 
 ## Status
 
-`In QA`
+`Done`
+
+## Learnings
+
+- 2026-12-24 · qa · pitfall · Längere Flugzeiten ändern auch die Rückflugreserve: alte Stände mit dünnem Tank an fremden Planeten testen.
 
 ## Progress Log
 
@@ -73,3 +77,5 @@ None
 - 2026-12-24 18:24 · base 7f2b2ad
 - 2026-12-24 18:24 · Ready → In Progress · delivery started, lean mode
 - 2026-12-24 18:40 · In Progress → In QA · dev done, 1267 green
+- 2026-12-24 18:43 · In QA → In Acceptance
+- 2026-12-24 18:43 · In Acceptance → Done

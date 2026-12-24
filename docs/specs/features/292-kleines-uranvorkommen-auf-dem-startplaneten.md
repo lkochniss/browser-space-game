@@ -34,9 +34,9 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Ein neuer Startplanet hat ein kleines Uranvorkommen; bestehende Spielstände bekommen es genau einmal (Test)
-- [ ] Vom echten Start aus ist ftl_hyperdrive nur mit Vorkommen des Startplaneten erforschbar, inklusive genug Bauplätzen (Test ohne Guthaben von außen)
-- [ ] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
+- [x] Ein neuer Startplanet hat ein kleines Uranvorkommen; bestehende Spielstände bekommen es genau einmal (Test)
+- [x] Vom echten Start aus ist ftl_hyperdrive nur mit Vorkommen des Startplaneten erforschbar, inklusive genug Bauplätzen (Test ohne Guthaben von außen)
+- [x] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
 
 ## Manual Verification
 
@@ -58,7 +58,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -71,3 +71,5 @@ None
 - 2026-12-24 18:24 · base 7f2b2ad
 - 2026-12-24 18:24 · Ready → In Progress · delivery started, lean mode
 - 2026-12-24 18:40 · In Progress → In QA · dev done, 1267 green
+- 2026-12-24 18:43 · In QA → In Acceptance
+- 2026-12-24 18:43 · In Acceptance → Done
