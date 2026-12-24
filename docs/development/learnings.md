@@ -146,3 +146,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 261 | sonnet | qa | fit | - | right: mechanisch |
 | 2026-12-24 | 263 | sonnet | dev | pitfall | - | Konsolentests mit vollem Auswahltext brechen, wenn das Label einen Zusatz bekommt (Endlosschleife bis Speicherende): Index wählen. |
 | 2026-12-24 | 263 | sonnet | dev | fit | - | right: Sparmodus |
+| 2026-12-24 | 263 | sonnet | qa | fit | - | right: Konsole und kleiner Dienst |

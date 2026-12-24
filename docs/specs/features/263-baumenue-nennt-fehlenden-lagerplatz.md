@@ -34,10 +34,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Im Baumenü der Konsole sind Gebäude, Schiffe, Sonden und Forschungen markiert, deren Kosten über der Grenze eines Rohstoffs liegen (Test)
-- [ ] Wird eine solche Aktion wegen fehlender Rohstoffe abgelehnt, nennt die Meldung Rohstoff, Grenze und ob die Grenze anzuheben oder das Depot der Art auszubauen ist (Test)
-- [ ] Liegen die Kosten unter der Grenze, erscheint kein Hinweis (Test)
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben den Hinweis
+- [x] Im Baumenü der Konsole sind Gebäude, Schiffe, Sonden und Forschungen markiert, deren Kosten über der Grenze eines Rohstoffs liegen (Test)
+- [x] Wird eine solche Aktion wegen fehlender Rohstoffe abgelehnt, nennt die Meldung Rohstoff, Grenze und ob die Grenze anzuheben oder das Depot der Art auszubauen ist (Test)
+- [x] Liegen die Kosten unter der Grenze, erscheint kein Hinweis (Test)
+- [x] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben den Hinweis
 
 ## Manual Verification
 
@@ -59,12 +59,13 @@ Planet mit Grundlager; Bau mit 1000 Eisenbarren.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-24 · dev · pitfall · Konsolentests mit vollem Auswahltext brechen, wenn das Label einen Zusatz bekommt (Endlosschleife bis Speicherende): Index wählen.
 - 2026-12-24 · dev · fit · right: Sparmodus
+- 2026-12-24 · qa · fit · right: Konsole und kleiner Dienst
 
 ## Progress Log
 
@@ -73,3 +74,5 @@ Planet mit Grundlager; Bau mit 1000 Eisenbarren.
 - 2026-12-24 16:30 · base 3f90a2b
 - 2026-12-24 16:30 · Ready → In Progress · delivery started, lean mode
 - 2026-12-24 16:33 · In Progress → In QA · dev done, 1159 green
+- 2026-12-24 16:33 · In QA → In Acceptance · QA pass: 1159 tests
+- 2026-12-24 16:33 · In Acceptance → Done
