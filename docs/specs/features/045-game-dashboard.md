@@ -44,7 +44,12 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2026-12-24 · dev · pitfall · Keine eigene Testmethode status(): kollidiert mit TestCase::status() und bricht paratest ab.
+- 2026-12-24 · dev · fit · right: Anzeige
 
 ## Progress Log
 
@@ -53,3 +58,4 @@ None
 - 2026-12-24 16:44 · Blocked → Ready · blockers done
 - 2026-12-24 16:44 · base e7792be
 - 2026-12-24 16:44 · Ready → In Progress · delivery started, lean mode
+- 2026-12-24 16:46 · In Progress → In QA · dev done, 1169 green
