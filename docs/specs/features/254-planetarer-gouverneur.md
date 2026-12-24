@@ -47,6 +47,10 @@ Verwandt: [Crew](../../development/reference/crew.md) (Captain als begrenzter Sp
 
 Bei einer Revolte wird der Planet zum NPC-Planeten und muss zurückerobert werden. (User)
 
+### 2026-12-24 · Heimatplanet
+
+Der Heimatplanet muss selbst verwaltet werden: er bekommt keinen Gouverneur und kann nicht revoltieren. So bleibt immer eine Basis zur Rückeroberung. (User)
+
 ## Open Questions
 
 - Welche Aufträge gibt es zum Start, und was tut ein Gouverneur je Auftrag genau?
@@ -60,7 +64,6 @@ Bei einer Revolte wird der Planet zum NPC-Planeten und muss zurückerobert werde
 - Grenze: Ein Gouverneur darf keine Sackgasse bauen (siehe 219).
 - Revolte: Wovon hängt die Wahrscheinlichkeit ab?
 - Revolte: Was ist mit Gebäuden, Beständen, Flotten und dem Gouverneur nach dem Abfall?
-- Kann der Heimatplanet oder der letzte Planet revoltieren? Er darf nicht ohne Weg zur Rückeroberung enden (siehe 219).
 - Übergang: Wie lange dauert der Malus, wie stark ist er, und gilt er auch ohne Nachfolger (Planet wieder selbst verwaltet)?
 
 ## Acceptance Criteria
