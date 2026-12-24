@@ -1,6 +1,7 @@
 ---
 title: "Spielläufe"
 date: 2026-12-24
+description: "Simulierte Partien, Befunde und offene Punkte"
 ---
 
 # Spielläufe

@@ -152,3 +152,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 242 | sonnet | qa | fit | Demo | right: kleiner Fix |
 | 2026-12-24 | 035 | sonnet | dev | pitfall | User | php -S braucht public/index.php als Router, sonst 404 für /assets; Tailwind scannt nur templates/ und assets/controllers/. |
 | 2026-12-24 | 035 | sonnet | dev | fit | User | right: Sparmodus |
+| 2026-12-24 | 035 | sonnet | qa | fit | User | right: Standard-Stack |

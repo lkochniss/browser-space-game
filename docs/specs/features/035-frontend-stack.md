@@ -34,18 +34,19 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Die Startseite lädt ein gebautes Stylesheet (Test)
-- [ ] Ein Befehl im Handbuch baut die Assets; die Tests laufen auf frischem Klon ohne Handarbeit
-- [ ] Eine leere `assets/controllers/`-Struktur ist eingebunden
+- [x] Die Startseite lädt ein gebautes Stylesheet (Test)
+- [x] Ein Befehl im Handbuch baut die Assets; die Tests laufen auf frischem Klon ohne Handarbeit
+- [x] Eine leere `assets/controllers/`-Struktur ist eingebunden
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-24 · dev · pitfall · php -S braucht public/index.php als Router, sonst 404 für /assets; Tailwind scannt nur templates/ und assets/controllers/.
 - 2026-12-24 · dev · fit · right: Sparmodus
+- 2026-12-24 · qa · fit · right: Standard-Stack
 
 ## Progress Log
 
@@ -55,3 +56,5 @@ None
 - 2026-12-24 16:37 · base abdcd97
 - 2026-12-24 16:37 · Ready → In Progress · delivery started, lean mode
 - 2026-12-24 16:42 · In Progress → In QA · dev done, 1165 green
+- 2026-12-24 16:44 · In QA → In Acceptance · QA pass: 1165 tests
+- 2026-12-24 16:44 · In Acceptance → Done
