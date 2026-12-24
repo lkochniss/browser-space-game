@@ -65,7 +65,7 @@ Keine
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Progress Log
 
@@ -73,3 +73,4 @@ Keine
 - 2026-12-24 18:43 · Draft → Ready · from dev and QA of 294
 - 2026-12-24 18:43 · base 76f6e70
 - 2026-12-24 18:43 · Ready → In Progress · delivery started, lean mode
+- 2026-12-24 18:53 · In Progress → In QA · dev done, 1276 green

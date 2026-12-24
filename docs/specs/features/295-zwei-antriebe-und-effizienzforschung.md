@@ -66,7 +66,11 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2026-12-24 · dev · pitfall · Alte Spielstände: SQLite kann keine Spalte mit Fremdschlüssel droppen; Testmuster rebuildFleetsAsBefore295() in DriveTest.
 
 ## Progress Log
 
@@ -74,3 +78,4 @@ None
 - 2026-12-24 18:42 · Draft → Ready · user agreed 2026-12-24
 - 2026-12-24 18:43 · base 76f6e70
 - 2026-12-24 18:43 · Ready → In Progress · delivery started, lean mode
+- 2026-12-24 18:53 · In Progress → In QA · dev done, 1276 green
