@@ -1,0 +1,65 @@
+---
+title: "Spielstart ohne Demo-Guthaben ist unspielbar"
+date: 2026-12-24
+description: "B1: kein Strom, keine Kohle, kein Eisen; die Bevölkerung stirbt nach wenigen Ticks"
+---
+
+# 222 — Spielstart ohne Demo-Guthaben ist unspielbar
+
+## Type, Epic, Domain
+
+- **Type**: Bug
+- **Epic**: Game Integrity
+- **Domain**: Player
+- **Blocked By**: None
+- **Dev Model**: sonnet
+
+## Summary
+
+B1: kein Strom, keine Kohle, kein Eisen; die Bevölkerung stirbt nach wenigen Ticks.
+
+## Context
+
+Nachgestellt: Claim ohne Demo-Buff, 50 Ticks später Bevölkerung 0 und Eisen 0. Strom 0 von 4, weil nur HUB Strom erzeugt; HUB kostet Eisen und Kohle. Quelle: [Architektur-Review](../../development/architecture-review-2026-12-24.md).
+
+## Decisions
+
+Noch keine, wird im Refinement entschieden.
+
+## Open Questions
+
+- Was bekommt ein Startplanet? Empfehlung: ein fertiger HUB, kleines Kohle-Deposit, Startbestand für die drei Versorgungsgebäude.
+
+## Acceptance Criteria
+
+- [ ] Zuerst ein Regressionstest, der ohne Fix fehlschlägt: nach Claim und 100 Ticks ist Eisen 0
+- [ ] Nach dem Claim kann ein Spieler ohne Zusatzguthaben die ersten Gebäude bauen und überlebt 100 Ticks mit den nötigen Bauaktionen (Test)
+- [ ] Volle Testsuite grün
+- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+| PHPUnit je AC | siehe ACs |
+
+## Fixtures Needed
+
+Werden im Refinement festgelegt.
+
+## Status
+
+`Draft`
+
+## Progress Log
+
+- 2026-12-24 09:30 · created as Draft

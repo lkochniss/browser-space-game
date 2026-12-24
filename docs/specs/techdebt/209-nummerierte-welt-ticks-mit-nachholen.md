@@ -1,0 +1,68 @@
+---
+title: "Nummerierte Welt-Ticks mit Nachholen"
+date: 2026-12-24
+description: "advanceTo(now) verarbeitet jeden fälligen Tick genau einmal, chronologisch, mit fester Processor-Reihenfolge"
+---
+
+# 209 — Nummerierte Welt-Ticks mit Nachholen
+
+## Type, Epic, Domain
+
+- **Type**: TechDebt
+- **Epic**: Time Core
+- **Domain**: Tick
+- **Blocked By**: 199
+- **Dev Model**: opus
+
+## Summary
+
+advanceTo(now) verarbeitet jeden fälligen Tick genau einmal, chronologisch, mit fester Processor-Reihenfolge.
+
+## Context
+
+Heute ist ein Aufruf ein Tick. Zielmodell im [Architektur-Review](../../development/architecture-review-2026-12-24.md) (Abschnitt Zeitmodell).
+
+## Decisions
+
+Noch keine, wird im Refinement entschieden.
+
+## Open Questions
+
+- Zählt ein vor der Tick-Grenze fertiges Gebäude für den ganzen Tick? Empfehlung: ja, keine Teil-Ticks.
+
+## Acceptance Criteria
+
+- [ ] `1 × 24 h` vorspulen ergibt denselben Zustand wie `96 × 15 min` (Test)
+- [ ] Zweimal `advanceTo` mit derselben Zeit ändert nichts (Test)
+- [ ] Jeder Tick hat eine Nummer, wird in eigener Transaktion verarbeitet und nach Abbruch nachgeholt (Test)
+- [ ] Die Reihenfolge Renewables, Mining, Refining, Bevölkerung, Schiffsversorgung, Recycling wird aus dem echten Container geprüft
+- [ ] `app:simulate` stellt die Zeit vor dem Tick vor, nicht danach (`PlayerStartUpScenario`)
+- [ ] Zufall leitet sich aus Welt-Seed und Tick-Nummer ab (Test: gleicher Lauf, gleiches Ergebnis)
+- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+| PHPUnit je AC | siehe ACs |
+
+## Fixtures Needed
+
+Werden im Refinement festgelegt.
+
+## Status
+
+`Draft`
+
+## Progress Log
+
+- 2026-12-24 09:30 · created as Draft

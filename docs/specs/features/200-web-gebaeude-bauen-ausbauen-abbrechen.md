@@ -1,0 +1,68 @@
+---
+title: "Web: Gebäude bauen, ausbauen, abbrechen"
+date: 2026-12-24
+description: "Auf der Statusseite Gebäude bauen und ausbauen, laufende Aufträge abbrechen, mit Kosten und Sperrgrund"
+---
+
+# 200 — Web: Gebäude bauen, ausbauen, abbrechen
+
+## Type, Epic, Domain
+
+- **Type**: Feature
+- **Epic**: Web Demo
+- **Domain**: Building
+- **Blocked By**: 045
+- **Dev Model**: sonnet
+
+## Summary
+
+Auf der Statusseite Gebäude bauen und ausbauen, laufende Aufträge abbrechen, mit Kosten und Sperrgrund.
+
+## Context
+
+Konsole: `Build Building`, `Upgrade Building`, `Cancel Build`. Werte und Sperren siehe [buildings.md](../../development/reference/buildings.md), Regeln siehe [Frontend-Guideline](../../development/frontend-guideline.md).
+
+## Decisions
+
+Noch keine, wird im Refinement entschieden.
+
+## Open Questions
+
+None
+
+## Acceptance Criteria
+
+- [ ] Je Gebäudetyp zeigt die Seite Kosten, Bauzeit und, falls gesperrt, den Grund als Text
+- [ ] Bauen, Ausbauen und Abbrechen dispatchen dieselben Commands wie die Konsole (WebTestCase prüft den Zustand im Repository)
+- [ ] Domain-Exceptions erscheinen als Meldung, der Zustand bleibt unverändert (Test je: zu wenig Rohstoffe, Queue voll, gesperrt)
+- [ ] Jede Aktion ist POST mit CSRF-Token, fremde Planeten-ID wird abgelehnt (Test)
+- [ ] [manual] Im Browser ein Gebäude bauen und in der Liste sehen
+
+## Manual Verification
+
+Die `[manual]`-ACs.
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+| Abbruch-Exploit beheben | eigenes Bug-Ticket |
+| Ohne Neuladen | später |
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+| PHPUnit je AC | siehe ACs |
+
+## Fixtures Needed
+
+Werden im Refinement festgelegt.
+
+## Status
+
+`Draft`
+
+## Progress Log
+
+- 2026-12-24 09:30 · created as Draft

@@ -35,6 +35,9 @@ Die Tickets gingen von Produktion vor Verbrauch aus. Der Code verbraucht zuerst
 **Ein Lauf ist ein Tick**, unabhängig davon, wie viel Zeit vergangen ist. In der Demo liefert `+1d` genauso viel
 Produktion wie `+15min`. Bauzeiten, Flüge, Salvage und Forschung rechnen dagegen mit der Uhr.
 
+Das Zielmodell (Weltuhr, nummerierte Ticks, Echtzeit-Aufträge) steht im
+[Architektur-Review](../architecture-review-2026-12-24.md#zeitmodell-ziel-noch-nicht-gebaut).
+
 ## Globale Tick-Services (NICHT TickProcessorInterface)
 
 | Service | Aufruf in der Demo-CLI |

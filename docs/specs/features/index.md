@@ -43,8 +43,8 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [026b-wormhole-tech-validation.md](026b-wormhole-tech-validation.md) | Feature | Research & Tech-Tree | Research | Won't Fix | T-026, T-085 | Durch T-017b absorbiert (Fallback-Semantik statt Hard-Block, User-Decision) |
 | [026c-propulsion-type-field.md](026c-propulsion-type-field.md) | Feature | Ships & Fleet | Ship | Done | T-026 | Ship.propulsion (7 types) + research-gate beim Build + Speed-Multiplier-Stack mit ShipType |
 | [027-planetologie-research.md](027-planetologie-research.md) | Feature | Research & Tech-Tree | Research | Draft | T-013, T-025 | Planetologie-Forschung (Sondendetails + Terraform-Gate) |
-| [034-web-layer-bootstrap.md](034-web-layer-bootstrap.md) | Feature | Web Layer & Auth | User | Draft | None | Symfony Web-Layer (Controller, Routes, Error-Pages, Layout) |
-| [035-frontend-stack.md](035-frontend-stack.md) | Feature | Web Layer & Auth | User | Draft | T-034 | Tailwind + Stimulus + AssetMapper Setup |
+| [034-web-layer-bootstrap.md](034-web-layer-bootstrap.md) | Feature | Web Layer & Auth | User | Draft | None | Web-Grundgerüst: Controller, Layout, Startseite in der Demo-Umgebung |
+| [035-frontend-stack.md](035-frontend-stack.md) | Feature | Web Layer & Auth | User | Draft | 034 | Frontend-Stack: AssetMapper und Tailwind, Stimulus vorbereitet |
 | [036-user-entity-registration.md](036-user-entity-registration.md) | Feature | Web Layer & Auth | User | Draft | None | User-Entity + Registrierung |
 | [037-login-logout-security.md](037-login-logout-security.md) | Feature | Web Layer & Auth | User | Draft | T-036 | Login/Logout via Symfony Security |
 | [038-email-verification.md](038-email-verification.md) | Feature | Web Layer & Auth | User | Draft | T-036, T-040 | E-Mail-Verifizierung nach Registrierung |
@@ -53,8 +53,8 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [041-user-profile-settings.md](041-user-profile-settings.md) | Feature | Web Layer & Auth | User | Draft | T-037 | User-Settings (E-Mail/Passwort ändern, Präferenzen) |
 | [042-account-deletion-gdpr.md](042-account-deletion-gdpr.md) | Feature | Web Layer & Auth | User | Draft | T-041, T-043 | Account-Löschung + Datenexport (DSGVO) |
 | [043-user-vs-player-separation.md](043-user-vs-player-separation.md) | Feature | Web Layer & Auth | User | Draft | T-036 | User (Account) ≠ Player (Spielfigur) Trennung |
-| [044-tick-scheduler.md](044-tick-scheduler.md) | Feature | Web Layer & Auth | Tick | Draft | None | Tick automatisiert via Cron/Messenger |
-| [045-game-dashboard.md](045-game-dashboard.md) | Feature | Game UI | UI | Draft | T-035, T-037, T-043 | Hauptansicht für eingeloggten Spieler |
+| [044-tick-scheduler.md](044-tick-scheduler.md) | Feature | Web Layer & Auth | Tick | Draft | 210 | Tick-Scheduler als Wecker für advanceTo |
+| [045-game-dashboard.md](045-game-dashboard.md) | Feature | Game UI | UI | Draft | 035, 198 | Statusseite der Demo: Planet, Rohstoffe, Bevölkerung, Gebäude |
 | [046-onboarding-flow.md](046-onboarding-flow.md) | Feature | Web Layer & Auth | User | Draft | T-037, T-043 | Erstanmeldung → Spielername + Start-Planet |
 | [047-in-game-notifications.md](047-in-game-notifications.md) | Feature | Game UI | UI | Draft | T-043, T-045 | In-Game Benachrichtigungen (Glocken-Icon) |
 | [048-security-hardening.md](048-security-hardening.md) | Feature | Web Layer & Auth | Common | Draft | None | Health-Check + Security-Headers + Rate-Limit |
@@ -196,3 +196,21 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [181-resource-volume-debug-command.md](181-resource-volume-debug-command.md) | Feature | Storage Vision | Resource | Done | T-180 | `app:debug:resource-volume` Symfony-Command — Volume-Tabelle sortiert + Beispiel-Profile |
 | [183-station-generic-storage.md](183-station-generic-storage.md) | Feature | Storage Vision | POI | Blocked | T-180, T-177, T-023, T-185 | Station-Generic-Volume-Storage (analog T-177 Planet); blocked by T-177 + T-180 |
 | [184-docked-ship-supply-planet-only.md](184-docked-ship-supply-planet-only.md) | Feature | Storage Vision | Ship | Draft | None | Docked-Ship Life-Support nutzt nur Planet-Storage, kein Ship-Cargo-Fallback mehr (vereinfacht T-178-Cargo-Mental-Model) |
+| [198-gemeinsame-spielsitzung-fuer-konsole-und-web.md](198-gemeinsame-spielsitzung-fuer-konsole-und-web.md) | Feature | Web Demo | Demo | Draft | None | Spieler-Bootstrap, Zeit vorspulen und Status-Daten aus InteractiveDemoCommand in Services ziehen, die Web und Konsole nutzen |
+| [199-gespeicherte-weltuhr.md](199-gespeicherte-weltuhr.md) | Feature | Time Core | Tick | Draft | None | Eine persistierte Uhr mit Offset statt AdjustableClock ab Jetzt, damit Vorspulen Neustarts und Web-Requests überlebt |
+| [200-web-gebaeude-bauen-ausbauen-abbrechen.md](200-web-gebaeude-bauen-ausbauen-abbrechen.md) | Feature | Web Demo | Building | Draft | 045 | Auf der Statusseite Gebäude bauen und ausbauen, laufende Aufträge abbrechen, mit Kosten und Sperrgrund |
+| [201-web-zeit-vorspulen.md](201-web-zeit-vorspulen.md) | Feature | Web Demo | Tick | Draft | 045, 199 | Knöpfe +15 min, +1 h, +4 h, +1 Tag auf der Statusseite, Anzeige der Spielzeit und Restzeiten |
+| [202-web-forschung.md](202-web-forschung.md) | Feature | Web Demo | Research | Draft | 200 | Forschungsbaum mit Stand, Kosten, Voraussetzungen; Forschung starten inklusive Booster-Labs |
+| [203-web-schiffe-und-sonden-bauen.md](203-web-schiffe-und-sonden-bauen.md) | Feature | Web Demo | Ship | Draft | 200 | Schiffs- und Sondenbau mit Voraussetzungen, Liste der Schiffe mit Fracht |
+| [204-web-flotten-fracht-bergung-kolonisation.md](204-web-flotten-fracht-bergung-kolonisation.md) | Feature | Web Demo | Fleet | Draft | 200 | Flotten bilden und bewegen, laden und entladen, Salvage starten und stoppen, Planet kolonisieren |
+| [205-web-galaxie-uebersicht.md](205-web-galaxie-uebersicht.md) | Feature | Web Demo | SolarSystem | Draft | 200 | Liste der entdeckten Systeme mit Planeten und POIs |
+| [206-web-crew-und-herkunft.md](206-web-crew-und-herkunft.md) | Feature | Web Demo | Ship | Draft | 200 | Captain ausbilden, zuweisen, boosten; Spieler-Herkunft einmalig wählen |
+| [207-web-ziele-protokoll-zuruecksetzen.md](207-web-ziele-protokoll-zuruecksetzen.md) | Feature | Web Demo | Demo | Draft | 200 | Demo-Ziele anzeigen, Aktionen wie in der Konsole protokollieren, Demo zurücksetzen |
+| [208-konsole-kampf-trade-routes-reparatur-captain-skills.md](208-konsole-kampf-trade-routes-reparatur-captain-skills.md) | Feature | Demo CLI | Demo | Draft | None | Mechaniken, die nur in Tests laufen, ins Konsolen-Menü aufnehmen und TradeRouteProcessor beim Vorspulen aufrufen |
+| [214-ausbau-als-auftrag-mit-ziel-level.md](214-ausbau-als-auftrag-mit-ziel-level.md) | Feature | Building System | Building | Draft | 210 | Während des Ausbaus arbeitet das alte Level weiter, Abbruch stellt den alten Zustand her |
+| [243-versorgung-im-flug-und-sauerstoff.md](243-versorgung-im-flug-und-sauerstoff.md) | Feature | Ships & Fleet | Ship | Draft | 210 | Entscheiden und bauen: Verbrauchen Schiffe im Flug Vorräte, braucht die Bevölkerung Sauerstoff |
+| [244-konzeptideen-aus-dem-wiki-ohne-ticket-sichten.md](244-konzeptideen-aus-dem-wiki-ohne-ticket-sichten.md) | Feature | Concept | Game | Draft | None | Ideen aus den Notizen, die weder im Code noch in Tickets vorkommen: bauen, verschieben oder streichen |
+| [245-wiki-nachholen-wirtschaft.md](245-wiki-nachholen-wirtschaft.md) | Feature | Wiki | Docs | Draft | None | Rohstoffe, Erzeugnisse, Lager, Energie, Tick, Bevölkerung |
+| [246-wiki-nachholen-gebaeude-und-forschung.md](246-wiki-nachholen-gebaeude-und-forschung.md) | Feature | Wiki | Docs | Draft | None | Alle Gebäude, Bauregeln, Forschungsbaum, Verteidigung |
+| [247-wiki-nachholen-schiffe-flotten-kampf-crew-handel.md](247-wiki-nachholen-schiffe-flotten-kampf-crew-handel.md) | Feature | Wiki | Docs | Draft | None | Schiffsklassen, Fracht, Kampf, Captains, Trade-Routes |
+| [248-wiki-nachholen-galaxie-kolonisation-spieler.md](248-wiki-nachholen-galaxie-kolonisation-spieler.md) | Feature | Wiki | Docs | Draft | None | Erkundung, POIs, Planeten, Fraktionen, Spielereigenschaften |

@@ -43,3 +43,6 @@ Eingeloggter User braucht Settings-Page: E-Mail ändern (mit Verifikation), Pass
 
 Vor der Migration `Open` (noch nicht verfeinert).
 
+## Progress Log
+
+- 2026-12-24 09:30 · zurückgestellt: Login und Registrierung sind für die Demo nicht nötig (Vorgabe 2026-12-24)

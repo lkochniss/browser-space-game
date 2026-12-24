@@ -1,0 +1,65 @@
+---
+title: "Erreichbarkeit und Sackgassen ab echtem Start"
+date: 2026-12-24
+description: "Automatisch prüfen, dass vom Start ohne Demo-Guthaben jedes Gebäude, Schiff und jede Forschung erreichbar ist und kein Zustand ohne Ausweg entsteht"
+---
+
+# 219 — Erreichbarkeit und Sackgassen ab echtem Start
+
+## Type, Epic, Domain
+
+- **Type**: TechDebt
+- **Epic**: Game Integrity
+- **Domain**: Demo
+- **Blocked By**: 222, 198
+- **Dev Model**: opus
+
+## Summary
+
+Automatisch prüfen, dass vom Start ohne Demo-Guthaben jedes Gebäude, Schiff und jede Forschung erreichbar ist und kein Zustand ohne Ausweg entsteht.
+
+## Context
+
+Der echte Start ist unspielbar (B1). Siehe [Architektur-Review](../../development/architecture-review-2026-12-24.md), Punkt 6.
+
+## Decisions
+
+Noch keine, wird im Refinement entschieden.
+
+## Open Questions
+
+- Darf man sich selbst festfahren (z. B. Lager falsch füllen)? Empfehlung: nein, es gibt immer einen Ausweg (Abreißen, Verwerfen).
+
+## Acceptance Criteria
+
+- [ ] Ein Test geht vom Claim ohne Demo-Guthaben aus und zeigt für jedes Ziel einen Weg aus Aktionen
+- [ ] Nicht erreichbare Ziele werden namentlich gemeldet
+- [ ] Geprüfte Sackgassen: Strom null, Bevölkerung null, Rohstoff erschöpft, Lager voll mit dem falschen Gut, Slots voll
+- [ ] Jede Sackgasse hat einen Ausweg oder ein Bug-Ticket
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+| PHPUnit je AC | siehe ACs |
+
+## Fixtures Needed
+
+Werden im Refinement festgelegt.
+
+## Status
+
+`Draft`
+
+## Progress Log
+
+- 2026-12-24 09:30 · created as Draft

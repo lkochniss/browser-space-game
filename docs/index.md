@@ -16,4 +16,5 @@ Handel. Spiellogik und Konsolen-Demo sind vorhanden, das Web-Frontend fehlt noch
 | [Spiel-Wiki](wiki/index.md) | Spielidee und Spielersicht |
 | [Tickets](specs/index.md) | Features, Bugs, TechDebt |
 | [ADR](development/adr/index.md) | Entscheidungen |
+| [Architektur-Review](development/architecture-review-2026-12-24.md) | Fundamente, Zeitmodell, bekannte Fehler und Exploits |
 | [Frontend-Guideline](development/frontend-guideline.md) | Regeln für das Web-Frontend |

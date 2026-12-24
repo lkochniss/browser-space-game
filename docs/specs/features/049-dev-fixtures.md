@@ -45,3 +45,6 @@ Lokale Entwicklung braucht Demo-Daten: Test-User mit Player + Planeten + Resourc
 
 Vor der Migration `Open` (noch nicht verfeinert).
 
+## Progress Log
+
+- 2026-12-24 09:30 · Demo hängt nicht daran; fester Demo-Spieler kommt aus der Spielsitzung

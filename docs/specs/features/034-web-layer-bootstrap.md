@@ -1,7 +1,7 @@
 ---
 title: "034 — Symfony Web-Layer Bootstrap"
 date: 2026-12-24
-description: "Symfony Web-Layer (Controller, Routes, Error-Pages, Layout)"
+description: "Web-Grundgerüst: Controller, Layout, Startseite in der Demo-Umgebung"
 ---
 
 # T-034: Symfony Web-Layer Bootstrap
@@ -12,37 +12,34 @@ description: "Symfony Web-Layer (Controller, Routes, Error-Pages, Layout)"
 - **Blocked By**: None
 - **FX**: No
 - **MIG**: No
-- **Blocks**: T-035, T-036, T-045, T-047, T-048, T-050, T-053, T-054, T-055, T-056, T-160-T-165 (gesamter Frontend-Tree)
 
-## Description
+## Summary
 
-Aktuell nur CLI-Sim. `templates/base.html.twig` minimal, `src/Controller/` existiert nicht (obwohl `routes.yaml` darauf verweist). Vor jeder UI-Arbeit braucht das Projekt einen Web-Layer-Grundstock: Layout, Error-Pages, Home/Landing-Controller.
+Web-Grundgerüst: Controller, Layout, Startseite in der Demo-Umgebung.
 
-## AC
+## Context
 
-- [ ] `src/Controller/` existiert
-- [ ] `HomeController` mit `/` Route → einfache Landing-Page
-- [ ] `templates/base.html.twig` aufgewertet: Header, Nav-Stub, Footer-Slot, Flash-Messages-Block
-- [ ] Custom Error-Templates (`templates/bundles/TwigBundle/Exception/`): 404, 500, 403, 503 (Maintenance)
-- [ ] Routing-Setup verifiziert (`routes.yaml`, `routes/` falls genutzt)
-- [ ] `bin/console debug:router` zeigt Routes
-- [ ] `dev`-Server (`symfony serve` oder `php -S`) liefert Landing aus
+Erstes Ticket der kleinen Klick-Demo. Es gibt keine Route außer der Fehler-Vorschau, `src/Controller/` ist leer. Keine Anmeldung. Regeln: [Frontend-Guideline](../../development/frontend-guideline.md). Die Web-Demo nutzt wie die Konsole die Demo-Umgebung (`var/demo.db`).
 
-## Affected
+## Decisions
 
-- Neu: `src/Controller/HomeController.php`
-- `templates/base.html.twig`
-- Neu: `templates/home/index.html.twig`
-- Neu: `templates/bundles/TwigBundle/Exception/error*.html.twig`
+Vorschläge stehen im Context und in den Fragen, entschieden wird im Refinement.
 
 ## Open Questions
 
-1. AssetMapper oder Webpack Encore? (T-035 entscheidet — empfohlen: AssetMapper, Symfony 7 default)
-2. Locale-Strategie: nur DE, oder DE+EN von Anfang an? (T-056 i18n)
+- Nur Deutsch? Empfehlung: ja, Übersetzung (T-056) später.
+
+## Acceptance Criteria
+
+- [ ] `/` antwortet mit 200 und zeigt ein Layout mit Titel und Platz für Meldungen (WebTestCase)
+- [ ] Ein dokumentierter Befehl im Handbuch startet die Web-Demo auf der Demo-Datenbank, ohne MySQL
+- [ ] Konsole und Web sehen denselben Spielstand
+- [ ] [manual] Seite im Browser öffnen
 
 ## Status
 
 `Draft`
 
-Vor der Migration `Open` (noch nicht verfeinert).
+## Progress Log
 
+- 2026-12-24 09:30 · für die erste Web-Demo überarbeitet

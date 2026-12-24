@@ -44,3 +44,6 @@ Nach Registrierung: Verifizierungs-Mail mit signed URL. Klick → User aktiv. Nu
 
 Vor der Migration `Open` (noch nicht verfeinert).
 
+## Progress Log
+
+- 2026-12-24 09:30 · zurückgestellt: Login und Registrierung sind für die Demo nicht nötig (Vorgabe 2026-12-24)

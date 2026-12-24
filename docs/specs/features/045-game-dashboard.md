@@ -1,7 +1,7 @@
 ---
 title: "045 — Game-Dashboard (Hauptansicht)"
 date: 2026-12-24
-description: "Hauptansicht für eingeloggten Spieler"
+description: "Statusseite der Demo: Planet, Rohstoffe, Bevölkerung, Gebäude"
 ---
 
 # T-045: Game-Dashboard (Hauptansicht)
@@ -9,39 +9,37 @@ description: "Hauptansicht für eingeloggten Spieler"
 - **Type**: Feature
 - **Epic**: Game UI
 - **Domain**: UI
-- **Blocked By**: T-035, T-037, T-043
+- **Blocked By**: 035, 198
 - **FX**: No
 - **MIG**: No
-- **Depends on**: T-035, T-037, T-043
 
-## Description
+## Summary
 
-Eingeloggter Spieler braucht Übersicht: aktueller Planet, Resources, Buildings, Forschung, Flotten, nächster Tick. Hauptview unter `/game` oder `/play`.
+Statusseite der Demo: Planet, Rohstoffe, Bevölkerung, Gebäude.
 
-## AC
+## Context
 
-- [ ] `GameDashboardController` `/game`
-- [ ] Anzeige: Aktiver Planet (Resources, Pop, Buildings)
-- [ ] Tab-Nav: Planet | Forschung | Flotte | Galaxie
-- [ ] Stimulus-Auto-Refresh (Polling alle 30s) für Resource-Counter
-- [ ] Tick-Countdown bis zum nächsten Tick
-- [ ] Responsive Tailwind-Layout
+Erste sichtbare Seite mit Spieldaten, entspricht `Status` in der Konsole. Ein fester Spieler, kein Login, keine Tabs, kein Auto-Refresh.
 
-## Affected
+## Decisions
 
-- Neu: `src/Game/Controller/GameDashboardController.php`
-- Neu: `templates/game/dashboard.html.twig`
-- Neu: `assets/controllers/auto_refresh_controller.js`
+Vorschläge stehen im Context und in den Fragen, entschieden wird im Refinement.
 
 ## Open Questions
 
-1. Default-Tab beim Login? Vorschlag: Planet.
-2. Polling oder SSE/WebSocket (Mercure)? Vorschlag: Polling reicht für Browser-Game.
-3. Multi-Planet-Auswahl: Tab-Bar pro Planet oder Dropdown?
+- Planet-Auswahl bei mehreren Planeten? Empfehlung: alle untereinander.
+
+## Acceptance Criteria
+
+- [ ] Je Planet: Rohstoffe, Bevölkerung, Gebäude mit Level und Fertigstellung, Strom, Lager, Bauschlange, Slots
+- [ ] Die Werte stammen aus dem Status-Service der Spielsitzung (Test vergleicht Zahlen)
+- [ ] Ohne Spielstand wird der Demo-Spieler angelegt (Test)
+- [ ] [manual] Seite zeigt denselben Stand wie die Konsole
 
 ## Status
 
 `Draft`
 
-Vor der Migration `Open` (noch nicht verfeinert).
+## Progress Log
 
+- 2026-12-24 09:30 · für die erste Web-Demo überarbeitet

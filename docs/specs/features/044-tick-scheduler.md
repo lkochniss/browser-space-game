@@ -1,7 +1,7 @@
 ---
 title: "044 — Tick-Scheduler — Background-Worker"
 date: 2026-12-24
-description: "Tick automatisiert via Cron/Messenger"
+description: "Tick-Scheduler als Wecker für advanceTo"
 ---
 
 # T-044: Tick-Scheduler — Background-Worker
@@ -9,45 +9,37 @@ description: "Tick automatisiert via Cron/Messenger"
 - **Type**: Feature
 - **Epic**: Web Layer & Auth
 - **Domain**: Tick
-- **Blocked By**: None
+- **Blocked By**: 210
 - **FX**: No
 - **MIG**: No
-- **Depends on**: TD-032
 
-## Description
+## Summary
 
-Aktuell läuft Tick nur in `PlayerStartUpScenario` synchron. Browser-Game braucht Tick alle 15 min für ALLE Spieler — automatisiert. Optionen:
+Tick-Scheduler als Wecker für advanceTo.
 
-1. **Cron** ruft `tick:run` Command (einfachster Weg)
-2. **Symfony Messenger** mit Scheduler-Component
-3. **Kombi:** Cron triggert Messenger-Dispatch, Worker verarbeitet asynchron
+## Context
 
-## AC
+Der Scheduler ruft nur `advanceTo(now)` auf; die Welt führt eine Tick-Nummer, kein `lastTickAt` je System. Zeitmodell: [Architektur-Review](../../development/architecture-review-2026-12-24.md).
 
-- [ ] Entscheidung dokumentiert (`docs/decisions.md`)
-- [ ] `bin/console game:tick:run` Command — verarbeitet alle Player/SolarSystems
-- [ ] Idempotenz: doppeltes Ausführen pro Tick-Slot tut nichts (`lastTickAt` pro GameState/SolarSystem)
-- [ ] Lock gegen parallele Runs (`lock`-Component oder DB-Advisory-Lock)
-- [ ] Logging: pro Tick Anzahl verarbeitet, Dauer, Fehler
-- [ ] Falls Messenger: `messenger:consume` Worker-Definition + Supervisor-Doc
-- [ ] Health-Check (T-048) prüft "letzter Tick < 20min"
+## Decisions
 
-## Affected
-
-- Neu: `src/Tick/Command/RunTickCommand.php` (Console-Command)
-- Neu: `src/Tick/Service/TickScheduler.php`
-- evtl. `composer require symfony/messenger symfony/scheduler symfony/lock`
-- `docker-compose.yaml` (Worker-Service falls Messenger)
+Vorschläge stehen im Context und in den Fragen, entschieden wird im Refinement.
 
 ## Open Questions
 
-1. Cron-Only vs Messenger? Cron reicht initial. Messenger sinnvoll wenn Async-Aktionen wachsen (Schlachten, Mails, etc.).
-2. Lock-Backend: Datei, Redis, DB? Vorschlag: DB (`PdoStore`).
-3. Multi-Tenant-Tick: alles in einem Run, oder pro SolarSystem ein Job (parallelisierbar)?
+- Kann die Welt pausiert werden? Empfehlung: ja, Fälligkeiten verschieben sich.
+
+## Acceptance Criteria
+
+- [ ] Ein Command ruft `advanceTo(now)` auf und ist per Cron oder Messenger startbar
+- [ ] Zwei gleichzeitige Läufe verarbeiten keinen Tick doppelt (Test)
+- [ ] Nach Ausfall werden verpasste Ticks nachgeholt (Test)
+- [ ] Seitenaufrufe starten keinen Lauf
 
 ## Status
 
 `Draft`
 
-Vor der Migration `Open` (noch nicht verfeinert).
+## Progress Log
 
+- 2026-12-24 09:30 · für die erste Web-Demo überarbeitet
