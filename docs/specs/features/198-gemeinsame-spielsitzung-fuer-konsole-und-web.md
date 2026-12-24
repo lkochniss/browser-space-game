@@ -71,9 +71,18 @@ Werden im Refinement festgelegt.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-24 · dev · pitfall · TimeAdvanceService nutzt AdjustableClock konkret; in dev/prod ist ClockInterface eine andere Instanz (SystemClock): Ticket 199 muss das lösen.
+- 2026-12-24 · dev · gap · Build/Upgrade/CancelBuild-Commands tragen keine Spieler-ID: Ticket 200 braucht sie für die Besitzprüfung.
+- 2026-12-24 · dev · pitfall · DemoSession::schemaExists() wertet jeden Fehler als 'kein Schema': veraltete demo.db kann --reset scheitern lassen.
+- 2026-12-24 · dev · aha · Konsolen-Refactoring beweisen: Kopie ohne var/, gemeinsame demo.db, Menüeingaben per stdin, Zeitstempel normalisieren, diff.
+- 2026-12-24 · dev · fit · right: Reset-Schutz und Uhr brauchten Urteil
+
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
 - 2026-12-24 10:57 · Draft → Ready · refined with user: demo block
 - 2026-12-24 10:57 · base e5f74a6
 - 2026-12-24 10:57 · Ready → In Progress · delivery started
+- 2026-12-24 11:01 · dev done: DemoSession, TimeAdvanceService, PlayerStatusService; console output identical

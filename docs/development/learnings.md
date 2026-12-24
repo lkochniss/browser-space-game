@@ -1,0 +1,19 @@
+---
+title: "Delivery-Learnings"
+date: 2026-12-24
+description: "Probleme und Aha-Momente aus der Lieferung, Grundlage für Modellwahl und Dev-Hinweise in /ticket"
+---
+
+# Delivery-Learnings
+
+Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Nicht von Hand sortieren: neue Zeilen kommen unten an.
+
+## Log
+
+| Date | Ticket | Model | By | Kind | Area | Note |
+|------|--------|-------|----|------|------|------|
+| 2026-12-24 | 198 | opus | dev | pitfall | Demo | TimeAdvanceService nutzt AdjustableClock konkret; in dev/prod ist ClockInterface eine andere Instanz (SystemClock): Ticket 199 muss das lösen. |
+| 2026-12-24 | 198 | opus | dev | gap | Demo | Build/Upgrade/CancelBuild-Commands tragen keine Spieler-ID: Ticket 200 braucht sie für die Besitzprüfung. |
+| 2026-12-24 | 198 | opus | dev | pitfall | Demo | DemoSession::schemaExists() wertet jeden Fehler als 'kein Schema': veraltete demo.db kann --reset scheitern lassen. |
+| 2026-12-24 | 198 | opus | dev | aha | Demo | Konsolen-Refactoring beweisen: Kopie ohne var/, gemeinsame demo.db, Menüeingaben per stdin, Zeitstempel normalisieren, diff. |
+| 2026-12-24 | 198 | opus | dev | fit | Demo | right: Reset-Schutz und Uhr brauchten Urteil |
