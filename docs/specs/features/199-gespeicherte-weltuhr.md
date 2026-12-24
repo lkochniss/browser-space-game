@@ -34,11 +34,11 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Der Offset der Demo-Uhr wird gespeichert: nach Vorspulen um 1 h und Neustart zeigt die Uhr mindestens 1 h Vorsprung (Test)
-- [ ] Alle Services lesen die Zeit über `ClockInterface`, auch `BattleResolver` (heute Zeilen 67 und 128 daran vorbei)
-- [ ] Demo zurücksetzen setzt den Offset auf 0 (Test)
-- [ ] Vorspulen um 0 oder negative Sekunden wird abgelehnt und ändert nichts (Test)
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
+- [x] Der Offset der Demo-Uhr wird gespeichert: nach Vorspulen um 1 h und Neustart zeigt die Uhr mindestens 1 h Vorsprung (Test)
+- [x] Alle Services lesen die Zeit über `ClockInterface`, auch `BattleResolver` (heute Zeilen 67 und 128 daran vorbei)
+- [x] Demo zurücksetzen setzt den Offset auf 0 (Test)
+- [x] Vorspulen um 0 oder negative Sekunden wird abgelehnt und ändert nichts (Test)
+- [x] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
 
 ## Manual Verification
 
@@ -61,7 +61,7 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -70,6 +70,8 @@ Werden im Refinement festgelegt.
 - 2026-12-24 · dev · fit · right: Verdrahtung und alte Spielstände
 - 2026-12-24 · tester · aha · Private Aliase je Umgebung prüfen: tests/Common/ClockWiringTest.php (anonymer Kernel + CompilerPass).
 - 2026-12-24 · tester · fit · right: eine Klasse plus Verdrahtung
+- 2026-12-24 · qa · pitfall · 034 und 199 überschnitten sich in reference/demo.md: nach Uhr-Änderungen die Referenz nach 'Uhr' durchsuchen.
+- 2026-12-24 · qa · fit · right: nur eine Doku-Zeile offen
 
 ## Progress Log
 
@@ -79,3 +81,9 @@ Werden im Refinement festgelegt.
 - 2026-12-24 11:07 · Ready → In Progress · delivery started
 - 2026-12-24 11:10 · dev done: StoredClock with offset in world_clock, old saves keep working
 - 2026-12-24 11:12 · In Progress → In QA
+- 2026-12-24 11:14 · REJECTED by qa (1/2) · AC5: stale clock sentence in reference/demo.md web section
+- 2026-12-24 11:14 · In QA → In Progress · rework loop 1/2
+- 2026-12-24 11:14 · rework: PO fixed the single doc line, verified by grep, no second QA run
+- 2026-12-24 11:14 · In Progress → In QA
+- 2026-12-24 11:14 · In QA → In Acceptance · QA findings resolved (docs line); 784 tests green
+- 2026-12-24 11:14 · In Acceptance → Done

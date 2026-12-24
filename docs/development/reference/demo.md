@@ -46,7 +46,7 @@ alle anderen Services bekommen die Spieler-ID.
   `demo` und `test` erlaubt).
 - Die Startseite ruft `DemoSession::getOrCreatePlayer()` auf: fehlt der Spielstand, wird er wie bei der
   Konsole angelegt (Demo-Buff inklusive).
-- Die Uhr startet bei jedem Request auf der echten Zeit, wie beim Konsolenstart.
+- Die Uhr ist die gespeicherte Weltuhr (echte Zeit plus Offset, T-199), dieselbe wie in der Konsole.
 - Weitere Aktionen (Bauen, Forschung, Zeit vorspulen) sind im Web noch nicht gebaut. Die Regeln für
   den Aufbau der Seiten stehen in der [Frontend-Guideline](../frontend-guideline.md).
 
