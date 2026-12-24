@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resource\Service;
 
+use App\Planet\ValueObject\PlanetType;
 use App\Resource\ValueObject\ResourceType;
 
 class PopulationConsumptionConfig
@@ -24,6 +25,12 @@ class PopulationConsumptionConfig
     public function getPerCapita(ResourceType $resource): float
     {
         return $this->perCapita[$resource->value] ?? 0.0;
+    }
+
+    /** Bedarf von $people Menschen je Tick auf einem Planeten dieses Typs, aufgerundet. */
+    public function getDemandPerTick(ResourceType $resource, PlanetType $type, int $people): int
+    {
+        return (int) ceil($people * ($this->getPerCapita($resource) * $type->getConsumptionMultiplier($resource)));
     }
 
     public function getLogisticGrowthRate(): float

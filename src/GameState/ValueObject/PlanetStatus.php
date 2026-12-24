@@ -35,6 +35,8 @@ readonly class PlanetStatus
         public array $storages,
         /** @var list<StorageLimitStatus> je Rohstoff */
         public array $storageLimits,
+        /** @var list<SupplyWarning> T-259 */
+        public array $supplyWarnings,
     ) {
     }
 

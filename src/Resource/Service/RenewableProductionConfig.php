@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Resource\Service;
 
 use App\Building\ValueObject\BuildingType;
+use App\Planet\Model\Planet;
 use App\Resource\ValueObject\ResourceType;
+use DateTimeImmutable;
 
 /**
  * T-097a: Base-Production-Rate pro Tick und Level für Renewable-Producer.
@@ -29,5 +31,28 @@ class RenewableProductionConfig
             ['building' => BuildingType::AGRI_DOME, 'resource' => ResourceType::FOOD, 'baseRate' => 12],
             ['building' => BuildingType::ATMOSPHERIC_PROCESSOR, 'resource' => ResourceType::OXYGEN, 'baseRate' => 6],
         ];
+    }
+
+    /**
+     * Ertrag je Tick aus den fertigen Gebäuden, mit Strom-Drosselung (T-065) und ohne
+     * Lager-Obergrenze. Gemeinsam für Produktion und Versorgungswarnung (T-259).
+     */
+    public function getOutputPerTick(Planet $planet, ResourceType $resource, ?DateTimeImmutable $now = null): int
+    {
+        $output = 0;
+        foreach ($this->entries() as $entry) {
+            if ($entry['resource'] !== $resource) {
+                continue;
+            }
+            $totalLevel = 0;
+            foreach ($planet->getBuildings() as $building) {
+                if ($building->getType() === $entry['building']) {
+                    $totalLevel += $building->getEffectiveLevel($now);
+                }
+            }
+            $output += (int) floor($totalLevel * $entry['baseRate'] * $planet->getPowerThrottleRatio($now));
+        }
+
+        return $output;
     }
 }

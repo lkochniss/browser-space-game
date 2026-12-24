@@ -57,7 +57,7 @@ Fehlerseite. Geprüft wird nur, ob gemappte Tabellen und Spalten vorhanden sind,
 
 | Route | Controller | Inhalt |
 |-------|-----------|--------|
-| `GET /` (Name `home`) | `HomeController::index` | Titel, Hinweis, Spieler-ID des Demo-Spielers |
+| `GET /` (Name `home`) | `HomeController::index` | Titel, Hinweis, Spieler-ID des Demo-Spielers, [Versorgungswarnungen](population.md#versorgungswarnung-t-259) je Planet |
 
 - Start mit dem eingebauten PHP-Server: `APP_ENV=demo php -S 127.0.0.1:8000 -t public`
   (im Container siehe [HANDBOOK](../HANDBOOK.md#befehle)).
@@ -92,7 +92,7 @@ Fehlerseite. Geprüft wird nur, ob gemappte Tabellen und Spalten vorhanden sind,
 
 | Action | Backing-Command/Service |
 |--------|-------------------------|
-| Status | `PlayerStatusService` (Planet, Resources, Belegung je Lagerart, Lagergrenzen der vorhandenen oder eingestellten Rohstoffe, Pop, Buildings); Ships, Fleets, POIs liest der Command noch aus den Repositories |
+| Status | `PlayerStatusService` (Planet, Resources, Belegung je Lagerart, Lagergrenzen der vorhandenen oder eingestellten Rohstoffe, Pop, Buildings, [Versorgungswarnungen](population.md#versorgungswarnung-t-259), diese auch nach `Tick Forward`); Ships, Fleets, POIs liest der Command noch aus den Repositories |
 | **Goals** (T-082c) | `DemoGoalChecker` — 5 Mini-Quests mit ✓/✗ |
 | Galaxy Overview | `SolarSystemRepository` filterd auf entdeckte (T-018) |
 | Cancel Build | `CancelBuildCommand` |

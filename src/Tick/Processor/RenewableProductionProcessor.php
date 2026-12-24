@@ -34,26 +34,9 @@ readonly class RenewableProductionProcessor implements TickProcessorInterface
 
     public function process(Planet $planet, ?DateTimeImmutable $now = null): void
     {
-        // T-065 Power-Throttle: bei Unter-Versorgung drosselt Renewable-Produktion.
-        $powerThrottle = $planet->getPowerThrottleRatio($now);
-        if ($powerThrottle <= 0.0) {
-            return;
-        }
-
         foreach ($this->config->entries() as $entry) {
-            $totalLevel = 0;
-            foreach ($planet->getBuildings() as $b) {
-                if ($b->getType() !== $entry['building']) {
-                    continue;
-                }
-                $totalLevel += $b->getEffectiveLevel($now);
-            }
-            if ($totalLevel === 0) {
-                continue;
-            }
-
             // T-065: Power-Throttle wirkt vor der Lager-Obergrenze.
-            $produced = (int) floor($totalLevel * $entry['baseRate'] * $powerThrottle);
+            $produced = $this->config->getOutputPerTick($planet, $entry['resource'], $now);
             if ($produced <= 0) {
                 continue;
             }

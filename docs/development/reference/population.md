@@ -87,6 +87,30 @@ Die Schiffsversorgung ist davon nicht betroffen: ein Schiff ohne Vorrat stirbt s
 | VOLCANIC | 1.3 | 1.2 |
 | DESERT | 1.5 | 1.5 |
 
+## Versorgungswarnung (T-259)
+
+Das Wachstum läuft auch ohne ausreichende Versorger weiter. `SupplyForecastService`
+(`src/GameState/Service/`, nur lesend) warnt vorher; das Ergebnis steht in `PlanetStatus::$supplyWarnings`
+(`SupplyWarning`: `resource`, `ticksLeft`, `capNotCovered`). Je Planet und für Wasser und Nahrung getrennt,
+höchstens ein Eintrag je Gut:
+
+| Auslöser | Bedingung |
+|----------|-----------|
+| Vorrat (`ticksLeft` gesetzt) | Vorrat plus Produktion versorgen die heutige Bevölkerung weniger als 96 Ticks (`WARNING_TICKS`) voll. `ticksLeft` = Ticks ohne Mangel, auch 0 |
+| HUB-Grenze (`capNotCovered`) | Ertrag der fertigen Versorger je Tick < Bedarf bei `population.cap` |
+
+- „Heutiger Stand“: Bevölkerung, Gebäude (wirksame Stufe, Strom-Drosselung) und Schiffe bleiben gleich.
+  Laufende Bauten zählen nicht.
+- Fertige angedockte Schiffe zählen in beiden Auslösern mit (1 Wasser, 1 Nahrung je Tick).
+- Die Vorschau rechnet Tick für Tick wie die TickEngine, mit Grenze je Rohstoff und Lagerplatz.
+- Planeten ohne Bevölkerung warnen nicht. Sauerstoff wird nicht gewarnt.
+- Bedarf und Ertrag kommen aus denselben Methoden wie im Tick
+  (`PopulationConsumptionConfig::getDemandPerTick`, `RenewableProductionConfig::getOutputPerTick`).
+
+Anzeige: Konsolen-`Status` (je Planet), nach `Tick Forward` und auf der Web-Startseite
+(`[data-supply-warning="water|food"][data-warning-kind="stock|cap"]`). Ein neuer Demo-Start warnt sofort
+(noch 60 Ticks, keine Versorger).
+
 ## Cap-Berechnung (T-006)
 
 `Planet::BASE_POPULATION_CAP = 100`. Effektiver Cap = `BASE + Σ(building.type.populationCapBonusPerLevel * building.level)`.

@@ -32,6 +32,7 @@ readonly class PlayerStatusService
         private PlayerPlanetCapCalculator $planetCapCalculator,
         private BuildQueueCapCalculator $queueCapCalculator,
         private ClockInterface $clock,
+        private SupplyForecastService $supplyForecast,
     ) {
     }
 
@@ -111,6 +112,7 @@ readonly class PlayerStatusService
                 ),
                 ResourceType::cases(),
             ),
+            supplyWarnings: $this->supplyForecast->getWarnings($planet, $now),
         );
     }
 }

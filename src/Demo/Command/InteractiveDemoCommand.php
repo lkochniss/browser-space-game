@@ -28,6 +28,7 @@ use App\Fleet\Command\MoveFleetCommand;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FleetStatus;
 use App\GameState\Service\PlayerStatusService;
+use App\GameState\ValueObject\PlanetStatus;
 use App\GameState\ValueObject\StorageLimitStatus;
 use App\GameState\ValueObject\StorageStatus;
 use App\Planet\Model\Planet;
@@ -398,6 +399,7 @@ class InteractiveDemoCommand extends Command
                 $powerLine .= sprintf(' <fg=red>[POWER LOW — ratio %.2f]</>', $planet->powerRatio);
             }
             $io->text($powerLine);
+            $this->showSupplyWarnings($io, $planet);
         }
 
         // Ships across all planets
@@ -1192,8 +1194,25 @@ class InteractiveDemoCommand extends Command
             $result->researchCompleted,
             $result->crewTrained,
         ));
+        foreach ($this->statusService->getStatus($player->getId())->planets as $planet) {
+            $this->showSupplyWarnings($io, $planet, sprintf(' (Planet %s in %s)', $planet->id, $planet->systemName ?? '<no-system>'));
+        }
 
         return true;
+    }
+
+    /** T-259: Mangelwarnung aus dem Status, eine Zeile je Auslöser. */
+    private function showSupplyWarnings(SymfonyStyle $io, PlanetStatus $planet, string $where = ''): void
+    {
+        foreach ($planet->supplyWarnings as $warning) {
+            $good = $warning->resource === ResourceType::WATER ? 'Wasser' : 'Nahrung';
+            if ($warning->ticksLeft !== null) {
+                $io->text(sprintf('  <fg=red>WARNUNG %s%s: Vorrat und Produktion reichen noch %d Ticks.</>', $good, $where, $warning->ticksLeft));
+            }
+            if ($warning->capNotCovered) {
+                $io->text(sprintf('  <fg=red>WARNUNG %s%s: Die fertigen Versorger reichen nicht für die HUB-Grenze.</>', $good, $where));
+            }
+        }
     }
 
     private function doResearch(SymfonyStyle $io, Player $player): bool

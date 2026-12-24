@@ -2,6 +2,15 @@ Bevölkerung ist eine Kernzahl für den Wachstum eines [[Planet]]ens. Sie wird f
 
 Der Planet verbraucht pro [[Tick]] abhängig der Bevölkerung und des Planetentypens [[Wasser]] und [[Nahrung]]. Sollte zu wenig Nahrung oder Wasser in den Lagern existieren, wird der Bevölkerungswachstum pausiert oder es sterbe sogar Menschen. Zuerst wird damit die freie Bevölkerung reduziert, bis diese komplett aufgebraucht ist. Danach trifft es die in Gebäuden gebundene Bevölkerung. Die Gebäude arbeiten derzeit auch ohne sie weiter. Sobald die Versorgung reicht, wächst die Bevölkerung wieder. 
 
+## Versorgungswarnung
+
+Die Bevölkerung wächst auch dann bis zur Grenze, wenn die Versorger dafür nicht reichen. Deshalb warnt das Spiel vorher, für [[Wasser]] und [[Nahrung]] getrennt:
+
+- Vorrat und Produktion reichen keine 96 [[Tick]]s (einen Spieltag) mehr. Die Warnung nennt, wie viele noch bleiben.
+- Die fertigen Versorger könnten die Bevölkerung an der Grenze des Planeten nicht ernähren.
+
+Gerechnet wird mit dem heutigen Stand: Gebäude im Bau zählen noch nicht, angedockte [[Raumschiff]]e essen und trinken mit. Die Warnung steht im Status, erscheint nach dem Vorspulen und auf der Startseite. Gleich zu Spielbeginn ist sie zu sehen, weil noch keine Versorger stehen.
+
 ## Hunger
 
 Hunger wirkt langsam. Fehlt Wasser oder Nahrung, stirbt je [[Tick]] höchstens ein Hundertstel der Bevölkerung, mindestens aber ein Mensch. Fehlt nur ein Teil des Bedarfs, sterben entsprechend weniger. Fehlt beides, zählt der größere Mangel, die Toten werden nicht doppelt gezählt. Die Bevölkerung sinkt nur so weit, bis die vorhandene Versorgung für alle reicht.
