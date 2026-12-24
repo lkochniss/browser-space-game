@@ -16,7 +16,7 @@ description: "Eine unversorgte Kolonie hält ein bis zwei Tage durch, bevor sie 
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Eine unversorgte Kolonie stirbt in wenigen Stunden. Sie soll ein bis zwei Tage durchhalten.
 
 ## Context
 

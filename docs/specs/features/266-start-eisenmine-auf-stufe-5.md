@@ -16,7 +16,7 @@ description: "Die ersten Bauschritte dauern Minuten statt Stunden."
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Die ersten Bauschritte dauern Stunden. Eine schnellere Start-Mine bringt sie auf Minuten.
 
 ## Context
 

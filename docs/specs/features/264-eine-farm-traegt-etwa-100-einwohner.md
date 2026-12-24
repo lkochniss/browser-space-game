@@ -16,7 +16,7 @@ description: "Die Nahrungsproduktion wird verdoppelt."
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Eine Farm trägt nur etwa 55 Einwohner. Die Nahrungsproduktion wird verdoppelt.
 
 ## Context
 
