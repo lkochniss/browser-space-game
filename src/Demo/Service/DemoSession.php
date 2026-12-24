@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace App\Demo\Service;
 
-use App\Building\Model\Building;
-use App\Building\ValueObject\BuildingId;
-use App\Building\ValueObject\BuildingType;
-use App\Common\Interface\ClockInterface;
 use App\Common\Interface\CommandBusInterface;
 use App\Common\Model\WorldClock;
 use App\Demo\Exception\OutdatedSaveException;
@@ -43,7 +39,6 @@ readonly class DemoSession
         private PoiRepository $poiRepository,
         private FactionSeedService $factionSeed,
         private CommandBusInterface $bus,
-        private ClockInterface $clock,
         #[Autowire('%kernel.environment%')]
         private string $kernelEnv,
     ) {
@@ -200,7 +195,8 @@ readonly class DemoSession
     }
 
     /**
-     * T-082b/T-082e: Start-Planet bekommt Hub L1 + großzügigen Resource-Buff.
+     * T-082b/T-082e: Start-Planet bekommt einen großzügigen Resource-Buff.
+     * Gebäude (HQ, Hub, Eisenmine) kommen aus dem Claim.
      *
      * Day-1 soll flüssig spielbar sein: Tier-0-Bauten + erste Forschung möglich
      * ohne Mining-Tick abzuwarten + ohne Wasser/Nahrung-Sorge. Long-term-Survival
@@ -212,13 +208,6 @@ readonly class DemoSession
         if ($startPlanet === false) {
             return;
         }
-
-        $now = $this->clock->now();
-        // T-172: HQ wird via ClaimStartPlanet auto-built. Demo-Buff legt zusätzlich
-        // 1 HUB L1 als Wohnsiedlung an → Pop-Cap-Boost für Day-1.
-        $hub = new Building(BuildingId::generate(), BuildingType::HUB, 1);
-        $hub->setFinishedAt($now);
-        $startPlanet->addBuilding($hub, $now);
 
         // T-082e Resource-Buff für Day-1-Komfort:
         //   IRON_ORE   3000 — Tier-0-Bauten + Upgrades + Forschung

@@ -68,7 +68,7 @@ Fehlerseite. Geprüft wird nur, ob gemappte Tabellen und Spalten vorhanden sind,
 ## Demo-Buff (T-082b + T-082e)
 
 `DemoSession::applyDemoBuff()` nach jedem Neuanlegen des Spielers:
-- Zusätzlich zu HQ und Eisenmine (aus dem Claim) ein Hub L1, ohne den es keinen Strom gibt
+- Keine Gebäude: HQ, Hub und Eisenmine kommen aus dem Claim ([Startausstattung](player.md#startausstattung))
 - Resource-Buff für Day-1-Komfort:
   - 3000 IRON_ORE, 800 COAL, 400 COPPER_ORE, 300 SILICON, 200 IRON_BAR
   - 1500 W/F/O (genug bis Renewable-Producer T-097a stehen)

@@ -71,7 +71,7 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
 `ClaimStartPlanetCommand(playerId, planetId)` → `ClaimStartPlanetCommandService`:
 
 1. **Player anlegen** + claim Start-Planet (TERRAN/MEDIUM, hardcoded für Onboarding)
-2. **Start-Planet seeden** (T-001/T-002): 100 W/F/O initial, 50 Pop, IRON_ORE-Deposit 1000
+2. **Start-Planet seeden**, siehe [Startausstattung](#startausstattung)
 3. **Galaxy generieren** (T-007): 5 SolarSystems
    - System 0 = Start-System (enthält Start-Planet)
    - System 1-4 = random PlanetType+Size, eigener seedRandomPlanet
@@ -81,6 +81,26 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
    - **Wormhole-Pair** (T-085): 1 Paar zwischen 2 random Systems, FTL-Tier-2-Lock
 5. **Persistieren** (`em->flush`)
 6. **T-018**: `TelescopeDiscoveryService::markDiscovered($player, $homeSystem)` — Heimat-System sofort entdeckt
+
+## Startausstattung
+
+`ClaimStartPlanetCommandService::seedStartPlanet()` (T-222):
+
+| Was | Wert |
+|-----|------|
+| Gebäude, sofort fertig | HQ L1, HUB L1, IRON_MINE L1 |
+| Bevölkerung | 50 (Obergrenze 225) |
+| Bestand | 300 IRON_ORE, 100 WATER / FOOD / OXYGEN, COAL 0 |
+| Vorkommen | 1000 IRON_ORE, 300 COAL |
+
+- Die 300 IRON_ORE reichen für `water_reclaimer`, `agri_dome` und `atmospheric_processor` (je 100). Diese
+  baut der Spieler selbst. Ohne sie ist der Startvorrat nach etwa 20 Ticks verbraucht.
+- Der HUB liefert den Strom (75), ohne ihn fördert die Eisenmine nichts.
+- Die COAL-Bestandszeile muss vorhanden sein, sonst bricht der Tick mit Kohlemine ab.
+- **Offen:** Die Kohlemine braucht `basic_mining`, Forschung braucht ein `RESEARCH_LAB`, und dessen Kosten
+  (Silizium, Kupfer) sind ohne Forschung nicht förderbar. Vom Start aus ist das Kohlevorkommen deshalb noch
+  nicht nutzbar.
+- Spielstände von vorher werden nicht nachgerüstet.
 
 ## Files
 
@@ -112,6 +132,8 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
 | `START_POPULATION` | 50 | T-004 |
 | `RENEWABLE_START_AMOUNT` | 100 W/F/O | T-001 |
 | `START_IRON_DEPOSIT` | 1000 | T-002 |
+| `START_COAL_DEPOSIT` | 300 | T-222 |
+| `START_IRON_STOCK` | 300 | T-222 |
 | `ASTEROID_FIELD_MAX_PER_SYSTEM` | 2 | T-020 |
 | `NEBULA_SPAWN_CHANCE_PERCENT` | 30 | T-022 |
 | `WORMHOLE_PAIRS_PER_GALAXY` | 1 | T-085 |

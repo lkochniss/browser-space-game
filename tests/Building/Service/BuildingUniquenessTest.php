@@ -64,10 +64,9 @@ final class BuildingUniquenessTest extends IntegrationTestCase
 
     public function test_slot_cap_blocks_when_full(): void
     {
-        // MEDIUM = 18 Slots. ClaimStartPlanet legt HQ (3) + IRON_MINE (1) = 4 belegt.
-        // 13 weitere IRON_MINE → 17 used. HUB braucht nur 1 → ok (18). HUB+1 → würfe.
+        // MEDIUM = 18 Slots. ClaimStartPlanet legt HQ (3) + HUB (1) + IRON_MINE (1) = 5 belegt.
         $planet = $this->bootstrapPlanet();
-        for ($i = 0; $i < 13; $i++) {
+        for ($i = 0; $i < 12; $i++) {
             $b = new Building(BuildingId::generate(), BuildingType::IRON_MINE, 1);
             $planet->addBuilding($b);
         }
@@ -80,10 +79,10 @@ final class BuildingUniquenessTest extends IntegrationTestCase
 
     public function test_size_aware_specialization_via_direct_fill(): void
     {
-        // MEDIUM Planet hat 18 Slots. HQ(3) + IRON_MINE(1) = 4 belegt nach ClaimStart.
+        // MEDIUM Planet hat 18 Slots. HQ(3) + HUB(1) + IRON_MINE(1) = 5 belegt nach ClaimStart.
         // Fülle bis 18, dann 19. via dispatch muss werfen.
         $planet = $this->bootstrapPlanet();
-        for ($i = 0; $i < 14; $i++) {
+        for ($i = 0; $i < 13; $i++) {
             $b = new Building(BuildingId::generate(), BuildingType::IRON_MINE, 1);
             $planet->addBuilding($b);
         }

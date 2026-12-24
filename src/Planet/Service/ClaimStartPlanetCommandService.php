@@ -32,6 +32,9 @@ class ClaimStartPlanetCommandService
     private const START_POPULATION = 50;
     private const START_GALAXY_SYSTEM_COUNT = 5;
     private const START_IRON_DEPOSIT = 1000;
+    // T-222: kleines Kohlevorkommen und Eisen für Wasser-, Nahrungs- und Sauerstoff-Gebäude
+    private const START_COAL_DEPOSIT = 300;
+    private const START_IRON_STOCK = 300;
 
     // T-020: 0-2 Asteroidenfelder pro System, jeweils 1-3 zufällige FINITE-Resources mit 500-2000 Amount
     private const ASTEROID_FIELD_MAX_PER_SYSTEM = 2;
@@ -229,17 +232,25 @@ class ClaimStartPlanetCommandService
         $startHq->setFinishedAt($now);
         $planet->addBuilding($startHq, $now);
 
+        // T-222: fertiger HUB, sonst gibt es keinen Strom und der HUB-Bau braucht Kohle
+        $startHub = Building::createNewBuilding(BuildingType::HUB);
+        $startHub->setFinishedAt($now);
+        $planet->addBuilding($startHub, $now);
+
         // T-062: Start-Mine ist instant ready (finishedAt = jetzt) → kein Bauzeit-Wait beim Onboarding
         $startMine = Building::createNewBuilding(BuildingType::IRON_MINE);
         $startMine->setFinishedAt($now);
         $planet->addBuilding($startMine, $now);
 
-        $planet->addResource(Resource::generateEmptyResource(ResourceType::IRON_ORE));
+        $planet->addResource(Resource::generateWithAmount(ResourceType::IRON_ORE, self::START_IRON_STOCK));
+        // Ohne Bestandszeile bricht der Tick ab, sobald eine Kohlemine fördert
+        $planet->addResource(Resource::generateEmptyResource(ResourceType::COAL));
         foreach (self::RENEWABLES as $renewable) {
             $planet->addResource(Resource::generateWithAmount($renewable, self::RENEWABLE_START_AMOUNT));
         }
 
         $planet->addDeposit(ResourceDeposit::generateDepositWithAmount(ResourceType::IRON_ORE, self::START_IRON_DEPOSIT));
+        $planet->addDeposit(ResourceDeposit::generateDepositWithAmount(ResourceType::COAL, self::START_COAL_DEPOSIT));
 
         $planet->getPopulation()->grow(self::START_POPULATION);
     }

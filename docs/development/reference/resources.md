@@ -21,8 +21,8 @@ description: "Ist-Stand: Resources"
 
 | Enum | Wert | Kategorie | Producer | Base-Rate | Start-Amount | Deposit auf Start-Planet |
 |------|------|-----------|----------|-----------|--------------|---------------------------|
-| `IRON_ORE` | iron_ore | FINITE | `IRON_MINE` | 10.0 | 0 | 1000 |
-| `COAL` | coal | FINITE | `COAL_MINE` | 15.0 | 0 | nein |
+| `IRON_ORE` | iron_ore | FINITE | `IRON_MINE` | 10.0 | 300 | 1000 |
+| `COAL` | coal | FINITE | `COAL_MINE` | 15.0 | 0 | 300 |
 | `COPPER_ORE` | copper_ore | FINITE | `COPPER_MINE` | 8.0 | 0 | nein |
 | `SILICON` | silicon | FINITE | `SILICON_MINE` | 6.0 | 0 | nein |
 | `ALUMINUM_ORE` | aluminum_ore | FINITE | `ALUMINUM_MINE` | 8.0 | 0 | nein |
@@ -48,7 +48,7 @@ description: "Ist-Stand: Resources"
 
 **Bekannte Lücke:** Kein Planetentyp erzeugt Deposits für `PLASTIC_RESIN` und `TRITIUM_ORE`.
 Ihre Minen lassen sich bauen, produzieren aber nie. Beide Rohstoffe kommen nur aus zufälligen Asteroidenfeldern.
-Der Start-Planet hat nur ein Eisen-Deposit (keine Kohle).
+Der Start-Planet hat ein Eisen- und ein kleines Kohle-Deposit, siehe [player.md](player.md#startausstattung).
 
 ## Mining-Mechanik (T-002)
 

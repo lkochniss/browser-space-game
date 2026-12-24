@@ -31,13 +31,15 @@ final class ClaimStartPlanetCommandServiceTest extends IntegrationTestCase
         }
     }
 
-    public function test_start_planet_has_iron_ore_resource_at_zero(): void
+    public function test_start_planet_has_iron_stock_and_deposits(): void
     {
         $player = $this->claimFreshPlayer();
         $planet = $player->getPlanets()->first();
 
-        self::assertSame(0, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(300, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
         self::assertSame(1000, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(0, $planet->getResource(ResourceType::COAL)->getAmount());
+        self::assertSame(300, $planet->getResourceDeposit(ResourceType::COAL)->getAmount());
     }
 
     public function test_start_planet_has_three_renewables_at_100(): void
@@ -59,7 +61,7 @@ final class ClaimStartPlanetCommandServiceTest extends IntegrationTestCase
             fn ($d) => $d->getResourceType() === ResourceType::WATER
         )->first() ?: null);
 
-        self::assertSame(1, $planet->getResourceDeposits()->count());
+        self::assertSame(2, $planet->getResourceDeposits()->count());
     }
 
     public function test_resources_persisted_after_claim(): void
@@ -72,20 +74,20 @@ final class ClaimStartPlanetCommandServiceTest extends IntegrationTestCase
         $reloaded = $this->em->find(Player::class, $playerId);
         $planet = $reloaded->getPlanets()->first();
 
-        self::assertSame(4, $planet->getResources()->count());
+        self::assertSame(5, $planet->getResources()->count());
         self::assertSame(100, $planet->getResource(ResourceType::WATER)->getAmount());
     }
 
-    public function test_start_planet_population_is_50_of_125_cap(): void
+    public function test_start_planet_population_is_50_of_225_cap(): void
     {
-        // T-172: ClaimStartPlanet baut HQ L1 (+25 Cap) und IRON_MINE auto.
+        // ClaimStartPlanet baut HQ L1 (+25 Cap), HUB L1 (+100 Cap) und IRON_MINE auto.
         $player = $this->claimFreshPlayer();
         $planet = $player->getPlanets()->first();
 
         $pop = $planet->getPopulation();
         self::assertSame(50, $pop->getTotal());
         self::assertSame(0, $pop->getAssigned());
-        self::assertSame(125, $pop->getCap());
+        self::assertSame(225, $pop->getCap());
         self::assertSame(50, $pop->getFree());
     }
 

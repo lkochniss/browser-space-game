@@ -38,7 +38,7 @@ description: "Ist-Stand: Population"
 ## Defaults
 
 - Neuer Planet (generate): `(0, 0, 100)`
-- Claim Start-Planet: `grow(50)` → `(50, 0, 100)`
+- Claim Start-Planet: HQ + HUB, `grow(50)` → `(50, 0, 225)`
 
 ## Tick-Verbrauch (T-005)
 

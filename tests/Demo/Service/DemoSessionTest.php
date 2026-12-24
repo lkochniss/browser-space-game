@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\Demo\Service;
 
 use App\Building\ValueObject\BuildingType;
-use App\Common\Interface\ClockInterface;
 use App\Common\Interface\CommandBusInterface;
 use App\Demo\Exception\OutdatedSaveException;
 use App\Demo\Service\DemoSession;
@@ -103,7 +102,6 @@ final class DemoSessionTest extends IntegrationTestCase
             $container->get(PoiRepository::class),
             $container->get(FactionSeedService::class),
             $container->get(CommandBusInterface::class),
-            $container->get(ClockInterface::class),
             'test',
         );
 
@@ -245,7 +243,6 @@ final class DemoSessionTest extends IntegrationTestCase
             $this->createMock(PoiRepository::class),
             self::getContainer()->get(FactionSeedService::class),
             $bus,
-            $this->createMock(ClockInterface::class),
             $env,
         );
 
