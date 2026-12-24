@@ -270,7 +270,7 @@ readonly class DemoSession
         //   IRON_ORE    900 — drei Versorger, Labor und HQ L2
         //   COAL        300 — HQ L2 + HUB
         //   COPPER_ORE  200, SILICON 200, IRON_BAR 100 — Labor L2 und Raumschiffbau
-        //   W/F/O       300 — 60 Ticks bei 50 Bevölkerung, bis die Versorger stehen
+        //   W/F/O       300 — ohne Versorger nach 20 bis 25 Ticks leer (Bevölkerung wächst)
         $targets = [
             ResourceType::IRON_ORE->value => 900,
             ResourceType::COAL->value => 300,

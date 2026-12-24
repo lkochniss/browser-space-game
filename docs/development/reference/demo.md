@@ -73,7 +73,7 @@ Fehlerseite. Geprüft wird nur, ob gemappte Tabellen und Spalten vorhanden sind,
 - Keine Gebäude: HQ, Hub und Eisenmine kommen aus dem Claim ([Startausstattung](player.md#startausstattung))
 - Startguthaben, die Startbestände aus dem Claim zählen mit:
   - 900 IRON_ORE, 300 COAL, 200 COPPER_ORE, 200 SILICON, 100 IRON_BAR: reicht für die drei Versorger, das Labor und HQ L2
-  - 300 W/F/O (60 Ticks bei 50 Bevölkerung, genug bis die Versorger stehen)
+  - 300 W/F/O (ohne Versorger nach 20 bis 25 Ticks aufgebraucht, weil die Bevölkerung wächst)
 - Es belegt rund 4.000 m³ und passt mit den 500 m³ der Bevölkerung ins Lager (5.075 m³). Rund 575 m³ bleiben für
   die Förderung frei (T-213)
 
