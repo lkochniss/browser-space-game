@@ -134,3 +134,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 259 | sonnet | dev | aha | - | getOutputPerTick() und getDemandPerTick() sind die gemeinsame Quelle für Versorgungs-Prüfungen. |
 | 2026-12-24 | 259 | sonnet | dev | fit | - | right: lesende Prognose |
 | 2026-12-24 | 259 | sonnet | tester | fit | - | right: Rundung und Stufen beachten |
+| 2026-12-24 | 259 | sonnet | qa | gap | - | Prognose-gegen-Tick-Tests brauchen auch einen Fall an der Lagergrenze. |
+| 2026-12-24 | 259 | sonnet | qa | fit | - | right: lesende Prognose |

@@ -38,11 +38,11 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Reicht Vorrat plus Produktion für Wasser oder Nahrung weniger als 96 Ticks, nennt der Status das Gut und die verbleibenden Ticks (Test)
-- [ ] Können die fertigen Versorger die Bevölkerung an der HUB-Grenze nicht versorgen, nennt der Status das Gut (Test)
-- [ ] Bei ausreichender Versorgung erscheint keine Warnung (Test)
-- [ ] Konsolen-Status, Vorspulen und Web-Startseite zeigen die Warnung (Test)
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das Verhalten
+- [x] Reicht Vorrat plus Produktion für Wasser oder Nahrung weniger als 96 Ticks, nennt der Status das Gut und die verbleibenden Ticks (Test)
+- [x] Können die fertigen Versorger die Bevölkerung an der HUB-Grenze nicht versorgen, nennt der Status das Gut (Test)
+- [x] Bei ausreichender Versorgung erscheint keine Warnung (Test)
+- [x] Konsolen-Status, Vorspulen und Web-Startseite zeigen die Warnung (Test)
+- [x] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das Verhalten
 
 ## Manual Verification
 
@@ -64,13 +64,15 @@ Planet mit je einem Versorger und wachsender Bevölkerung.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-24 · dev · aha · getOutputPerTick() und getDemandPerTick() sind die gemeinsame Quelle für Versorgungs-Prüfungen.
 - 2026-12-24 · dev · fit · right: lesende Prognose
 - 2026-12-24 · tester · fit · right: Rundung und Stufen beachten
+- 2026-12-24 · qa · gap · Prognose-gegen-Tick-Tests brauchen auch einen Fall an der Lagergrenze.
+- 2026-12-24 · qa · fit · right: lesende Prognose
 
 ## Progress Log
 
@@ -80,3 +82,5 @@ Planet mit je einem Versorger und wachsender Bevölkerung.
 - 2026-12-24 14:38 · Ready → In Progress · delivery started
 - 2026-12-24 14:41 · dev done: forecast 96 ticks and HUB cap check, console and home page
 - 2026-12-24 14:43 · In Progress → In QA
+- 2026-12-24 14:45 · In QA → In Acceptance · QA pass: 1127 tests
+- 2026-12-24 14:45 · In Acceptance → Done
