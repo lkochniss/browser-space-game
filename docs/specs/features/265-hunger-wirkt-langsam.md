@@ -63,9 +63,11 @@ Kolonie mit 200 Einwohnern und leerem Vorrat.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-24 13:31 · created as Draft
 - 2026-12-24 13:31 · Draft → Ready · user: all three from demo runs
+- 2026-12-24 14:25 · base edf87b4
+- 2026-12-24 14:25 · Ready → In Progress · delivery started
