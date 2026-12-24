@@ -73,3 +73,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 232 | sonnet | tester | fit | Building | easy: ein Guard, vorhandene Muster |
 | 2026-12-24 | 232 | sonnet | qa | fit | Building | easy: ein Guard |
 | 2026-12-24 | 232 | sonnet | qa | pitfall | Building | RepairBuildingCommandService ruft BuildingNotFoundException mit falschen Argumenten; Ausbau stellt HP voll her und Abbruch kappt nicht. |
+| 2026-12-24 | 236 | sonnet | dev | pitfall | Building | Building::isReady(null) wertet jedes Gebäude mit finishedAt als unfertig: Wirkungsberechnungen brauchen die Spielzeit. |
+| 2026-12-24 | 236 | sonnet | dev | aha | Building | Building::getEffectiveLevel($now) für Ticket 214 (Produktion und Strom) wiederverwenden. |
+| 2026-12-24 | 236 | sonnet | dev | fit | Building | right: Ausbau-Fall und 231-Tests |

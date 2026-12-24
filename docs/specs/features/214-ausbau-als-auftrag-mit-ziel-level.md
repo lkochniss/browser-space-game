@@ -39,6 +39,7 @@ Keine.
 - [ ] Abbruch belässt das alte Level und erstattet anteilig (Test)
 - [ ] Abbruch eines Ausbaus kann nie ein höheres Level oder sofortige Fertigstellung ergeben (Test)
 - [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
+- [ ] Auch Strom, Verteidigung und Freischaltungen (Werft, Labor, Teleskop, Akademie) wirken während eines Ausbaus auf alter Stufe weiter (Test)
 
 ## Manual Verification
 
