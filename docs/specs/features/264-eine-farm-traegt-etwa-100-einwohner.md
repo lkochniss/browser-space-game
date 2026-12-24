@@ -26,7 +26,11 @@ Aus den Demo-Läufen vom 2026-12-24 (13 Läufe, bis 2000 Ticks; ein Tick = 15 Mi
 
 ### 2026-12-24 · Farm verdoppeln
 
-Basisförderung Nahrung 3 auf 6 je Tick, sodass je ein Versorger etwa 100 Einwohner trägt. (User)
+Farm verdoppeln, sodass je ein Versorger etwa 100 Einwohner trägt. (User)
+
+### 2026-12-24 · Korrektur des Werts
+
+Die Farm erzeugt heute 6 Nahrung je Tick (`RenewableProductionConfig`), nicht 3; der Wert 3 stand in einer ungenutzten Einstellung. Verdoppelt sind es 12. Gemessen trägt eine Kolonie damit rund 100 Einwohner (dann begrenzt Wasser), die Nahrung bekommt Überschuss. Verworfen: 10 (keine Verdopplung, kein Puffer). (PO)
 
 ## Open Questions
 
@@ -34,7 +38,7 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Eine Farm auf Stufe 1 erzeugt ohne Boni 6 Nahrung je Tick (Test)
+- [ ] Eine Farm auf Stufe 1 erzeugt ohne Boni 12 Nahrung je Tick (Test)
 - [ ] Vom echten Start mit je einem Wasseraufbereiter und einer Farm leben nach 1000 Ticks mindestens 90 Einwohner (Test, schlägt ohne Fix fehl)
 - [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben die neuen Werte
 
@@ -59,6 +63,10 @@ Frischer Claim mit je einem Versorger.
 ## Status
 
 `In Progress`
+
+## Learnings
+
+- 2026-12-24 · po · gap · Versorger-Raten stehen in RenewableProductionConfig; die WATER/FOOD-Werte in ResourceProductionConfig sind tot. Vor Balance-Tickets den wirksamen Wert messen.
 
 ## Progress Log
 
