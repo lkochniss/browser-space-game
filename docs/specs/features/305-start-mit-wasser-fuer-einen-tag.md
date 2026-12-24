@@ -58,7 +58,7 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Progress Log
 
@@ -66,3 +66,4 @@ None
 - 2026-12-24 21:05 · Draft → Ready · user agreed 2026-12-24
 - 2026-12-24 21:05 · base 19fb008
 - 2026-12-24 21:05 · Ready → In Progress · delivery started
+- 2026-12-24 21:21 · In Progress → In QA · dev done, 1350 green
