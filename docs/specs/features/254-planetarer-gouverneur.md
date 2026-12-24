@@ -43,6 +43,10 @@ Verwandt: [Crew](../../development/reference/crew.md) (Captain als begrenzter Sp
 - Abberufen ist möglich, kann aber zu einer Revolte führen.
 - Danach gibt es eine Übergangszeit, in der der Nachfolger einen Malus auf seine Effizienz hat. (User)
 
+### 2026-12-24 · Revolte
+
+Bei einer Revolte wird der Planet zum NPC-Planeten und muss zurückerobert werden. (User)
+
 ## Open Questions
 
 - Welche Aufträge gibt es zum Start, und was tut ein Gouverneur je Auftrag genau?
@@ -54,7 +58,9 @@ Verwandt: [Crew](../../development/reference/crew.md) (Captain als begrenzter Sp
 - Kosten: Gehalt, Ausbildung, Grenze durch Offiziersquartiere?
 - Ebene darüber (Sektor-Verwalter) für sehr große Reiche?
 - Grenze: Ein Gouverneur darf keine Sackgasse bauen (siehe 219).
-- Revolte: Wovon hängt die Wahrscheinlichkeit ab, was bewirkt sie und wie beendet man sie (kein Zustand ohne Ausweg)?
+- Revolte: Wovon hängt die Wahrscheinlichkeit ab?
+- Revolte: Was ist mit Gebäuden, Beständen, Flotten und dem Gouverneur nach dem Abfall?
+- Kann der Heimatplanet oder der letzte Planet revoltieren? Er darf nicht ohne Weg zur Rückeroberung enden (siehe 219).
 - Übergang: Wie lange dauert der Malus, wie stark ist er, und gilt er auch ohne Nachfolger (Planet wieder selbst verwaltet)?
 
 ## Acceptance Criteria
