@@ -157,3 +157,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 045 | sonnet | dev | fit | UI | right: Anzeige |
 | 2026-12-24 | 045 | sonnet | po | aha | UI | 360-px-Prüfung per Windows-Chrome headless mit iframe-Rahmen. Warnungen auf der Planetenkarte wiederholen die lange Planeten-ID. |
 | 2026-12-24 | 045 | sonnet | qa | fit | UI | right: Anzeige |
+| 2026-12-24 | 200 | sonnet | dev | pitfall | Building | Ohne SecurityBundle: AccessDeniedHttpException direkt werfen; Formulare nutzen CsrfTokens, symfony/security-csrf ist per Advisory gesperrt. |
+| 2026-12-24 | 200 | sonnet | dev | fit | Building | right: CSRF und Vorschau zusätzlich |

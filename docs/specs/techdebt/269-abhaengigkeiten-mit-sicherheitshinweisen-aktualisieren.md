@@ -65,3 +65,5 @@ description: "composer meldet 81 Sicherheitshinweise in 17 Paketen."
 - 2026-12-24 · 035: Composer blockiert symfony/http-client 7.3 wegen Sicherheitshinweisen (7.4.27 installiert); Symfony auf 7.4 heben.
 
 - 2026-12-24 · QA 035: symfony/process 7.3.4 (jetzt Produktions-Abhängigkeit) hat einen offenen Hinweis.
+
+- 2026-12-24 · 200: mit 7.4 das eigene CsrfTokens durch symfony/security-csrf ersetzen.

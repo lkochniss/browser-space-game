@@ -60,7 +60,12 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2026-12-24 · dev · pitfall · Ohne SecurityBundle: AccessDeniedHttpException direkt werfen; Formulare nutzen CsrfTokens, symfony/security-csrf ist per Advisory gesperrt.
+- 2026-12-24 · dev · fit · right: CSRF und Vorschau zusätzlich
 
 ## Progress Log
 
@@ -69,3 +74,4 @@ Werden im Refinement festgelegt.
 - 2026-12-24 16:49 · Blocked → Ready · blockers done
 - 2026-12-24 16:49 · base 94086d3
 - 2026-12-24 16:49 · Ready → In Progress · delivery started, lean mode
+- 2026-12-24 16:54 · In Progress → In QA · dev done, 1181 green; own CSRF service
