@@ -58,9 +58,12 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`Blocked`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
 - 2026-12-24 10:57 · Draft → Blocked
+- 2026-12-24 16:56 · Blocked → Ready · blockers done
+- 2026-12-24 16:56 · base 02616d1
+- 2026-12-24 16:56 · Ready → In Progress · delivery started, lean mode
