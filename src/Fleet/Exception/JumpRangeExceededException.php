@@ -17,7 +17,7 @@ final class JumpRangeExceededException extends DomainException
         public readonly PropulsionType $drive,
     ) {
         parent::__construct(sprintf(
-            'Target is %d steps away from your last own planet, but the %s drive reaches only %d: plan a stopover on an own planet or research a better drive',
+            'Target is %d steps away from your last own planet, but the %s drive reaches only %d and none of your planets works as a stopover: colonize one in between or research a better drive',
             $steps,
             $drive->value,
             $drive->getMaxSystemRange(),

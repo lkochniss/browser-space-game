@@ -7,6 +7,7 @@ namespace App\Fleet\Service;
 use App\Fleet\Exception\InterSystemTravelLockedException;
 use App\Fleet\Exception\JumpRangeExceededException;
 use App\Fleet\ValueObject\Drives;
+use App\Fleet\ValueObject\FlightLeg;
 use App\Fleet\ValueObject\FlightPlan;
 use App\Planet\Model\Planet;
 use App\Player\Model\Player;
@@ -30,13 +31,14 @@ readonly class FlightPlanner
     }
 
     /**
-     * @param float $speed Tempo des (langsamsten) Schiffs ohne Antrieb
+     * @param float       $speed  Tempo des (langsamsten) Schiffs ohne Antrieb
+     * @param Drives|null $drives schon geladene Antriebe des Spielers
      *
      * @throws InterSystemTravelLockedException
      */
-    public function flight(?Planet $origin, Planet $target, Player $player, float $speed): FlightPlan
+    public function flight(?Planet $origin, Planet $target, Player $player, float $speed, ?Drives $drives = null): FlightPlan
     {
-        return $this->flightWith($this->drives->drivesOf($player), $origin, $target, $player, $speed);
+        return $this->flightWith($drives ?? $this->drives->drivesOf($player), $origin, $target, $player, $speed);
     }
 
     /**
@@ -46,12 +48,17 @@ readonly class FlightPlanner
      * @throws InterSystemTravelLockedException
      * @throws JumpRangeExceededException
      */
-    public function assertInJumpRange(?Planet $origin, Planet $target, Player $player, ?Planet $lastOwnPlanet = null): void
-    {
+    public function assertInJumpRange(
+        ?Planet $origin,
+        Planet $target,
+        Player $player,
+        ?Planet $lastOwnPlanet = null,
+        ?Drives $drives = null,
+    ): void {
         if ($this->stepsBetween($origin, $target) === 0) {
             return;
         }
-        $drive = $this->drives->drivesOf($player)->interstellar ?? throw new InterSystemTravelLockedException();
+        $drive = ($drives ?? $this->drives->drivesOf($player))->interstellar ?? throw new InterSystemTravelLockedException();
 
         if ($origin?->isOwnedBy($player) === true) {
             $steps = $this->stepsBetween($origin, $target);
@@ -97,6 +104,25 @@ readonly class FlightPlanner
         return $least ?? throw new InterSystemTravelLockedException();
     }
 
+    /** T-307: Der schnellste Weg zu einem eigenen Planeten, NULL wenn keiner erreichbar ist. */
+    public function nearestOwnPlanet(Planet $from, Player $player, float $speed): ?FlightLeg
+    {
+        $drives = $this->drives->drivesOf($player);
+        $nearest = null;
+        foreach ($this->ownPlanets($player) as $planet) {
+            try {
+                $flight = $this->flightWith($drives, $from, $planet, $player, $speed);
+            } catch (InterSystemTravelLockedException) {
+                continue;
+            }
+            if ($nearest === null || $flight->seconds < $nearest->flight->seconds) {
+                $nearest = new FlightLeg($planet, $flight);
+            }
+        }
+
+        return $nearest;
+    }
+
     /**
      * T-287: Was ein liegendes Schiff für den Heimweg im Tank behalten muss. In einer Flotte zählt
      * das langsamste Schiff.
@@ -120,6 +146,7 @@ readonly class FlightPlanner
         // T-026: Inter-System-Travel braucht FTL (ftl_hyperdrive L1+)
         $drive = $steps === 0 ? $drives->system : $drives->interstellar ?? throw new InterSystemTravelLockedException();
         $duration = $this->movementConfig->computeDurationSeconds($steps, $speed * $drive->getSpeedMultiplier());
+        $exact = $this->movementConfig->computeExactSeconds($steps, $speed * $drive->getSpeedMultiplier());
         $withoutEfficiency = $this->movementConfig->computeDurationSeconds($steps, $speed * $drive->type->getSpeedMultiplier());
 
         // T-017b: Wormhole-Speed-Bonus wenn Pair zwischen Origin/Target-System
@@ -131,15 +158,16 @@ readonly class FlightPlanner
             $requiredSlug = $wormhole?->getRequiredTechSlug();
             if ($wormhole !== null && ($requiredSlug === null || $this->hasResearch($player, $requiredSlug))) {
                 $duration = (int) max(1, round($duration * self::WORMHOLE_SPEED_FACTOR));
+                $exact *= self::WORMHOLE_SPEED_FACTOR;
                 $withoutEfficiency = (int) max(1, round($withoutEfficiency * self::WORMHOLE_SPEED_FACTOR));
             }
         }
 
-        return new FlightPlan($duration, $withoutEfficiency, $drive->getConsumptionPermille());
+        return new FlightPlan($duration, $withoutEfficiency, $drive->getConsumptionPermille(), $exact);
     }
 
     /** @return list<Planet> */
-    private function ownPlanets(Player $player): array
+    public function ownPlanets(Player $player): array
     {
         // Eine verlorene Kolonie kann noch in der geladenen Liste stehen.
         return array_values(array_filter(

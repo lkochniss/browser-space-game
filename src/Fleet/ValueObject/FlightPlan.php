@@ -12,10 +12,12 @@ use App\Tick\ValueObject\TickLength;
  */
 final readonly class FlightPlan
 {
+    /** @param float $exactSeconds Dauer ohne Rundung: sonst wirkten zwei halbe Wege mal schneller, mal langsamer als ein ganzer (T-307) */
     public function __construct(
         public int $seconds,
         public int $secondsWithoutEfficiency,
         public int $consumptionPermille,
+        public float $exactSeconds,
     ) {
     }
 

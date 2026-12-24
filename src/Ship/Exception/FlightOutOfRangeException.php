@@ -19,7 +19,7 @@ final class FlightOutOfRangeException extends DomainException
         public readonly int $reserve = 0,
     ) {
         parent::__construct(sprintf(
-            'Flight needs supplies for %d ticks%s, but the range of %s is only %d ticks: plan a stopover',
+            'Flight needs supplies for %d ticks%s, but the range of %s is only %d ticks and there is no stopover on your own planets',
             $ticks,
             $reserve > 0 ? sprintf(' including %d for the way back, because ships refuel only at your own planets', $reserve) : '',
             $type->value,

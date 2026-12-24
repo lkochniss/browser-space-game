@@ -30,10 +30,16 @@ class FleetMovementConfig
      */
     public function computeDurationSeconds(int $steps, float $fleetMinSpeed): int
     {
+        return (int) round($this->computeExactSeconds($steps, $fleetMinSpeed));
+    }
+
+    /** T-307: Ohne Rundung, zum Vergleich von Routen. */
+    public function computeExactSeconds(int $steps, float $fleetMinSpeed): float
+    {
         if ($fleetMinSpeed <= 0.0) {
             $fleetMinSpeed = 1.0;
         }
 
-        return (int) max(60, round($this->getBaseDurationSeconds($steps) / $fleetMinSpeed));
+        return max(60.0, $this->getBaseDurationSeconds($steps) / $fleetMinSpeed);
     }
 }

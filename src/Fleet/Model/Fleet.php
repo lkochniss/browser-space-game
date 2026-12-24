@@ -55,6 +55,24 @@ class Fleet
     #[ORM\JoinColumn(name: 'last_own_planet_id', referencedColumnName: 'id', nullable: true)]
     private ?Planet $lastOwnPlanet = null;
 
+    /**
+     * T-307: Endziel eines Flugs mit Zwischenstopps, `targetPlanet` ist dann das Ziel der Etappe. NULL bei direkten Flügen.
+     * Gesetzt und DOCKED heißt: die Flotte wartet an einem Zwischenstopp.
+     */
+    #[ORM\ManyToOne(targetEntity: Planet::class)]
+    #[ORM\JoinColumn(name: 'route_destination_id', referencedColumnName: 'id', nullable: true)]
+    private ?Planet $routeDestination = null;
+
+    /** Nummer der laufenden oder zuletzt geflogenen Etappe, ab 1. */
+    #[ORM\Column(name: 'route_leg', type: 'integer', nullable: true)]
+    private ?int $routeLeg = null;
+
+    #[ORM\Column(name: 'route_legs', type: 'integer', nullable: true)]
+    private ?int $routeLegs = null;
+
+    #[ORM\Column(name: 'route_full_tank', type: 'boolean', nullable: true)]
+    private ?bool $routeFullTank = null;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\Column(type: FleetIdType::NAME)]
@@ -127,6 +145,59 @@ class Fleet
     public function setLastOwnPlanet(Planet $planet): void
     {
         $this->lastOwnPlanet = $planet;
+    }
+
+    public function followRoute(Planet $destination, int $leg, int $legs, bool $fullTank): void
+    {
+        $this->routeDestination = $destination;
+        $this->routeLeg = $leg;
+        $this->routeLegs = $legs;
+        $this->routeFullTank = $fullTank;
+    }
+
+    public function endRoute(): void
+    {
+        $this->routeDestination = null;
+        $this->routeLeg = null;
+        $this->routeLegs = null;
+        $this->routeFullTank = null;
+    }
+
+    public function getRouteDestination(): ?Planet
+    {
+        return $this->routeDestination;
+    }
+
+    public function getRouteLeg(): int
+    {
+        return $this->routeLeg ?? 1;
+    }
+
+    public function getRouteLegs(): int
+    {
+        return $this->routeLegs ?? 1;
+    }
+
+    public function isRouteFullTank(): bool
+    {
+        return $this->routeFullTank ?? false;
+    }
+
+    /** T-307: Wohin die Flotte am Ende will, bei direkten Flügen das Ziel. */
+    public function getDestination(): ?Planet
+    {
+        return $this->routeDestination ?? $this->targetPlanet;
+    }
+
+    /** T-307: Diese Etappe endet an einem Zwischenstopp. */
+    public function isFlyingToStopover(): bool
+    {
+        return $this->isInTransit() && $this->routeDestination !== null && $this->routeDestination !== $this->targetPlanet;
+    }
+
+    public function isWaitingAtStopover(): bool
+    {
+        return $this->isDocked() && $this->routeDestination !== null;
     }
 
     public function getOriginPlanet(): ?Planet

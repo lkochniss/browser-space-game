@@ -192,7 +192,7 @@ readonly class TradeRouteProcessor
     private function canDepart(Fleet $fleet, Planet $target): bool
     {
         try {
-            $this->moveFleet->assertCanDepart($fleet->getId(), $target->getId());
+            $this->moveFleet->preview($fleet->getId(), $target->getId());
         } catch (InsufficientShipSuppliesException) {
             return false;
         }

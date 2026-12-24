@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Ship\Service;
 
 use App\Fleet\Service\DriveService;
+use App\Fleet\ValueObject\Drives;
 use App\Planet\Model\Planet;
 use App\Player\Model\Player;
 use App\Resource\Service\StockLedger;
@@ -40,13 +41,8 @@ readonly class ShipTankService
     {
         $needed = [];
         $total = $supplies + $reserve;
-        $drives = $this->drives->drivesOf($owner);
+        $this->assertInRange($ships, $this->drives->drivesOf($owner), $supplies, $reserve);
         foreach ($ships as $ship) {
-            $capacity = $drives->tankTicks($ship->getType());
-            // T-295: Ein überfüllter Tank (alte Spielstände) reicht weiter als seine Größe.
-            if ($total > max($capacity, $ship->getTankTicks())) {
-                throw new FlightOutOfRangeException($ship->getType(), $total, $capacity, $reserve);
-            }
             foreach (Ship::TANK_RESOURCES as $type) {
                 $needed[$type->value] = ($needed[$type->value] ?? 0) + max(0, $total - $ship->getSupply($type));
             }
@@ -66,11 +62,30 @@ readonly class ShipTankService
     }
 
     /**
+     * Ob Verbrauch und Reserve in jeden Tank passen, unabhängig vom Bestand.
+     *
+     * @param iterable<Ship> $ships
+     * @param bool           $countContents T-295: Ein überfüllter Tank (alte Spielstände) reicht weiter als seine Größe
+     *
+     * @throws FlightOutOfRangeException
+     */
+    public function assertInRange(iterable $ships, Drives $drives, int $supplies, int $reserve = 0, bool $countContents = true): void
+    {
+        $total = $supplies + $reserve;
+        foreach ($ships as $ship) {
+            $capacity = $drives->tankTicks($ship->getType());
+            if ($total > ($countContents ? max($capacity, $ship->getTankTicks()) : $capacity)) {
+                throw new FlightOutOfRangeException($ship->getType(), $total, $capacity, $reserve);
+            }
+        }
+    }
+
+    /**
      * Prüft und füllt dann die Tanks. Zuerst bekommt jedes Schiff, was es für Verbrauch und Reserve braucht. Danach
      * wird, soweit der Bestand reicht, bis `levelFor()` aufgefüllt oder ganz voll.
      *
      * @param iterable<Ship> $ships
-     * @param int            $wayBack Verbrauch zurück zum Abflugort. Ohne ihn startet der Flug trotzdem
+     * @param int            $wayBack Verbrauch zurück zum Abflugort oder für weitere Etappen (T-307). Ohne ihn startet der Flug trotzdem
      */
     public function fillForDeparture(
         iterable $ships,
