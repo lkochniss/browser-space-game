@@ -166,6 +166,20 @@ final class RefinementProductionProcessorTest extends TestCase
         self::assertSame(0, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
     }
 
+    public function test_finished_warehouse_makes_room_for_refinement(): void
+    {
+        // T-236: ohne Lager passen nur 2 Barren (siehe Teil-Clamp oben), mit fertigem Lager alle 3.
+        $planet = $this->makePlanet(smelterLevel: 3, iron: 10, coal: 10);
+        $planet->getResource(ResourceType::IRON_BAR)->setAmount(3406);
+        $warehouse = new Building(BuildingId::generate(), BuildingType::WAREHOUSE, 1);
+        $warehouse->setFinishedAt(new \DateTimeImmutable('-1 minute'));
+        $planet->addBuilding($warehouse);
+
+        $this->processor->process($planet, new \DateTimeImmutable());
+
+        self::assertSame(3409, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
+    }
+
     private function makePlanet(int $smelterLevel, int $iron, int $coal, bool $prefillBars = true): Planet
     {
         $planet = Planet::generatePlanet(PlanetId::generate());

@@ -160,6 +160,37 @@ final class ResourceProductionProcessorTest extends TestCase
         self::assertSame(0, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
+    public function test_finished_cultural_center_boosts_extraction(): void
+    {
+        // T-236: L5 = ×1.10 → 11. Ohne `now` im Processor gälte L4 (×1.08 → 10).
+        $planet = $this->makePlanet(buildingLevel: 1, depositAmount: 1000);
+        $this->addFinished($planet, BuildingType::CULTURAL_CENTER, 5);
+
+        $this->processor->process($planet, new \DateTimeImmutable());
+
+        self::assertSame(989, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(11, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+    }
+
+    public function test_finished_warehouse_makes_room_for_extraction(): void
+    {
+        // T-236: 2525 Erz füllen 5050 m³. Nur das fertige Lager (+500) schafft Platz.
+        $planet = $this->makePlanet(buildingLevel: 1, depositAmount: 1000);
+        $planet->getResource(ResourceType::IRON_ORE)->setAmount(2525);
+        $this->addFinished($planet, BuildingType::WAREHOUSE, 1);
+
+        $this->processor->process($planet, new \DateTimeImmutable());
+
+        self::assertSame(2535, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+    }
+
+    private function addFinished(Planet $planet, BuildingType $type, int $level): void
+    {
+        $building = new Building(BuildingId::generate(), $type, $level);
+        $building->setFinishedAt(new \DateTimeImmutable('-1 minute'));
+        $planet->addBuilding($building);
+    }
+
     private function makePlanet(int $buildingLevel, int $depositAmount): Planet
     {
         $player = new Player(PlayerId::generate());

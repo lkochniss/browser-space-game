@@ -71,6 +71,20 @@ final class RenewableProductionProcessorTest extends TestCase
         self::assertSame(5000, $planet->getResource(ResourceType::WATER)->getAmount());
     }
 
+    public function test_finished_warehouse_makes_room_for_production(): void
+    {
+        // T-236: ohne Lager nur 5 m³ frei, mit fertigem Lager passen alle 50 Wasser.
+        $planet = $this->makePlanet(initialWater: 4995, waterReclaimerLevel: 5);
+        $warehouse = new Building(BuildingId::generate(), BuildingType::WAREHOUSE, 1);
+        $warehouse->setFinishedAt(new DateTimeImmutable('-1 minute'));
+        $planet->addBuilding($warehouse);
+
+        $processor = new RenewableProductionProcessor(new RenewableProductionConfig());
+        $processor->process($planet, new DateTimeImmutable('now'));
+
+        self::assertSame(5045, $planet->getResource(ResourceType::WATER)->getAmount());
+    }
+
     public function test_agri_dome_produces_food(): void
     {
         $planet = $this->makePlanet(initialFood: 0, agriDomeLevel: 2);
