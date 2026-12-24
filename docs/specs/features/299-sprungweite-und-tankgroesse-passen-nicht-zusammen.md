@@ -57,3 +57,4 @@ description: "Mit Sprungantrieb sind 10 Schritte erlaubt, der Tank reicht beim K
 ## Progress Log
 
 - 2026-12-24 18:55 · created as Draft
+- 2026-12-24 20:48 · covered by 301: tank grows with the interstellar drive

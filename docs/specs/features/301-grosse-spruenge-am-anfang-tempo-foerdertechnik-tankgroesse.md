@@ -34,11 +34,11 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Tempo der Antriebseffizienz: plus 100 % mal L / (L + 4), Stufe 1 = 20 % (Test); Verbrauch unverändert
-- [ ] Neue unendliche Forschung Fördertechnik ab Grundlagen-Bergbau: Abbau plus 200 % mal L / (L + 4), Stufe 1 = 40 %, Kosten mal 1,6 je Stufe (Test)
-- [ ] Tank wächst mit dem besten Sternenantrieb: Warp mal 1,5, Sprungantrieb mal 3 (Test je Schiffstyp)
-- [ ] Vergleichslauf vor und nach der Änderung steht in docs/development/playthroughs.md
-- [ ] ADR, Wiki-Notiz und technische Referenzseite beschreiben die Regel
+- [x] Tempo der Antriebseffizienz: plus 100 % mal L / (L + 4), Stufe 1 = 20 % (Test); Verbrauch unverändert
+- [x] Neue unendliche Forschung Fördertechnik ab Grundlagen-Bergbau: Abbau plus 200 % mal L / (L + 4), Stufe 1 = 40 %, Kosten mal 1,6 je Stufe (Test)
+- [x] Tank wächst mit dem besten Sternenantrieb: Warp mal 1,5, Sprungantrieb mal 3 (Test je Schiffstyp)
+- [x] Vergleichslauf vor und nach der Änderung steht in docs/development/playthroughs.md
+- [x] ADR, Wiki-Notiz und technische Referenzseite beschreiben die Regel
 
 ## Manual Verification
 
@@ -60,7 +60,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -73,3 +73,5 @@ None
 - 2026-12-24 20:05 · base 5ed9eee
 - 2026-12-24 20:05 · Ready → In Progress · baseline run done
 - 2026-12-24 20:14 · In Progress → In QA · dev done, 1314 green
+- 2026-12-24 20:48 · In QA → In Acceptance
+- 2026-12-24 20:48 · In Acceptance → Done
