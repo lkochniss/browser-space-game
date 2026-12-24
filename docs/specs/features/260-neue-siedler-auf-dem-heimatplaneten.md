@@ -72,12 +72,13 @@ Heimat und Kolonie mit 0 Einwohnern.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-24 · dev · pitfall · Neue planets-Spalte: nullable, Migration, DemoSession::ADDED_PLANET_COLUMNS und der Alt-Spielstand-Test.
 - 2026-12-24 · dev · fit · right: Widerspruch im Ticket
+- 2026-12-24 · tester · fit · right: Kanten bei Bau und Förderung
 
 ## Progress Log
 
@@ -86,3 +87,4 @@ Heimat und Kolonie mit 0 Einwohnern.
 - 2026-12-24 14:45 · base 7b3dfb4
 - 2026-12-24 14:45 · Ready → In Progress · delivery started
 - 2026-12-24 14:48 · dev done: processor 15, migration, per-good emergency supply
+- 2026-12-24 14:51 · In Progress → In QA
