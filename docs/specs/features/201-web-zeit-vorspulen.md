@@ -58,7 +58,11 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2026-12-24 · dev · fit · right: dünner Controller
 
 ## Progress Log
 
@@ -67,3 +71,4 @@ Werden im Refinement festgelegt.
 - 2026-12-24 16:56 · Blocked → Ready · blockers done
 - 2026-12-24 16:56 · base 02616d1
 - 2026-12-24 16:56 · Ready → In Progress · delivery started, lean mode
+- 2026-12-24 16:59 · In Progress → In QA · dev done, 1194 green

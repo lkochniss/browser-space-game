@@ -161,3 +161,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 200 | sonnet | dev | fit | Building | right: CSRF und Vorschau zusätzlich |
 | 2026-12-24 | 200 | sonnet | qa | aha | Building | findBlocker() teilt die assert-Prüfungen mit der Ausführung; CsrfTokens und ownPlanet() sind die Vorlage für weitere Web-Aktionen. |
 | 2026-12-24 | 200 | sonnet | qa | fit | Building | right: Sicherheit sauber |
+| 2026-12-24 | 201 | sonnet | dev | fit | Tick | right: dünner Controller |
