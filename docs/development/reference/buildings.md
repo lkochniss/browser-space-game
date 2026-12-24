@@ -77,6 +77,7 @@ Upgrades skalieren von einer eigenen Basis (200 IRON_ORE, 100 SILICON, 50 COPPER
 ## Upgrade (T-010 + T-062)
 
 - `UpgradeBuildingCommand(planetId, buildingId)` über CommandBus
+- T-232: Nur ein fertiges Gebäude (`isReady($now)`) kann ausgebaut werden, sonst `BuildingUnderConstructionException` (geprüft vor Bauschlange, Rohstoffen und Pop). Sonst würde `CancelBuildCommand` die vorherige Stufe eines unfertigen Gebäudes sofort fertigstellen
 - Cost skaliert exponentiell: `base × 2^currentLevel` für Resources UND Pop-Cost
 - Bauzeit auch exponentiell (gleiche Formel)
 - Während Upgrade-Phase: Building level-inkrementiert, aber `finishedAt` in Zukunft → not ready → kein Cap-Bonus, keine Production. Effekt: Hub-Upgrade L1→L2 lässt Cap auf base fallen, bis Upgrade fertig. Die Bevölkerung bleibt erhalten und wächst nur nicht ([population.md](population.md#cap-berechnung-t-006)).
@@ -90,6 +91,7 @@ Upgrades skalieren von einer eigenen Basis (200 IRON_ORE, 100 SILICON, 50 COPPER
 | `InsufficientPopulationException` | freie Pop < Pop-Cost |
 | `PlanetNotFoundException` | PlanetId existiert nicht |
 | `BuildingNotFoundException` | BuildingId nicht auf gefundenem Planet |
+| `BuildingUnderConstructionException` | Ausbau eines Gebäudes, das noch gebaut oder ausgebaut wird (T-232) |
 
 Alle extenden `\DomainException`. Failing Validation → kein State-Change (Pre-Check vor Mutation).
 
@@ -341,6 +343,8 @@ ohne Mines, oder Mining-Hub ohne Strategic Buildings).
 | Initial-Build (Level 1, in Bau) | Building wird gelöscht; 50% Resource-Refund (floor); 100% Pop released |
 | Upgrade (Level N+1, in Bau) | Level → N, finishedAt=null (sofort wieder ready); 50% Upgrade-Cost-Refund; 100% Upgrade-Pop released |
 | Bereits ready | `BuildingNotInProgressException` |
+
+Ein laufender Ausbau beginnt immer auf einem fertigen Gebäude (T-232), die Rückkehr zu Level N stellt also nichts früher fertig.
 
 Refund-Rate ist hardcoded 50% — zukünftig via Logistics-Forschung anhebbar (T-094c-Folge).
 

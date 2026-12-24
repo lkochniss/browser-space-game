@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Building\Service;
 
 use App\Building\Exception\BuildingNotFoundException;
+use App\Building\Exception\BuildingUnderConstructionException;
 use App\Building\Exception\BuildQueueFullException;
 use App\Building\Exception\InsufficientPopulationException;
 use App\Building\Exception\InsufficientResourcesException;
@@ -46,6 +47,10 @@ readonly class UpgradeBuildingCommandService
         }
 
         $now = $this->clock->now();
+        if (!$building->isReady($now)) {
+            throw new BuildingUnderConstructionException($building->getType(), $building->getId());
+        }
+
         $active = $planet->countActiveBuildJobs($now);
         $queueCap = $this->queueCapCalculator->compute($planet, $planet->getPlayer(), $now);
         if ($active >= $queueCap) {

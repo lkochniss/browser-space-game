@@ -7,6 +7,7 @@ namespace App\Tests\Building\Command;
 use App\Building\Command\BuildBuildingCommand;
 use App\Building\Command\CancelBuildCommand;
 use App\Building\Command\UpgradeBuildingCommand;
+use App\Building\Exception\BuildingUnderConstructionException;
 use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandBusInterface;
@@ -75,19 +76,21 @@ final class PopulationAboveCapTest extends IntegrationTestCase
         self::assertPopulation(total: 225, assigned: 0, cap: 225, planet: $this->reload($planetId));
     }
 
-    public function test_second_upgrade_of_the_same_hub_and_its_cancel_keep_total(): void
+    public function test_rejected_second_upgrade_of_the_same_hub_and_cancel_keep_total(): void
     {
         [, $planetId, $buildings] = $this->seedFullPlanet(BuildingType::HUB);
         $hubId = $buildings['hub']->getId();
         $this->bus->dispatch(new UpgradeBuildingCommand($planetId, $hubId));
 
-        $this->bus->dispatch(new UpgradeBuildingCommand($planetId, $hubId));
-        self::assertPopulation(total: 200, assigned: 30, cap: 100, planet: $this->reload($planetId));
+        try {
+            $this->bus->dispatch(new UpgradeBuildingCommand($planetId, $hubId));
+            self::fail('Upgrade of an unfinished building must be rejected.');
+        } catch (BuildingUnderConstructionException) {
+        }
+        self::assertPopulation(total: 200, assigned: 10, cap: 100, planet: $this->reload($planetId));
 
         $this->bus->dispatch(new CancelBuildCommand($planetId, $hubId));
-        $planet = $this->reload($planetId);
-        self::assertSame(200, $planet->getPopulation()->getTotal());
-        self::assertSame(10, $planet->getPopulation()->getAssigned());
+        self::assertPopulation(total: 200, assigned: 0, cap: 200, planet: $this->reload($planetId));
     }
 
     public function test_cancelling_a_new_build_while_above_cap_keeps_total(): void
