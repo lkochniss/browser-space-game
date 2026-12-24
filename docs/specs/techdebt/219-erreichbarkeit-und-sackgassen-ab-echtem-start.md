@@ -39,6 +39,7 @@ None
 - [ ] Geprüfte Sackgassen: Strom null, Bevölkerung null, Rohstoff erschöpft, Lager voll mit dem falschen Gut, Slots voll
 - [ ] Jede Sackgasse hat einen Ausweg oder ein Bug-Ticket
 - [ ] Bei Bevölkerung 0 gibt es einen Ausweg (Test)
+- [ ] Vom echten Start aus lässt sich die Versorgung dauerhaft halten: 1000 Ticks ohne Bevölkerungsverlust bis 0 (Test; Stand heute: mit je einem Versorgungsgebäude Bevölkerung 0 bei Tick 600)
 
 ## Manual Verification
 

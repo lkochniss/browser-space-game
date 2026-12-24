@@ -55,3 +55,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 222 | sonnet | tester | fit | Player | right: trennscharfe Fixtures |
 | 2026-12-24 | 251 | sonnet | dev | pitfall | - | BuildingCostConfig skaliert eine Basis für alle Stufen: L1 ändern ändert jeden Ausbau ($upgradeCosts); Reparatur folgt L1. |
 | 2026-12-24 | 251 | sonnet | dev | fit | - | right: Ausbaukosten getrennt |
+| 2026-12-24 | 222 | sonnet | qa | pitfall | Player | Zahlen für die Doku per Tick-Schleife messen: der Startvorrat reicht 12 Ticks, nicht 20, weil das Wachstum den Verbrauch erhöht. |
+| 2026-12-24 | 222 | sonnet | qa | fit | Player | right: Sackgassen per Simulation |

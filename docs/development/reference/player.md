@@ -94,7 +94,7 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
 | Vorkommen | 1000 IRON_ORE, 300 COAL |
 
 - Die 300 IRON_ORE reichen für `water_reclaimer`, `agri_dome` und `atmospheric_processor` (je 100). Diese
-  baut der Spieler selbst. Ohne sie ist der Startvorrat nach etwa 20 Ticks verbraucht.
+  baut der Spieler selbst. Ohne sie ist der Startvorrat nach etwa 12 Ticks verbraucht.
 - Der HUB liefert den Strom (75), ohne ihn fördert die Eisenmine nichts.
 - Die COAL-Bestandszeile muss vorhanden sein, sonst bricht der Tick mit Kohlemine ab.
 - Die Kohlemine braucht `basic_mining`. Das `RESEARCH_LAB` L1 (200 IRON_ORE) und die Forschung (100 IRON_ORE)
