@@ -13,6 +13,7 @@ use App\Demo\Command\InteractiveDemoCommand;
 use App\Demo\Exception\OutdatedSaveException;
 use App\Demo\Service\DemoActionLogger;
 use App\Demo\Service\DemoSession;
+use App\Resource\ValueObject\ResourceType;
 use App\Tests\Integration\IntegrationTestCase;
 use DateTimeImmutable;
 use ReflectionClass;
@@ -58,7 +59,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         self::assertStringContainsString(sprintf('Status — Player %s — Clock: 2030-01-01 12:00:00', $player->getId()), $output);
         self::assertStringContainsString('Planets: 1/5', $output);
         self::assertStringContainsString('Pop: 50/225 (assigned 0)', $output);
-        self::assertStringContainsString('iron_ore=3000', $output);
+        self::assertStringContainsString('iron_ore=900', $output);
         self::assertStringContainsString('hq L1 (ready)', $output);
         self::assertStringContainsString('Build-Queue: 0/3', $output);
         self::assertStringContainsString('Building-Slots: 5/18', $output);
@@ -105,11 +106,16 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
     public function test_the_console_reports_once_what_a_full_storage_lost(): void
     {
         self::getContainer()->get(AdjustableClock::class)->reset(new DateTimeImmutable('2030-01-01 12:00:00'));
-        // Das Demo-Guthaben liegt über dem Lager: jede Erstattung verfällt ganz.
         $player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
-        $planetId = $player->getPlanets()->first()->getId();
+        $planet = $player->getPlanets()->first();
+        $planetId = $planet->getId();
         $building = self::getContainer()->get(CommandBusInterface::class)
             ->dispatch(new BuildBuildingCommand($planetId, BuildingType::WATER_RECLAIMER));
+        // Randvolles Lager: jede Erstattung verfällt ganz.
+        $planet->getResource(ResourceType::WATER)->setAmount(
+            $planet->getResource(ResourceType::WATER)->getAmount() + $planet->getStorageVolumeFree(new DateTimeImmutable('2030-01-01 12:00:00')),
+        );
+        $this->em->flush();
         $label = sprintf('%s Build (id=%s)', BuildingType::WATER_RECLAIMER->value, $building->getId());
         $logger = new DemoActionLogger($this->tmpDir);
 

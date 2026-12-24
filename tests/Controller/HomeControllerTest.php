@@ -67,7 +67,7 @@ final class HomeControllerTest extends WebTestCase
         $em = self::getContainer()->get(EntityManagerInterface::class);
         $player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
         $id = (string) $player->getId();
-        // Abweichung vom Startwert 3000: ein Reset durch die Webseite fiele auf.
+        // Abweichung vom Startwert 900: ein Reset durch die Webseite fiele auf.
         $player->getPlanets()->first()->getResource(ResourceType::IRON_ORE)->setAmount(7);
         $em->flush();
         $em->clear();

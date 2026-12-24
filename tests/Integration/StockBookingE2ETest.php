@@ -326,7 +326,7 @@ final class StockBookingE2ETest extends IntegrationTestCase
             $home->addBuilding($yard, $this->now());
         }
         foreach ([ResourceType::IRON_BAR, ResourceType::WATER, ResourceType::FOOD, ResourceType::OXYGEN] as $resource) {
-            $this->ledger()->seedAboveStorageLimit($home, $resource, 5000);
+            $home->ensureResource($resource)->setAmount(5000);
         }
         $this->em->flush();
 

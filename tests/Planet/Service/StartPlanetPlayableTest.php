@@ -163,7 +163,7 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
             $planet->getResourceDeposits()->removeElement($planet->getResourceDeposit($type));
             $planet->getResources()->removeElement($planet->getResource($type));
         }
-        // Demo-Guthaben auf die alten Startbestände senken, sonst ist das Lager voll und nichts wird gefördert
+        // Demo-Guthaben auf die alten Startbestände senken
         foreach ($planet->getResources() as $resource) {
             $resource->setAmount(match ($resource->getType()) {
                 ResourceType::IRON_ORE => 300,

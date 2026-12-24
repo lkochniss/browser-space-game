@@ -179,8 +179,8 @@ Volumen-Methoden unten nehmen `?DateTimeImmutable $now`; Aufrufer mit Spielzeit 
 
 ### Volles Lager (T-213)
 
-Produktion läuft bei vollem Lager weiter, der Überschuss verfällt: Vorkommen und Zutaten werden trotzdem
-verbraucht. Die Grenze setzt `StockLedger` durch, siehe
+Produktion pausiert bei vollem Lager: Vorkommen und Zutaten bleiben erhalten. Überschuss aus Recycling,
+Erstattung und Entladen verfällt. Die Grenze setzt `StockLedger` durch, siehe
 [resources.md](resources.md#bestandsänderungen-t-213).
 
 ### T-061-Migration (Q1 = a)

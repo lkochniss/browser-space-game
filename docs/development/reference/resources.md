@@ -60,7 +60,7 @@ Der Start-Planet hat Eisen-, Kohle-, Kupfer- und Silizium-Deposits, siehe [playe
 
 - `RefinementConfig` mit Recipes (output, outputAmount, inputs, building)
 - `RefinementProductionProcessor` iteriert Buildings, prüft Recipe-Mapping
-- Output `level × outputAmount` pro Tick, limited durch Input-Verfügbarkeit
+- Output `level × outputAmount` pro Tick, limited durch Input-Verfügbarkeit und Lagerplatz (T-213)
 - Inputs anteilig debitiert pro produzierter Output-Einheit
 - Output-Resource via `Planet::ensureResource()` lazy auto-created
 - Multiple Smelter stacken
@@ -116,7 +116,7 @@ hergestellt (statt Mining-Deposits). `RenewableProductionProcessor` iteriert:
 | `AGRI_DOME` | FOOD | +6 |
 | `ATMOSPHERIC_PROCESSOR` | OXYGEN | +6 |
 
-Was nicht ins Lager passt, verfällt. Tier-0 (kein Research-Lock —
+Bei vollem Lager pausiert die Erzeugung (T-213). Tier-0 (kein Research-Lock —
 sind Lebenserhaltung). Verbrauchs-Referenz: 50 Pop × 0.1 = 5 W/F per Tick.
 
 ## Tick-Reihenfolge
@@ -169,7 +169,9 @@ T-177/T-178/T-179 nutzen diese Werte für generic Volume-Buckets pro Planet/Stat
 ## Bestandsänderungen (T-213)
 
 `App\Resource\Service\StockLedger` ist die einzige Klasse, die Bestände ändert. Andere rufen die Setter der
-Models nicht auf, `StockChangesOnlyInLedgerTest` prüft das.
+Models nicht auf, `StockChangesOnlyInLedgerTest` prüft das. Der Test erkennt auch direktes Anlegen (`new Resource`
+mit Namespace oder Alias) und Schreibzugriffe über SQL, DBAL, DQL und QueryBuilder auf `resources`,
+`resource_deposits`, `planets`, `ships` und `pois`. Variable Methodennamen und Reflection erkennt er nicht.
 
 | Methode | Wirkung |
 |---------|---------|
@@ -177,18 +179,22 @@ Models nicht auf, `StockChangesOnlyInLedgerTest` prüft das.
 | `debit(planet, type, amount)` | Bucht genau die Menge ab oder wirft `InsufficientStockException`, ohne etwas zu ändern |
 | `consume(planet, type, amount)` | Bucht höchstens die Menge ab, liefert die verbrauchte |
 | `debitPlayer(player, type, amount)` | Über alle Planeten des Spielers, ganz oder gar nicht |
-| `mine(planet, deposit, amount, now)` | Vorkommen → Lager. Das Vorkommen sinkt auch um den verfallenen Teil |
+| `produce(planet, type, amount, now)` | Wie `credit`, aber was nicht passt, wird nicht erzeugt: kein Hinweis |
+| `mine(planet, deposit, amount, now)` | Vorkommen → Lager, höchstens was passt. Das Vorkommen sinkt nur um diese Menge |
+| `refine(planet, recipe, units, now)` | Zutaten → Erzeugnis, höchstens was danach passt. Liefert die erzeugten Einheiten |
+| `createDeposit(planet, type, amount)` | Legt ein neues Vorkommen an |
 | `loadFrom…`, `unloadTo…`, `salvage` | Umladen zwischen Planet, Station, Feld und Schiff |
 | `…Population…` | Bevölkerung, siehe [population.md](population.md#gebundene-bevölkerung-t-213) |
-| `seedAboveStorageLimit` | Setzt einen Bestand ohne Obergrenze, nur für das Demo-Guthaben |
 | `pullOverflow()` | Verfallener Überschuss seit dem letzten Aufruf, je Planet und Rohstoff summiert |
 
 - `$now` ist immer die Spielzeit, sonst zählen gerade fertige Lagerhäuser nicht mit.
-- **Überschuss verfällt** bei Produktion, Verhüttung, Recycling, Abbruch-Erstattung und Entladen.
-- Verhüttung bucht erst die Zutaten ab und schreibt dann gut. Das schafft Platz, ein gerade volles Lager
-  blockiert sie nicht.
-- Ein Bestand, der schon über der Grenze liegt (Demo-Guthaben, alte Spielstände), bleibt erhalten. Bis er
-  darunter fällt, verfällt jede Gutschrift.
+- **Überschuss verfällt** mit Hinweis bei Recycling, Abbruch-Erstattung und Entladen.
+- **Produktion pausiert** bei vollem Lager, ohne Hinweis: Minen, Hütten und Versorger erzeugen nur, was passt.
+  Vorkommen und Zutaten sinken nur um den genutzten Teil.
+- Bei der Verhüttung zählt der Platz mit, den die Zutaten freigeben. Ein gerade volles Lager blockiert sie
+  deshalb nicht, solange das Erzeugnis kleiner ist als sein Einsatz.
+- Ein Bestand, der schon über der Grenze liegt (alte Spielstände), bleibt erhalten. Bis er darunter fällt,
+  pausiert die Produktion und jede andere Gutschrift verfällt.
 - Trade-Routes entladen nur, was passt, der Rest bleibt an Bord ([trade.md](trade.md)).
 - Stationen lehnen das Entladen ab, wenn der Platz nicht reicht.
 - Hinweis: Der Aufrufer holt `pullOverflow()` nach der Aktion ab. Die Konsole zeigt „Lager voll, Überschuss

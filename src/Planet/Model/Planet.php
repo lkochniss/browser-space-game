@@ -480,8 +480,7 @@ class Planet
      * Buildings via `BuildingType::getVolumeContribution()`. Decision Q2=(c).
      *
      * Foundation-Vorschlag aus T-177 sah 50 m³ vor; pragmatisch erhöht auf
-     * 5000 m³ damit Onboarding ohne Wand vorm 1. Mine-Tick beginnt (mit Demo-
-     * Buff 3000 IRON_ORE = 6000 m³ wäre Cap sonst sofort verletzt). HQ + Warehouse
+     * 5000 m³ damit Onboarding ohne Wand vorm 1. Mine-Tick beginnt. HQ + Warehouse
      * skalieren von dort weiter — Tuning-Knob für späteres Balancing.
      */
     public const BASE_VOLUME_CAPACITY = 5000;

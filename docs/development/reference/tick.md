@@ -54,9 +54,9 @@ Folgen:
 
 - Was in diesem Tick produziert wird, kann im selben Tick verbraucht werden (Wasser, Nahrung) bzw. verarbeitet
   werden (Erze). Erzeugnisse aus diesem Tick bleiben für die nächste Stufe gesperrt (Snapshot, T-067).
-- Die Produktion bucht vor dem Verbrauch. Bei vollem Lager verfällt der Ertrag (Vorkommen und Zutaten sinken
-  trotzdem), der Bestand liegt nach dem Tick um den Verbrauch unter voll. Den verfallenen Überschuss liefert
-  `StockLedger::pullOverflow()` ([resources.md](resources.md#bestandsänderungen-t-213)).
+- Die Produktion bucht vor dem Verbrauch. Bei vollem Lager pausiert sie (Vorkommen und Zutaten bleiben),
+  der Bestand liegt nach dem Tick um den Verbrauch unter voll. Nur beim Recycling verfällt Überschuss, ihn
+  liefert `StockLedger::pullOverflow()` ([resources.md](resources.md#bestandsänderungen-t-213)).
 - Recycling läuft zuletzt: seine Erträge sind erst im nächsten Tick nutzbar.
 - Ein neuer Processor braucht eine Priorität, sonst läuft er mit Priorität 0 nach Recycling.
   `tests/Tick/Engine/TickProcessorOrderTest.php` prüft die Liste aus dem echten Container.

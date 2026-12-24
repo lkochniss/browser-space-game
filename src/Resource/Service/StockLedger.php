@@ -12,6 +12,7 @@ use App\POI\Model\SalvageableField;
 use App\POI\Model\SpaceStation;
 use App\Resource\Exception\InsufficientStockException;
 use App\Resource\Model\ResourceDeposit;
+use App\Resource\ValueObject\RefinementRecipe;
 use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StockOverflow;
 use App\Ship\Model\Ship;
@@ -27,6 +28,7 @@ use Symfony\Contracts\Service\ResetInterface;
  * - Kein Bestand wird negativ.
  * - Gutschriften enden am Lagervolumen, der Überschuss verfällt und steht in
  *   `pullOverflow()` für den Hinweis bereit.
+ * - Produktion verliert nichts: Minen, Hütten und Versorger pausieren bei vollem Lager.
  * - Gebundene Bevölkerung (Besatzung, Passagiere) wird an ihrem Heimatplaneten
  *   freigegeben oder abgezogen, nie am Liegeplatz.
  *
@@ -106,28 +108,68 @@ class StockLedger implements ResetInterface
     }
 
     /**
-     * Fördert aus dem Vorkommen ins Lager. Das Vorkommen sinkt um die geförderte
-     * Menge, auch wenn ein Teil davon im vollen Lager verfällt.
+     * Ertrag ohne Einsatz (Wasser, Nahrung, Sauerstoff): was nicht ins Lager passt, wird
+     * nicht erzeugt. Anders als bei credit() verfällt nichts, also gibt es keinen Hinweis.
      *
-     * @return int die tatsächlich gutgeschriebene Menge
+     * @return int die tatsächlich erzeugte Menge
+     */
+    public function produce(Planet $planet, ResourceType $type, int $amount, ?DateTimeImmutable $now): int
+    {
+        $this->requireNonNegative($amount);
+
+        return $this->credit($planet, $type, $planet->maxAddableQuantity($type, $amount, $now), $now);
+    }
+
+    /**
+     * Fördert aus dem Vorkommen, höchstens so viel, wie ins Lager passt. Das Vorkommen
+     * sinkt nur um diese Menge: bei vollem Lager pausiert die Mine.
+     *
+     * @return int die tatsächlich geförderte Menge
      */
     public function mine(Planet $planet, ResourceDeposit $deposit, int $amount, ?DateTimeImmutable $now): int
     {
         $this->requireNonNegative($amount);
         $this->requireAvailable($deposit->getResourceType()->value, $amount, $deposit->getAmount());
-        $deposit->setAmount($deposit->getAmount() - $amount);
+        $mined = $this->produce($planet, $deposit->getResourceType(), $amount, $now);
+        $deposit->setAmount($deposit->getAmount() - $mined);
 
-        return $this->credit($planet, $deposit->getResourceType(), $amount, $now);
+        return $mined;
     }
 
     /**
-     * Setzt einen Startbestand fest, ohne Lager-Obergrenze. Nur für das Demo-Guthaben,
-     * das absichtlich größer ist als das Lager.
+     * Verhüttet höchstens $units Einheiten und nur so viele, wie danach ins Lager passen.
+     * Der Platz, den der Einsatz freigibt, zählt mit. Ohne Platz wird nichts verbraucht.
+     *
+     * @return int die tatsächlich erzeugten Einheiten
      */
-    public function seedAboveStorageLimit(Planet $planet, ResourceType $type, int $amount): void
+    public function refine(Planet $planet, RefinementRecipe $recipe, int $units, ?DateTimeImmutable $now): int
+    {
+        $this->requireNonNegative($units);
+        foreach ($recipe->iterateInputs() as [$input, $perUnit]) {
+            $this->requireAvailable($input->value, $perUnit * $units, $this->amountOn($planet, $input));
+        }
+
+        for (; $units > 0; --$units) {
+            foreach ($recipe->iterateInputs() as [$input, $perUnit]) {
+                $this->debit($planet, $input, $perUnit * $units);
+            }
+            if ($planet->canAddItem($recipe->output, $units, $now)) {
+                return $this->produce($planet, $recipe->output, $units, $now);
+            }
+            foreach ($recipe->iterateInputs() as [$input, $perUnit]) {
+                $resource = $planet->getResource($input);
+                $resource->setAmount($resource->getAmount() + $perUnit * $units);
+            }
+        }
+
+        return 0;
+    }
+
+    /** Legt ein neues Vorkommen an (Startausstattung, Galaxie). */
+    public function createDeposit(Planet $planet, ResourceType $type, int $amount): void
     {
         $this->requireNonNegative($amount);
-        $planet->ensureResource($type)->setAmount($amount);
+        $planet->addDeposit(ResourceDeposit::generateDepositWithAmount($type, $amount));
     }
 
     // --- Rohstoffe umladen ---

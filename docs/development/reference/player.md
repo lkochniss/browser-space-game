@@ -102,8 +102,8 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
 - Die Eisen- und Kohle-Vorkommen sind so bemessen, dass Eisenhütte und 150 IRON_BAR für `advanced_mining`
   bezahlbar sind.
 - **Bekannte Lücke:** Der Weg ist eng. Er braucht zwei Wasser- und zwei Nahrungsgebäude und zwei
-  Lagerhäuser. Bei vollem Lager verfallen Wasser und Nahrung, die Bevölkerung kann auf 0 fallen.
-  Auch gefördertes Erz verfällt dann, das Vorkommen sinkt trotzdem (T-213).
+  Lagerhäuser. Bei vollem Lager pausieren Wasser und Nahrung, die Bevölkerung kann auf 0 fallen.
+  Auch die Minen pausieren dann, das Vorkommen bleibt erhalten (T-213).
 - Die Kohlemine braucht `basic_mining`. Das `RESEARCH_LAB` L1 (200 IRON_ORE) und die Forschung (100 IRON_ORE)
   sind aus dem Startvorrat bzw. der Eisenförderung bezahlbar (T-251).
 - Spielstände von vorher werden nicht nachgerüstet.

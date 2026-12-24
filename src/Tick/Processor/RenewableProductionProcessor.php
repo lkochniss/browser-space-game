@@ -17,7 +17,7 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
  * Pro Tick: für jeden konfigurierten Producer-Building-Type:
  *  - Sum-of-Levels über alle ready Buildings dieses Typs auf dem Planeten
  *  - Output = Σlevel × baseRate
- *  - Was nicht ins Lager passt, verfällt (T-213)
+ *  - Bei vollem Lager pausiert die Erzeugung (T-213)
  *
  * Reihenfolge: läuft vor PopulationConsumptionProcessor, damit frische W/F sofort konsumiert
  * werden. Die Reihenfolge aller Processors steht als AsTaggedItem-Priorität an den Klassen
@@ -60,7 +60,7 @@ readonly class RenewableProductionProcessor implements TickProcessorInterface
             if ($produced <= 0) {
                 continue;
             }
-            $this->stock->credit($planet, $entry['resource'], $produced, $now);
+            $this->stock->produce($planet, $entry['resource'], $produced, $now);
         }
     }
 }

@@ -72,9 +72,9 @@ readonly class RefinementProductionProcessor implements TickProcessorInterface
                 continue;
             }
 
-            $this->debitInputs($planet, $recipe, $actualOutput, $refinedSnapshot);
-            // T-213: erst abbuchen, das schafft Platz. Was dann nicht passt, verfällt.
-            $this->stock->credit($planet, $recipe->output, $actualOutput, $now);
+            // T-213: ohne Platz für das Ergebnis pausiert die Hütte, der Einsatz bleibt.
+            $refined = $this->stock->refine($planet, $recipe, $actualOutput, $now);
+            $this->lowerSnapshot($recipe, $refined, $refinedSnapshot);
         }
     }
 
@@ -137,15 +137,9 @@ readonly class RefinementProductionProcessor implements TickProcessorInterface
     /**
      * @param array<string, int> $refinedSnapshot
      */
-    private function debitInputs(
-        Planet $planet,
-        RefinementRecipe $recipe,
-        int $outputUnits,
-        array &$refinedSnapshot,
-    ): void {
+    private function lowerSnapshot(RefinementRecipe $recipe, int $outputUnits, array &$refinedSnapshot): void
+    {
         foreach ($recipe->iterateInputs() as [$inputType, $perUnit]) {
-            $this->stock->debit($planet, $inputType, $perUnit * $outputUnits);
-
             // Snapshot mitsenken für REFINED-Inputs, damit Future-Refineries (im
             // selben Tick, falls Recipes sich mal shared-input teilen) die schon
             // verbrauchte Menge sehen.

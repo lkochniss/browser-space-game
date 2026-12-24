@@ -11,7 +11,8 @@ use Doctrine\Migrations\AbstractMigration;
  * T-213: Schiffe kennen den Heimatplaneten ihrer Besatzung und die Herkunft der Passagiere.
  *
  * Bestehende Schiffe: Heimat ist der Liegeplatz, wenn dort eine Raumwerft steht, sonst der
- * Startplanet des Besitzers der Flotte bzw. des Liegeplatzes.
+ * Startplanet des Besitzers der Flotte bzw. des Liegeplatzes. Passagiere gelten nur ohne
+ * Station im Spielstand als dort gebunden, sonst ist ihre Herkunft unbekannt.
  */
 final class Version20261224000002 extends AbstractMigration
 {
@@ -43,6 +44,7 @@ final class Version20261224000002 extends AbstractMigration
         $this->connection->executeStatement(<<<'SQL'
             UPDATE ships SET cargo_pop_origins = JSON_OBJECT(home_planet_id, cargo_pop_count)
             WHERE cargo_pop_count > 0 AND home_planet_id IS NOT NULL
+                AND NOT EXISTS (SELECT 1 FROM pois WHERE pois.type = 'station')
             SQL);
     }
 

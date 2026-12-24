@@ -166,7 +166,12 @@ readonly class DemoSession
     /**
      * T-213: Schiffe kannten vorher weder ihren Heimatplaneten noch die Herkunft der
      * Passagiere. Nachrüsten und füllen: Heimat ist der Liegeplatz, wenn dort eine Raumwerft
-     * steht, sonst der Startplanet. Passagiere waren am selben Planeten gebunden wie die Besatzung.
+     * steht, sonst der Startplanet.
+     *
+     * Passagiere von Planeten waren dort gebunden, Passagiere von Stationen nirgends. Ohne
+     * Station im Spielstand kommen alle von Planeten und gelten als an der Heimat gebunden.
+     * Mit Station ist die Herkunft unbekannt: dann bleiben sie ungebunden, sonst stürben beim
+     * Aussteigen zu Hause fremde Arbeitskräfte.
      */
     private function addMissingShipColumns(): void
     {
@@ -199,6 +204,7 @@ readonly class DemoSession
             $connection->executeStatement(<<<'SQL'
                 UPDATE ships SET cargo_pop_origins = json_object(home_planet_id, cargo_pop_count)
                 WHERE cargo_pop_origins IS NULL AND cargo_pop_count > 0 AND home_planet_id IS NOT NULL
+                    AND NOT EXISTS (SELECT 1 FROM pois WHERE pois.type = 'station')
                 SQL);
         });
     }
@@ -245,7 +251,7 @@ readonly class DemoSession
     }
 
     /**
-     * T-082b/T-082e: Start-Planet bekommt einen großzügigen Resource-Buff.
+     * T-082b/T-082e: Start-Planet bekommt einen Resource-Buff.
      * Gebäude (HQ, Hub, Eisenmine) kommen aus dem Claim.
      *
      * Day-1 soll flüssig spielbar sein: Tier-0-Bauten + erste Forschung möglich
@@ -259,26 +265,27 @@ readonly class DemoSession
             return;
         }
 
-        // T-082e Resource-Buff für Day-1-Komfort:
-        //   IRON_ORE   3000 — Tier-0-Bauten + Upgrades + Forschung
-        //   COAL        800 — HUB/Forschung-Cost-Buffer
-        //   COPPER_ORE  400 — Lab-Upgrade + astronomy/shipbuilding/recycling
-        //   SILICON     300 — Lab-Upgrade + ftl_tier_1
-        //   IRON_BAR    200 — shipbuilding-Forschung-Cost-Anteil
-        //   W/F/O      1500 — ~30 Ticks Buffer bei 50 Pop, deckt bis Producer steht
-        $boosts = [
-            ResourceType::IRON_ORE->value => 3000,
-            ResourceType::COAL->value => 800,
-            ResourceType::COPPER_ORE->value => 400,
-            ResourceType::SILICON->value => 300,
-            ResourceType::IRON_BAR->value => 200,
-            ResourceType::WATER->value => 1500,
-            ResourceType::FOOD->value => 1500,
-            ResourceType::OXYGEN->value => 1500,
+        // Das Guthaben muss ins Lager passen (T-213) und Platz für die Förderung lassen:
+        // rund 4.000 m³, dazu 500 m³ Bevölkerung bei 5.075 m³ Lager.
+        //   IRON_ORE    900 — drei Versorger, Labor und HQ L2
+        //   COAL        300 — HQ L2 + HUB
+        //   COPPER_ORE  200, SILICON 200, IRON_BAR 100 — Labor L2 und Raumschiffbau
+        //   W/F/O       300 — 60 Ticks bei 50 Bevölkerung, bis die Versorger stehen
+        $targets = [
+            ResourceType::IRON_ORE->value => 900,
+            ResourceType::COAL->value => 300,
+            ResourceType::COPPER_ORE->value => 200,
+            ResourceType::SILICON->value => 200,
+            ResourceType::IRON_BAR->value => 100,
+            ResourceType::WATER->value => 300,
+            ResourceType::FOOD->value => 300,
+            ResourceType::OXYGEN->value => 300,
         ];
-        foreach ($boosts as $resVal => $amount) {
-            // Das Guthaben ist absichtlich größer als das Lager.
-            $this->stock->seedAboveStorageLimit($startPlanet, ResourceType::from($resVal), $amount);
+        foreach ($targets as $value => $target) {
+            $type = ResourceType::from($value);
+            $missing = max(0, $target - $startPlanet->ensureResource($type)->getAmount());
+            // Ohne Spielzeit zählt nur das Grundlager: das Guthaben passt auch dort hinein.
+            $this->stock->credit($startPlanet, $type, $missing, null);
         }
 
         $this->em->flush();

@@ -73,7 +73,7 @@ readonly class ResourceProductionProcessor implements TickProcessorInterface
                 continue;
             }
 
-            // T-213: Ein volles Lager hält die Förderung nicht an, der Überschuss verfällt.
+            // T-213: Bei vollem Lager pausiert die Mine, das Vorkommen bleibt.
             $this->stock->mine($planet, $deposit, $extracted, $now);
         }
     }

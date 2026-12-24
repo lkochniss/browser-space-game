@@ -80,9 +80,9 @@ final class PlayerStatusServiceTest extends IntegrationTestCase
         self::assertSame(50, $first->populationTotal);
         self::assertSame(225, $first->populationCap);
         self::assertSame(12, $first->populationAssigned);
-        self::assertSame(3000, $first->resources['iron_ore']);
-        self::assertSame(800, $first->resources['coal']);
-        self::assertSame(1500, $first->resources['water']);
+        self::assertSame(900, $first->resources['iron_ore']);
+        self::assertSame(300, $first->resources['coal']);
+        self::assertSame(300, $first->resources['water']);
 
         $buildings = [];
         foreach ($first->buildings as $b) {

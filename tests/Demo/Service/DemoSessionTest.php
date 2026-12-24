@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Demo\Service;
 
 use App\Building\Model\Building;
+use App\Building\Service\BuildingCostConfig;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandBusInterface;
 use App\Demo\Exception\OutdatedSaveException;
@@ -13,7 +14,10 @@ use App\Faction\Service\FactionSeedService;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\Repository\PlayerRepository;
+use App\POI\Model\SpaceStation;
 use App\POI\Repository\PoiRepository;
+use App\POI\ValueObject\PoiId;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Command\UnloadCargoCommand;
 use App\Ship\Model\Ship;
@@ -56,12 +60,42 @@ final class DemoSessionTest extends IntegrationTestCase
         );
 
         foreach ([
-            [ResourceType::IRON_ORE, 3000],
-            [ResourceType::WATER, 1500],
-            [ResourceType::FOOD, 1500],
-            [ResourceType::OXYGEN, 1500],
+            [ResourceType::IRON_ORE, 900],
+            [ResourceType::WATER, 300],
+            [ResourceType::FOOD, 300],
+            [ResourceType::OXYGEN, 300],
         ] as [$type, $amount]) {
             self::assertSame($amount, $planet->getResource($type)->getAmount(), $type->value);
+        }
+        // T-213: das Guthaben passt ins Lager, und die Förderung hat noch Platz.
+        self::assertGreaterThanOrEqual(500, $planet->getStorageVolumeFree());
+        self::assertSame([], self::getContainer()->get(StockLedger::class)->pullOverflow());
+    }
+
+    public function test_the_start_credit_pays_supply_lab_and_hq_upgrade(): void
+    {
+        $planet = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer()->getPlanets()->first();
+        $costs = self::getContainer()->get(BuildingCostConfig::class);
+
+        $needed = [];
+        foreach ([
+            [BuildingType::WATER_RECLAIMER, 0],
+            [BuildingType::AGRI_DOME, 0],
+            [BuildingType::ATMOSPHERIC_PROCESSOR, 0],
+            [BuildingType::RESEARCH_LAB, 0],
+            [BuildingType::HQ, 1],
+        ] as [$type, $level]) {
+            foreach ($costs->getCost($type, $level)->resources as $resource => $amount) {
+                $needed[$resource] = ($needed[$resource] ?? 0) + $amount;
+            }
+        }
+
+        foreach ($needed as $resource => $amount) {
+            self::assertGreaterThanOrEqual(
+                $amount,
+                $planet->getResource(ResourceType::from($resource))->getAmount(),
+                $resource,
+            );
         }
     }
 
@@ -70,7 +104,7 @@ final class DemoSessionTest extends IntegrationTestCase
         $session = self::getContainer()->get(DemoSession::class);
         $first = $session->getOrCreatePlayer();
         $id = (string) $first->getId();
-        // Abweichung vom Startwert: ein Reset würde wieder 3000 liefern.
+        // Abweichung vom Startwert: ein Reset würde wieder 900 liefern.
         $first->getPlanets()->first()->getResource(ResourceType::IRON_ORE)->setAmount(7);
         $this->em->flush();
         $this->em->clear();
@@ -142,7 +176,7 @@ final class DemoSessionTest extends IntegrationTestCase
         $all = self::getContainer()->get(PlayerRepository::class)->findAll();
         self::assertCount(1, $all);
         self::assertSame($id, (string) $all[0]->getId());
-        self::assertSame(3000, $all[0]->getPlanets()->first()->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(900, $all[0]->getPlanets()->first()->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
     #[DataProvider('outdatedSchemas')]
@@ -180,7 +214,7 @@ final class DemoSessionTest extends IntegrationTestCase
         $player = $session->findPlayer();
         self::assertNotNull($player);
         self::assertSame($newId, (string) $player->getId());
-        self::assertSame(3000, $player->getPlanets()->first()->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(900, $player->getPlanets()->first()->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
     /**
@@ -297,6 +331,36 @@ final class DemoSessionTest extends IntegrationTestCase
         self::assertSame([$total, 4], [$population->getTotal(), $population->getAssigned()]);
     }
 
+    public function test_upgraded_passengers_stay_unbound_when_they_may_come_from_a_station(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $player = $session->getOrCreatePlayer();
+        $home = $player->getPlanets()->first();
+        $this->em->persist(new SpaceStation(PoiId::generate(), $home->getSolarSystem(), $player));
+        $ship = new Ship(ShipId::generate(), ShipType::TRANSPORT_SMALL, 15, cargoVolumeCapacity: 100);
+        $ship->setPlanet($home);
+        $ship->loadPopCargo(6);
+        // Arbeitskräfte eines Gebäudes, keine Passagiere.
+        $home->getPopulation()->assign(10);
+        $this->em->persist($ship);
+        $this->em->flush();
+        [$homeId, $total] = [$home->getId(), $home->getPopulation()->getTotal()];
+        $this->em->clear();
+        $this->rebuildShipsAsBefore213();
+
+        $session->getOrCreatePlayer();
+        $this->em->clear();
+
+        $loaded = $this->em->find(Ship::class, $ship->getId());
+        self::assertSame((string) $homeId, (string) $loaded->getHomePlanet()?->getId());
+        self::assertSame([], $loaded->getCargo()->getPopOrigins());
+        self::getContainer()->get(CommandBusInterface::class)
+            ->dispatch(new UnloadCargoCommand($ship->getId(), popCount: 6));
+        $this->em->clear();
+        $population = $this->em->find(Planet::class, $homeId)->getPopulation();
+        self::assertSame([$total + 6, 10], [$population->getTotal(), $population->getAssigned()]);
+    }
+
     public function test_tables_without_a_player_are_filled_and_keep_their_rows(): void
     {
         // Ein Neuaufbau würde die Uhr-Zeile verwerfen und den Namen neu säen.
@@ -349,7 +413,7 @@ final class DemoSessionTest extends IntegrationTestCase
     }
 
     /**
-     * Spielstand mit 7 Eisenerz; ein Neuaufbau hätte wieder 3000 und eine neue ID.
+     * Spielstand mit 7 Eisenerz; ein Neuaufbau hätte wieder 900 und eine neue ID.
      */
     private function createSaveWithChangedStock(DemoSession $session): string
     {

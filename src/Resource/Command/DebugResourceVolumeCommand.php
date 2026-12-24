@@ -64,12 +64,12 @@ class DebugResourceVolumeCommand extends Command
         // Typisches Storage-Profil
         $io->section('Typisches Storage-Profil (frischer Start-Planet)');
         $profile = [
-            ['100 Pop', ResourceVolumeConfig::getPopMulti() * 100],
-            ['3000 Iron-Ore', ResourceVolumeConfig::getMultiForResource(ResourceType::IRON_ORE) * 3000],
-            ['800 Coal', ResourceVolumeConfig::getMultiForResource(ResourceType::COAL) * 800],
-            ['1500 Water', ResourceVolumeConfig::getMultiForResource(ResourceType::WATER) * 1500],
-            ['1500 Food', ResourceVolumeConfig::getMultiForResource(ResourceType::FOOD) * 1500],
-            ['1500 Oxygen', ResourceVolumeConfig::getMultiForResource(ResourceType::OXYGEN) * 1500],
+            ['50 Pop', ResourceVolumeConfig::getPopMulti() * 50],
+            ['900 Iron-Ore', ResourceVolumeConfig::getMultiForResource(ResourceType::IRON_ORE) * 900],
+            ['300 Coal', ResourceVolumeConfig::getMultiForResource(ResourceType::COAL) * 300],
+            ['300 Water', ResourceVolumeConfig::getMultiForResource(ResourceType::WATER) * 300],
+            ['300 Food', ResourceVolumeConfig::getMultiForResource(ResourceType::FOOD) * 300],
+            ['300 Oxygen', ResourceVolumeConfig::getMultiForResource(ResourceType::OXYGEN) * 300],
         ];
         $sum = 0.0;
         $profileRows = [];

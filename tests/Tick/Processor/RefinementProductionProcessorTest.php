@@ -121,7 +121,7 @@ final class RefinementProductionProcessorTest extends TestCase
         self::assertSame(3, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
     }
 
-    public function test_refinement_continues_when_storage_is_full_and_surplus_expires(): void
+    public function test_refinement_keeps_its_inputs_when_the_output_has_no_room(): void
     {
         // T-177 Volume: base 5000 + IRON_SMELTER L1 (50) = 5050 m³.
         // 10 iron (20m³) + 10 coal (18m³) + 3400 iron_bar (5100m³) → über cap, auch nach dem Abbuchen.
@@ -130,9 +130,9 @@ final class RefinementProductionProcessorTest extends TestCase
 
         $this->processor->process($planet);
 
-        // T-213: die Produktion läuft weiter, der Barren verfällt
-        self::assertSame(8, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(9, $planet->getResource(ResourceType::COAL)->getAmount());
+        // T-213: die Hütte pausiert, der Einsatz bleibt
+        self::assertSame(10, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(10, $planet->getResource(ResourceType::COAL)->getAmount());
         self::assertSame(3400, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
     }
 

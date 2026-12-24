@@ -27,7 +27,8 @@ Die Uhr (`StoredClock`, siehe [tick.md](tick.md#weltuhr-t-199)) zeigt echte Zeit
 Vorspulen überlebt das Beenden, die Zeit läuft auch bei geschlossener Demo weiter. Reset setzt den Offset auf 0.
 Spielständen von vor T-199 fehlt die Tabelle `world_clock`, vor T-213 die Spalten `ships.home_planet_id` und
 `ships.cargo_pop_origins`. `DemoSession::findPlayer()` ergänzt beides, der Spielstand bleibt erhalten. Heimat alter
-Schiffe ist der Liegeplatz mit Raumwerft, sonst der Startplanet.
+Schiffe ist der Liegeplatz mit Raumwerft, sonst der Startplanet. Passagiere gelten als dort gebunden, außer der
+Spielstand enthält eine Station: dann ist ihre Herkunft unbekannt und sie bleiben ungebunden.
 
 Der Einstieg für das Setup ist `DemoSession` (T-198): nur sie kennt den Demo-Spieler,
 alle anderen Services bekommen die Spieler-ID.
@@ -70,11 +71,11 @@ Fehlerseite. Geprüft wird nur, ob gemappte Tabellen und Spalten vorhanden sind,
 
 `DemoSession::applyDemoBuff()` nach jedem Neuanlegen des Spielers:
 - Keine Gebäude: HQ, Hub und Eisenmine kommen aus dem Claim ([Startausstattung](player.md#startausstattung))
-- Resource-Buff für Day-1-Komfort:
-  - 3000 IRON_ORE, 800 COAL, 400 COPPER_ORE, 300 SILICON, 200 IRON_BAR
-  - 1500 W/F/O (genug bis Renewable-Producer T-097a stehen)
-- Das Guthaben belegt rund 12.800 m³, mehr als das Lager fasst. Bis genug verbraucht ist, verfällt jeder Ertrag;
-  die Konsole weist nach jeder Aktion darauf hin (T-213)
+- Startguthaben, die Startbestände aus dem Claim zählen mit:
+  - 900 IRON_ORE, 300 COAL, 200 COPPER_ORE, 200 SILICON, 100 IRON_BAR: reicht für die drei Versorger, das Labor und HQ L2
+  - 300 W/F/O (60 Ticks bei 50 Bevölkerung, genug bis die Versorger stehen)
+- Es belegt rund 4.000 m³ und passt mit den 500 m³ der Bevölkerung ins Lager (5.075 m³). Rund 575 m³ bleiben für
+  die Förderung frei (T-213)
 
 `DemoSession::ensureDemoGalaxyContent()` garantiert:
 - 1 AsteroidField (falls noch keiner) im Heimat-System

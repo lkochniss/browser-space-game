@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Resource\Service;
 
+use App\Building\ValueObject\BuildingType;
 use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
@@ -15,12 +16,14 @@ use App\Resource\Exception\InsufficientStockException;
 use App\Resource\Model\Resource;
 use App\Resource\Model\ResourceDeposit;
 use App\Resource\Service\StockLedger;
+use App\Resource\ValueObject\RefinementRecipe;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -89,6 +92,81 @@ final class StockLedgerTest extends TestCase
         self::assertSame(0, $this->ledger->credit($planet, ResourceType::WATER, 1, null));
 
         self::assertSame(9000, $planet->getResource(ResourceType::WATER)->getAmount());
+    }
+
+    public function test_mining_takes_only_what_fits_and_loses_nothing(): void
+    {
+        $planet = $this->planet(water: 4995);
+        $deposit = ResourceDeposit::generateDepositWithAmount(ResourceType::IRON_ORE, 100);
+
+        // 5 m³ frei, Erz braucht 2 m³.
+        self::assertSame(2, $this->ledger->mine($planet, $deposit, 10, null));
+        self::assertSame(0, $this->ledger->mine($planet, $deposit, 10, null));
+
+        self::assertSame(98, $deposit->getAmount());
+        self::assertSame(2, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame([], $this->ledger->pullOverflow());
+    }
+
+    public function test_producing_stops_at_the_storage_limit_without_a_notice(): void
+    {
+        $planet = $this->planet(water: 4990);
+
+        self::assertSame(10, $this->ledger->produce($planet, ResourceType::WATER, 15, null));
+
+        self::assertSame(5000, $planet->getResource(ResourceType::WATER)->getAmount());
+        self::assertSame([], $this->ledger->pullOverflow());
+    }
+
+    /**
+     * @return iterable<string, array{int, int}> Wasser im Lager, erzeugte Einheiten
+     */
+    public static function refineryRoom(): iterable
+    {
+        // 10 Eisenerz belegen 20 m³. Aus 1 Erz (2 m³) werden hier 1 Rumpfplatte (2,5 m³).
+        yield 'room for all' => [4900, 4];
+        yield 'room for two' => [4979, 2];
+        yield 'no room' => [4980, 0];
+        yield 'over the limit' => [6000, 0];
+    }
+
+    #[DataProvider('refineryRoom')]
+    public function test_refining_consumes_input_only_for_output_that_fits(int $water, int $refined): void
+    {
+        $planet = $this->planet(water: $water);
+        $planet->addResource(Resource::generateWithAmount(ResourceType::IRON_ORE, 10));
+        $recipe = new RefinementRecipe(
+            ResourceType::HULL_PLATE,
+            1,
+            [ResourceType::IRON_ORE->value => 1],
+            BuildingType::IRON_SMELTER,
+        );
+
+        self::assertSame($refined, $this->ledger->refine($planet, $recipe, 4, null));
+
+        self::assertSame(10 - $refined, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame($refined, $planet->ensureResource(ResourceType::HULL_PLATE)->getAmount());
+        self::assertSame([], $this->ledger->pullOverflow());
+    }
+
+    public function test_refining_more_than_the_input_throws_and_changes_nothing(): void
+    {
+        $planet = $this->planet();
+        $planet->addResource(Resource::generateWithAmount(ResourceType::IRON_ORE, 3));
+        $planet->addResource(Resource::generateWithAmount(ResourceType::COAL, 0));
+        $recipe = new RefinementRecipe(
+            ResourceType::IRON_BAR,
+            1,
+            [ResourceType::IRON_ORE->value => 2, ResourceType::COAL->value => 1],
+            BuildingType::IRON_SMELTER,
+        );
+
+        try {
+            $this->ledger->refine($planet, $recipe, 1, null);
+            self::fail('Fehlender Einsatz muss gemeldet werden.');
+        } catch (InsufficientStockException) {
+            self::assertSame(3, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        }
     }
 
     public function test_mining_more_than_the_deposit_throws(): void

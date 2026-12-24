@@ -76,30 +76,30 @@ final class ResourceProductionProcessorTest extends TestCase
         self::assertSame(0, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
-    public function test_extraction_continues_when_storage_is_full_and_surplus_expires(): void
+    public function test_mine_pauses_when_storage_is_full_and_keeps_the_deposit(): void
     {
         // T-177 Volume: base 5000 + IRON_MINE L1 (50) = 5050 m³.
         // IRON_ORE multi = 2 m³ → max 2525 Einheiten. Pre-fill 2525 → kein Platz,
-        // die Mine fördert trotzdem weiter (T-213).
+        // die Mine pausiert (T-213).
         $planet = $this->makePlanet(buildingLevel: 1, depositAmount: 10_000);
         $planet->getResource(ResourceType::IRON_ORE)->setAmount(2525);
 
         $this->processor->process($planet);
 
-        self::assertSame(9_990, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(10_000, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
         self::assertSame(2525, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
-    public function test_partially_full_storage_takes_what_fits_and_the_rest_expires(): void
+    public function test_partially_full_storage_limits_extraction_to_what_fits(): void
     {
         // T-177 Volume: 5050 m³ cap, IRON_ORE multi=2. Pre-fill 2520 → 10 m³ frei
-        // → 5 IRON_ORE addable. Mine L1 fördert 10 → 5 verfallen (T-213).
+        // → 5 IRON_ORE addable. Mine L1 will 10, fördert nur 5 (T-213).
         $planet = $this->makePlanet(buildingLevel: 1, depositAmount: 10_000);
         $planet->getResource(ResourceType::IRON_ORE)->setAmount(2520);
 
         $this->processor->process($planet);
 
-        self::assertSame(9_990, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(9_995, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
         self::assertSame(2525, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 

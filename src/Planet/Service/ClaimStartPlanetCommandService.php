@@ -19,7 +19,6 @@ use App\Planet\ValueObject\PlanetType;
 use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\Model\Resource;
-use App\Resource\Model\ResourceDeposit;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceCategory;
 use App\Resource\ValueObject\ResourceType;
@@ -256,10 +255,10 @@ class ClaimStartPlanetCommandService
             $this->stock->credit($planet, $renewable, self::RENEWABLE_START_AMOUNT, $now);
         }
 
-        $planet->addDeposit(ResourceDeposit::generateDepositWithAmount(ResourceType::IRON_ORE, self::START_IRON_DEPOSIT));
-        $planet->addDeposit(ResourceDeposit::generateDepositWithAmount(ResourceType::COAL, self::START_COAL_DEPOSIT));
-        $planet->addDeposit(ResourceDeposit::generateDepositWithAmount(ResourceType::COPPER_ORE, self::START_COPPER_DEPOSIT));
-        $planet->addDeposit(ResourceDeposit::generateDepositWithAmount(ResourceType::SILICON, self::START_SILICON_DEPOSIT));
+        $this->stock->createDeposit($planet, ResourceType::IRON_ORE, self::START_IRON_DEPOSIT);
+        $this->stock->createDeposit($planet, ResourceType::COAL, self::START_COAL_DEPOSIT);
+        $this->stock->createDeposit($planet, ResourceType::COPPER_ORE, self::START_COPPER_DEPOSIT);
+        $this->stock->createDeposit($planet, ResourceType::SILICON, self::START_SILICON_DEPOSIT);
 
         $this->stock->growPopulation($planet, self::START_POPULATION);
     }
@@ -271,10 +270,7 @@ class ClaimStartPlanetCommandService
             if ($amount <= 0) {
                 continue;
             }
-            $planet->addDeposit(ResourceDeposit::generateDepositWithAmount(
-                ResourceType::from($resourceTypeValue),
-                $amount,
-            ));
+            $this->stock->createDeposit($planet, ResourceType::from($resourceTypeValue), $amount);
         }
     }
 

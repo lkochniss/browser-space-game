@@ -95,6 +95,7 @@ Alle Änderungen laufen über `StockLedger` ([resources.md](resources.md#bestand
   die Besatzung gebunden.
 - Passagiere bleiben am Ladeplaneten gebunden. `ShipCargo.popOrigins` (`cargo_pop_origins`, JSON
   Heimatplanet-ID → Personen) merkt sich die Herkunft. Wer von einer Station kommt, ist nirgends gebunden.
+  Passagiere aus Spielständen von vor T-213: siehe [demo.md](demo.md).
 
 | Vorgang | Wirkung |
 |---------|---------|

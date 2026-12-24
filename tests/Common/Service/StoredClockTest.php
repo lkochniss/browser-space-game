@@ -139,7 +139,7 @@ final class StoredClockTest extends IntegrationTestCase
         $session = self::getContainer()->get(DemoSession::class);
         $player = $session->getOrCreatePlayer();
         $id = (string) $player->getId();
-        // Abweichung vom Startwert: ein Reset würde wieder 3000 liefern.
+        // Abweichung vom Startwert: ein Reset würde wieder 900 liefern.
         $player->getPlanets()->first()->getResource(ResourceType::IRON_ORE)->setAmount(7);
         $this->em->flush();
         $this->em->clear();
