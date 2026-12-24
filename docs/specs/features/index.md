@@ -223,3 +223,4 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [260-neue-siedler-auf-dem-heimatplaneten.md](260-neue-siedler-auf-dem-heimatplaneten.md) | Feature | None | None | Ready | None | Fällt die Heimat auf 0 Einwohner, treffen nach einer Wartezeit neue Siedler ein. |
 | [261-gebaeude-abreissen.md](261-gebaeude-abreissen.md) | Feature | None | None | Ready | None | Gebäude lassen sich mit halber Erstattung abreißen, außer HQ und letzter HUB. |
 | [262-aluminium-und-titan-auf-der-heimat.md](262-aluminium-und-titan-auf-der-heimat.md) | Feature | None | None | Blocked | 255 | Kleine Vorkommen am Start, damit Werft und Kolonieschiff erreichbar sind. |
+| [263-baumenue-nennt-fehlenden-lagerplatz.md](263-baumenue-nennt-fehlenden-lagerplatz.md) | Feature | None | None | Ready | None | Liegen Kosten über der Lagergrenze eines Rohstoffs, sagt das Spiel, was zu tun ist. |
