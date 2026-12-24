@@ -399,7 +399,8 @@ final class DemoSessionTest extends IntegrationTestCase
         // 5.000 Grundlager + 3 Stufen + HQ 25 + Eisenmine 50
         self::assertSame(8075, $planet->getStorageVolumeCapacity(StorageKind::BULK, new DateTimeImmutable()));
         self::assertSame(2000, $planet->getStorageVolumeCapacity(StorageKind::WATER_TANK));
-        self::assertSame(25, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
+        // Vorgabe bei sechs Vorkommen (T-262)
+        self::assertSame(16, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
         self::assertFalse($planet->hasCustomStorageLimit(ResourceType::IRON_ORE));
         // Ein zweites Laden ändert nichts mehr
         self::assertNotNull($session->findPlayer());

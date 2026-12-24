@@ -90,23 +90,36 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
 |-----|------|
 | Gebäude, sofort fertig | HQ L1, HUB L1, IRON_MINE L1 |
 | Bevölkerung | 50 (Obergrenze 225) |
-| Bestand | 300 IRON_ORE, 100 WATER / FOOD / OXYGEN, COAL / COPPER_ORE / SILICON 0 |
-| Vorkommen | 3.504.000 IRON_ORE, 5.256.000 COAL, 2.803.200 COPPER_ORE, 2.102.400 SILICON (siehe [planets.md](planets.md#laufzeit-der-vorkommen-t-255)) |
+| Bestand | 300 IRON_ORE, 100 WATER / FOOD / OXYGEN, COAL / COPPER_ORE / SILICON / ALUMINUM_ORE / TITANIUM_ORE 0 |
+| Vorkommen | 3.504.000 IRON_ORE, 5.256.000 COAL, 2.803.200 COPPER_ORE, 2.102.400 SILICON, klein: 280.320 ALUMINUM_ORE, 140.160 TITANIUM_ORE (siehe [planets.md](planets.md#laufzeit-der-vorkommen-t-255)) |
 
 - Die 300 IRON_ORE reichen für `water_reclaimer`, `agri_dome` und `atmospheric_processor` (je 100). Diese
   baut der Spieler selbst. Ohne sie ist der Startvorrat nach etwa 12 Ticks verbraucht.
 - Der HUB liefert den Strom (75), ohne ihn fördert die Eisenmine nichts.
 - Zu jedem Vorkommen gehört eine Bestandszeile, sonst bricht der Tick mit der passenden Mine ab.
+  `StockLedger::createDeposit()` legt sie an (T-262).
 - Die Kupfermine braucht `basic_mining`, die Siliziummine `advanced_mining`. Damit ist `RESEARCH_LAB` L2
   (400 IRON_ORE, 200 SILICON, 100 COPPER_ORE) vom Start aus erreichbar (T-252).
 - Die Vorkommen reichen für Jahre (T-255) und sind im Einstieg kein Engpass.
 - **Bekannte Lücke:** Der Weg ist eng. Er braucht zwei Wasser- und zwei Nahrungsgebäude. Ein Depot ist
   nicht nötig: Wasser und Nahrung haben eigene Lager (T-257), und jedes Erz füllt höchstens
-  ein Viertel des Schüttgutlagers ([Grenze je Rohstoff](buildings.md#grenze-je-rohstoff)). Dort pausiert die Mine,
+  16 % des Schüttgutlagers (sechs Vorkommen, T-262) ([Grenze je Rohstoff](buildings.md#grenze-je-rohstoff)). Dort pausiert die Mine,
   das Vorkommen bleibt erhalten (T-213).
 - Die Kohlemine braucht `basic_mining`. Das `RESEARCH_LAB` L1 (200 IRON_ORE) und die Forschung (100 IRON_ORE)
   sind aus dem Startvorrat bzw. der Eisenförderung bezahlbar (T-251).
 - Spielstände von vorher werden nicht nachgerüstet.
+
+### Weg zur zweiten Kolonie (T-262)
+
+Aluminium- und Titanmine (`advanced_mining`) liefern die Erze für die Werft. Nachgespielt in
+`StartPlanetPlayableTest`. Eng ist dabei:
+
+- Die Werft kostet 500 IRON_ORE, mehr als die Vorgabe-Grenze (16 %) zulässt: Grenze erhöhen oder Depot bauen.
+- Die 18 Bauplätze reichen für eine Minimalbelegung. Eine zweite Farm braucht HQ L2.
+- Ein Schiff am Planeten verbraucht ab der Fertigstellung Wasser, Nahrung und Sauerstoff. Ist die Nahrung
+  auf 0, stirbt es im selben Tick. Die Versorger müssen mehr erzeugen als die Bevölkerung am Limit verbraucht.
+- **Bekannte Lücke:** Eine neue Kolonie hat keine Bestandszeile für Wasser und Nahrung. Der nächste Tick
+  bricht mit `OutOfBoundsException` ab.
 
 ## Files
 

@@ -171,6 +171,8 @@ class StockLedger implements ResetInterface
     {
         $this->requireNonNegative($amount);
         $planet->addDeposit(ResourceDeposit::generateDepositWithAmount($type, $amount));
+        // T-262: ohne Bestandszeile bricht der Tick ab, sobald eine Mine fördert
+        $planet->ensureResource($type);
     }
 
     // --- Rohstoffe umladen ---

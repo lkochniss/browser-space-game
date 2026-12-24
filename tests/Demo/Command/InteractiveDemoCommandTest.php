@@ -225,8 +225,8 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
             ['Status', 'Lagergrenzen', 'iron_ore', '40', 'Status', 'Quit'],
         );
 
-        // Vorgabe 25 % von 5.075 m³ / 2 m³ = 634, danach 40 % = 1015
-        self::assertStringContainsString('iron_ore 25 % (900/634)', $output);
+        // Vorgabe bei sechs Vorkommen 16 % von 5.075 m³ / 2 m³ = 406, danach 40 % = 1015
+        self::assertStringContainsString('iron_ore 16 % (900/406)', $output);
         self::assertStringContainsString('Grenze in % von Schüttgutlager (0-100)', $output);
         self::assertStringContainsString('iron_ore 40 % (900/1015)', $output);
         self::assertStringNotContainsString('[ERROR]', $output);

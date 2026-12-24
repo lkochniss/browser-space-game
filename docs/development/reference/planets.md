@@ -54,7 +54,7 @@ Planet (Entity)
 
 - **Start-Planet:** hard `TERRAN + MEDIUM`. Onboarding-Predictability.
 - **Andere Planeten in Galaxy:** random Type + random Size via `array_rand()`.
-- **Deposit-Generation:** automatisch via `Type::generateDeposits(Size)` für non-Start-Planets. Start-Planet bekommt IRON_ORE, COAL, COPPER_ORE und SILICON in der Menge eines mittelgroßen Planeten.
+- **Deposit-Generation:** automatisch via `Type::generateDeposits(Size)` für non-Start-Planets. Start-Planet bekommt IRON_ORE, COAL, COPPER_ORE und SILICON in der Menge eines mittelgroßen Planeten, dazu kleine Vorkommen ALUMINUM_ORE und TITANIUM_ORE (T-262).
 
 ## Laufzeit der Vorkommen (T-255)
 
@@ -66,6 +66,9 @@ die Größe multipliziert (TINY 0.5 bis HUGE 2.0). Ein Tick sind 15 Minuten, ein
 | Stufe 1 | 10 Jahre |
 | Stufe 5 | 2 Jahre |
 | Stufe 20 | ein halbes Jahr |
+
+Die kleinen Vorkommen des Start-Planeten (`getSmallDepositAmount(R)`, T-262) sind Basisförderung × 35.040,
+ein Zehntel: Mine Stufe 5 fördert 0,2 Jahre. Wer mehr braucht, muss expandieren.
 
 Mining-Boni und mehrere Minen verkürzen die Laufzeit. Bestehende Spielstände behalten ihre Mengen.
 Asteroidenfelder: [poi.md](poi.md#asteroidfield-t-020).

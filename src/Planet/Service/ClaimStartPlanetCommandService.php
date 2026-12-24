@@ -18,7 +18,6 @@ use App\Planet\ValueObject\PlanetSize;
 use App\Planet\ValueObject\PlanetType;
 use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
-use App\Resource\Model\Resource;
 use App\Resource\Service\ResourceProductionConfig;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceCategory;
@@ -38,6 +37,11 @@ class ClaimStartPlanetCommandService
         ResourceType::COAL,
         ResourceType::COPPER_ORE,
         ResourceType::SILICON,
+    ];
+    // T-262: kleine Vorkommen, damit Werft und Kolonieschiff vom Start aus erreichbar sind
+    private const START_SMALL_DEPOSITS = [
+        ResourceType::ALUMINUM_ORE,
+        ResourceType::TITANIUM_ORE,
     ];
     // T-222: Eisen für Wasser-, Nahrungs- und Sauerstoff-Gebäude
     private const START_IRON_STOCK = 300;
@@ -251,10 +255,6 @@ class ClaimStartPlanetCommandService
         $planet->addBuilding($startMine, $now);
 
         $this->stock->credit($planet, ResourceType::IRON_ORE, self::START_IRON_STOCK, $now);
-        // Ohne Bestandszeile bricht der Tick ab, sobald eine Mine fördert
-        $planet->addResource(Resource::generateEmptyResource(ResourceType::COAL));
-        $planet->addResource(Resource::generateEmptyResource(ResourceType::COPPER_ORE));
-        $planet->addResource(Resource::generateEmptyResource(ResourceType::SILICON));
         foreach (self::RENEWABLES as $renewable) {
             $this->stock->credit($planet, $renewable, self::RENEWABLE_START_AMOUNT, $now);
         }
@@ -262,6 +262,9 @@ class ClaimStartPlanetCommandService
         $production = new ResourceProductionConfig();
         foreach (self::START_DEPOSITS as $type) {
             $this->stock->createDeposit($planet, $type, $production->getDepositAmount($type));
+        }
+        foreach (self::START_SMALL_DEPOSITS as $type) {
+            $this->stock->createDeposit($planet, $type, $production->getSmallDepositAmount($type));
         }
 
         $this->stock->growPopulation($planet, self::START_POPULATION);

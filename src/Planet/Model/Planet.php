@@ -535,9 +535,30 @@ class Planet
         return min($quantity, (int) floor($free / ResourceVolumeConfig::getMultiForResource($type)));
     }
 
+    /**
+     * T-257: Vom Spieler gesetzte Grenze, sonst die Vorgabe der Lagerart. T-262: Im Schüttgutlager
+     * sinkt die Vorgabe so weit, dass die Vorkommen des Planeten zusammen höchstens 100 % belegen.
+     */
     public function getStorageLimitPercent(ResourceType $type): int
     {
-        return $this->storageLimits[$type->value] ?? $type->getStorageKind()->getDefaultLimitPercent();
+        if (isset($this->storageLimits[$type->value])) {
+            return $this->storageLimits[$type->value];
+        }
+
+        $kind = $type->getStorageKind();
+        $default = $kind->getDefaultLimitPercent();
+        if ($kind !== StorageKind::BULK) {
+            return $default;
+        }
+
+        $deposits = 0;
+        foreach ($this->resourceDeposits as $deposit) {
+            if ($deposit->getResourceType()->getStorageKind() === $kind) {
+                $deposits++;
+            }
+        }
+
+        return min($default, intdiv(100, max(1, $deposits)));
     }
 
     public function hasCustomStorageLimit(ResourceType $type): bool

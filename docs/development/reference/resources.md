@@ -25,8 +25,8 @@ description: "Ist-Stand: Resources"
 | `COAL` | coal | FINITE | `COAL_MINE` | 15.0 | 0 | 5.256.000 |
 | `COPPER_ORE` | copper_ore | FINITE | `COPPER_MINE` | 8.0 | 0 | 2.803.200 |
 | `SILICON` | silicon | FINITE | `SILICON_MINE` | 6.0 | 0 | 2.102.400 |
-| `ALUMINUM_ORE` | aluminum_ore | FINITE | `ALUMINUM_MINE` | 8.0 | 0 | nein |
-| `TITANIUM_ORE` | titanium_ore | FINITE | `TITANIUM_MINE` | 4.0 | 0 | nein |
+| `ALUMINUM_ORE` | aluminum_ore | FINITE | `ALUMINUM_MINE` | 8.0 | 0 | 280.320 |
+| `TITANIUM_ORE` | titanium_ore | FINITE | `TITANIUM_MINE` | 4.0 | 0 | 140.160 |
 | `URANIUM_ORE` | uranium_ore | FINITE | `URANIUM_MINE` | 2.0 | 0 | nein |
 | `PLASTIC_RESIN` (T-067) | plastic_resin | FINITE | `PLASTIC_RESIN_MINE` | 5.0 | 0 | nein |
 | `TRITIUM_ORE` (T-067) | tritium_ore | FINITE | `TRITIUM_MINE` | 3.0 | 0 | nein |
@@ -48,7 +48,7 @@ description: "Ist-Stand: Resources"
 
 **Bekannte Lücke:** Kein Planetentyp erzeugt Deposits für `PLASTIC_RESIN` und `TRITIUM_ORE`.
 Ihre Minen lassen sich bauen, produzieren aber nie. Beide Rohstoffe kommen nur aus zufälligen Asteroidenfeldern.
-Der Start-Planet hat Eisen-, Kohle-, Kupfer- und Silizium-Deposits, siehe [player.md](player.md#startausstattung).
+Der Start-Planet hat Eisen-, Kohle-, Kupfer-, Silizium-, Aluminium- und Titan-Deposits, siehe [player.md](player.md#startausstattung).
 
 ## Mining-Mechanik (T-002)
 
@@ -183,7 +183,7 @@ mit Namespace oder Alias) und Schreibzugriffe über SQL, DBAL, DQL und QueryBuil
 | `produce(planet, type, amount, now)` | Wie `credit`, aber höchstens bis zur Grenze des Rohstoffs. Was nicht passt, wird nicht erzeugt: kein Hinweis |
 | `mine(planet, deposit, amount, now)` | Vorkommen → Lager, höchstens was passt. Das Vorkommen sinkt nur um diese Menge |
 | `refine(planet, recipe, units, now)` | Zutaten → Erzeugnis, höchstens was danach passt. Liefert die erzeugten Einheiten |
-| `createDeposit(planet, type, amount)` | Legt ein neues Vorkommen an |
+| `createDeposit(planet, type, amount)` | Legt ein neues Vorkommen an, samt leerer Bestandszeile (T-262) |
 | `loadFrom…`, `unloadTo…`, `salvage` | Umladen zwischen Planet, Station, Feld und Schiff |
 | `…Population…` | Bevölkerung, siehe [population.md](population.md#gebundene-bevölkerung-t-213) |
 | `pullOverflow()` | Verfallener Überschuss seit dem letzten Aufruf, je Planet und Rohstoff summiert |

@@ -6,12 +6,14 @@
 
 ## Spielstart
 
-Der Heimatplanet hat ein fertiges Hauptquartier, einen fertigen [[Hub]] und eine fertige Eisenmine. Dazu gehören 50 [[Bevölkerung]], Vorkommen an [[Eisenerz]], [[Kohle]], Kupfer und [[Silizium]] und genug Eisenerz im Lager für die drei Versorgungsgebäude.
+Der Heimatplanet hat ein fertiges Hauptquartier, einen fertigen [[Hub]] und eine fertige Eisenmine. Dazu gehören 50 [[Bevölkerung]], Vorkommen an [[Eisenerz]], [[Kohle]], Kupfer und [[Silizium]], kleine Vorkommen an Aluminium und Titan und genug Eisenerz im Lager für die drei Versorgungsgebäude.
 
 Die Versorgungsgebäude für [[Wasser]], [[Nahrung]] und [[Sauerstoff]] baut jeder Spieler selbst. Das sollte als Erstes passieren, denn der Startvorrat hält nur etwa 12 [[Tick]]s. Wächst die Bevölkerung, braucht sie mehr davon.
 
-Die Vorkommen an Kohle und Kupfer lassen sich nutzen, sobald die Grundlagen des Bergbaus erforscht sind. Dafür reicht ein Forschungslabor aus Eisen, siehe [[Forschung]]. Silizium braucht den Tier-2-Bergbau.
+Die Vorkommen an Kohle und Kupfer lassen sich nutzen, sobald die Grundlagen des Bergbaus erforscht sind. Dafür reicht ein Forschungslabor aus Eisen, siehe [[Forschung]]. Silizium, Aluminium und Titan brauchen den Tier-2-Bergbau.
+
+Aluminium und Titan braucht man für die [[Raumwerft]] und damit für das [[Kolonisationsschiff]]. Die Vorkommen sind klein: Eine Mine auf Stufe 5 leert sie in gut zwei Monaten. Für mehr muss man andere Planeten besiedeln.
 
 Alle [[Rohstoffvorkommen]] sind endlich, halten aber Jahre. Die Minen fördern, solange Platz im Lager ist.
 
-Erze, Kohle und Silizium teilen sich ein [[Lager]]. Jede Mine füllt davon anfangs höchstens ein Viertel und pausiert dann, bis etwas verbraucht wird. Diese Grenze lässt sich einstellen. Wasser und Nahrung haben eigene Lager und laufen weiter. Mehr Platz schafft ein Depot.
+Erze, Kohle und Silizium teilen sich ein [[Lager]]. Auf dem Heimatplaneten füllt jede Mine davon anfangs höchstens 16 % und pausiert dann, bis etwas verbraucht wird. Diese Grenze lässt sich einstellen, für die Raumwerft muss man sie beim Eisenerz anheben (oder ein Depot bauen). Wasser und Nahrung haben eigene Lager und laufen weiter. Mehr Platz schafft ein Depot.

@@ -79,7 +79,7 @@ Fehlerseite. Geprüft wird nur, ob gemappte Tabellen und Spalten vorhanden sind,
   - 300 W/F/O (ohne Versorger nach 20 bis 25 Ticks aufgebraucht, weil die Bevölkerung wächst)
 - Es passt je Lagerart ins Grundlager (T-257): 3.100 von 5.000 m³ Schüttgut, 150 von 2.000 m³ Lagerhaus,
   Wasser 300 und Nahrung 360 von je 2.000 m³, Sauerstoff 90 von 1.000 m³. Das Eisenerz liegt über seiner Grenze
-  von 25 %: Die Eisenmine pausiert, bis davon genug verbaut ist
+  von 16 %: Die Eisenmine pausiert, bis davon genug verbaut ist
 
 `DemoSession::ensureDemoGalaxyContent()` garantiert:
 - 1 AsteroidField (falls noch keiner) im Heimat-System

@@ -121,7 +121,8 @@ final class PlayerStatusServiceTest extends IntegrationTestCase
         ], $storages);
 
         $second = $planets[(string) $other->getId()];
-        self::assertSame(['coal' => 11], $second->resources);
+        // Je nach Planetentyp kommen leere Bestandszeilen der Vorkommen dazu (T-262)
+        self::assertSame(['coal' => 11], array_filter($second->resources));
         self::assertSame([], $second->buildings);
         self::assertSame(0, $second->buildQueueUsed);
         self::assertSame(0, $second->buildingSlotsUsed);

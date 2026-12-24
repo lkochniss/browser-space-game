@@ -41,8 +41,8 @@ final class SetStorageLimitCommandTest extends IntegrationTestCase
         self::assertSame($percent, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
         self::assertTrue($planet->hasCustomStorageLimit(ResourceType::IRON_ORE));
         self::assertSame($quantity, $planet->getStorageLimitQuantity(ResourceType::IRON_ORE, new DateTimeImmutable('+1 day')));
-        // Nur dieser Rohstoff
-        self::assertSame(25, $planet->getStorageLimitPercent(ResourceType::COAL));
+        // Nur dieser Rohstoff, die Vorgabe bei sechs Vorkommen bleibt
+        self::assertSame(16, $planet->getStorageLimitPercent(ResourceType::COAL));
     }
 
     /**

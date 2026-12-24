@@ -14,6 +14,8 @@ use App\Common\Interface\ClockInterface;
 use App\Common\Interface\CommandBusInterface;
 use App\Demo\Service\DemoSession;
 use App\Planet\Command\ClaimStartPlanetCommand;
+use App\Planet\Command\ColonizePlanetCommand;
+use App\Planet\Command\SetStorageLimitCommand;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
@@ -25,6 +27,9 @@ use App\Research\Command\StartResearchCommand;
 use App\Research\Repository\PlayerResearchRepository;
 use App\Resource\Model\ResourceDeposit;
 use App\Resource\ValueObject\ResourceType;
+use App\Ship\Command\BuildShipCommand;
+use App\Ship\Model\Ship;
+use App\Ship\ValueObject\ShipType;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tick\Service\TimeAdvanceService;
 
@@ -138,8 +143,10 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         foreach ($this->buildingsOfType($planet, BuildingType::HUB) as $hub) {
             $planet->getBuildings()->removeElement($hub);
         }
-        $planet->getResourceDeposits()->removeElement($planet->getResourceDeposit(ResourceType::COAL));
-        $planet->getResources()->removeElement($planet->getResource(ResourceType::COAL));
+        foreach ([ResourceType::COAL, ResourceType::ALUMINUM_ORE, ResourceType::TITANIUM_ORE] as $type) {
+            $planet->getResourceDeposits()->removeElement($planet->getResourceDeposit($type));
+            $planet->getResources()->removeElement($planet->getResource($type));
+        }
         $this->em->flush();
         $id = $player->getId();
         $this->em->clear();
@@ -162,7 +169,7 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         // Startzustand vor T-252: Eisen 1000, Kohle 300, weder Vorkommen noch Bestand für Kupfer und Silizium
         $planet->getResourceDeposit(ResourceType::IRON_ORE)->setAmount(1000);
         $planet->getResourceDeposit(ResourceType::COAL)->setAmount(300);
-        foreach ([ResourceType::COPPER_ORE, ResourceType::SILICON] as $type) {
+        foreach ([ResourceType::COPPER_ORE, ResourceType::SILICON, ResourceType::ALUMINUM_ORE, ResourceType::TITANIUM_ORE] as $type) {
             $planet->getResourceDeposits()->removeElement($planet->getResourceDeposit($type));
             $planet->getResources()->removeElement($planet->getResource($type));
         }
@@ -253,7 +260,9 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         self::assertSame(5_256_000, $planet->getResourceDeposit(ResourceType::COAL)->getAmount());
         self::assertSame(2_803_200, $planet->getResourceDeposit(ResourceType::COPPER_ORE)->getAmount());
         self::assertSame(2_102_400, $planet->getResourceDeposit(ResourceType::SILICON)->getAmount());
-        foreach ([ResourceType::COAL, ResourceType::COPPER_ORE, ResourceType::SILICON] as $resource) {
+        self::assertSame(280_320, $planet->getResourceDeposit(ResourceType::ALUMINUM_ORE)->getAmount());
+        self::assertSame(140_160, $planet->getResourceDeposit(ResourceType::TITANIUM_ORE)->getAmount());
+        foreach ([ResourceType::COAL, ResourceType::COPPER_ORE, ResourceType::SILICON, ResourceType::ALUMINUM_ORE, ResourceType::TITANIUM_ORE] as $resource) {
             self::assertSame(0, $planet->getResource($resource)->getAmount());
         }
         self::assertSame(300, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
@@ -353,6 +362,92 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $this->playToLabLevelTwo(idleTicksAfterSmelter: 150);
     }
 
+    /**
+     * T-262: Expansion vom Start aus, nur mit Spielaktionen.
+     */
+    public function test_fresh_player_builds_shipyard_and_colony_ship_and_settles_a_second_planet(): void
+    {
+        $player = $this->claimFreshPlayer();
+        // Je ein Versorger mit Ausbau sofort: so passt alles auf die 18 Bauplätze
+        $this->build($player, BuildingType::WATER_RECLAIMER);
+        $this->build($player, BuildingType::AGRI_DOME);
+        $this->upgrade($player, BuildingType::AGRI_DOME);
+        $this->upgrade($player, BuildingType::WATER_RECLAIMER);
+        $this->build($player, BuildingType::RESEARCH_LAB);
+        $this->research($player, 'basic_mining');
+        $this->build($player, BuildingType::COAL_MINE);
+        // Die Kolonie braucht mehr Nahrung: das Hauptquartier schafft den Platz für eine zweite Farm
+        $this->upgrade($player, BuildingType::HQ);
+        $this->build($player, BuildingType::AGRI_DOME);
+        $this->upgrade($player, BuildingType::IRON_MINE);
+        $this->research($player, 'metallurgy');
+        $this->build($player, BuildingType::IRON_SMELTER);
+        $this->build($player, BuildingType::COPPER_MINE);
+        $this->research($player, 'shipbuilding');
+        $this->research($player, 'advanced_mining');
+        $this->build($player, BuildingType::ALUMINUM_MINE);
+        $this->build($player, BuildingType::TITANIUM_MINE);
+        // Die Werft kostet mehr Eisenerz, als die Vorgabe-Grenze bei sechs Rohstoffen zulässt
+        $this->setStorageLimit($player, ResourceType::IRON_ORE, 25);
+        $this->build($player, BuildingType::SHIPYARD);
+        // Versorgung über den Verbrauch am Bevölkerungslimit heben: sonst sind keine 50 Leute frei
+        // und das Schiff verhungert mit der Fertigstellung am Planeten
+        $this->upgrade($player, BuildingType::AGRI_DOME);
+        $this->upgrade($player, BuildingType::WATER_RECLAIMER);
+        $this->upgrade($player, BuildingType::AGRI_DOME);
+        $this->tick($player, 20);
+        $this->retry($player, 'build colony ship', fn () => self::getContainer()->get(CommandBusInterface::class)
+            ->dispatch(new BuildShipCommand($this->planet($this->reload($player))->getId(), ShipType::COLONY_SHIP)));
+
+        $target = $this->em->getRepository(Planet::class)->findOneBy(['player' => null]);
+        $targetId = $target->getId();
+        $ship = $this->em->getRepository(Ship::class)->findOneBy(['type' => ShipType::COLONY_SHIP]);
+        $shipId = $ship->getId();
+        $this->retry($player, 'colonize', fn () => self::getContainer()->get(CommandBusInterface::class)
+            ->dispatch(new ColonizePlanetCommand($shipId, $targetId)));
+
+        self::assertCount(2, $this->reload($player)->getPlanets());
+        self::assertGreaterThan(0, $this->em->find(Planet::class, $targetId)->getPopulation()->getTotal());
+    }
+
+    public function test_all_six_mines_running_long_give_every_resource_room_with_default_limits(): void
+    {
+        $player = $this->claimFreshPlayer();
+        $mines = [
+            BuildingType::COAL_MINE, BuildingType::COPPER_MINE, BuildingType::SILICON_MINE,
+            BuildingType::ALUMINUM_MINE, BuildingType::TITANIUM_MINE,
+        ];
+        foreach ($mines as $type) {
+            $this->planet($player)->addBuilding(new Building(BuildingId::generate(), $type, 1));
+        }
+        $this->planet($player)->getResource(ResourceType::IRON_ORE)->setAmount(0);
+        $this->em->flush();
+
+        $this->tick($player, 200);
+
+        $planet = $this->planet($this->reload($player));
+        $now = self::getContainer()->get(ClockInterface::class)->now();
+        foreach ($planet->getResourceDeposits() as $deposit) {
+            $type = $deposit->getResourceType();
+            self::assertSame(16, $planet->getStorageLimitPercent($type), $type->value);
+            self::assertSame(
+                $planet->getStorageLimitQuantity($type, $now),
+                $planet->getResource($type)->getAmount(),
+                $type->value,
+            );
+        }
+    }
+
+    private function setStorageLimit(Player $player, ResourceType $resource, int $percent): void
+    {
+        self::getContainer()->get(CommandBusInterface::class)->dispatch(new SetStorageLimitCommand(
+            $player->getId(),
+            $this->planet($this->reload($player))->getId(),
+            $resource,
+            $percent,
+        ));
+    }
+
     public function test_demo_reset_does_not_double_deposits(): void
     {
         $session = self::getContainer()->get(DemoSession::class);
@@ -367,7 +462,7 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
             $planet->getResourceDeposits()->toArray(),
         );
         sort($types);
-        self::assertSame(['coal', 'copper_ore', 'iron_ore', 'silicon'], $types);
+        self::assertSame(['aluminum_ore', 'coal', 'copper_ore', 'iron_ore', 'silicon', 'titanium_ore'], $types);
     }
 
     private function playToLabLevelTwo(int $idleTicksAfterSmelter): void
@@ -416,9 +511,17 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
             $planet = $this->planet($this->reload($player));
             self::getContainer()->get(CommandBusInterface::class)->dispatch(new UpgradeBuildingCommand(
                 $planet->getId(),
-                $this->buildingsOfType($planet, $type)[0]->getId(),
+                $this->lowestBuilding($planet, $type)->getId(),
             ));
         });
+    }
+
+    private function lowestBuilding(Planet $planet, BuildingType $type): Building
+    {
+        $buildings = $this->buildingsOfType($planet, $type);
+        usort($buildings, static fn (Building $a, Building $b): int => $a->getLevel() <=> $b->getLevel());
+
+        return $buildings[0];
     }
 
     private function research(Player $player, string $slug): void
