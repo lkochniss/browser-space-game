@@ -51,6 +51,23 @@ final class StartResearchCommandServiceTest extends IntegrationTestCase
         $this->makeStartService()->__invoke($player->getId(), 'basic_mining');
     }
 
+    public function test_upgrading_lab_researches_with_its_old_level(): void
+    {
+        // T-214: Stufe 3 im Ausbau auf 4
+        $player = $this->seedPlayerWithLab(labLevel: 4);
+        $now = self::getContainer()->get(AdjustableClock::class)->now();
+        foreach ($player->getPlanets()->first()->getBuildings() as $b) {
+            if ($b->getType() === BuildingType::RESEARCH_LAB) {
+                $b->setFinishedAt($now->modify('+1 hour'));
+            }
+        }
+        $this->em->flush();
+        $service = $this->makeStartService();
+
+        self::assertSame(3, $service->listReadyLabs($player, $now)[0]['labLevel']);
+        self::assertSame('basic_mining', $service->__invoke($player->getId(), 'basic_mining')->getNodeSlug());
+    }
+
     public function test_already_researching_throws(): void
     {
         $player = $this->seedPlayerWithLab(labLevel: 1);

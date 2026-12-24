@@ -96,6 +96,39 @@ final class CancelBuildCommandServiceTest extends IntegrationTestCase
         self::assertSame($popFreeBefore, $planet->getPopulation()->getFree());
     }
 
+    /** T-214: Stufe 3 im Ausbau auf 4, damit alte, neue und keine Wirkung verschieden sind. */
+    public function test_cancel_keeps_old_level_and_refunds_half_of_the_upgrade(): void
+    {
+        $planet = $this->bootstrapPlanet();
+        $clock = self::getContainer()->get(AdjustableClock::class);
+        $mine = null;
+        foreach ($planet->getBuildings() as $b) {
+            if ($b->getType() === BuildingType::IRON_MINE) {
+                $mine = $b;
+            }
+        }
+        self::assertNotNull($mine);
+        $mine->setLevel(3);
+        $mine->setFinishedAt(null);
+        $this->em->flush();
+        $iron = $planet->getResource(ResourceType::IRON_ORE)->getAmount();
+        $popFree = $planet->getPopulation()->getFree();
+
+        $this->bus->dispatch(new UpgradeBuildingCommand($planet->getId(), $mine->getId()));
+        self::assertSame($iron - 400, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(3, $mine->getEffectiveLevel($clock->now()));
+
+        $result = $this->bus->dispatch(new CancelBuildCommand($planet->getId(), $mine->getId()));
+
+        self::assertSame(3, $result->getLevel());
+        self::assertSame(3, $result->getEffectiveLevel($clock->now()));
+        self::assertSame($iron - 200, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame($popFree, $planet->getPopulation()->getFree());
+        $clock->advanceSeconds(999_999);
+        $this->em->refresh($result);
+        self::assertSame(3, $result->getEffectiveLevel($clock->now()), 'the cancelled level 4 never arrives');
+    }
+
     public function test_cancel_finished_building_throws(): void
     {
         $planet = $this->bootstrapPlanet();
