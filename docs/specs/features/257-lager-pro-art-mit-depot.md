@@ -40,6 +40,14 @@ Menschen auf Planeten brauchen nur Wohnraum (HUB-Grenze) und belegen kein Lager.
 
 Das bisherige Lagerhaus-Gebäude wird zum Depot; mehrere Depots bleiben erlaubt. Stufen vorhandener Lagerhäuser zählen als Schüttgutlager, zu viele belegte Plätze werden geduldet. Fracht von Schiffen und Stationen bleibt ein gemeinsames Volumen. Kapazitäten legt der Dev fest und dokumentiert sie. (PO)
 
+### 2026-12-24 · Einstellbare Grenzen je Rohstoff
+
+Der Spieler legt je Planet und Rohstoff fest, wie viel gelagert wird, mit sinnvollen Vorgaben. Verworfen: fester Anteil; eigenes Lager je Rohstoff. (User)
+
+### 2026-12-24 · Vorgaben und Wirkung
+
+Die Grenze ist ein Prozentanteil der Lagerart, so wächst sie mit dem Depot. Vorgabe: 25 % in Lagerarten mit mehreren Rohstoffen, 100 % bei nur einem. Sie bremst nur die Produktion (Minen, Versorger, Hütten); Entladen, Recycling und Erstattungen begrenzt allein die Lagerart. Die Summe der Anteile darf über 100 % liegen. (PO)
+
 ## Open Questions
 
 None
@@ -54,6 +62,9 @@ None
 - [ ] Die Konsolen-Demo zeigt Belegung je Art und fragt die Art beim Bau und Ausbau ab (Test)
 - [ ] Vom echten Start ohne Demo-Guthaben bleibt Labor Stufe 2 erreichbar (Test)
 - [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben Lagerarten und Depot
+- [ ] Eine Mine oder Hütte pausiert an der Grenze ihres Rohstoffs; Vorkommen und Einsatz bleiben (Test)
+- [ ] Der Spieler kann die Grenze je Planet und Rohstoff zwischen 0 und 100 % setzen, die Konsolen-Demo bietet das an und zeigt sie (Test)
+- [ ] Mit den Vorgaben und den Vorkommen aus 255 (Millionen) bleibt Labor Stufe 2 vom echten Start aus erreichbar (Test)
 
 ## Manual Verification
 
