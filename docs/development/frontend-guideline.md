@@ -59,8 +59,8 @@ Befehle im [Handbuch](HANDBOOK.md#befehle).
 
 - Farben nur als Tokens (Tailwind `@theme` in `assets/styles/app.css`: `space`, `panel`, `line`, `ink`,
   `muted`, `accent`, `success`, `danger`, `warning`), keine Hex-Werte in Templates.
-- Bausteine: `card` (Inhaltsblock), `notice` mit `notice-success|error|warning` (Meldung). Überschriften,
-  Knöpfe `btn`, Auswahlfelder `field`. Links und Tabellen sind ohne Klassen gestaltet. Breite Tabellen in ein `<div class="overflow-x-auto">`,
+- Bausteine: `card` (Inhaltsblock), `notice` mit `notice-success|error|warning` (Meldung). Knöpfe `btn`,
+  Auswahlfelder `field`. Überschriften, Links und Tabellen sind ohne Klassen gestaltet. Breite Tabellen in ein `<div class="overflow-x-auto">`,
   damit die Seite bei 360 px nicht seitlich rollt.
 - Tailwind durchsucht nur `templates/` und `assets/controllers/`. Klassen aus PHP-Code werden nicht gebaut.
 - Keine `style="..."`-Attribute, außer um CSS-Variablen zu setzen (z. B. ein Fortschritt in Prozent).

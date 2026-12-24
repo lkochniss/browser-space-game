@@ -32,10 +32,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Je Gebäudetyp zeigt die Seite Kosten, Bauzeit und, falls gesperrt, den Grund als Text
-- [ ] Bauen, Ausbauen und Abbrechen dispatchen dieselben Commands wie die Konsole (WebTestCase prüft den Zustand im Repository)
-- [ ] Domain-Exceptions erscheinen als Meldung, der Zustand bleibt unverändert (Test je: zu wenig Rohstoffe, Queue voll, gesperrt)
-- [ ] Jede Aktion ist POST mit CSRF-Token, fremde Planeten-ID wird abgelehnt (Test)
+- [x] Je Gebäudetyp zeigt die Seite Kosten, Bauzeit und, falls gesperrt, den Grund als Text
+- [x] Bauen, Ausbauen und Abbrechen dispatchen dieselben Commands wie die Konsole (WebTestCase prüft den Zustand im Repository)
+- [x] Domain-Exceptions erscheinen als Meldung, der Zustand bleibt unverändert (Test je: zu wenig Rohstoffe, Queue voll, gesperrt)
+- [x] Jede Aktion ist POST mit CSRF-Token, fremde Planeten-ID wird abgelehnt (Test)
 
 ## Manual Verification
 
@@ -60,12 +60,14 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-24 · dev · pitfall · Ohne SecurityBundle: AccessDeniedHttpException direkt werfen; Formulare nutzen CsrfTokens, symfony/security-csrf ist per Advisory gesperrt.
 - 2026-12-24 · dev · fit · right: CSRF und Vorschau zusätzlich
+- 2026-12-24 · qa · aha · findBlocker() teilt die assert-Prüfungen mit der Ausführung; CsrfTokens und ownPlanet() sind die Vorlage für weitere Web-Aktionen.
+- 2026-12-24 · qa · fit · right: Sicherheit sauber
 
 ## Progress Log
 
@@ -75,3 +77,5 @@ Werden im Refinement festgelegt.
 - 2026-12-24 16:49 · base 94086d3
 - 2026-12-24 16:49 · Ready → In Progress · delivery started, lean mode
 - 2026-12-24 16:54 · In Progress → In QA · dev done, 1181 green; own CSRF service
+- 2026-12-24 16:56 · In QA → In Acceptance · QA pass: 1181; PO screenshot 360px ok
+- 2026-12-24 16:56 · In Acceptance → Done

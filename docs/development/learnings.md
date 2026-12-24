@@ -159,3 +159,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 045 | sonnet | qa | fit | UI | right: Anzeige |
 | 2026-12-24 | 200 | sonnet | dev | pitfall | Building | Ohne SecurityBundle: AccessDeniedHttpException direkt werfen; Formulare nutzen CsrfTokens, symfony/security-csrf ist per Advisory gesperrt. |
 | 2026-12-24 | 200 | sonnet | dev | fit | Building | right: CSRF und Vorschau zusätzlich |
+| 2026-12-24 | 200 | sonnet | qa | aha | Building | findBlocker() teilt die assert-Prüfungen mit der Ausführung; CsrfTokens und ownPlanet() sind die Vorlage für weitere Web-Aktionen. |
+| 2026-12-24 | 200 | sonnet | qa | fit | Building | right: Sicherheit sauber |
