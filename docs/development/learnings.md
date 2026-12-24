@@ -168,3 +168,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 209 | opus | dev | fit | Tick | right: opus angemessen |
 | 2026-12-24 | 209 | opus | qa | pitfall | Tick | Sortieren nach Zufalls-UUID ist je Spielstand fest, je Testlauf zufällig: planetenübergreifende Effekte wackeln; ein grüner Lauf zeigt es nicht. |
 | 2026-12-24 | 209 | opus | dev | pitfall | Tick | Lange Sprünge mit Debug messen: Doctrine-Query-Log sprengt sonst 128 MB. Processor für alle Planeten nacheinander, nicht Planet für Planet. |
+| 2026-12-24 | 209 | opus | qa | fit | Tick | right: Nacharbeit nötig, opus passend |

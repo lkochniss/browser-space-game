@@ -34,13 +34,13 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] `1 × 24 h` vorspulen ergibt denselben Zustand wie `96 × 15 min` (Test)
-- [ ] Zweimal `advanceTo` mit derselben Zeit ändert nichts (Test)
-- [ ] Jeder Tick hat eine Nummer, wird in eigener Transaktion verarbeitet und nach Abbruch nachgeholt (Test)
-- [ ] Die Reihenfolge Renewables, Mining, Refining, Bevölkerung, Schiffsversorgung, Recycling wird aus dem echten Container geprüft
-- [ ] `app:simulate` stellt die Zeit vor dem Tick vor, nicht danach (`PlayerStartUpScenario`)
-- [ ] Zufall leitet sich aus Welt-Seed und Tick-Nummer ab (Test: gleicher Lauf, gleiches Ergebnis)
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
+- [x] `1 × 24 h` vorspulen ergibt denselben Zustand wie `96 × 15 min` (Test)
+- [x] Zweimal `advanceTo` mit derselben Zeit ändert nichts (Test)
+- [x] Jeder Tick hat eine Nummer, wird in eigener Transaktion verarbeitet und nach Abbruch nachgeholt (Test)
+- [x] Die Reihenfolge Renewables, Mining, Refining, Bevölkerung, Schiffsversorgung, Recycling wird aus dem echten Container geprüft
+- [x] `app:simulate` stellt die Zeit vor dem Tick vor, nicht danach (`PlayerStartUpScenario`)
+- [x] Zufall leitet sich aus Welt-Seed und Tick-Nummer ab (Test: gleicher Lauf, gleiches Ergebnis)
+- [x] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
 
 ## Manual Verification
 
@@ -63,7 +63,7 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -72,6 +72,7 @@ Werden im Refinement festgelegt.
 - 2026-12-24 · dev · fit · right: opus angemessen
 - 2026-12-24 · qa · pitfall · Sortieren nach Zufalls-UUID ist je Spielstand fest, je Testlauf zufällig: planetenübergreifende Effekte wackeln; ein grüner Lauf zeigt es nicht.
 - 2026-12-24 · dev · pitfall · Lange Sprünge mit Debug messen: Doctrine-Query-Log sprengt sonst 128 MB. Processor für alle Planeten nacheinander, nicht Planet für Planet.
+- 2026-12-24 · qa · fit · right: Nacharbeit nötig, opus passend
 
 ## Progress Log
 
@@ -83,3 +84,5 @@ Werden im Refinement festgelegt.
 - 2026-12-24 17:17 · REJECTED by qa (1/2) · Planetenreihenfolge nach Zufalls-UUID macht Ergebnis und Test nicht deterministisch; Claim schützt nicht vor veralteten Objekten
 - 2026-12-24 17:17 · In QA → In Progress · rework loop 1/2
 - 2026-12-24 17:25 · In Progress → In QA · rework done, 1219 green
+- 2026-12-24 17:29 · In QA → In Acceptance · QA pass: 1219 tests, 6 runs
+- 2026-12-24 17:29 · In Acceptance → Done
