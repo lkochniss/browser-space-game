@@ -1,10 +1,10 @@
 ---
-title: "Planetentypen als Startplanet vergleichen"
+title: "Planetentypen als Kolonien vergleichen"
 date: 2026-12-24
 description: "Jeder Planetentyp wird als Start und als Kolonie durchgespielt; die Unterschiede werden dokumentiert und bewertet."
 ---
 
-# 277 — Planetentypen als Startplanet vergleichen
+# 277 — Planetentypen als Kolonien vergleichen
 
 ## Type, Epic, Domain
 
@@ -28,6 +28,10 @@ Befunde: `docs/development/playthroughs.md`.
 
 Planeten mit unterschiedlichen Typen ansehen und wie gut sie zum Start klappen. (User)
 
+### 2026-12-24 · Start immer erdähnlich
+
+Der Startplanet ist immer erdähnlich; Planetentypen werden nur als Kolonien verglichen. (User)
+
 ## Open Questions
 
 <!-- fill: questions for the user; must be empty (or "None") before Ready -->
@@ -35,7 +39,7 @@ Planeten mit unterschiedlichen Typen ansehen und wie gut sie zum Start klappen. 
 ## Acceptance Criteria
 
 - [ ] Für jeden Planetentyp sind erreichte Einwohner, erster Mangel und Überleben nach 7 Tagen in `docs/development/playthroughs.md` festgehalten
-- [ ] Typen, mit denen der Start scheitert, haben ein eigenes Ticket
+- [ ] Typen, auf denen eine Kolonie scheitert, haben ein eigenes Ticket
 
 ## Manual Verification
 
