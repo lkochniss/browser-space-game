@@ -68,12 +68,13 @@ Spielstand mit veränderten Beständen.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-24 · dev · pitfall · --reset darf nicht zuerst findPlayer() aufrufen, sonst ist ein veralteter Spielstand nie zu verwerfen.
 - 2026-12-24 · dev · fit · right: ein Service
+- 2026-12-24 · tester · fit · right: Fixtures wählen
 
 ## Progress Log
 
@@ -82,3 +83,4 @@ Spielstand mit veränderten Beständen.
 - 2026-12-24 11:10 · base faea1b5, dev in worktree
 - 2026-12-24 11:10 · Ready → In Progress · delivery started
 - 2026-12-24 11:15 · dev done: read errors passed through, OutdatedSaveException, --reset rebuilds
+- 2026-12-24 11:17 · In Progress → In QA

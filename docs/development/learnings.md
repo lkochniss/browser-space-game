@@ -38,3 +38,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 250 | sonnet | dev | fit | - | right: ein Service |
 | 2026-12-24 | 223 | sonnet | dev | gap | Tick | PlayerStartUpScenario verdrahtet eigene Prozessorliste (ohne Renewables, ShipSupply, Recycling). |
 | 2026-12-24 | 223 | sonnet | dev | fit | Tick | easy: sieben Attribute |
+| 2026-12-24 | 250 | sonnet | tester | fit | - | right: Fixtures wählen |
