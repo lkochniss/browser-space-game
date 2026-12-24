@@ -57,3 +57,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 251 | sonnet | dev | fit | - | right: Ausbaukosten getrennt |
 | 2026-12-24 | 222 | sonnet | qa | pitfall | Player | Zahlen für die Doku per Tick-Schleife messen: der Startvorrat reicht 12 Ticks, nicht 20, weil das Wachstum den Verbrauch erhöht. |
 | 2026-12-24 | 222 | sonnet | qa | fit | Player | right: Sackgassen per Simulation |
+| 2026-12-24 | 251 | sonnet | tester | pitfall | - | Die Bauschlange (3 Plätze) wird vor den Rohstoffen geprüft: vor einer Ablehnung wegen Rohstoffen erst ticken. |
+| 2026-12-24 | 251 | sonnet | tester | fit | - | right: Queue, Forschungs- und Reparaturkosten |

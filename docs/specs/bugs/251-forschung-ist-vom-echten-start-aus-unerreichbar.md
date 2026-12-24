@@ -67,12 +67,14 @@ Frischer Claim ohne Demo-Buff.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-24 · dev · pitfall · BuildingCostConfig skaliert eine Basis für alle Stufen: L1 ändern ändert jeden Ausbau ($upgradeCosts); Reparatur folgt L1.
 - 2026-12-24 · dev · fit · right: Ausbaukosten getrennt
+- 2026-12-24 · tester · pitfall · Die Bauschlange (3 Plätze) wird vor den Rohstoffen geprüft: vor einer Ablehnung wegen Rohstoffen erst ticken.
+- 2026-12-24 · tester · fit · right: Queue, Forschungs- und Reparaturkosten
 
 ## Progress Log
 
@@ -80,3 +82,4 @@ Frischer Claim ohne Demo-Buff.
 - 2026-12-24 11:22 · Draft → Ready · user: lab costs only iron
 - 2026-12-24 11:24 · base 9cb57a0
 - 2026-12-24 11:24 · Ready → In Progress · delivery started (dev done in worktree)
+- 2026-12-24 11:27 · In Progress → In QA
