@@ -214,3 +214,4 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [246-wiki-nachholen-gebaeude-und-forschung.md](246-wiki-nachholen-gebaeude-und-forschung.md) | Feature | Wiki | Docs | Draft | None | Alle Gebäude, Bauregeln, Forschungsbaum, Verteidigung |
 | [247-wiki-nachholen-schiffe-flotten-kampf-crew-handel.md](247-wiki-nachholen-schiffe-flotten-kampf-crew-handel.md) | Feature | Wiki | Docs | Draft | None | Schiffsklassen, Fracht, Kampf, Captains, Trade-Routes |
 | [248-wiki-nachholen-galaxie-kolonisation-spieler.md](248-wiki-nachholen-galaxie-kolonisation-spieler.md) | Feature | Wiki | Docs | Draft | None | Erkundung, POIs, Planeten, Fraktionen, Spielereigenschaften |
+| [254-planetarer-gouverneur.md](254-planetarer-gouverneur.md) | Feature | None | None | Draft | None | Konzept für später: Spezialisten aus dem Kader führen Planeten nach einem Auftrag selbstständig. |
