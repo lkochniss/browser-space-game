@@ -157,7 +157,7 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
 | Create/Move/Disband Fleet | `Create/Move/DisbandFleetCommand`. Status zeigt je Schiff, auch unterwegs, Tank und Reichweite in Ticks |
 | Load/Unload Cargo | `Load/UnloadCargoCommand` |
 | Start/Stop Salvage | `Start/StopSalvageCommand` (polymorph: Asteroid + Debris) |
-| Colonize Planet | `ColonizePlanetCommand`; die Zielauswahl zeigt je Planet Flugzeit und Ablehnungsgrund (T-294) |
+| Colonize Planet | `ColonizePlanetCommand`; die Zielauswahl zeigt je Planet Flugzeit, Verbrauch und Ablehnungsgrund (T-294, T-295). `Status` zeigt die Antriebe |
 | Abort Colony Flight | `AbortColonyFlightCommand` (T-294) |
 | **Tick Forward** | Choice 15min/1h/4h/1d/custom → `TimeAdvanceService::advance()` (siehe [tick.md](tick.md)): ein Tick je 15 Minuten, höchstens 7 Tage auf einmal. Die Ausgabe nennt `Ticks: N` |
 | **Export Log** (T-082d) | Zeigt Pfad + letzte 20 Action-Log-Einträge auf stdout |

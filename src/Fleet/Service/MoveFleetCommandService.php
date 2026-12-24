@@ -12,12 +12,12 @@ use App\Fleet\Model\Fleet;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FleetId;
 use App\Fleet\ValueObject\FleetStatus;
+use App\Fleet\ValueObject\FlightPlan;
 use App\Planet\Exception\PlanetNotFoundException;
 use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
 use App\Ship\Service\ShipTankService;
-use App\Tick\ValueObject\TickLength;
 use DateInterval;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -30,6 +30,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * - duration via FlightPlanner
  * - alle Schiffe der Fleet: planet=null (während Flug), eine laufende Bergung endet
  * - T-287: Tanks bis zur Reichweite füllen. Decken Tank und Bestand den Flug nicht, wird abgelehnt.
+ *   T-295: ebenso, wenn das Ziel außerhalb der Sprungweite liegt.
  *   Ist das Ziel kein eigener Planet, zählt der Heimweg mit: dort gibt es keinen Nachschub
  *
  * FleetArrivalService (Tick) materialisiert die Ankunft.
@@ -48,22 +49,26 @@ readonly class MoveFleetCommandService
 
     public function __invoke(FleetId $fleetId, PlanetId $targetPlanetId): Fleet
     {
-        [$fleet, $target, $duration, $ticksHome] = $this->plan($fleetId, $targetPlanetId);
+        [$fleet, $target, $flight, $suppliesHome] = $this->plan($fleetId, $targetPlanetId);
         $this->tanks->fillForDeparture(
             $fleet->getShips(),
             $fleet->getOriginPlanet(),
             $fleet->getPlayer(),
-            TickLength::ticksFor($duration),
-            $ticksHome,
+            $flight->supplies(),
+            $suppliesHome,
         );
 
         $now = $this->clock->now();
-        $arrival = $now->add(new DateInterval(sprintf('PT%dS', $duration)));
+        $arrival = $now->add(new DateInterval(sprintf('PT%dS', $flight->seconds)));
 
         $fleet->setStatus(FleetStatus::IN_TRANSIT);
         $fleet->setTargetPlanet($target);
         $fleet->setDepartedAt($now);
         $fleet->setArrivedAt($arrival);
+        $fleet->setConsumptionPermille($flight->consumptionPermille);
+        if ($fleet->getOriginPlanet()?->isOwnedBy($fleet->getPlayer()) === true) {
+            $fleet->setLastOwnPlanet($fleet->getOriginPlanet());
+        }
 
         // Schiffe haben während Flug keinen Planet (siehe T-012 Ship.planet nullable)
         foreach ($fleet->getShips() as $ship) {
@@ -81,18 +86,18 @@ readonly class MoveFleetCommandService
      */
     public function assertCanDepart(FleetId $fleetId, PlanetId $targetPlanetId): void
     {
-        [$fleet, , $duration, $ticksHome] = $this->plan($fleetId, $targetPlanetId);
+        [$fleet, , $flight, $suppliesHome] = $this->plan($fleetId, $targetPlanetId);
         $this->tanks->assertCovered(
             $fleet->getShips(),
             $fleet->getOriginPlanet(),
             $fleet->getPlayer(),
-            TickLength::ticksFor($duration),
-            $ticksHome,
+            $flight->supplies(),
+            $suppliesHome,
         );
     }
 
     /**
-     * @return array{Fleet, Planet, int, int} Flotte, Ziel, Flugdauer in Sekunden, Ticks vom Ziel zum nächsten eigenen Planeten
+     * @return array{Fleet, Planet, FlightPlan, int} Flotte, Ziel, Flug, Verbrauch vom Ziel zum nächsten eigenen Planeten
      */
     private function plan(FleetId $fleetId, PlanetId $targetPlanetId): array
     {
@@ -117,8 +122,9 @@ readonly class MoveFleetCommandService
 
         $owner = $fleet->getPlayer();
         $speed = $fleet->getMinSpeed();
-        $duration = $this->planner->durationSeconds($origin, $target, $owner, $speed);
+        $flight = $this->planner->flight($origin, $target, $owner, $speed);
+        $this->planner->assertInJumpRange($origin, $target, $owner, $fleet->getLastOwnPlanet());
 
-        return [$fleet, $target, $duration, $this->planner->ticksHome($target, $owner, $speed)];
+        return [$fleet, $target, $flight, $this->planner->suppliesHome($target, $owner, $speed)];
     }
 }

@@ -94,9 +94,9 @@ final class MoveFleetCommandTest extends IntegrationTestCase
         $this->em->clear();
         $reloaded = self::getContainer()->get(FleetRepository::class)->find($fleet->getId());
 
-        // 21600s × 0.2 = 4320s
+        // 21600s / 1,3 (Warp, T-295) × 0.2 = 3323s
         $diff = $reloaded->getArrivedAt()->getTimestamp() - $reloaded->getDepartedAt()->getTimestamp();
-        self::assertEqualsWithDelta(4320, $diff, 5, 'Wormhole-Travel = 5× schneller');
+        self::assertEqualsWithDelta(3323, $diff, 5, 'Wormhole-Travel = 5× schneller');
     }
 
     public function test_t017b_wormhole_without_tech_falls_back_to_normal(): void

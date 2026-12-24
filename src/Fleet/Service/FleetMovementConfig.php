@@ -10,7 +10,7 @@ namespace App\Fleet\Service;
  * - gleiches System (0 Schritte): 30 min
  * - anderes System: 6 h je Schritt (T-293), siehe `SolarSystem::stepsTo()`
  *
- * Das langsamste Schiff der Flotte bestimmt: TRANSPORT_LARGE (Tempo 0.6) braucht im System
+ * Das langsamste Schiff der Flotte bestimmt, mal Faktor des Antriebs (T-295): TRANSPORT_LARGE (Tempo 0.6) braucht im System
  * 30 min / 0.6 = 50 min.
  */
 class FleetMovementConfig
@@ -26,7 +26,7 @@ class FleetMovementConfig
 
     /**
      * Effective Travel-Duration in Sekunden.
-     * fleetMinSpeed = min(getSpeed) aller Schiffe in der Fleet.
+     * fleetMinSpeed = min(getSpeed) aller Schiffe in der Fleet × Antrieb.
      */
     public function computeDurationSeconds(int $steps, float $fleetMinSpeed): int
     {

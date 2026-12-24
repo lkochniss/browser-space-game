@@ -1,0 +1,485 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Fleet\Service;
+
+use App\Common\Interface\CommandBusInterface;
+use App\Common\Service\AdjustableClock;
+use App\Demo\Service\DemoSession;
+use App\Fleet\Command\CreateFleetCommand;
+use App\Fleet\Command\MoveFleetCommand;
+use App\Fleet\Exception\JumpRangeExceededException;
+use App\Fleet\Model\Fleet;
+use App\Fleet\Service\DriveService;
+use App\Fleet\Service\FleetArrivalService;
+use App\Fleet\Service\FlightPlanner;
+use App\Fleet\ValueObject\Drive;
+use App\Fleet\ValueObject\FleetStatus;
+use App\Planet\Command\AbortColonyFlightCommand;
+use App\Planet\Command\ColonizePlanetCommand;
+use App\Planet\Model\Planet;
+use App\Planet\Service\ColonizePlanetCommandService;
+use App\Planet\ValueObject\PlanetId;
+use App\Player\Model\Player;
+use App\Player\ValueObject\PlayerId;
+use App\Research\Model\PlayerResearch;
+use App\Research\Service\ResearchDurationConfig;
+use App\Research\Service\ResearchTree;
+use App\Resource\ValueObject\ResourceType;
+use App\Ship\Exception\InsufficientShipSuppliesException;
+use App\Ship\Model\Ship;
+use App\Ship\ValueObject\PropulsionType;
+use App\Ship\ValueObject\ShipId;
+use App\Ship\ValueObject\ShipType;
+use App\SolarSystem\Model\SolarSystem;
+use App\SolarSystem\ValueObject\SolarSystemId;
+use App\Tests\Integration\IntegrationTestCase;
+use DateTimeImmutable;
+use Doctrine\ORM\Tools\SchemaTool;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+/**
+ * T-295: Zwei Antriebe je Schiff, Sprungweite und Effizienzforschung.
+ */
+final class DriveTest extends IntegrationTestCase
+{
+    private CommandBusInterface $bus;
+    private AdjustableClock $clock;
+    private FlightPlanner $planner;
+    /** @var array<int, SolarSystem> */
+    private array $systems = [];
+    private Player $player;
+    private Planet $home;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->bus = self::getContainer()->get(CommandBusInterface::class);
+        $this->planner = self::getContainer()->get(FlightPlanner::class);
+        $this->clock = self::getContainer()->get(AdjustableClock::class);
+        $this->clock->reset(new DateTimeImmutable('2030-01-01 12:00:00'));
+        $this->player = new Player(PlayerId::generate());
+        $this->em->persist($this->player);
+        $this->home = $this->planet(0, $this->player);
+        $this->supply($this->home);
+    }
+
+    /** Dasselbe, schon vorher gebaute Schiff wird mit jeder Forschung schneller. */
+    public function test_a_ship_uses_the_best_researched_drive_of_each_kind_without_rebuilding(): void
+    {
+        $near = $this->planet(0);
+        $far = $this->planet(1);
+        $ship = $this->ship(ShipType::GENERIC);
+        $this->research('ftl_hyperdrive');
+        self::assertSame([1800, 21_600], [$this->seconds($near), $this->seconds($far)]);
+
+        $this->research('propulsion_ion');
+        self::assertSame([1500, 21_600], [$this->seconds($near), $this->seconds($far)]);
+        $this->research('propulsion_fusion');
+        self::assertSame([1286, 21_600], [$this->seconds($near), $this->seconds($far)]);
+        $this->research('ftl_warp');
+        self::assertSame([1286, 16_615], [$this->seconds($near), $this->seconds($far)]);
+        $this->research('propulsion_antimatter');
+        $this->research('ftl_jumpdrive');
+        self::assertSame([1125, 13_500], [$this->seconds($near), $this->seconds($far)]);
+
+        $fleet = $this->fleet($ship);
+        $this->move($fleet, $near);
+        self::assertSame(1125, $fleet->getArrivedAt()->getTimestamp() - $fleet->getDepartedAt()->getTimestamp());
+    }
+
+    /** Alte Schiffe haben einen Antrieb gespeichert, er zählt nicht mehr. */
+    public function test_the_drive_stored_with_an_old_ship_is_ignored(): void
+    {
+        $ship = $this->ship(ShipType::GENERIC);
+        $this->em->getConnection()->executeStatement("UPDATE ships SET propulsion = 'jumpdrive'");
+        $this->em->refresh($ship);
+        $fleet = $this->fleet($ship);
+
+        $this->move($fleet, $this->planet(0));
+
+        self::assertSame(1800, $fleet->getArrivedAt()->getTimestamp() - $fleet->getDepartedAt()->getTimestamp());
+    }
+
+    /** @return iterable<string, array{list<string>, int}> */
+    public static function jumpRanges(): iterable
+    {
+        yield 'hyperdrive' => [['ftl_hyperdrive'], 2];
+        yield 'warp' => [['ftl_hyperdrive', 'ftl_warp'], 4];
+        yield 'jump drive' => [['ftl_hyperdrive', 'ftl_warp', 'ftl_jumpdrive'], 10];
+    }
+
+    /** @param list<string> $research */
+    #[DataProvider('jumpRanges')]
+    public function test_targets_beyond_the_jump_range_are_rejected_before_departure(array $research, int $range): void
+    {
+        array_map($this->research(...), $research);
+        // Eigene Ziele, sonst zählte der Tank für den Rückweg mit.
+        $reachable = $this->planet($range, $this->player);
+        $tooFar = $this->planet($range + 1, $this->player);
+        $this->planner->assertInJumpRange($this->home, $reachable, $this->player);
+
+        $ship = $this->ship(ShipType::TRANSPORT_LARGE);
+        $fleet = $this->fleet($ship);
+        $stock = $this->stock($this->home);
+        try {
+            $this->move($fleet, $tooFar);
+            self::fail('außer Sprungweite');
+        } catch (JumpRangeExceededException $e) {
+            self::assertSame($range + 1, $e->steps);
+        }
+        self::assertTrue($fleet->isDocked());
+        self::assertSame($this->home, $ship->getPlanet());
+        self::assertSame($stock, $this->stock($this->home));
+
+        $colonyShip = $this->ship(ShipType::COLONY_SHIP);
+        $blocker = self::getContainer()->get(ColonizePlanetCommandService::class)
+            ->preview($colonyShip->getId(), $this->planet($range + 1)->getId())->blocker;
+        self::assertStringContainsString(sprintf('reaches only %d', $range), $blocker);
+    }
+
+    /** Heimat 0, frei 1, 2 und 3: von 1 aus ist 3 nur 2 Schritte weg, vom letzten eigenen Planeten aber 3. */
+    public function test_the_range_counts_from_the_last_own_planet(): void
+    {
+        $this->research('ftl_hyperdrive');
+        [$one, $two, $three] = [$this->planet(1), $this->planet(2), $this->planet(3)];
+        $fleet = $this->fleet($this->ship(ShipType::TRANSPORT_LARGE));
+        $this->move($fleet, $one);
+        $this->arrive($fleet);
+        $this->em->flush();
+        $this->em->refresh($fleet);
+        self::assertSame($this->home, $fleet->getLastOwnPlanet());
+
+        try {
+            $this->move($fleet, $three);
+            self::fail('außer Sprungweite');
+        } catch (JumpRangeExceededException $e) {
+            self::assertSame(3, $e->steps);
+        }
+
+        // Eine Kolonie in der Nähe ändert nichts, erst ein Halt dort.
+        $colony = $this->planet(2, $this->player);
+        $this->supply($colony);
+        try {
+            $this->move($fleet, $three);
+            self::fail('außer Sprungweite');
+        } catch (JumpRangeExceededException) {
+        }
+        $this->move($fleet, $colony);
+        $this->arrive($fleet);
+        $this->move($fleet, $three);
+        self::assertSame($colony, $fleet->getLastOwnPlanet());
+        $this->arrive($fleet);
+        $this->move($fleet, $two);
+        self::assertTrue($fleet->isInTransit());
+    }
+
+    /** Alte Spielstände: 4 Schritte von zu Hause, nur Hyperraum. */
+    public function test_the_way_home_is_never_beyond_the_jump_range(): void
+    {
+        $this->research('ftl_hyperdrive');
+        $ship = $this->ship(ShipType::GENERIC);
+        $fleet = $this->fleet($ship);
+        $far = $this->planet(4);
+        $this->strand($fleet, $far, 96);
+
+        try {
+            $this->move($fleet, $this->planet(7));
+            self::fail('außer Sprungweite');
+        } catch (JumpRangeExceededException $e) {
+            self::assertSame(7, $e->steps, 'ohne gespeicherten Planeten zählt der nächste eigene');
+        }
+        $this->move($fleet, $this->home);
+        $this->arrive($fleet);
+        self::assertSame($this->home, $ship->getPlanet());
+    }
+
+    public function test_efficiency_makes_drives_three_percent_faster_and_late_noticeably_thriftier(): void
+    {
+        $saved = [];
+        for ($level = 0; $level <= 10; $level++) {
+            $drive = new Drive(PropulsionType::HYDROGEN, $level);
+            self::assertEqualsWithDelta(1 + 0.03 * $level, $drive->getSpeedMultiplier(), 1e-9);
+            $saved[] = 1000 - $drive->getConsumptionPermille();
+        }
+        self::assertSame([0, 2, 8, 18, 32, 50, 72, 98, 128, 162, 200], $saved);
+
+        // Aufgerundet auf ganze Einheiten je Flug
+        self::assertSame([0, 1, 1, 80, 81], array_map(static fn (int $ticks): int => Drive::suppliesFor($ticks, 800), [0, 1, 1, 100, 101]));
+        self::assertSame(100, Drive::suppliesFor(100, 998));
+    }
+
+    public function test_each_efficiency_counts_only_for_its_drive(): void
+    {
+        $this->research('ftl_hyperdrive');
+        [$near, $far] = [$this->planet(0), $this->planet(1)];
+
+        $this->research(DriveService::SYSTEM_EFFICIENCY, 10);
+        self::assertSame([1385, 800], $this->flight($near));
+        self::assertSame([21_600, 1000], $this->flight($far));
+
+        $this->research(DriveService::INTERSTELLAR_EFFICIENCY, 5);
+        self::assertSame([18_783, 950], $this->flight($far));
+    }
+
+    public function test_both_efficiency_researches_are_affordable_after_the_hyperdrive_and_double_per_level(): void
+    {
+        $tree = new ResearchTree();
+        $config = new ResearchDurationConfig();
+        $hyperdrive = $tree->get('ftl_hyperdrive');
+        foreach ([DriveService::SYSTEM_EFFICIENCY => 'propulsion_ion', DriveService::INTERSTELLAR_EFFICIENCY => 'ftl_hyperdrive'] as $slug => $needs) {
+            $node = $tree->get($slug);
+            self::assertSame(10, $node->maxLevel);
+            self::assertLessThanOrEqual($hyperdrive->requiredLabLevel, $node->requiredLabLevel);
+            self::assertStringContainsString($needs, $node->prerequisites[0]->describe());
+            self::assertLessThan($hyperdrive->resourceCostBase['iron_bar'], $config->resourceCost($node, 1)['iron_bar']);
+            self::assertSame(20 * 512, $config->resourceCost($node, 10)['iron_bar']);
+        }
+    }
+
+    /** Zu einem freien Planeten: 21600 / 1,3 = 16616 s = 19 Ticks, minus 20 % = 16 je Richtung. */
+    public function test_tank_way_home_and_arrival_use_the_same_values(): void
+    {
+        $this->research('ftl_hyperdrive');
+        $this->research(DriveService::INTERSTELLAR_EFFICIENCY, 10);
+        $target = $this->planet(1);
+        $ship = $this->ship(ShipType::GENERIC);
+        $fleet = $this->fleet($ship);
+        $this->setTankStock(31);
+        try {
+            $this->move($fleet, $target);
+            self::fail('hin und zurück sind 32');
+        } catch (InsufficientShipSuppliesException $e) {
+            self::assertSame([32, 16], [$e->ticks, $e->reserve]);
+        }
+        $this->setTankStock(32);
+        $this->move($fleet, $target);
+        self::assertSame(32, $ship->getTankTicks());
+
+        $this->arrive($fleet);
+
+        self::assertSame(16, $ship->getTankTicks());
+        self::assertSame(16, $this->planner->reserveOf($ship));
+        $this->move($fleet, $this->home);
+        $this->arrive($fleet);
+        self::assertSame(0, $ship->getTankTicks());
+    }
+
+    /** Kolonieschiff: 21600 / (0,7 × 1,3) = 23736 s = 27 Ticks, minus 20 % = 22. */
+    public function test_the_colony_preview_matches_the_flight(): void
+    {
+        $this->research('ftl_hyperdrive');
+        $this->research(DriveService::INTERSTELLAR_EFFICIENCY, 10);
+        $target = $this->planet(1);
+        $ship = $this->ship(ShipType::COLONY_SHIP);
+
+        $preview = self::getContainer()->get(ColonizePlanetCommandService::class)->preview($ship->getId(), $target->getId());
+        self::assertSame([23_736, 27, 22, null], [$preview->durationSeconds, $preview->ticks, $preview->supplies, $preview->blocker]);
+
+        $fleet = $this->bus->dispatch(new ColonizePlanetCommand($ship->getId(), $target->getId()));
+        self::assertSame(23_736, $fleet->getArrivedAt()->getTimestamp() - $fleet->getDepartedAt()->getTimestamp());
+        self::assertSame(22, $ship->getTankTicks());
+
+        // Abbruch nach 10 Ticks: 8 hin, 8 zurück
+        $this->clock->advanceSeconds(9000);
+        $this->bus->dispatch(new AbortColonyFlightCommand($this->player->getId(), $fleet->getId()));
+        $this->arrive($fleet);
+        self::assertSame(6, $ship->getTankTicks());
+    }
+
+    public function test_research_during_a_flight_changes_neither_arrival_nor_consumption(): void
+    {
+        $this->research('ftl_hyperdrive');
+        $ship = $this->ship(ShipType::GENERIC);
+        $fleet = $this->fleet($ship);
+        $this->move($fleet, $this->planet(1));
+        $arrival = $fleet->getArrivedAt();
+
+        $this->research(DriveService::INTERSTELLAR_EFFICIENCY, 10);
+        $this->arrive($fleet);
+
+        self::assertEquals($arrival, $this->clock->now());
+        self::assertSame(96 - 24, $ship->getTankTicks());
+    }
+
+    /** Auch der kleine Transporter: sein Tank fasst 48, der Heimweg über 4 Schritte braucht 80. */
+    public function test_an_old_save_fills_tanks_away_from_home_once_so_that_all_ships_return(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $this->research('ftl_hyperdrive');
+        $far = $this->planet(4);
+
+        $small = $this->ship(ShipType::TRANSPORT_SMALL);
+        $stranded = $this->fleet($small);
+        $this->strand($stranded, $far, 3);
+        // Unterwegs dorthin, mit einem Tank für einen kurzen Rückweg
+        $flying = $this->ship(ShipType::GENERIC);
+        $underway = $this->fleet($flying);
+        $this->strand($underway, $far, 10);
+        $flying->setPlanet(null);
+        $underway->setStatus(FleetStatus::IN_TRANSIT);
+        $underway->setOriginPlanet($this->home);
+        $underway->setTargetPlanet($far);
+        $underway->setDepartedAt($this->clock->now()->modify('-1 hour'));
+        $underway->setArrivedAt($this->clock->now()->modify('+1 hour'));
+        $docked = $this->ship(ShipType::GENERIC);
+        $this->em->flush();
+        $ids = array_map(static fn (Ship $ship): ShipId => $ship->getId(), [$small, $flying, $docked]);
+        $homeId = $this->home->getId();
+        $this->em->clear();
+        $this->rebuildFleetsAsBefore295();
+
+        self::assertNotNull($session->findPlayer());
+
+        $this->em->clear();
+        [$small, $flying, $docked] = array_map(fn (ShipId $id): Ship => $this->em->find(Ship::class, $id), $ids);
+        self::assertSame([80, 8 + 96, 0], [$small->getTankTicks(), $flying->getTankTicks(), $docked->getTankTicks()]);
+
+        // Nur einmal
+        $docked->setSupplies(5, 5, 5);
+        $small->setSupplies(79, 79, 79);
+        $this->em->flush();
+        self::assertNotNull($session->findPlayer());
+        $this->em->refresh($small);
+        self::assertSame(79, $small->getTankTicks());
+        $small->overfillSupplies(80);
+        $this->em->flush();
+
+        // Beide kommen wirklich heim
+        $home = $this->em->find(Planet::class, $homeId);
+        $this->arrive($flying->getFleet());
+        self::assertSame(96, $flying->getTankTicks());
+        foreach ([$flying, $small] as $ship) {
+            $this->move($ship->getFleet(), $home);
+            $this->arrive($ship->getFleet());
+            self::assertSame($home, $ship->getPlanet());
+            self::assertSame(0, $ship->getTankTicks());
+        }
+    }
+
+    private function seconds(Planet $target): int
+    {
+        return $this->planner->flight($this->home, $target, $this->player, 1.0)->seconds;
+    }
+
+    /** @return array{int, int} */
+    private function flight(Planet $target): array
+    {
+        $flight = $this->planner->flight($this->home, $target, $this->player, 1.0);
+
+        return [$flight->seconds, $flight->consumptionPermille];
+    }
+
+    private function research(string $slug, int $level = 1): void
+    {
+        $this->em->persist(PlayerResearch::generate($this->player, $slug, $level));
+        $this->em->flush();
+    }
+
+    private function fleet(Ship $ship): Fleet
+    {
+        return $this->bus->dispatch(new CreateFleetCommand($this->player->getId(), [$ship->getId()]));
+    }
+
+    private function move(Fleet $fleet, Planet $target): void
+    {
+        $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), $target->getId()));
+    }
+
+    private function arrive(Fleet $fleet): void
+    {
+        $this->clock->reset($fleet->getArrivedAt());
+        self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets();
+        self::assertFalse($fleet->isInTransit() && $fleet->getArrivedAt() <= $this->clock->now());
+    }
+
+    /** Wie in alten Spielständen: liegt dort, ohne gespeicherten letzten eigenen Planeten. */
+    private function strand(Fleet $fleet, Planet $planet, int $tank): void
+    {
+        $fleet->setOriginPlanet($planet);
+        foreach ($fleet->getShips() as $ship) {
+            $ship->setPlanet($planet);
+            $ship->setSupplies($tank, $tank, $tank);
+        }
+        $this->em->flush();
+    }
+
+    private function planet(int $steps, ?Player $owner = null): Planet
+    {
+        $planet = Planet::generatePlanet(PlanetId::generate());
+        if (!isset($this->systems[$steps])) {
+            $this->systems[$steps] = SolarSystem::generate(SolarSystemId::generate());
+            $this->systems[$steps]->placeAt($steps, 0);
+            $this->em->persist($this->systems[$steps]);
+        }
+        $this->systems[$steps]->addPlanet($planet);
+        $owner?->claimPlanet($planet);
+        $this->em->persist($planet);
+        $this->em->flush();
+
+        return $planet;
+    }
+
+    private function ship(ShipType $type): Ship
+    {
+        $ship = new Ship(ShipId::generate(), $type, 0);
+        $ship->setPlanet($this->home);
+        $this->em->persist($ship);
+        $this->em->flush();
+
+        return $ship;
+    }
+
+    private function supply(Planet $planet): void
+    {
+        foreach (['water' => 2000, 'food' => 1600, 'oxygen' => 1000, 'iron_ore' => 700, 'coal' => 100] as $resource => $amount) {
+            $planet->ensureResource(ResourceType::from($resource))->setAmount($amount);
+        }
+        $this->em->flush();
+    }
+
+    private function setTankStock(int $amount): void
+    {
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $this->home->ensureResource($type)->setAmount($amount);
+        }
+        $this->em->flush();
+    }
+
+    /** @return list<int> */
+    private function stock(Planet $planet): array
+    {
+        return array_map($planet->getResourceAmount(...), Ship::TANK_RESOURCES);
+    }
+
+    /** SQLite kann eine Spalte mit Fremdschlüssel nicht einzeln löschen: Tabelle neu anlegen. */
+    private function rebuildFleetsAsBefore295(): void
+    {
+        $connection = $this->em->getConnection();
+        $table = (new SchemaTool($this->em))
+            ->getSchemaFromMetadata($this->em->getMetadataFactory()->getAllMetadata())
+            ->getTable('fleets');
+        foreach ($table->getForeignKeys() as $name => $key) {
+            if ($key->getLocalColumns() === ['last_own_planet_id']) {
+                $table->removeForeignKey($name);
+            }
+        }
+        foreach ($table->getIndexes() as $name => $index) {
+            if ($index->getColumns() === ['last_own_planet_id']) {
+                $table->dropIndex($name);
+            }
+        }
+        $table->dropColumn('last_own_planet_id');
+        $table->dropColumn('consumption_permille');
+        $columns = implode(', ', array_map(static fn ($column): string => $column->getName(), $table->getColumns()));
+
+        $connection->executeStatement(sprintf('CREATE TEMPORARY TABLE fleets_copy AS SELECT %s FROM fleets', $columns));
+        $connection->executeStatement('DROP TABLE fleets');
+        foreach ($connection->getDatabasePlatform()->getCreateTableSQL($table) as $sql) {
+            $connection->executeStatement($sql);
+        }
+        $connection->executeStatement(sprintf('INSERT INTO fleets (%1$s) SELECT %1$s FROM fleets_copy', $columns));
+        $connection->executeStatement('DROP TABLE fleets_copy');
+    }
+}

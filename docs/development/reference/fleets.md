@@ -20,7 +20,7 @@ DOCKED ──Disband────▶ (deleted, ships docked at originPlanet)
 | Command | Service | Effekt |
 |---------|---------|--------|
 | `CreateFleetCommand(playerId, shipIds)` | `CreateFleetCommandService` | Fleet aggregiert ≥1 Ships am selben Planet (alle DOCKED, isReady), Status=DOCKED, originPlanet gesetzt |
-| `MoveFleetCommand(fleetId, targetPlanetId)` | `MoveFleetCommandService` | Status→IN_TRANSIT; `arrivedAt = now + travelDuration` (slowest-ship-speed via `FleetMovementConfig`); Tanks werden gefüllt oder der Flug abgelehnt, zu nicht eigenen Planeten zählt der Heimweg mit ([ships.md](ships.md#tank-und-reichweite-t-287)); laufende Bergungen enden; Ships werden vom origin entkoppelt |
+| `MoveFleetCommand(fleetId, targetPlanetId)` | `MoveFleetCommandService` | Status→IN_TRANSIT; `arrivedAt = now + travelDuration` (slowest-ship-speed via `FleetMovementConfig`); Ziele außerhalb der [Sprungweite](ships.md#antriebe-t-295) werden abgelehnt (T-295); Tanks werden gefüllt oder der Flug abgelehnt, zu nicht eigenen Planeten zählt der Heimweg mit ([ships.md](ships.md#tank-und-reichweite-t-287)); laufende Bergungen enden; Ships werden vom origin entkoppelt |
 | `DisbandFleetCommand(fleetId)` | `DisbandFleetCommandService` | Fleet=DOCKED, sonst reject. Schiffe bleiben am originPlanet zurück, Fleet entfernt |
 
 ## FleetArrivalService (Tick-Loop)
@@ -29,15 +29,16 @@ Globaler Service (kein TickProcessor). `WorldTickService` ruft `resolveArrivedFl
 am Ende des Sprungs auf ([tick.md](tick.md#welt-ticks-t-209)):
 
 - Sucht alle Fleets mit `IN_TRANSIT && arrivedAt <= $now`
-- Pro Fleet: setzt Status=DOCKED, dockt alle Ships an `targetPlanet`, bucht die Ticks des Flugs vom Tank ab (T-287), originPlanet = targetPlanet
+- Pro Fleet: setzt Status=DOCKED, dockt alle Ships an `targetPlanet`, bucht den Verbrauch des Flugs vom Tank ab (T-287, T-295), originPlanet = targetPlanet
 - Flotten mit `colonyFlight` gründen bei Ankunft eine Kolonie oder kehren um (T-294, [ships.md](ships.md#kolonisation-t-014))
 - Returns Anzahl resolved
 
 ## Travel-Duration
 
-`FleetMovementConfig::computeDuration(originPlanet, targetPlanet, ships)`:
+`FlightPlanner::flight(origin, target, player, speed)`:
 - Slowest-Ship-Speed = MIN über alle Ship-Type-Speeds (T-017)
-- Grundzeit: 30 min im selben System, sonst 6 h je Schritt (T-293), geteilt durch das Tempo
+- Grundzeit: 30 min im selben System, sonst 6 h je Schritt (T-293), geteilt durch Tempo × Faktor des Antriebs
+  (Systemantrieb bzw. Sternenantrieb samt Effizienz, [ships.md](ships.md#antriebe-t-295))
 - Schritte = `SolarSystem::stepsTo()`: größerer Unterschied von `positionX` und `positionY`, schräg zählt wie gerade,
   zwischen zwei Systemen mindestens 1 (auch ohne Position)
 
@@ -64,10 +65,11 @@ Treibstoff-Multiplier ×5 (T-066), Nebel-Detection-Hook (T-074).
 
 ## Files
 
-- `src/Fleet/Model/Fleet.php` (Entity, ManyToMany Ships via Ship.fleet_id, originPlanet, arrivedAt, status)
+- `src/Fleet/Model/Fleet.php` (Entity, ManyToMany Ships via Ship.fleet_id, originPlanet, arrivedAt, status, consumptionPermille, lastOwnPlanet)
 - `src/Fleet/ValueObject/{FleetId,FleetStatus}.php`
 - `src/Fleet/Command/{CreateFleet,MoveFleet,DisbandFleet}Command.php` + Handler
-- `src/Fleet/Service/FlightPlanner.php` (Flugdauer mit FTL und Wormhole, Weg zum nächsten eigenen Planeten)
+- `src/Fleet/Service/FlightPlanner.php` (Flugdauer und Verbrauch mit Antrieb und Wormhole, Sprungweite, Weg zum nächsten eigenen Planeten)
+- `src/Fleet/Service/DriveService.php`, `src/Fleet/ValueObject/{Drive,Drives,FlightPlan}.php` (T-295)
 - `src/Fleet/Service/FleetMovementConfig.php` (Grundzeit nach Schritten)
 - `src/Fleet/ValueObject/ColonyFlight.php` (OUTBOUND, RETURNING)
 - `src/SolarSystem/Service/SystemPlacementService.php` (Positionen der Systeme)

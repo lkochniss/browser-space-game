@@ -19,7 +19,6 @@ class BuildShipCommandHandler implements CommandHandlerInterface
         return $this->service->__invoke(
             $command->planetId,
             $command->type,
-            $command->propulsion,
             $command->shipClass,
         );
     }

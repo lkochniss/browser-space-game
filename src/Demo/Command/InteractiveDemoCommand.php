@@ -31,8 +31,10 @@ use App\Fleet\Command\DisbandFleetCommand;
 use App\Fleet\Command\MoveFleetCommand;
 use App\Fleet\Exception\InterSystemTravelLockedException;
 use App\Fleet\Repository\FleetRepository;
+use App\Fleet\Service\DriveService;
 use App\Fleet\Service\FlightPlanner;
 use App\Fleet\ValueObject\ColonyFlight;
+use App\Fleet\ValueObject\Drive;
 use App\Fleet\ValueObject\FleetStatus;
 use App\GameState\Service\PlayerStatusService;
 use App\GameState\Service\StorageShortfallService;
@@ -153,6 +155,7 @@ class InteractiveDemoCommand extends Command
         private readonly StorageShortfallService $storageShortfalls,
         private readonly DiscardChanges $discardChanges,
         private readonly FlightPlanner $flightPlanner,
+        private readonly DriveService $drives,
         private readonly ColonizePlanetCommandService $colonize,
     ) {
         parent::__construct();
@@ -399,6 +402,16 @@ class InteractiveDemoCommand extends Command
 
         $io->section(sprintf('Status — Player %s — Clock: %s', $status->playerId, $status->now->format('Y-m-d H:i:s')));
         $io->text(sprintf('Planets: <info>%d/%d</info>', $status->planetsUsed, $status->planetCap));
+        $drives = $this->drives->drivesOf($player);
+        $driveLabel = static fn (Drive $drive): string => sprintf(
+            '%s (speed ×%.2f, consumption %.1f %%)',
+            $drive->type->value,
+            $drive->getSpeedMultiplier(),
+            $drive->getConsumptionPermille() / 10,
+        );
+        $io->text(sprintf('Drives: in system %s, between systems %s', $driveLabel($drives->system), $drives->interstellar === null
+            ? 'none (needs ftl_hyperdrive)'
+            : sprintf('%s, reaches %d steps', $driveLabel($drives->interstellar), $drives->interstellar->type->getMaxSystemRange())));
 
         foreach ($status->planets as $planet) {
             $io->text(sprintf(
@@ -493,14 +506,14 @@ class InteractiveDemoCommand extends Command
                 $extra .= sprintf(' [colony supplies %s]', implode(', ', $supplies));
             }
             // Abgebucht wird bei der Ankunft, angezeigt wird der Stand von jetzt.
-            $flown = $fleet?->isInTransit() === true ? $fleet->getFlownTicks($now) : 0;
+            $used = $fleet?->isInTransit() === true ? $fleet->getUsedSupplies($now) : 0;
             $shipLines[] = sprintf(
                 '  %s %s (cargo %d/%d m³, tank %d ticks, range %d ticks)%s',
                 $ship->getType()->value,
                 $ship->getId(),
                 $ship->getCargoVolumeUsed(),
                 $ship->getCargoVolumeCapacity(),
-                max(0, $ship->getTankTicks() - $flown),
+                max(0, $ship->getTankTicks() - $used),
                 $ship->getRangeTicks(),
                 $extra,
             );
@@ -1346,7 +1359,7 @@ class InteractiveDemoCommand extends Command
                 $p->getType()->value,
                 $preview->durationSeconds === null
                     ? 'no flight'
-                    : sprintf('flight %d h %02d min, %d ticks', intdiv($preview->durationSeconds, 3600), intdiv($preview->durationSeconds % 3600, 60), $preview->ticks),
+                    : sprintf('flight %d h %02d min, %d ticks, uses %d water, food and oxygen each', intdiv($preview->durationSeconds, 3600), intdiv($preview->durationSeconds % 3600, 60), $preview->ticks, $preview->supplies),
                 $preview->blocker === null ? '' : sprintf(' [not possible: %s]', $preview->blocker),
             );
         }

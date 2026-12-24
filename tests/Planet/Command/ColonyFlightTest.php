@@ -9,6 +9,7 @@ use App\Common\Service\AdjustableClock;
 use App\Fleet\Command\CreateFleetCommand;
 use App\Fleet\Command\MoveFleetCommand;
 use App\Fleet\Exception\InterSystemTravelLockedException;
+use App\Fleet\Exception\JumpRangeExceededException;
 use App\Fleet\Model\Fleet;
 use App\Fleet\Service\FleetArrivalService;
 use App\Fleet\ValueObject\ColonyFlight;
@@ -28,7 +29,6 @@ use App\Player\ValueObject\PlayerId;
 use App\Research\Model\PlayerResearch;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
-use App\Ship\Exception\FlightOutOfRangeException;
 use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
@@ -106,6 +106,44 @@ final class ColonyFlightTest extends IntegrationTestCase
         self::assertNull($this->em->find(Ship::class, $shipId));
         self::assertNull($this->em->find(Fleet::class, $fleetId));
         self::assertSame(0, $arrivals->resolveArrivedFleets($this->clock->now()->modify('+1 day')), 'nur einmal');
+    }
+
+    /** T-296 */
+    public function test_cargo_lands_in_the_colony_and_the_surplus_is_named(): void
+    {
+        $target = $this->planet(0);
+        $ship = $this->colonyShip($this->home);
+        // Wassertank 2000, davon 960 Vorräte: 1100 sind 60 zu viel.
+        $ship->getCargo()->loadResource(ResourceType::WATER, 1100);
+        $ship->getCargo()->loadResource(ResourceType::IRON_BAR, 40);
+        $ship->getCargo()->loadResource(ResourceType::IRON_ORE, 7);
+        $this->em->flush();
+        $fleet = $this->colonize($ship, $target);
+        $stock = self::getContainer()->get(StockLedger::class);
+        $stock->pullOverflow();
+
+        $this->arrive($fleet);
+
+        $this->em->clear();
+        $colony = $this->em->find(Planet::class, $target->getId());
+        self::assertSame([...self::LOAD, 'water' => 2000, 'iron_ore' => 307], array_filter($this->stock($colony)));
+        self::assertSame(40, $colony->getResourceAmount(ResourceType::IRON_BAR));
+        $lost = $stock->pullOverflow();
+        self::assertCount(1, $lost);
+        self::assertEquals([$target->getId(), ResourceType::WATER, 60], [$lost[0]->planetId, $lost[0]->resource, $lost[0]->amount]);
+    }
+
+    public function test_cargo_stays_aboard_when_the_flight_is_aborted(): void
+    {
+        $ship = $this->colonyShip($this->home);
+        $ship->getCargo()->loadResource(ResourceType::IRON_BAR, 40);
+        $fleet = $this->colonize($ship, $this->planet(0));
+        $this->bus->dispatch(new AbortColonyFlightCommand($this->player->getId(), $fleet->getId()));
+
+        $this->arrive($fleet);
+
+        self::assertSame(40, $ship->getCargo()->getResource(ResourceType::IRON_BAR));
+        self::assertSame(0, $this->home->getResourceAmount(ResourceType::IRON_BAR));
     }
 
     public function test_world_ticks_bring_the_ship_to_its_target(): void
@@ -272,7 +310,7 @@ final class ColonyFlightTest extends IntegrationTestCase
         $second = $this->colonyShip($this->home);
         $this->arrive($this->colonize($this->colonyShip($this->home), $stopover));
         $this->supply($this->home);
-        $this->assertRejected(FlightOutOfRangeException::class, $second, $far);
+        $this->assertRejected(JumpRangeExceededException::class, $second, $far);
 
         $fleet = $this->bus->dispatch(new CreateFleetCommand($this->player->getId(), [$second->getId()]));
         $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), $stopover->getId()));
@@ -349,7 +387,7 @@ final class ColonyFlightTest extends IntegrationTestCase
         $this->researchHyperdrive();
         $far = $colonize->preview($ship->getId(), $this->planet(3)->getId());
         self::assertSame(103, $far->ticks);
-        self::assertStringContainsString('range of colony_ship is only 96', $far->blocker);
+        self::assertStringContainsString('hyperdrive drive reaches only 2', $far->blocker);
         self::assertSame($before, $this->stock($this->home));
         self::assertSame($this->home, $ship->getPlanet());
     }

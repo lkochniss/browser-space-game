@@ -18,10 +18,8 @@ use App\Ship\Exception\MissingCaptainException;
 use App\Ship\Exception\MissingShipyardException;
 use App\Ship\Exception\MissingShipyardLevelException;
 use App\Ship\Exception\PlanetNotFoundException;
-use App\Ship\Exception\PropulsionResearchNotMetException;
 use App\Ship\Exception\ShipClassResearchNotMetException;
 use App\Ship\Model\Ship;
-use App\Ship\ValueObject\PropulsionType;
 use App\Ship\ValueObject\ShipClass;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
@@ -34,10 +32,6 @@ use Doctrine\ORM\EntityManagerInterface;
  *
  * Voraussetzung: Planet hat fertige SHIPYARD (T-011) auf Level >= 1.
  * Wallclock-Bauzeit analog T-062.
- *
- * T-026c: Zusätzlich validiert Player-Forschung für den gewählten Antriebs-
- * Typ (HYDROGEN ist Foundation, andere brauchen entsprechende Antriebs-
- * Forschung).
  */
 readonly class BuildShipCommandService
 {
@@ -57,7 +51,6 @@ readonly class BuildShipCommandService
     public function __invoke(
         PlanetId $planetId,
         ShipType $type = ShipType::GENERIC,
-        PropulsionType $propulsion = PropulsionType::HYDROGEN,
         ?ShipClass $shipClass = null,
     ): Ship {
         $planet = $this->planetRepository->find($planetId);
@@ -71,22 +64,8 @@ readonly class BuildShipCommandService
             throw new MissingShipyardException($planetId);
         }
 
-        // T-026c: Antriebs-Research-Gate (HYDROGEN = null, kein Gate)
-        $requiredSlug = $propulsion->getRequiredResearchSlug();
-        if ($requiredSlug !== null) {
-            $owner = $planet->getPlayer();
-            $level = $owner === null
-                ? 0
-                : ($this->playerResearchRepository
-                    ->findOneByPlayerAndSlug($owner, $requiredSlug)
-                    ?->getLevel() ?? 0);
-            if ($level < 1) {
-                throw new PropulsionResearchNotMetException($propulsion, $requiredSlug);
-            }
-        }
-
         if ($shipClass !== null) {
-            return $this->buildCombatShip($planet, $shipClass, $propulsion, $now);
+            return $this->buildCombatShip($planet, $shipClass, $now);
         }
 
         $resourceCost = $this->costConfig->getResourceCost($type);
@@ -103,7 +82,6 @@ readonly class BuildShipCommandService
             type: $type,
             populationAssigned: $popCost,
             cargoVolumeCapacity: $this->cargoVolumeConfig->getCargoVolume($type),
-            propulsion: $propulsion,
         );
         $ship->setPlanet($planet);
 
@@ -130,7 +108,6 @@ readonly class BuildShipCommandService
     private function buildCombatShip(
         Planet $planet,
         ShipClass $shipClass,
-        PropulsionType $propulsion,
         \DateTimeImmutable $now,
     ): Ship {
         $shipyardLevel = $planet->getShipyardLevel($now);
@@ -172,7 +149,6 @@ readonly class BuildShipCommandService
             type: ShipType::GENERIC,
             populationAssigned: $bp->populationCost,
             cargoVolumeCapacity: $this->cargoVolumeConfig->getCargoVolume(ShipType::GENERIC, $shipClass),
-            propulsion: $propulsion,
         );
         $ship->setShipClass($shipClass);
         $ship->setPlanet($planet);

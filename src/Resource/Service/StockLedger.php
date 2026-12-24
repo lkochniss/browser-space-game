@@ -235,6 +235,14 @@ class StockLedger implements ResetInterface
         return $this->credit($planet, $type, $amount, $now);
     }
 
+    /** T-296: Entlädt die ganze Rohstoff-Fracht. Was nicht ins Lager passt, verfällt. */
+    public function unloadAllToPlanet(Ship $ship, Planet $planet, ?DateTimeImmutable $now): void
+    {
+        foreach ($ship->getCargo()->getResources() as $value => $amount) {
+            $this->unloadToPlanet($ship, $planet, ResourceType::from($value), $amount, $now);
+        }
+    }
+
     /**
      * T-287: Füllt den Tank bis zu dieser Menge je Wasser, Nahrung und Sauerstoff, soweit der
      * Bestand des Planeten reicht.
@@ -250,12 +258,21 @@ class StockLedger implements ResetInterface
         $ship->setSupplies(...$supplies);
     }
 
-    /** T-287: Verbrauch für so viele Ticks. Reicht der Tank nicht, ist er danach leer. */
-    public function drainTank(Ship $ship, int $ticks): void
+    /**
+     * T-295: Einmalig für alte Spielstände: füllt den Tank ohne Bestand auf, auch über seine Größe hinaus.
+     */
+    public function grantTank(Ship $ship, int $level): void
     {
-        $this->requireNonNegative($ticks);
+        $this->requireNonNegative($level);
+        $ship->overfillSupplies($level);
+    }
+
+    /** T-287: Verbrauch aus dem Tank. Reicht er nicht, ist er danach leer. */
+    public function drainTank(Ship $ship, int $supplies): void
+    {
+        $this->requireNonNegative($supplies);
         $ship->setSupplies(...array_map(
-            static fn (ResourceType $type): int => max(0, $ship->getSupply($type) - $ticks),
+            static fn (ResourceType $type): int => max(0, $ship->getSupply($type) - $supplies),
             Ship::TANK_RESOURCES,
         ));
     }

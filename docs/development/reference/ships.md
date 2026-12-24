@@ -22,10 +22,8 @@ Bauzeit via `ShipCostConfig`; Cargo-Volume (T-178) via `ShipCargoVolumeConfig`.
 
 ## Bauprozess (T-012)
 
-`BuildShipCommand(planetId, shipType, propulsion=HYDROGEN)` → `BuildShipCommandService`:
+`BuildShipCommand(planetId, shipType, shipClass=null)` → `BuildShipCommandService`:
 - Voraussetzung: `Planet::hasShipyard($now)` (T-011)
-- T-026c: Propulsion-Research-Gate — Player muss
-  `propulsion->getRequiredResearchSlug()` auf Lvl 1+ haben (HYDROGEN ohne Gate)
 - Resource + Pop-Cost via `ShipCostConfig::getResourceCost/getPopulationCost`
 - `finishedAt = now + duration`; Ship docked auf Planet
 - Schiff isReady analog Building (T-062)
@@ -91,31 +89,33 @@ Battleship 1500). Keine separate Fighter-Entity, kein Squadron-Management.
 T-128 Schiffbau-Branch wird zusätzliche Bonus-Nodes (Cost-Mult, Speed-Boost)
 draufpacken.
 
-## Propulsion (T-026c)
+## Antriebe (T-295)
 
-Jedes Ship hat einen `PropulsionType`. Default = HYDROGEN (Foundation-Antrieb,
-keine Forschung nötig). Andere Antriebe erfordern die entsprechende T-026
-Forschung beim Build:
+Jedes Schiff hat zwei Antriebe: einen für Flüge im System, einen für Flüge dazwischen. Es zählt die beste erforschte Stufe des
+Spielers (`DriveService::drivesOf()`), auch für schon gebaute Schiffe. Werte in `PropulsionType`:
 
-| PropulsionType | Speed-Multi (×ShipType.getSpeed) | Max-System-Range | Required Research |
-|----------------|----------------------------------|------------------|-------------------|
-| `HYDROGEN`     | 1.0× | 0 (kein FTL) | — (Foundation) |
-| `ION`          | 1.3× | 0 | `propulsion_ion` |
-| `FUSION`       | 1.7× | 0 | `propulsion_fusion` |
-| `ANTIMATTER`   | 2.2× | 0 | `propulsion_antimatter` |
-| `HYPERDRIVE`   | 1.5× | 1 (FTL) | `ftl_hyperdrive` |
-| `WARP`         | 2.0× | 3 (FTL) | `ftl_warp` |
-| `JUMPDRIVE`    | 2.5× | 10 (FTL) | `ftl_jumpdrive` |
+| Systemantrieb | Tempo | Forschung | Sternenantrieb | Tempo | Sprungweite | Forschung |
+|---------------|-------|-----------|----------------|-------|-------------|-----------|
+| `HYDROGEN` | 1,0 | keine | `HYPERDRIVE` | 1,0 | 2 | `ftl_hyperdrive` |
+| `ION` | 1,2 | `propulsion_ion` | `WARP` | 1,3 | 4 | `ftl_warp` |
+| `FUSION` | 1,4 | `propulsion_fusion` | `JUMPDRIVE` | 1,6 | 10 | `ftl_jumpdrive` |
+| `ANTIMATTER` | 1,6 | `propulsion_antimatter` | | | | |
 
-`Ship::getEffectiveSpeed()` = `type.getSpeed() × propulsion.getSpeedMultiplier()`.
-`Fleet::getMinSpeed()` nutzt das (T-017 langsamstes-Schiff-Pattern).
+**Effizienz:** je Antriebsart eine Forschung mit 10 Stufen ([research.md](research.md#antriebs-tree-t-026)). Tempo × (1 + 0,03 × Stufe),
+Verbrauch minus 0,2 % × Stufe² (Stufe 1: 0,2 %, 5: 5 %, 10: 20 %), je Flug auf ganze Einheiten aufgerundet (`Drive`).
 
-`PropulsionType::getMaxSystemRange()` ist heute **informativ** — Inter-System-
-Travel-Gate läuft weiter über die Player-Forschung `ftl_hyperdrive` Lvl 1+ in
-`MoveFleetCommandService`. Per-Move-Range-Enforcement (Schiff kann nur X
-Systeme weit jumpen) folgt mit T-026d.
+`FlightPlanner::flight()` liefert Dauer und Verbrauch als `FlightPlan`. Start, Heimweg-Reserve und Vorschau rechnen damit. Der
+Verbrauchssatz wird beim Start in `Fleet.consumptionPermille` festgehalten: Forschung während des Flugs ändert weder Ankunft noch
+Verbrauch. Beim Bergen bleibt es bei 1 je Tick.
 
-**Out-of-Scope:** Fuel-Verbrauch (T-066), Refit auf bestehenden Schiffen.
+**Sprungweite** (`FlightPlanner::assertInJumpRange()`), geprüft vor dem Tank, Ablehnung mit `JumpRangeExceededException`:
+- Gemessen in Schritten vom letzten eigenen Planeten, von dem die Flotte gestartet ist (`Fleet.lastOwnPlanet`), bis zum Ziel.
+  Fehlt er (alte Spielstände), zählt der nächste eigene
+- Von einem fremden oder freien Planeten zu einem eigenen gibt es keine Grenze, sonst säße ein Schiff fest. Der Tank muss reichen
+- Flüge im selben System sind immer in Sprungweite. Ein Wurmloch verlängert die Sprungweite nicht
+- Eine Handelsroute über die Sprungweite hinaus pausiert
+
+Die Spalte `ships.propulsion` wird nicht mehr gelesen, sie bleibt für alte Spielstände. Beim Bau wird kein Antrieb mehr gewählt.
 
 ## Tank und Reichweite (T-287)
 
@@ -129,31 +129,44 @@ wie die Reichweite Ticks hat (`ShipType::getRangeTicks()`):
 | `TRANSPORT_MEDIUM`, `SALVAGE` | 144 (T-293) |
 | alle anderen, auch Kampfschiffe | 96 |
 
-- **Verbrauch:** je Tick im Flug und beim Bergen 1 von jedem. Im Hafen nichts, auch nicht an fremden Planeten.
+- **Verbrauch:** je Tick im Flug und beim Bergen 1 von jedem, im Flug mit [Effizienzforschung](#antriebe-t-295) weniger. Im Hafen nichts, auch nicht an fremden Planeten.
   Kein Schiff stirbt an fehlender Versorgung
 - **Füllen:** nur beim Aufbruch (`MoveFleet`, `StartSalvage`) und nur aus dem Bestand eines Planeten des Besitzers,
   bis zur Reichweite, soweit der Bestand reicht. Fremde und freie Planeten geben nichts ab. In einer Flotte bekommt
   zuerst jedes Schiff, was der Flug braucht, dann wird der Reihe nach aufgefüllt (`ShipTankService`, gebucht über
   `StockLedger::fillTank()`)
-- **Ablehnung** vor jeder Änderung: `FlightOutOfRangeException` (Flug länger als die Reichweite eines Schiffs) oder
+- **Ablehnung** vor jeder Änderung: `FlightOutOfRangeException` (Flug braucht mehr, als der Tank eines Schiffs fasst) oder
   `InsufficientShipSuppliesException` (Tank plus Bestand decken den Flug nicht, nennt die fehlende Menge je Rohstoff).
   Bergen braucht mindestens 1 Tick im Tank
-- **Abbuchung:** ein Flug kostet `ceil(Dauer / 900 s)` Ticks, gebucht bei der Ankunft (`FleetArrivalService`), unabhängig
-  davon, wie viele Welt-Ticks in die Flugzeit fallen. Ein Flug zwischen zwei Ticks kostet also 1. Die Konsole zieht die schon
-  geflogenen Ticks in der Anzeige ab
+- **Abbuchung:** ein Flug dauert `ceil(Dauer / 900 s)` Ticks und kostet diese mal Verbrauchssatz (aufgerundet, `Fleet::getUsedSupplies()`), gebucht bei der Ankunft (`FleetArrivalService`), unabhängig
+  davon, wie viele Welt-Ticks in die Flugzeit fallen. Ein Flug zwischen zwei Ticks kostet also 1. Die Konsole zieht den
+  bisherigen Verbrauch in der Anzeige ab
 - **Bergen:** siehe [Salvage](#salvage-t-016). Ein Abflug beendet eine laufende Bergung
 - **Kolonisieren** tankt nur den Hinweg, siehe [Kolonisation](#kolonisation-t-014)
 - Aus dem Tank lässt sich nichts entladen
-- **Reichweite in Schritten** (T-293, [Entfernung](fleets.md#travel-duration), Standardantrieb): Hin- und Rückflug schaffen alle
+- **Reichweite in Schritten** (T-293, [Entfernung](fleets.md#travel-duration), Hyperraum-Antrieb ohne Effizienz): Hin- und Rückflug schaffen alle
   Schiffe über 2 Schritte (96 bis 160 Ticks), der kleine Transporter über 1 (40 Ticks). Zu einem eigenen Planeten zählt
   nur der Hinflug, da schafft auch er 2. Das Kolonieschiff fliegt 2 Schritte hin (69 Ticks). In einer Flotte gilt das Tempo
   des langsamsten Schiffs: ein kleiner Transporter neben einem großen kommt nur zu eigenen Planeten in 1 Schritt Entfernung
-- **Alte Spielstände** brauchen keine Anpassung: Schiffe im Flug mit leerem Tank kommen an, eine Bergung mit
-  leerem Tank endet. Die Spalte `supply_capacity` wird nicht mehr gelesen
+- **Weiter als der Tank:** Warp und Sprungantrieb reichen in der [Sprungweite](#antriebe-t-295) weiter, als manche Tanks halten. Einfacher
+  Flug / hin und zurück in Schritten:
+
+  | Schiff | Warp | Sprungantrieb | Sprungantrieb, Effizienz 10 |
+  |--------|------|---------------|------------------------------|
+  | `TRANSPORT_SMALL` | 3 / 1 | 3 / 1 | 6 / 3 |
+  | `TRANSPORT_MEDIUM` | 4 / 3 | 8 / 4 | 10 / 7 |
+  | `TRANSPORT_LARGE`, `SALVAGE` | 4 / 3 | 7 / 3 | 10 / 6 |
+  | Kampfschiffe, `GENERIC` | 4 / 2 | 6 / 3 | 10 / 5 |
+  | `COLONY_SHIP` | 3 / 1 | 4 / 2 | 7 / 3 |
+
+- **Alte Spielstände:** Schiffe im Flug mit leerem Tank kommen an, eine Bergung mit
+  leerem Tank endet. Die Spalte `supply_capacity` wird nicht mehr gelesen.
+  Beim ersten Laden seit T-295 bekommen Schiffe an fremden und freien Planeten und auf dem Flug dorthin einmalig so viel in den Tank,
+  dass sie heimkommen, notfalls über seine Größe hinaus (`DemoSession`, `StockLedger::grantTank()`)
 
 ### Heimweg
 
-Damit sich kein Schiff selbst festsetzt, zählt überall, wo es nicht tanken kann, der Heimweg mit (`FlightPlanner::ticksHome()`:
+Damit sich kein Schiff selbst festsetzt, zählt überall, wo es nicht tanken kann, der Heimweg mit (`FlightPlanner::suppliesHome()`:
 kürzester Flug zu einem eigenen Planeten, mit dem Tempo der Flotte):
 
 - **Flug** zu einem fremden oder freien Planeten: Tank plus Bestand müssen Hinflug und Heimweg decken, beides zusammen
@@ -165,8 +178,7 @@ kürzester Flug zu einem eigenen Planeten, mit dem Tempo der Flotte):
   niemand stirbt, der Rest bleibt im Tank. Weil beim Abflug bis zur Reichweite getankt wird, reicht er meist für den Heimweg.
   War der Bestand beim Abflug knapp, liegt es fest, bis ein eigener Planet nahe genug ist oder der Planet wieder dem Spieler gehört
 
-**Bekannte Lücken:** Wird eine Flotte an einem fremden oder freien Planeten aufgelöst, lässt sich dort keine neue bilden. Schiffe
-aus alten Spielständen, die schon mit leerem Tank an so einem Planeten liegen oder dorthin fliegen, kommen nicht weg.
+**Bekannte Lücken:** Wird eine Flotte an einem fremden oder freien Planeten aufgelöst, lässt sich dort keine neue bilden.
 
 ## Cargo (T-178 — Universal Volume-Cargo)
 
@@ -246,11 +258,11 @@ bei Ankunft.
 - Schiff = COLONY_SHIP, isReady, an einem Planeten seines Spielers angedockt, in keiner Handelsroute. Liegt es in einer
   Flotte, verlässt es sie; eine leere Flotte wird gelöscht
 - Ziel frei und noch nicht Ziel eines eigenen Kolonieflugs. Planeten-Limit: Kolonieschiffe auf dem Hinweg zählen mit
-- Anderes System nur mit `ftl_hyperdrive`. Keine Prüfung, ob das Ziel erkundet ist (Stand Code)
+- Anderes System nur mit `ftl_hyperdrive` und in [Sprungweite](#antriebe-t-295). Keine Prüfung, ob das Ziel erkundet ist (Stand Code)
 - Der Tank muss nur für den Hinweg reichen und wird nur so weit gefüllt (`ShipTankService::fillForFlight()`): der Rest ginge
   mit dem Schiff verloren
 - Es entsteht eine Flotte mit `Fleet.colonyFlight = OUTBOUND`
-- `preview()` liefert Flugzeit und Ablehnungsgrund mit denselben Prüfungen, ohne etwas zu ändern (Konsole)
+- `preview()` liefert Flugzeit, Verbrauch und Ablehnungsgrund mit denselben Prüfungen, ohne etwas zu ändern (Konsole)
 
 **Vorräte und Baumaterial** gibt der **Abflugplanet** ab, nicht mehr der Bauplanet des Schiffs. Sie liegen bis zur Ankunft in
 `Ship.colonySupplies`, getrennt von Fracht und Tank, ohne Volumen-Grenze (`StockLedger::loadColonySupplies()`). Fehlt etwas,
@@ -271,7 +283,9 @@ zählt nicht:
   Gasriese und Wüste muss der Spieler sie anheben
 
 **Ankunft** (`ColonyFlightService::arrive()`, gerufen von `FleetArrivalService`): Player.claimPlanet, Vorräte ins Lager,
-Besatzung und Passagiere ziehen von ihren Heimatplaneten um, Schiff und Flotte werden entfernt. Rohstoffe in der Fracht gehen verloren.
+Besatzung und Passagiere ziehen von ihren Heimatplaneten um, Schiff und Flotte werden entfernt. Die Fracht wird nach den Vorräten
+ausgeladen (T-296, `StockLedger::unloadAllToPlanet()`). Was nicht ins Lager passt, verfällt mit dem Hinweis aus `pullOverflow()`, den Konsole und Web
+nach dem Vorspulen zeigen. Nach einer Umkehr bleibt die Fracht an Bord.
 
 **Umkehr:** Ist das Ziel bei Ankunft vergeben oder das Planeten-Limit erreicht, dreht das Schiff um (`RETURNING`) und ist nach
 derselben Zeit wieder am Abflugplaneten. Dasselbe bewirkt `AbortColonyFlightCommand(playerId, fleetId)` auf dem Hinweg; der Rückweg
@@ -279,7 +293,7 @@ dauert dann so lange, wie schon geflogen wurde. Der Rückweg klappt auch mit lee
 Flotte im Hafen, Vorräte und Material gehen ins Lager zurück. Was nicht passt, bleibt an Bord und zählt beim nächsten Start.
 Verbraucht ist nur der Tank. Kommen zwei Schiffe zum selben Ziel, gewinnt die frühere Ankunft.
 
-**Kolonien als Tankpunkte:** Das Kolonieschiff kommt mit dem Standardantrieb 2 Schritte weit. Weiter geht es, indem man es mit
+**Kolonien als Tankpunkte:** Das Kolonieschiff kommt mit dem Hyperraum-Antrieb 2 Schritte weit. Weiter geht es, indem man es mit
 einer Flotte zu einer eigenen Kolonie bringt und von dort startet. Die Kolonie braucht dann selbst Vorräte, Material und
 Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung).
 
@@ -300,7 +314,7 @@ Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung).
 | `FlightOutOfRangeException` | Flug länger als die Reichweite eines Schiffs (T-287) |
 | `InsufficientShipSuppliesException` | Tank und Bestand des eigenen Planeten decken Flug oder Bergung nicht (T-287) |
 | `ShipNotFoundException` / `ShipNotReadyException` / `ShipNotDockedException` | Ship-State |
-| `PropulsionResearchNotMetException` | Build mit Antriebs-Typ, dessen Required-Research dem Player fehlt (T-026c) |
+| `JumpRangeExceededException` | Ziel außerhalb der [Sprungweite](#antriebe-t-295) (T-295) |
 | `MissingShipyardLevelException` | Combat-Schiff-Build unter dem nötigen Shipyard-Level (T-102) |
 | `ShipClassResearchNotMetException` | Combat-Mk-II/III-Build ohne `<family>_mk<n>` Research (T-102) |
 | `MissingCaptainException` | Combat-Build ohne IDLE-Captain (T-102 × T-104a) |
@@ -308,7 +322,7 @@ Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung).
 
 ## Files
 
-- `src/Ship/Model/Ship.php` (Entity, finishedAt, supplies, cargo, salvage-state, propulsion, shipClass)
+- `src/Ship/Model/Ship.php` (Entity, finishedAt, supplies, cargo, salvage-state, shipClass)
 - `src/Ship/ValueObject/{ShipId,ShipType,ShipCargo,CargoManifest,PropulsionType,ShipClass,ShipBlueprint}.php`
 - `src/Ship/Service/ShipCostConfig.php` (Cost/Duration je Type — non-combat)
 - `src/Ship/Service/ShipCargoVolumeConfig.php` (T-178 m³-Cap per ShipType + ShipClass+Mk)
@@ -316,7 +330,8 @@ Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung).
 - `src/Ship/Service/{Build,LoadCargo,UnloadCargo,StartSalvage,StopSalvage}CommandService.php`
 - `src/Ship/Service/SalvageProcessor.php` (global, vom Tick-Loop gerufen)
 - `src/Ship/Service/ShipTankService.php` (T-287 Tank prüfen und füllen)
-- `src/Fleet/Service/FlightPlanner.php` (Flugdauer, Heimweg)
+- `src/Fleet/Service/FlightPlanner.php` (Flugdauer, Verbrauch, Sprungweite, Heimweg)
+- `src/Fleet/Service/DriveService.php` (T-295 Antriebe eines Spielers)
 - `src/Ship/Repository/{ShipRepository,SalvagingShipRepository}.php`
 - `src/Ship/Exception/*.php`
 

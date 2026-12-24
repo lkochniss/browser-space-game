@@ -5,14 +5,16 @@ declare(strict_types=1);
 namespace App\Fleet\Service;
 
 use App\Fleet\Exception\InterSystemTravelLockedException;
+use App\Fleet\Exception\JumpRangeExceededException;
+use App\Fleet\ValueObject\Drives;
+use App\Fleet\ValueObject\FlightPlan;
 use App\Planet\Model\Planet;
 use App\Player\Model\Player;
 use App\Research\Repository\PlayerResearchRepository;
 use App\Ship\Model\Ship;
-use App\Tick\ValueObject\TickLength;
 
 /**
- * Flugdauer zwischen zwei Planeten und der Weg zum nächsten eigenen Planeten (T-287).
+ * Dauer, Verbrauch und Sprungweite eines Flugs und der Weg zum nächsten eigenen Planeten (T-287, T-295).
  */
 readonly class FlightPlanner
 {
@@ -23,62 +25,76 @@ readonly class FlightPlanner
         private FleetMovementConfig $movementConfig,
         private PlayerResearchRepository $playerResearchRepository,
         private WormholeRouteDetector $wormholeRouteDetector,
+        private DriveService $drives,
     ) {
     }
 
     /**
+     * @param float $speed Tempo des (langsamsten) Schiffs ohne Antrieb
+     *
      * @throws InterSystemTravelLockedException
      */
-    public function durationSeconds(?Planet $origin, Planet $target, Player $player, float $speed): int
+    public function flight(?Planet $origin, Planet $target, Player $player, float $speed): FlightPlan
     {
-        $steps = $this->stepsBetween($origin, $target);
-        // T-026: Inter-System-Travel braucht FTL (ftl_hyperdrive L1+)
-        if ($steps > 0 && !$this->hasResearch($player, 'ftl_hyperdrive')) {
-            throw new InterSystemTravelLockedException();
-        }
-        $duration = $this->movementConfig->computeDurationSeconds($steps, $speed);
-
-        // T-017b: Wormhole-Speed-Bonus wenn Pair zwischen Origin/Target-System
-        // existiert + Player hat Wormhole-Tech (z.B. ftl_warp).
-        $originSystem = $origin?->getSolarSystem();
-        $targetSystem = $target->getSolarSystem();
-        if ($steps > 0 && $originSystem !== null && $targetSystem !== null) {
-            $wormhole = $this->wormholeRouteDetector->findRoute($originSystem, $targetSystem);
-            $requiredSlug = $wormhole?->getRequiredTechSlug();
-            if ($wormhole !== null && ($requiredSlug === null || $this->hasResearch($player, $requiredSlug))) {
-                $duration = (int) max(1, round($duration * self::WORMHOLE_SPEED_FACTOR));
-            }
-        }
-
-        return $duration;
+        return $this->flightWith($this->drives->drivesOf($player), $origin, $target, $player, $speed);
     }
 
     /**
-     * T-287: Ticks zum nächsten eigenen Planeten, 0 auf einem eigenen. Nur dort lässt sich tanken.
+     * T-295: Gemessen wird ab dem letzten eigenen Planeten. Fehlt er (Spielstände von vorher), zählt der
+     * nächste. Der Rückweg zu einem eigenen Planeten ist nie zu weit, sonst säße ein Schiff fest.
+     *
+     * @throws InterSystemTravelLockedException
+     * @throws JumpRangeExceededException
+     */
+    public function assertInJumpRange(?Planet $origin, Planet $target, Player $player, ?Planet $lastOwnPlanet = null): void
+    {
+        if ($this->stepsBetween($origin, $target) === 0) {
+            return;
+        }
+        $drive = $this->drives->drivesOf($player)->interstellar ?? throw new InterSystemTravelLockedException();
+
+        if ($origin?->isOwnedBy($player) === true) {
+            $steps = $this->stepsBetween($origin, $target);
+        } elseif ($target->isOwnedBy($player)) {
+            return;
+        } elseif ($lastOwnPlanet !== null) {
+            $steps = $this->stepsBetween($lastOwnPlanet, $target);
+        } else {
+            $distances = array_map(
+                fn (Planet $planet): int => $this->stepsBetween($planet, $target),
+                $this->ownPlanets($player),
+            );
+            $steps = $distances === [] ? $this->stepsBetween($origin, $target) : min($distances);
+        }
+
+        if ($steps > $drive->type->getMaxSystemRange()) {
+            throw new JumpRangeExceededException($steps, $drive->type);
+        }
+    }
+
+    /**
+     * T-287: Verbrauch bis zum nächsten eigenen Planeten, 0 auf einem eigenen. Nur dort lässt sich tanken.
      *
      * @throws InterSystemTravelLockedException wenn ohne FTL keiner erreichbar ist
      */
-    public function ticksHome(Planet $from, Player $player, float $speed): int
+    public function suppliesHome(Planet $from, Player $player, float $speed): int
     {
         if ($from->isOwnedBy($player)) {
             return 0;
         }
 
-        $shortest = null;
-        foreach ($player->getPlanets() as $planet) {
-            // Eine verlorene Kolonie kann noch in der geladenen Liste stehen.
-            if (!$planet->isOwnedBy($player)) {
-                continue;
-            }
+        $drives = $this->drives->drivesOf($player);
+        $least = null;
+        foreach ($this->ownPlanets($player) as $planet) {
             try {
-                $ticks = TickLength::ticksFor($this->durationSeconds($from, $planet, $player, $speed));
+                $supplies = $this->flightWith($drives, $from, $planet, $player, $speed)->supplies();
             } catch (InterSystemTravelLockedException) {
                 continue;
             }
-            $shortest = min($shortest ?? $ticks, $ticks);
+            $least = min($least ?? $supplies, $supplies);
         }
 
-        return $shortest ?? throw new InterSystemTravelLockedException();
+        return $least ?? throw new InterSystemTravelLockedException();
     }
 
     /**
@@ -95,7 +111,39 @@ readonly class FlightPlanner
             return 0;
         }
 
-        return $this->ticksHome($planet, $owner, $ship->getFleet()?->getMinSpeed() ?? $ship->getEffectiveSpeed());
+        return $this->suppliesHome($planet, $owner, $ship->getFleet()?->getMinSpeed() ?? $ship->getType()->getSpeed());
+    }
+
+    private function flightWith(Drives $drives, ?Planet $origin, Planet $target, Player $player, float $speed): FlightPlan
+    {
+        $steps = $this->stepsBetween($origin, $target);
+        // T-026: Inter-System-Travel braucht FTL (ftl_hyperdrive L1+)
+        $drive = $steps === 0 ? $drives->system : $drives->interstellar ?? throw new InterSystemTravelLockedException();
+        $duration = $this->movementConfig->computeDurationSeconds($steps, $speed * $drive->getSpeedMultiplier());
+
+        // T-017b: Wormhole-Speed-Bonus wenn Pair zwischen Origin/Target-System
+        // existiert + Player hat Wormhole-Tech (z.B. ftl_warp).
+        $originSystem = $origin?->getSolarSystem();
+        $targetSystem = $target->getSolarSystem();
+        if ($steps > 0 && $originSystem !== null && $targetSystem !== null) {
+            $wormhole = $this->wormholeRouteDetector->findRoute($originSystem, $targetSystem);
+            $requiredSlug = $wormhole?->getRequiredTechSlug();
+            if ($wormhole !== null && ($requiredSlug === null || $this->hasResearch($player, $requiredSlug))) {
+                $duration = (int) max(1, round($duration * self::WORMHOLE_SPEED_FACTOR));
+            }
+        }
+
+        return new FlightPlan($duration, $drive->getConsumptionPermille());
+    }
+
+    /** @return list<Planet> */
+    private function ownPlanets(Player $player): array
+    {
+        // Eine verlorene Kolonie kann noch in der geladenen Liste stehen.
+        return array_values(array_filter(
+            $player->getPlanets()->toArray(),
+            static fn (Planet $planet): bool => $planet->isOwnedBy($player),
+        ));
     }
 
     private function hasResearch(Player $player, string $slug): bool

@@ -85,7 +85,9 @@ readonly class ColonyFlightService
 
         // Besatzung und Passagiere ziehen von ihren Heimatplaneten um.
         $player->claimPlanet($target);
+        // Vorräte zuerst: bei vollem Lager verfällt eher die Fracht.
         $this->stock->unloadColonySupplies($ship, $target, $now);
+        $this->stock->unloadAllToPlanet($ship, $target, $now);
         $this->stock->settleShipPopulation($ship, $target);
 
         // T-150: Bubble-Exit-Trigger — ab dem 2. Planeten endet die Tutorial-Phase.
@@ -104,7 +106,7 @@ readonly class ColonyFlightService
     private function turnBack(Fleet $fleet, DateTimeImmutable $at): void
     {
         foreach ($fleet->getShips() as $ship) {
-            $this->stock->drainTank($ship, $fleet->getFlownTicks($at));
+            $this->stock->drainTank($ship, $fleet->getUsedSupplies($at));
         }
         $flown = max(1, $at->getTimestamp() - $fleet->getDepartedAt()->getTimestamp());
         $fleet->setColonyFlight(ColonyFlight::RETURNING);
@@ -116,7 +118,7 @@ readonly class ColonyFlightService
     /** Was nicht mehr ins Lager passt, bleibt an Bord und zählt beim nächsten Start. */
     private function dock(Fleet $fleet, Ship $ship, ?Planet $port, DateTimeImmutable $now): void
     {
-        $this->stock->drainTank($ship, $fleet->getFlownTicks($now));
+        $this->stock->drainTank($ship, $fleet->getUsedSupplies($now));
         $ship->setPlanet($port);
         $fleet->setColonyFlight(null);
         $fleet->setTargetPlanet(null);

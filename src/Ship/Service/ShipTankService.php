@@ -13,7 +13,7 @@ use App\Ship\Model\Ship;
 
 /**
  * T-287: Jedes Schiff verbraucht im Flug und beim Bergen je Tick 1 Wasser, 1 Nahrung und
- * 1 Sauerstoff aus dem eigenen Tank. Gefüllt wird er nur beim Aufbruch, nur am eigenen Planeten.
+ * 1 Sauerstoff aus dem eigenen Tank, im Flug mit Effizienzforschung etwas weniger (T-295). Gefüllt wird er nur beim Aufbruch, nur am eigenen Planeten.
  * Damit kein Schiff strandet, bleibt an anderen Planeten immer der Heimweg im Tank ($reserve).
  */
 readonly class ShipTankService
@@ -23,19 +23,20 @@ readonly class ShipTankService
     }
 
     /**
-     * Prüft, ohne etwas zu ändern, ob jedes Schiff so viele Ticks schafft und danach noch die Reserve im Tank hat.
+     * Prüft, ohne etwas zu ändern, ob jedes Schiff diesen Verbrauch schafft und danach noch die Reserve im Tank hat.
      *
      * @param iterable<Ship> $ships
      *
      * @throws FlightOutOfRangeException
      * @throws InsufficientShipSuppliesException
      */
-    public function assertCovered(iterable $ships, ?Planet $port, Player $owner, int $ticks, int $reserve = 0): void
+    public function assertCovered(iterable $ships, ?Planet $port, Player $owner, int $supplies, int $reserve = 0): void
     {
         $needed = [];
-        $total = $ticks + $reserve;
+        $total = $supplies + $reserve;
         foreach ($ships as $ship) {
-            if ($total > $ship->getRangeTicks()) {
+            // T-295: Ein überfüllter Tank (alte Spielstände) reicht weiter als seine Größe.
+            if ($total > max($ship->getRangeTicks(), $ship->getTankTicks())) {
                 throw new FlightOutOfRangeException($ship->getType(), $total, $ship->getRangeTicks(), $reserve);
             }
             foreach (Ship::TANK_RESOURCES as $type) {
@@ -58,20 +59,20 @@ readonly class ShipTankService
 
     /**
      * Prüft und füllt dann die Tanks bis zur Reichweite, soweit der Bestand reicht. Zuerst bekommt
-     * jedes Schiff, was es für die Ticks braucht.
+     * jedes Schiff, was es für den Verbrauch braucht.
      *
      * @param iterable<Ship> $ships
      */
-    public function fillForDeparture(iterable $ships, ?Planet $port, Player $owner, int $ticks, int $reserve = 0): void
+    public function fillForDeparture(iterable $ships, ?Planet $port, Player $owner, int $supplies, int $reserve = 0): void
     {
-        $this->assertCovered($ships, $port, $owner, $ticks, $reserve);
+        $this->assertCovered($ships, $port, $owner, $supplies, $reserve);
 
         $source = $this->ownPort($port, $owner);
         if ($source === null) {
             return;
         }
         foreach ($ships as $ship) {
-            $this->stock->fillTank($source, $ship, $ticks + $reserve);
+            $this->stock->fillTank($source, $ship, $supplies + $reserve);
         }
         foreach ($ships as $ship) {
             $this->stock->fillTank($source, $ship, $ship->getRangeTicks());
@@ -83,16 +84,16 @@ readonly class ShipTankService
      *
      * @param iterable<Ship> $ships
      */
-    public function fillForFlight(iterable $ships, ?Planet $port, Player $owner, int $ticks): void
+    public function fillForFlight(iterable $ships, ?Planet $port, Player $owner, int $supplies): void
     {
-        $this->assertCovered($ships, $port, $owner, $ticks);
+        $this->assertCovered($ships, $port, $owner, $supplies);
 
         $source = $this->ownPort($port, $owner);
         if ($source === null) {
             return;
         }
         foreach ($ships as $ship) {
-            $this->stock->fillTank($source, $ship, $ticks);
+            $this->stock->fillTank($source, $ship, $supplies);
         }
     }
 

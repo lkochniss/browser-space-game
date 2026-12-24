@@ -1,6 +1,6 @@
 Das Koloschiff ist ein [[Raumschiff]] und ermöglicht es einen [[Planet]]en zu besiedeln.
 
-Das Schiff fliegt wirklich hin. Im eigenen [[Sonnensystem]] dauert das etwa 43 Minuten, in andere Systeme gut 8,5 Stunden je Schritt, und dafür brauchst du den [[Hyperraum Antrieb]]. Die Flugzeit steht vor dem Start dabei, und falls der Flug nicht geht, auch der Grund. Die Kolonie entsteht bei der Ankunft.
+Das Schiff fliegt wirklich hin. Im eigenen [[Sonnensystem]] dauert das mit dem ersten Antrieb etwa 43 Minuten, in andere Systeme gut 8,5 Stunden je Schritt. Bessere [[Antriebstechnologie]] verkürzt das. Für andere Systeme brauchst du den [[Hyperraum Antrieb]]. Flugzeit und Verbrauch stehen vor dem Start dabei, und falls der Flug nicht geht, auch der Grund. Die Kolonie entsteht bei der Ankunft.
 
 Die Besatzung und alle Passagiere verlassen dann ihren Heimatplaneten und werden zur ersten [[Bevölkerung]] der Kolonie. Das Schiff wird dabei verbraucht.
 
@@ -12,7 +12,7 @@ Kommt dir am Ziel jemand zuvor, kehrt das Schiff um und bringt alles zurück. Du
 
 ## Weiter hinaus
 
-Das Schiff kommt zwei Schritte weit, zurück muss es nicht. Für weiter entfernte Systeme brauchst du einen Zwischenstopp: Schicke es als [[Flotte]] zu einer eigenen Kolonie und starte von dort. Diese Kolonie braucht dann selbst die Vorräte und das Baumaterial, dazu [[Sauerstoff]] für den Tank.
+Mit dem Hyperraum Antrieb kommt das Schiff zwei Schritte weit, mit Warp drei, mit dem Sprungantrieb vier. Zurück muss es nicht. Für weiter entfernte Systeme brauchst du einen Zwischenstopp: Schicke es als [[Flotte]] zu einer eigenen Kolonie und starte von dort. Diese Kolonie braucht dann selbst die Vorräte und das Baumaterial, dazu [[Sauerstoff]] für den Tank.
 
 Kolonieschiffe unterwegs belegen schon einen Platz in deinem Planeten-Limit.
 
@@ -20,6 +20,6 @@ Kolonieschiffe unterwegs belegen schon einen Platz in deinem Planeten-Limit.
 
 Baue die drei Gebäude gleich nach der Ankunft. Der Hub liefert den Strom. Mit nur je einem Versorger trägt die Kolonie etwa 100 Einwohner, je nach Planetentyp etwa 65 bis 120. Wächst sie darüber hinaus, schrumpft sie später wieder. Für mehr braucht sie weitere Versorger.
 
-Rohstoffe an Bord gehen beim Besiedeln verloren. Lade sie vorher aus.
+Zusätzliche Fracht wird bei der Gründung ausgeladen und gehört der Kolonie. Was dort nicht ins Lager passt, verfällt, und du erfährst, wie viel.
 
 Ein fertiges Schiff kann beliebig lange am Planeten warten, im Hafen verbraucht es nichts. Getankt wird nur für den Hinweg.

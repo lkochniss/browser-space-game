@@ -13,6 +13,7 @@ use App\Common\Interface\CommandBusInterface;
 use App\Demo\Exception\OutdatedSaveException;
 use App\Demo\Service\DemoSession;
 use App\Faction\Service\FactionSeedService;
+use App\Fleet\Service\FlightPlanner;
 use App\Planet\Service\HomeSystemPlanetService;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
@@ -157,6 +158,7 @@ final class DemoSessionTest extends IntegrationTestCase
             $container->get(WorldTickStore::class),
             new HomeSystemPlanetService(),
             self::getContainer()->get(SystemPlacementService::class),
+            self::getContainer()->get(FlightPlanner::class),
             'test',
         );
 
@@ -500,6 +502,7 @@ final class DemoSessionTest extends IntegrationTestCase
             self::getContainer()->get(WorldTickStore::class),
             new HomeSystemPlanetService(),
             self::getContainer()->get(SystemPlacementService::class),
+            self::getContainer()->get(FlightPlanner::class),
             $env,
         );
 

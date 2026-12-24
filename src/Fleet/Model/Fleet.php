@@ -7,6 +7,7 @@ namespace App\Fleet\Model;
 use App\Common\Doctrine\Type\FleetIdType;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\ColonyFlight;
+use App\Fleet\ValueObject\Drive;
 use App\Fleet\ValueObject\FleetId;
 use App\Fleet\ValueObject\FleetStatus;
 use App\Planet\Model\Planet;
@@ -26,7 +27,7 @@ use Doctrine\ORM\Mapping as ORM;
  * - Bei Ankunft (FleetArrivalService): status=DOCKED, originPlanet=targetPlanet,
  *   targetPlanet=null
  *
- * Travel-Time = baseDuration / min(ship.type.getSpeed) — langsamstes Schiff
+ * Travel-Time = baseDuration / (min(ship.type.getSpeed) × Antrieb) — langsamstes Schiff
  * bestimmt die Fleet-Speed.
  */
 #[ORM\Entity(repositoryClass: FleetRepository::class)]
@@ -40,6 +41,18 @@ class Fleet
     /** T-294: NULL für alle Flüge, die keine Kolonie gründen sollen. */
     #[ORM\Column(name: 'colony_flight', type: 'string', length: 16, enumType: ColonyFlight::class, nullable: true)]
     private ?ColonyFlight $colonyFlight = null;
+
+    /**
+     * T-295: Verbrauch des letzten Flugs in Promille, festgelegt beim Start: Forschung während des Flugs
+     * ändert nichts mehr. NULL bei Flügen von vorher, dann gilt der volle Verbrauch.
+     */
+    #[ORM\Column(name: 'consumption_permille', type: 'integer', nullable: true)]
+    private ?int $consumptionPermille = null;
+
+    /** T-295: Ab hier zählt die Sprungweite. NULL, bis die Flotte von einem eigenen Planeten startet. */
+    #[ORM\ManyToOne(targetEntity: Planet::class)]
+    #[ORM\JoinColumn(name: 'last_own_planet_id', referencedColumnName: 'id', nullable: true)]
+    private ?Planet $lastOwnPlanet = null;
 
     public function __construct(
         #[ORM\Id]
@@ -100,6 +113,21 @@ class Fleet
         $this->colonyFlight = $colonyFlight;
     }
 
+    public function setConsumptionPermille(int $consumptionPermille): void
+    {
+        $this->consumptionPermille = $consumptionPermille;
+    }
+
+    public function getLastOwnPlanet(): ?Planet
+    {
+        return $this->lastOwnPlanet;
+    }
+
+    public function setLastOwnPlanet(Planet $planet): void
+    {
+        $this->lastOwnPlanet = $planet;
+    }
+
     public function getOriginPlanet(): ?Planet
     {
         return $this->originPlanet;
@@ -141,7 +169,7 @@ class Fleet
     }
 
     /**
-     * T-287: Ticks, die der Flug bis zu dieser Zeit gekostet hat. Angebrochene zählen voll, sonst wären
+     * T-287: Ticks, die der Flug bis zu dieser Zeit gedauert hat. Angebrochene zählen voll, sonst wären
      * kurze Flüge zwischen zwei Ticks gratis.
      */
     public function getFlownTicks(DateTimeImmutable $until): int
@@ -155,6 +183,12 @@ class Fleet
         }
 
         return TickLength::ticksFor($end - $this->departedAt->getTimestamp());
+    }
+
+    /** T-295: Was der Flug bis zu dieser Zeit aus jedem Tank verbraucht hat. */
+    public function getUsedSupplies(DateTimeImmutable $until): int
+    {
+        return Drive::suppliesFor($this->getFlownTicks($until), $this->consumptionPermille ?? Drive::FULL_CONSUMPTION);
     }
 
     /**
@@ -215,8 +249,7 @@ class Fleet
 
     /**
      * Langsamstes Schiff bestimmt die Fleet-Speed (T-017 User-Decision).
-     * T-026c: nutzt jetzt `Ship::getEffectiveSpeed()` (= ShipType × Propulsion-
-     * Multiplier), nicht mehr nur ShipType.getSpeed.
+     * Ohne Antrieb, den rechnet der `FlightPlanner` ein (T-295).
      *
      * Liefert 1.0 als Default für leere Fleets (sollte nie aufgerufen werden).
      */
@@ -224,7 +257,7 @@ class Fleet
     {
         $minSpeed = null;
         foreach ($this->ships as $ship) {
-            $speed = $ship->getEffectiveSpeed();
+            $speed = $ship->getType()->getSpeed();
             if ($minSpeed === null || $speed < $minSpeed) {
                 $minSpeed = $speed;
             }

@@ -13,6 +13,7 @@ use App\Fleet\Service\FlightPlanner;
 use App\Fleet\ValueObject\ColonyFlight;
 use App\Fleet\ValueObject\FleetId;
 use App\Fleet\ValueObject\FleetStatus;
+use App\Fleet\ValueObject\FlightPlan;
 use App\Planet\Exception\ColonyFlightAlreadyUnderwayException;
 use App\Planet\Exception\ColonyShipNotDockedException;
 use App\Planet\Exception\InsufficientColonyProvisionsException;
@@ -36,7 +37,6 @@ use App\Ship\Repository\ShipRepository;
 use App\Ship\Service\ShipTankService;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
-use App\Tick\ValueObject\TickLength;
 use App\Trade\Exception\ShipAlreadyBoundException;
 use App\Trade\Repository\TradeRouteRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -50,7 +50,7 @@ use DomainException;
  * - Schiff ist COLONY_SHIP, fertig, nicht in einer Handelsroute und liegt an einem Planeten seines Spielers
  * - Ziel existiert, ist frei und noch nicht Ziel eines eigenen Kolonieflugs
  * - T-101: Planeten-Limit, Kolonieschiffe auf dem Hinweg zählen mit
- * - anderes System: Forschung `ftl_hyperdrive`; der Tank muss nur für den Hinweg reichen
+ * - anderes System: Forschung `ftl_hyperdrive` und Ziel in Sprungweite (T-295); der Tank muss nur für den Hinweg reichen
  * - T-227, T-284: der Abflugplanet gibt Wasser und Nahrung für PROVISION_TICKS Ticks, das Baumaterial der
  *   SUPPLY_BUILDINGS und Zusatzeisen ab. Was nach einem Abbruch noch an Bord ist, zählt mit
  *
@@ -85,11 +85,11 @@ readonly class ColonizePlanetCommandService
 
     public function __invoke(ShipId $shipId, PlanetId $targetPlanetId): Fleet
     {
-        [$ship, $port, $player, $target, $duration, $provisions] = $this->plan($shipId, $targetPlanetId);
+        [$ship, $port, $player, $target, $flight, $provisions] = $this->plan($shipId, $targetPlanetId);
 
         $this->stock->loadColonySupplies($port, $ship, $provisions);
         // Nur für den Hinweg: der Rest ginge mit dem Schiff verloren.
-        $this->tanks->fillForFlight([$ship], $port, $player, TickLength::ticksFor($duration));
+        $this->tanks->fillForFlight([$ship], $port, $player, $flight->supplies());
 
         $previous = $ship->getFleet();
         if ($previous !== null) {
@@ -107,9 +107,11 @@ readonly class ColonizePlanetCommandService
             originPlanet: $port,
             targetPlanet: $target,
             departedAt: $now,
-            arrivedAt: $now->modify(sprintf('+%d seconds', $duration)),
+            arrivedAt: $now->modify(sprintf('+%d seconds', $flight->seconds)),
         );
         $fleet->setColonyFlight(ColonyFlight::OUTBOUND);
+        $fleet->setConsumptionPermille($flight->consumptionPermille);
+        $fleet->setLastOwnPlanet($port);
         $fleet->attachShip($ship);
         $ship->setPlanet(null);
 
@@ -124,27 +126,27 @@ readonly class ColonizePlanetCommandService
      */
     public function preview(ShipId $shipId, PlanetId $targetPlanetId): ColonyFlightPreview
     {
-        $duration = null;
+        $flight = null;
         $blocker = null;
         try {
             $ship = $this->shipRepository->find($shipId) ?? throw new ShipNotFoundException($shipId);
             $target = $this->planetRepository->find($targetPlanetId) ?? throw new PlanetNotFoundException($targetPlanetId);
             $owner = $ship->getOwner();
             if ($owner !== null) {
-                $duration = $this->planner->durationSeconds($ship->getPlanet(), $target, $owner, $ship->getEffectiveSpeed());
+                $flight = $this->planner->flight($ship->getPlanet(), $target, $owner, $ship->getType()->getSpeed());
             }
             $this->plan($shipId, $targetPlanetId);
         } catch (DomainException $e) {
             $blocker = $e->getMessage();
         }
 
-        return new ColonyFlightPreview($duration, $duration === null ? null : TickLength::ticksFor($duration), $blocker);
+        return new ColonyFlightPreview($flight?->seconds, $flight?->ticks(), $flight?->supplies(), $blocker);
     }
 
     /**
      * Prüft alles vor der ersten Änderung.
      *
-     * @return array{Ship, Planet, Player, Planet, int, array<string, int>} Schiff, Abflugplanet, Spieler, Ziel, Flugdauer in Sekunden, Vorräte und Material
+     * @return array{Ship, Planet, Player, Planet, FlightPlan, array<string, int>} Schiff, Abflugplanet, Spieler, Ziel, Flug, Vorräte und Material
      */
     private function plan(ShipId $shipId, PlanetId $targetPlanetId): array
     {
@@ -194,15 +196,16 @@ readonly class ColonizePlanetCommandService
             throw new PlanetCapReachedException($current, $cap);
         }
 
-        $duration = $this->planner->durationSeconds($port, $target, $player, $ship->getEffectiveSpeed());
-        $ticks = TickLength::ticksFor($duration);
-        $this->tanks->assertCovered([$ship], $port, $player, $ticks);
+        $flight = $this->planner->flight($port, $target, $player, $ship->getType()->getSpeed());
+        $this->planner->assertInJumpRange($port, $target, $player);
+        $supplies = $flight->supplies();
+        $this->tanks->assertCovered([$ship], $port, $player, $supplies);
 
         $provisions = $this->provisionsFor($target);
         foreach ($provisions as $resource => $amount) {
             $type = ResourceType::from($resource);
             // Tank und Vorräte kommen aus demselben Bestand.
-            $forTank = in_array($type, Ship::TANK_RESOURCES, true) ? max(0, $ticks - $ship->getSupply($type)) : 0;
+            $forTank = in_array($type, Ship::TANK_RESOURCES, true) ? max(0, $supplies - $ship->getSupply($type)) : 0;
             $required = max(0, $amount - $ship->getColonySupply($type)) + $forTank;
             $available = $port->getResourceAmount($type);
             if ($available < $required) {
@@ -210,7 +213,7 @@ readonly class ColonizePlanetCommandService
             }
         }
 
-        return [$ship, $port, $player, $target, $duration, $provisions];
+        return [$ship, $port, $player, $target, $flight, $provisions];
     }
 
     /**

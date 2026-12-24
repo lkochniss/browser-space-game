@@ -204,7 +204,18 @@ Demo-CLI / UI (zeigt 🔒 + Reason).
 `propulsion_hydrogen → propulsion_ion → propulsion_fusion → propulsion_antimatter`,
 parallel `ftl_hyperdrive → ftl_warp → ftl_jumpdrive` (FTL braucht
 `propulsion_fusion` als Prereq). `ftl_hyperdrive` L1 schaltet Inter-System-
-Travel frei (siehe fleets.md). `ftl_warp` ist Wormhole-Tech-Slug für T-026b.
+Travel frei (siehe fleets.md). Schiffe nutzen immer die beste erforschte Stufe, Werte in
+[ships.md](ships.md#antriebe-t-295). `ftl_warp` ist Wormhole-Tech-Slug für T-026b.
+
+**Effizienz (T-295):** zwei Nodes mit je 10 Stufen, Labor Stufe 2. Kosten und Dauer verdoppeln sich je Stufe wie überall:
+
+| Node | Voraussetzung | Stufe 1 | Stufe 5 | Stufe 10 |
+|------|---------------|---------|---------|----------|
+| `propulsion_efficiency` | `propulsion_ion` | 20 IRON_BAR, 10 COPPER_ORE | 320, 160 | 10.240, 5.120 |
+| `ftl_efficiency` | `ftl_hyperdrive` | 20 IRON_BAR, 10 TITANIUM_ORE, 5 URANIUM_ORE | 320, 160, 80 | 10.240, 5.120, 2.560 |
+
+Dauer im Labor Stufe 2: 13 min, 3,4 h und 4,5 Tage. Stufe 10 braucht 15.360 m³ Lagerhaus für die Barren. Kosten zählen über alle
+Planeten, das Grundlager von fünf Planeten fasst 10.000 m³: ohne Depots endet es bei Stufe 9.
 
 ## Domain-Exceptions
 

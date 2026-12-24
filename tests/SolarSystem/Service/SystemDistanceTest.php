@@ -8,6 +8,7 @@ use App\Common\Interface\CommandBusInterface;
 use App\Demo\Service\DemoSession;
 use App\Fleet\Command\CreateFleetCommand;
 use App\Fleet\Command\MoveFleetCommand;
+use App\Fleet\Exception\JumpRangeExceededException;
 use App\Fleet\Service\FlightPlanner;
 use App\Planet\Command\ClaimStartPlanetCommand;
 use App\Planet\Command\ColonizePlanetCommand;
@@ -118,8 +119,8 @@ final class SystemDistanceTest extends IntegrationTestCase
 
         foreach ([0 => 1800, 1 => 21_600, 2 => 43_200, 5 => 108_000] as $steps => $seconds) {
             $target = $this->planetAt($steps, $home);
-            self::assertSame($seconds, $planner->durationSeconds($home, $target, $player, 1.0));
-            self::assertSame($seconds * 2, $planner->durationSeconds($target, $home, $player, 0.5));
+            self::assertSame($seconds, $planner->flight($home, $target, $player, 1.0)->seconds);
+            self::assertSame($seconds * 2, $planner->flight($target, $home, $player, 0.5)->seconds);
         }
     }
 
@@ -145,7 +146,7 @@ final class SystemDistanceTest extends IntegrationTestCase
         try {
             $bus->dispatch(new MoveFleetCommand($fleet->getId(), $far->getId()));
             self::fail('außer Reichweite');
-        } catch (FlightOutOfRangeException) {
+        } catch (FlightOutOfRangeException|JumpRangeExceededException) {
         }
         $bus->dispatch(new MoveFleetCommand($fleet->getId(), $near->getId()));
         self::assertTrue($fleet->isInTransit());
@@ -160,8 +161,8 @@ final class SystemDistanceTest extends IntegrationTestCase
         try {
             $bus->dispatch(new ColonizePlanetCommand($ship->getId(), $this->planetAt(3, $home)->getId()));
             self::fail('außer Reichweite');
-        } catch (FlightOutOfRangeException $e) {
-            self::assertSame([103, 96], [$e->ticks, $e->range]);
+        } catch (JumpRangeExceededException $e) {
+            self::assertSame(3, $e->steps);
         }
         self::assertTrue($bus->dispatch(new ColonizePlanetCommand($ship->getId(), $this->planetAt(2, $home)->getId()))->isInTransit());
     }

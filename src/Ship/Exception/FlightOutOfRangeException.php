@@ -8,7 +8,7 @@ use App\Ship\ValueObject\ShipType;
 use DomainException;
 
 /**
- * T-287: Der Flug dauert länger, als ein voller Tank reicht.
+ * T-287: Der Flug braucht mehr, als ein voller Tank fasst.
  */
 final class FlightOutOfRangeException extends DomainException
 {
@@ -19,7 +19,7 @@ final class FlightOutOfRangeException extends DomainException
         public readonly int $reserve = 0,
     ) {
         parent::__construct(sprintf(
-            'Flight takes %d ticks%s, but the range of %s is only %d ticks: plan a stopover',
+            'Flight needs supplies for %d ticks%s, but the range of %s is only %d ticks: plan a stopover',
             $ticks,
             $reserve > 0 ? sprintf(' including %d for the way back, because ships refuel only at your own planets', $reserve) : '',
             $type->value,

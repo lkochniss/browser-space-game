@@ -36,6 +36,13 @@ class Ship
     private int $supplyCapacity;
 
     /**
+     * T-295: Wird nicht mehr ausgewertet, es zählt die Forschung des Spielers (`DriveService`). Die Spalte
+     * bleibt, weil sie in alten Spielständen NOT NULL ist.
+     */
+    #[ORM\Column(name: 'propulsion', type: 'string', length: 16, enumType: PropulsionType::class)]
+    private PropulsionType $propulsion = PropulsionType::HYDROGEN;
+
+    /**
      * Wo das Schiff aktuell ist. NULL = unterwegs (T-017 Flotte-Movement).
      * In T-012 ist der Wert nach Build immer der Build-Planet (= Heimat).
      */
@@ -143,30 +150,9 @@ class Ship
         #[ORM\Column(name: 'cargo_volume_capacity', type: 'integer')]
         private int $cargoVolumeCapacity = 0,
 
-        /**
-         * T-026c: Antriebs-Typ pro Schiff. HYDROGEN ist Foundation-Default
-         * (kein Research nötig); andere brauchen entsprechende Forschung beim
-         * Build via `PropulsionType::getRequiredResearchSlug()`.
-         */
-        #[ORM\Column(name: 'propulsion', type: 'string', length: 16, enumType: PropulsionType::class)]
-        private PropulsionType $propulsion = PropulsionType::HYDROGEN,
     ) {
         $this->cargo = ShipCargo::empty();
         $this->supplyCapacity = $type->getRangeTicks();
-    }
-
-    public function getPropulsion(): PropulsionType
-    {
-        return $this->propulsion;
-    }
-
-    /**
-     * T-026c: Effektive Speed = ShipType.getSpeed × Propulsion.getSpeedMultiplier.
-     * Wird in `Fleet::getMinSpeed()` für die Fleet-Travel-Berechnung genutzt.
-     */
-    public function getEffectiveSpeed(): float
-    {
-        return $this->type->getSpeed() * $this->propulsion->getSpeedMultiplier();
     }
 
     public function getId(): ShipId
@@ -242,13 +228,13 @@ class Ship
         };
     }
 
-    /** T-287: So viele Ticks hält das Schiff mit dem jetzigen Tank durch. */
+    /** T-287: So viele Ticks hält das Schiff mit dem jetzigen Tank bei vollem Verbrauch durch. */
     public function getTankTicks(): int
     {
         return min($this->supplyWater, $this->supplyFood, $this->supplyOxygen);
     }
 
-    /** T-287: So viele Ticks reicht ein voller Tank. */
+    /** T-287: So viele Ticks reicht ein voller Tank bei vollem Verbrauch, zugleich die Tankgröße. */
     public function getRangeTicks(): int
     {
         return $this->type->getRangeTicks();
@@ -258,9 +244,18 @@ class Ship
     public function setSupplies(int $water, int $food, int $oxygen): void
     {
         $capacity = $this->getRangeTicks();
-        $this->supplyWater = max(0, min($capacity, $water));
-        $this->supplyFood = max(0, min($capacity, $food));
-        $this->supplyOxygen = max(0, min($capacity, $oxygen));
+        // T-295: Ein überfüllter Tank darf es beim Verbrauchen bleiben.
+        $this->supplyWater = max(0, min(max($capacity, $this->supplyWater), $water));
+        $this->supplyFood = max(0, min(max($capacity, $this->supplyFood), $food));
+        $this->supplyOxygen = max(0, min(max($capacity, $this->supplyOxygen), $oxygen));
+    }
+
+    /** Nur für den StockLedger. T-295: von jedem mindestens so viel, auch über die Tankgröße hinaus. */
+    public function overfillSupplies(int $level): void
+    {
+        $this->supplyWater = max($this->supplyWater, $level);
+        $this->supplyFood = max($this->supplyFood, $level);
+        $this->supplyOxygen = max($this->supplyOxygen, $level);
     }
 
     /** @return array<string, int> ResourceType-Wert => Menge */

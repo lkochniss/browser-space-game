@@ -9,6 +9,8 @@ use App\Common\Interface\CommandBusInterface;
 use App\Common\Model\WorldClock;
 use App\Demo\Exception\OutdatedSaveException;
 use App\Faction\Service\FactionSeedService;
+use App\Fleet\Exception\InterSystemTravelLockedException;
+use App\Fleet\Service\FlightPlanner;
 use App\Planet\Command\ClaimStartPlanetCommand;
 use App\Planet\Model\Planet;
 use App\Planet\Service\HomeSystemPlanetService;
@@ -48,12 +50,19 @@ readonly class DemoSession
         'cargo_pop_origins' => 'CLOB',
     ];
 
-    /** T-293, T-294: Spalten je Tabelle, die leer bleiben oder danach gefüllt werden. */
+    /** T-293, T-294, T-295: Spalten je Tabelle, die leer bleiben oder danach gefüllt werden. */
     private const ADDED_NULL_COLUMNS = [
         'ships' => ['colony_supplies' => 'CLOB'],
-        'fleets' => ['colony_flight' => 'VARCHAR(16)'],
+        'fleets' => [
+            'colony_flight' => 'VARCHAR(16)',
+            self::DRIVES_MARKER => 'INTEGER',
+            'last_own_planet_id' => 'CHAR(36)',
+        ],
         'solar_systems' => ['position_x' => 'INTEGER', 'position_y' => 'INTEGER'],
     ];
+
+    /** T-295: Fehlt diese Spalte von `fleets`, ist der Spielstand älter als die beiden Antriebe. */
+    private const DRIVES_MARKER = 'consumption_permille';
 
     /** T-257: Spalten von `buildings`, die Spielständen von vorher fehlen dürfen. */
     private const ADDED_BUILDING_COLUMNS = [
@@ -79,6 +88,7 @@ readonly class DemoSession
         private WorldTickStore $tickStore,
         private HomeSystemPlanetService $homeSystemPlanets,
         private SystemPlacementService $placement,
+        private FlightPlanner $flights,
         #[Autowire('%kernel.environment%')]
         private string $kernelEnv,
         private StockLedger $stock = new StockLedger(),
@@ -123,10 +133,21 @@ readonly class DemoSession
         $this->addMissingShipColumns();
         $this->addMissingBuildingColumns();
         $this->addMissingPlanetColumns();
-        $this->addMissingNullColumns();
-        $this->addMissingHomeSystemPlanets();
-        $this->addMissingHomeUranium();
-        $this->addMissingSystemPositions();
+        $upgrade = function (): void {
+            $this->addMissingNullColumns();
+            $this->addMissingHomeSystemPlanets();
+            $this->addMissingHomeUranium();
+            $this->addMissingSystemPositions();
+        };
+        if ($this->mayChangeSchema() && $this->missingColumns('fleets', [self::DRIVES_MARKER => '']) !== []) {
+            // Spalten und Tanks gemeinsam, sonst bliebe nach einem Abbruch das Auffüllen aus.
+            $this->em->getConnection()->transactional(function () use ($upgrade): void {
+                $upgrade();
+                $this->refillTanksAwayFromHome();
+            });
+        } else {
+            $upgrade();
+        }
 
         return $this->playerRepository->findAll()[0] ?? null;
     }
@@ -355,6 +376,36 @@ readonly class DemoSession
         $this->placement->placeMissing($visited);
     }
 
+    /**
+     * T-295: Einmal je Spielstand. Der Heimweg ist seit den Entfernungen (T-293) länger, als Schiffe an fremden
+     * und freien Planeten beim Abflug getankt haben. Schiffe auf dem Weg dorthin bekommen den Rest des Flugs dazu.
+     */
+    private function refillTanksAwayFromHome(): void
+    {
+        foreach ($this->em->getRepository(Ship::class)->findAll() as $ship) {
+            $fleet = $ship->getFleet();
+            try {
+                if ($fleet?->isInTransit() !== true) {
+                    $this->stock->grantTank($ship, $this->flights->reserveOf($ship));
+                    continue;
+                }
+                $target = $fleet->getTargetPlanet();
+                $arrival = $fleet->getArrivedAt();
+                // Ein Kolonieschiff kehrt auch mit leerem Tank um.
+                if ($target === null || $arrival === null || $fleet->getColonyFlight() !== null) {
+                    continue;
+                }
+                $home = $this->flights->suppliesHome($target, $fleet->getPlayer(), $fleet->getMinSpeed());
+                if ($home > 0) {
+                    $this->stock->grantTank($ship, $fleet->getUsedSupplies($arrival) + $home);
+                }
+            } catch (InterSystemTravelLockedException) {
+                // Ohne Hyperraum-Antrieb gibt es keinen Heimweg.
+            }
+        }
+        $this->em->flush();
+    }
+
     /** T-283: In Spielständen von vorher besteht das Heimatsystem nur aus dem Startplaneten. */
     private function addMissingHomeSystemPlanets(): void
     {
@@ -395,7 +446,7 @@ readonly class DemoSession
 
     /**
      * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
-     * werden die Tabellen für Weltuhr und Welt-Ticks (T-209) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme) und T-294 (Schiffe, Flotten).
+     * werden die Tabellen für Weltuhr und Welt-Ticks (T-209) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten) und T-295 (Flotten).
      *
      * @throws OutdatedSaveException
      */

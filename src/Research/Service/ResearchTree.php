@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Research\Service;
 
 use App\Building\ValueObject\BuildingType;
+use App\Fleet\Service\DriveService;
+use App\Fleet\ValueObject\Drive;
 use App\Research\Exception\ResearchNodeNotFoundException;
 use App\Research\Model\Prerequisite\BuildingLevelPrerequisite;
 use App\Research\Model\Prerequisite\ResearchLevelPrerequisite;
@@ -280,6 +282,40 @@ class ResearchTree
                 ResourceType::TITANIUM_ORE->value => 400,
             ],
             requiredLabLevel: 3,
+        ));
+
+        // T-295: Effizienz je Antriebsart. Kosten und Dauer verdoppeln sich je Stufe: Stufe 1 kostet weniger
+        // als der Hyperraum-Antrieb, Stufe 10 das 512-fache.
+        $this->register(new ResearchNode(
+            slug: DriveService::SYSTEM_EFFICIENCY,
+            name: 'Effizienz Systemantrieb',
+            description: 'Flüge im System: je Stufe 3 % schneller, Verbrauch minus 0,2 % mal Stufe zum Quadrat.',
+            baseDurationSeconds: 900,
+            maxLevel: Drive::MAX_EFFICIENCY,
+            prerequisites: [
+                new ResearchLevelPrerequisite('propulsion_ion', 1),
+            ],
+            resourceCostBase: [
+                ResourceType::IRON_BAR->value => 20,
+                ResourceType::COPPER_ORE->value => 10,
+            ],
+            requiredLabLevel: 2,
+        ));
+        $this->register(new ResearchNode(
+            slug: DriveService::INTERSTELLAR_EFFICIENCY,
+            name: 'Effizienz Sternenantrieb',
+            description: 'Flüge zwischen Systemen: je Stufe 3 % schneller, Verbrauch minus 0,2 % mal Stufe zum Quadrat.',
+            baseDurationSeconds: 900,
+            maxLevel: Drive::MAX_EFFICIENCY,
+            prerequisites: [
+                new ResearchLevelPrerequisite('ftl_hyperdrive', 1),
+            ],
+            resourceCostBase: [
+                ResourceType::IRON_BAR->value => 20,
+                ResourceType::TITANIUM_ORE->value => 10,
+                ResourceType::URANIUM_ORE->value => 5,
+            ],
+            requiredLabLevel: 2,
         ));
 
         // T-102: Mark-Tier-Research für Combat-Schiff-Klassen (5 Familien × 2

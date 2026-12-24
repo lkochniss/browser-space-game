@@ -24,7 +24,7 @@ final class StockChangesOnlyInLedgerTest extends TestCase
         'assign', 'release', 'grow', 'kill',
         'loadResource', 'unloadResource', 'loadPop', 'unloadPop',
         'loadResourceCargo', 'unloadResourceCargo', 'loadPopCargo', 'unloadPopCargo',
-        'setPopulationOnStation', 'setSupplies', 'setColonySupply',
+        'setPopulationOnStation', 'setSupplies', 'overfillSupplies', 'setColonySupply',
     ];
 
     /** Klassen, die nur die Models und der Ledger mit Inhalt anlegen. */

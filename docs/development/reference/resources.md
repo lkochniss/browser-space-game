@@ -186,6 +186,8 @@ mit Namespace oder Alias) und Schreibzugriffe über SQL, DBAL, DQL und QueryBuil
 | `mine(planet, deposit, amount, now)` | Vorkommen → Lager, höchstens was passt. Das Vorkommen sinkt nur um diese Menge |
 | `refine(planet, recipe, units, now)` | Zutaten → Erzeugnis, höchstens was danach passt. Liefert die erzeugten Einheiten |
 | `createDeposit(planet, type, amount)` | Legt ein neues Vorkommen an, samt leerer Bestandszeile (T-262) |
+| `unloadAllToPlanet(ship, planet, now)` | Ganze Rohstoff-Fracht → Planet, Überschuss verfällt mit Hinweis (T-296) |
+| `grantTank(ship, level)` | Tank alter Spielstände ohne Bestand auffüllen, auch über seine Größe (T-295) |
 | `loadColonySupplies(from, ship, amounts)` | Planet → Kolonieschiff, füllt bis zu diesen Mengen auf, alles oder nichts (T-227, T-294) |
 | `unloadColonySupplies(ship, colony, now)` | Gründung: alles ins Lager, Überschuss verfällt |
 | `returnColonySupplies(ship, port, now)` | nach Umkehr: was nicht passt, bleibt an Bord |
