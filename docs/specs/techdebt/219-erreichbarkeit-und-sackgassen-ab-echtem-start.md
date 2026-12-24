@@ -68,9 +68,10 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`Blocked`
+`Draft`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
 - 2026-12-24 10:58 · Draft → Blocked
+- 2026-12-24 12:15 · Blocked → Draft · blockers done, but grown too large: split with user
