@@ -34,10 +34,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Zuerst ein Regressionstest, der ohne Fix fehlschlägt: die Reihenfolge aus dem echten Container weicht von Renewables, Mining, Refining, Bevölkerung, Schiffsversorgung, Recycling ab
-- [ ] Die Reihenfolge ist explizit gesetzt und [tick.md](../../development/reference/tick.md) angepasst
-- [ ] Volle Testsuite grün
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
+- [x] Zuerst ein Regressionstest, der ohne Fix fehlschlägt: die Reihenfolge aus dem echten Container weicht von Renewables, Mining, Refining, Bevölkerung, Schiffsversorgung, Recycling ab
+- [x] Die Reihenfolge ist explizit gesetzt und [tick.md](../../development/reference/tick.md) angepasst
+- [x] Volle Testsuite grün
+- [x] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
 
 ## Manual Verification
 
@@ -60,7 +60,7 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -68,6 +68,7 @@ Werden im Refinement festgelegt.
 - 2026-12-24 · dev · fit · easy: sieben Attribute
 - 2026-12-24 · tester · aha · Randomizer im Test-Container vor dem ersten TickEngine-get ersetzen macht Recycling deterministisch; Planet::getResource() wirft ohne Zeile, Ausgaberohstoffe mit 0 anlegen.
 - 2026-12-24 · tester · fit · easy: drei Engine-Szenarien
+- 2026-12-24 · qa · fit · easy: Attribute und Tests
 
 ## Progress Log
 
@@ -77,3 +78,5 @@ Werden im Refinement festgelegt.
 - 2026-12-24 11:15 · Ready → In Progress · delivery started
 - 2026-12-24 11:16 · dev done: explicit priorities, order test from real container
 - 2026-12-24 11:18 · In Progress → In QA
+- 2026-12-24 11:19 · In QA → In Acceptance · QA pass: 800 tests
+- 2026-12-24 11:19 · In Acceptance → Done
