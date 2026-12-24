@@ -9,6 +9,8 @@ description: "Ist-Stand: Combat"
 T-103 Foundation Battle-Resolver. PvE-only (NPC-vs-Player + Player-vs-NPC im
 selben System). PvP wird in einem späteren Epic geöffnet.
 
+Stand: Kein Command in der Demo-CLI löst Kämpfe aus, `StartBattleCommand` nutzen nur Tests.
+
 ## Battle-Entity
 
 `App\Battle\Model\Battle` — persistiert nur End-Resultat (Status + Round-Count

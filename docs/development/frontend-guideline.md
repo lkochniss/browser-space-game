@@ -1,0 +1,78 @@
+---
+title: "Frontend-Guideline"
+date: 2026-12-24
+description: "Regeln für das Web-Frontend mit Twig und Stimulus"
+---
+
+# Frontend-Guideline
+
+Regeln für das Web-Frontend, bevor die erste Seite entsteht. Noch nichts davon ist gebaut. Die
+Stack-Wahl (Symfony AssetMapper, Stimulus, Tailwind) ist ein Vorschlag aus den Tickets und wird im
+Refinement entschieden.
+
+## Grundsätze
+
+- **Der Server entscheidet.** Jede Spielaktion läuft über denselben Command wie in der Konsole. Das
+  Frontend rechnet keine Kosten, Sperren oder Zeiten selbst nach, es zeigt an, was der Server liefert.
+- **Erst HTML, dann JavaScript.** Aktionen sind normale Formulare (POST, dann Redirect). Stimulus
+  ergänzt Komfort wie Countdown oder Nachladen. So bleibt die erste Demo klein und gut testbar.
+- **Kein Node-Build** ohne zwingenden Grund: AssetMapper mit Importmap.
+
+## Aufbau
+
+- `templates/base.html.twig` als Layout, je Bereich ein Ordner, wiederholte Teile als Partial.
+- Controller bleiben dünn: Request lesen, Command dispatchen, Domain-Exception als Flash-Meldung.
+- Lesende Daten kommen als vorbereitete View-Objekte aus PHP, nicht aus Logik im Template.
+- Stimulus: `assets/controllers/resource_counter_controller.js` heißt im Template `resource-counter`.
+- Reine JavaScript-Logik (Formatierung, Restzeit) in eigene Module ohne Stimulus-Import. Die lassen
+  sich mit `node --test` ohne Paketinstallation testen.
+
+## Twig-Fallen
+
+| Falle | Stattdessen |
+|-------|-------------|
+| Den Test `is string` gibt es nicht, die Seite bricht beim Rendern | `is iterable` und `default` kombinieren |
+| `in` vergleicht locker (`true` gilt als Element einer String-Liste) | Erlaubte Werte mit `is same as` prüfen |
+| Das Argument von `default()` wird immer ausgewertet, auch wenn es nicht gebraucht wird | Vorher mit `if` prüfen, ob die Liste leer ist |
+| `include` reicht den ganzen Kontext nach unten | `with {...} only`, Variablen ausdrücklich übergeben |
+| `{% for x in liste if ... %}` ist entfernt | `if` innerhalb der Schleife oder in PHP filtern |
+| Daten ohne Zeitzone erscheinen in Server-Zeit | Zeitzone an einer Stelle festlegen |
+| `strict_variables` ist je Umgebung verschieden | In Tests eingeschaltet lassen |
+
+## Stimulus-Fallen
+
+- Ein leeres PHP-Array wird zu `[]`. Ein `Object`-Value bricht damit ab und der Controller startet nicht.
+  Leere Objekte als `{}` ausgeben.
+- Zustand, den JavaScript in versteckte Felder schreibt, löst keine Events aus. Abhängige Anzeigen
+  ausdrücklich aktualisieren.
+- Dynamisch eingefügte Zeilen über `<name>TargetConnected` initialisieren.
+- Enter in einem Feld innerhalb eines Formulars sendet das Formular. Bei Such- oder Filterfeldern abfangen.
+- Nach einem abgelehnten Submit ist der JavaScript-Zustand weg. Eingaben aus dem Request wieder rendern.
+- Timer und Event-Listener in `disconnect()` wieder entfernen.
+- Controller lassen sich ohne installierte Pakete nicht direkt importieren. Logik auslagern (siehe oben).
+
+## Styling und Zugänglichkeit
+
+- Farben nur als Tokens (Tailwind `@theme`), keine Hex-Werte in Templates.
+- Keine `style="..."`-Attribute, außer um CSS-Variablen zu setzen (z. B. ein Fortschritt in Prozent).
+- Status nie nur über Farbe zeigen (Sperre, Mangel, fertig): zusätzlich Text oder Symbol.
+- Kontrast mindestens 4,5:1. Bei mehreren Themes per Test prüfen.
+- Aktionen sind `button`, Navigation ist `a`. Ein gesperrter Knopf nennt den Grund als Text.
+
+## Formulare und Sicherheit
+
+- Jede ändernde Aktion ist POST mit CSRF-Token, auch in der Demo ohne Login.
+- IDs aus dem Request serverseitig auf Besitz prüfen. Die Demo hat einen Spieler, später viele.
+- Keine Ausgabe mit `|raw` für Werte, die ein Spieler setzen kann (Namen, Notizen).
+- Falls Turbo dazukommt: Formulare brauchen Redirect 303 oder Status 422.
+
+## Tests
+
+- Je Seite ein `WebTestCase`: Status, sichtbare Werte, Aktion ausführen, Zustand per Repository prüfen.
+- Elemente über `data-*`-Attribute auswählen und auf den Seitenbereich begrenzen. Texte und Klassen
+  ändern sich, und das Layout enthält oft dieselben Muster.
+- Zahlen exakt prüfen, nicht nur, ob eine Ziffer irgendwo im HTML steht.
+- CSRF-Token aus dem gerenderten Formular verwenden.
+- Jede Ablehnung testen: Meldung sichtbar und Zustand unverändert.
+- Was nur im Browser sichtbar ist (Layout, DOM-Verhalten), bekommt ein `[manual]`-AC.
+- Gebaute Assets gehören zum Setup: Ein fehlender CSS-Build darf nicht erst beim Start auffallen.

@@ -16,26 +16,35 @@ Planet `processor->process(planet, $now)`.
 - `SystemClock` (default, prod/dev)
 - `AdjustableClock` (demo/test, time-travel via `advanceSeconds(int)`)
 
-## Tick-Reihenfolge (deterministic)
+## Tick-Reihenfolge (Ist-Stand)
 
-1. **`ConstructionCompletionProcessor`** (T-062) — recalc Pop-Cap mit `$now`,
-   sodass fertig gewordene Hubs **im selben Tick** Bonus geben
-2. **`ResourceProductionProcessor`** — Mining via `BasicResourceExtractionPolicy`,
-   T-151 SoftCap (Stockpile-Drag) angewandt
-3. **`RefinementProductionProcessor`** — IRON_SMELTER 2:1:1 Recipes
-4. **`PopulationConsumptionProcessor`** — Pop verbraucht 1 W/F/O pro Tick (T-005);
-   Logistic-Growth + T-151 Pop-Soft-Cap
-5. **`ShipSupplyProcessor`** (T-012) — Ship-Life-Support, killShip + DebrisField-Spawn (T-021)
-6. **`RecyclingProcessor`** (T-021) — DEBRIS_* aus Planet-Storage → random output
-   via `RecyclingTable` × `Randomizer`
+Die Processors haben keine Priorität. `tagged_iterator` liefert sie alphabetisch nach Klassenname
+(prüfbar mit `bin/console debug:container --tag=app.tick_processor`):
+
+1. `ConstructionCompletionProcessor`: Pop-Cap neu berechnen
+2. `PopulationConsumptionProcessor`: Verbrauch Wasser und Nahrung, Wachstum
+3. `RecyclingProcessor`: DEBRIS zu Rohstoffen
+4. `RefinementProductionProcessor`: alle Refinery-Rezepte
+5. `RenewableProductionProcessor`: Wasser, Nahrung, Sauerstoff
+6. `ResourceProductionProcessor`: Mining
+7. `ShipSupplyProcessor`: Versorgung der Schiffe
+
+Die Tickets gingen von Produktion vor Verbrauch aus. Der Code verbraucht zuerst
+(offen, siehe [Bug-Tickets](../../specs/bugs/index.md)).
+
+**Ein Lauf ist ein Tick**, unabhängig davon, wie viel Zeit vergangen ist. In der Demo liefert `+1d` genauso viel
+Produktion wie `+15min`. Bauzeiten, Flüge, Salvage und Forschung rechnen dagegen mit der Uhr.
 
 ## Globale Tick-Services (NICHT TickProcessorInterface)
 
-Werden direkt nach `TickEngine.run` von Demo-CLI / T-044 Scheduler aufgerufen:
-
-- **`FleetArrivalService::resolveArrivedFleets()`** (T-017) — Fleets mit `arrivedAt ≤ now` docken
-- **`SalvageProcessor::runTick()`** (T-016) — aktive Salvage-Schiffe extrahieren
-- **`TelescopeDiscoveryService::runTickForPlayer($player)`** (T-018) — N=Total-Telescope-Level random unseen Systems
+| Service | Aufruf in der Demo-CLI |
+|---------|------------------------|
+| `FleetArrivalService::resolveArrivedFleets()` | ja |
+| `SalvageProcessor::runTick()` | ja |
+| `TelescopeDiscoveryService::runTickForPlayer()` | ja |
+| `ResearchCompletionService::runTickForPlayer()` | ja |
+| `CrewTrainingCompletionService::runTick()` | ja |
+| `TradeRouteProcessor` | nein, Trade-Routes laufen nur in Tests |
 
 ## SoftCap-Hooks (T-151)
 
@@ -48,7 +57,7 @@ Werden direkt nach `TickEngine.run` von Demo-CLI / T-044 Scheduler aufgerufen:
 
 - `src/Tick/Engine/TickEngine.php` (atomic, `tagged_iterator`)
 - `src/Tick/Interface/TickProcessorInterface.php`
-- `src/Tick/Processor/*Processor.php` (6 Processors)
+- `src/Tick/Processor/*Processor.php` (7 Processors)
 - `src/Tick/Policy/BasicResourceExtractionPolicy.php` (Mining-Hook für T-151)
 - `src/Common/Service/{SoftCapConfig,Randomizer,AdjustableClock,SystemClock}.php`
 - `src/GameState/Model/GameState.php` (Player + Clock-Wrapper)
@@ -61,5 +70,4 @@ Discovery) läuft über die globalen Services oben.
 
 ## Geplant
 
-- **T-044** Tick-Scheduler (Cron/Messenger) — automatischer Trigger statt manueller Demo-CLI-Tick
-- **T-064** Construction-Speed-Boost — Multiplier in Build/Upgrade-Services (decisions vorab)
+- T-044 Tick-Scheduler (Cron/Messenger) statt manuellem Demo-Tick

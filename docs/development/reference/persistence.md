@@ -8,15 +8,11 @@ description: "Ist-Stand: Persistence"
 
 Doctrine ORM 3.x klassisch + Custom UUID-Types. MySQL 8 (Prod), In-Memory SQLite (Tests).
 
-## Mapping (Stand TD-032)
+## Mapping
 
-| Entity | Table | ID-Type | Relations |
-|--------|-------|---------|-----------|
-| Player | `players` | `player_id` (CHAR 36) | OneToMany → Planet (mappedBy `player`, cascade persist) |
-| Planet | `planets` | `planet_id` | ManyToOne → Player (nullable). OneToMany → Building/Resource/ResourceDeposit (cascade persist+remove, orphanRemoval) |
-| Building | `buildings` | `building_id` | ManyToOne → Planet (nullable) |
-| Resource | `resources` | `resource_id` | ManyToOne → Planet (nullable) |
-| ResourceDeposit | `resource_deposits` | `resource_deposit_id` | ManyToOne → Planet (nullable) |
+Attribute-Mapping über ganz `src/`, Entities liegen unter `src/<Domain>/Model/`.
+Vollständige Liste: `bin/console doctrine:mapping:info --env=demo`. Je Entity gibt es einen UUID-Type
+(`config/packages/doctrine.yaml`, 16 Types).
 
 ## Custom Doctrine Types
 
@@ -59,6 +55,10 @@ Initial-Migration `Version20260618000001` ist handgeschrieben (Schema-API). Folg
 bin/console doctrine:migrations:diff   # braucht laufenden MySQL
 bin/console doctrine:migrations:migrate
 ```
+
+**Kaputt (Stand 2026-12-24):** `doctrine:migrations:migrate` bricht ab, weil keine Migration die Tabellen
+`active_research` und `player_research` anlegt. Tests und Demo bauen das Schema mit `SchemaTool` und merken es
+nicht (siehe [Bug-Tickets](../../specs/bugs/index.md)).
 
 ## Tests
 

@@ -9,6 +9,8 @@ description: "Ist-Stand: Trade"
 T-110 Foundation Auto-Transport zwischen eigenen Planeten via TradeRoutes.
 Cross-Player-Trade (Auction-House) = T-111, kein Scope hier.
 
+Stand: Weder die Demo-CLI noch ein Scheduler ruft `TradeRouteProcessor` auf.
+
 ## TradeRoute-Entity
 
 `App\Trade\Model\TradeRoute` — bindet ein Schiff dauerhaft an eine Loop
@@ -89,7 +91,7 @@ Ship-Lock-Validation:
 - Ship.player == playerId
 - Ship.getFleet() === null (kein Double-Binding)
 - Ship docked an Source
-- Ship.cargoCapacity ≥ outboundQty
+- Frachtvolumen des Schiffs reicht für outboundQty
 
 Exceptions: `InvalidTradeRouteException`, `ShipAlreadyBoundException`,
 `TradeRouteNotFoundException`.

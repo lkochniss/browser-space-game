@@ -46,6 +46,10 @@ description: "Ist-Stand: Resources"
 | `DEBRIS_MEDIUM` | debris_medium | DEBRIS | Salvage von DebrisField (T-021) | — | — | — |
 | `DEBRIS_HIGH` | debris_high | DEBRIS | Salvage von DebrisField (T-021) | — | — | — |
 
+**Bekannte Lücke:** Kein Planetentyp erzeugt Deposits für `PLASTIC_RESIN` und `TRITIUM_ORE`.
+Ihre Minen lassen sich bauen, produzieren aber nie. Beide Rohstoffe kommen nur aus zufälligen Asteroidenfeldern.
+Der Start-Planet hat nur ein Eisen-Deposit (keine Kohle).
+
 ## Mining-Mechanik (T-002)
 
 - Endliche Rohstoffe: pro Erz eine dedizierte Mine
@@ -115,34 +119,14 @@ hergestellt (statt Mining-Deposits). `RenewableProductionProcessor` iteriert:
 Storage-Cap-aware (clamp am Planet-Storage-Cap). Tier-0 (kein Research-Lock —
 sind Lebenserhaltung). Verbrauchs-Referenz: 50 Pop × 0.1 = 5 W/F per Tick.
 
-## Tick-Reihenfolge (relevant für Resources)
+## Tick-Reihenfolge
 
-1. `ConstructionCompletionProcessor` (T-062, recalc Pop-Cap)
-2. `ResourceProductionProcessor` (Mining + T-151 Stockpile-SoftCap)
-3. `RefinementProductionProcessor` (Refinement, nutzt Mining-Output)
-4. `RenewableProductionProcessor` (W/F/O — T-097a, frische Resources für Pop-Tick)
-5. `PopulationConsumptionProcessor` (Pop verbraucht W/F + T-151 Pop-Soft-Cap)
-5. `ShipSupplyProcessor` (T-012, Ship-Life-Support)
-6. `RecyclingProcessor` (T-021, DEBRIS → random Output)
+Die tatsächliche Reihenfolge steht in [tick.md](tick.md#tick-reihenfolge-ist-stand).
 
-## Storage (T-061)
+## Storage
 
-`Planet::getStorageCapacity(ResourceType)` ist live-computed:
-
-```
-cap = ResourceCategory.baseCap + Σ(building.type.getStorageContribution(resource) × building.level)
-```
-
-| Category | Base-Cap | Beispiel-Beitrag |
-|----------|----------|------------------|
-| `RENEWABLE` | 500 | HUB +200/level, WATER_TANK +2000/level |
-| `FINITE` | 100 | Mining-Mine +100/level eigene Resource, IRON_STORAGE +1000/level |
-| `REFINED` | 100 | IRON_SMELTER +100/level, IRON_BAR_STORAGE +1000/level |
-| `DEBRIS` | 50 | (kein dediziertes Storage-Building, T-021 ohne Lager-Erweiterung) |
-
-**Cap-Stop** (T-061): Mining + Refinement Production pausieren bei vollem Lager. Refinement debitiert Inputs nur anteilig zur tatsächlichen Output-Menge. Kein Verfall.
-
-Heute relevante Storage-Buildings: IRON_STORAGE, COAL_STORAGE, IRON_BAR_STORAGE, WATER_TANK, FOOD_SILO, OXYGEN_STORAGE. 5 weitere (Copper/Si/Al/Ti/U) folgen mit POIs T-019/T-020.
+Ein gemeinsames Volumen in m³ je Planet (T-177), siehe [buildings.md](buildings.md#storage-t-177-generic-volume--supersedes-t-061).
+Die Base-Cap-Spalte je Kategorie oben ist seit T-177 ohne Wirkung.
 
 ## Volume-System (T-180 Foundation)
 

@@ -18,7 +18,7 @@ SolarSystem ⇄ Planet  (OneToMany cascade persist)
 Tick → Planet (mutates resources/deposits/population via Processors; flush via Engine wrapInTransaction)
 PopulationConsumptionProcessor → Resource (W/F) + Population (× PlanetType-Multi T-008)
 RefinementProductionProcessor → Resource (consumes Erze, produces Erzeugnisse via RefinementConfig recipes)
-Tick-Order: ResourceProduction (Mining) → RefinementProduction → PopulationConsumption
+Tick-Order: siehe tick.md (alphabetisch nach Processor-Klasse)
 GameState → Player + Clock
 Simulation → CommandBus, TickEngine, EntityManager
 ClaimStartPlanetCommandService → EntityManager (persist + flush Aggregat)

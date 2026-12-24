@@ -14,7 +14,7 @@ description: "Ist-Stand: Population"
 |------|-----------|-----|--------------|
 | `total` | `population_total` | integer | Gesamtbevölkerung |
 | `assigned` | `population_assigned` | integer | gebunden durch Buildings/Schiffe |
-| `cap` | `population_cap` | integer | maximale Pop auf dem Planet (Hub erhöht — T-006) |
+| `cap` | `population_cap` | integer | maximale Pop auf dem Planet (HQ, Hub, Hospital erhöhen) |
 | `free` (computed) | — | int | `total - assigned` |
 
 ## Invarianten
@@ -75,18 +75,18 @@ Implementiert via `PopulationConsumptionProcessor` (`src/Tick/Processor/Populati
 
 | Building | Bonus / Level |
 |----------|---------------|
-| `HUB` | +50 |
-| Mines (alle) | 0 |
+| `HQ` | +25 |
+| `HUB` | +100 |
+| `HOSPITAL` | +20 |
+| alle anderen | 0 |
 
 `Planet::recalculatePopulationCap()` wird auto-getriggert in `addBuilding()`. Level-Änderungen via `Building::setLevel()` müssen explizit `Planet::recalculatePopulationCap()` rufen — T-010 Upgrade übernimmt das.
 
 ## Geplant
 
-- **T-024:** Raumschlacht ruft `kill()` für verlorene Schiffe.
-- **T-061:** Storage-System cappt Resource-Mengen.
-- **T-063:** Boni-System (Planet-Type-Bonus auf Production etc.)
-- Pop-Cap-Base size-abhängig (heute fix 100; zukünftig TINY=50, HUGE=200)
-- Sauerstoff-Verbrauch je Planet-Type (heute alle Types O2-neutral)
+- T-179 Pop als Storage-Item
+- Pop-Cap-Basis abhängig von der Planetengröße (heute fix 100)
+- Sauerstoff-Verbrauch der Bevölkerung (heute keiner; Schiffe verbrauchen Sauerstoff)
 
 ## Hydration-Caveat
 

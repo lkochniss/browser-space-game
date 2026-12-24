@@ -15,13 +15,15 @@ unter `var/demo.db`, isoliert von dev/test.
 ## Aufruf
 
 ```bash
-php bin/console app:demo:run            # läuft direkt; auto-switch zu demo-env (T-168)
-php bin/console app:demo:run --reset    # mit Reset
+php bin/console app:demo:run --env=demo            # fortsetzen
+php bin/console app:demo:run --env=demo --reset    # neu beginnen
 ```
 
-T-168: Command auto-re-exect sich selbst mit `APP_ENV=demo` + `--env=demo` falls
-in anderer Env gestartet (Symfony\Process + setTty). Demo nutzt eigene SQLite-DB
-unter `var/demo.db` — isoliert von dev/prod.
+**`--env=demo` immer mitgeben.** Der Auto-Switch (T-168) ruft sich ohne die Option endlos selbst auf
+(offen, siehe [Bug-Tickets](../../specs/bugs/index.md)). Die Demo nutzt die SQLite-Datei `var/demo.db`.
+
+Die Uhr (`AdjustableClock`) startet bei jedem Aufruf auf der echten Zeit: vorgespulte Zeit geht beim
+Beenden verloren, gespeicherte Fertigstellungs-Zeitpunkte bleiben.
 
 Auto-Setup: erkennt fehlendes Schema, erstellt es, seedet Faction + Player +
 Galaxy via `ClaimStartPlanetCommand`. Mit `--reset` zusätzlich Schema-Drop.
@@ -29,7 +31,7 @@ Galaxy via `ClaimStartPlanetCommand`. Mit `--reset` zusätzlich Schema-Drop.
 ## Demo-Buff (T-082b + T-082e)
 
 `applyDemoBuff()` nach Bootstrap:
-- Hub L1 vorab fertig
+- Zusätzlich zu HQ und Eisenmine (aus dem Claim) ein Hub L1, ohne den es keinen Strom gibt
 - Resource-Buff für Day-1-Komfort:
   - 3000 IRON_ORE, 800 COAL, 400 COPPER_ORE, 300 SILICON, 200 IRON_BAR
   - 1500 W/F/O (genug bis Renewable-Producer T-097a stehen)
@@ -48,6 +50,9 @@ Galaxy via `ClaimStartPlanetCommand`. Mit `--reset` zusätzlich Schema-Drop.
 | Status | Planet, Resources, Pop, Buildings, Ships, Fleets, POIs |
 | **Goals** (T-082c) | `DemoGoalChecker` — 5 Mini-Quests mit ✓/✗ |
 | Galaxy Overview | `SolarSystemRepository` filterd auf entdeckte (T-018) |
+| Cancel Build | `CancelBuildCommand` |
+| Crew: Train / Assign / Boost | Crew-Commands |
+| Set Background | `SetPlayerBackgroundCommand` |
 | Build Building | `BuildBuildingCommand` mit Cost-Preview im Label; locked Buildings mit 🔒 + Forschungs-Reason (T-170) |
 | Upgrade Building | `UpgradeBuildingCommand` |
 | Build Ship | `BuildShipCommand` mit Shipyard-Pre-Check |
@@ -65,7 +70,7 @@ Galaxy via `ClaimStartPlanetCommand`. Mit `--reset` zusätzlich Schema-Drop.
 
 6 fixe Mini-Quests, stateless on-demand check:
 
-1. Hub auf Level 2 ausbauen
+1. HQ auf Level 2 ausbauen
 2. Alle 3 Basic-Mines (Iron + Coal + Copper) auf einem Planeten
 3. Recycling-Plant bauen
 4. 50+ Debris-Items sammeln (Planet+Ship-Cargo)
@@ -134,7 +139,6 @@ Die eine Ausnahme: `applyDemoBuff` + `ensureDemoGalaxyContent` mutieren Galaxy
 direkt um Demo-Tauglichkeit zu garantieren (würde im Web-Layer Test/Fixture-
 Domäne sein).
 
-## Geplant
+## Nicht in der Demo
 
-- **T-034 Web-Layer** — UI als Alternative zur Demo-CLI
-- **T-103 Battle-Sandbox** (Decisions vorab dokumentiert) — Battle-Action im Demo-Menü
+Kampf, Trade-Routes, Gebäude-Reparatur, Captain-Skills, Captain abziehen. Diese Mechaniken laufen nur in Tests.

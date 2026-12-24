@@ -189,7 +189,8 @@ Aktiv-Salvage Polymorph (T-021):
 ## Kolonisation (T-014)
 
 `ColonizePlanetCommand(shipId, targetPlanetId)`:
-- Schiff = COLONY_SHIP, isReady, am selben System wie Target oder docked
+- Schiff = COLONY_SHIP, isReady, an einem eigenen Planeten angedockt
+- Keine Prüfung von System, Entfernung oder Erkundung des Ziels (Stand Code)
 - Target-Planet unclaimed
 - Pop-Transfer aus Schiff in neuen Planet, Player.claimPlanet, Schiff entfernt
 

@@ -181,16 +181,16 @@ Lock-Risiko.
 
 ## Tech-Tree-Tier-Mapping (T-170)
 
-Tier-0 (frei): IRON_MINE, HUB, RESEARCH_LAB, WATER_TANK, FOOD_SILO, OXYGEN_STORAGE.
+Frei baubar ist alles, was unten nicht steht (siehe [buildings.md](buildings.md#buildingtypes)).
 
 | Forschung | Building-Prereq | Forschungs-Prereq | Unlocks Buildings |
 |-----------|-----------------|-------------------|-------------------|
-| `basic_mining` | IRON_MINE L1 | — | COAL_MINE, COPPER_MINE, IRON_STORAGE, COAL_STORAGE |
-| `metallurgy` | IRON_MINE L2 | basic_mining L1 | IRON_SMELTER, IRON_BAR_STORAGE |
-| `astronomy` | HUB L2 | basic_mining L1 | TELESCOPE, PROBE_LAB |
+| `basic_mining` | IRON_MINE L1 | — | COAL_MINE, COPPER_MINE |
+| `metallurgy` | IRON_MINE L2 | basic_mining L1 | IRON_SMELTER, CONSTRUCTION_YARD |
+| `astronomy` | HQ L2 | basic_mining L1 | TELESCOPE, PROBE_LAB |
 | `shipbuilding` | IRON_SMELTER L1 | metallurgy L1 | SHIPYARD |
 | `advanced_mining` | IRON_SMELTER L1 | metallurgy L1 | SILICON_MINE, ALUMINUM_MINE, TITANIUM_MINE, URANIUM_MINE |
-| `recycling` | HUB L2 | basic_mining L1 | RECYCLING_PLANT |
+| `recycling` | HQ L2 | basic_mining L1 | RECYCLING_PLANT |
 
 `BuildingUnlockConfig` mappt BuildingType → required Research. `BuildBuildingCommandService`
 prüft via `checkUnlock($planet, $type)` vor Cost-Validation und wirft `BuildingLockedException`.
@@ -228,7 +228,7 @@ Duration: 45min × 2^level
 
 `Planet::getResearchLabLevel($now)` Helper liefert höchstes Level eines fertigen
 LAB auf dem Planeten. `StartResearchCommandService` aggregiert max über alle
-Player-Planeten (T-025b stackt später).
+Player-Planeten (Booster-Labs siehe Multi-Lab Opt-In).
 
 ## Demo-CLI Integration
 

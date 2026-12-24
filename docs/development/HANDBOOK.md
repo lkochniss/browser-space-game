@@ -1,0 +1,132 @@
+---
+title: "Handbuch"
+date: 2026-12-24
+description: "Setup, Befehle, Projektregeln, Projektkarte"
+---
+
+# Handbuch
+
+Browser-Weltraumspiel (Aufbau, Forschung, Flotten). PHP 8.2+ und Symfony 7.3. Spiellogik und eine
+Konsolen-Demo gibt es, ein Web-Frontend noch nicht.
+
+## Projektregeln
+
+### Konsole zuerst
+
+Die Konsolen-Demo (`app:demo:run`) ist der **primäre** Weg für Test und Konzeptläufe. Neue Mechaniken
+werden zuerst dort ausprobiert. Web und Konsole nutzen dieselben Spielaktionen und dieselbe Logik:
+keine Regel lebt nur in einem Controller, Template oder Konsolen-Command.
+
+### Ein Spieler, später viele
+
+Das Spiel wird Multiplayer. Login und Registrierung sind vorerst nicht wichtig, die Demo nutzt immer
+denselben Spieler. Trotzdem nichts bauen, das Multiuser blockiert: Aktionen bekommen den Spieler als
+Parameter und prüfen den Besitz, kein globaler "der Spieler" in der Spiellogik.
+
+### Streng testen und dokumentieren
+
+Das Spiel soll sehr komplex werden. Dadurch entstehen leicht Sackgassen (Spieler kommt nicht mehr
+weiter) und Schlupflöcher (Ressourcen, Zeit oder Fortschritt gratis). Darum gilt für jede Mechanik:
+
+- Tests für Erfolg, jede Ablehnung und "kein Zustand geändert bei Ablehnung".
+- Prüfen: Wie kommt man an jede Voraussetzung? Kann ein Zustand entstehen, aus dem keine Aktion mehr
+  herausführt? Gibt es eine Schleife, die mehr liefert, als sie kostet?
+- Tests gehen vom echten Spielstart aus, nicht nur von Fixtures mit Startguthaben.
+
+Die automatischen Prüfungen dafür sind als Tickets angelegt (Epic `Game Integrity`), noch nicht gebaut.
+
+### Doku-Pflicht: Wiki und Technik
+
+**Verbindlich, Teil der Definition of Done:** Jedes Ticket, das eine Spielmechanik ändert, pflegt
+
+1. die technische Referenz unter [reference](reference/index.md) (Ist-Stand für Entwickler) und
+2. die Spiel-Wiki-Notiz unter [docs/wiki](../wiki/index.md) (Spielersicht, Grundlage für ein Wiki).
+
+Beide laufen parallel und werden nicht zusammengelegt. Im Wiki stehen keine Klassen- oder Dateinamen
+und keine Ticket-Nummern. Ist etwas erst geplant, wird es als **geplant** gekennzeichnet.
+Jedes Mechanik-Ticket hat dafür ein eigenes AC.
+
+## Setup
+
+Alles läuft in Docker, PHP muss nicht lokal installiert sein. Das Image kommt aus
+`docker/php/Dockerfile` (PHP 8.3), die Dienste aus `docker-compose.yaml`. Vom Repo-Root:
+
+```bash
+docker compose build php
+docker compose run --rm --no-deps -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer php composer install
+```
+
+## Befehle
+
+Vorweg in jeder Shell:
+
+```bash
+run() { docker compose run --rm --no-deps -u "$(id -u):$(id -g)" "$@"; }
+```
+
+| Zweck | Befehl |
+|-------|--------|
+| Alle Tests | `run -e APP_ENV=test php vendor/bin/phpunit` |
+| Ein Test | `run -e APP_ENV=test php vendor/bin/phpunit --filter <Name>` |
+| Demo fortsetzen | `run php bin/console app:demo:run --env=demo` |
+| Demo neu beginnen | `run php bin/console app:demo:run --env=demo --reset` |
+| Lager-Volumen je Rohstoff | `run php bin/console app:debug:resource-volume` |
+| Container-Prüfung | `run php bin/console lint:container` |
+
+- `-e APP_ENV=test` ist nötig, weil Compose `APP_ENV=dev` setzt. Ohne schlagen viele Tests fehl.
+- `--env=demo` ist nötig, sonst ruft sich die Demo endlos selbst auf.
+- Lint- oder Static-Analysis-Werkzeuge sind nicht eingerichtet, eine CI auch nicht. Maßgeblich ist die
+  volle Testsuite (748 Tests, unter einer Minute). Die Zahl der Assertions schwankt, weil Tests
+  zufällige Galaxien erzeugen.
+- Versionen: `composer.json` / `composer.lock`, Testkonfiguration `phpunit.dist.xml`. Tests nutzen
+  SQLite im Speicher (`.env.test`).
+
+## Demo spielen
+
+Die Demo (`var/demo.db`) startet mit einem Spieler, fünf Sonnensystemen und einem Startguthaben.
+Menüpunkte mit Zahl oder Name wählen. Ein sinnvoller erster Lauf:
+
+1. `Status` und `Goals` ansehen.
+2. `Build Building`: `water_reclaimer`, `agri_dome`, `atmospheric_processor`.
+3. `Tick Forward`: die Bauzeit vorspulen.
+4. `Build Building`: `research_lab`, dann `Forschung`: `basic_mining`.
+
+Ein `Tick Forward` ist genau ein Produktions-Tick, egal wie weit die Uhr springt. Die vorgespulte Uhr
+geht beim Beenden verloren. Aktionen werden in `var/demo-log.jsonl` protokolliert.
+Details: [reference/demo.md](reference/demo.md).
+
+## Web und Datenbank
+
+Es gibt noch keine Route außer der Fehler-Vorschau. `docker compose up` startet nginx (Port 8080), PHP
+und MySQL (Port 3306); ist 3306 belegt, startet der Stack nicht. Die Migrationen laufen zurzeit nicht
+durch (siehe [Bug-Tickets](../specs/bugs/index.md)). Für die Konsole wird keines davon gebraucht.
+
+Secrets gehören nicht ins Repo (es ist öffentlich): lokale Werte in `.env.local` (gitignored).
+
+## Projektkarte
+
+| Pfad | Inhalt |
+|------|--------|
+| `src/<Domain>/` | Domänen mit `Command/`, `Service/`, `Model/`, `Repository/`, `ValueObject/`, `Exception/` |
+| `src/Tick/` | Tick-Engine und Processors |
+| `src/Demo/` | Konsolen-Demo |
+| `src/Controller/` | leer, künftiges Web |
+| `tests/` | PHPUnit, je Domäne |
+| `migrations/` | Doctrine-Migrationen |
+| `docs/development/` | technische Doku |
+| `docs/wiki/` | Spiel-Wiki (Obsidian-Vault) |
+| `docs/specs/` | Tickets |
+
+Neue Spielaktion: Command und `...CommandHandler` in `Command/`, Logik in `Service/`, Aufruf über den
+`CommandBus`.
+
+## Quellen der Wahrheit
+
+| Thema | Quelle |
+|-------|--------|
+| Werte (Kosten, Zeiten, Rezepte) | Config-Klassen in `src/`, die Doku folgt |
+| Verhalten | Code und Tests, beschrieben in [reference](reference/index.md) |
+| Spielidee und Spielersicht | [docs/wiki](../wiki/index.md) |
+| Entscheidungen | [ADR](adr/index.md) |
+| Ticket-Status | [docs/specs](../specs/index.md) |
+| Web-Frontend | [Frontend-Guideline](frontend-guideline.md) |

@@ -8,34 +8,54 @@ description: "Ist-Stand: Buildings"
 
 ## BuildingTypes
 
-| Type | Bonus / Wirkung | Mining-Resource | Cost (Resources) | Pop-Cost | Bauzeit (Base × 2^level) |
-|------|-----------------|-----------------|------------------|----------|--------------------------|
-| `IRON_MINE` | Iron-Production | IRON_ORE | 50 Iron | 5 | 5min |
-| `COAL_MINE` | Coal-Production | COAL | 30 Iron | 5 | 5min |
-| `COPPER_MINE` | Copper-Production | COPPER_ORE | 60 Iron | 5 | 5min |
-| `SILICON_MINE` | Silicon-Production | SILICON | 80 Iron | 5 | 5min |
-| `ALUMINUM_MINE` | Aluminum-Production | ALUMINUM_ORE | 80 Iron | 5 | 5min |
-| `TITANIUM_MINE` | Titanium-Production | TITANIUM_ORE | 100 Iron | 5 | 5min |
-| `URANIUM_MINE` | Uranium-Production | URANIUM_ORE | 100 Iron + 30 Coal | 10 | 5min |
-| `HQ` (T-172) | Pop-Cap +25/Lvl, W/F/O-Storage +200/Lvl, Slot-Bonus (PlanetSize-capped) | — | 200 Iron + 100 Coal | 20 | 60min |
-| `HUB` (T-172 refactor, multi-instance) | Pop-Cap +100/Lvl, kein Storage | — | 50 Iron + 25 Coal | 5 | 15min |
-| `IRON_SMELTER` | Refines IRON_BAR (2:1:1) | — (refinement) | 200 Iron + 100 Coal | 15 | 30min |
-| `IRON_STORAGE` | +1000 IRON_ORE-Cap / Level | — | 100 Iron + 50 Coal | 5 | 15min |
-| `COAL_STORAGE` | +1000 COAL-Cap / Level | — | 100 Iron + 50 Coal | 5 | 15min |
-| `IRON_BAR_STORAGE` | +1000 IRON_BAR-Cap / Level | — | 100 IRON_BAR | 10 | 15min |
-| `WATER_TANK` | +2000 WATER-Cap / Level | — | 100 Iron | 5 | 15min |
-| `FOOD_SILO` | +2000 FOOD-Cap / Level | — | 100 Iron | 5 | 15min |
-| `OXYGEN_STORAGE` | +2000 OXYGEN-Cap / Level | — | 150 Iron | 5 | 15min |
-| `WATER_RECLAIMER` | +10 WATER/tick/level | (Renewable) | 100 Iron | 5 | 15min |
-| `AGRI_DOME` | +6 FOOD/tick/level | (Renewable) | 100 Iron | 5 | 15min |
-| `ATMOSPHERIC_PROCESSOR` | +6 OXYGEN/tick/level | (Renewable) | 100 Iron | 5 | 15min |
-| `SHIPYARD` | Voraussetzung Schiffsbau (T-011) | — | 500 Iron + 100 Coal + 200 Al + 50 Ti | 30 | 60min |
-| `PROBE_LAB` | Voraussetzung Sondenbau (T-013) | — | 200 Iron + 100 Si + 50 Cu | 15 | 30min |
-| `RECYCLING_PLANT` | Konsumiert DEBRIS_* → random FINITE/REFINED (T-021) | — (recycling) | 250 Iron + 100 Cu + 80 Si | 10 | 30min |
-| `TELESCOPE` | Reveals N=Level random unseen Systems / Tick (T-018) | — (discovery) | 150 Iron + 200 Si + 100 Cu | 10 | 45min |
-| `RESEARCH_LAB` | Voraussetzung Forschung; höheres Level reduziert Forschungs-Dauer (T-025) | — (research) | 200 Iron + 100 Si + 50 Cu | 15 | 45min |
+39 Typen, aus `BuildingCostConfig`, `BuildingDurationConfig`, `BuildingType` und `BuildingUnlockConfig` (Stand 2026-12-24).
 
-Bauzeit-Skalierung: `effectiveDuration = base × 2^currentLevel`. L1→L2 = 2× base, L5→L6 = 32× base. Analog Cost (T-010).
+| Type | Kosten (L1) | Pop | Bauzeit L1 | Slots | Unique | Strom je Lvl | Lager m³/Lvl | Forschung |
+|------|-------------|-----|------------|-------|--------|--------------|--------------|-----------|
+| `IRON_MINE` | 50 IRON_ORE | 5 | 5 min | 1 | nein | -3 | 50 | frei |
+| `COAL_MINE` | 30 IRON_ORE | 5 | 5 min | 1 | nein | -3 | 50 | `basic_mining` 1 |
+| `COPPER_MINE` | 60 IRON_ORE | 5 | 5 min | 1 | nein | -3 | 50 | `basic_mining` 1 |
+| `SILICON_MINE` | 80 IRON_ORE | 5 | 5 min | 1 | nein | -3 | 50 | `advanced_mining` 1 |
+| `ALUMINUM_MINE` | 80 IRON_ORE | 5 | 5 min | 1 | nein | -3 | 50 | `advanced_mining` 1 |
+| `TITANIUM_MINE` | 100 IRON_ORE | 5 | 5 min | 1 | nein | -3 | 50 | `advanced_mining` 1 |
+| `URANIUM_MINE` | 100 IRON_ORE, 30 COAL | 10 | 5 min | 1 | nein | -3 | 50 | `advanced_mining` 1 |
+| `HQ` | 200 IRON_ORE, 100 COAL | 20 | 60 min | 3 | ja | -1 | 25 | frei |
+| `HUB` | 50 IRON_ORE, 25 COAL | 5 | 15 min | 1 | nein | +75 (L1) | 0 | frei |
+| `IRON_SMELTER` | 200 IRON_ORE, 100 COAL | 15 | 30 min | 1 | nein | -8 | 50 | `metallurgy` 1 |
+| `SHIPYARD` | 500 IRON_ORE, 100 COAL, 200 ALUMINUM_ORE, 50 TITANIUM_ORE | 30 | 60 min | 3 | ja | -15 | 0 | `shipbuilding` 1 |
+| `PROBE_LAB` | 200 IRON_ORE, 100 SILICON, 50 COPPER_ORE | 15 | 30 min | 2 | ja | -10 | 0 | `astronomy` 1 |
+| `RECYCLING_PLANT` | 250 IRON_ORE, 100 COPPER_ORE, 80 SILICON | 10 | 30 min | 2 | ja | -6 | 100 | `recycling` 1 |
+| `TELESCOPE` | 150 IRON_ORE, 200 SILICON, 100 COPPER_ORE | 10 | 45 min | 2 | ja | -10 | 0 | `astronomy` 1 |
+| `RESEARCH_LAB` | 200 IRON_ORE, 100 SILICON, 50 COPPER_ORE | 15 | 45 min | 3 | ja | -10 | 0 | frei |
+| `WAREHOUSE` | 100 IRON_ORE, 50 COAL | 5 | 15 min | 1 | nein | -1 | 500 | frei |
+| `WATER_RECLAIMER` | 100 IRON_ORE | 5 | 15 min | 1 | nein | -1 | 0 | frei |
+| `AGRI_DOME` | 100 IRON_ORE | 5 | 15 min | 1 | nein | -1 | 0 | frei |
+| `ATMOSPHERIC_PROCESSOR` | 100 IRON_ORE | 5 | 15 min | 1 | nein | -1 | 0 | frei |
+| `CONSTRUCTION_YARD` | 200 IRON_BAR, 100 SILICON | 10 | 30 min | 2 | ja | -8 | 0 | `metallurgy` 1 |
+| `HOSPITAL` | 250 IRON_ORE, 50 COPPER_ORE | 30 | 30 min | 1 | ja | -5 | 0 | frei |
+| `CULTURAL_CENTER` | 200 IRON_ORE, 50 SILICON | 20 | 30 min | 1 | ja | -5 | 0 | frei |
+| `TEMPLE` | 150 IRON_ORE | 15 | 20 min | 1 | ja | -5 | 0 | frei |
+| `PLASTIC_RESIN_MINE` | 80 IRON_ORE | 5 | 5 min | 1 | nein | -3 | 50 | frei |
+| `TRITIUM_MINE` | 100 IRON_ORE, 30 COAL | 10 | 5 min | 1 | nein | -3 | 50 | frei |
+| `ALUMINUM_REFINERY` | 100 IRON_BAR | 10 | 30 min | 1 | nein | -8 | 50 | frei |
+| `COPPER_REFINERY` | 100 IRON_BAR | 10 | 30 min | 1 | nein | -8 | 50 | frei |
+| `TITANIUM_REFINERY` | 150 IRON_BAR | 15 | 30 min | 1 | nein | -8 | 50 | frei |
+| `STEEL_SMELTER` | 200 IRON_BAR, 50 COPPER_ORE | 20 | 30 min | 1 | nein | -8 | 50 | frei |
+| `CHIP_FAB` | 150 IRON_BAR, 100 SILICON | 20 | 40 min | 1 | nein | -8 | 50 | frei |
+| `COMPOSITE_PLANT` | 200 IRON_BAR, 50 ALUMINUM_ORE | 20 | 35 min | 1 | nein | -8 | 50 | frei |
+| `HULL_FOUNDRY` | 300 IRON_BAR, 100 TITANIUM_ORE | 30 | 60 min | 1 | nein | -8 | 50 | frei |
+| `SHIELD_ASSEMBLER` | 250 IRON_BAR, 100 SILICON | 25 | 45 min | 1 | nein | -8 | 50 | frei |
+| `ACADEMY` | 300 IRON_BAR, 80 SILICON | 30 | 60 min | 2 | nein | -0 | 0 | frei |
+| `OFFICER_QUARTERS` | 200 IRON_BAR, 50 COPPER_ORE | 20 | 40 min | 2 | nein | -0 | 0 | frei |
+| `PLANETARY_SHIELD` | 800 STEEL, 100 CHIP, 50 COMPOSITE | 40 | 60 min | 2 | ja | -100 | 0 | frei |
+| `DEFENSE_TURRET` | 300 STEEL, 150 IRON_BAR | 15 | 25 min | 1 | nein | -30 | 0 | frei |
+| `SENSOR_ARRAY` | 250 IRON_BAR, 80 CHIP | 15 | 30 min | 2 | ja | -20 | 0 | frei |
+| `AA_BATTERY` | 250 STEEL, 100 IRON_BAR | 15 | 25 min | 1 | nein | -40 | 0 | frei |
+
+Pop-Cap je Level: `HQ` +25, `HUB` +100, `HOSPITAL` +20. `CULTURAL_CENTER` +2 %/Level auf Mining und Refinement (max. +20 %).
+`TEMPLE` hat noch keinen Effekt. Strom erzeugt nur `HUB` (`50 + 25 × Level`).
+
+Bauzeit und Kosten skalieren mit `2^aktuellesLevel` (ab Level 20 zusätzlich Kosten-Soft-Cap).
 
 ## Bauprozess (T-009 + T-062)
 
@@ -73,7 +93,7 @@ Alle extenden `\DomainException`. Failing Validation → kein State-Change (Pre-
 
 - **Pop-Cap** (T-006/T-062): `Planet::addBuilding(building, ?now)` triggert auto `recalculatePopulationCap(?now)`. `UpgradeBuildingCommandService` ruft expliziten Recalc mit `now`. **Cap zählt nur ready Buildings** (T-062).
 - **`ConstructionCompletionProcessor`** (T-062): TickProcessor läuft als ERSTER pro Tick und ruft `recalculatePopulationCap($now)` — sobald ein Hub fertig wird, fließt der Cap-Bonus im selben Tick ein. Idempotent.
-- **Storage-Cap** (T-061): live-computed via `Planet::getStorageCapacity(ResourceType)`. Kein Recalc nötig, kein Sync-Problem.
+- **Lager** (T-177): ein gemeinsames Volumen je Planet, live berechnet, siehe [Storage](#storage-t-177-generic-volume--supersedes-t-061).
 
 ## Refinement (T-003)
 
@@ -81,8 +101,8 @@ Alle extenden `\DomainException`. Failing Validation → kein State-Change (Pre-
 
 ## Tech-Tree-Locks (T-170)
 
-Buildings sind hinter Forschung versteckt. Tier-0 (`IRON_MINE, HUB, RESEARCH_LAB,
-WATER_TANK, FOOD_SILO, OXYGEN_STORAGE`) frei; alle anderen via Research gated.
+Nur die Buildings in der Tabelle unten sind hinter Forschung gesperrt. Alle anderen sind frei baubar,
+auch Tier-2-Refineries, Crew- und Defense-Buildings (Stand Code).
 
 `BuildingUnlockConfig::requiredResearch(BuildingType): ?{slug, level}` ist Single-
 Source-of-Truth. `BuildBuildingCommandService` validiert vor Cost-Check und wirft
@@ -91,8 +111,8 @@ Source-of-Truth. `BuildBuildingCommandService` validiert vor Cost-Check und wirf
 
 | Forschung | Unlocks |
 |-----------|---------|
-| `basic_mining` | COAL_MINE, COPPER_MINE, IRON_STORAGE, COAL_STORAGE |
-| `metallurgy` | IRON_SMELTER, IRON_BAR_STORAGE |
+| `basic_mining` | COAL_MINE, COPPER_MINE |
+| `metallurgy` | IRON_SMELTER, CONSTRUCTION_YARD |
 | `astronomy` | TELESCOPE, PROBE_LAB |
 | `shipbuilding` | SHIPYARD |
 | `advanced_mining` | SILICON_MINE, ALUMINUM_MINE, TITANIUM_MINE, URANIUM_MINE |
@@ -264,14 +284,7 @@ Live-computed, kein DB-Feld. Per-Building-Priorisierung wäre T-065b
 
 ## Tick-Reihenfolge
 
-1. `ConstructionCompletionProcessor` (T-062) — recalc Pop-Cap mit aktueller Clock
-2. `ResourceProductionProcessor` (Mining + T-151 Stockpile-SoftCap)
-3. `RefinementProductionProcessor` (Refinement)
-4. `PopulationConsumptionProcessor` (Pop verbraucht W/F + T-151 Pop-Soft-Cap)
-5. `ShipSupplyProcessor` (T-012, Ship-Life-Support)
-6. `RecyclingProcessor` (T-021, DEBRIS → random Output)
-
-Alle Processors bekommen `?DateTimeImmutable $now` aus `gameState.getClock()->now()` über TickEngine. Siehe auch tick.md für globale Tick-Services (FleetArrival, Salvage, TelescopeDiscovery).
+Die tatsächliche Reihenfolge steht in [tick.md](tick.md#tick-reihenfolge-ist-stand).
 
 ## Building-Uniqueness + Slot-Cap (T-171)
 
@@ -297,8 +310,8 @@ Alle Processors bekommen `?DateTimeImmutable $now` aus `gameState.getClock()->no
 
 ### Non-unique (Multi-Instance erlaubt)
 
-Mines (alle 7), Storage-Buildings (alle 6), Renewable-Producer (3), IRON_SMELTER —
-alle Slot-Size 1.
+Alles, was in der Tabelle [BuildingTypes](#buildingtypes) `Unique = nein` hat (Mines, Refineries, Renewables,
+`WAREHOUSE`, `HUB`, `ACADEMY`, `OFFICER_QUARTERS`, `DEFENSE_TURRET`, `AA_BATTERY`).
 
 ### Slot-Cap pro PlanetSize
 
@@ -373,13 +386,8 @@ Player kann so eine **Industrie-Welt** spezialisieren: Construction-Yard L5 = ×
 nur auf diesem Planeten, kombiniert mit Forschung × Planet-Type-Bonus.
 
 ## Geplant
-- **High-Tier Cost-Migration:** Buildings mit IRON_BAR statt IRON_ORE als Cost
-- **T-025/T-026** Forschungs-Gating für höhere Building-Levels
-- **T-071** Power-Plants (Solar/Fusion/Antimatter) — erweitern T-065 Producer-Pool
-- **T-068** Defense-Buildings (Shield/Turret/Sensor/AA)
-- **T-069** Research-Lab Tier mit RP-Output
-- **Demolish/Refund-Flow** (eigenes Ticket bei Bedarf)
-- **Construction-Queue:** mehrere Bauten parallel + Worker-Limit
+
+Siehe [Feature-Tickets](../../specs/features/index.md), Domain `Building`.
 
 ## Files
 
