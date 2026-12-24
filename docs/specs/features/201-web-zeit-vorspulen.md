@@ -32,10 +32,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Die Knöpfe nutzen den Vorspul-Service der Spielsitzung und die gespeicherte Uhr (Test: nach Klick ist die Spielzeit höher)
-- [ ] Ein laufender Bau zeigt die Restzeit und ist nach genügend Vorspulen fertig (Test)
-- [ ] Die Seite sagt, dass ein Klick ein Produktions-Tick ist, solange der Zeitkern fehlt
-- [ ] Seitenaufrufe (GET) ändern keinen Zustand (Test)
+- [x] Die Knöpfe nutzen den Vorspul-Service der Spielsitzung und die gespeicherte Uhr (Test: nach Klick ist die Spielzeit höher)
+- [x] Ein laufender Bau zeigt die Restzeit und ist nach genügend Vorspulen fertig (Test)
+- [x] Die Seite sagt, dass ein Klick ein Produktions-Tick ist, solange der Zeitkern fehlt
+- [x] Seitenaufrufe (GET) ändern keinen Zustand (Test)
 
 ## Manual Verification
 
@@ -58,11 +58,12 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-24 · dev · fit · right: dünner Controller
+- 2026-12-24 · qa · fit · right: dünner Controller
 
 ## Progress Log
 
@@ -72,3 +73,5 @@ Werden im Refinement festgelegt.
 - 2026-12-24 16:56 · base 02616d1
 - 2026-12-24 16:56 · Ready → In Progress · delivery started, lean mode
 - 2026-12-24 16:59 · In Progress → In QA · dev done, 1194 green
+- 2026-12-24 17:00 · In QA → In Acceptance · QA pass: 1194; PO screenshot 360px ok
+- 2026-12-24 17:00 · In Acceptance → Done
