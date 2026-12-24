@@ -86,13 +86,15 @@ Volles Schüttgutlager neben leeren Versorgungslagern; alter Spielstand mit Lage
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-24 · dev · pitfall · Getrennte Arten schützen nur die Versorgung: im Schüttgut blockiert das erste Erz die späteren; Lagerregeln immer gegen die großen Vorkommen (255) prüfen.
 - 2026-12-24 · dev · fit · right: Konflikt erst in der Simulation sichtbar
 - 2026-12-24 · dev · pitfall · Tests, die eine gemeinsame Lagerart mit einem Rohstoff füllen, stoppen bei 25 %: Grenze im Test auf 100 setzen.
+- 2026-12-24 · tester · pitfall · Planet-Methoden ohne $now überspringen Gebäude mit finishedAt: Tests auf geclaimten Planeten brauchen die Spielzeit.
+- 2026-12-24 · tester · fit · right: trennscharfe Fixtures
 
 ## Progress Log
 
@@ -102,3 +104,4 @@ Volles Schüttgutlager neben leeren Versorgungslagern; alter Spielstand mit Lage
 - 2026-12-24 12:57 · Ready → In Progress · delivery started
 - 2026-12-24 13:07 · dev done: five storage kinds, depot; 255 chain still fails, ores crowd each other
 - 2026-12-24 13:12 · dev done: limits per resource, 255 chain green in scratch
+- 2026-12-24 13:17 · In Progress → In QA

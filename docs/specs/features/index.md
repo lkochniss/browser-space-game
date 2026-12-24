@@ -217,7 +217,7 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [254-planetarer-gouverneur.md](254-planetarer-gouverneur.md) | Feature | None | None | Draft | None | Konzept für später: Spezialisten aus dem Kader führen Planeten nach einem Auftrag selbstständig. |
 | [255-planeten-vorkommen-halten-jahre.md](255-planeten-vorkommen-halten-jahre.md) | Feature | None | None | Blocked | 257 | Vorkommen auf Planeten so groß, dass eine Mine auf Stufe 5 zwei Spieljahre fördert. |
 | [256-konzeptsammlung-ein-grosses-reich-koordinieren.md](256-konzeptsammlung-ein-grosses-reich-koordinieren.md) | Feature | None | None | Draft | None | Konzepte für später rund um Entfernung, Unruhe und Personen; Ergänzung zum Gouverneur (254). |
-| [257-lager-pro-art-mit-depot.md](257-lager-pro-art-mit-depot.md) | Feature | None | None | In Progress | None | Fünf getrennte Lagerarten; ein Depot-Gebäude vergrößert je Stufe eine davon. |
+| [257-lager-pro-art-mit-depot.md](257-lager-pro-art-mit-depot.md) | Feature | None | None | In QA | None | Fünf getrennte Lagerarten; ein Depot-Gebäude vergrößert je Stufe eine davon. |
 | [258-spielphasen-und-gestufte-delegation.md](258-spielphasen-und-gestufte-delegation.md) | Feature | None | None | Draft | None | Konzept für später: vom Siedler zum Lenker, mit Bauvorlage, Verwalter und Gouverneur. |
 | [259-versorgungswarnung-vor-hunger.md](259-versorgungswarnung-vor-hunger.md) | Feature | None | None | Ready | None | Die Bevölkerung wächst wie bisher; der Spieler wird rechtzeitig vor Mangel gewarnt. |
 | [260-neue-siedler-auf-dem-heimatplaneten.md](260-neue-siedler-auf-dem-heimatplaneten.md) | Feature | None | None | Ready | None | Fällt die Heimat auf 0 Einwohner, treffen nach einer Wartezeit neue Siedler ein. |
