@@ -60,9 +60,11 @@ None
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-24 19:24 · created as Draft
 - 2026-12-24 19:24 · Draft → Ready · user agreed; start after the running playthrough
+- 2026-12-24 20:05 · base 5ed9eee
+- 2026-12-24 20:05 · Ready → In Progress · baseline run done
