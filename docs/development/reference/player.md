@@ -97,9 +97,8 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
   baut der Spieler selbst. Ohne sie ist der Startvorrat nach etwa 20 Ticks verbraucht.
 - Der HUB liefert den Strom (75), ohne ihn fördert die Eisenmine nichts.
 - Die COAL-Bestandszeile muss vorhanden sein, sonst bricht der Tick mit Kohlemine ab.
-- **Offen:** Die Kohlemine braucht `basic_mining`, Forschung braucht ein `RESEARCH_LAB`, und dessen Kosten
-  (Silizium, Kupfer) sind ohne Forschung nicht förderbar. Vom Start aus ist das Kohlevorkommen deshalb noch
-  nicht nutzbar.
+- Die Kohlemine braucht `basic_mining`. Das `RESEARCH_LAB` L1 (200 IRON_ORE) und die Forschung (100 IRON_ORE)
+  sind aus dem Startvorrat bzw. der Eisenförderung bezahlbar (T-251).
 - Spielstände von vorher werden nicht nachgerüstet.
 
 ## Files

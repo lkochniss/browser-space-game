@@ -15,6 +15,9 @@ class BuildingCostConfig
     /** @var array<string, BuildingCost> */
     private array $costs;
 
+    /** @var array<string, BuildingCost> Basis für Upgrades, wo sie vom Neubau abweicht. */
+    private array $upgradeCosts;
+
     public function __construct(
         private readonly SoftCapConfig $softCap = new SoftCapConfig(),
     ) {
@@ -117,12 +120,9 @@ class BuildingCostConfig
             ),
 
             // T-025: Research-Lab. Voraussetzung für Forschung; reduziert Duration.
+            // T-251: Neubau nur aus Eisen, Silizium/Kupfer gibt es erst nach Forschung.
             BuildingType::RESEARCH_LAB->value => new BuildingCost(
-                resources: [
-                    ResourceType::IRON_ORE->value => 200,
-                    ResourceType::SILICON->value => 100,
-                    ResourceType::COPPER_ORE->value => 50,
-                ],
+                resources: [ResourceType::IRON_ORE->value => 200],
                 populationCost: 15,
             ),
 
@@ -291,6 +291,17 @@ class BuildingCostConfig
                 populationCost: 15,
             ),
         ];
+
+        $this->upgradeCosts = [
+            BuildingType::RESEARCH_LAB->value => new BuildingCost(
+                resources: [
+                    ResourceType::IRON_ORE->value => 200,
+                    ResourceType::SILICON->value => 100,
+                    ResourceType::COPPER_ORE->value => 50,
+                ],
+                populationCost: 15,
+            ),
+        ];
     }
 
     /**
@@ -310,7 +321,9 @@ class BuildingCostConfig
             throw new LogicException(sprintf('currentLevel must be >= 0, got %d', $currentLevel));
         }
 
-        $base = $this->costs[$type->value];
+        $base = $currentLevel > 0
+            ? $this->upgradeCosts[$type->value] ?? $this->costs[$type->value]
+            : $this->costs[$type->value];
         $multiplier = (2 ** $currentLevel) * $this->softCap->buildingCostMultiplier($currentLevel);
 
         $scaledResources = [];

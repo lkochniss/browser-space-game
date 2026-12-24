@@ -93,4 +93,24 @@ final class BuildingCostConfigTest extends TestCase
         self::assertSame(50, $cost->resources[ResourceType::COPPER_ORE->value]);
         self::assertSame(15, $cost->populationCost);
     }
+
+    public function test_research_lab_level_1_costs_iron_only(): void
+    {
+        $cost = (new BuildingCostConfig())->getCost(BuildingType::RESEARCH_LAB);
+
+        self::assertSame([ResourceType::IRON_ORE->value => 200], $cost->resources);
+        self::assertSame(15, $cost->populationCost);
+    }
+
+    public function test_research_lab_upgrade_keeps_silicon_and_copper(): void
+    {
+        $cost = (new BuildingCostConfig())->getCost(BuildingType::RESEARCH_LAB, currentLevel: 1);
+
+        self::assertSame([
+            ResourceType::IRON_ORE->value => 400,
+            ResourceType::SILICON->value => 200,
+            ResourceType::COPPER_ORE->value => 100,
+        ], $cost->resources);
+        self::assertSame(30, $cost->populationCost);
+    }
 }

@@ -10,4 +10,4 @@ Der Heimatplanet hat ein fertiges Hauptquartier, einen fertigen [[Hub]] und eine
 
 Die Versorgungsgebäude für [[Wasser]], [[Nahrung]] und [[Sauerstoff]] baut jeder Spieler selbst. Das sollte als Erstes passieren, denn der Startvorrat hält nur etwa 20 [[Tick]]s. Wächst die Bevölkerung, braucht sie mehr davon.
 
-**Geplant:** Das Kohlevorkommen lässt sich erst nutzen, wenn die nötige [[Forschung]] vom Spielstart aus erreichbar ist.
+Das Kohlevorkommen lässt sich nutzen, sobald die Grundlagen des Bergbaus erforscht sind. Dafür reicht ein Forschungslabor aus Eisen, siehe [[Forschung]].

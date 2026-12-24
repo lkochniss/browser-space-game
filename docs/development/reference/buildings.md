@@ -26,7 +26,7 @@ description: "Ist-Stand: Buildings"
 | `PROBE_LAB` | 200 IRON_ORE, 100 SILICON, 50 COPPER_ORE | 15 | 30 min | 2 | ja | -10 | 0 | `astronomy` 1 |
 | `RECYCLING_PLANT` | 250 IRON_ORE, 100 COPPER_ORE, 80 SILICON | 10 | 30 min | 2 | ja | -6 | 100 | `recycling` 1 |
 | `TELESCOPE` | 150 IRON_ORE, 200 SILICON, 100 COPPER_ORE | 10 | 45 min | 2 | ja | -10 | 0 | `astronomy` 1 |
-| `RESEARCH_LAB` | 200 IRON_ORE, 100 SILICON, 50 COPPER_ORE | 15 | 45 min | 3 | ja | -10 | 0 | frei |
+| `RESEARCH_LAB` | 200 IRON_ORE (Upgrade-Basis siehe unten) | 15 | 45 min | 3 | ja | -10 | 0 | frei |
 | `WAREHOUSE` | 100 IRON_ORE, 50 COAL | 5 | 15 min | 1 | nein | -1 | 500 | frei |
 | `WATER_RECLAIMER` | 100 IRON_ORE | 5 | 15 min | 1 | nein | -1 | 0 | frei |
 | `AGRI_DOME` | 100 IRON_ORE | 5 | 15 min | 1 | nein | -1 | 0 | frei |
@@ -56,6 +56,10 @@ Pop-Cap je Level: `HQ` +25, `HUB` +100, `HOSPITAL` +20. `CULTURAL_CENTER` +2 %/L
 `TEMPLE` hat noch keinen Effekt. Strom erzeugt nur `HUB` (`50 + 25 × Level`).
 
 Bauzeit und Kosten skalieren mit `2^aktuellesLevel` (ab Level 20 zusätzlich Kosten-Soft-Cap).
+
+Ausnahme `RESEARCH_LAB` (T-251): Der Neubau kostet nur Eisen, damit Forschung vom Spielstart aus erreichbar ist.
+Upgrades skalieren von einer eigenen Basis (200 IRON_ORE, 100 SILICON, 50 COPPER_ORE), L1 auf L2 kostet also
+400 / 200 / 100. Reparaturkosten leiten sich vom Neubau ab und sind damit auf jedem Level reine Eisenkosten.
 
 ## Bauprozess (T-009 + T-062)
 

@@ -212,8 +212,8 @@ readonly class DemoSession
         // T-082e Resource-Buff für Day-1-Komfort:
         //   IRON_ORE   3000 — Tier-0-Bauten + Upgrades + Forschung
         //   COAL        800 — HUB/Forschung-Cost-Buffer
-        //   COPPER_ORE  400 — RESEARCH_LAB + astronomy/shipbuilding/recycling
-        //   SILICON     300 — RESEARCH_LAB + ftl_tier_1
+        //   COPPER_ORE  400 — Lab-Upgrade + astronomy/shipbuilding/recycling
+        //   SILICON     300 — Lab-Upgrade + ftl_tier_1
         //   IRON_BAR    200 — shipbuilding-Forschung-Cost-Anteil
         //   W/F/O      1500 — ~30 Ticks Buffer bei 50 Pop, deckt bis Producer steht
         $boosts = [

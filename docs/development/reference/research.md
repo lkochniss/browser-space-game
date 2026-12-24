@@ -223,7 +223,8 @@ Alle extenden `\DomainException`. Validation vor Mutation — kein State-Change 
 
 ## RESEARCH_LAB-Building
 
-Cost: 200 IRON_ORE + 100 SILICON + 50 COPPER_ORE + 15 pop
+Cost L1: 200 IRON_ORE + 15 pop (T-251)
+Upgrades: (200 IRON_ORE + 100 SILICON + 50 COPPER_ORE + 15 pop) × 2^level
 Duration: 45min × 2^level
 
 `Planet::getResearchLabLevel($now)` Helper liefert höchstes Level eines fertigen

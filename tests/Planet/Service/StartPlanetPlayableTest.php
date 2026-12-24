@@ -17,6 +17,8 @@ use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
+use App\Research\Command\StartResearchCommand;
+use App\Research\Repository\PlayerResearchRepository;
 use App\Resource\ValueObject\ResourceType;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tick\Service\TimeAdvanceService;
@@ -163,6 +165,26 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         return array_values($planet->getBuildings()
             ->filter(static fn (Building $b): bool => $b->getType() === $type)
             ->toArray());
+    }
+
+    public function test_player_can_build_the_lab_and_research_basic_mining(): void
+    {
+        $player = $this->claimFreshPlayer();
+        $bus = self::getContainer()->get(CommandBusInterface::class);
+
+        $bus->dispatch(new BuildBuildingCommand($this->planet($player)->getId(), BuildingType::RESEARCH_LAB));
+        $this->tick($player, 4);
+        $bus->dispatch(new StartResearchCommand($player->getId(), 'basic_mining'));
+        $this->tick($player, 2);
+
+        $research = self::getContainer()->get(PlayerResearchRepository::class)
+            ->findOneByPlayerAndSlug($this->reload($player), 'basic_mining');
+        self::assertSame(1, $research?->getLevel());
+    }
+
+    private function reload(Player $player): Player
+    {
+        return self::getContainer()->get(PlayerRepository::class)->find($player->getId());
     }
 
     private function claimFreshPlayer(): Player
