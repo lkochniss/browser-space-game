@@ -755,7 +755,8 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
 
     private function planet(Player $player): Planet
     {
-        return $player->getPlanets()->first();
+        // Ein Tick lädt alles neu (T-209), vorher geholte Objekte sind danach veraltet.
+        return $this->reload($player)->getPlanets()->first();
     }
 
     private function tick(Player $player, int $ticks): void

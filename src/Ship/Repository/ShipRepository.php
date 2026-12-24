@@ -20,10 +20,12 @@ class ShipRepository extends ServiceEntityRepository
     }
 
     /**
+     * Das älteste zuerst: reicht der Vorrat nicht für alle, wird es zuerst versorgt.
+     *
      * @return list<Ship>
      */
     public function findByPlanet(Planet $planet): array
     {
-        return $this->findBy(['planet' => $planet], ['id' => 'ASC']);
+        return $this->findBy(['planet' => $planet], ['finishedAt' => 'ASC', 'id' => 'ASC']);
     }
 }

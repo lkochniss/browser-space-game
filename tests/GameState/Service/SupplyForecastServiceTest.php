@@ -271,12 +271,13 @@ final class SupplyForecastServiceTest extends IntegrationTestCase
         self::assertSame($expected, $this->warnings($home)[$limiting][0]);
         for ($tick = 1; $tick <= $expected; $tick++) {
             $time->advance($player->getId(), 900);
+            $home = $this->em->find(Planet::class, $home->getId());
             self::assertSame($cap, $home->getPopulation()->getTotal(), 'shortage in tick ' . $tick);
             self::assertSame($expected - $tick, $this->warnings($home, $clock->now())[$limiting][0]);
         }
 
         $time->advance($player->getId(), 900);
-        self::assertLessThan($cap, $home->getPopulation()->getTotal());
+        self::assertLessThan($cap, $this->em->find(Planet::class, $home->getId())->getPopulation()->getTotal());
     }
 
     /**

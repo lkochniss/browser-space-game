@@ -24,7 +24,8 @@ final readonly class SalvagingShipRepository
     {
         return $this->shipRepository->createQueryBuilder('s')
             ->where('s.salvageTargetPoiId IS NOT NULL')
-            ->orderBy('s.id', 'ASC')
+            ->orderBy('s.finishedAt', 'ASC')
+            ->addOrderBy('s.id', 'ASC')
             ->getQuery()
             ->getResult();
     }

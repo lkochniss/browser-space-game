@@ -58,6 +58,17 @@ readonly class WorldTickStore
         ) === 1;
     }
 
+    /**
+     * Sperrt den Stand bis zum Ende der laufenden Transaktion, ohne ihn zu ändern.
+     */
+    public function lock(): void
+    {
+        $this->connection->executeStatement(
+            'UPDATE world_ticks SET last_tick = last_tick WHERE id = ?',
+            [WorldTicks::ID],
+        );
+    }
+
     private function find(): ?WorldTickState
     {
         $row = $this->connection->fetchAssociative(

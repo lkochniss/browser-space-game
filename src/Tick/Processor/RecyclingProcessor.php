@@ -52,6 +52,7 @@ readonly class RecyclingProcessor implements TickProcessorInterface
             return;
         }
 
+        $this->randomizer->useScope('recycling:' . $planet->getId());
         $unitsBudget = $totalLevel * self::UNITS_PER_LEVEL;
 
         // Konsumiere Debris-Items in Reihenfolge LOW → MEDIUM → HIGH

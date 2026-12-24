@@ -34,6 +34,7 @@ use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tick\Engine\TickEngine;
+use App\Tick\Exception\TickAlreadyProcessedException;
 use App\Tick\Service\TimeAdvanceService;
 use App\Tick\Service\WorldTickService;
 use App\Tick\Service\WorldTickStore;
@@ -197,6 +198,66 @@ final class WorldTickServiceTest extends IntegrationTestCase
         self::assertFalse($this->store->claim(1));
         self::assertTrue($this->store->claim(2));
         self::assertSame(2, $this->store->get()->lastTick);
+    }
+
+    public function test_a_tick_taken_by_another_process_stops_the_call_and_books_nothing_twice(): void
+    {
+        $ran = [];
+        $service = $this->service($this->engine(function (Player $player, DateTimeImmutable $at) use (&$ran): void {
+            $ran[] = $at->format('H:i');
+            // Ein anderer Prozess kommt diesem Aufruf beim zweiten Tick zuvor.
+            self::assertTrue($this->store->claim(2));
+        }));
+
+        try {
+            $service->advanceTo($this->at('13:00:00'), $this->playerId);
+            self::fail('Der belegte Tick muss den Aufruf beenden.');
+        } catch (TickAlreadyProcessedException $e) {
+            self::assertSame(2, $e->tick);
+        }
+        self::getContainer()->get(DiscardChanges::class)->__invoke();
+
+        self::assertSame(['12:15'], $ran);
+        self::assertSame(2, $this->store->get()->lastTick);
+        // Danach geht es mit dem nächsten offenen Tick weiter.
+        self::assertSame(2, $this->service()->advanceTo($this->at('13:00:00'), $this->playerId)->ticksProcessed);
+        self::assertSame(4, $this->store->get()->lastTick);
+    }
+
+    public function test_stock_changed_by_another_process_after_loading_is_not_overwritten(): void
+    {
+        $home = $this->em->find(Planet::class, $this->homeId);
+        $before = $home->getResourceAmount(ResourceType::IRON_ORE);
+        self::assertGreaterThan(100, $before);
+        $this->setIronBehindDoctrine(100);
+
+        $this->service()->advanceTo($this->at('12:15:00'), $this->playerId);
+
+        // Die Start-Mine fördert 50 je Tick.
+        self::assertSame(150, $this->em->find(Planet::class, $this->homeId)->getResourceAmount(ResourceType::IRON_ORE));
+    }
+
+    public function test_every_tick_reads_the_stock_again(): void
+    {
+        $seen = [];
+        $service = $this->service($this->engine(function () use (&$seen): void {
+            $seen[] = $this->em->find(Planet::class, $this->homeId)->getResourceAmount(ResourceType::IRON_ORE);
+            $this->setIronBehindDoctrine(100 + count($seen));
+        }));
+        $this->setIronBehindDoctrine(100);
+
+        $service->advanceTo($this->at('12:45:00'), $this->playerId);
+
+        self::assertSame([100, 101, 102], $seen);
+    }
+
+    private function setIronBehindDoctrine(int $amount): void
+    {
+        $changed = $this->em->getConnection()->executeStatement(
+            'UPDATE resources SET amount = ? WHERE planet_id = ? AND type = ?',
+            [$amount, (string) $this->homeId, ResourceType::IRON_ORE->value],
+        );
+        self::assertSame(1, $changed);
     }
 
     public function test_starting_twice_keeps_start_and_seed(): void

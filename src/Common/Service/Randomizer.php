@@ -13,15 +13,31 @@ namespace App\Common\Service;
 class Randomizer
 {
     private ?\Random\Randomizer $seeded = null;
+    private ?string $seed = null;
 
     /**
      * T-209: Ab jetzt eine feste Zahlenfolge aus diesem Seed, mit `null` wieder echter Zufall.
      */
     public function useSeed(?string $seed): void
     {
-        $this->seeded = $seed === null
-            ? null
-            : new \Random\Randomizer(new \Random\Engine\Xoshiro256StarStar(hash('sha256', $seed, true)));
+        $this->seed = $seed;
+        $this->seeded = $seed === null ? null : self::sequence($seed);
+    }
+
+    /**
+     * Eigene Zahlenfolge für einen Planeten oder Spieler: seine Würfe hängen nicht davon ab, wer
+     * vorher gewürfelt hat. Ohne Seed ohne Wirkung.
+     */
+    public function useScope(string $scope): void
+    {
+        if ($this->seed !== null) {
+            $this->seeded = self::sequence($this->seed . ':' . $scope);
+        }
+    }
+
+    private static function sequence(string $seed): \Random\Randomizer
+    {
+        return new \Random\Randomizer(new \Random\Engine\Xoshiro256StarStar(hash('sha256', $seed, true)));
     }
 
     public function intBetween(int $min, int $max): int

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tick\Engine;
 
 use App\GameState\Model\GameState;
-use App\Planet\Model\Planet;
 use App\Player\Model\Player;
 use App\Tick\Interface\TickProcessorInterface;
 use DateTimeImmutable;
@@ -39,14 +38,15 @@ class TickEngine
 
     /**
      * Alle Processors für alle Planeten des Spielers. Transaktion und Flush macht der Aufrufer.
+     *
+     * Ein Processor läuft für alle Planeten, dann der nächste: stirbt ein Schiff auf der Kolonie, verliert
+     * die Heimat Bevölkerung. So hängt das Ergebnis nicht davon ab, welcher Planet zuerst dran ist.
      */
     public function process(Player $player, DateTimeImmutable $now): void
     {
         $planets = $player->getPlanets()->toArray();
-        // Feste Reihenfolge: Planeten beeinflussen sich über gebundene Bevölkerung und den Zufall.
-        usort($planets, static fn (Planet $a, Planet $b): int => (string) $a->getId() <=> (string) $b->getId());
-        foreach ($planets as $planet) {
-            foreach ($this->processors as $processor) {
+        foreach ($this->processors as $processor) {
+            foreach ($planets as $planet) {
                 $processor->process($planet, $now);
             }
         }

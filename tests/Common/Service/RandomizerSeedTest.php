@@ -20,6 +20,24 @@ final class RandomizerSeedTest extends TestCase
         self::assertLessThanOrEqual(1000, max($first));
     }
 
+    public function test_a_scope_rolls_the_same_no_matter_who_rolled_before(): void
+    {
+        $randomizer = new Randomizer();
+        $roll = static function (string $scope) use ($randomizer): array {
+            $randomizer->useScope($scope);
+
+            return array_map(static fn (): int => $randomizer->intBetween(1, 1000), range(1, 20));
+        };
+
+        $randomizer->useSeed('welt:1');
+        [$a, $b] = [$roll('a'), $roll('b')];
+        $randomizer->useSeed('welt:1');
+        [$b2, $a2] = [$roll('b'), $roll('a')];
+
+        self::assertSame([$a, $b], [$a2, $b2]);
+        self::assertNotSame($a, $b);
+    }
+
     public function test_without_seed_chance_is_real_again(): void
     {
         $randomizer = new Randomizer();

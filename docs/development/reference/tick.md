@@ -8,8 +8,8 @@ description: "Ist-Stand: Tick-System"
 
 ## TickEngine
 
-`TickEngine::process(Player, DateTimeImmutable $now)` ruft für jeden Planeten des Spielers (nach ID sortiert)
-alle Processors auf (`_instanceof`-Tag, `tagged_iterator app.tick_processor`), ohne eigene Transaktion.
+`TickEngine::process(Player, DateTimeImmutable $now)` ruft jeden Processor für alle Planeten des
+Spielers auf, dann den nächsten (`_instanceof`-Tag, `tagged_iterator app.tick_processor`), ohne eigene Transaktion.
 `TickEngine::run(GameState)` ist ein einzelner Tick ohne Nummer in eigener Transaktion, für Tests und Simulation.
 Das Spiel tickt über die [Welt-Ticks](#welt-ticks-t-209).
 
@@ -45,12 +45,14 @@ der Tabelle `world_ticks` (eine Zeile, `id = 1`): `started_at` (Unix-Zeit), `las
 eigene Transaktion:
 
 1. Tick belegen (`WorldTickStore::claim()`, atomares `UPDATE`). Hat ein anderer Prozess ihn schon verarbeitet:
-   `TickAlreadyProcessedException`, nichts wird gebucht.
+   `TickAlreadyProcessedException`, nichts wird gebucht. Danach alles neu laden (`EntityManager::clear()`), damit
+   kein Tick auf Beständen rechnet, die ein anderer Prozess inzwischen geändert hat.
 2. Aufträge in Echtzeit, die bis zur Tick-Zeit fällig sind: Flottenankunft, Forschung, Training.
 3. Bergung (`SalvageProcessor`).
-4. Je Spieler (nach ID): Processors, dann Teleskop.
+4. Je Spieler: Processors, dann Teleskop.
 
-Nach dem letzten Tick laufen die Aufträge aus Schritt 2 noch bis `$now`. Bergung und Teleskop laufen **nur** im Tick.
+Nach dem letzten Tick laufen die Aufträge aus Schritt 2 noch bis `$now`, ebenfalls unter Sperre und neu geladen.
+Vorher geholte Entities sind nach dem Aufruf nicht mehr verwaltet: neu laden, Ungespeichertes geht verloren. Bergung und Teleskop laufen **nur** im Tick.
 
 - **Gleichheit:** `1 × 24 h` ergibt denselben Zustand wie `96 × 15 min` oder ungleiche Schritte. Zweimal dieselbe
   Zeit oder eine frühere ändert nichts. Neue globale Services müssen `$now` als Parameter nehmen und nicht
@@ -63,9 +65,10 @@ Nach dem letzten Tick laufen die Aufträge aus Schritt 2 noch bis `$now`. Bergun
   höchstens 768 Ticks (`MAX_TICKS_PER_CALL`, 8 Tage), etwa nach langer Abwesenheit. Der Rest steht in
   `TimeAdvanceResult::$ticksPending` und läuft beim nächsten Vorspulen.
 - **Dauer** (gemessen 2026-12-24, SQLite-Datei): rund 10 ms je Tick, vor allem das Schreiben der Transaktion.
-  +1 Tag etwa 1 s, +7 Tage etwa 6 bis 7 s (1 bis 5 Planeten).
+  +1 Tag etwa 1 bis 1,5 s, +7 Tage etwa 7 bis 10 s (1 bis 5 Planeten). Das Query-Protokoll von Doctrine ist
+  abgeschaltet (`profiling: false`), sonst reicht der Speicher im Debug-Modus nicht für 7 Tage.
 - **Zufall:** `Randomizer::useSeed()` bekommt vor jedem Tick `<Welt-Seed>:<Tick-Nummer>`, danach gilt wieder echter
-  Zufall. Kampf und Galaxie-Erzeugung laufen außerhalb der Ticks und nutzen den Seed nicht.
+  Zufall. `useScope()` gibt jedem Planeten (Recycling) und Spieler (Teleskop) eine eigene Folge. Kampf und Galaxie-Erzeugung laufen außerhalb der Ticks und nutzen den Seed nicht.
 - **Beginn:** beim Anlegen des Spielstands. Ältere Demo-Spielstände bekommen die Tabelle beim ersten Laden, gezählt
   wird ab dann (keine Ticks für die Zeit davor). Sonst beginnt die Zählung beim ersten Vorspulen.
 - **Auslöser** ist zurzeit nur das Vorspulen. Es holt auch die Ticks nach, die durch die echte Zeit fällig wurden.
@@ -74,7 +77,9 @@ Nach dem letzten Tick laufen die Aufträge aus Schritt 2 noch bis `$now`. Bergun
 ## Tick-Reihenfolge (Ist-Stand)
 
 Die Reihenfolge ist explizit gesetzt: jeder Processor trägt `#[AsTaggedItem(priority: N)]`, die höhere
-Priorität läuft früher. Die Engine arbeitet alle Processors für einen Planeten ab, dann den nächsten.
+Priorität läuft früher. Die Engine lässt einen Processor für alle Planeten laufen, dann
+den nächsten. Das Ergebnis hängt deshalb nicht von der Reihenfolge der Planeten ab, auch wenn ein Schiffsverlust auf
+der Kolonie die Bevölkerung der Heimat senkt. Reicht Vorrat nicht für alle Schiffe, kommt das ältere zuerst.
 
 | Priorität | Processor | Aufgabe |
 |-----------|-----------|---------|

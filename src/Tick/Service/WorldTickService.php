@@ -50,6 +50,8 @@ readonly class WorldTickService
      * Holt alle Ticks bis zu dieser Spielzeit nach. Jeder Tick hat eine eigene Transaktion: bricht
      * einer ab, bleiben die vorigen gespeichert, und der nächste Aufruf macht bei ihm weiter.
      *
+     * Vorher geladene Entities sind danach nicht mehr verwaltet, Ungespeichertes geht verloren.
+     *
      * @param PlayerId $reportFor für diesen Spieler zählen Entdeckungen und Forschungen im Ergebnis
      */
     public function advanceTo(DateTimeImmutable $now, PlayerId $reportFor): TimeAdvanceResult
@@ -60,21 +62,23 @@ readonly class WorldTickService
         $lastDue = $state->lastDueTick($now->getTimestamp(), $interval);
         $lastToRun = min($lastDue, $state->lastTick + self::MAX_TICKS_PER_CALL);
 
-        $players = $this->playerRepository->findBy([], ['id' => 'ASC']);
         $counts = ['fleets' => 0, 'salvages' => 0, 'systems' => 0, 'research' => 0, 'crew' => 0];
 
         for ($tick = $state->lastTick + 1; $tick <= $lastToRun; ++$tick) {
-            $this->em->wrapInTransaction(function () use ($tick, $state, $interval, $now, $players, $reportFor, &$counts): void {
+            $this->em->wrapInTransaction(function () use ($tick, $state, $interval, $now, $reportFor, &$counts): void {
                 if (!$this->store->claim($tick)) {
                     throw new TickAlreadyProcessedException($tick);
                 }
-                $this->runTick($tick, $state, $this->timeOf($tick, $state, $interval, $now), $players, $reportFor, $counts);
+                $this->runTick($tick, $state, $this->timeOf($tick, $state, $interval, $now), $this->reloadPlayers(), $reportFor, $counts);
             });
         }
 
         $pending = max(0, $lastDue - max($lastToRun, $state->lastTick));
         if ($pending === 0) {
-            $this->completeOrders($now, $players, $reportFor, $counts);
+            $this->em->wrapInTransaction(function () use ($now, $reportFor, &$counts): void {
+                $this->store->lock();
+                $this->completeOrders($now, $this->reloadPlayers(), $reportFor, $counts);
+            });
         }
 
         return new TimeAdvanceResult(
@@ -87,6 +91,19 @@ readonly class WorldTickService
             ticksProcessed: max(0, $lastToRun - $state->lastTick),
             ticksPending: $pending,
         );
+    }
+
+    /**
+     * Verwirft alles Geladene. Erst nach claim() oder lock() aufrufen: vorher könnte ein anderer
+     * Prozess noch buchen, und dieser Tick schriebe veraltete Bestände zurück.
+     *
+     * @return list<Player>
+     */
+    private function reloadPlayers(): array
+    {
+        $this->em->clear();
+
+        return $this->playerRepository->findBy([], ['id' => 'ASC']);
     }
 
     /**

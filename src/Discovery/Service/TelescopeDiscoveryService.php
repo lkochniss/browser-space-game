@@ -82,6 +82,7 @@ readonly class TelescopeDiscoveryService
         }
 
         $reveal = min($totalLevel, count($unknown));
+        $this->randomizer->useScope('telescope:' . $player->getId());
         // Random-pick: shuffle via Randomizer-driven Fisher-Yates auf Indexes
         $indexes = range(0, count($unknown) - 1);
         for ($i = count($indexes) - 1; $i > 0; $i--) {

@@ -21,6 +21,7 @@ use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
 use App\Planet\ValueObject\PlanetSize;
 use App\Planet\ValueObject\PlanetType;
+use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\Service\StockLedger;
@@ -33,8 +34,10 @@ use App\Ship\Command\UnloadCargoCommand;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
+use App\Tick\Engine\TickEngine;
 use App\Tick\Service\TimeAdvanceService;
 use DateTimeImmutable;
+use Doctrine\Common\Collections\ArrayCollection;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
@@ -213,6 +216,35 @@ final class StockBookingE2ETest extends IntegrationTestCase
 
         // Danach laufen weitere Ticks.
         $this->advance(900);
+    }
+
+    /** @return iterable<string, array{bool}> */
+    public static function planetOrders(): iterable
+    {
+        yield 'home first' => [false];
+        yield 'home last' => [true];
+    }
+
+    /** T-209: Die Heimat wächst vor dem Verlust, egal welcher Planet zuerst dran ist. */
+    #[DataProvider('planetOrders')]
+    public function test_a_ship_loss_does_not_depend_on_the_planet_order(bool $reverse): void
+    {
+        $shipId = $this->buildShip(ShipType::TRANSPORT_SMALL);
+        $crew = $this->ship($shipId)->getPopulationAssigned();
+        $berthId = $this->colony(100, oxygen: 0);
+        $this->moveShip($shipId, $berthId);
+        $this->growToCap($this->homeId);
+        $total = $this->population($this->homeId)[0];
+
+        $planets = [$this->planet($this->homeId), $this->planet($berthId)];
+        $player = $this->createStub(Player::class);
+        $player->method('getPlanets')->willReturn(new ArrayCollection($reverse ? array_reverse($planets) : $planets));
+        self::getContainer()->get(TickEngine::class)->process($player, $this->now());
+        $this->em->flush();
+        $this->em->clear();
+
+        self::assertNull($this->em->find(Ship::class, $shipId));
+        self::assertSame($total - $crew, $this->population($this->homeId)[0]);
     }
 
     public function test_colonizing_from_a_berth_away_from_home_moves_people_out_of_their_own_planets(): void

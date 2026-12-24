@@ -2,7 +2,9 @@ doctrine:
     dbal:
         url: '%env(resolve:DATABASE_URL)%'
 
-        profiling_collect_backtrace: '%kernel.debug%'
+        # T-209: Das Query-Protokoll wächst mit jedem Tick und sprengt bei langen Sprüngen den Speicher.
+        # Einen Profiler, der es anzeigt, gibt es nicht.
+        profiling: false
         use_savepoints: true
 
         # Custom UUID-based identifier types for domain ValueObjects.
