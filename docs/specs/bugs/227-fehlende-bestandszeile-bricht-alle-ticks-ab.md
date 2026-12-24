@@ -24,7 +24,9 @@ B2/B3: nach Kolonisation fehlt Wasser, Mine auf neuem Deposit hat keinen Bestand
 
 ## Decisions
 
-Noch keine, wird im Refinement entschieden.
+### 2026-12-24 · Fehlende Bestandszeile
+
+Eine fehlende Zeile zählt als Bestand 0 und wird beim ersten Buchen angelegt; keine Sonderfälle je Erzeuger. (PO)
 
 ## Open Questions
 
@@ -59,8 +61,9 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`Draft`
+`Ready`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
+- 2026-12-24 13:07 · Draft → Ready · refined: bug batch

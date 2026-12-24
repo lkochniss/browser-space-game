@@ -77,9 +77,15 @@ Volles Schüttgutlager neben leeren Versorgungslagern; alter Spielstand mit Lage
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-24 · dev · pitfall · Getrennte Arten schützen nur die Versorgung: im Schüttgut blockiert das erste Erz die späteren; Lagerregeln immer gegen die großen Vorkommen (255) prüfen.
+- 2026-12-24 · dev · fit · right: Konflikt erst in der Simulation sichtbar
+
 ## Progress Log
 
 - 2026-12-24 12:57 · created as Draft
 - 2026-12-24 12:57 · Draft → Ready · refined with user: five kinds, depot
 - 2026-12-24 12:57 · base 4346fd1
 - 2026-12-24 12:57 · Ready → In Progress · delivery started
+- 2026-12-24 13:07 · dev done: five storage kinds, depot; 255 chain still fails, ores crowd each other

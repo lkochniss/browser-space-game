@@ -89,3 +89,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 213 | opus | po | gap | Resource | Die Regel 'Lager voll' unterschied nicht zwischen Förderung und Gutschrift: vor Ready klären, was mit endlichen Vorkommen passiert. |
 | 2026-12-24 | 213 | opus | qa | pitfall | Resource | Vorratsdauer nie durch Division angeben: Wachstum erhöht Verbrauch und belegt Lager (10 m³ je Person); mit TimeAdvanceService simulieren. |
 | 2026-12-24 | 213 | opus | qa | fit | Resource | right: viele Aufrufstellen, Schema, Bevölkerungsregeln |
+| 2026-12-24 | 257 | opus | dev | pitfall | - | Getrennte Arten schützen nur die Versorgung: im Schüttgut blockiert das erste Erz die späteren; Lagerregeln immer gegen die großen Vorkommen (255) prüfen. |
+| 2026-12-24 | 257 | opus | dev | fit | - | right: Konflikt erst in der Simulation sichtbar |

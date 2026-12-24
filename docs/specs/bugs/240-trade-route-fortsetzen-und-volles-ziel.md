@@ -24,7 +24,9 @@ Eine fortgesetzte Einzelfahrt wird zur Dauerroute, bei vollem Ziel wartet die Ro
 
 ## Decisions
 
-Noch keine, wird im Refinement entschieden.
+### 2026-12-24 · Einzelfahrt und volles Ziel
+
+Fortsetzen ändert die Art der Route nicht. Bei vollem Ziel wartet die Route mit der restlichen Fracht an Bord. (PO)
 
 ## Open Questions
 
@@ -58,8 +60,9 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`Draft`
+`Ready`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
+- 2026-12-24 13:07 · Draft → Ready · refined: bug batch

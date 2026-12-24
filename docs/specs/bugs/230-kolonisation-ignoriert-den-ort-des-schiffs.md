@@ -24,11 +24,13 @@ B7: am Ziel unmöglich, vom Heimatplaneten aus sofort und ohne System- oder Erku
 
 ## Decisions
 
-Noch keine, wird im Refinement entschieden.
+### 2026-12-24 · Nur Ankunft
+
+Kolonisieren geht nur mit dem Schiff am Ziel; eine Sondenpflicht kommt erst mit dem Ausbau der Erkundung. Verworfen: sofort Pflicht. (User)
 
 ## Open Questions
 
-- Braucht Kolonisation vorher eine Sonde (Konzept im Wiki)? Empfehlung: ja, sobald Sonden wirken; bis dahin nur Ankunft.
+None
 
 ## Acceptance Criteria
 
@@ -59,8 +61,9 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`Draft`
+`Ready`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
+- 2026-12-24 13:07 · Draft → Ready · refined: bug batch
