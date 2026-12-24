@@ -47,9 +47,16 @@ None
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-24 · dev · pitfall · DemoSession::reset() wirft außerhalb demo/test; compose setzt APP_ENV=dev: Web-Demo nur mit -e APP_ENV=demo.
+- 2026-12-24 · dev · pitfall · WebTestCase mit SQLite im Speicher verliert die DB beim Kernel-Reboot: $client->disableReboot().
+- 2026-12-24 · dev · fit · right: kleines Gerüst
+
 ## Progress Log
 
 - 2026-12-24 09:30 · für die erste Web-Demo überarbeitet
 - 2026-12-24 10:57 · Draft → Ready · refined with user: demo block
 - 2026-12-24 11:05 · base 3a1289b, dev in worktree
 - 2026-12-24 11:05 · Ready → In Progress · delivery started
+- 2026-12-24 11:06 · dev done: HomeController, German layout with message area, handbook command

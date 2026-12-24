@@ -21,3 +21,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 198 | opus | tester | pitfall | Demo | Bevölkerungs-Cap des Startplaneten ist 225 (Basis 100 + HQ 25 + HUB 100). |
 | 2026-12-24 | 198 | opus | tester | fit | Demo | right: kleine Services, Konsolentest |
 | 2026-12-24 | 198 | opus | qa | fit | Demo | right: Extraktion |
+| 2026-12-24 | 034 | sonnet | dev | pitfall | User | DemoSession::reset() wirft außerhalb demo/test; compose setzt APP_ENV=dev: Web-Demo nur mit -e APP_ENV=demo. |
+| 2026-12-24 | 034 | sonnet | dev | pitfall | User | WebTestCase mit SQLite im Speicher verliert die DB beim Kernel-Reboot: $client->disableReboot(). |
+| 2026-12-24 | 034 | sonnet | dev | fit | User | right: kleines Gerüst |
