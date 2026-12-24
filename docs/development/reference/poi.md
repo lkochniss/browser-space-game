@@ -41,7 +41,9 @@ nicht mehr nur `AsteroidField`.
 
 - Map `asteroid_contents: array<ResourceType-value, int>` als JSON
 - Nur **FINITE-Resources** (Erze) erlaubt
-- Galaxy-Init: 0-2 pro System, 1-3 zufällige Erze, 500-2000 Amount
+- Galaxy-Init: 0-2 pro System, 1-3 zufällige Erze, je 200.000-500.000 Einheiten (T-255)
+- Laufzeit mit einem Bergungsschiff (50 je Minute): etwa 3 bis 7 Tage je Rohstoff, mit drei Rohstoffen bis
+  etwa 3 Wochen
 
 ## DebrisField (T-021)
 

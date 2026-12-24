@@ -25,15 +25,15 @@ Planet (Entity)
 
 7 Typen mit Wirkung auf Renewable-Verbrauch und Deposit-Generierung.
 
-| Type | W-Verbrauch | F-Verbrauch | Base-Deposits |
-|------|-------------|-------------|---------------|
-| `TERRAN` | 1.0× | 1.0× | 500 IRON_ORE + 300 COAL |
-| `BARREN` | 1.0× | 1.5× | 1500 IRON_ORE + 800 COPPER_ORE |
-| `ICE` | 0.5× | 1.2× | 400 SILICON |
+| Type | W-Verbrauch | F-Verbrauch | Vorkommen |
+|------|-------------|-------------|-----------|
+| `TERRAN` | 1.0× | 1.0× | IRON_ORE, COAL |
+| `BARREN` | 1.0× | 1.5× | IRON_ORE, COPPER_ORE |
+| `ICE` | 0.5× | 1.2× | SILICON |
 | `GAS_GIANT` | 1.0× | 1.0× | (keine festen Deposits) |
-| `OCEAN` | 0.5× | 1.0× | 600 ALUMINUM_ORE |
-| `VOLCANIC` | 1.3× | 1.2× | 500 URANIUM_ORE + 800 IRON_ORE |
-| `DESERT` | 1.5× | 1.5× | 1000 SILICON + 300 TITANIUM_ORE |
+| `OCEAN` | 0.5× | 1.0× | ALUMINUM_ORE |
+| `VOLCANIC` | 1.3× | 1.2× | URANIUM_ORE, IRON_ORE |
+| `DESERT` | 1.5× | 1.5× | SILICON, TITANIUM_ORE |
 
 `PlanetType::getConsumptionMultiplier(ResourceType)` → multipliziert in `PopulationConsumptionProcessor`.
 `PlanetType::generateDeposits(PlanetSize)` → liefert finale Deposit-Map (mit Size-Multi).
@@ -48,13 +48,27 @@ Planet (Entity)
 | `LARGE` | 1.5 |
 | `HUGE` | 2.0 |
 
-`PlanetSize::getDepositMultiplier()` skaliert die Base-Deposits aus `PlanetType::getBaseDeposits()`.
+`PlanetSize::getDepositMultiplier()` skaliert die Mengen aus `PlanetType::getBaseDeposits()` (siehe unten, T-255).
 
 ## Generierung
 
 - **Start-Planet:** hard `TERRAN + MEDIUM`. Onboarding-Predictability.
 - **Andere Planeten in Galaxy:** random Type + random Size via `array_rand()`.
-- **Deposit-Generation:** automatisch via `Type::generateDeposits(Size)` für non-Start-Planets. Start-Planet bekommt fix 2400 IRON_ORE, 600 COAL, 500 COPPER_ORE und 300 SILICON als Deposit, unabhängig von den TERRAN-Base-Deposits.
+- **Deposit-Generation:** automatisch via `Type::generateDeposits(Size)` für non-Start-Planets. Start-Planet bekommt IRON_ORE, COAL, COPPER_ORE und SILICON in der Menge eines mittelgroßen Planeten.
+
+## Laufzeit der Vorkommen (T-255)
+
+`ResourceProductionConfig::getDepositAmount(R)` = Basisförderung je Tick × 350.400. Das gilt für MEDIUM,
+die Größe multipliziert (TINY 0.5 bis HUGE 2.0). Ein Tick sind 15 Minuten, ein Jahr 35.040 Ticks.
+
+| Mine (MEDIUM, ohne Boni) | Laufzeit |
+|--------------------------|----------|
+| Stufe 1 | 10 Jahre |
+| Stufe 5 | 2 Jahre |
+| Stufe 20 | ein halbes Jahr |
+
+Mining-Boni und mehrere Minen verkürzen die Laufzeit. Bestehende Spielstände behalten ihre Mengen.
+Asteroidenfelder: [poi.md](poi.md#asteroidfield-t-020).
 
 ## Pop-Cap
 

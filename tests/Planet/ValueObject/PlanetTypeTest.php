@@ -46,25 +46,25 @@ final class PlanetTypeTest extends TestCase
     {
         $deposits = PlanetType::TERRAN->generateDeposits(PlanetSize::MEDIUM);
 
-        self::assertSame(500, $deposits[ResourceType::IRON_ORE->value]);
-        self::assertSame(300, $deposits[ResourceType::COAL->value]);
+        self::assertSame(3_504_000, $deposits[ResourceType::IRON_ORE->value]);
+        self::assertSame(5_256_000, $deposits[ResourceType::COAL->value]);
     }
 
     public function test_huge_size_doubles_deposits(): void
     {
         $deposits = PlanetType::TERRAN->generateDeposits(PlanetSize::HUGE);
 
-        self::assertSame(1000, $deposits[ResourceType::IRON_ORE->value]);
-        self::assertSame(600, $deposits[ResourceType::COAL->value]);
+        self::assertSame(7_008_000, $deposits[ResourceType::IRON_ORE->value]);
+        self::assertSame(10_512_000, $deposits[ResourceType::COAL->value]);
     }
 
     public function test_tiny_size_halves_deposits(): void
     {
         $deposits = PlanetType::BARREN->generateDeposits(PlanetSize::TINY);
 
-        // 1500 * 0.5 = 750, 800 * 0.5 = 400
-        self::assertSame(750, $deposits[ResourceType::IRON_ORE->value]);
-        self::assertSame(400, $deposits[ResourceType::COPPER_ORE->value]);
+        // 10 * 350400 * 0.5, 8 * 350400 * 0.5
+        self::assertSame(1_752_000, $deposits[ResourceType::IRON_ORE->value]);
+        self::assertSame(1_401_600, $deposits[ResourceType::COPPER_ORE->value]);
     }
 
     public function test_gas_giant_has_no_deposits(): void

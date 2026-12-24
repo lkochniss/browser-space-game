@@ -21,10 +21,10 @@ description: "Ist-Stand: Resources"
 
 | Enum | Wert | Kategorie | Producer | Base-Rate | Start-Amount | Deposit auf Start-Planet |
 |------|------|-----------|----------|-----------|--------------|---------------------------|
-| `IRON_ORE` | iron_ore | FINITE | `IRON_MINE` | 10.0 | 300 | 2400 |
-| `COAL` | coal | FINITE | `COAL_MINE` | 15.0 | 0 | 600 |
-| `COPPER_ORE` | copper_ore | FINITE | `COPPER_MINE` | 8.0 | 0 | 500 |
-| `SILICON` | silicon | FINITE | `SILICON_MINE` | 6.0 | 0 | 300 |
+| `IRON_ORE` | iron_ore | FINITE | `IRON_MINE` | 10.0 | 300 | 3.504.000 |
+| `COAL` | coal | FINITE | `COAL_MINE` | 15.0 | 0 | 5.256.000 |
+| `COPPER_ORE` | copper_ore | FINITE | `COPPER_MINE` | 8.0 | 0 | 2.803.200 |
+| `SILICON` | silicon | FINITE | `SILICON_MINE` | 6.0 | 0 | 2.102.400 |
 | `ALUMINUM_ORE` | aluminum_ore | FINITE | `ALUMINUM_MINE` | 8.0 | 0 | nein |
 | `TITANIUM_ORE` | titanium_ore | FINITE | `TITANIUM_MINE` | 4.0 | 0 | nein |
 | `URANIUM_ORE` | uranium_ore | FINITE | `URANIUM_MINE` | 2.0 | 0 | nein |

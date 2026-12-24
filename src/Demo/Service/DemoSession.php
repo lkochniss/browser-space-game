@@ -394,8 +394,8 @@ readonly class DemoSession
                 solarSystem: $systems[0],
                 name: 'Demo Asteroid Belt',
                 contents: [
-                    ResourceType::IRON_ORE->value => 2000,
-                    ResourceType::COAL->value => 1000,
+                    ResourceType::IRON_ORE->value => 400_000,
+                    ResourceType::COAL->value => 200_000,
                 ],
             );
             $systems[0]->addPoi($asteroid);

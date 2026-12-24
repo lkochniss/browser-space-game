@@ -8,6 +8,9 @@ use App\Resource\ValueObject\ResourceType;
 
 class ResourceProductionConfig
 {
+    /** T-255: Ein Vorkommen reicht für so viele Ticks Basisförderung (2 Jahre bei Mine Stufe 5). */
+    private const DEPOSIT_BASE_TICKS = 350_400;
+
     private array $baseProduction = [
         ResourceType::IRON_ORE->value => 10.0,
         ResourceType::COAL->value => 15.0,
@@ -29,5 +32,11 @@ class ResourceProductionConfig
     public function getBaseProduction(ResourceType $resource): float
     {
         return $this->baseProduction[$resource->value] ?? 0.0;
+    }
+
+    /** T-255: Menge eines Planeten-Vorkommens (mittelgroßer Planet). */
+    public function getDepositAmount(ResourceType $resource): int
+    {
+        return (int) ($this->getBaseProduction($resource) * self::DEPOSIT_BASE_TICKS);
     }
 }

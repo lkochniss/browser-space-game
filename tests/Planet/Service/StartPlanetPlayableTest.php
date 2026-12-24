@@ -208,10 +208,10 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         self::assertCount(1, $hubs);
         self::assertTrue($hubs[0]->isReady(self::getContainer()->get(ClockInterface::class)->now()));
         self::assertNotNull($hubs[0]->getFinishedAt());
-        self::assertSame(2400, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(600, $planet->getResourceDeposit(ResourceType::COAL)->getAmount());
-        self::assertSame(500, $planet->getResourceDeposit(ResourceType::COPPER_ORE)->getAmount());
-        self::assertSame(300, $planet->getResourceDeposit(ResourceType::SILICON)->getAmount());
+        self::assertSame(3_504_000, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(5_256_000, $planet->getResourceDeposit(ResourceType::COAL)->getAmount());
+        self::assertSame(2_803_200, $planet->getResourceDeposit(ResourceType::COPPER_ORE)->getAmount());
+        self::assertSame(2_102_400, $planet->getResourceDeposit(ResourceType::SILICON)->getAmount());
         foreach ([ResourceType::COAL, ResourceType::COPPER_ORE, ResourceType::SILICON] as $resource) {
             self::assertSame(0, $planet->getResource($resource)->getAmount());
         }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Planet\ValueObject;
 
 use App\Building\ValueObject\BuildingType;
+use App\Resource\Service\ResourceProductionConfig;
 use App\Resource\ValueObject\ResourceType;
 
 enum PlanetType: string
@@ -50,35 +51,33 @@ enum PlanetType: string
     }
 
     /**
+     * @return list<ResourceType> Rohstoffe, die dieser Planetentyp als Vorkommen hat.
+     */
+    private function getDepositResources(): array
+    {
+        return match ($this) {
+            self::TERRAN => [ResourceType::IRON_ORE, ResourceType::COAL],
+            self::BARREN => [ResourceType::IRON_ORE, ResourceType::COPPER_ORE],
+            self::ICE => [ResourceType::SILICON],
+            self::GAS_GIANT => [],
+            self::OCEAN => [ResourceType::ALUMINUM_ORE],
+            self::VOLCANIC => [ResourceType::URANIUM_ORE, ResourceType::IRON_ORE],
+            self::DESERT => [ResourceType::SILICON, ResourceType::TITANIUM_ORE],
+        };
+    }
+
+    /**
      * @return array<string, int> Map ResourceType.value → base deposit amount before size-multiplier.
      */
     public function getBaseDeposits(): array
     {
-        return match ($this) {
-            self::TERRAN => [
-                ResourceType::IRON_ORE->value => 500,
-                ResourceType::COAL->value => 300,
-            ],
-            self::BARREN => [
-                ResourceType::IRON_ORE->value => 1500,
-                ResourceType::COPPER_ORE->value => 800,
-            ],
-            self::ICE => [
-                ResourceType::SILICON->value => 400,
-            ],
-            self::GAS_GIANT => [],
-            self::OCEAN => [
-                ResourceType::ALUMINUM_ORE->value => 600,
-            ],
-            self::VOLCANIC => [
-                ResourceType::URANIUM_ORE->value => 500,
-                ResourceType::IRON_ORE->value => 800,
-            ],
-            self::DESERT => [
-                ResourceType::SILICON->value => 1000,
-                ResourceType::TITANIUM_ORE->value => 300,
-            ],
-        };
+        $config = new ResourceProductionConfig();
+        $result = [];
+        foreach ($this->getDepositResources() as $resource) {
+            $result[$resource->value] = $config->getDepositAmount($resource);
+        }
+
+        return $result;
     }
 
     /**

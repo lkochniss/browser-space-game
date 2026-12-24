@@ -76,7 +76,7 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
    - System 0 = Start-System (enthält Start-Planet)
    - System 1-4 = random PlanetType+Size, eigener seedRandomPlanet
 4. **POIs spawnen**:
-   - **AsteroidFields** (T-020): 0-2 pro System, 1-3 FINITE-Resources, 500-2000 Amount
+   - **AsteroidFields** (T-020): 0-2 pro System, 1-3 FINITE-Resources, 200.000-500.000 Amount je Rohstoff
    - **Nebulae** (T-022): 30% Chance pro System, Concealment 3-9
    - **Wormhole-Pair** (T-085): 1 Paar zwischen 2 random Systems, FTL-Tier-2-Lock
 5. **Persistieren** (`em->flush`)
@@ -91,7 +91,7 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
 | Gebäude, sofort fertig | HQ L1, HUB L1, IRON_MINE L1 |
 | Bevölkerung | 50 (Obergrenze 225) |
 | Bestand | 300 IRON_ORE, 100 WATER / FOOD / OXYGEN, COAL / COPPER_ORE / SILICON 0 |
-| Vorkommen | 2400 IRON_ORE, 600 COAL, 500 COPPER_ORE, 300 SILICON |
+| Vorkommen | 3.504.000 IRON_ORE, 5.256.000 COAL, 2.803.200 COPPER_ORE, 2.102.400 SILICON (siehe [planets.md](planets.md#laufzeit-der-vorkommen-t-255)) |
 
 - Die 300 IRON_ORE reichen für `water_reclaimer`, `agri_dome` und `atmospheric_processor` (je 100). Diese
   baut der Spieler selbst. Ohne sie ist der Startvorrat nach etwa 12 Ticks verbraucht.
@@ -99,8 +99,7 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
 - Zu jedem Vorkommen gehört eine Bestandszeile, sonst bricht der Tick mit der passenden Mine ab.
 - Die Kupfermine braucht `basic_mining`, die Siliziummine `advanced_mining`. Damit ist `RESEARCH_LAB` L2
   (400 IRON_ORE, 200 SILICON, 100 COPPER_ORE) vom Start aus erreichbar (T-252).
-- Die Eisen- und Kohle-Vorkommen sind so bemessen, dass Eisenhütte und 150 IRON_BAR für `advanced_mining`
-  bezahlbar sind.
+- Die Vorkommen reichen für Jahre (T-255) und sind im Einstieg kein Engpass.
 - **Bekannte Lücke:** Der Weg ist eng. Er braucht zwei Wasser- und zwei Nahrungsgebäude. Ein Depot ist
   nicht nötig: Wasser und Nahrung haben eigene Lager (T-257), und jedes Erz füllt höchstens
   ein Viertel des Schüttgutlagers ([Grenze je Rohstoff](buildings.md#grenze-je-rohstoff)). Dort pausiert die Mine,
@@ -138,10 +137,7 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
 | `START_GALAXY_SYSTEM_COUNT` | 5 | T-007 |
 | `START_POPULATION` | 50 | T-004 |
 | `RENEWABLE_START_AMOUNT` | 100 W/F/O | T-001 |
-| `START_IRON_DEPOSIT` | 2400 | T-252 |
-| `START_COAL_DEPOSIT` | 600 | T-252 |
-| `START_COPPER_DEPOSIT` | 500 | T-252 |
-| `START_SILICON_DEPOSIT` | 300 | T-252 |
+| `START_DEPOSITS` | IRON_ORE, COAL, COPPER_ORE, SILICON; Menge aus `ResourceProductionConfig::getDepositAmount()` | T-255 |
 | `START_IRON_STOCK` | 300 | T-222 |
 | `ASTEROID_FIELD_MAX_PER_SYSTEM` | 2 | T-020 |
 | `NEBULA_SPAWN_CHANCE_PERCENT` | 30 | T-022 |

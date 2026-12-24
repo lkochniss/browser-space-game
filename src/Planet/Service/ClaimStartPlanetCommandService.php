@@ -19,6 +19,7 @@ use App\Planet\ValueObject\PlanetType;
 use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\Model\Resource;
+use App\Resource\Service\ResourceProductionConfig;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceCategory;
 use App\Resource\ValueObject\ResourceType;
@@ -31,19 +32,22 @@ class ClaimStartPlanetCommandService
     private const RENEWABLE_START_AMOUNT = 100;
     private const START_POPULATION = 50;
     private const START_GALAXY_SYSTEM_COUNT = 5;
-    // T-252: Vorkommen reichen für Labor L2 und advanced_mining, auch wenn die Eisenhütte durchläuft
-    private const START_IRON_DEPOSIT = 2400;
-    private const START_COAL_DEPOSIT = 600;
-    private const START_COPPER_DEPOSIT = 500;
-    private const START_SILICON_DEPOSIT = 300;
+    // T-255: Menge je Vorkommen aus ResourceProductionConfig::getDepositAmount()
+    private const START_DEPOSITS = [
+        ResourceType::IRON_ORE,
+        ResourceType::COAL,
+        ResourceType::COPPER_ORE,
+        ResourceType::SILICON,
+    ];
     // T-222: Eisen für Wasser-, Nahrungs- und Sauerstoff-Gebäude
     private const START_IRON_STOCK = 300;
 
-    // T-020: 0-2 Asteroidenfelder pro System, jeweils 1-3 zufällige FINITE-Resources mit 500-2000 Amount
+    // T-020: 0-2 Asteroidenfelder pro System, jeweils 1-3 zufällige FINITE-Resources.
+    // T-255: 200.000-500.000 je Rohstoff, ein Feld hält bei 50/min Tage bis Wochen
     private const ASTEROID_FIELD_MAX_PER_SYSTEM = 2;
     private const ASTEROID_FIELD_MAX_RESOURCE_TYPES = 3;
-    private const ASTEROID_FIELD_AMOUNT_MIN = 500;
-    private const ASTEROID_FIELD_AMOUNT_MAX = 2000;
+    private const ASTEROID_FIELD_AMOUNT_MIN = 200_000;
+    private const ASTEROID_FIELD_AMOUNT_MAX = 500_000;
 
     // T-022: 30% Chance pro System für 1 Nebel mit zufälligem Concealment 3-9
     private const NEBULA_SPAWN_CHANCE_PERCENT = 30;
@@ -255,10 +259,10 @@ class ClaimStartPlanetCommandService
             $this->stock->credit($planet, $renewable, self::RENEWABLE_START_AMOUNT, $now);
         }
 
-        $this->stock->createDeposit($planet, ResourceType::IRON_ORE, self::START_IRON_DEPOSIT);
-        $this->stock->createDeposit($planet, ResourceType::COAL, self::START_COAL_DEPOSIT);
-        $this->stock->createDeposit($planet, ResourceType::COPPER_ORE, self::START_COPPER_DEPOSIT);
-        $this->stock->createDeposit($planet, ResourceType::SILICON, self::START_SILICON_DEPOSIT);
+        $production = new ResourceProductionConfig();
+        foreach (self::START_DEPOSITS as $type) {
+            $this->stock->createDeposit($planet, $type, $production->getDepositAmount($type));
+        }
 
         $this->stock->growPopulation($planet, self::START_POPULATION);
     }

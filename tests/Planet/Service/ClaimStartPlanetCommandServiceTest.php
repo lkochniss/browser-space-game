@@ -37,11 +37,11 @@ final class ClaimStartPlanetCommandServiceTest extends IntegrationTestCase
         $planet = $player->getPlanets()->first();
 
         self::assertSame(300, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(2400, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(3_504_000, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
         self::assertSame(0, $planet->getResource(ResourceType::COAL)->getAmount());
-        self::assertSame(600, $planet->getResourceDeposit(ResourceType::COAL)->getAmount());
-        self::assertSame(500, $planet->getResourceDeposit(ResourceType::COPPER_ORE)->getAmount());
-        self::assertSame(300, $planet->getResourceDeposit(ResourceType::SILICON)->getAmount());
+        self::assertSame(5_256_000, $planet->getResourceDeposit(ResourceType::COAL)->getAmount());
+        self::assertSame(2_803_200, $planet->getResourceDeposit(ResourceType::COPPER_ORE)->getAmount());
+        self::assertSame(2_102_400, $planet->getResourceDeposit(ResourceType::SILICON)->getAmount());
     }
 
     public function test_start_planet_has_three_renewables_at_100(): void
@@ -205,8 +205,8 @@ final class ClaimStartPlanetCommandServiceTest extends IntegrationTestCase
                         $type->getCategory(),
                         sprintf('Only FINITE resources allowed in asteroids, got %s', $resourceValue),
                     );
-                    self::assertGreaterThanOrEqual(500, $amount);
-                    self::assertLessThanOrEqual(2000, $amount);
+                    self::assertGreaterThanOrEqual(200_000, $amount);
+                    self::assertLessThanOrEqual(500_000, $amount);
                 }
             }
         }
