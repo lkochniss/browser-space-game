@@ -79,6 +79,61 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         self::assertSame(900, $entries[1]['params']['advance_seconds']);
     }
 
+    public function test_status_shows_supply_warnings_per_good(): void
+    {
+        $planet = $this->startWithFoodStock(200);
+
+        $output = $this->play(new DemoActionLogger($this->tmpDir), ['Status', 'Quit']);
+
+        self::assertStringContainsString('WARNUNG Wasser: Vorrat und Produktion reichen noch 60 Ticks.', $output);
+        self::assertStringContainsString('WARNUNG Nahrung: Vorrat und Produktion reichen noch 40 Ticks.', $output);
+        self::assertStringContainsString('WARNUNG Wasser: Die fertigen Versorger reichen nicht für die HUB-Grenze.', $output);
+        self::assertStringContainsString('WARNUNG Nahrung: Die fertigen Versorger reichen nicht für die HUB-Grenze.', $output);
+        self::assertSame(50, $planet->getPopulation()->getTotal());
+    }
+
+    public function test_tick_forward_shows_the_warnings_of_the_state_after_the_tick(): void
+    {
+        $planet = $this->startWithFoodStock(200);
+        $where = sprintf('(Planet %s in %s)', $planet->getId(), $planet->getSolarSystem()?->getName());
+
+        // Ohne "Status": die Zeilen stammen vom Vorspulen. Danach 54 Einwohner (Bedarf 6).
+        $output = $this->play(new DemoActionLogger($this->tmpDir), ['Tick Forward (advance time)', '+15min', 'Quit']);
+
+        self::assertStringContainsString('WARNUNG Wasser ' . $where . ': Vorrat und Produktion reichen noch 49 Ticks.', $output);
+        self::assertStringContainsString('WARNUNG Nahrung ' . $where . ': Vorrat und Produktion reichen noch 32 Ticks.', $output);
+        self::assertStringContainsString('WARNUNG Wasser ' . $where . ': Die fertigen Versorger reichen nicht für die HUB-Grenze.', $output);
+    }
+
+    public function test_the_console_shows_no_warning_for_a_supplied_planet(): void
+    {
+        $planet = $this->startWithFoodStock(300);
+        foreach ([[BuildingType::WATER_RECLAIMER, 3], [BuildingType::AGRI_DOME, 2]] as [$type, $level]) {
+            $building = new Building(\App\Building\ValueObject\BuildingId::generate(), $type, $level);
+            $building->setFinishedAt(new DateTimeImmutable('2030-01-01 12:00:00'));
+            $planet->addBuilding($building, new DateTimeImmutable('2030-01-01 12:00:00'));
+        }
+        $this->em->flush();
+
+        $output = $this->play(
+            new DemoActionLogger($this->tmpDir),
+            ['Status', 'Tick Forward (advance time)', '+15min', 'Quit'],
+        );
+
+        self::assertStringContainsString('Tick advanced by 900s', $output);
+        self::assertStringNotContainsString('WARNUNG', $output);
+    }
+
+    private function startWithFoodStock(int $food): Planet
+    {
+        self::getContainer()->get(AdjustableClock::class)->reset(new DateTimeImmutable('2030-01-01 12:00:00'));
+        $planet = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer()->getPlanets()->first();
+        $planet->getResource(ResourceType::FOOD)->setAmount($food);
+        $this->em->flush();
+
+        return $planet;
+    }
+
     public function test_upgrading_an_unfinished_building_shows_the_rejection(): void
     {
         self::getContainer()->get(AdjustableClock::class)->reset(new DateTimeImmutable('2030-01-01 12:00:00'));

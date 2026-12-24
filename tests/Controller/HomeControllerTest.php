@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller;
 
+use App\Building\Model\Building;
+use App\Building\ValueObject\BuildingId;
+use App\Building\ValueObject\BuildingType;
 use App\Demo\Service\DemoSession;
 use App\Player\Repository\PlayerRepository;
 use App\Resource\ValueObject\ResourceType;
@@ -96,5 +99,41 @@ final class HomeControllerTest extends WebTestCase
         $this->client->request('GET', '/');
         self::assertSelectorTextSame('[data-player-id]', $shown);
         self::assertCount(1, self::getContainer()->get(PlayerRepository::class)->findAll());
+    }
+
+    public function test_home_shows_supply_warnings_per_good_and_kind(): void
+    {
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $planet = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer()->getPlanets()->first();
+        $planet->getResource(ResourceType::FOOD)->setAmount(200);
+        $em->flush();
+
+        $crawler = $this->client->request('GET', '/');
+
+        self::assertSelectorTextContains('[data-supply-warning="water"][data-warning-kind="stock"]', 'WARNUNG Wasser');
+        self::assertSelectorTextContains('[data-supply-warning="water"][data-warning-kind="stock"]', 'noch 60 Ticks');
+        self::assertSelectorTextContains('[data-supply-warning="food"][data-warning-kind="stock"]', 'WARNUNG Nahrung');
+        self::assertSelectorTextContains('[data-supply-warning="food"][data-warning-kind="stock"]', 'noch 40 Ticks');
+        self::assertSelectorTextContains('[data-supply-warning="water"][data-warning-kind="cap"]', 'HUB-Grenze');
+        self::assertSelectorTextContains('[data-supply-warning="food"][data-warning-kind="cap"]', 'HUB-Grenze');
+        self::assertCount(4, $crawler->filter('[data-supply-warning]'));
+    }
+
+    public function test_home_shows_no_supply_warning_for_a_supplied_planet(): void
+    {
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $planet = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer()->getPlanets()->first();
+        $past = new \DateTimeImmutable('2000-01-01 00:00:00');
+        foreach ([[BuildingType::WATER_RECLAIMER, 3], [BuildingType::AGRI_DOME, 2]] as [$type, $level]) {
+            $building = new Building(BuildingId::generate(), $type, $level);
+            $building->setFinishedAt($past);
+            $planet->addBuilding($building, $past);
+        }
+        $em->flush();
+
+        $crawler = $this->client->request('GET', '/');
+
+        self::assertResponseStatusCodeSame(200);
+        self::assertCount(0, $crawler->filter('[data-supply-warning]'));
     }
 }
