@@ -20,11 +20,13 @@ description: "Wiederholte Partien auf jedem Planetentyp; nachjustieren, bis eine
 
 ## Context
 
-<!-- fill: current state, read from docs/development/reference first; link the pages -->
+Befunde: `docs/development/playthroughs.md`.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### 2026-12-24 · Auftrag
+
+Spielen, nachjustieren und erneut spielen, bis man mehrere Tage überlebt und Kolonien im eigenen System stehen. (User)
 
 ## Open Questions
 
@@ -32,9 +34,9 @@ description: "Wiederholte Partien auf jedem Planetentyp; nachjustieren, bis eine
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Ein simulierter Lauf vom echten Start hält nach 7 Tagen (672 Ticks) Einwohner auf der Heimat (Test)
+- [ ] Im selben Lauf steht mindestens eine Kolonie im Heimatsystem mit Einwohnern, 2 Tage nach der Gründung (Test)
+- [ ] Die Befunde jedes Laufs stehen in `docs/development/playthroughs.md`
 
 ## Manual Verification
 

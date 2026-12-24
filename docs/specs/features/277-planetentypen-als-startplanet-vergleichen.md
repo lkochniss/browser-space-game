@@ -20,11 +20,13 @@ description: "Jeder Planetentyp wird als Start und als Kolonie durchgespielt; di
 
 ## Context
 
-<!-- fill: current state, read from docs/development/reference first; link the pages -->
+Befunde: `docs/development/playthroughs.md`.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### 2026-12-24 · Auftrag
+
+Planeten mit unterschiedlichen Typen ansehen und wie gut sie zum Start klappen. (User)
 
 ## Open Questions
 
@@ -32,9 +34,8 @@ description: "Jeder Planetentyp wird als Start und als Kolonie durchgespielt; di
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Für jeden Planetentyp sind erreichte Einwohner, erster Mangel und Überleben nach 7 Tagen in `docs/development/playthroughs.md` festgehalten
+- [ ] Typen, mit denen der Start scheitert, haben ein eigenes Ticket
 
 ## Manual Verification
 

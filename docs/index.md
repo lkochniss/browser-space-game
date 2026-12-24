@@ -13,6 +13,7 @@ Handel. Spiellogik und Konsolen-Demo sind vorhanden, das Web-Frontend fehlt noch
 |---------|--------|
 | [Handbuch](development/HANDBOOK.md) | Setup, Befehle, Projektregeln |
 | [Referenz](development/reference/index.md) | Was implementiert ist (technisch) |
+| [Spielläufe](development/playthroughs.md) | Simulierte Partien, Befunde und offene Punkte |
 | [Spiel-Wiki](wiki/index.md) | Spielidee und Spielersicht |
 | [Tickets](specs/index.md) | Features, Bugs, TechDebt |
 | [ADR](development/adr/index.md) | Entscheidungen |
