@@ -102,6 +102,31 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         self::assertEquals($finishedAt, $reloaded->getFinishedAt());
     }
 
+    public function test_the_console_reports_once_what_a_full_storage_lost(): void
+    {
+        self::getContainer()->get(AdjustableClock::class)->reset(new DateTimeImmutable('2030-01-01 12:00:00'));
+        // Das Demo-Guthaben liegt über dem Lager: jede Erstattung verfällt ganz.
+        $player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
+        $planetId = $player->getPlanets()->first()->getId();
+        $building = self::getContainer()->get(CommandBusInterface::class)
+            ->dispatch(new BuildBuildingCommand($planetId, BuildingType::WATER_RECLAIMER));
+        $label = sprintf('%s Build (id=%s)', BuildingType::WATER_RECLAIMER->value, $building->getId());
+        $logger = new DemoActionLogger($this->tmpDir);
+
+        $tester = new CommandTester($this->buildCommand($logger));
+        $tester->setInputs(['Cancel Build', $label, 'Status', 'Quit']);
+        $exit = $tester->execute([]);
+        $output = preg_replace('/\s+/', ' ', $tester->getDisplay());
+
+        $lost = sprintf('50 iron_ore auf Planet %s', $planetId);
+        self::assertSame(0, $exit);
+        self::assertSame(1, substr_count($output, 'Lager voll, Überschuss verfallen:'));
+        self::assertStringContainsString('50 iron_ore auf Planet', $output);
+        $entries = $logger->readLast(10);
+        self::assertSame([$lost], $entries[0]['params']['storage_overflow']);
+        self::assertArrayNotHasKey('storage_overflow', $entries[1]['params']);
+    }
+
     public function test_reset_option_discards_an_outdated_save(): void
     {
         $session = self::getContainer()->get(DemoSession::class);

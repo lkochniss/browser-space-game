@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Demo\Service;
 
+use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandBusInterface;
 use App\Demo\Exception\OutdatedSaveException;
@@ -14,11 +15,13 @@ use App\Planet\ValueObject\PlanetId;
 use App\Player\Repository\PlayerRepository;
 use App\POI\Repository\PoiRepository;
 use App\Resource\ValueObject\ResourceType;
+use App\Ship\Command\UnloadCargoCommand;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Repository\SolarSystemRepository;
 use App\Tests\Integration\IntegrationTestCase;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use LogicException;
@@ -240,6 +243,58 @@ final class DemoSessionTest extends IntegrationTestCase
         self::assertSame([$homeId => 4], $ship->getCargo()->getPopOrigins());
         // Ein zweites Laden ändert nichts mehr
         self::assertNotNull($session->findPlayer());
+    }
+
+    public function test_upgraded_ships_keep_their_people_bound_where_213_expects_them(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $player = $session->getOrCreatePlayer();
+        $home = $player->getPlanets()->first();
+        // Kolonie mit Werft: ein dort liegendes Schiff wurde vermutlich dort gebaut.
+        $colony = Planet::generatePlanet(PlanetId::generate());
+        $yard = Building::createNewBuilding(BuildingType::SHIPYARD);
+        $yard->setFinishedAt(new DateTimeImmutable('2000-01-01'));
+        $colony->addBuilding($yard);
+        $player->claimPlanet($colony);
+        $this->em->persist($colony);
+
+        $atColony = new Ship(ShipId::generate(), ShipType::TRANSPORT_SMALL, 15, cargoVolumeCapacity: 100);
+        $atColony->setPlanet($colony);
+        $travelling = new Ship(ShipId::generate(), ShipType::TRANSPORT_SMALL, 15, cargoVolumeCapacity: 100);
+        $travelling->loadPopCargo(4);
+        $atHome = new Ship(ShipId::generate(), ShipType::TRANSPORT_SMALL, 15, cargoVolumeCapacity: 100);
+        $atHome->setPlanet($home);
+        $atHome->loadPopCargo(6);
+        // Stand vor 213: die Passagiere sind am Startplaneten gebunden.
+        $home->getPopulation()->assign(10);
+        foreach ([$atColony, $travelling, $atHome] as $ship) {
+            $this->em->persist($ship);
+        }
+        $this->em->flush();
+        [$homeId, $colonyId] = [(string) $home->getId(), (string) $colony->getId()];
+        $total = $home->getPopulation()->getTotal();
+        $this->em->clear();
+        $this->rebuildShipsAsBefore213();
+
+        $session->getOrCreatePlayer();
+        $this->em->clear();
+
+        $homeOf = fn (Ship $ship): string => (string) $this->em->find(Ship::class, $ship->getId())->getHomePlanet()?->getId();
+        self::assertSame($colonyId, $homeOf($atColony));
+        self::assertSame($homeId, $homeOf($travelling));
+        self::assertSame($homeId, $homeOf($atHome));
+        self::assertSame([], $this->em->find(Ship::class, $atColony->getId())->getCargo()->getPopOrigins());
+        self::assertSame(
+            [$homeId => 4],
+            $this->em->find(Ship::class, $travelling->getId())->getCargo()->getPopOrigins(),
+        );
+
+        // Entladen zu Hause nach dem Upgrade: frei, aber nicht verdoppelt.
+        self::getContainer()->get(CommandBusInterface::class)
+            ->dispatch(new UnloadCargoCommand($atHome->getId(), popCount: 6));
+        $this->em->clear();
+        $population = $this->em->find(Planet::class, new PlanetId($homeId))->getPopulation();
+        self::assertSame([$total, 4], [$population->getTotal(), $population->getAssigned()]);
     }
 
     public function test_tables_without_a_player_are_filled_and_keep_their_rows(): void
