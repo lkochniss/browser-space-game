@@ -59,7 +59,12 @@ Planet mit Grundlager; Bau mit 1000 Eisenbarren.
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2026-12-24 · dev · pitfall · Konsolentests mit vollem Auswahltext brechen, wenn das Label einen Zusatz bekommt (Endlosschleife bis Speicherende): Index wählen.
+- 2026-12-24 · dev · fit · right: Sparmodus
 
 ## Progress Log
 
@@ -67,3 +72,4 @@ Planet mit Grundlager; Bau mit 1000 Eisenbarren.
 - 2026-12-24 13:13 · Draft → Ready · user asked for the ticket
 - 2026-12-24 16:30 · base 3f90a2b
 - 2026-12-24 16:30 · Ready → In Progress · delivery started, lean mode
+- 2026-12-24 16:33 · In Progress → In QA · dev done, 1159 green
