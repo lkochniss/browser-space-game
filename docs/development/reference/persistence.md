@@ -12,8 +12,8 @@ Doctrine ORM 3.x klassisch + Custom UUID-Types. MySQL 8 (Prod), In-Memory SQLite
 
 Attribute-Mapping über ganz `src/`, Entities liegen unter `src/<Domain>/Model/`.
 Vollständige Liste: `bin/console doctrine:mapping:info --env=demo`. Je Entity gibt es einen UUID-Type
-(`config/packages/doctrine.yaml`, 16 Types). Ausnahme: `Common\Model\WorldClock` (`world_clock`, eine Zeile,
-Integer-ID), gelesen und geschrieben per DBAL in `StoredClock`.
+(`config/packages/doctrine.yaml`, 16 Types). Ausnahmen: `Common\Model\WorldClock` und `Tick\Model\WorldTicks` (`world_clock`, `world_ticks`, je eine Zeile,
+Integer-ID), gelesen und geschrieben per DBAL in `StoredClock` und `WorldTickStore`.
 
 ## Custom Doctrine Types
 
@@ -71,4 +71,4 @@ nicht (siehe [Bug-Tickets](../../specs/bugs/index.md)).
 
 - Kein `setBuildings/setResources/setResourceDeposits/setPlanets`-Wholesale-Setter mehr — würde Doctrine `PersistentCollection` brechen. Stattdessen `addX()`/Collection-Methoden.
 - `ClaimStartPlanetCommandService` persistiert + flusht nach Aggregat-Aufbau.
-- `ResourceProductionProcessor` mutiert in-memory; `TickEngine` umschließt den Processor-Loop in `EntityManagerInterface::wrapInTransaction()` und flusht am Ende — pro Engine-Lauf eine Transaktion (TD-060). Saubere Variante via Domain-Events (T-057) ist zukünftig möglich.
+- `ResourceProductionProcessor` mutiert in-memory; `WorldTickService` umschließt jeden Welt-Tick mit `EntityManagerInterface::wrapInTransaction()`, eine Transaktion je Tick (T-209). Saubere Variante via Domain-Events (T-057) ist zukünftig möglich.

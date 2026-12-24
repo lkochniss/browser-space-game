@@ -8,11 +8,10 @@ description: "Ist-Stand: Tick-System"
 
 ## TickEngine
 
-`TickEngine::run(GameState)` iteriert `iterable<TickProcessorInterface>` (autowired
-via `_instanceof`-Tag + `tagged_iterator app.tick_processor`) und ruft pro Player-
-Planet `processor->process(planet, $now)`.
-
-`$now = gameState.getClock()->now()`. Welche Uhr das ist, steht unter [Weltuhr](#weltuhr-t-199).
+`TickEngine::process(Player, DateTimeImmutable $now)` ruft für jeden Planeten des Spielers (nach ID sortiert)
+alle Processors auf (`_instanceof`-Tag, `tagged_iterator app.tick_processor`), ohne eigene Transaktion.
+`TickEngine::run(GameState)` ist ein einzelner Tick ohne Nummer in eigener Transaktion, für Tests und Simulation.
+Das Spiel tickt über die [Welt-Ticks](#welt-ticks-t-209).
 
 ## Weltuhr (T-199)
 
@@ -33,7 +32,44 @@ Spielzeit = echte Zeit + gespeicherter Offset. Sie läuft weiter, während das S
   einer Berechnung `$now` einmal holen und weiterreichen.
 - Keine Zeile oder keine Tabelle bedeutet Offset 0. Die Zeile entsteht beim ersten Vorspulen.
 - Vorspulen über das Jahr 9000 hinaus wird abgelehnt, weil die Datenbank nur vierstellige Jahre speichert.
-- Der Offset wird vor dem Tick gespeichert. Bricht der Tick ab, bleibt die Uhr trotzdem vorgespult.
+- Der Offset wird vor den Ticks gespeichert. Bricht ein Tick ab, bleibt die Uhr trotzdem vorgespult, der
+  nächste Aufruf holt ihn nach.
+
+## Welt-Ticks (T-209)
+
+Tick `n` ist bei `Start + n × 900 s` Spielzeit fällig, gilt für alle Spieler und läuft genau einmal. Der Stand liegt in
+der Tabelle `world_ticks` (eine Zeile, `id = 1`): `started_at` (Unix-Zeit), `last_tick`, `seed`. Zugriff nur über
+`WorldTickStore`, die Entity `WorldTicks` legt nur das Schema fest.
+
+`WorldTickService::advanceTo($now, $reportFor)` holt alle fälligen Ticks chronologisch nach. Jeder Tick ist eine
+eigene Transaktion:
+
+1. Tick belegen (`WorldTickStore::claim()`, atomares `UPDATE`). Hat ein anderer Prozess ihn schon verarbeitet:
+   `TickAlreadyProcessedException`, nichts wird gebucht.
+2. Aufträge in Echtzeit, die bis zur Tick-Zeit fällig sind: Flottenankunft, Forschung, Training.
+3. Bergung (`SalvageProcessor`).
+4. Je Spieler (nach ID): Processors, dann Teleskop.
+
+Nach dem letzten Tick laufen die Aufträge aus Schritt 2 noch bis `$now`. Bergung und Teleskop laufen **nur** im Tick.
+
+- **Gleichheit:** `1 × 24 h` ergibt denselben Zustand wie `96 × 15 min` oder ungleiche Schritte. Zweimal dieselbe
+  Zeit oder eine frühere ändert nichts. Neue globale Services müssen `$now` als Parameter nehmen und nicht
+  die Uhr lesen, sonst gilt das nicht mehr.
+- **Keine Teil-Ticks:** Ein bis zur Tick-Grenze (einschließlich) fertiges Gebäude liefert den vollen Ertrag dieses Ticks.
+  Die Tick-Zeit ist das Ende der Sekunde (`.999999`), weil die Datenbank keine Sekundenbruchteile speichert.
+- **Abbruch:** Frühere Ticks bleiben gespeichert, der abgebrochene wird zurückgerollt und beim nächsten Aufruf
+  nachgeholt.
+- **Obergrenzen:** Ein Sprung geht über höchstens 7 Tage (`TimeAdvanceService::MAX_SECONDS`). Ein Aufruf verarbeitet
+  höchstens 768 Ticks (`MAX_TICKS_PER_CALL`, 8 Tage), etwa nach langer Abwesenheit. Der Rest steht in
+  `TimeAdvanceResult::$ticksPending` und läuft beim nächsten Vorspulen.
+- **Dauer** (gemessen 2026-12-24, SQLite-Datei): rund 10 ms je Tick, vor allem das Schreiben der Transaktion.
+  +1 Tag etwa 1 s, +7 Tage etwa 6 bis 7 s (1 bis 5 Planeten).
+- **Zufall:** `Randomizer::useSeed()` bekommt vor jedem Tick `<Welt-Seed>:<Tick-Nummer>`, danach gilt wieder echter
+  Zufall. Kampf und Galaxie-Erzeugung laufen außerhalb der Ticks und nutzen den Seed nicht.
+- **Beginn:** beim Anlegen des Spielstands. Ältere Demo-Spielstände bekommen die Tabelle beim ersten Laden, gezählt
+  wird ab dann (keine Ticks für die Zeit davor). Sonst beginnt die Zählung beim ersten Vorspulen.
+- **Auslöser** ist zurzeit nur das Vorspulen. Es holt auch die Ticks nach, die durch die echte Zeit fällig wurden.
+  Seitenaufrufe und andere Spielaktionen holen nichts nach.
 
 ## Tick-Reihenfolge (Ist-Stand)
 
@@ -63,12 +99,9 @@ Folgen:
   `tests/Tick/Engine/TickProcessorOrderTest.php` prüft die Liste aus dem echten Container.
 
 `PlayerStartUpScenario` (Simulation) baut eine eigene `TickEngine` mit nur vier Processors in derselben
-relativen Reihenfolge.
+relativen Reihenfolge und stellt die Uhr vor jedem Tick vor.
 
-**Ein Lauf ist ein Tick**, unabhängig davon, wie viel Zeit vergangen ist. In der Demo liefert `+1d` genauso viel
-Produktion wie `+15min`. Bauzeiten, Flüge, Salvage und Forschung rechnen dagegen mit der Uhr.
-
-Das Zielmodell (Weltuhr, nummerierte Ticks, Echtzeit-Aufträge) steht im
+Die übrigen Teile des Zielmodells (Bauabschluss als Auftrag, Nachholen vor Spieleraktionen, Scheduler) stehen im
 [Architektur-Review](../architecture-review-2026-12-24.md#zeitmodell-ziel-noch-nicht-gebaut).
 
 ## Einstieg: TimeAdvanceService
@@ -77,24 +110,25 @@ Das Zielmodell (Weltuhr, nummerierte Ticks, Echtzeit-Aufträge) steht im
 einzige Einstieg, um die Zeit vorzuspulen. Demo-CLI (Tick Forward) und Web rufen
 ihn gleich auf, das Web mit [vier festen Sprüngen](demo.md#web-zeit-vorspulen-t-201). Er führt in fester Reihenfolge aus:
 
-1. `AdvanceableClockInterface::advanceSeconds()`
-2. `TickEngine::run()` (Processors, siehe oben)
-3. die globalen Tick-Services unten
-4. liefert `TimeAdvanceResult` (Uhrzeit und Zähler je Service)
+1. `WorldTickStore::start()`, falls die Zählung noch nicht läuft
+2. `AdvanceableClockInterface::advanceSeconds()`
+3. `WorldTickService::advanceTo()` ([Welt-Ticks](#welt-ticks-t-209))
+4. liefert `TimeAdvanceResult` (Uhrzeit, Zähler je Service, verarbeitete und offene Ticks)
 
-Ein Aufruf ist genau ein Produktions-Tick, egal wie viele Sekunden vergehen.
+Je 15 Minuten läuft ein Tick. Ein Sprung unter 15 Minuten kann ohne Tick bleiben. Flotten, Bergungen und Crew
+zählen für die ganze Welt, Entdeckungen und Forschungen für den angegebenen Spieler.
 Der Spieler wird per ID geladen (`PlayerNotFoundException`, wenn er fehlt).
-0 oder negative Sekunden lehnt der Service mit `InvalidTimeAdvanceException` ab, bevor sich etwas ändert.
+0, negative und mehr als 604.800 Sekunden (7 Tage) lehnt der Service mit `InvalidTimeAdvanceException` ab, bevor sich etwas ändert.
 
 ## Globale Tick-Services (NICHT TickProcessorInterface)
 
-Alle Services laufen im `TimeAdvanceService`, nicht im Command:
+Alle Services laufen im `WorldTickService`, nicht im Command, und bekommen die Stichzeit als Parameter:
 
-| Service | Aufruf in `TimeAdvanceService` |
-|---------|--------------------------------|
+| Service | Aufruf in `WorldTickService` |
+|---------|------------------------------|
 | `FleetArrivalService::resolveArrivedFleets()` | ja |
-| `SalvageProcessor::runTick()` | ja |
-| `TelescopeDiscoveryService::runTickForPlayer()` | ja |
+| `SalvageProcessor::runTick()` | ja, nur im Tick |
+| `TelescopeDiscoveryService::runTickForPlayer()` | ja, nur im Tick |
 | `ResearchCompletionService::runTickForPlayer()` | ja |
 | `CrewTrainingCompletionService::runTick()` | ja |
 | `TradeRouteProcessor` | nein, Trade-Routes laufen nur in Tests |
@@ -108,9 +142,11 @@ Alle Services laufen im `TimeAdvanceService`, nicht im Command:
 
 ## Files
 
-- `src/Tick/Service/TimeAdvanceService.php` (Einstieg, Reihenfolge der Ticks)
+- `src/Tick/Service/TimeAdvanceService.php` (Einstieg)
+- `src/Tick/Service/WorldTickService.php` (Nachholen, Reihenfolge), `WorldTickStore.php` (Tabelle `world_ticks`)
+- `src/Tick/Model/WorldTicks.php` (nur Schema), `src/Tick/ValueObject/WorldTickState.php`
 - `src/Tick/ValueObject/TimeAdvanceResult.php` (Ergebnis eines Aufrufs)
-- `src/Tick/Engine/TickEngine.php` (atomic, `tagged_iterator`)
+- `src/Tick/Engine/TickEngine.php` (`tagged_iterator`)
 - `src/Tick/Interface/TickProcessorInterface.php`
 - `src/Tick/Processor/*Processor.php` (8 Processors, Priorität als Attribut)
 - `src/Tick/Policy/BasicResourceExtractionPolicy.php` (Mining-Hook für T-151)
@@ -127,4 +163,4 @@ Discovery) läuft über die globalen Services oben.
 
 ## Geplant
 
-- T-044 Tick-Scheduler (Cron/Messenger) statt manuellem Demo-Tick
+- T-044 Tick-Scheduler (Cron/Messenger) als Wecker für `advanceTo()`

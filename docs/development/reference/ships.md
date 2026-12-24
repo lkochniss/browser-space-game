@@ -186,9 +186,10 @@ Aktiv-Salvage Polymorph (T-021):
 - `StartSalvageCommand(shipId, poiId, resourceType)`: Validation = Salvage-Schiff
   isReady + POI ist `SalvageableField` (AsteroidField **oder** DebrisField) +
   Ship in selbem System
-- `SalvageProcessor` (global, kein TickProcessor): pro Tick `extractable = floor(deltaMinutes × 50)`
+- `SalvageProcessor` (global, kein TickProcessor, läuft nur im Welt-Tick): pro Tick `extractable = floor(deltaMinutes × 50)`
   vs. Field-Bestand vs. Cargo-Frei
-- Stop-Conditions: Field empty, Cargo voll, oder explizit via `StopSalvageCommand`
+- Stop-Conditions: Field empty, Cargo voll, oder explizit via `StopSalvageCommand` (Bergung seit dem letzten Tick
+  wird dabei nicht gutgeschrieben)
 - Field-Cleanup bei `isEmpty()` (`em->remove`)
 
 ## Kolonisation (T-014)

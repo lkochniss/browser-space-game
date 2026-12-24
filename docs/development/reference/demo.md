@@ -25,7 +25,7 @@ php bin/console app:demo:run --env=demo --reset    # neu beginnen
 
 Die Uhr (`StoredClock`, siehe [tick.md](tick.md#weltuhr-t-199)) zeigt echte Zeit plus gespeicherten Offset:
 Vorspulen überlebt das Beenden, die Zeit läuft auch bei geschlossener Demo weiter. Reset setzt den Offset auf 0.
-Spielständen von vor T-199 fehlt die Tabelle `world_clock`, vor T-213 die Spalten `ships.home_planet_id` und
+Spielständen von vor T-199 fehlt die Tabelle `world_clock`, vor T-209 `world_ticks`, vor T-213 die Spalten `ships.home_planet_id` und
 `ships.cargo_pop_origins`, vor T-257 `buildings.storage_kinds` und
 `planets.storage_limits` (leer: es gelten die Vorgaben), vor T-260 `planets.resettlement_wait_ticks`
 (leer: die Wartezeit beginnt bei 0), vor T-261 `buildings.demolish_at` und `buildings.paid_levels`
@@ -111,12 +111,13 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
 `TimeAdvanceService::advance()` auf.
 
 - `step` ist einer der Werte aus `TimeStep`: `15min`, `1h`, `4h`, `1d`. Freie Sekunden gibt es im Web nicht,
-  alles andere ergibt 400. Ein Request ist genau ein Tick und damit kurz.
+  alles andere ergibt 400. Je 15 Minuten läuft ein Tick, +1 Tag dauert etwa 1 s
+  ([Obergrenzen und Dauer](tick.md#welt-ticks-t-209)).
 - CSRF sonst 403, ohne Spielstand 404, Redirect 303 auf `/`. `GET /time` ergibt 405.
-- Meldungen: Erfolg mit den Zählern der globalen Tick-Services (nur die über 0), je verfallenem Überschuss
+- Meldungen: Erfolg mit der Zahl der Ticks und den Zählern der globalen Tick-Services (nur die über 0), noch offene Ticks, je verfallenem Überschuss
   ein Hinweis mit System. Versorgungswarnungen stehen nach dem Redirect auf den Planetenkarten.
 - Fehler wie bei den Bau-Aktionen: `DiscardChanges`, `DomainException` als Meldung. Die Uhr bleibt vorgestellt,
-  wenn erst der Tick scheitert.
+  wenn erst ein Tick scheitert, fertige Ticks bleiben gespeichert.
 - Tests: `tests/Controller/TimeActionTest.php`.
 
 ## Demo-Buff (T-082b + T-082e)
@@ -157,7 +158,7 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
 | Load/Unload Cargo | `Load/UnloadCargoCommand` |
 | Start/Stop Salvage | `Start/StopSalvageCommand` (polymorph: Asteroid + Debris) |
 | Colonize Planet | `ColonizePlanetCommand` |
-| **Tick Forward** | Choice 15min/1h/4h/1d/custom → `TimeAdvanceService::advance()` (siehe [tick.md](tick.md)): `StoredClock.advanceSeconds` + `TickEngine.run` + `FleetArrivalService` + `SalvageProcessor` + `TelescopeDiscoveryService` + `ResearchCompletionService` + `CrewTrainingCompletionService` |
+| **Tick Forward** | Choice 15min/1h/4h/1d/custom → `TimeAdvanceService::advance()` (siehe [tick.md](tick.md)): ein Tick je 15 Minuten, höchstens 7 Tage auf einmal. Die Ausgabe nennt `Ticks: N` |
 | **Export Log** (T-082d) | Zeigt Pfad + letzte 20 Action-Log-Einträge auf stdout |
 | **Forschung** (T-025) | Cost+Duration-Preview je Node; ein laufendes Research mit ETA; bei Abschluss Level++ |
 | Reset Demo | Drop+Recreate Schema + Re-Seed (+ Log-Backup `.bak`) |

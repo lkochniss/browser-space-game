@@ -25,10 +25,10 @@ DOCKED ──Disband────▶ (deleted, ships docked at originPlanet)
 
 ## FleetArrivalService (Tick-Loop)
 
-Globaler Service (kein TickProcessor). Demo-CLI + T-044 Scheduler rufen
-`resolveArrivedFleets()` auf:
+Globaler Service (kein TickProcessor). `WorldTickService` ruft `resolveArrivedFleets($now)` vor jedem Tick und
+am Ende des Sprungs auf ([tick.md](tick.md#welt-ticks-t-209)):
 
-- Sucht alle Fleets mit `IN_TRANSIT && arrivedAt <= clock.now()`
+- Sucht alle Fleets mit `IN_TRANSIT && arrivedAt <= $now`
 - Pro Fleet: setzt Status=DOCKED, dockt alle Ships an `targetPlanet`, originPlanet = targetPlanet
 - Returns Anzahl resolved
 

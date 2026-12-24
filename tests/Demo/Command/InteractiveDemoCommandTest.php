@@ -67,7 +67,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         self::assertStringContainsString('Build-Queue: 0/3', $output);
         self::assertStringContainsString('Building-Slots: 5/18', $output);
         self::assertStringContainsString('Power: 75/17 (ratio 1.00)', $output);
-        self::assertStringContainsString('Tick advanced by 900s — Clock: 2030-01-01 12:15:00', $output);
+        self::assertStringContainsString('Tick advanced by 900s — Clock: 2030-01-01 12:15:00 | Ticks: 1 |', $output);
         self::assertStringContainsString('Fleets arrived: 0', $output);
         self::assertStringNotContainsString('[ERROR]', $output);
         self::assertStringNotContainsString('Log-write failed', $output);

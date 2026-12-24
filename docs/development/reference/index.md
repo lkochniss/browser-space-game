@@ -23,7 +23,7 @@ Vision. Vision-Konzepte liegen unter `/docs/*.md` (Obsidian-Notes, DE).
 | [fleets.md](fleets.md) | Fleet | DOCKED ↔ IN_TRANSIT, Create/Move/Disband, FleetArrivalService (Tick-Resolver), Travel-Speed |
 | [poi.md](poi.md) | POI | STI-Foundation + 5 Subtypes (Asteroid/Debris/Nebula/Wormhole/Station), SalvageableField-Interface |
 | [probes.md](probes.md) | Probe | 3 ProbeTypes + ProbeLab-Gate; Foundation, Effekte folgen mit T-018/T-027/T-087 |
-| [tick.md](tick.md) | Tick | TickEngine (atomic, tagged_iterator), 8 Processors + globale Tick-Services, Reihenfolge |
+| [tick.md](tick.md) | Tick | Nummerierte Welt-Ticks mit Nachholen, TickEngine, 8 Processors + globale Tick-Services, Reihenfolge |
 | [discovery.md](discovery.md) | Discovery | T-018 PlayerSystemDiscovery + Telescope-Reveal, Galaxy-Fog-of-War-Foundation |
 | [research.md](research.md) | Research | T-025 Wallclock-Forschungs-Framework + RESEARCH_LAB + Stub-Nodes; Tree-Erweiterungen via Folge-Tickets |
 | [factions.md](factions.md) | Faction | NPC-Faction-Foundation + Reputation-Service; aktuell nicht aktiv konsumiert |

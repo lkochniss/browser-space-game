@@ -110,7 +110,7 @@ final class PopulationAboveCapTest extends IntegrationTestCase
     {
         [$playerId, $planetId] = $this->seedAboveCapPlanet(water: 100, food: 100);
 
-        $this->tick($playerId, 1);
+        $this->tick($playerId, 900);
 
         $planet = $this->reload($planetId);
         self::assertPopulation(total: 200, assigned: 10, cap: 100, planet: $planet);
@@ -124,7 +124,7 @@ final class PopulationAboveCapTest extends IntegrationTestCase
         // Bedarf 20 Wasser, vorhanden 15: 1 % × 1/4 von 200, mindestens 1 Toter. 199 liegt über der Obergrenze 100.
         [$playerId, $planetId] = $this->seedAboveCapPlanet(water: 15, food: 100);
 
-        $this->tick($playerId, 1);
+        $this->tick($playerId, 900);
 
         self::assertPopulation(total: 199, assigned: 10, cap: 100, planet: $this->reload($planetId));
     }
@@ -132,10 +132,11 @@ final class PopulationAboveCapTest extends IntegrationTestCase
     public function test_population_above_cap_grows_again_once_hubs_are_finished(): void
     {
         [$playerId, $planetId] = $this->seedAboveCapPlanet(water: 100, food: 100);
-        $this->tick($playerId, 1);
+        $this->tick($playerId, 900);
         self::assertSame(200, $this->reload($planetId)->getPopulation()->getTotal());
 
-        $this->tick($playerId, 86_400);
+        // Die HUBs sind genau zum vierten Tick fertig.
+        $this->tick($playerId, 2700);
 
         // Zwei HUB L1: Obergrenze 300, Wachstum 0.1 * 1.2 (Terran) * 200 * (1 - 200/300) = 8
         self::assertPopulation(total: 208, assigned: 10, cap: 300, planet: $this->reload($planetId));

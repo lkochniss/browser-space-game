@@ -36,6 +36,10 @@ Sourcing und kein CQRS. Messenger-Events (T-057) erst, wenn es einen echten Abne
 
 ## Zeitmodell (Ziel, noch nicht gebaut)
 
+**Stand 2026-12-24 (T-209):** Nummerierte Ticks, Nachholen, Seed und `advanceTo` sind gebaut
+([tick.md](reference/tick.md#welt-ticks-t-209)). Offen: Bauabschluss als Auftrag, `advanceTo` vor jeder
+Spieleraktion, Scheduler, Pause, Gesamtmenge bei Salvage.
+
 Ressourcen laufen in Ticks, Bau, Flug, Forschung und Erkundung in Echtzeit.
 
 | Regel | Inhalt |
@@ -64,10 +68,10 @@ geprüft.
 ## Ist-Zustand, Probleme
 
 - Processor-Reihenfolge ist alphabetisch *(nachgestellt)*, weicht von der früheren Doku ab, kein Test.
-- Kein Nachholen: `+1 Tag` ist ein Tick, Salvage rechnet aber den ganzen Tag.
+- Kein Nachholen: `+1 Tag` ist ein Tick, Salvage rechnet aber den ganzen Tag. *(behoben mit 209)*
 - Der Uhr-Offset der Konsole wird nicht gespeichert. *(behoben mit 199)*
 - `BattleResolver` (Zeilen 67 und 128) umgeht die Uhr. *(behoben mit 199, Stellen lagen in `Battle`)*
-- `PlayerStartUpScenario` (Zeilen 60–65) tickt, bevor die Zeit vorgestellt wird.
+- `PlayerStartUpScenario` (Zeilen 60–65) tickt, bevor die Zeit vorgestellt wird. *(behoben mit 209)*
 
 ## Fehler
 

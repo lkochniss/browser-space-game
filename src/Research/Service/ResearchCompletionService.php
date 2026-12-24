@@ -9,6 +9,7 @@ use App\Player\Model\Player;
 use App\Research\Model\PlayerResearch;
 use App\Research\Repository\ActiveResearchRepository;
 use App\Research\Repository\PlayerResearchRepository;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -33,14 +34,15 @@ readonly class ResearchCompletionService
     ) {
     }
 
-    public function runTickForPlayer(Player $player): int
+    /** @param DateTimeImmutable|null $now Stichzeit, ohne Angabe die Spielzeit */
+    public function runTickForPlayer(Player $player, ?DateTimeImmutable $now = null): int
     {
         $active = $this->activeRepository->findActiveForPlayer($player);
         if ($active === null) {
             return 0;
         }
 
-        $now = $this->clock->now();
+        $now ??= $this->clock->now();
         if (!$active->isFinished($now)) {
             return 0;
         }

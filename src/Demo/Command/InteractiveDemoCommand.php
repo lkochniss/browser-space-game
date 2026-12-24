@@ -1319,6 +1319,8 @@ class InteractiveDemoCommand extends Command
 
         $this->lastActionParams = [
             'advance_seconds' => $seconds,
+            'ticks_processed' => $result->ticksProcessed,
+            'ticks_pending' => $result->ticksPending,
             'fleets_arrived' => $result->fleetsArrived,
             'salvages_processed' => $result->salvagesProcessed,
             'systems_discovered' => $result->systemsDiscovered,
@@ -1327,15 +1329,19 @@ class InteractiveDemoCommand extends Command
         ];
 
         $io->success(sprintf(
-            'Tick advanced by %ds — Clock: %s | Fleets arrived: %d | Salvages: %d | Discovered: %d | Research-done: %d | Crew-trained: %d',
+            'Tick advanced by %ds — Clock: %s | Ticks: %d | Fleets arrived: %d | Salvages: %d | Discovered: %d | Research-done: %d | Crew-trained: %d',
             $seconds,
             $result->now->format('Y-m-d H:i:s'),
+            $result->ticksProcessed,
             $result->fleetsArrived,
             $result->salvagesProcessed,
             $result->systemsDiscovered,
             $result->researchCompleted,
             $result->crewTrained,
         ));
+        if ($result->ticksPending > 0) {
+            $io->warning(sprintf('Es stehen noch %d Ticks aus. Das nächste Vorspulen holt sie nach.', $result->ticksPending));
+        }
         foreach ($this->statusService->getStatus($player->getId())->planets as $planet) {
             $this->showSupplyWarnings($io, $planet, sprintf(' (Planet %s in %s)', $planet->id, $planet->systemName ?? '<no-system>'));
         }

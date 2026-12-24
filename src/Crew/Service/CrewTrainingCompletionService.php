@@ -6,6 +6,7 @@ namespace App\Crew\Service;
 
 use App\Common\Interface\ClockInterface;
 use App\Crew\Repository\CrewRepository;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -23,10 +24,12 @@ readonly class CrewTrainingCompletionService
 
     /**
      * Returns die Anzahl der completed Trainings.
+     *
+     * @param DateTimeImmutable|null $now Stichzeit, ohne Angabe die Spielzeit
      */
-    public function runTick(): int
+    public function runTick(?DateTimeImmutable $now = null): int
     {
-        $now = $this->clock->now();
+        $now ??= $this->clock->now();
         $completed = 0;
         foreach ($this->crewRepository->findInTraining() as $crew) {
             if ($crew->isTrainingDone($now)) {

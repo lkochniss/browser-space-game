@@ -59,8 +59,9 @@ readonly class PlayerStartUpScenario
 
         $elapsed = $simulationClock->diffInSeconds($gameStateClock);
         while ($elapsed > 0) {
-            $tickEngine->run($gameState);
+            // T-209: erst die Zeit, dann der Tick: Tick n liegt bei Start + n × Intervall.
             $gameStateClock->advance(new DateInterval('PT' . $tickEngine->getIntervalSeconds() . 'S'));
+            $tickEngine->run($gameState);
             $elapsed -= $tickEngine->getIntervalSeconds();
         }
 

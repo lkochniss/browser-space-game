@@ -178,7 +178,7 @@ final class StockBookingE2ETest extends IntegrationTestCase
         $capacity = $this->planet($colonyId)->getStorageVolumeCapacity(StorageKind::BULK, $this->now());
         $this->ledger()->pullOverflow();
 
-        $this->advance(60);
+        $this->advance(900);
 
         // 2 Trümmer weg = 2 m³ frei = 1 Eisenerz, die übrigen 9 verfallen.
         self::assertContains(ResourceType::IRON_ORE->value . ':9', $this->overflowOf($colonyId));
@@ -203,7 +203,7 @@ final class StockBookingE2ETest extends IntegrationTestCase
         [$total, $assigned] = $this->population($this->homeId);
         self::assertSame([100, 3], $this->population($originId));
 
-        $this->advance(60);
+        $this->advance(900);
         $this->em->clear();
 
         self::assertNull($this->em->find(Ship::class, $shipId), 'Ohne Sauerstoff und Vorrat stirbt das Schiff.');
@@ -212,7 +212,7 @@ final class StockBookingE2ETest extends IntegrationTestCase
         self::assertSame([100, 0], $this->population($berthId));
 
         // Danach laufen weitere Ticks.
-        $this->advance(60);
+        $this->advance(900);
     }
 
     public function test_colonizing_from_a_berth_away_from_home_moves_people_out_of_their_own_planets(): void
@@ -385,7 +385,9 @@ final class StockBookingE2ETest extends IntegrationTestCase
             ?? $this->dispatch(new CreateFleetCommand($this->playerId, [$shipId]))->getId();
         self::assertInstanceOf(FleetId::class, $fleetId);
         $this->dispatch(new MoveFleetCommand($fleetId, $target));
-        $this->advance(86_400);
+        // Genau bis zur Ankunft: danach äße das Schiff am Liegeplatz mit (T-209).
+        $arrivesAt = $this->ship($shipId)->getFleet()?->getArrivedAt() ?? self::fail('Flotte fliegt nicht');
+        $this->advance($arrivesAt->getTimestamp() - $this->now()->getTimestamp() + 1);
         $this->em->clear();
         self::assertSame((string) $target, (string) $this->ship($shipId)->getPlanet()?->getId());
     }

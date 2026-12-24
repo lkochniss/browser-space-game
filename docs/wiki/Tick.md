@@ -1,4 +1,4 @@
-[[Rohstoff]]e und [[Bevölkerung]] wachsen pro Tick. Ein Tick ist 15 Minuten lang. Wie die Uhr läuft, steht unter [[Spielzeit]].
+[[Rohstoff]]e und [[Bevölkerung]] wachsen pro Tick. Ein Tick ist 15 Minuten lang, ein Tag hat also 96. Wie die Uhr läuft, steht unter [[Spielzeit]].
 
 ## Reihenfolge in einem Tick
 
@@ -14,3 +14,11 @@ Fertig gewordene Gebäude wirken sofort. Danach passiert auf jedem [[Planet]]en 
 Was in einem Tick erzeugt wird, steht also noch im selben Tick bereit: frisches Wasser ernährt die Bevölkerung, gefördertes Erz kann gleich verarbeitet werden. Erzeugnisse werden erst im nächsten Tick weiterverarbeitet, Erträge aus dem Recycling sind ebenfalls erst dann nutzbar.
 
 Die Erzeugung kommt vor dem Verbrauch. Bei vollem Lager pausiert sie, nach dem Tick fehlt dann genau das Verbrauchte. Verloren geht dabei nichts, siehe [[Rohstoff]].
+
+## Jeder Tick zählt genau einmal
+
+Alle Ticks sind durchnummeriert und laufen nacheinander. Ob man einen Tag auf einmal vorspult oder 96-mal 15 Minuten, macht keinen Unterschied. Ein langer Sprung bringt also auch den ganzen Verbrauch: Ohne Versorgung hungert die [[Bevölkerung]] schon während des Sprungs.
+
+Wird ein [[Gebäude]] kurz vor einem Tick fertig, bringt es in diesem Tick schon den vollen Ertrag. Anteilige Erträge gibt es nicht. Auch eine [[Flotte]], die vor einem Tick ankommt, wird in diesem Tick am Ziel versorgt.
+
+[[Bergungsschiff]]e laden ihre Beute zu jedem Tick, und das [[Teleskop]] findet neue Systeme je Tick.

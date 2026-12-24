@@ -19,6 +19,9 @@ readonly class TimeAdvanceResult
         public int $systemsDiscovered,
         public int $researchCompleted,
         public int $crewTrained,
+        public int $ticksProcessed,
+        /** Fällige Ticks über der Obergrenze je Aufruf, das nächste Vorspulen holt sie nach. */
+        public int $ticksPending,
     ) {
     }
 }

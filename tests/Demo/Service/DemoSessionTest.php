@@ -7,6 +7,8 @@ namespace App\Tests\Demo\Service;
 use App\Building\Model\Building;
 use App\Building\Service\BuildingCostConfig;
 use App\Building\ValueObject\BuildingType;
+use App\Common\Interface\AdvanceableClockInterface;
+use App\Common\Interface\ClockInterface;
 use App\Common\Interface\CommandBusInterface;
 use App\Demo\Exception\OutdatedSaveException;
 use App\Demo\Service\DemoSession;
@@ -27,6 +29,7 @@ use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Repository\SolarSystemRepository;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tick\Service\TimeAdvanceService;
+use App\Tick\Service\WorldTickStore;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
@@ -148,6 +151,8 @@ final class DemoSessionTest extends IntegrationTestCase
             $container->get(PoiRepository::class),
             $container->get(FactionSeedService::class),
             $container->get(CommandBusInterface::class),
+            $container->get(ClockInterface::class),
+            $container->get(WorldTickStore::class),
             'test',
         );
 
@@ -253,6 +258,30 @@ final class DemoSessionTest extends IntegrationTestCase
         self::assertSame($id, (string) $player->getId());
         self::assertSame(7, $player->getPlanets()->first()->getResource(ResourceType::IRON_ORE)->getAmount());
         self::assertTrue($this->em->getConnection()->createSchemaManager()->tablesExist(['world_clock']));
+    }
+
+    public function test_a_save_from_before_209_starts_counting_on_load_without_a_flood_of_ticks(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $id = $this->createSaveWithChangedStock($session);
+        $this->em->getConnection()->executeStatement('DROP TABLE world_ticks');
+        $clock = self::getContainer()->get(AdvanceableClockInterface::class);
+        // Der Spielstand ist alt und weit vorgespult.
+        $clock->advanceSeconds(90 * 86_400);
+        $store = self::getContainer()->get(WorldTickStore::class);
+
+        $player = $session->getOrCreatePlayer();
+
+        self::assertSame($id, (string) $player->getId());
+        self::assertSame($clock->now()->getTimestamp(), $store->get()->startedAt);
+        self::assertSame(0, $store->get()->lastTick);
+
+        $result = self::getContainer()->get(TimeAdvanceService::class)->advance($player->getId(), 900);
+        self::assertSame([1, 0], [$result->ticksProcessed, $result->ticksPending]);
+
+        // Erneutes Laden setzt die Zählung nicht zurück.
+        $session->findPlayer();
+        self::assertSame(1, $store->get()->lastTick);
     }
 
     public function test_missing_ship_columns_from_before_213_are_added_and_filled(): void
@@ -463,6 +492,8 @@ final class DemoSessionTest extends IntegrationTestCase
             $this->createMock(PoiRepository::class),
             self::getContainer()->get(FactionSeedService::class),
             $bus,
+            self::getContainer()->get(ClockInterface::class),
+            self::getContainer()->get(WorldTickStore::class),
             $env,
         );
 

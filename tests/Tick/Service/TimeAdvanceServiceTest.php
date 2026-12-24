@@ -5,159 +5,96 @@ declare(strict_types=1);
 namespace App\Tests\Tick\Service;
 
 use App\Common\Exception\InvalidTimeAdvanceException;
-use App\Common\Interface\AdvanceableClockInterface;
 use App\Common\Service\AdjustableClock;
-use App\Crew\Service\CrewTrainingCompletionService;
-use App\Discovery\Service\TelescopeDiscoveryService;
-use App\Fleet\Service\FleetArrivalService;
-use App\GameState\Model\GameState;
 use App\Player\Exception\PlayerNotFoundException;
 use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
-use App\Research\Service\ResearchCompletionService;
-use App\Ship\Service\SalvageProcessor;
-use App\Tick\Engine\TickEngine;
 use App\Tick\Service\TimeAdvanceService;
+use App\Tick\Service\WorldTickService;
+use App\Tick\Service\WorldTickStore;
+use App\Tick\ValueObject\TimeAdvanceResult;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class TimeAdvanceServiceTest extends TestCase
 {
-    public function test_advance_runs_tick_engine_and_global_services_in_order_and_returns_their_counters(): void
+    private const START = '2030-01-01 00:00:00';
+
+    public function test_advance_starts_the_ticks_before_the_clock_moves_and_processes_up_to_the_new_time(): void
     {
-        $start = new DateTimeImmutable('2030-01-01 00:00:00');
-        $later = $start->modify('+3600 seconds');
-        $clock = new AdjustableClock($start);
+        $clock = new AdjustableClock(new DateTimeImmutable(self::START));
         $player = new Player(PlayerId::generate());
         $calls = [];
 
-        $players = $this->createMock(PlayerRepository::class);
-        $players->method('find')->willReturn($player);
+        $store = $this->createMock(WorldTickStore::class);
+        $store->expects(self::once())->method('start')->willReturnCallback(
+            static function (DateTimeImmutable $now) use (&$calls): void {
+                $calls[] = 'start ' . $now->format('H:i');
+            },
+        );
+        $expected = new TimeAdvanceResult($clock->now(), 1, 2, 3, 4, 5, 6, 7);
+        $ticks = $this->createMock(WorldTickService::class);
+        $ticks->expects(self::once())->method('advanceTo')->willReturnCallback(
+            static function (DateTimeImmutable $now, PlayerId $id) use (&$calls, $player, $expected): TimeAdvanceResult {
+                self::assertSame($player->getId(), $id);
+                $calls[] = 'advanceTo ' . $now->format('H:i');
 
-        $engine = $this->createMock(TickEngine::class);
-        $engine->expects(self::once())->method('run')->willReturnCallback(
-            function (GameState $state) use (&$calls, $player, $later): void {
-                self::assertSame($player, $state->getPlayer());
-                // Die Uhr ist schon vorgespult, wenn der Tick läuft.
-                self::assertEquals($later, $state->getClock()->now());
-                $calls[] = 'tick';
+                return $expected;
             },
         );
 
-        // Lauter verschiedene Werte: vertauschte Zähler fallen auf.
-        $step = function (string $class, string $method, string $name, int $count, ?Player $expected = null) use (&$calls): object {
-            $mock = $this->createMock($class);
-            $mock->expects(self::once())->method($method)->willReturnCallback(
-                function (mixed ...$args) use (&$calls, $name, $count, $expected): int {
-                    if ($expected !== null) {
-                        self::assertSame($expected, $args[0]);
-                    }
-                    $calls[] = $name;
+        $service = new TimeAdvanceService($clock, $this->players($player), $store, $ticks);
 
-                    return $count;
-                },
-            );
-
-            return $mock;
-        };
-
-        $service = new TimeAdvanceService(
-            $clock,
-            $players,
-            $engine,
-            $step(FleetArrivalService::class, 'resolveArrivedFleets', 'fleets', 1),
-            $step(SalvageProcessor::class, 'runTick', 'salvage', 2),
-            $step(TelescopeDiscoveryService::class, 'runTickForPlayer', 'telescope', 3, $player),
-            $step(ResearchCompletionService::class, 'runTickForPlayer', 'research', 4, $player),
-            $step(CrewTrainingCompletionService::class, 'runTick', 'crew', 5),
-        );
-
-        $result = $service->advance($player->getId(), 3600);
-
-        self::assertSame(['tick', 'fleets', 'salvage', 'telescope', 'research', 'crew'], $calls);
-        self::assertEquals($later, $result->now);
-        self::assertSame(1, $result->fleetsArrived);
-        self::assertSame(2, $result->salvagesProcessed);
-        self::assertSame(3, $result->systemsDiscovered);
-        self::assertSame(4, $result->researchCompleted);
-        self::assertSame(5, $result->crewTrained);
+        self::assertSame($expected, $service->advance($player->getId(), 3600));
+        self::assertSame(['start 00:00', 'advanceTo 01:00'], $calls);
     }
 
-    public function test_advance_for_unknown_player_throws_before_the_clock_moves(): void
+    public function test_advance_for_unknown_player_changes_nothing(): void
     {
-        $start = new DateTimeImmutable('2030-01-01 00:00:00');
-        $clock = new AdjustableClock($start);
-        $players = $this->createMock(PlayerRepository::class);
-        $players->method('find')->willReturn(null);
-        $engine = $this->createMock(TickEngine::class);
-        $engine->expects(self::never())->method('run');
-        $never = function (string $class): object {
-            $mock = $this->createMock($class);
-            $mock->expects(self::never())->method(self::anything());
-
-            return $mock;
-        };
-
-        $service = new TimeAdvanceService(
-            $clock,
-            $players,
-            $engine,
-            $never(FleetArrivalService::class),
-            $never(SalvageProcessor::class),
-            $never(TelescopeDiscoveryService::class),
-            $never(ResearchCompletionService::class),
-            $never(CrewTrainingCompletionService::class),
-        );
-
-        try {
-            $service->advance(PlayerId::generate(), 3600);
-            self::fail('PlayerNotFoundException expected');
-        } catch (PlayerNotFoundException) {
-            self::assertEquals($start, $clock->now());
-        }
+        $this->expectException(PlayerNotFoundException::class);
+        $this->rejectedAdvance(null, 3600);
     }
 
-    #[DataProvider('nonPositiveSeconds')]
-    public function test_non_positive_advance_is_rejected_without_a_tick(int $seconds): void
+    #[DataProvider('rejectedSeconds')]
+    public function test_rejected_seconds_change_nothing(int $seconds): void
     {
-        $start = new DateTimeImmutable('2030-01-01 00:00:00');
-        $clock = $this->createMock(AdvanceableClockInterface::class);
-        $clock->method('now')->willReturn($start);
-        $clock->expects(self::never())->method('advanceSeconds');
-        $players = $this->createMock(PlayerRepository::class);
-        // Der Spieler existiert: nur die Sekunden sind der Ablehnungsgrund.
-        $players->method('find')->willReturn(new Player(PlayerId::generate()));
-        $never = function (string $class): object {
-            $mock = $this->createMock($class);
-            $mock->expects(self::never())->method(self::anything());
-
-            return $mock;
-        };
-
-        $service = new TimeAdvanceService(
-            $clock,
-            $players,
-            $never(TickEngine::class),
-            $never(FleetArrivalService::class),
-            $never(SalvageProcessor::class),
-            $never(TelescopeDiscoveryService::class),
-            $never(ResearchCompletionService::class),
-            $never(CrewTrainingCompletionService::class),
-        );
-
         $this->expectException(InvalidTimeAdvanceException::class);
-        $service->advance(PlayerId::generate(), $seconds);
+        // Der Spieler existiert: nur die Sekunden sind der Ablehnungsgrund.
+        $this->rejectedAdvance(new Player(PlayerId::generate()), $seconds);
     }
 
-    /**
-     * @return iterable<string, array{int}>
-     */
-    public static function nonPositiveSeconds(): iterable
+    /** @return iterable<string, array{int}> */
+    public static function rejectedSeconds(): iterable
     {
         yield 'zero' => [0];
         yield 'minus one' => [-1];
         yield 'minus one hour' => [-3600];
+        yield 'one second over seven days' => [604_801];
+        yield 'maximum' => [PHP_INT_MAX];
+    }
+
+    private function rejectedAdvance(?Player $player, int $seconds): void
+    {
+        $clock = new AdjustableClock(new DateTimeImmutable(self::START));
+        $store = $this->createMock(WorldTickStore::class);
+        $store->expects(self::never())->method(self::anything());
+        $ticks = $this->createMock(WorldTickService::class);
+        $ticks->expects(self::never())->method(self::anything());
+
+        try {
+            (new TimeAdvanceService($clock, $this->players($player), $store, $ticks))->advance(PlayerId::generate(), $seconds);
+        } finally {
+            self::assertEquals(new DateTimeImmutable(self::START), $clock->now());
+        }
+    }
+
+    private function players(?Player $player): PlayerRepository
+    {
+        $players = $this->createMock(PlayerRepository::class);
+        $players->method('find')->willReturn($player);
+
+        return $players;
     }
 }

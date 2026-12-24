@@ -170,11 +170,11 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $before = $this->planet($this->reload($player));
         $iron = $before->getResource(ResourceType::IRON_ORE)->getAmount();
 
-        // Viele Produktions-Ticks, während die Uhr innerhalb der Bauzeit bleibt
-        $time = self::getContainer()->get(TimeAdvanceService::class);
-        for ($i = 0; $i < 200; $i++) {
-            $time->advance($player->getId(), 1);
-        }
+        // Viele Produktions-Ticks innerhalb einer künstlich langen Bauzeit
+        $finishedAt = self::getContainer()->get(ClockInterface::class)->now()->modify(sprintf('+%d seconds', 202 * self::TICK_SECONDS));
+        $this->buildingsOfType($before, BuildingType::HUB)[0]->setFinishedAt($finishedAt);
+        $this->em->flush();
+        $this->tick($this->reload($player), 200);
 
         $planet = $this->planet($this->reload($player));
         $now = self::getContainer()->get(ClockInterface::class)->now();

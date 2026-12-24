@@ -50,7 +50,7 @@ System (Heimat); Galaxy-Overview zeigt Counter unbekannter.
 ## Demo-Integration
 
 - **Galaxy Overview**: filtert auf entdeckte Systeme + zeigt `<n unbekannte System(e)>`
-- **Tick Forward**: callt `runTickForPlayer` → Output `Discovered: N`
+- **Tick Forward**: jeder Tick deckt `level` Systeme auf, die Auswahl folgt aus Welt-Seed und Tick-Nummer → Output `Discovered: N`
 
 ## Files
 

@@ -138,11 +138,11 @@ final class ResettlementTest extends IntegrationTestCase
     {
         $this->setStock(ResourceType::WATER, 0);
         self::getContainer()->get(CommandBusInterface::class)
-            ->dispatch(new BuildBuildingCommand($this->homeId, BuildingType::WATER_RECLAIMER));
+            ->dispatch(new BuildBuildingCommand($this->homeId, BuildingType::WATER_RECLAIMER))
+            ->setFinishedAt($this->now()->modify(sprintf('+%d seconds', 101 * 900)));
         $this->killEveryone();
 
-        // 100 Ticks in 100 Sekunden, die Bauzeit ist 900 Sekunden
-        $this->ticks(100, 1);
+        $this->ticks(100);
         self::assertSame(0, $this->home()->getPopulation()->getTotal());
         self::assertSame(0, $this->home()->getResettlementWaitTicks());
 
@@ -164,7 +164,7 @@ final class ResettlementTest extends IntegrationTestCase
         $dome->setFinishedAt($this->now()->modify('+1 day'));
         $this->home()->addBuilding($dome, $this->now());
         $this->em->flush();
-        $this->ticks(70, 1);
+        $this->ticks(70);
 
         self::assertSame(40, $this->home()->getResettlementWaitTicks());
         self::assertSame(0, $this->home()->getPopulation()->getTotal());
@@ -173,10 +173,11 @@ final class ResettlementTest extends IntegrationTestCase
     public function test_supplier_under_construction_does_not_pause_while_that_good_is_in_stock(): void
     {
         self::getContainer()->get(CommandBusInterface::class)
-            ->dispatch(new BuildBuildingCommand($this->homeId, BuildingType::WATER_RECLAIMER));
+            ->dispatch(new BuildBuildingCommand($this->homeId, BuildingType::WATER_RECLAIMER))
+            ->setFinishedAt($this->now()->modify('+2 days'));
         $this->killEveryone();
 
-        $this->ticks(96, 1);
+        $this->ticks(96);
 
         self::assertSame(50, $this->home()->getPopulation()->getTotal());
     }
@@ -241,11 +242,11 @@ final class ResettlementTest extends IntegrationTestCase
         self::assertSame($untouched, $this->otherStocks());
     }
 
-    private function ticks(int $count, int $seconds = 900): void
+    private function ticks(int $count): void
     {
         $time = self::getContainer()->get(TimeAdvanceService::class);
         for ($i = 0; $i < $count; $i++) {
-            $time->advance($this->playerId, $seconds);
+            $time->advance($this->playerId, 900);
             // Query-Log leeren, sonst läuft der Speicher bei vielen Ticks voll
             if (self::getContainer()->has('doctrine.debug_data_holder')) {
                 self::getContainer()->get('doctrine.debug_data_holder')->reset();

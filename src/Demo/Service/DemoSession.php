@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Demo\Service;
 
+use App\Common\Interface\ClockInterface;
 use App\Common\Interface\CommandBusInterface;
 use App\Common\Model\WorldClock;
 use App\Demo\Exception\OutdatedSaveException;
@@ -22,6 +23,8 @@ use App\POI\ValueObject\PoiId;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\SolarSystem\Repository\SolarSystemRepository;
+use App\Tick\Model\WorldTicks;
+use App\Tick\Service\WorldTickStore;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use LogicException;
@@ -59,6 +62,8 @@ readonly class DemoSession
         private PoiRepository $poiRepository,
         private FactionSeedService $factionSeed,
         private CommandBusInterface $bus,
+        private ClockInterface $clock,
+        private WorldTickStore $tickStore,
         #[Autowire('%kernel.environment%')]
         private string $kernelEnv,
         private StockLedger $stock = new StockLedger(),
@@ -99,6 +104,7 @@ readonly class DemoSession
         }
         $this->assertSchemaIsCurrent();
         $this->addMissingWorldClock();
+        $this->addMissingWorldTicks();
         $this->addMissingShipColumns();
         $this->addMissingBuildingColumns();
         $this->addMissingPlanetColumns();
@@ -145,6 +151,7 @@ readonly class DemoSession
             ?? throw new PlayerNotFoundException($playerId);
         $this->applyDemoBuff($player);
         $this->ensureDemoGalaxyContent();
+        $this->tickStore->start($this->clock->now());
 
         return $player;
     }
@@ -176,6 +183,24 @@ readonly class DemoSession
             return;
         }
         (new SchemaTool($this->em))->createSchema([$metadata]);
+    }
+
+    /**
+     * T-209: Spielstände von vorher zählen ab dem ersten Laden. Für die Zeit davor gibt es keine
+     * Ticks, sonst käme beim nächsten Vorspulen alles auf einmal.
+     */
+    private function addMissingWorldTicks(): void
+    {
+        if (!$this->mayChangeSchema()) {
+            return;
+        }
+
+        $metadata = $this->em->getClassMetadata(WorldTicks::class);
+        if ($this->em->getConnection()->createSchemaManager()->tablesExist([$metadata->getTableName()])) {
+            return;
+        }
+        (new SchemaTool($this->em))->createSchema([$metadata]);
+        $this->tickStore->start($this->clock->now());
     }
 
     /**
@@ -275,7 +300,7 @@ readonly class DemoSession
 
     /**
      * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
-     * werden die Weltuhr-Tabelle und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten) und T-261 (Gebäude).
+     * werden die Tabellen für Weltuhr und Welt-Ticks (T-209) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten) und T-261 (Gebäude).
      *
      * @throws OutdatedSaveException
      */
@@ -292,13 +317,16 @@ readonly class DemoSession
                 'planets' => self::ADDED_PLANET_COLUMNS,
             ]
             : [];
-        $optional = $this->em->getClassMetadata(WorldClock::class)->getTableName();
+        $optional = [$this->em->getClassMetadata(WorldClock::class)->getTableName()];
+        if ($this->mayChangeSchema()) {
+            $optional[] = $this->em->getClassMetadata(WorldTicks::class)->getTableName();
+        }
 
         $missing = [];
         foreach ($expected->getTables() as $table) {
             $name = $table->getName();
             if (!in_array(strtolower($name), $existing, true)) {
-                if ($name !== $optional) {
+                if (!in_array($name, $optional, true)) {
                     $missing[] = $name;
                 }
                 continue;

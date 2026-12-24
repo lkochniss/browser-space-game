@@ -91,7 +91,7 @@ run() { docker compose run --rm --no-deps -u "$(id -u):$(id -g)" "$@"; }
 - `-e APP_ENV=test` ist nötig, weil Compose `APP_ENV=dev` setzt. Ohne schlagen viele Tests fehl.
 - `--env=demo` ist nötig, sonst ruft sich die Demo endlos selbst auf.
 - Lint- oder Static-Analysis-Werkzeuge sind nicht eingerichtet, eine CI auch nicht. Maßgeblich ist die
-  volle Testsuite (1194 Tests, mit paratest ca. 15 s). Die Zahl der Assertions schwankt, weil Tests
+  volle Testsuite (1213 Tests, mit paratest ca. 15 s). Die Zahl der Assertions schwankt, weil Tests
   zufällige Galaxien erzeugen.
 - Versionen: `composer.json` / `composer.lock`, Testkonfiguration `phpunit.dist.xml`. Tests nutzen
   SQLite im Speicher (`.env.test`).
@@ -106,7 +106,8 @@ Menüpunkte mit Zahl oder Name wählen. Ein sinnvoller erster Lauf:
 3. `Tick Forward`: die Bauzeit vorspulen.
 4. `Build Building`: `research_lab`, dann `Forschung`: `basic_mining`.
 
-Ein `Tick Forward` ist genau ein Produktions-Tick, egal wie weit die Uhr springt. Der Vorsprung
+Je 15 Minuten Spielzeit läuft ein Produktions-Tick: `+1h` sind 4, `+1d` sind 96. Fällige Ticks aus der Zeit seit
+dem letzten Vorspulen werden mitgeholt. Auf einmal gehen höchstens 7 Tage. Der Vorsprung
 der Uhr wird gespeichert, erst ein Reset setzt ihn auf 0. Aktionen werden in `var/demo-log.jsonl` protokolliert.
 Details: [reference/demo.md](reference/demo.md).
 
@@ -133,7 +134,7 @@ Secrets gehören nicht ins Repo (es ist öffentlich): lokale Werte in `.env.loca
 |------|--------|
 | `src/<Domain>/` | Domänen mit `Command/`, `Service/`, `Model/`, `Repository/`, `ValueObject/`, `Exception/` |
 | `src/Tick/Service/` | `TimeAdvanceService`: Zeit vorspulen, einziger Einstieg für Konsole und Web |
-| `src/Tick/` | Tick-Engine und Processors |
+| `src/Tick/` | Welt-Ticks mit Nachholen, Tick-Engine und Processors |
 | `src/GameState/Service/` | Lesende Status-Services für Konsole und Web (`PlayerStatusService`) |
 | `src/GameState/` | Spielstand-Kontext (Player + Uhr) und View-Objekte |
 | `src/Demo/Service/` | `DemoSession`: Demo-Spieler, Reset, Demo-Buff |

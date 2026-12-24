@@ -38,18 +38,22 @@ readonly class SalvageProcessor
     ) {
     }
 
-    public function runTick(): int
+    /** @param \DateTimeImmutable|null $now Stichzeit, ohne Angabe die Spielzeit */
+    public function runTick(?\DateTimeImmutable $now = null): int
     {
-        $now = $this->clock->now();
+        $now ??= $this->clock->now();
         $processed = 0;
 
-        foreach ($this->salvagingRepo->findActiveSalvagers() as $ship) {
+        $ships = $this->salvagingRepo->findActiveSalvagers();
+        foreach ($ships as $ship) {
             if ($this->processShip($ship, $now)) {
                 $processed++;
             }
         }
 
-        $this->em->flush();
+        if ($ships !== []) {
+            $this->em->flush();
+        }
 
         return $processed;
     }

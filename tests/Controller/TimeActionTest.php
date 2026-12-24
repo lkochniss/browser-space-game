@@ -27,17 +27,17 @@ final class TimeActionTest extends WebTestCase
         $this->client->disableReboot();
     }
 
-    /** @return iterable<string, array{string, int}> */
+    /** @return iterable<string, array{string, int, int}> */
     public static function steps(): iterable
     {
-        yield '+15 min' => ['15min', 900];
-        yield '+1 h' => ['1h', 3600];
-        yield '+4 h' => ['4h', 14400];
-        yield '+1 Tag' => ['1d', 86400];
+        yield '+15 min' => ['15min', 900, 1];
+        yield '+1 h' => ['1h', 3600, 4];
+        yield '+4 h' => ['4h', 14400, 16];
+        yield '+1 Tag' => ['1d', 86400, 96];
     }
 
     #[DataProvider('steps')]
-    public function test_click_advances_the_game_clock(string $step, int $seconds): void
+    public function test_click_advances_the_game_clock(string $step, int $seconds, int $ticks): void
     {
         $crawler = $this->client->request('GET', '/');
         $shown = $crawler->filter('[data-game-time]')->text();
@@ -47,7 +47,7 @@ final class TimeActionTest extends WebTestCase
 
         self::assertSame($before + $seconds, $this->now());
         self::assertNotSame($shown, $crawler->filter('[data-game-time]')->text());
-        self::assertStringContainsString('Vorgespult', $crawler->filter('[data-flash="success"]')->text());
+        self::assertStringContainsString(sprintf('Ticks: %d.', $ticks), $crawler->filter('[data-flash="success"]')->text());
     }
 
     public function test_running_construction_shows_remaining_time_and_finishes(): void
@@ -77,11 +77,11 @@ final class TimeActionTest extends WebTestCase
         self::assertGreaterThan(0, $crawler->filter('[data-supply-warning]')->count());
     }
 
-    public function test_page_says_one_click_is_one_tick(): void
+    public function test_page_explains_that_a_tick_runs_every_quarter_hour(): void
     {
         $crawler = $this->client->request('GET', '/');
 
-        self::assertStringContainsString('genau ein Produktions-Tick', $crawler->filter('[data-time-advance]')->text());
+        self::assertStringContainsString('Alle 15 Minuten Spielzeit läuft ein Produktions-Tick', $crawler->filter('[data-time-advance]')->text());
         self::assertCount(4, $crawler->filter('[data-time-advance] button'));
     }
 

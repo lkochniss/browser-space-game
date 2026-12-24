@@ -7,6 +7,7 @@ namespace App\Fleet\Service;
 use App\Common\Interface\ClockInterface;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FleetStatus;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -30,9 +31,10 @@ readonly class FleetArrivalService
     ) {
     }
 
-    public function resolveArrivedFleets(): int
+    /** @param DateTimeImmutable|null $now Stichzeit, ohne Angabe die Spielzeit */
+    public function resolveArrivedFleets(?DateTimeImmutable $now = null): int
     {
-        $now = $this->clock->now();
+        $now ??= $this->clock->now();
         $arrived = $this->fleetRepository->findArrivedFleets($now);
 
         foreach ($arrived as $fleet) {
@@ -52,7 +54,9 @@ readonly class FleetArrivalService
             $fleet->setTargetPlanet(null);
         }
 
-        $this->em->flush();
+        if ($arrived !== []) {
+            $this->em->flush();
+        }
 
         return count($arrived);
     }

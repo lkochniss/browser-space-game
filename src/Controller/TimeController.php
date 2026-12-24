@@ -22,7 +22,7 @@ use Throwable;
 
 /**
  * T-201: Zeit vorspulen im Web, mit demselben TimeAdvanceService wie die Konsole.
- * Ein Request ist genau ein Tick, die Dauer kommt aus der festen Liste TimeStep.
+ * Je 15 Minuten läuft ein Tick (T-209), die Dauer kommt aus der festen Liste TimeStep.
  * Versorgungswarnungen zeigt die Statusseite nach dem Redirect an jedem Planeten.
  */
 final class TimeController extends AbstractController
@@ -54,6 +54,12 @@ final class TimeController extends AbstractController
         try {
             $result = $this->timeAdvance->advance($player->getId(), $step->getSeconds());
             $this->addFlash('success', $this->summary($step, $result));
+            if ($result->ticksPending > 0) {
+                $this->addFlash('info', sprintf(
+                    'Es stehen noch %d Ticks aus. Das nächste Vorspulen holt sie nach.',
+                    $result->ticksPending,
+                ));
+            }
             foreach ($this->stock->pullOverflow() as $lost) {
                 $this->addFlash('info', sprintf(
                     'Lager voll, Überschuss verfallen: %d %s (%s).',
@@ -77,6 +83,7 @@ final class TimeController extends AbstractController
     private function summary(TimeStep $step, TimeAdvanceResult $result): string
     {
         $events = array_filter([
+            'Ticks' => $result->ticksProcessed,
             'Flotten angekommen' => $result->fleetsArrived,
             'Bergungen' => $result->salvagesProcessed,
             'Systeme entdeckt' => $result->systemsDiscovered,

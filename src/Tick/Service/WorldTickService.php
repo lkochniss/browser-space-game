@@ -1,0 +1,142 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tick\Service;
+
+use App\Common\Service\Randomizer;
+use App\Crew\Service\CrewTrainingCompletionService;
+use App\Discovery\Service\TelescopeDiscoveryService;
+use App\Fleet\Service\FleetArrivalService;
+use App\Player\Model\Player;
+use App\Player\Repository\PlayerRepository;
+use App\Player\ValueObject\PlayerId;
+use App\Research\Service\ResearchCompletionService;
+use App\Ship\Service\SalvageProcessor;
+use App\Tick\Engine\TickEngine;
+use App\Tick\Exception\TickAlreadyProcessedException;
+use App\Tick\ValueObject\TimeAdvanceResult;
+use App\Tick\ValueObject\WorldTickState;
+use DateTimeImmutable;
+use Doctrine\ORM\EntityManagerInterface;
+
+/**
+ * T-209: Verarbeitet jeden fälligen Welt-Tick genau einmal, chronologisch und für alle Spieler.
+ *
+ * Aufträge in Echtzeit (Flug, Forschung, Training) wirken zu ihrer Fälligkeit: sie laufen vor dem
+ * ersten Tick, der nicht früher liegt, und nach dem letzten Tick bis zur Zielzeit. Bergung und
+ * Teleskop hängen am Tick. Nur so ist ein langer Sprung gleich vielen kurzen.
+ */
+readonly class WorldTickService
+{
+    /** So viele Ticks verarbeitet ein Aufruf höchstens (8 Spieltage), der Rest bleibt fällig. */
+    public const MAX_TICKS_PER_CALL = 768;
+
+    public function __construct(
+        private EntityManagerInterface $em,
+        private WorldTickStore $store,
+        private PlayerRepository $playerRepository,
+        private TickEngine $tickEngine,
+        private FleetArrivalService $fleetArrival,
+        private SalvageProcessor $salvageProcessor,
+        private TelescopeDiscoveryService $telescopeDiscovery,
+        private ResearchCompletionService $researchCompletion,
+        private CrewTrainingCompletionService $crewTrainingCompletion,
+        private Randomizer $randomizer,
+    ) {
+    }
+
+    /**
+     * Holt alle Ticks bis zu dieser Spielzeit nach. Jeder Tick hat eine eigene Transaktion: bricht
+     * einer ab, bleiben die vorigen gespeichert, und der nächste Aufruf macht bei ihm weiter.
+     *
+     * @param PlayerId $reportFor für diesen Spieler zählen Entdeckungen und Forschungen im Ergebnis
+     */
+    public function advanceTo(DateTimeImmutable $now, PlayerId $reportFor): TimeAdvanceResult
+    {
+        $this->store->start($now);
+        $state = $this->store->get();
+        $interval = $this->tickEngine->getIntervalSeconds();
+        $lastDue = $state->lastDueTick($now->getTimestamp(), $interval);
+        $lastToRun = min($lastDue, $state->lastTick + self::MAX_TICKS_PER_CALL);
+
+        $players = $this->playerRepository->findBy([], ['id' => 'ASC']);
+        $counts = ['fleets' => 0, 'salvages' => 0, 'systems' => 0, 'research' => 0, 'crew' => 0];
+
+        for ($tick = $state->lastTick + 1; $tick <= $lastToRun; ++$tick) {
+            $this->em->wrapInTransaction(function () use ($tick, $state, $interval, $now, $players, $reportFor, &$counts): void {
+                if (!$this->store->claim($tick)) {
+                    throw new TickAlreadyProcessedException($tick);
+                }
+                $this->runTick($tick, $state, $this->timeOf($tick, $state, $interval, $now), $players, $reportFor, $counts);
+            });
+        }
+
+        $pending = max(0, $lastDue - max($lastToRun, $state->lastTick));
+        if ($pending === 0) {
+            $this->completeOrders($now, $players, $reportFor, $counts);
+        }
+
+        return new TimeAdvanceResult(
+            now: $now,
+            fleetsArrived: $counts['fleets'],
+            salvagesProcessed: $counts['salvages'],
+            systemsDiscovered: $counts['systems'],
+            researchCompleted: $counts['research'],
+            crewTrained: $counts['crew'],
+            ticksProcessed: max(0, $lastToRun - $state->lastTick),
+            ticksPending: $pending,
+        );
+    }
+
+    /**
+     * @param list<Player>       $players
+     * @param array<string, int> $counts
+     */
+    private function runTick(
+        int $tick,
+        WorldTickState $state,
+        DateTimeImmutable $at,
+        array $players,
+        PlayerId $reportFor,
+        array &$counts,
+    ): void {
+        $this->randomizer->useSeed($state->seed . ':' . $tick);
+        try {
+            $this->completeOrders($at, $players, $reportFor, $counts);
+            $counts['salvages'] += $this->salvageProcessor->runTick($at);
+            foreach ($players as $player) {
+                $this->tickEngine->process($player, $at);
+                $discovered = $this->telescopeDiscovery->runTickForPlayer($player, $at);
+                $counts['systems'] += $player->getId()->equals($reportFor) ? $discovered : 0;
+            }
+        } finally {
+            $this->randomizer->useSeed(null);
+        }
+    }
+
+    /**
+     * @param list<Player>       $players
+     * @param array<string, int> $counts
+     */
+    private function completeOrders(DateTimeImmutable $at, array $players, PlayerId $reportFor, array &$counts): void
+    {
+        $counts['fleets'] += $this->fleetArrival->resolveArrivedFleets($at);
+        foreach ($players as $player) {
+            $researched = $this->researchCompletion->runTickForPlayer($player, $at);
+            $counts['research'] += $player->getId()->equals($reportFor) ? $researched : 0;
+        }
+        $counts['crew'] += $this->crewTrainingCompletion->runTick($at);
+    }
+
+    /**
+     * Ende der Tick-Sekunde: die Datenbank speichert keine Bruchteile, ein im Speicher noch genaues
+     * "fertig um 12:15:00,4" gehört zum Tick um 12:15:00.
+     */
+    private function timeOf(int $tick, WorldTickState $state, int $interval, DateTimeImmutable $now): DateTimeImmutable
+    {
+        return $now
+            ->setTimestamp($state->timestampOf($tick, $interval))
+            ->modify('+999999 microseconds');
+    }
+}

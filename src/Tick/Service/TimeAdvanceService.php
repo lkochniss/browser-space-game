@@ -6,36 +6,26 @@ namespace App\Tick\Service;
 
 use App\Common\Exception\InvalidTimeAdvanceException;
 use App\Common\Interface\AdvanceableClockInterface;
-use App\Crew\Service\CrewTrainingCompletionService;
-use App\Discovery\Service\TelescopeDiscoveryService;
-use App\Fleet\Service\FleetArrivalService;
-use App\GameState\Model\GameState;
 use App\Player\Exception\PlayerNotFoundException;
 use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
-use App\Research\Service\ResearchCompletionService;
-use App\Ship\Service\SalvageProcessor;
-use App\Tick\Engine\TickEngine;
 use App\Tick\ValueObject\TimeAdvanceResult;
 
 /**
  * T-198: Zeit vorspulen — einziger Einstieg für Konsole und Web.
  *
- * Ein Aufruf ist genau ein Produktions-Tick, egal wie weit die Uhr springt.
- * Die Reihenfolge (TickEngine, dann die globalen Tick-Services) ist Teil des
- * Verhaltens.
+ * T-209: Verschiebt die Weltuhr und holt dann alle fälligen Ticks nach, einen je 15 Minuten.
  */
 readonly class TimeAdvanceService
 {
+    /** Längster Sprung auf einmal: 7 Spieltage. */
+    public const MAX_SECONDS = 604_800;
+
     public function __construct(
         private AdvanceableClockInterface $clock,
         private PlayerRepository $playerRepository,
-        private TickEngine $tickEngine,
-        private FleetArrivalService $fleetArrival,
-        private SalvageProcessor $salvageProcessor,
-        private TelescopeDiscoveryService $telescopeDiscovery,
-        private ResearchCompletionService $researchCompletion,
-        private CrewTrainingCompletionService $crewTrainingCompletion,
+        private WorldTickStore $tickStore,
+        private WorldTickService $worldTicks,
     ) {
     }
 
@@ -44,26 +34,17 @@ readonly class TimeAdvanceService
         if ($seconds <= 0) {
             throw InvalidTimeAdvanceException::notPositive($seconds);
         }
+        if ($seconds > self::MAX_SECONDS) {
+            throw InvalidTimeAdvanceException::tooLong($seconds, self::MAX_SECONDS);
+        }
+        if ($this->playerRepository->find($playerId) === null) {
+            throw new PlayerNotFoundException($playerId);
+        }
 
-        $player = $this->playerRepository->find($playerId)
-            ?? throw new PlayerNotFoundException($playerId);
-
+        // Vor dem Vorspulen: sonst begänne die Zählung erst danach und der Sprung brächte keinen Tick.
+        $this->tickStore->start($this->clock->now());
         $this->clock->advanceSeconds($seconds);
 
-        $this->tickEngine->run(new GameState(player: $player, clock: $this->clock));
-        $arrived = $this->fleetArrival->resolveArrivedFleets();
-        $salvaged = $this->salvageProcessor->runTick();
-        $discovered = $this->telescopeDiscovery->runTickForPlayer($player);
-        $researched = $this->researchCompletion->runTickForPlayer($player);
-        $trained = $this->crewTrainingCompletion->runTick();
-
-        return new TimeAdvanceResult(
-            now: $this->clock->now(),
-            fleetsArrived: $arrived,
-            salvagesProcessed: $salvaged,
-            systemsDiscovered: $discovered,
-            researchCompleted: $researched,
-            crewTrained: $trained,
-        );
+        return $this->worldTicks->advanceTo($this->clock->now(), $playerId);
     }
 }

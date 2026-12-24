@@ -99,8 +99,8 @@ Kolonien bleiben bei 0, bis jemand Menschen hinbringt.
 | Notvorrat (`EMERGENCY_SUPPLY_TICKS`) | Bedarf der 50 für 96 Ticks: auf der Terran-Heimat je 480 Wasser und Nahrung |
 
 - Der Zähler steht in `planets.resettlement_wait_ticks` (`NULL` = 0) und wird gelöscht, sobald ein Tick
-  Einwohner sieht oder die Siedler eintreffen. Ein Tick ist ein Lauf der TickEngine, egal wie viel Zeit
-  vergeht.
+  Einwohner sieht oder die Siedler eintreffen. 96 Ticks sind ein
+  Spieltag, egal in wie vielen Sprüngen (T-209).
 - Wasser und Nahrung zählen getrennt als versorgt, wenn Vorrat > 0 oder Ertrag je Tick > 0 ist.
 - Die Wartezeit pausiert (Zähler bleibt), solange ein Gut unversorgt ist und dafür ein Versorger im Bau steht.
 - Steht für ein unversorgtes Gut gar kein Versorger (oder liefert er nichts), läuft die Wartezeit, und die

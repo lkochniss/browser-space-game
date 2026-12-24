@@ -10,6 +10,7 @@ use App\Discovery\Model\PlayerSystemDiscovery;
 use App\Discovery\Repository\PlayerSystemDiscoveryRepository;
 use App\Player\Model\Player;
 use App\SolarSystem\Repository\SolarSystemRepository;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -48,12 +49,14 @@ readonly class TelescopeDiscoveryService
     }
 
     /**
+     * @param DateTimeImmutable|null $now Stichzeit, ohne Angabe die Spielzeit
+     *
      * @return int Anzahl neu entdeckter Systeme
      */
-    public function runTickForPlayer(Player $player): int
+    public function runTickForPlayer(Player $player, ?DateTimeImmutable $now = null): int
     {
         $totalLevel = 0;
-        $now = $this->clock->now();
+        $now ??= $this->clock->now();
         foreach ($player->getPlanets() as $planet) {
             $totalLevel += $planet->getTelescopeLevel($now);
         }
@@ -61,7 +64,7 @@ readonly class TelescopeDiscoveryService
             return 0;
         }
 
-        $allSystems = $this->solarSystemRepository->findAll();
+        $allSystems = $this->solarSystemRepository->findBy([], ['id' => 'ASC']);
         $known = $this->discoveryRepository->findByPlayer($player);
         $knownIds = [];
         foreach ($known as $d) {

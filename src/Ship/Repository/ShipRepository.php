@@ -24,6 +24,6 @@ class ShipRepository extends ServiceEntityRepository
      */
     public function findByPlanet(Planet $planet): array
     {
-        return $this->findBy(['planet' => $planet]);
+        return $this->findBy(['planet' => $planet], ['id' => 'ASC']);
     }
 }
