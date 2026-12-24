@@ -9,13 +9,16 @@ use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandBusInterface;
 use App\Common\Service\AdjustableClock;
+use App\Planet\Model\Planet;
 use App\Demo\Command\InteractiveDemoCommand;
 use App\Demo\Exception\OutdatedSaveException;
 use App\Demo\Service\DemoActionLogger;
 use App\Demo\Service\DemoSession;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use App\Tests\Integration\IntegrationTestCase;
 use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionClass;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -168,6 +171,106 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         }
 
         self::assertSame($oldId, $connection->fetchOne('SELECT id FROM players'));
+    }
+
+    public function test_status_shows_usage_per_kind_and_the_depot_asks_the_kind_on_build_and_upgrade(): void
+    {
+        self::getContainer()->get(AdjustableClock::class)->reset(new DateTimeImmutable('2030-01-01 12:00:00'));
+        $player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
+        $planetId = $player->getPlanets()->first()->getId();
+        $logger = new DemoActionLogger($this->tmpDir);
+
+        $output = $this->play($logger, ['Status', 'Build Building', 'depot', 'water_tank', 'Status', 'Quit']);
+
+        self::assertStringContainsString(
+            'Lager: Wassertank 300/2000 m³, Gasbehälter 90/1000 m³, Kühllager 360/2000 m³, Schüttgutlager 3100/5075 m³, Lagerhaus 150/2000 m³',
+            $output,
+        );
+        self::assertStringContainsString('Lagerart (+1000 m³)', $output);
+        self::assertStringContainsString('depot L1 [Wassertank] (building)', $output);
+        self::assertStringNotContainsString('[ERROR]', $output);
+        self::assertSame('water_tank', $logger->readLast(10)[1]['params']['storage_kind']);
+
+        self::getContainer()->get(AdjustableClock::class)->advanceSeconds(99999);
+        $this->em->clear();
+        $depot = null;
+        foreach ($this->em->find(Planet::class, $planetId)->getBuildings() as $building) {
+            if ($building->getType() === BuildingType::DEPOT) {
+                $depot = $building;
+            }
+        }
+        self::assertNotNull($depot);
+        $label = sprintf('depot L1 (id=%s)', $depot->getId());
+
+        $output = $this->play($logger, ['Upgrade Building', $label, 'gas_tank', 'Status', 'Quit']);
+
+        self::assertStringContainsString('Lagerart (+1000 m³)', $output);
+        self::assertStringContainsString('Wassertank 300/3000 m³', $output);
+        self::assertStringContainsString('depot L2 [Wassertank, Gasbehälter] (building)', $output);
+        self::assertStringNotContainsString('[ERROR]', $output);
+        $this->em->clear();
+        self::assertSame(
+            [StorageKind::WATER_TANK, StorageKind::GAS_TANK],
+            $this->em->find(Building::class, $depot->getId())->getStorageKinds(),
+        );
+    }
+
+    public function test_the_console_sets_a_storage_limit_and_shows_it(): void
+    {
+        $player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
+        $planetId = $player->getPlanets()->first()->getId();
+
+        $output = $this->play(
+            new DemoActionLogger($this->tmpDir),
+            ['Status', 'Lagergrenzen', 'iron_ore', '40', 'Status', 'Quit'],
+        );
+
+        // Vorgabe 25 % von 5.075 m³ / 2 m³ = 634, danach 40 % = 1015
+        self::assertStringContainsString('iron_ore 25 % (900/634)', $output);
+        self::assertStringContainsString('Grenze in % von Schüttgutlager (0-100)', $output);
+        self::assertStringContainsString('iron_ore 40 % (900/1015)', $output);
+        self::assertStringNotContainsString('[ERROR]', $output);
+        $this->em->clear();
+        self::assertSame(40, $this->em->find(Planet::class, $planetId)->getStorageLimitPercent(ResourceType::IRON_ORE));
+    }
+
+    #[DataProvider('invalidLimitAnswers')]
+    public function test_the_console_rejects_an_invalid_storage_limit(string $answer): void
+    {
+        $player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
+        $planetId = $player->getPlanets()->first()->getId();
+        $logger = new DemoActionLogger($this->tmpDir);
+
+        $output = $this->play($logger, ['Lagergrenzen', 'iron_ore', $answer, 'Quit']);
+
+        self::assertStringContainsString('[ERROR]', $output);
+        self::assertStringContainsString('Lagergrenze muss zwischen 0 und 100', $output);
+        self::assertSame([false], array_column($logger->readLast(10), 'success'));
+        $this->em->clear();
+        self::assertFalse($this->em->find(Planet::class, $planetId)->hasCustomStorageLimit(ResourceType::IRON_ORE));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function invalidLimitAnswers(): iterable
+    {
+        yield 'zu groß' => ['101'];
+        yield 'negativ' => ['-1'];
+        yield 'keine Zahl' => ['viel'];
+        yield 'Kommazahl' => ['40.5'];
+    }
+
+    /**
+     * @param list<string> $inputs
+     */
+    private function play(DemoActionLogger $logger, array $inputs): string
+    {
+        $tester = new CommandTester($this->buildCommand($logger));
+        $tester->setInputs($inputs);
+        self::assertSame(0, $tester->execute([]));
+
+        return preg_replace('/\s+/', ' ', $tester->getDisplay());
     }
 
     private function buildCommand(DemoActionLogger $logger): InteractiveDemoCommand

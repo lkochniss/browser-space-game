@@ -24,6 +24,7 @@ use App\Research\Repository\PlayerResearchRepository;
 use App\Resource\ValueObject\ResourceType;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tick\Service\TimeAdvanceService;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * T-222: Ein neuer Spieler ohne Demo-Guthaben muss spielen können.
@@ -307,6 +308,30 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $this->playToLabLevelTwo(idleTicksAfterSmelter: 150);
     }
 
+    /**
+     * T-257: Mit den Vorkommen aus 255 (Basisförderung × 350.400) und den Vorgabe-Grenzen
+     * darf kein Erz die anderen aus dem Schüttgutlager verdrängen.
+     */
+    #[DataProvider('smelterIdleTimes')]
+    public function test_fresh_player_reaches_lab_level_two_with_deposits_that_last_years(int $idleTicks): void
+    {
+        $this->playToLabLevelTwo($idleTicks, [
+            ResourceType::IRON_ORE->value => 3_504_000,
+            ResourceType::COAL->value => 5_256_000,
+            ResourceType::COPPER_ORE->value => 2_803_200,
+            ResourceType::SILICON->value => 2_102_400,
+        ]);
+    }
+
+    /**
+     * @return iterable<string, array{int}>
+     */
+    public static function smelterIdleTimes(): iterable
+    {
+        yield 'direkt weiter' => [0];
+        yield 'Hütte läuft 150 Ticks' => [150];
+    }
+
     public function test_demo_reset_does_not_double_deposits(): void
     {
         $session = self::getContainer()->get(DemoSession::class);
@@ -324,9 +349,16 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         self::assertSame(['coal', 'copper_ore', 'iron_ore', 'silicon'], $types);
     }
 
-    private function playToLabLevelTwo(int $idleTicksAfterSmelter): void
+    /**
+     * @param array<string, int> $deposits ersetzt die Mengen der Start-Vorkommen
+     */
+    private function playToLabLevelTwo(int $idleTicksAfterSmelter, array $deposits = []): void
     {
         $player = $this->claimFreshPlayer();
+        foreach ($deposits as $type => $amount) {
+            $this->planet($player)->getResourceDeposit(ResourceType::from($type))->setAmount($amount);
+        }
+        $this->em->flush();
         foreach ([
             BuildingType::WATER_RECLAIMER,
             BuildingType::AGRI_DOME,

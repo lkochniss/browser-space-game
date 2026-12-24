@@ -364,6 +364,48 @@ final class DemoSessionTest extends IntegrationTestCase
         self::assertSame([$total + 6, 10], [$population->getTotal(), $population->getAssigned()]);
     }
 
+    public function test_save_with_warehouses_from_before_257_loads_without_losing_stocks(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $player = $session->getOrCreatePlayer();
+        $planet = $player->getPlanets()->first();
+        $depot = Building::createNewBuilding(BuildingType::DEPOT);
+        $depot->setLevel(3);
+        $depot->setFinishedAt(new DateTimeImmutable('2000-01-01'));
+        $planet->addBuilding($depot);
+        // Im gemeinsamen Lager möglich, für die Lagerarten zu viel
+        $planet->getResource(ResourceType::IRON_ORE)->setAmount(6000);
+        $planet->getResource(ResourceType::WATER)->setAmount(4000);
+        $planet->getResource(ResourceType::IRON_BAR)->setAmount(2000);
+        $this->em->flush();
+        [$planetId, $depotId] = [$planet->getId(), $depot->getId()];
+        $this->em->clear();
+        $connection = $this->em->getConnection();
+        $connection->executeStatement("UPDATE buildings SET type = 'warehouse' WHERE type = 'depot'");
+        $connection->executeStatement('ALTER TABLE buildings DROP COLUMN storage_kinds');
+        $connection->executeStatement('ALTER TABLE planets DROP COLUMN storage_limits');
+        $stocks = $connection->fetchAllAssociative('SELECT * FROM resources ORDER BY id');
+        self::assertNotSame([], $stocks);
+
+        self::assertNotNull($session->findPlayer());
+        $this->em->clear();
+
+        self::assertSame($stocks, $connection->fetchAllAssociative('SELECT * FROM resources ORDER BY id'));
+        $loaded = $this->em->find(Building::class, $depotId);
+        self::assertSame(BuildingType::DEPOT, $loaded->getType());
+        self::assertSame(3, $loaded->getLevel());
+        self::assertSame([StorageKind::BULK, StorageKind::BULK, StorageKind::BULK], $loaded->getStorageKinds());
+        $planet = $this->em->find(Planet::class, $planetId);
+        // 5.000 Grundlager + 3 Stufen + HQ 25 + Eisenmine 50
+        self::assertSame(8075, $planet->getStorageVolumeCapacity(StorageKind::BULK, new DateTimeImmutable()));
+        self::assertSame(2000, $planet->getStorageVolumeCapacity(StorageKind::WATER_TANK));
+        self::assertSame(25, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
+        self::assertFalse($planet->hasCustomStorageLimit(ResourceType::IRON_ORE));
+        // Ein zweites Laden ändert nichts mehr
+        self::assertNotNull($session->findPlayer());
+        self::assertSame($stocks, $connection->fetchAllAssociative('SELECT * FROM resources ORDER BY id'));
+    }
+
     public function test_tables_without_a_player_are_filled_and_keep_their_rows(): void
     {
         // Ein Neuaufbau würde die Uhr-Zeile verwerfen und den Namen neu säen.
