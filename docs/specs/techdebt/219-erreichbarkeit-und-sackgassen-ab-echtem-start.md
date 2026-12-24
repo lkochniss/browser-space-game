@@ -28,24 +28,20 @@ Der echte Start ist unspielbar (B1). Siehe [Architektur-Review](../../developmen
 
 Ein Spieler kann sich nie dauerhaft festfahren, es gibt immer einen Ausweg (Abreißen, Verwerfen). Wird automatisch getestet. Verworfen: Festfahren mit Warnung oder ohne. (User)
 
+### 2026-12-24 · Aufgeteilt
+
+Einzelprobleme stehen in 259 (Warnung), 260 (Siedler), 261 (Abriss), 262 (Expansion), 257 (Lager), 255 (Vorkommen), 214 (Ausbau des einzigen Versorgers). Dieses Ticket ist nur noch die automatische Prüfung. (PO)
+
 ## Open Questions
 
 None
 
 ## Acceptance Criteria
 
-- [ ] Ein Test geht vom Claim ohne Demo-Guthaben aus und zeigt für jedes Ziel einen Weg aus Aktionen
-- [ ] Nicht erreichbare Ziele werden namentlich gemeldet
-- [ ] Geprüfte Sackgassen: Strom null, Bevölkerung null, Rohstoff erschöpft, Lager voll mit dem falschen Gut, Slots voll
-- [ ] Jede Sackgasse hat einen Ausweg oder ein Bug-Ticket
-- [ ] Bei Bevölkerung 0 gibt es einen Ausweg (Test)
-- [ ] Vom echten Start aus lässt sich die Versorgung dauerhaft halten: 1000 Ticks ohne Bevölkerungsverlust bis 0 (Test; Stand heute: mit je einem Versorgungsgebäude Bevölkerung 0 bei Tick 600)
-- [ ] Ist das Eisen-Vorkommen am Start erschöpft, gibt es weiterhin einen Weg zu Eisen (Test)
-- [ ] Ein volles Lager verhindert nicht dauerhaft die Produktion von Wasser und Nahrung (Test)
-- [ ] Ein Ausbau des einzigen Versorgungsgebäudes führt nicht zum Aussterben (Test)
-- [ ] Falsch belegte Bauplätze blockieren keinen Fortschritt dauerhaft, z. B. durch Abriss (Test)
-- [ ] Kupfer-Raffinerien können das endliche Kupfer nicht so verbrauchen, dass Fortschritt unmöglich wird (Test)
-- [ ] Vom echten Start aus ist Expansion möglich: Werft und Kolonieschiff sind erreichbar (Test)
+- [ ] Ein Test belegt: vom Start ohne Demo-Guthaben ist jedes Gebäude, Schiff und jede Forschung erreichbar
+- [ ] Ein Test belegt: kein Zustand der Heimat ist ohne Ausweg (leeres Lager, 0 Einwohner, volle Bauplätze)
+- [ ] Jede Ausnahme steht mit Begründung in einer Liste im Test
+- [ ] Volle Testsuite grün
 
 ## Manual Verification
 

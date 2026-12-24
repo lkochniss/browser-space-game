@@ -40,6 +40,7 @@ Keine.
 - [ ] Abbruch eines Ausbaus kann nie ein höheres Level oder sofortige Fertigstellung ergeben (Test)
 - [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
 - [ ] Auch Strom, Verteidigung und Freischaltungen (Werft, Labor, Teleskop, Akademie) wirken während eines Ausbaus auf alter Stufe weiter (Test)
+- [ ] Ein Ausbau des einzigen Versorgungsgebäudes unterbricht die Versorgung nicht (Test)
 
 ## Manual Verification
 

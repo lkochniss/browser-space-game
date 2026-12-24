@@ -1,0 +1,70 @@
+---
+title: "Aluminium und Titan auf der Heimat"
+date: 2026-12-24
+description: "Kleine Vorkommen am Start, damit Werft und Kolonieschiff erreichbar sind."
+---
+
+# 262 — Aluminium und Titan auf der Heimat
+
+## Type, Epic, Domain
+
+- **Type**: Feature
+- **Epic**: None
+- **Domain**: None
+- **Blocked By**: 255
+- **Dev Model**: sonnet
+
+## Summary
+
+Werft und Kolonieschiff brauchen Aluminium und Titan, die es auf der Heimat nicht gibt: Expansion ist vom Start aus unmöglich.
+
+## Context
+
+Aus 219. Baut auf 255 (Größe der Vorkommen) auf.
+
+## Decisions
+
+### 2026-12-24 · Vorkommen auf der Heimat
+
+Kleine Vorkommen Aluminium und Titan am Start, die Kosten bleiben. Verworfen: erste Schiffe ohne Aluminium und Titan. (User)
+
+### 2026-12-24 · Größe
+
+"Klein" = ein Zehntel des Maßstabs aus 255: Basisförderung × 35.040 (eine Mine auf Stufe 5 fördert 0,2 Jahre, gut 2 Monate). Für mehr muss man expandieren. (PO)
+
+## Open Questions
+
+None
+
+## Acceptance Criteria
+
+- [ ] Der Startplanet hat Aluminium- und Titan-Vorkommen (Basisförderung × 35.040) samt Bestandszeile (Test)
+- [ ] Vom Start ohne Demo-Guthaben lassen sich mit Spielaktionen Werft und Kolonieschiff bauen und ein zweiter Planet besiedeln (Test, schlägt ohne Fix fehl)
+- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das Verhalten
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+
+## Fixtures Needed
+
+Frischer Claim ohne Demo-Buff.
+
+## Status
+
+`Blocked`
+
+## Progress Log
+
+- 2026-12-24 13:06 · created as Draft
+- 2026-12-24 13:06 · Draft → Blocked
