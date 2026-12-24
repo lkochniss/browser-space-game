@@ -60,7 +60,7 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Learnings
 
@@ -70,3 +70,6 @@ Werden im Refinement festgelegt.
 
 - 2026-12-24 09:30 · created as Draft
 - 2026-12-24 10:58 · Draft → Ready · refined with user: integrity rules
+- 2026-12-24 11:23 · base 67e22af
+- 2026-12-24 11:23 · Ready → In Progress · delivery started (dev done in worktree)
+- 2026-12-24 11:23 · dev done: start HUB, coal deposit and iron stock
