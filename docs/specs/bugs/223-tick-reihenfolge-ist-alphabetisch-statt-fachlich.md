@@ -60,9 +60,11 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
 - 2026-12-24 10:57 · Draft → Ready · refined with user: demo block
+- 2026-12-24 11:15 · base 5db42e2, dev in worktree
+- 2026-12-24 11:15 · Ready → In Progress · delivery started
