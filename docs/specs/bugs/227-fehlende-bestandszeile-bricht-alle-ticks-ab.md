@@ -42,14 +42,14 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Zuerst ein Regressionstest, der ohne Fix fehlschlägt: kolonisieren und einen Tick laufen lassen wirft
-- [ ] Mine auf Deposit ohne Bestand produziert (Test)
-- [ ] Ein frisch kolonisierter Planet verarbeitet Ticks (Test)
-- [ ] Volle Testsuite grün
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
-- [ ] Die Kette vom echten Start bis zur besiedelten Kolonie läuft danach 100 Ticks ohne Fehler; die Kolonie hat beim Besiedeln Wasser und Nahrung für mindestens 96 Ticks dabei (Test)
-- [ ] Beim Kolonisieren wandert das Baumaterial für HUB, Wasseraufbereiter und Farm von der Heimat zur Kolonie; fehlt etwas, wird ohne Zustandsänderung abgelehnt (Test)
-- [ ] Die Kolonie baut mit dem Mitgebrachten die drei Gebäude und hat nach 1000 Ticks Einwohner (Test, schlägt ohne Fix fehl)
+- [x] Zuerst ein Regressionstest, der ohne Fix fehlschlägt: kolonisieren und einen Tick laufen lassen wirft
+- [x] Mine auf Deposit ohne Bestand produziert (Test)
+- [x] Ein frisch kolonisierter Planet verarbeitet Ticks (Test)
+- [x] Volle Testsuite grün
+- [x] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
+- [x] Die Kette vom echten Start bis zur besiedelten Kolonie läuft danach 100 Ticks ohne Fehler; die Kolonie hat beim Besiedeln Wasser und Nahrung für mindestens 96 Ticks dabei (Test)
+- [x] Beim Kolonisieren wandert das Baumaterial für HUB, Wasseraufbereiter und Farm von der Heimat zur Kolonie; fehlt etwas, wird ohne Zustandsänderung abgelehnt (Test)
+- [x] Die Kolonie baut mit dem Mitgebrachten die drei Gebäude und hat nach 1000 Ticks Einwohner (Test, schlägt ohne Fix fehl)
 
 ## Manual Verification
 
@@ -72,7 +72,7 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -80,6 +80,8 @@ Werden im Refinement festgelegt.
 - 2026-12-24 · dev · fit · right: Herkunft der Vorräte zu entscheiden
 - 2026-12-24 · tester · pitfall · StockLedger::credit schneidet am Lagerlimit ab (Nahrung 1666 ohne Depot): Rückgabewert in Fixtures prüfen. Verbrauch mit Faktor 1.5 rundet durch Float auf 16 statt 15.
 - 2026-12-24 · tester · fit · right: Grenzfälle
+- 2026-12-24 · qa · gap · Beim Schließen eines Bugs die Referenz nach dem Symptom durchsuchen ('Bekannte Lücke'). transfer() lässt Überlauf beim Ziel verfallen.
+- 2026-12-24 · qa · fit · right: enger Fix
 
 ## Progress Log
 
@@ -90,3 +92,5 @@ Werden im Refinement festgelegt.
 - 2026-12-24 13:43 · dev done: missing row is 0, 96 ticks provisions transferred from home
 - 2026-12-24 13:57 · dev done: material for HUB, water, farm transferred
 - 2026-12-24 14:00 · In Progress → In QA
+- 2026-12-24 14:02 · In QA → In Acceptance · QA pass: 1061 tests
+- 2026-12-24 14:02 · In Acceptance → Done

@@ -111,3 +111,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 227 | sonnet | dev | fit | Planet | right: Herkunft der Vorräte zu entscheiden |
 | 2026-12-24 | 227 | sonnet | tester | pitfall | Planet | StockLedger::credit schneidet am Lagerlimit ab (Nahrung 1666 ohne Depot): Rückgabewert in Fixtures prüfen. Verbrauch mit Faktor 1.5 rundet durch Float auf 16 statt 15. |
 | 2026-12-24 | 227 | sonnet | tester | fit | Planet | right: Grenzfälle |
+| 2026-12-24 | 227 | sonnet | qa | gap | Planet | Beim Schließen eines Bugs die Referenz nach dem Symptom durchsuchen ('Bekannte Lücke'). transfer() lässt Überlauf beim Ziel verfallen. |
+| 2026-12-24 | 227 | sonnet | qa | fit | Planet | right: enger Fix |
