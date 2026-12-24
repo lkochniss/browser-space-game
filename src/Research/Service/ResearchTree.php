@@ -10,6 +10,7 @@ use App\Research\Exception\ResearchNodeNotFoundException;
 use App\Research\Model\Prerequisite\BuildingLevelPrerequisite;
 use App\Research\Model\Prerequisite\ResearchLevelPrerequisite;
 use App\Research\Model\ResearchNode;
+use App\Resource\Service\MiningResearch;
 use App\Resource\ValueObject\ResourceType;
 
 /**
@@ -57,6 +58,22 @@ class ResearchTree
             resourceCostBase: [
                 ResourceType::IRON_ORE->value => 100,
             ],
+        ));
+        // T-301: Eisen und Kohle liefern die ersten Minen. Stufe 4 passt noch in die Lagergrenze der Heimat.
+        $this->register(new ResearchNode(
+            slug: MiningResearch::NODE,
+            name: 'Fördertechnik',
+            description: 'Alle Minen fördern mehr: Stufe 1 bringt 40 %, jede weitere weniger, ohne Stufengrenze.',
+            baseDurationSeconds: 600,
+            maxLevel: null,
+            prerequisites: [
+                new ResearchLevelPrerequisite('basic_mining', 1),
+            ],
+            resourceCostBase: [
+                ResourceType::IRON_ORE->value => 100,
+                ResourceType::COAL->value => 50,
+            ],
+            levelGrowth: self::INFINITE_LEVEL_GROWTH,
         ));
         $this->register(new ResearchNode(
             slug: 'metallurgy',
@@ -286,8 +303,7 @@ class ResearchTree
             requiredLabLevel: 3,
         ));
 
-        // T-295: Effizienz je Antriebsart. Kosten und Dauer verdoppeln sich je Stufe: Stufe 1 kostet weniger
-        // als der Hyperraum-Antrieb, Stufe 10 das 512-fache.
+        // T-295: Effizienz je Antriebsart. Stufe 1 kostet weniger als der Hyperraum-Antrieb, Stufe 10 das 69-Fache von Stufe 1 (T-297).
         $this->register(new ResearchNode(
             slug: DriveService::SYSTEM_EFFICIENCY,
             name: 'Effizienz Systemantrieb',

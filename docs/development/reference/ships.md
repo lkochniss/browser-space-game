@@ -103,13 +103,13 @@ Spielers (`DriveService::drivesOf()`), auch für schon gebaute Schiffe. Werte in
 
 **Effizienz:** je Antriebsart eine Forschung ohne Stufengrenze ([research.md](research.md#antriebs-tree-t-026)), Stufe `L`:
 
-- Tempo × (1 + L / (L + 23)), nie das Doppelte
+- Tempo × (1 + L / (L + 4)), nie das Doppelte (T-301)
 - Verbrauch minus 40 % × L² / (L² + 100), auf ganze Promille abgerundet, nie 40 %. Gerechnet wird mit den Ticks, die der Flug ohne
   den Tempobonus der Effizienz bräuchte (T-300), sonst sparte die Forschung doppelt. Antriebsstufen und Wurmloch verkürzen wie bisher
 
 | Stufe | 1 | 5 | 10 | 20 | 50 |
 |-------|---|---|----|----|----|
-| Tempo | +4,2 % | +17,9 % | +30,3 % | +46,5 % | +68,5 % |
+| Tempo | +20 % | +55,6 % | +71,4 % | +83,3 % | +92,6 % |
 | Verbrauch | -0,3 % | -8 % | -20 % | -32 % | -38,4 % |
 
 Je Flug auf ganze Einheiten aufgerundet, ein Flug kostet also mindestens 1 (`Drive`). Stufen über 1.000.000 rechnen wie diese.
@@ -131,14 +131,18 @@ Die Spalte `ships.propulsion` wird nicht mehr gelesen, sie bleibt für alte Spie
 ## Tank und Reichweite (T-287)
 
 Jedes Schiff hat einen Tank für Wasser, Nahrung und Sauerstoff, getrennt von der Fracht. Er fasst von jedem so viel,
-wie die Reichweite Ticks hat (`ShipType::getRangeTicks()`):
+wie die Reichweite Ticks hat (`Drives::tankTicks()`): `ShipType::getRangeTicks()` mal Faktor des besten Sternenantriebs
+(`PropulsionType::getTankFactor()`, T-301), auch für schon gebaute Schiffe:
 
-| Schiff | Reichweite (Ticks) |
-|--------|--------------------|
-| `TRANSPORT_SMALL` | 48 |
-| `TRANSPORT_LARGE` | 192 |
-| `TRANSPORT_MEDIUM`, `SALVAGE` | 144 (T-293) |
-| alle anderen, auch Kampfschiffe | 96 |
+| Schiff | bis Hyperraum-Antrieb | Warp (× 1,5) | Sprungantrieb (× 3) |
+|--------|-----------------------|--------------|---------------------|
+| `TRANSPORT_SMALL` | 48 | 72 | 144 |
+| `TRANSPORT_LARGE` | 192 | 288 | 576 |
+| `TRANSPORT_MEDIUM`, `SALVAGE` | 144 (T-293) | 216 | 432 |
+| alle anderen, auch Kampfschiffe | 96 | 144 | 288 |
+
+Die Forschung füllt nichts auf, der größere Tank wird beim nächsten Aufbruch von einem eigenen Planeten gefüllt. Auch ein kurzer
+Flug tankt voll: ein großer Transporter nimmt mit Sprungantrieb einmalig bis zu 576 Wasser, Nahrung und Sauerstoff mit.
 
 - **Verbrauch:** je Tick im Flug und beim Bergen 1 von jedem, im Flug mit [Effizienzforschung](#antriebe-t-295) weniger. Im Hafen nichts, auch nicht an fremden Planeten.
   Kein Schiff stirbt an fehlender Versorgung
@@ -159,16 +163,18 @@ wie die Reichweite Ticks hat (`ShipType::getRangeTicks()`):
   Schiffe über 2 Schritte (96 bis 160 Ticks), der kleine Transporter über 1 (40 Ticks). Zu einem eigenen Planeten zählt
   nur der Hinflug, da schafft auch er 2. Das Kolonieschiff fliegt 2 Schritte hin (69 Ticks). In einer Flotte gilt das Tempo
   des langsamsten Schiffs: ein kleiner Transporter neben einem großen kommt nur zu eigenen Planeten in 1 Schritt Entfernung
-- **Weiter als der Tank:** Warp und Sprungantrieb reichen in der [Sprungweite](#antriebe-t-295) weiter, als manche Tanks halten. Einfacher
-  Flug / hin und zurück in Schritten:
+- **Tank und Sprungweite** (T-301): Einfach reicht jeder volle Tank bis an die [Sprungweite](#antriebe-t-295), hin und zurück nicht
+  immer. Einfacher Flug / hin und zurück in Schritten:
 
   | Schiff | Warp | Sprungantrieb | Sprungantrieb, Effizienz 10 |
   |--------|------|---------------|------------------------------|
-  | `TRANSPORT_SMALL` | 3 / 1 | 3 / 1 | 4 / 2 |
-  | `TRANSPORT_MEDIUM` | 4 / 3 | 8 / 4 | 10 / 5 |
-  | `TRANSPORT_LARGE`, `SALVAGE` | 4 / 3 | 7 / 3 | 9 / 4 |
-  | Kampfschiffe, `GENERIC` | 4 / 2 | 6 / 3 | 8 / 4 |
-  | `COLONY_SHIP` | 3 / 1 | 4 / 2 | 5 / 2 |
+  | `TRANSPORT_SMALL` | 4 / 2 | 10 / 5 | 10 / 7 |
+  | `TRANSPORT_MEDIUM`, `TRANSPORT_LARGE`, `SALVAGE` | 4 / 4 | 10 / 10 | 10 / 10 |
+  | Kampfschiffe, `GENERIC` | 4 / 3 | 10 / 9 | 10 / 10 |
+  | `COLONY_SHIP` | 4 / 2 | 10 / 6 | 10 / 8 |
+
+  In einer gemischten Flotte zählt weiter das Tempo des langsamsten Schiffs: ein kleiner Transporter neben einem großen schafft
+  einfach 2 Schritte mit Warp und 5 mit Sprungantrieb
 
 - **Alte Spielstände:** Schiffe im Flug mit leerem Tank kommen an, eine Bergung mit
   leerem Tank endet. Die Spalte `supply_capacity` wird nicht mehr gelesen.

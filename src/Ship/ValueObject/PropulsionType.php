@@ -42,6 +42,16 @@ enum PropulsionType: string
         };
     }
 
+    /** T-301: Faktor auf `ShipType::getRangeTicks()`, damit der Tank jedes Schiffs für die Sprungweite reicht. */
+    public function getTankFactor(): float
+    {
+        return match ($this) {
+            self::HYDROGEN, self::ION, self::FUSION, self::ANTIMATTER, self::HYPERDRIVE => 1.0,
+            self::WARP => 1.5,
+            self::JUMPDRIVE => 3.0,
+        };
+    }
+
     public function isFtl(): bool
     {
         return $this->getMaxSystemRange() > 0;

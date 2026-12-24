@@ -29,7 +29,7 @@ class Ship
     public const TANK_RESOURCES = [ResourceType::WATER, ResourceType::FOOD, ResourceType::OXYGEN];
 
     /**
-     * Nur geschrieben: die Tankgröße kommt aus `getRangeTicks()`. Die Spalte bleibt, weil sie in
+     * Nur geschrieben: die Tankgröße kommt aus `Drives::tankTicks()`. Die Spalte bleibt, weil sie in
      * alten Spielständen (dort 30) NOT NULL ist.
      */
     #[ORM\Column(name: 'supply_capacity', type: 'integer')]
@@ -234,20 +234,12 @@ class Ship
         return min($this->supplyWater, $this->supplyFood, $this->supplyOxygen);
     }
 
-    /** T-287: So viele Ticks reicht ein voller Tank bei vollem Verbrauch, zugleich die Tankgröße. */
-    public function getRangeTicks(): int
-    {
-        return $this->type->getRangeTicks();
-    }
-
-    /** Nur für den StockLedger. */
+    /** Nur für den StockLedger. Die Tankgröße hängt am Spieler (T-301), `ShipTankService` hält sie ein. */
     public function setSupplies(int $water, int $food, int $oxygen): void
     {
-        $capacity = $this->getRangeTicks();
-        // T-295: Ein überfüllter Tank darf es beim Verbrauchen bleiben.
-        $this->supplyWater = max(0, min(max($capacity, $this->supplyWater), $water));
-        $this->supplyFood = max(0, min(max($capacity, $this->supplyFood), $food));
-        $this->supplyOxygen = max(0, min(max($capacity, $this->supplyOxygen), $oxygen));
+        $this->supplyWater = max(0, $water);
+        $this->supplyFood = max(0, $food);
+        $this->supplyOxygen = max(0, $oxygen);
     }
 
     /** Nur für den StockLedger. T-295: von jedem mindestens so viel, auch über die Tankgröße hinaus. */

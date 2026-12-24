@@ -55,6 +55,11 @@ Der Start-Planet hat Eisen-, Kohle-, Kupfer-, Silizium-, Aluminium-, Titan- und 
 - Endliche Rohstoffe: pro Erz eine dedizierte Mine
 - `ResourceProductionProcessor` iteriert Deposits + zugeordnete Mining-Buildings
 - Output `level × baseRate` pro Tick, geclamped am Deposit-Bestand
+- Faktoren, alle multipliziert: Planetentyp und Kulturzentrum, Bremse ab 100.000 Bestand (T-151), Strom, [Fördertechnik](research.md#fördertechnik-t-301)
+  des Besitzers (`MiningResearch`, T-301). Danach auf ganze Einheiten abgerundet: kleine Minen seltener Erze merken die ersten Stufen
+  kaum (Uranmine Stufe 1: 2 → 2,8 → 2)
+- Fördertechnik wirkt nur auf Minen, nicht auf Versorger, Hütten und Bergung. Lagergrenze und Vorkommen bleiben die Grenze:
+  die Mine pausiert früher, verloren geht nichts. Eine Forschung, die bis zum Tick fertig ist, zählt in diesem Tick
 
 ## Refinement-Mechanik (T-003)
 
@@ -221,6 +226,7 @@ mit Namespace oder Alias) und Schreibzugriffe über SQL, DBAL, DQL und QueryBuil
 - `src/Resource/ValueObject/StorageKind.php` (Lagerarten, Grundlager, Vorgabe der Grenzen, T-257)
 - `src/Resource/ValueObject/RefinementRecipe.php` (VO)
 - `src/Resource/Service/ResourceProductionConfig.php` (Mining-Werte)
+- `src/Resource/Service/MiningResearch.php` (Bonus der Fördertechnik, T-301)
 - `src/Resource/Service/RefinementConfig.php` (Recipes)
 - `src/Resource/Service/PopulationConsumptionConfig.php` (T-005)
 - `src/Resource/Model/Resource.php` (`generateEmptyResource`, `generateWithAmount`)

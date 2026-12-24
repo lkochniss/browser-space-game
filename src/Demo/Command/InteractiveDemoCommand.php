@@ -514,7 +514,7 @@ class InteractiveDemoCommand extends Command
                 $ship->getCargoVolumeUsed(),
                 $ship->getCargoVolumeCapacity(),
                 max(0, $ship->getTankTicks() - $used),
-                $ship->getRangeTicks(),
+                $drives->tankTicks($ship->getType()),
                 $extra,
             );
         }

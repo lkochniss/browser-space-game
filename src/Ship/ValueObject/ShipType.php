@@ -54,7 +54,7 @@ enum ShipType: string
 
     /**
      * T-287: Reichweite in Ticks. So viele Ticks reicht ein voller Tank, zugleich die Tankgröße
-     * je Wasser, Nahrung und Sauerstoff.
+     * je Wasser, Nahrung und Sauerstoff. Mit Warp und Sprungantrieb mehr (T-301): `Drives::tankTicks()`.
      */
     public function getRangeTicks(): int
     {

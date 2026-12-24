@@ -27,6 +27,7 @@ use App\Research\Model\PlayerResearch;
 use App\Research\Service\ResearchDurationConfig;
 use App\Research\Service\ResearchTree;
 use App\Resource\ValueObject\ResourceType;
+use App\Ship\Exception\FlightOutOfRangeException;
 use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\PropulsionType;
@@ -201,11 +202,11 @@ final class DriveTest extends IntegrationTestCase
         [$near, $far] = [$this->planet(0), $this->planet(1)];
 
         $this->research(DriveService::SYSTEM_EFFICIENCY, 10);
-        self::assertSame([1381, 800], $this->flight($near));
+        self::assertSame([1050, 800], $this->flight($near));
         self::assertSame([21_600, 1000], $this->flight($far));
 
         $this->research(DriveService::INTERSTELLAR_EFFICIENCY, 5);
-        self::assertSame([18_327, 920], $this->flight($far));
+        self::assertSame([13_886, 920], $this->flight($far));
     }
 
     public function test_both_efficiency_researches_are_affordable_after_the_hyperdrive(): void
@@ -292,7 +293,7 @@ final class DriveTest extends IntegrationTestCase
         self::assertSame(0, $ship->getTankTicks());
     }
 
-    /** Kolonieschiff: 27 Flugticks, verbraucht 35 (ohne Tempobonus) minus 20 % = 28. */
+    /** Kolonieschiff: 20 Flugticks, verbraucht 35 (ohne Tempobonus) minus 20 % = 28. */
     public function test_the_colony_preview_matches_the_flight(): void
     {
         $this->research('ftl_hyperdrive');
@@ -301,17 +302,17 @@ final class DriveTest extends IntegrationTestCase
         $ship = $this->ship(ShipType::COLONY_SHIP);
 
         $preview = self::getContainer()->get(ColonizePlanetCommandService::class)->preview($ship->getId(), $target->getId());
-        self::assertSame([23_681, 27, 28, null], [$preview->durationSeconds, $preview->ticks, $preview->supplies, $preview->blocker]);
+        self::assertSame([18_000, 20, 28, null], [$preview->durationSeconds, $preview->ticks, $preview->supplies, $preview->blocker]);
 
         $fleet = $this->bus->dispatch(new ColonizePlanetCommand($ship->getId(), $target->getId()));
-        self::assertSame(23_681, $fleet->getArrivedAt()->getTimestamp() - $fleet->getDepartedAt()->getTimestamp());
+        self::assertSame(18_000, $fleet->getArrivedAt()->getTimestamp() - $fleet->getDepartedAt()->getTimestamp());
         self::assertSame(28, $ship->getTankTicks());
 
-        // Abbruch nach 10 Ticks: 11 hin, 11 zurück
-        $this->clock->advanceSeconds(9000);
+        // Abbruch nach einem Viertel: 5 Ticks hin und 5 zurück kosten die Hälfte
+        $this->clock->advanceSeconds(4500);
         $this->bus->dispatch(new AbortColonyFlightCommand($this->player->getId(), $fleet->getId()));
         $this->arrive($fleet);
-        self::assertSame(6, $ship->getTankTicks());
+        self::assertSame(14, $ship->getTankTicks());
     }
 
     public function test_research_during_a_flight_changes_neither_arrival_nor_consumption(): void
@@ -382,6 +383,91 @@ final class DriveTest extends IntegrationTestCase
             self::assertSame($home, $ship->getPlanet());
             self::assertSame(0, $ship->getTankTicks());
         }
+    }
+
+    /** @return iterable<string, array{ShipType, list<int>}> Tank bis Hyperraum, mit Warp, mit Sprungantrieb */
+    public static function tanks(): iterable
+    {
+        yield 'generic' => [ShipType::GENERIC, [96, 144, 288]];
+        yield 'colony_ship' => [ShipType::COLONY_SHIP, [96, 144, 288]];
+        yield 'transport_small' => [ShipType::TRANSPORT_SMALL, [48, 72, 144]];
+        yield 'transport_medium' => [ShipType::TRANSPORT_MEDIUM, [144, 216, 432]];
+        yield 'transport_large' => [ShipType::TRANSPORT_LARGE, [192, 288, 576]];
+        yield 'salvage' => [ShipType::SALVAGE, [144, 216, 432]];
+    }
+
+    public function test_the_tank_table_lists_every_ship_type(): void
+    {
+        self::assertSame(ShipType::cases(), array_column(array_values(iterator_to_array(self::tanks())), 0));
+    }
+
+    /**
+     * T-301: Der Tank desselben, schon gebauten Schiffs wächst mit dem besten Sternenantrieb und reicht einfach
+     * bis an die Sprungweite.
+     *
+     * @param list<int> $tanks
+     */
+    #[DataProvider('tanks')]
+    public function test_the_tank_grows_with_the_interstellar_drive_and_covers_its_range(ShipType $type, array $tanks): void
+    {
+        $ship = $this->ship($type);
+        $fleet = $this->fleet($ship);
+        $this->research('propulsion_ion');
+        $near = $this->planet(0, $this->player);
+        $this->move($fleet, $near);
+        self::assertSame($tanks[0], $ship->getTankTicks(), 'ohne Sternenantrieb');
+        $this->arrive($fleet);
+
+        foreach ([['ftl_hyperdrive', 2, $tanks[0]], ['ftl_warp', 4, $tanks[1]], ['ftl_jumpdrive', 10, $tanks[2]]] as [$slug, $range, $tank]) {
+            $this->research($slug);
+            $this->strand($fleet, $this->home, 0);
+            $this->supply($this->home);
+            $edge = $this->planet($range, $this->player);
+
+            $this->move($fleet, $edge);
+            self::assertSame($tank, $ship->getTankTicks(), $slug);
+            $this->arrive($fleet);
+            self::assertSame($edge, $ship->getPlanet());
+        }
+    }
+
+    /** Die Forschung füllt nichts auf: ein Schiff im Flug hat danach nur einen größeren, leereren Tank. */
+    public function test_a_new_drive_during_the_flight_adds_no_supplies(): void
+    {
+        $this->research('ftl_hyperdrive');
+        $ship = $this->ship(ShipType::GENERIC);
+        $fleet = $this->fleet($ship);
+        $this->move($fleet, $this->planet(1, $this->player));
+        $this->research('ftl_warp');
+        $this->research('ftl_jumpdrive');
+
+        $this->arrive($fleet);
+
+        self::assertSame(96 - 24, $ship->getTankTicks());
+        // Am Ziel ohne Bestand reicht der Rest für den Heimweg.
+        $this->move($fleet, $this->home);
+        $this->arrive($fleet);
+        self::assertSame($this->home, $ship->getPlanet());
+    }
+
+    /** Auch die Ablehnung nennt die neue Größe: klein neben groß, 4 Schritte Warp sind 124 Ticks. */
+    public function test_a_flight_beyond_the_grown_tank_names_its_size(): void
+    {
+        $this->research('ftl_warp');
+        $small = $this->ship(ShipType::TRANSPORT_SMALL);
+        $large = $this->ship(ShipType::TRANSPORT_LARGE);
+        $fleet = $this->bus->dispatch(new CreateFleetCommand($this->player->getId(), [$small->getId(), $large->getId()]));
+        $target = $this->planet(4, $this->player);
+        $stock = $this->stock($this->home);
+
+        try {
+            $this->move($fleet, $target);
+            self::fail('Tank zu klein');
+        } catch (FlightOutOfRangeException $e) {
+            self::assertStringContainsString('transport_small is only 72', $e->getMessage());
+        }
+        self::assertSame($stock, $this->stock($this->home));
+        self::assertSame(0, $small->getTankTicks());
     }
 
     private function seconds(Planet $target): int

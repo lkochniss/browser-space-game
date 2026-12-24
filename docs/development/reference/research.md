@@ -54,7 +54,7 @@ erreichen — sonst wirft `StartResearchCommandService` `LabLevelTooLowException
 
 | Tier | Required Lab | Beispiele |
 |------|--------------|-----------|
-| 1 | L1 | basic_mining, metallurgy, astronomy, shipbuilding, advanced_mining, recycling, propulsion_hydrogen, construction_speed_1, logistics_1 |
+| 1 | L1 | basic_mining, mining_efficiency, metallurgy, astronomy, shipbuilding, advanced_mining, recycling, propulsion_hydrogen, construction_speed_1, logistics_1 |
 | 2 | L2 | propulsion_ion, propulsion_fusion, ftl_hyperdrive |
 | 3 | L3 | propulsion_antimatter, ftl_warp, ftl_jumpdrive |
 
@@ -222,11 +222,27 @@ das Grundlager Lagerhaus fasst 1.333 Barren je Planet: ohne Depots endet es mit 
 Ab etwa Stufe 85 sättigen die Kosten bei `PHP_INT_MAX` und sind nie bezahlbar. Das kleine Uranvorkommen der Heimat
 (70.080) reicht für `ftl_efficiency` zusammengerechnet nur bis etwa Stufe 19.
 
-### Forschung ohne Stufengrenze (T-297)
+## Fördertechnik (T-301)
+
+`mining_efficiency` (`MiningResearch::NODE`), Voraussetzung `basic_mining`, Labor Stufe 1, ohne Stufengrenze. Alle Minen des Spielers
+fördern × (1 + 2 × L / (L + 4)), nie das Dreifache. Wirkung im Tick: [resources.md](resources.md#mining-mechanik-t-002).
+
+| Stufe | 1 | 2 | 3 | 4 | 5 | 10 | 20 |
+|-------|---|---|---|---|---|----|----|
+| Abbau | +40 % | +67 % | +86 % | +100 % | +111 % | +143 % | +167 % |
+| IRON_ORE | 100 | 160 | 256 | 410 | 656 | 6.872 | 755.579 |
+| COAL | 50 | 80 | 128 | 205 | 328 | 3.436 | 377.790 |
+| Dauer im Labor Stufe 1 | 10 min | 16 min | 26 min | 41 min | 1,1 h | 11,5 h | 52 Tage |
+
+Stufe 1 bis 4 passen in die anfänglichen Lagergrenzen der Heimat (16 %, 422 Eisenerz), ab Stufe 5 muss man sie anheben oder
+Bestände mehrerer Planeten nutzen.
+
+## Forschung ohne Stufengrenze (T-297)
 
 `ResearchNode.maxLevel = null` heißt unbegrenzt, `levelGrowth` ist der Faktor je Stufe für Kosten und Dauer
 (Standard 2, unbegrenzt `ResearchTree::INFINITE_LEVEL_GROWTH` = 1,6). Kosten sättigen bei `PHP_INT_MAX`, die Dauer bei
 `ResearchDurationConfig::MAX_DURATION_SECONDS` (100 Jahre). Regeln für neue Nodes dieser Art: [ADR](../adr/index.md).
+Die Nutzenkurve mit frühem Anstieg, `Grenze × L / (L + 4)`, liefert `BenefitCurve::early()` (T-301), genutzt vom Tempo der Antriebe und der Fördertechnik.
 
 ## Domain-Exceptions
 

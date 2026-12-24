@@ -15,8 +15,10 @@ use App\Planet\ValueObject\PlanetSize;
 use App\Planet\ValueObject\PlanetType;
 use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
+use App\Research\Repository\PlayerResearchRepository;
 use App\Resource\Model\Resource;
 use App\Resource\Model\ResourceDeposit;
+use App\Resource\Service\MiningResearch;
 use App\Resource\Service\ResourceProductionConfig;
 use App\Resource\ValueObject\ResourceType;
 use App\Tick\Policy\BasicResourceExtractionPolicy;
@@ -123,6 +125,7 @@ final class DepositLifetimeTest extends TestCase
             $map,
             new ResourceProductionConfig(),
             new ResourceProductionHelper($map),
+            new MiningResearch($this->createStub(PlayerResearchRepository::class)),
         ))->process($planet);
 
         return $amount - $deposit->getAmount();

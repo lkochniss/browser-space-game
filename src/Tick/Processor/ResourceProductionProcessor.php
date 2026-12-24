@@ -8,6 +8,7 @@ use App\Building\Service\ResourceBuildingMap;
 use App\Building\Service\ResourceProductionHelper;
 use App\Common\Service\SoftCapConfig;
 use App\Planet\Model\Planet;
+use App\Resource\Service\MiningResearch;
 use App\Resource\Service\ResourceProductionConfig;
 use App\Resource\Service\StockLedger;
 use App\Tick\Interface\TickProcessorInterface;
@@ -23,6 +24,7 @@ readonly class ResourceProductionProcessor implements TickProcessorInterface
         private ResourceBuildingMap $resourceBuildingMap,
         private ResourceProductionConfig $resourceProductionConfig,
         private ResourceProductionHelper $resourceProductionHelper,
+        private MiningResearch $miningResearch,
         private SoftCapConfig $softCap = new SoftCapConfig(),
         private StockLedger $stock = new StockLedger(),
     ) {
@@ -36,6 +38,7 @@ readonly class ResourceProductionProcessor implements TickProcessorInterface
             return;
         }
 
+        $research = null;
         foreach ($planet->getResourceDeposits() as $deposit) {
             if (!$this->policy->canExtract($deposit, $planet->getBuildings())) {
                 continue;
@@ -57,12 +60,15 @@ readonly class ResourceProductionProcessor implements TickProcessorInterface
 
             // T-065: Power-Throttle wirkt vor der Lager-Obergrenze.
             $desired *= $powerThrottle;
+            // T-301: Abgefragt nur, wenn hier überhaupt eine Mine steht.
+            $desired *= $research ??= $this->miningResearch->multiplierOf($planet->getPlayer());
 
             if ($desired <= 0) {
                 continue;
             }
 
-            $extracted = (int) min($desired, $deposit->getAmount());
+            // Gerundet, sonst wird aus genau 22 durch den Gleitkommafehler 21.
+            $extracted = (int) min(round($desired, 6), $deposit->getAmount());
 
             if ($extracted <= 0) {
                 continue;

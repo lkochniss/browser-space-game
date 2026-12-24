@@ -29,7 +29,6 @@ final class ShipTest extends TestCase
         self::assertSame(0, $ship->getSupply(ResourceType::FOOD));
         self::assertSame(0, $ship->getSupply(ResourceType::OXYGEN));
         self::assertSame(0, $ship->getTankTicks());
-        self::assertSame(96, $ship->getRangeTicks());
         self::assertNull($ship->getPlanet());
         self::assertFalse($ship->isDocked());
         self::assertNull($ship->getFinishedAt());
@@ -41,7 +40,7 @@ final class ShipTest extends TestCase
     {
         $ranges = [];
         foreach (ShipType::cases() as $type) {
-            $ranges[$type->value] = (new Ship(ShipId::generate(), $type, 1))->getRangeTicks();
+            $ranges[$type->value] = $type->getRangeTicks();
         }
 
         self::assertSame([
@@ -70,16 +69,6 @@ final class ShipTest extends TestCase
 
         self::assertTrue($ship->isDocked());
         self::assertSame($planet, $ship->getPlanet());
-    }
-
-    public function test_set_supplies_clamps_to_capacity(): void
-    {
-        $ship = new Ship(ShipId::generate(), ShipType::GENERIC, 20);
-        $ship->setSupplies(100, 100, 100);
-
-        self::assertSame(96, $ship->getSupply(ResourceType::WATER));
-        self::assertSame(96, $ship->getSupply(ResourceType::FOOD));
-        self::assertSame(96, $ship->getSupply(ResourceType::OXYGEN));
     }
 
     public function test_set_supplies_clamps_to_zero(): void

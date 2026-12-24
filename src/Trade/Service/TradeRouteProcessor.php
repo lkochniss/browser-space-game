@@ -6,6 +6,7 @@ namespace App\Trade\Service;
 
 use App\Common\Interface\ClockInterface;
 use App\Fleet\Model\Fleet;
+use App\Fleet\Service\DriveService;
 use App\Fleet\Service\MoveFleetCommandService;
 use App\Fleet\ValueObject\FleetStatus;
 use App\Planet\Model\Planet;
@@ -47,6 +48,7 @@ readonly class TradeRouteProcessor
         private MoveFleetCommandService $moveFleet,
         private ClockInterface $clock,
         private StockLedger $stock,
+        private DriveService $drives,
     ) {
     }
 
@@ -205,7 +207,7 @@ readonly class TradeRouteProcessor
             return 0;
         }
         // Der Tank geht vor: sonst nähme die Fracht dem Schiff den Vorrat für den Flug.
-        $forTank = in_array($type, Ship::TANK_RESOURCES, true) ? $ship->getRangeTicks() - $ship->getSupply($type) : 0;
+        $forTank = in_array($type, Ship::TANK_RESOURCES, true) ? max(0, $this->tankSize($ship) - $ship->getSupply($type)) : 0;
         $available = $resource->getAmount() - $forTank;
         if ($available <= 0) {
             return 0;
@@ -217,6 +219,13 @@ readonly class TradeRouteProcessor
         $this->stock->loadFromPlanet($planet, $ship, $type, $loadable);
 
         return $loadable;
+    }
+
+    private function tankSize(Ship $ship): int
+    {
+        $owner = $ship->getOwner();
+
+        return $owner === null ? $ship->getType()->getRangeTicks() : $this->drives->drivesOf($owner)->tankTicks($ship->getType());
     }
 
     private function unloadInto(Planet $planet, Ship $ship, ResourceType $type, \DateTimeImmutable $now): int

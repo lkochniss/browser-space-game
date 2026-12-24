@@ -12,7 +12,7 @@ Kommt dir am Ziel jemand zuvor, kehrt das Schiff um und bringt alles zurück. Du
 
 ## Weiter hinaus
 
-Mit dem Hyperraum Antrieb kommt das Schiff zwei Schritte weit, mit Warp drei, mit dem Sprungantrieb vier. Zurück muss es nicht. Für weiter entfernte Systeme brauchst du einen Zwischenstopp: Schicke es als [[Flotte]] zu einer eigenen Kolonie und starte von dort. Diese Kolonie braucht dann selbst die Vorräte und das Baumaterial, dazu [[Sauerstoff]] für den Tank.
+Mit dem Hyperraum Antrieb kommt das Schiff zwei Schritte weit, mit Warp vier, mit dem Sprungantrieb zehn. Zurück muss es nicht. Für weiter entfernte Systeme brauchst du einen Zwischenstopp: Schicke es als [[Flotte]] zu einer eigenen Kolonie und starte von dort. Diese Kolonie braucht dann selbst die Vorräte und das Baumaterial, dazu [[Sauerstoff]] für den Tank.
 
 Kolonieschiffe unterwegs belegen schon einen Platz in deinem Planeten-Limit.
 

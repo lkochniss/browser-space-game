@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Ship\Service;
 
+use App\Fleet\Service\DriveService;
 use App\Planet\Model\Planet;
 use App\Player\Model\Player;
 use App\Resource\Service\StockLedger;
@@ -18,7 +19,7 @@ use App\Ship\Model\Ship;
  */
 readonly class ShipTankService
 {
-    public function __construct(private StockLedger $stock)
+    public function __construct(private StockLedger $stock, private DriveService $drives)
     {
     }
 
@@ -34,10 +35,12 @@ readonly class ShipTankService
     {
         $needed = [];
         $total = $supplies + $reserve;
+        $drives = $this->drives->drivesOf($owner);
         foreach ($ships as $ship) {
+            $capacity = $drives->tankTicks($ship->getType());
             // T-295: Ein überfüllter Tank (alte Spielstände) reicht weiter als seine Größe.
-            if ($total > max($ship->getRangeTicks(), $ship->getTankTicks())) {
-                throw new FlightOutOfRangeException($ship->getType(), $total, $ship->getRangeTicks(), $reserve);
+            if ($total > max($capacity, $ship->getTankTicks())) {
+                throw new FlightOutOfRangeException($ship->getType(), $total, $capacity, $reserve);
             }
             foreach (Ship::TANK_RESOURCES as $type) {
                 $needed[$type->value] = ($needed[$type->value] ?? 0) + max(0, $total - $ship->getSupply($type));
@@ -74,8 +77,9 @@ readonly class ShipTankService
         foreach ($ships as $ship) {
             $this->stock->fillTank($source, $ship, $supplies + $reserve);
         }
+        $drives = $this->drives->drivesOf($owner);
         foreach ($ships as $ship) {
-            $this->stock->fillTank($source, $ship, $ship->getRangeTicks());
+            $this->stock->fillTank($source, $ship, $drives->tankTicks($ship->getType()));
         }
     }
 

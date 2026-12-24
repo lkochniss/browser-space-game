@@ -1,0 +1,16 @@
+Fördertechnik ist eine [[Forschung]] ohne Stufengrenze. Sie lässt alle deine Minen auf allen [[Planet]]en mehr [[Rohstoff]]e fördern. Erforschbar ist sie, sobald du die Grundlagen des Bergbaus kennst, schon mit dem ersten Forschungslabor.
+
+| Stufe | 1 | 2 | 3 | 4 | 5 | 10 | 20 |
+|-------|---|---|---|---|---|----|----|
+| mehr Abbau | 40 % | 67 % | 86 % | 100 % | 111 % | 143 % | 167 % |
+
+Die ersten Stufen sind ein großer Sprung, danach wird es flacher. Das Dreifache fördert eine Mine nie, egal wie weit du forschst.
+
+Stufe 1 kostet 100 [[Eisenerz]] und 50 [[Kohle]] und dauert 10 Minuten. Jede weitere kostet und dauert das 1,6-Fache der vorigen. Ab Stufe 5 musst du im [[Lager]] des Heimatplaneten die Grenze für Eisenerz anheben, für höhere Stufen auch die für Kohle.
+
+## Gut zu wissen
+
+- Mehr Abbau füllt das [[Lager]] schneller. Ist die Grenze erreicht, pausiert die Mine wie bisher, verloren geht nichts. Wer selten vorbeischaut, braucht also auch mehr Platz.
+- [[Rohstoffvorkommen]] sind entsprechend früher leer, liefern insgesamt aber gleich viel.
+- Es zählen nur ganze Einheiten. Kleine Minen für seltene Erze wie Uran merken die ersten Stufen deshalb kaum, dort hilft ein Ausbau der Mine.
+- Hütten, Versorgungsgebäude und [[Bergungsschiff]]e werden nicht schneller. Fehlen dir [[Eisenbarren]], brauchst du eine größere [[Eisenhütte]].

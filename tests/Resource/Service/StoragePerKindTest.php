@@ -12,8 +12,10 @@ use App\Building\ValueObject\BuildingType;
 use App\Common\Service\Randomizer;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
+use App\Research\Repository\PlayerResearchRepository;
 use App\Resource\Model\Resource;
 use App\Resource\Model\ResourceDeposit;
+use App\Resource\Service\MiningResearch;
 use App\Resource\Service\RefinementConfig;
 use App\Resource\Service\RenewableProductionConfig;
 use App\Resource\Service\ResourceProductionConfig;
@@ -179,6 +181,7 @@ final class StoragePerKindTest extends TestCase
             $map,
             new ResourceProductionConfig(),
             new ResourceProductionHelper($map),
+            new MiningResearch($this->createStub(PlayerResearchRepository::class)),
         );
     }
 

@@ -14,7 +14,7 @@ Die Versorgungsgebäude für [[Wasser]], [[Nahrung]] und [[Sauerstoff]] baut jed
 
 Die Vorkommen an Kohle und Kupfer lassen sich nutzen, sobald die Grundlagen des Bergbaus erforscht sind. Dafür reicht ein Forschungslabor aus Eisen, siehe [[Forschung]]. Silizium, Aluminium, Titan und Uran brauchen den Tier-2-Bergbau.
 
-Aluminium und Titan braucht man für die [[Raumwerft]] und damit für das [[Kolonisationsschiff]]. Die Vorkommen sind klein: Eine Mine auf Stufe 5 leert sie in gut zwei Monaten. Für mehr muss man andere Planeten besiedeln.
+Aluminium und Titan braucht man für die [[Raumwerft]] und damit für das [[Kolonisationsschiff]]. Die Vorkommen sind klein: Eine Mine auf Stufe 5 leert sie in gut zwei Monaten, mit [[Fördertechnik]] schneller. Für mehr muss man andere Planeten besiedeln.
 
 Uran braucht man für den [[Hyperraum Antrieb]], den Weg in andere Sonnensysteme. Das kleine Vorkommen reicht dafür. Die Uranmine füllt anfangs nur 4 % des Lagers, das sind gerade die 80 Uranerz für diese Forschung. Ist das Lager mit anderem voll, pausiert sie: dann eine Lagergrenze senken oder ein Depot bauen.
 

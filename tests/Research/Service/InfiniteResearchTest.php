@@ -20,6 +20,7 @@ use App\Research\Service\ResearchCompletionService;
 use App\Research\Service\ResearchDurationConfig;
 use App\Research\Service\ResearchTree;
 use App\Research\Service\StartResearchCommandService;
+use App\Resource\Service\MiningResearch;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\ValueObject\PropulsionType;
 use App\Tests\Integration\IntegrationTestCase;
@@ -83,21 +84,24 @@ final class InfiniteResearchTest extends IntegrationTestCase
 
     public function test_the_benefit_follows_the_curves(): void
     {
-        // Stufe 0, 1, 5, 10, 20, 50: Ersparnis in Promille und Tempo-Zuschlag
-        foreach ([0 => [0, 0.0], 1 => [3, 1 / 24], 5 => [80, 5 / 28], 10 => [200, 10 / 33], 20 => [320, 20 / 43], 50 => [384, 50 / 73]] as $level => [$saving, $speed]) {
+        // Stufe 0, 1, 4, 10, 20, 50: Ersparnis in Promille (T-297) und Tempo-Zuschlag (T-301)
+        foreach ([0 => [0, 0.0], 1 => [3, 0.2], 4 => [55, 0.5], 10 => [200, 10 / 14], 20 => [320, 20 / 24], 50 => [384, 50 / 54]] as $level => [$saving, $speed]) {
             $drive = new Drive(PropulsionType::HYDROGEN, $level);
             self::assertSame(1000 - $saving, $drive->getConsumptionPermille(), "Stufe $level");
             self::assertEqualsWithDelta(1 + $speed, $drive->getSpeedMultiplier(), 1e-9, "Stufe $level");
         }
     }
 
-    /** Wer vor T-297 geforscht hat (Stufe 1 bis 10), ist nirgends schlechter gestellt. */
+    /** Wer vor T-297 (Stufe 1 bis 10) oder vor T-301 geforscht hat, ist nirgends schlechter gestellt. */
     public function test_levels_researched_before_are_never_worse_than_before(): void
     {
         for ($level = 1; $level <= 10; $level++) {
             $drive = new Drive(PropulsionType::HYDROGEN, $level);
             self::assertLessThanOrEqual(1000 - 2 * $level ** 2, $drive->getConsumptionPermille());
             self::assertGreaterThanOrEqual(1 + 0.03 * $level, $drive->getSpeedMultiplier());
+        }
+        foreach ([1, 10, 100, 100_000] as $level) {
+            self::assertGreaterThan(1 + $level / ($level + 23), (new Drive(PropulsionType::HYDROGEN, $level))->getSpeedMultiplier());
         }
     }
 
@@ -150,7 +154,7 @@ final class InfiniteResearchTest extends IntegrationTestCase
 
     public function test_other_researches_keep_their_limit_and_double_per_level(): void
     {
-        $infinite = [DriveService::SYSTEM_EFFICIENCY, DriveService::INTERSTELLAR_EFFICIENCY];
+        $infinite = [DriveService::SYSTEM_EFFICIENCY, DriveService::INTERSTELLAR_EFFICIENCY, MiningResearch::NODE];
         foreach ((new ResearchTree())->all() as $node) {
             if (in_array($node->slug, $infinite, true)) {
                 continue;

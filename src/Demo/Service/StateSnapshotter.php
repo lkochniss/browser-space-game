@@ -7,6 +7,7 @@ namespace App\Demo\Service;
 use App\Common\Interface\ClockInterface;
 use App\Discovery\Repository\PlayerSystemDiscoveryRepository;
 use App\Fleet\Repository\FleetRepository;
+use App\Fleet\Service\DriveService;
 use App\Player\Model\Player;
 use App\Research\Repository\ActiveResearchRepository;
 use App\Research\Repository\PlayerResearchRepository;
@@ -29,6 +30,7 @@ readonly class StateSnapshotter
         private PlayerResearchRepository $playerResearchRepository,
         private ActiveResearchRepository $activeResearchRepository,
         private ClockInterface $clock,
+        private DriveService $drives,
     ) {
     }
 
@@ -101,6 +103,7 @@ readonly class StateSnapshotter
         }
 
         $ships = [];
+        $drives = $this->drives->drivesOf($player);
         foreach ($player->getPlanets() as $planet) {
             foreach ($this->shipRepository->findByPlanet($planet) as $ship) {
                 $cargo = [];
@@ -119,7 +122,7 @@ readonly class StateSnapshotter
                     'cargo_pop' => $ship->getCargo()->getPopCount(),
                     'cargo_volume_capacity' => $ship->getCargoVolumeCapacity(),
                     'cargo_volume_used' => $ship->getCargoVolumeUsed(),
-                    'range_ticks' => $ship->getRangeTicks(),
+                    'range_ticks' => $drives->tankTicks($ship->getType()),
                     'supplies' => [
                         'water' => $ship->getSupply(ResourceType::WATER),
                         'food' => $ship->getSupply(ResourceType::FOOD),

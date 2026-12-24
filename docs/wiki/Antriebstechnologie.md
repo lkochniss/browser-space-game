@@ -15,15 +15,15 @@ Der Hyperraum Antrieb ist mit den Rohstoffen des Startplaneten erforschbar und �
 
 ## Sprungweite
 
-Die Schritte zählen ab dem letzten eigenen [[Planet]]en, von dem das Schiff gestartet ist. Weiter weg geht es mit einem Halt auf einer eigenen Kolonie. Nach Hause darfst du immer, egal wie weit es ist. Oft ist der Tank die engere Grenze, siehe [[Raumschiff]].
+Die Schritte zählen ab dem letzten eigenen [[Planet]]en, von dem das Schiff gestartet ist. Weiter weg geht es mit einem Halt auf einer eigenen Kolonie. Nach Hause darfst du immer, egal wie weit es ist. Mit Warp und Sprungantrieb wächst auch der Tank jedes Schiffs, er reicht für den einfachen Weg bis an die Sprungweite. Hin und zurück ist er manchmal die engere Grenze, siehe [[Raumschiff]].
 
 ## Effizienz
 
-Für jede der beiden Antriebsarten gibt es eine eigene Forschung ohne Stufengrenze. Jede Stufe macht Flüge schneller und sparsamer, aber jede weitere bringt weniger:
+Für jede der beiden Antriebsarten gibt es eine eigene Forschung ohne Stufengrenze. Schon die erste Stufe macht Flüge spürbar schneller, jede weitere bringt weniger. Die Ersparnis kommt erst mit höheren Stufen:
 
 | Stufe | 1 | 5 | 10 | 20 | 50 |
 |-------|---|---|----|----|----|
-| schneller | 4 % | 18 % | 30 % | 47 % | 69 % |
+| schneller | 20 % | 56 % | 71 % | 83 % | 93 % |
 | weniger Verbrauch | 0,3 % | 8 % | 20 % | 32 % | 38 % |
 
 Die Ersparnis gilt für den ganzen Flug, das höhere Tempo spart nicht zusätzlich. Doppelt so schnell oder 40 % sparsamer wird ein Antrieb nie, egal wie weit du forschst. Jeder Flug kostet mindestens 1 von jedem Vorrat.

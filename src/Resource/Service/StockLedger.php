@@ -245,14 +245,14 @@ class StockLedger implements ResetInterface
 
     /**
      * T-287: Füllt den Tank bis zu dieser Menge je Wasser, Nahrung und Sauerstoff, soweit der
-     * Bestand des Planeten reicht.
+     * Bestand des Planeten reicht. Der Aufrufer hält die Tankgröße ein (`ShipTankService`).
      */
     public function fillTank(Planet $planet, Ship $ship, int $level): void
     {
         $supplies = [];
         foreach (Ship::TANK_RESOURCES as $type) {
             $current = $ship->getSupply($type);
-            $room = max(0, min($level, $ship->getRangeTicks()) - $current);
+            $room = max(0, $level - $current);
             $supplies[] = $current + $this->consume($planet, $type, $room);
         }
         $ship->setSupplies(...$supplies);

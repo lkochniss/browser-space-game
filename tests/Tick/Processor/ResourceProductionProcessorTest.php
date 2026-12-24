@@ -13,8 +13,10 @@ use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
+use App\Research\Repository\PlayerResearchRepository;
 use App\Resource\Model\Resource;
 use App\Resource\Model\ResourceDeposit;
+use App\Resource\Service\MiningResearch;
 use App\Resource\Service\ResourceProductionConfig;
 use App\Resource\ValueObject\ResourceType;
 use App\Tick\Policy\BasicResourceExtractionPolicy;
@@ -33,6 +35,7 @@ final class ResourceProductionProcessorTest extends TestCase
             $map,
             new ResourceProductionConfig(),
             new ResourceProductionHelper($map),
+            new MiningResearch($this->createStub(PlayerResearchRepository::class)),
         );
     }
 
