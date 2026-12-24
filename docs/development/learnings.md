@@ -87,3 +87,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 213 | opus | tester | fit | Resource | right: Flotten und Lager aufbauen |
 | 2026-12-24 | 213 | opus | dev | pitfall | Resource | Planet::getStorageVolumeFree(null) ignoriert Gebäude mit Fertigstellungszeit: in Tests die Spielzeit übergeben. |
 | 2026-12-24 | 213 | opus | po | gap | Resource | Die Regel 'Lager voll' unterschied nicht zwischen Förderung und Gutschrift: vor Ready klären, was mit endlichen Vorkommen passiert. |
+| 2026-12-24 | 213 | opus | qa | pitfall | Resource | Vorratsdauer nie durch Division angeben: Wachstum erhöht Verbrauch und belegt Lager (10 m³ je Person); mit TimeAdvanceService simulieren. |
+| 2026-12-24 | 213 | opus | qa | fit | Resource | right: viele Aufrufstellen, Schema, Bevölkerungsregeln |

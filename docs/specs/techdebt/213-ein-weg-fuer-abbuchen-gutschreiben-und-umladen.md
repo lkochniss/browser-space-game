@@ -44,11 +44,11 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Keine Buchung ergibt einen negativen Bestand (Test)
-- [ ] Keine Gutschrift überschreitet das Lagervolumen; der Überschuss folgt einer festgelegten Regel (Test)
-- [ ] Gebundene Bevölkerung kennt ihren Heimatplaneten und wird dort freigegeben (Test)
-- [ ] Ein Test verbietet direkte Bestandsänderungen außerhalb dieser Stelle
-- [ ] Beim Entladen auf einen vollen Planeten bleibt die nicht aufgenommene Bevölkerung an Bord (Test)
+- [x] Keine Buchung ergibt einen negativen Bestand (Test)
+- [x] Keine Gutschrift überschreitet das Lagervolumen; der Überschuss folgt einer festgelegten Regel (Test)
+- [x] Gebundene Bevölkerung kennt ihren Heimatplaneten und wird dort freigegeben (Test)
+- [x] Ein Test verbietet direkte Bestandsänderungen außerhalb dieser Stelle
+- [x] Beim Entladen auf einen vollen Planeten bleibt die nicht aufgenommene Bevölkerung an Bord (Test)
 
 ## Manual Verification
 
@@ -71,7 +71,7 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -82,6 +82,8 @@ Werden im Refinement festgelegt.
 - 2026-12-24 · tester · fit · right: Flotten und Lager aufbauen
 - 2026-12-24 · dev · pitfall · Planet::getStorageVolumeFree(null) ignoriert Gebäude mit Fertigstellungszeit: in Tests die Spielzeit übergeben.
 - 2026-12-24 · po · gap · Die Regel 'Lager voll' unterschied nicht zwischen Förderung und Gutschrift: vor Ready klären, was mit endlichen Vorkommen passiert.
+- 2026-12-24 · qa · pitfall · Vorratsdauer nie durch Division angeben: Wachstum erhöht Verbrauch und belegt Lager (10 m³ je Person); mit TimeAdvanceService simulieren.
+- 2026-12-24 · qa · fit · right: viele Aufrufstellen, Schema, Bevölkerungsregeln
 
 ## Progress Log
 
@@ -91,3 +93,5 @@ Werden im Refinement festgelegt.
 - 2026-12-24 12:15 · Ready → In Progress · delivery started
 - 2026-12-24 12:26 · dev done: StockLedger, home planet columns, 892 tests
 - 2026-12-24 12:38 · In Progress → In QA
+- 2026-12-24 12:45 · In QA → In Acceptance · QA pass: 945 tests
+- 2026-12-24 12:45 · In Acceptance → Done
