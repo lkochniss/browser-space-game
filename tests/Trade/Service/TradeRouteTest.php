@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Trade\Service;
 
+use App\Building\Model\Building;
+use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandBusInterface;
 use App\Common\Service\AdjustableClock;
 use App\Fleet\Service\FleetArrivalService;
@@ -32,6 +34,7 @@ use App\Trade\Service\TradeRouteProcessor;
 use App\Trade\ValueObject\TradeRouteLeg;
 use App\Trade\ValueObject\TradeRouteStatus;
 use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class TradeRouteTest extends IntegrationTestCase
 {
@@ -307,6 +310,89 @@ final class TradeRouteTest extends IntegrationTestCase
         // Bleibt in AT_SOURCE, kein State-Change weil leer
         self::assertSame(TradeRouteLeg::AT_SOURCE, $route->getCurrentLeg());
         self::assertSame(TradeRouteStatus::ACTIVE, $route->getStatus());
+    }
+
+    /**
+     * T-236. Ziel: 2480 Eisenerz = 4960 m³, frei 40 m³ = 20 Stück. Ein Lager (+500 m³) fasst alle 50.
+     *
+     * @return iterable<string, array{string, int, int}>
+     */
+    public static function targetWarehouseCases(): iterable
+    {
+        yield 'under construction' => ['+1 year', 2500, 30];
+        yield 'finished' => ['-1 hour', 2530, 0];
+    }
+
+    #[DataProvider('targetWarehouseCases')]
+    public function test_unload_at_target_respects_warehouse_completion(string $finishedIn, int $stored, int $left): void
+    {
+        [$player, $source, $target, $ship] = $this->seedTwoPlanetSetup();
+        $target->addResource(Resource::generateWithAmount(ResourceType::IRON_ORE, 2480));
+        $this->addWarehouse($target, $finishedIn);
+        $this->bus->dispatch(new CreateSingleTripCommand(
+            playerId: $player->getId(),
+            shipId: $ship->getId(),
+            sourcePlanetId: $source->getId(),
+            targetPlanetId: $target->getId(),
+            resource: ResourceType::IRON_ORE,
+            qty: 50,
+        ));
+
+        $this->processor->runTick();
+        $this->clock->advanceSeconds(100_000);
+        $this->arrival->resolveArrivedFleets();
+        $this->processor->runTick();
+
+        self::assertSame($stored, $target->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame($left, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
+    }
+
+    /**
+     * T-236. Quelle nach dem Beladen: 4960 m³, frei 40 m³ = 22 Kohle. Ein Lager fasst alle 30.
+     *
+     * @return iterable<string, array{string, int}>
+     */
+    public static function sourceWarehouseCases(): iterable
+    {
+        yield 'under construction' => ['+1 year', 22];
+        yield 'finished' => ['-1 hour', 30];
+    }
+
+    #[DataProvider('sourceWarehouseCases')]
+    public function test_return_unload_respects_warehouse_completion(string $finishedIn, int $stored): void
+    {
+        [$player, $source, $target, $ship] = $this->seedTwoPlanetSetup();
+        $source->getResource(ResourceType::IRON_ORE)->setAmount(2530);
+        $target->addResource(Resource::generateWithAmount(ResourceType::COAL, 500));
+        $this->addWarehouse($source, $finishedIn);
+        $this->bus->dispatch(new CreateFixedRouteCommand(
+            playerId: $player->getId(),
+            shipId: $ship->getId(),
+            sourcePlanetId: $source->getId(),
+            targetPlanetId: $target->getId(),
+            outboundResource: ResourceType::IRON_ORE,
+            outboundQty: 50,
+            returnResource: ResourceType::COAL,
+            returnQty: 30,
+        ));
+
+        $this->processor->runTick();
+        $this->clock->advanceSeconds(100_000);
+        $this->arrival->resolveArrivedFleets();
+        $this->processor->runTick();
+        $this->clock->advanceSeconds(100_000);
+        $this->arrival->resolveArrivedFleets();
+        $this->processor->runTick();
+
+        self::assertSame($stored, $source->getResource(ResourceType::COAL)->getAmount());
+    }
+
+    private function addWarehouse(Planet $planet, string $finishedIn): void
+    {
+        $warehouse = Building::createNewBuilding(BuildingType::WAREHOUSE);
+        $warehouse->setFinishedAt($this->clock->now()->modify($finishedIn));
+        $planet->addBuilding($warehouse, $this->clock->now());
+        $this->em->flush();
     }
 
     /**
