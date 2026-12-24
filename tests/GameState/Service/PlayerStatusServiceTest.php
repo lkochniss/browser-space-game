@@ -1,0 +1,134 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\GameState\Service;
+
+use App\Building\Model\Building;
+use App\Building\ValueObject\BuildingType;
+use App\Common\Service\AdjustableClock;
+use App\Demo\Service\DemoSession;
+use App\GameState\Service\PlayerStatusService;
+use App\GameState\ValueObject\PlanetStatus;
+use App\Planet\Model\Planet;
+use App\Planet\Repository\PlanetRepository;
+use App\Planet\ValueObject\PlanetSize;
+use App\Planet\ValueObject\PlanetType;
+use App\Player\Exception\PlayerNotFoundException;
+use App\Player\ValueObject\PlayerId;
+use App\Research\Model\PlayerResearch;
+use App\Resource\ValueObject\ResourceType;
+use App\Tests\Integration\IntegrationTestCase;
+use DateTimeImmutable;
+
+final class PlayerStatusServiceTest extends IntegrationTestCase
+{
+    public function test_status_contains_all_values_per_planet(): void
+    {
+        $now = new DateTimeImmutable('2030-01-01 12:00:00');
+        self::getContainer()->get(AdjustableClock::class)->reset($now);
+        $player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
+        $home = $player->getPlanets()->first();
+
+        // Fertige Werft L5 drückt die Stromquote unter 1, Lager L2 ist noch im Bau.
+        $shipyard = new Building($this->newBuildingId(), BuildingType::SHIPYARD, 5);
+        $shipyard->setFinishedAt($now);
+        $home->addBuilding($shipyard, $now);
+        $finishedAt = $now->modify('+1 hour');
+        $warehouse = new Building($this->newBuildingId(), BuildingType::WAREHOUSE, 2);
+        $warehouse->setFinishedAt($finishedAt);
+        $home->addBuilding($warehouse, $now);
+        $home->getPopulation()->assign(12);
+
+        // Zweiter Planet ohne Gebäude: Werte dürfen nicht vom ersten stammen.
+        $homeId = (string) $home->getId();
+        $other = null;
+        foreach (self::getContainer()->get(PlanetRepository::class)->findAll() as $candidate) {
+            if ($candidate->getPlayer() === null) {
+                $other = $candidate;
+                break;
+            }
+        }
+        self::assertInstanceOf(Planet::class, $other);
+        $player->claimPlanet($other);
+        $other->ensureResource(ResourceType::COAL)->setAmount(11);
+
+        // logistics_1 L2: Queue-Cap 3 -> 5, Planeten-Cap 5 -> 7.
+        $this->em->persist(PlayerResearch::generate($player, 'logistics_1', 2));
+        $this->em->flush();
+        $expectedStorageUsed = $home->getStorageVolumeUsed();
+        $expectedSystem = $home->getSolarSystem()?->getName();
+
+        $status = self::getContainer()->get(PlayerStatusService::class)->getStatus($player->getId());
+
+        self::assertSame((string) $player->getId(), $status->playerId);
+        self::assertEquals($now, $status->now);
+        self::assertSame(2, $status->planetsUsed);
+        self::assertSame(7, $status->planetCap);
+        self::assertCount(2, $status->planets);
+        $planets = [];
+        foreach ($status->planets as $planet) {
+            $planets[$planet->id] = $planet;
+        }
+
+        $first = $planets[$homeId];
+        self::assertInstanceOf(PlanetStatus::class, $first);
+        self::assertSame(PlanetType::TERRAN, $first->type);
+        self::assertSame(PlanetSize::MEDIUM, $first->size);
+        self::assertNotNull($expectedSystem);
+        self::assertSame($expectedSystem, $first->systemName);
+        self::assertSame(50, $first->populationTotal);
+        self::assertSame(225, $first->populationCap);
+        self::assertSame(12, $first->populationAssigned);
+        self::assertSame(3000, $first->resources['iron_ore']);
+        self::assertSame(800, $first->resources['coal']);
+        self::assertSame(1500, $first->resources['water']);
+
+        $buildings = [];
+        foreach ($first->buildings as $b) {
+            $buildings[$b->type->value] = $b;
+        }
+        self::assertCount(5, $first->buildings);
+        self::assertSame((string) $warehouse->getId(), $buildings['warehouse']->id);
+        self::assertSame(2, $buildings['warehouse']->level);
+        self::assertFalse($buildings['warehouse']->ready);
+        self::assertEquals($finishedAt, $buildings['warehouse']->finishedAt);
+        self::assertSame(5, $buildings['shipyard']->level);
+        self::assertTrue($buildings['shipyard']->ready);
+        self::assertEquals($now, $buildings['shipyard']->finishedAt);
+
+        self::assertSame(1, $first->buildQueueUsed);
+        self::assertSame(5, $first->buildQueueCap);
+        // HQ 3 + Mine 1 + Hub 1 + Werft 3 + Lager 1
+        self::assertSame(9, $first->buildingSlotsUsed);
+        self::assertSame(18, $first->buildingSlotCap);
+        // Hub 75; Verbrauch HQ 1 + Mine 3 + Hub 1 + Werft 75 (Lager im Bau zählt nicht)
+        self::assertSame(75, $first->powerProduced);
+        self::assertSame(80, $first->powerConsumed);
+        self::assertEqualsWithDelta(0.9375, $first->powerRatio, 0.0001);
+        self::assertTrue($first->isPowerLow());
+        self::assertGreaterThan(0, $expectedStorageUsed);
+        self::assertSame($expectedStorageUsed, $first->storageUsed);
+        // Basis 5000 + HQ 25 + Mine 50 + Lager 2 x 500
+        self::assertSame(6075, $first->storageCapacity);
+
+        $second = $planets[(string) $other->getId()];
+        self::assertSame(['coal' => 11], $second->resources);
+        self::assertSame([], $second->buildings);
+        self::assertSame(0, $second->buildQueueUsed);
+        self::assertSame(0, $second->buildingSlotsUsed);
+        self::assertSame(0, $second->powerProduced);
+        self::assertFalse($second->isPowerLow());
+    }
+
+    public function test_status_for_unknown_player_throws(): void
+    {
+        $this->expectException(PlayerNotFoundException::class);
+        self::getContainer()->get(PlayerStatusService::class)->getStatus(PlayerId::generate());
+    }
+
+    private function newBuildingId(): \App\Building\ValueObject\BuildingId
+    {
+        return \App\Building\ValueObject\BuildingId::generate();
+    }
+}

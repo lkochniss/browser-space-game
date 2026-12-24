@@ -1,0 +1,109 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Demo\Service;
+
+use App\Building\ValueObject\BuildingType;
+use App\Common\Interface\ClockInterface;
+use App\Common\Interface\CommandBusInterface;
+use App\Demo\Service\DemoSession;
+use App\Faction\Service\FactionSeedService;
+use App\Player\Repository\PlayerRepository;
+use App\POI\Repository\PoiRepository;
+use App\Resource\ValueObject\ResourceType;
+use App\SolarSystem\Repository\SolarSystemRepository;
+use App\Tests\Integration\IntegrationTestCase;
+use Doctrine\ORM\EntityManagerInterface;
+use LogicException;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+final class DemoSessionTest extends IntegrationTestCase
+{
+    public function test_get_or_create_creates_the_player_with_start_setup_when_missing(): void
+    {
+        $players = self::getContainer()->get(PlayerRepository::class);
+        self::assertCount(0, $players->findAll());
+
+        $id = (string) self::getContainer()->get(DemoSession::class)->getOrCreatePlayer()->getId();
+
+        // Aus der DB neu laden: der Startzustand muss gespeichert sein.
+        $this->em->clear();
+        $all = $players->findAll();
+        self::assertCount(1, $all);
+        self::assertSame($id, (string) $all[0]->getId());
+        self::assertCount(1, $all[0]->getPlanets());
+        $planet = $all[0]->getPlanets()->first();
+
+        $buildings = [];
+        foreach ($planet->getBuildings() as $building) {
+            $buildings[] = $building->getType()->value . ':' . $building->getLevel();
+        }
+        sort($buildings);
+        self::assertSame(
+            [BuildingType::HQ->value . ':1', BuildingType::HUB->value . ':1', BuildingType::IRON_MINE->value . ':1'],
+            $buildings,
+        );
+
+        foreach ([
+            [ResourceType::IRON_ORE, 3000],
+            [ResourceType::WATER, 1500],
+            [ResourceType::FOOD, 1500],
+            [ResourceType::OXYGEN, 1500],
+        ] as [$type, $amount]) {
+            self::assertSame($amount, $planet->getResource($type)->getAmount(), $type->value);
+        }
+    }
+
+    public function test_get_or_create_returns_the_existing_player_without_resetting(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $first = $session->getOrCreatePlayer();
+        $id = (string) $first->getId();
+        // Abweichung vom Startwert: ein Reset würde wieder 3000 liefern.
+        $first->getPlanets()->first()->getResource(ResourceType::IRON_ORE)->setAmount(7);
+        $this->em->flush();
+        $this->em->clear();
+
+        $second = $session->getOrCreatePlayer();
+
+        self::assertSame($id, (string) $second->getId());
+        self::assertSame(7, $second->getPlanets()->first()->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertCount(1, self::getContainer()->get(PlayerRepository::class)->findAll());
+    }
+
+    #[DataProvider('forbiddenEnvironments')]
+    public function test_reset_outside_demo_and_test_throws_before_touching_the_database(string $env): void
+    {
+        $em = $this->createMock(EntityManagerInterface::class);
+        $em->expects(self::never())->method(self::anything());
+        $players = $this->createMock(PlayerRepository::class);
+        $players->expects(self::never())->method(self::anything());
+        $bus = $this->createMock(CommandBusInterface::class);
+        $bus->expects(self::never())->method(self::anything());
+
+        $session = new DemoSession(
+            $em,
+            $players,
+            $this->createMock(SolarSystemRepository::class),
+            $this->createMock(PoiRepository::class),
+            self::getContainer()->get(FactionSeedService::class),
+            $bus,
+            $this->createMock(ClockInterface::class),
+            $env,
+        );
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage($env);
+        $session->reset();
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function forbiddenEnvironments(): iterable
+    {
+        yield 'dev' => ['dev'];
+        yield 'prod' => ['prod'];
+    }
+}
