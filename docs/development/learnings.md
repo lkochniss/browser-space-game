@@ -101,3 +101,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 255 | sonnet | tester | fit | - | right: Verteilungstests |
 | 2026-12-24 | 255 | sonnet | qa | pitfall | - | Nach cherry-pick über einen Blocker hinweg die geänderten Doku-Absätze gegen den neuen Stand lesen. |
 | 2026-12-24 | 255 | sonnet | qa | fit | - | right: Werte, Doku, Verteilungstests |
+| 2026-12-24 | 262 | sonnet | dev | pitfall | - | ShipSupplyProcessor entfernt ein fertiges Schiff im ersten Tick, wenn Nahrung 0 ist; der Test sieht nur 'Ship not found'. |
+| 2026-12-24 | 262 | sonnet | dev | gap | - | Kolonisieren legt den Tick lahm (227): in der Kettenprüfung nach dem Ziel immer noch einen Tick laufen lassen. |
+| 2026-12-24 | 262 | sonnet | dev | fit | - | hard: Bevölkerung, Nahrung, Bauplätze, Schiffsversorgung |

@@ -69,6 +69,12 @@ Frischer Claim ohne Demo-Buff.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-24 · dev · pitfall · ShipSupplyProcessor entfernt ein fertiges Schiff im ersten Tick, wenn Nahrung 0 ist; der Test sieht nur 'Ship not found'.
+- 2026-12-24 · dev · gap · Kolonisieren legt den Tick lahm (227): in der Kettenprüfung nach dem Ziel immer noch einen Tick laufen lassen.
+- 2026-12-24 · dev · fit · hard: Bevölkerung, Nahrung, Bauplätze, Schiffsversorgung
+
 ## Progress Log
 
 - 2026-12-24 13:06 · created as Draft
@@ -76,3 +82,4 @@ Frischer Claim ohne Demo-Buff.
 - 2026-12-24 13:27 · Blocked → Ready · blocker 255 done
 - 2026-12-24 13:27 · base 44abfa8
 - 2026-12-24 13:27 · Ready → In Progress · delivery started
+- 2026-12-24 13:35 · dev done: home aluminium/titanium, bulk default splits among deposits

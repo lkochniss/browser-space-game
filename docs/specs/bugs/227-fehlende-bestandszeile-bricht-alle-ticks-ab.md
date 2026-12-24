@@ -39,6 +39,7 @@ None
 - [ ] Ein frisch kolonisierter Planet verarbeitet Ticks (Test)
 - [ ] Volle Testsuite grün
 - [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
+- [ ] Die Kette vom echten Start bis zur besiedelten Kolonie läuft danach 100 Ticks ohne Fehler; die Kolonie hat beim Besiedeln Wasser und Nahrung für mindestens 96 Ticks dabei (Test)
 
 ## Manual Verification
 
