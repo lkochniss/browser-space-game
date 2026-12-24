@@ -42,3 +42,8 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 223 | sonnet | tester | aha | Tick | Randomizer im Test-Container vor dem ersten TickEngine-get ersetzen macht Recycling deterministisch; Planet::getResource() wirft ohne Zeile, Ausgaberohstoffe mit 0 anlegen. |
 | 2026-12-24 | 223 | sonnet | tester | fit | Tick | easy: drei Engine-Szenarien |
 | 2026-12-24 | 223 | sonnet | qa | fit | Tick | easy: Attribute und Tests |
+| 2026-12-24 | 250 | sonnet | qa | pitfall | - | reset() entscheidet selbst, ob es droppt: automatischer Aufbau darf nur createSchema aufrufen, nie reset(). |
+| 2026-12-24 | 250 | sonnet | qa | fit | - | right: Drop-Pfade |
+| 2026-12-24 | 231 | sonnet | dev | aha | Planet | total > cap ist jetzt ein gültiger Zustand: cap - total immer mit max(0, …). |
+| 2026-12-24 | 231 | sonnet | dev | pitfall | Planet | UnloadCargoCommandService entlädt alle Personen, auch wenn grow() nur einen Teil nimmt: sie gehen verloren. |
+| 2026-12-24 | 231 | sonnet | dev | fit | Planet | right: grow neben setCap |

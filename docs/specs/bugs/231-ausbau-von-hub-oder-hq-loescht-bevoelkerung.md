@@ -62,9 +62,16 @@ Werden im Refinement festgelegt.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-24 · dev · aha · total > cap ist jetzt ein gültiger Zustand: cap - total immer mit max(0, …).
+- 2026-12-24 · dev · pitfall · UnloadCargoCommandService entlädt alle Personen, auch wenn grow() nur einen Teil nimmt: sie gehen verloren.
+- 2026-12-24 · dev · fit · right: grow neben setCap
+
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
 - 2026-12-24 10:57 · Draft → Ready · refined with user: demo block
 - 2026-12-24 11:17 · base 56b805a, dev in worktree
 - 2026-12-24 11:17 · Ready → In Progress · delivery started
+- 2026-12-24 11:21 · dev done: setCap keeps population, grow never shrinks

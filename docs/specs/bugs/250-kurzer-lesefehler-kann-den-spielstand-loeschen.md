@@ -44,9 +44,9 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Ein vorübergehender Lesefehler bei vorhandenem Spielstand löscht nichts und wird gemeldet (Test)
-- [ ] Eine leere Datenbank wird wie bisher aufgebaut (Test)
-- [ ] Ein veraltetes Schema führt zu einer Meldung statt zu Datenverlust; `--reset` baut neu auf (Test)
+- [x] Ein vorübergehender Lesefehler bei vorhandenem Spielstand löscht nichts und wird gemeldet (Test)
+- [x] Eine leere Datenbank wird wie bisher aufgebaut (Test)
+- [x] Ein veraltetes Schema führt zu einer Meldung statt zu Datenverlust; `--reset` baut neu auf (Test)
 
 ## Manual Verification
 
@@ -68,13 +68,15 @@ Spielstand mit veränderten Beständen.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-24 · dev · pitfall · --reset darf nicht zuerst findPlayer() aufrufen, sonst ist ein veralteter Spielstand nie zu verwerfen.
 - 2026-12-24 · dev · fit · right: ein Service
 - 2026-12-24 · tester · fit · right: Fixtures wählen
+- 2026-12-24 · qa · pitfall · reset() entscheidet selbst, ob es droppt: automatischer Aufbau darf nur createSchema aufrufen, nie reset().
+- 2026-12-24 · qa · fit · right: Drop-Pfade
 
 ## Progress Log
 
@@ -84,3 +86,5 @@ Spielstand mit veränderten Beständen.
 - 2026-12-24 11:10 · Ready → In Progress · delivery started
 - 2026-12-24 11:15 · dev done: read errors passed through, OutdatedSaveException, --reset rebuilds
 - 2026-12-24 11:17 · In Progress → In QA
+- 2026-12-24 11:21 · In QA → In Acceptance · QA pass, race closed by PO, 802 tests
+- 2026-12-24 11:21 · In Acceptance → Done

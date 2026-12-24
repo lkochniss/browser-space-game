@@ -38,6 +38,7 @@ None
 - [ ] Keine Gutschrift überschreitet das Lagervolumen; der Überschuss folgt einer festgelegten Regel (Test)
 - [ ] Gebundene Bevölkerung kennt ihren Heimatplaneten und wird dort freigegeben (Test)
 - [ ] Ein Test verbietet direkte Bestandsänderungen außerhalb dieser Stelle
+- [ ] Beim Entladen auf einen vollen Planeten bleibt die nicht aufgenommene Bevölkerung an Bord (Test)
 
 ## Manual Verification
 
