@@ -38,6 +38,11 @@ Verwandt: [Crew](../../development/reference/crew.md) (Captain als begrenzter Sp
 - Der Spieler sieht auf einem verwalteten Planeten weiterhin die Gebäude und den Stand, aber keine Bauaufträge, und kann sie nicht beeinflussen.
 - Der Gouverneur nutzt dieselben Spielaktionen wie der Spieler, für ihn gelten alle Regeln. (User)
 
+### 2026-12-24 · Abberufen
+
+- Abberufen ist möglich, kann aber zu einer Revolte führen.
+- Danach gibt es eine Übergangszeit, in der der Nachfolger einen Malus auf seine Effizienz hat. (User)
+
 ## Open Questions
 
 - Welche Aufträge gibt es zum Start, und was tut ein Gouverneur je Auftrag genau?
@@ -49,7 +54,8 @@ Verwandt: [Crew](../../development/reference/crew.md) (Captain als begrenzter Sp
 - Kosten: Gehalt, Ausbildung, Grenze durch Offiziersquartiere?
 - Ebene darüber (Sektor-Verwalter) für sehr große Reiche?
 - Grenze: Ein Gouverneur darf keine Sackgasse bauen (siehe 219).
-- Kann der Spieler den Gouverneur jederzeit abberufen, und was passiert dann mit seinen laufenden Aufträgen?
+- Revolte: Wovon hängt die Wahrscheinlichkeit ab, was bewirkt sie und wie beendet man sie (kein Zustand ohne Ausweg)?
+- Übergang: Wie lange dauert der Malus, wie stark ist er, und gilt er auch ohne Nachfolger (Planet wieder selbst verwaltet)?
 
 ## Acceptance Criteria
 
