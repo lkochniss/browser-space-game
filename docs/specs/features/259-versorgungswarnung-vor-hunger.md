@@ -64,9 +64,11 @@ Planet mit je einem Versorger und wachsender Bevölkerung.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-24 13:06 · created as Draft
 - 2026-12-24 13:06 · Draft → Ready · refined with user: dead ends
+- 2026-12-24 14:38 · base aab287e
+- 2026-12-24 14:38 · Ready → In Progress · delivery started
