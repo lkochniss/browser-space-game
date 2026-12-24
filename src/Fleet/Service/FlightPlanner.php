@@ -120,6 +120,7 @@ readonly class FlightPlanner
         // T-026: Inter-System-Travel braucht FTL (ftl_hyperdrive L1+)
         $drive = $steps === 0 ? $drives->system : $drives->interstellar ?? throw new InterSystemTravelLockedException();
         $duration = $this->movementConfig->computeDurationSeconds($steps, $speed * $drive->getSpeedMultiplier());
+        $withoutEfficiency = $this->movementConfig->computeDurationSeconds($steps, $speed * $drive->type->getSpeedMultiplier());
 
         // T-017b: Wormhole-Speed-Bonus wenn Pair zwischen Origin/Target-System
         // existiert + Player hat Wormhole-Tech (z.B. ftl_warp).
@@ -130,10 +131,11 @@ readonly class FlightPlanner
             $requiredSlug = $wormhole?->getRequiredTechSlug();
             if ($wormhole !== null && ($requiredSlug === null || $this->hasResearch($player, $requiredSlug))) {
                 $duration = (int) max(1, round($duration * self::WORMHOLE_SPEED_FACTOR));
+                $withoutEfficiency = (int) max(1, round($withoutEfficiency * self::WORMHOLE_SPEED_FACTOR));
             }
         }
 
-        return new FlightPlan($duration, $drive->getConsumptionPermille());
+        return new FlightPlan($duration, $withoutEfficiency, $drive->getConsumptionPermille());
     }
 
     /** @return list<Planet> */

@@ -104,7 +104,8 @@ Spielers (`DriveService::drivesOf()`), auch für schon gebaute Schiffe. Werte in
 **Effizienz:** je Antriebsart eine Forschung ohne Stufengrenze ([research.md](research.md#antriebs-tree-t-026)), Stufe `L`:
 
 - Tempo × (1 + L / (L + 23)), nie das Doppelte
-- Verbrauch minus 40 % × L² / (L² + 100), auf ganze Promille abgerundet, nie 40 %
+- Verbrauch minus 40 % × L² / (L² + 100), auf ganze Promille abgerundet, nie 40 %. Gerechnet wird mit den Ticks, die der Flug ohne
+  den Tempobonus der Effizienz bräuchte (T-300), sonst sparte die Forschung doppelt. Antriebsstufen und Wurmloch verkürzen wie bisher
 
 | Stufe | 1 | 5 | 10 | 20 | 50 |
 |-------|---|---|----|----|----|
@@ -114,8 +115,9 @@ Spielers (`DriveService::drivesOf()`), auch für schon gebaute Schiffe. Werte in
 Je Flug auf ganze Einheiten aufgerundet, ein Flug kostet also mindestens 1 (`Drive`). Stufen über 1.000.000 rechnen wie diese.
 
 `FlightPlanner::flight()` liefert Dauer und Verbrauch als `FlightPlan`. Start, Heimweg-Reserve und Vorschau rechnen damit. Der
-Verbrauchssatz wird beim Start in `Fleet.consumptionPermille` festgehalten: Forschung während des Flugs ändert weder Ankunft noch
-Verbrauch. Beim Bergen bleibt es bei 1 je Tick.
+Verbrauch je geflogenem Tick wird beim Start in `Fleet.consumptionPermille` festgehalten
+(`FlightPlan::permillePerFlownTick()`, kann über 1000 liegen): Forschung während des Flugs ändert weder Ankunft noch
+Verbrauch, Flüge von vor T-300 behalten ihren Satz. Beim Bergen bleibt es bei 1 je Tick.
 
 **Sprungweite** (`FlightPlanner::assertInJumpRange()`), geprüft vor dem Tank, Ablehnung mit `JumpRangeExceededException`:
 - Gemessen in Schritten vom letzten eigenen Planeten, von dem die Flotte gestartet ist (`Fleet.lastOwnPlanet`), bis zum Ziel.
@@ -147,7 +149,7 @@ wie die Reichweite Ticks hat (`ShipType::getRangeTicks()`):
 - **Ablehnung** vor jeder Änderung: `FlightOutOfRangeException` (Flug braucht mehr, als der Tank eines Schiffs fasst) oder
   `InsufficientShipSuppliesException` (Tank plus Bestand decken den Flug nicht, nennt die fehlende Menge je Rohstoff).
   Bergen braucht mindestens 1 Tick im Tank
-- **Abbuchung:** ein Flug dauert `ceil(Dauer / 900 s)` Ticks und kostet diese mal Verbrauchssatz (aufgerundet, `Fleet::getUsedSupplies()`), gebucht bei der Ankunft (`FleetArrivalService`), unabhängig
+- **Abbuchung:** ein Flug dauert `ceil(Dauer / 900 s)` Ticks und kostet `FlightPlan::supplies()`; bis zum Abbruch je geflogenem Tick anteilig (aufgerundet, `Fleet::getUsedSupplies()`), gebucht bei der Ankunft (`FleetArrivalService`), unabhängig
   davon, wie viele Welt-Ticks in die Flugzeit fallen. Ein Flug zwischen zwei Ticks kostet also 1. Die Konsole zieht den
   bisherigen Verbrauch in der Anzeige ab
 - **Bergen:** siehe [Salvage](#salvage-t-016). Ein Abflug beendet eine laufende Bergung
@@ -162,11 +164,11 @@ wie die Reichweite Ticks hat (`ShipType::getRangeTicks()`):
 
   | Schiff | Warp | Sprungantrieb | Sprungantrieb, Effizienz 10 |
   |--------|------|---------------|------------------------------|
-  | `TRANSPORT_SMALL` | 3 / 1 | 3 / 1 | 6 / 3 |
-  | `TRANSPORT_MEDIUM` | 4 / 3 | 8 / 4 | 10 / 7 |
-  | `TRANSPORT_LARGE`, `SALVAGE` | 4 / 3 | 7 / 3 | 10 / 6 |
-  | Kampfschiffe, `GENERIC` | 4 / 2 | 6 / 3 | 10 / 5 |
-  | `COLONY_SHIP` | 3 / 1 | 4 / 2 | 7 / 3 |
+  | `TRANSPORT_SMALL` | 3 / 1 | 3 / 1 | 4 / 2 |
+  | `TRANSPORT_MEDIUM` | 4 / 3 | 8 / 4 | 10 / 5 |
+  | `TRANSPORT_LARGE`, `SALVAGE` | 4 / 3 | 7 / 3 | 9 / 4 |
+  | Kampfschiffe, `GENERIC` | 4 / 2 | 6 / 3 | 8 / 4 |
+  | `COLONY_SHIP` | 3 / 1 | 4 / 2 | 5 / 2 |
 
 - **Alte Spielstände:** Schiffe im Flug mit leerem Tank kommen an, eine Bergung mit
   leerem Tank endet. Die Spalte `supply_capacity` wird nicht mehr gelesen.

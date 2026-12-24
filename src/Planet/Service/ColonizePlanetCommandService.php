@@ -110,7 +110,7 @@ readonly class ColonizePlanetCommandService
             arrivedAt: $now->modify(sprintf('+%d seconds', $flight->seconds)),
         );
         $fleet->setColonyFlight(ColonyFlight::OUTBOUND);
-        $fleet->setConsumptionPermille($flight->consumptionPermille);
+        $fleet->setConsumptionPermille($flight->permillePerFlownTick());
         $fleet->setLastOwnPlanet($port);
         $fleet->attachShip($ship);
         $ship->setPlanet(null);

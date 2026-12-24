@@ -65,7 +65,7 @@ readonly class MoveFleetCommandService
         $fleet->setTargetPlanet($target);
         $fleet->setDepartedAt($now);
         $fleet->setArrivedAt($arrival);
-        $fleet->setConsumptionPermille($flight->consumptionPermille);
+        $fleet->setConsumptionPermille($flight->permillePerFlownTick());
         if ($fleet->getOriginPlanet()?->isOwnedBy($fleet->getPlayer()) === true) {
             $fleet->setLastOwnPlanet($fleet->getOriginPlanet());
         }

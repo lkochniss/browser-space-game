@@ -43,8 +43,9 @@ class Fleet
     private ?ColonyFlight $colonyFlight = null;
 
     /**
-     * T-295: Verbrauch des letzten Flugs in Promille, festgelegt beim Start: Forschung während des Flugs
-     * ändert nichts mehr. NULL bei Flügen von vorher, dann gilt der volle Verbrauch.
+     * T-295: Verbrauch des letzten Flugs je geflogenem Tick in Promille, festgelegt beim Start: Forschung während
+     * des Flugs ändert nichts mehr. T-300: Mit Effizienz kann er über 1000 liegen, der Flug hat dann weniger Ticks.
+     * NULL bei Flügen von vorher, dann gilt der volle Verbrauch.
      */
     #[ORM\Column(name: 'consumption_permille', type: 'integer', nullable: true)]
     private ?int $consumptionPermille = null;
