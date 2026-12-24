@@ -46,11 +46,11 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Heimat mit 0 Einwohnern und Versorgung: nach 96 Ticks leben dort 50 Siedler (Test, schlägt ohne Fix fehl)
-- [ ] Heimat ohne Vorrat und Versorger: nach 96 Ticks kommen Siedler mit Notvorrat, und die drei Versorger lassen sich bauen (Test)
-- [ ] Eine Kolonie mit 0 Einwohnern bekommt keine Siedler (Test)
-- [ ] Wiederholtes Aussterben erzeugt keinen Rohstoffgewinn über den Notvorrat hinaus, und der Notvorrat kommt nur bei leerem Lager (Test)
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das Verhalten
+- [x] Heimat mit 0 Einwohnern und Versorgung: nach 96 Ticks leben dort 50 Siedler (Test, schlägt ohne Fix fehl)
+- [x] Heimat ohne Vorrat und Versorger: nach 96 Ticks kommen Siedler mit Notvorrat, und die drei Versorger lassen sich bauen (Test)
+- [x] Eine Kolonie mit 0 Einwohnern bekommt keine Siedler (Test)
+- [x] Wiederholtes Aussterben erzeugt keinen Rohstoffgewinn über den Notvorrat hinaus, und der Notvorrat kommt nur bei leerem Lager (Test)
+- [x] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das Verhalten
 
 ## Manual Verification
 
@@ -72,13 +72,14 @@ Heimat und Kolonie mit 0 Einwohnern.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-24 · dev · pitfall · Neue planets-Spalte: nullable, Migration, DemoSession::ADDED_PLANET_COLUMNS und der Alt-Spielstand-Test.
 - 2026-12-24 · dev · fit · right: Widerspruch im Ticket
 - 2026-12-24 · tester · fit · right: Kanten bei Bau und Förderung
+- 2026-12-24 · qa · fit · right: Prozessor und Spalte
 
 ## Progress Log
 
@@ -88,3 +89,5 @@ Heimat und Kolonie mit 0 Einwohnern.
 - 2026-12-24 14:45 · Ready → In Progress · delivery started
 - 2026-12-24 14:48 · dev done: processor 15, migration, per-good emergency supply
 - 2026-12-24 14:51 · In Progress → In QA
+- 2026-12-24 14:52 · In QA → In Acceptance · QA pass: 1139 tests
+- 2026-12-24 14:52 · In Acceptance → Done

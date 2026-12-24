@@ -17,15 +17,6 @@ Hunger wirkt langsam. Fehlt Wasser oder Nahrung, stirbt je [[Tick]] höchstens e
 
 Ohne jeden Nachschub und mit leerem Lager hält eine Kolonie mit 200 Einwohnern etwa zwei Tage durch (rund 200 Ticks). Kleine Kolonien sind früher leer: 50 Einwohner nach etwa 12 Stunden, weil immer mindestens einer stirbt. Ein neu gegründeter Startplanet überlebt mit seinem Vorrat ohne Versorger etwa 30 Stunden.
 
-## Neue Siedler auf dem Heimatplaneten
-
-Ist der Heimatplanet leer, ist er nicht für immer verloren. Nach 96 [[Tick]]s (einem Spieltag) ohne Einwohner treffen 50 neue Siedler ein, alle frei zum Arbeiten.
-
-- Gibt es für [[Wasser]] oder [[Nahrung]] weder Vorrat noch Versorger, bringen die Siedler davon einen Notvorrat mit (je 480). Damit lassen sich die fehlenden Versorger bauen. Was schon da ist, wird nicht aufgestockt.
-- Der Notvorrat ist für 50 Menschen über 96 Ticks bemessen. Die Bevölkerung wächst aber, deshalb sollte man die Versorger sofort bauen.
-- Ist der einzige Versorger für ein fehlendes Gut noch im Bau, läuft die Wartezeit erst weiter, wenn er fertig ist.
-- Kolonien bekommen keine neuen Siedler. Sie müssen mit Menschen neu beliefert werden.
-
 Für [[Raumschiff]]e gilt das nicht: Ein Schiff ohne Versorgung geht sofort verloren.
 
 Sollten in einer [[Raumschlacht]] Schiffe zerstört werden, so stirbt dies für das [[Raumschiff]] benötigte Bevölkerung und kann somit auf dem entsprechenden Planeten wieder produziert werden.
@@ -37,3 +28,12 @@ Das Limit steigt erst, wenn ein neuer [[Hub]], ein Ausbau oder ein Krankenhaus f
 Die Besatzung eines [[Raumschiff]]s gehört zu dem [[Planet]]en, auf dem es gebaut wurde. Geht das Schiff verloren, weil Wasser, Nahrung oder Sauerstoff fehlen, fehlen die Menschen dort, egal wo das Schiff lag.
 
 Auch Passagiere zählen bis zum Aussteigen zu ihrem Heimatplaneten. Steigen sie dort wieder aus, sind sie einfach wieder frei. Steigen sie anderswo aus, ziehen sie um. Hat das Ziel keinen Platz mehr, weil das Limit erreicht ist, bleiben die Übrigen an Bord. Menschen brauchen auf einem Planeten nur Wohnraum, keinen Platz im [[Lager]].
+
+## Neue Siedler auf dem Heimatplaneten
+
+Ist der Heimatplanet leer, ist er nicht für immer verloren. Nach 96 [[Tick]]s (einem Spieltag) ohne Einwohner treffen 50 neue Siedler ein, alle frei zum Arbeiten.
+
+- Gibt es für [[Wasser]] oder [[Nahrung]] weder Vorrat noch Versorger, bringen die Siedler davon einen Notvorrat mit (je 480). Damit lassen sich die fehlenden Versorger bauen. Was schon da ist, wird nicht aufgestockt.
+- Der Notvorrat ist für 50 Menschen über 96 Ticks bemessen. Die Bevölkerung wächst aber, deshalb sollte man die Versorger sofort bauen.
+- Ist der einzige Versorger für ein fehlendes Gut noch im Bau, läuft die Wartezeit erst weiter, wenn er fertig ist.
+- Kolonien bekommen keine neuen Siedler. Sie müssen mit Menschen neu beliefert werden.
