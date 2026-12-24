@@ -43,6 +43,7 @@ Keine
 - [ ] Je Antriebsart eine Effizienzforschung mit 10 Stufen: Tempo +3 % je Stufe, Verbrauch minus 0,2 % mal Stufe zum Quadrat (Stufe 1: 0,2 %, 5: 5 %, 10: 20 %), aufgerundet auf ganze Einheiten je Flug (Test)
 - [ ] Flugzeit, Tankbedarf, Rückflugreserve und Konsolenvorschau verwenden dieselben Werte (Test)
 - [ ] Bestehende Spielstände und Schiffe bleiben nutzbar (Test)
+- [ ] Schiffe eines alten Spielstands an fremden oder freien Planeten, deren Tank für den längeren Heimweg nicht reicht, werden einmalig so aufgefüllt, dass sie heimkommen (Test)
 - [ ] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
 
 ## Manual Verification
