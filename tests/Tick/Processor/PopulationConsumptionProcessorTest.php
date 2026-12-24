@@ -151,6 +151,87 @@ final class PopulationConsumptionProcessorTest extends TestCase
         self::assertSame(95, $planet->getResource(ResourceType::FOOD)->getAmount());
     }
 
+    public function test_empty_stock_colony_of_200_lasts_one_to_two_days(): void
+    {
+        $planet = $this->makePlanet(popTotal: 200, water: 0, food: 0, cap: 200);
+
+        $ticks = 0;
+        while ($planet->getPopulation()->getTotal() > 0 && $ticks <= 250) {
+            $this->processor->process($planet);
+            ++$ticks;
+        }
+
+        self::assertSame(0, $planet->getPopulation()->getTotal());
+        self::assertGreaterThanOrEqual(96, $ticks);
+        self::assertLessThanOrEqual(250, $ticks);
+    }
+
+    public function test_partial_shortage_settles_at_supplied_population(): void
+    {
+        // 10 water and 10 food per tick carry 100 people, the colony starts with 200.
+        $planet = $this->makePlanet(popTotal: 200, water: 10, food: 10, cap: 200);
+
+        $totals = [];
+        for ($tick = 0; $tick < 1000; ++$tick) {
+            $planet->getResource(ResourceType::WATER)->setAmount(10);
+            $planet->getResource(ResourceType::FOOD)->setAmount(10);
+            $this->processor->process($planet);
+            $totals[] = $planet->getPopulation()->getTotal();
+        }
+
+        self::assertSame(100, min($totals));
+        // From then on it only swings between 100 and one growth step (TERRAN: 100 + 6).
+        self::assertLessThanOrEqual(106, max(array_slice($totals, 500)));
+    }
+
+    public function test_starvation_keeps_bound_population_consistent_and_never_negative(): void
+    {
+        $planet = $this->makePlanet(popTotal: 200, water: 0, food: 0, cap: 200, assigned: 150);
+
+        for ($tick = 0; $tick < 300; ++$tick) {
+            $this->processor->process($planet);
+
+            $population = $planet->getPopulation();
+            self::assertGreaterThanOrEqual(0, $population->getTotal());
+            self::assertGreaterThanOrEqual(0, $population->getAssigned());
+            self::assertLessThanOrEqual($population->getTotal(), $population->getAssigned());
+        }
+
+        self::assertSame(0, $planet->getPopulation()->getTotal());
+        self::assertSame(0, $planet->getPopulation()->getAssigned());
+        self::assertSame(0, $planet->getResourceAmount(ResourceType::WATER));
+        self::assertSame(0, $planet->getResourceAmount(ResourceType::FOOD));
+    }
+
+    public function test_missing_water_and_food_does_not_double_deaths(): void
+    {
+        $planet = $this->makePlanet(popTotal: 1000, water: 0, food: 0, cap: 2000);
+
+        $this->processor->process($planet);
+
+        self::assertSame(990, $planet->getPopulation()->getTotal());
+    }
+
+    public function test_unequal_shortages_count_only_the_larger_share(): void
+    {
+        // Needs 100 each: 60 % water and 50 % food missing → 6 deaths, not 11.
+        $planet = $this->makePlanet(popTotal: 1000, water: 40, food: 50, cap: 2000);
+
+        $this->processor->process($planet);
+
+        self::assertSame(994, $planet->getPopulation()->getTotal());
+    }
+
+    public function test_below_100_exactly_one_dies_per_tick(): void
+    {
+        $planet = $this->makePlanet(popTotal: 99, water: 0, food: 0);
+
+        for ($expected = 98; $expected >= 0; --$expected) {
+            $this->processor->process($planet);
+            self::assertSame($expected, $planet->getPopulation()->getTotal());
+        }
+    }
+
     private function makePlanet(
         int $popTotal,
         int $water,
