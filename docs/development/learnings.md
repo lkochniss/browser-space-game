@@ -183,3 +183,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 301 | sonnet | dev | pitfall | - | Bergbau-Boni werden nach allen Faktoren auf ganze Einheiten gekürzt; kleine Prozente verschwinden bei seltenen Erzen. Gegen die Lagergrenze prüfen. |
 | 2026-12-24 | 302 | sonnet | dev | pitfall | - | Die meisten Rezepte liefern 1 je Stufe: floor(x1,4) wirkt nicht; Bruchteil über die Tick-Nummer verteilen. |
 | 2026-12-24 | 306 | sonnet | dev | fit | - | hard: fünf verzahnte Tickets mit Spielstand-Upgrades |
+| 2026-12-24 | 304 | sonnet | qa | pitfall | - | Neuberechnungen alter Spielstände müssen frühere Geschenkwerte beachten (Start-Eisenmine Stufe 1 vor T-266), nicht nur heutige Konstanten. |

@@ -34,10 +34,10 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Neben der laufenden Forschung lassen sich 3 weitere vormerken; sie starten der Reihe nach, sobald die vorige fertig ist, auch während eines Zeitsprungs zum richtigen Tick (Test)
-- [ ] Kosten werden erst beim Start abgezogen; reicht der Bestand oder eine Voraussetzung nicht, wartet der erste Eintrag und die Konsole nennt den Grund (Test)
-- [ ] Einträge lassen sich entfernen, ohne Kosten (Test)
-- [ ] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
+- [x] Neben der laufenden Forschung lassen sich 3 weitere vormerken; sie starten der Reihe nach, sobald die vorige fertig ist, auch während eines Zeitsprungs zum richtigen Tick (Test)
+- [x] Kosten werden erst beim Start abgezogen; reicht der Bestand oder eine Voraussetzung nicht, wartet der erste Eintrag und die Konsole nennt den Grund (Test)
+- [x] Einträge lassen sich entfernen, ohne Kosten (Test)
+- [x] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
 
 ## Manual Verification
 
@@ -59,7 +59,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Progress Log
 
@@ -68,3 +68,5 @@ None
 - 2026-12-24 21:05 · base 19fb008
 - 2026-12-24 21:05 · Ready → In Progress · delivery started
 - 2026-12-24 21:21 · In Progress → In QA · dev done, 1350 green
+- 2026-12-24 21:24 · In QA → In Acceptance
+- 2026-12-24 21:24 · In Acceptance → Done

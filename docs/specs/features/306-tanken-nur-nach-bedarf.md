@@ -34,10 +34,10 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Beim Abflug wird nur getankt, was der Flug samt Rückweg-Reserve braucht; was schon im Tank ist, zählt (Test)
-- [ ] Kein bisher möglicher Flug wird dadurch unmöglich, und kein Schiff kann stranden (Tests aus 287 bleiben gültig oder werden begründet angepasst)
-- [ ] Bergung tankt genug für eine sinnvolle Bergungsdauer: bis zu 48 Ticks plus Rückweg (Test)
-- [ ] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
+- [x] Beim Abflug wird nur getankt, was der Flug samt Rückweg-Reserve braucht; was schon im Tank ist, zählt (Test)
+- [x] Kein bisher möglicher Flug wird dadurch unmöglich, und kein Schiff kann stranden (Tests aus 287 bleiben gültig oder werden begründet angepasst)
+- [x] Bergung tankt genug für eine sinnvolle Bergungsdauer: bis zu 48 Ticks plus Rückweg (Test)
+- [x] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
 
 ## Manual Verification
 
@@ -59,7 +59,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -72,3 +72,5 @@ None
 - 2026-12-24 21:05 · base 19fb008
 - 2026-12-24 21:05 · Ready → In Progress · delivery started
 - 2026-12-24 21:21 · In Progress → In QA · dev done, 1350 green
+- 2026-12-24 21:24 · In QA → In Acceptance
+- 2026-12-24 21:24 · In Acceptance → Done

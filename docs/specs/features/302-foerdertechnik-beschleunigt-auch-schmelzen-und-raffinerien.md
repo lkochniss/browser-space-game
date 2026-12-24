@@ -34,9 +34,9 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Fördertechnik erhöht den Durchsatz aller Schmelzen und Raffinerien nach derselben Kurve wie die Minen, der Eingang wächst im Rezeptverhältnis mit; Stufe 1 = plus 40 % (Test)
-- [ ] Reicht der Eingang nicht, wird nur so viel verarbeitet wie möglich, nichts wird aus dem Nichts erzeugt (Test)
-- [ ] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
+- [x] Fördertechnik erhöht den Durchsatz aller Schmelzen und Raffinerien nach derselben Kurve wie die Minen, der Eingang wächst im Rezeptverhältnis mit; Stufe 1 = plus 40 % (Test)
+- [x] Reicht der Eingang nicht, wird nur so viel verarbeitet wie möglich, nichts wird aus dem Nichts erzeugt (Test)
+- [x] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
 
 ## Manual Verification
 
@@ -58,7 +58,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -71,3 +71,5 @@ None
 - 2026-12-24 21:05 · base 19fb008
 - 2026-12-24 21:05 · Ready → In Progress · delivery started
 - 2026-12-24 21:21 · In Progress → In QA · dev done, 1350 green
+- 2026-12-24 21:24 · In QA → In Acceptance
+- 2026-12-24 21:24 · In Acceptance → Done
