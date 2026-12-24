@@ -73,7 +73,8 @@ class Population
     public function grow(int $amount): void
     {
         $this->requireNonNegative($amount, 'grow');
-        $this->total = min($this->total + $amount, $this->cap);
+        // Above a lowered cap growth stops, it never shrinks the population.
+        $this->total = max($this->total, min($this->total + $amount, $this->cap));
     }
 
     /**
@@ -95,17 +96,14 @@ class Population
         }
     }
 
+    /**
+     * Lowering the cap (e.g. while a HUB or HQ is being upgraded) keeps the existing
+     * population, so `total` may exceed `cap` afterwards.
+     */
     public function setCap(int $cap): void
     {
         $this->requireNonNegative($cap, 'setCap');
         $this->cap = $cap;
-
-        if ($this->total > $this->cap) {
-            $this->total = $this->cap;
-        }
-        if ($this->assigned > $this->total) {
-            $this->assigned = $this->total;
-        }
     }
 
     private function validateInvariants(): void

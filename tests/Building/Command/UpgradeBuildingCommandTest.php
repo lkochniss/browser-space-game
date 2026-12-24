@@ -80,6 +80,29 @@ final class UpgradeBuildingCommandTest extends IntegrationTestCase
         self::assertSame(15, $reloaded->getPopulation()->getAssigned()); // 5 (build) + 10 (upgrade)
     }
 
+    public function test_hub_upgrade_with_full_population_keeps_total(): void
+    {
+        [$planet, $building] = $this->seedPlanetWithBuilding(
+            type: BuildingType::HUB,
+            iron: 500,
+            coal: 200,
+            popTotal: 100,
+            assignedFromBuild: 5,
+        );
+        $planet->getPopulation()->grow(100);
+        $this->em->flush();
+        self::assertSame(200, $planet->getPopulation()->getTotal());
+
+        $this->bus->dispatch(new UpgradeBuildingCommand($planet->getId(), $building->getId()));
+
+        $this->em->clear();
+        $reloaded = $this->em->find(Planet::class, $planet->getId());
+
+        self::assertSame(100, $reloaded->getPopulation()->getCap());
+        self::assertSame(200, $reloaded->getPopulation()->getTotal());
+        self::assertSame(15, $reloaded->getPopulation()->getAssigned());
+    }
+
     public function test_throws_when_resources_insufficient_for_upgrade(): void
     {
         [$planet, $building] = $this->seedPlanetWithBuilding(

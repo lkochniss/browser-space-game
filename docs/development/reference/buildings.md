@@ -75,7 +75,7 @@ Bauzeit und Kosten skalieren mit `2^aktuellesLevel` (ab Level 20 zusätzlich Kos
 - `UpgradeBuildingCommand(planetId, buildingId)` über CommandBus
 - Cost skaliert exponentiell: `base × 2^currentLevel` für Resources UND Pop-Cost
 - Bauzeit auch exponentiell (gleiche Formel)
-- Während Upgrade-Phase: Building level-inkrementiert, aber `finishedAt` in Zukunft → not ready → kein Cap-Bonus, keine Production. Effekt: Hub-Upgrade L1→L2 lässt Cap auf base fallen, bis Upgrade fertig.
+- Während Upgrade-Phase: Building level-inkrementiert, aber `finishedAt` in Zukunft → not ready → kein Cap-Bonus, keine Production. Effekt: Hub-Upgrade L1→L2 lässt Cap auf base fallen, bis Upgrade fertig. Die Bevölkerung bleibt erhalten und wächst nur nicht ([population.md](population.md#cap-berechnung-t-006)).
 - Failing Validation → kein State-Change
 
 ## Domain-Exceptions

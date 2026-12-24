@@ -64,6 +64,7 @@ Planet (Entity)
 - Auto-getriggert in `addBuilding(building, ?$now)`
 - Explizit von `UpgradeBuildingCommandService` nach `setLevel++`
 - T-062: Cap zählt nur ready Buildings (`isReady($now)`)
+- Ein sinkender Cap kürzt die Bevölkerung nicht, siehe [population.md](population.md#operationen)
 
 ## Boni-System (T-063)
 

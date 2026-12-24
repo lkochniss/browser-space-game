@@ -20,8 +20,9 @@ description: "Ist-Stand: Population"
 ## Invarianten
 
 - Alle Werte ≥ 0
-- `assigned ≤ total ≤ cap`
-- Verletzung im Constructor / Mutator → `InvalidArgumentException`
+- `assigned ≤ total`
+- `total ≤ cap` gilt beim Erzeugen und für Wachstum, aber nicht nach einem sinkenden Cap: `total` darf dann über `cap` liegen
+- Verletzung im Constructor → `InvalidArgumentException` (der Constructor prüft auch `total ≤ cap`; geladene Spielstände umgehen ihn, siehe Hydration-Caveat)
 
 ## Operationen
 
@@ -30,9 +31,9 @@ description: "Ist-Stand: Population"
 | `Population::empty(int $cap = 100)` | Factory: `(0, 0, $cap)` |
 | `assign(int $amount)` | Erhöht `assigned`. Wirft, wenn `> free` |
 | `release(int $amount)` | Reduziert `assigned`. Wirft, wenn `> assigned` |
-| `grow(int $amount)` | Erhöht `total`. Cappt automatisch bei `cap` |
+| `grow(int $amount)` | Erhöht `total` höchstens bis `cap`. Liegt `total` schon bei oder über `cap`, ändert sich nichts |
 | `kill(int $amount)` | Tötet zuerst aus `free`, dann aus `assigned`. Cappt bei 0 |
-| `setCap(int $cap)` | Senkt `total`/`assigned` mit, falls `cap` darunter sinkt |
+| `setCap(int $cap)` | Setzt nur `cap`. `total` und `assigned` bleiben, auch wenn `cap` darunter sinkt |
 
 ## Defaults
 
@@ -79,6 +80,10 @@ Implementiert via `PopulationConsumptionProcessor` (`src/Tick/Processor/Populati
 | `HUB` | +100 |
 | `HOSPITAL` | +20 |
 | alle anderen | 0 |
+
+Während Bau oder Ausbau zählt ein Gebäude nicht, der Cap sinkt also z. B. beim HUB- oder HQ-Ausbau. Die vorhandene Bevölkerung bleibt erhalten, sie wächst nur nicht weiter, bis wieder `total < cap` gilt. Verbrauch und Mangel-Tote laufen unverändert.
+
+Grenzfall: Wird Fracht-Bevölkerung auf einem vollen oder übervollen Planeten entladen (`UnloadCargoCommandService`), nimmt `grow` nur den Platz bis `cap` auf, der Rest geht verloren.
 
 `Planet::recalculatePopulationCap()` wird auto-getriggert in `addBuilding()`. Level-Änderungen via `Building::setLevel()` müssen explizit `Planet::recalculatePopulationCap()` rufen — T-010 Upgrade übernimmt das.
 

@@ -91,14 +91,23 @@ final class PopulationTest extends TestCase
         self::assertSame(0, $pop->getAssigned());
     }
 
-    public function test_setCap_lowers_total_if_above(): void
+    public function test_setCap_below_total_keeps_population(): void
     {
         $pop = new Population(total: 80, assigned: 60, cap: 100);
         $pop->setCap(50);
 
         self::assertSame(50, $pop->getCap());
-        self::assertSame(50, $pop->getTotal());
-        self::assertSame(50, $pop->getAssigned());
+        self::assertSame(80, $pop->getTotal());
+        self::assertSame(60, $pop->getAssigned());
+    }
+
+    public function test_grow_above_cap_does_not_shrink_population(): void
+    {
+        $pop = new Population(total: 80, assigned: 0, cap: 100);
+        $pop->setCap(50);
+        $pop->grow(10);
+
+        self::assertSame(80, $pop->getTotal());
     }
 
     public function test_setCap_raises_does_not_grow_total(): void

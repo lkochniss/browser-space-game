@@ -90,7 +90,7 @@ final class HubPopulationCapTest extends TestCase
         self::assertSame(400, $planet->getPopulation()->getCap());
     }
 
-    public function test_recalc_lowers_cap_clamps_total(): void
+    public function test_recalc_lowers_cap_keeps_total(): void
     {
         $planet = Planet::generatePlanet(PlanetId::generate());
         $hub = new Building(BuildingId::generate(), BuildingType::HUB, 2);
@@ -101,8 +101,8 @@ final class HubPopulationCapTest extends TestCase
         $hub->setLevel(0);
         $planet->recalculatePopulationCap();
 
-        // base 100 + 0 = 100 → total clamped 280→100
+        // base 100 + 0 = 100 → cap sinks, total stays 280
         self::assertSame(100, $planet->getPopulation()->getCap());
-        self::assertSame(100, $planet->getPopulation()->getTotal());
+        self::assertSame(280, $planet->getPopulation()->getTotal());
     }
 }
