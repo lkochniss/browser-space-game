@@ -152,12 +152,62 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         self::assertSame(3, $planet->getResourceDeposits()->count());
     }
 
+    public function test_save_with_old_deposits_loads_unchanged_and_gets_no_copper_or_silicon(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $planet = $this->planet($session->getOrCreatePlayer());
+        // Startzustand vor T-252: Eisen 1000, Kohle 300, weder Vorkommen noch Bestand für Kupfer und Silizium
+        $planet->getResourceDeposit(ResourceType::IRON_ORE)->setAmount(1000);
+        $planet->getResourceDeposit(ResourceType::COAL)->setAmount(300);
+        foreach ([ResourceType::COPPER_ORE, ResourceType::SILICON] as $type) {
+            $planet->getResourceDeposits()->removeElement($planet->getResourceDeposit($type));
+            $planet->getResources()->removeElement($planet->getResource($type));
+        }
+        // Demo-Guthaben auf die alten Startbestände senken, sonst ist das Lager voll und nichts wird gefördert
+        foreach ($planet->getResources() as $resource) {
+            $resource->setAmount(match ($resource->getType()) {
+                ResourceType::IRON_ORE => 300,
+                ResourceType::WATER, ResourceType::FOOD, ResourceType::OXYGEN => 100,
+                default => 0,
+            });
+        }
+        $this->em->flush();
+        $this->em->clear();
+
+        $loaded = $session->getOrCreatePlayer();
+        $this->assertOldDeposits($this->planet($loaded), ironDeposit: 1000);
+
+        $this->tick($loaded, 1);
+        $this->em->clear();
+
+        // Die Start-Mine fördert einen Tick (10 Eisen), sonst ändert sich nichts
+        $this->assertOldDeposits($this->planet($session->findPlayer()), ironDeposit: 990);
+    }
+
+    private function assertOldDeposits(Planet $planet, int $ironDeposit): void
+    {
+        $deposits = [];
+        foreach ($planet->getResourceDeposits() as $deposit) {
+            $deposits[$deposit->getResourceType()->value] = $deposit->getAmount();
+        }
+        ksort($deposits);
+        self::assertSame(['coal' => 300, 'iron_ore' => $ironDeposit], $deposits);
+
+        $stockTypes = array_map(
+            static fn ($resource): string => $resource->getType()->value,
+            $planet->getResources()->toArray(),
+        );
+        self::assertNotContains(ResourceType::COPPER_ORE->value, $stockTypes);
+        self::assertNotContains(ResourceType::SILICON->value, $stockTypes);
+    }
+
     private function assertStartSetup(Planet $planet): void
     {
         $hubs = $this->buildingsOfType($planet, BuildingType::HUB);
         self::assertCount(1, $hubs);
         self::assertTrue($hubs[0]->isReady(self::getContainer()->get(ClockInterface::class)->now()));
         self::assertNotNull($hubs[0]->getFinishedAt());
+        self::assertSame(2400, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
         self::assertSame(600, $planet->getResourceDeposit(ResourceType::COAL)->getAmount());
         self::assertSame(500, $planet->getResourceDeposit(ResourceType::COPPER_ORE)->getAmount());
         self::assertSame(300, $planet->getResourceDeposit(ResourceType::SILICON)->getAmount());
@@ -306,6 +356,9 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $lab = $this->buildingsOfType($this->planet($this->reload($player)), BuildingType::RESEARCH_LAB)[0];
         self::assertSame(2, $lab->getLevel());
         self::assertTrue($lab->isReady(self::getContainer()->get(ClockInterface::class)->now()));
+        $research = self::getContainer()->get(PlayerResearchRepository::class)
+            ->findOneByPlayerAndSlug($this->reload($player), 'advanced_mining');
+        self::assertSame(1, $research?->getLevel());
     }
 
     private function build(Player $player, BuildingType $type): void
