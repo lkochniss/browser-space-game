@@ -87,6 +87,40 @@ final class RecyclingProcessorTest extends TestCase
         self::assertSame(2, $planet->getResource(ResourceType::DEBRIS_MEDIUM)->getAmount(), 'remaining 3 budget consumed MEDIUM (5→2)');
     }
 
+    public function test_planet_without_any_debris_row_is_left_alone(): void
+    {
+        $planet = $this->makeRecyclingPlanetWithoutStock();
+
+        // Leere Folge: ein Würfelwurf würde den Stub sprengen
+        $processor = new RecyclingProcessor(new RecyclingTable(), $this->fixedRandomizer([]));
+        $processor->process($planet, new \DateTimeImmutable('now'));
+
+        self::assertCount(0, $planet->getResources());
+    }
+
+    public function test_missing_low_debris_row_does_not_stop_medium_debris(): void
+    {
+        $planet = $this->makeRecyclingPlanetWithoutStock();
+        $medium = Resource::generateEmptyResource(ResourceType::DEBRIS_MEDIUM);
+        $medium->setAmount(5);
+        $planet->addResource($medium);
+
+        // 95 liegt bei Medium im Ausgabe-Bereich oder im Leer-Eintrag, die Menge ist hier egal
+        $processor = new RecyclingProcessor(new RecyclingTable(), $this->fixedRandomizer([95, 1, 95, 1]));
+        $processor->process($planet, new \DateTimeImmutable('now'));
+
+        self::assertSame(3, $planet->getResource(ResourceType::DEBRIS_MEDIUM)->getAmount());
+        self::assertSame(0, $planet->getResourceAmount(ResourceType::DEBRIS_LOW));
+    }
+
+    private function makeRecyclingPlanetWithoutStock(): Planet
+    {
+        $planet = Planet::generatePlanet(PlanetId::generate());
+        $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::RECYCLING_PLANT, 1));
+
+        return $planet;
+    }
+
     public function test_unfinished_recycling_plant_skipped(): void
     {
         $planet = $this->makePlanet(debrisLow: 10, recyclingLevel: 0);

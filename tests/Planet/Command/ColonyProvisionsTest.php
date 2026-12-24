@@ -1,0 +1,365 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Planet\Command;
+
+use App\Building\Model\Building;
+use App\Building\ValueObject\BuildingId;
+use App\Building\ValueObject\BuildingType;
+use App\Common\Interface\CommandBusInterface;
+use App\Planet\Command\ClaimStartPlanetCommand;
+use App\Planet\Command\ColonizePlanetCommand;
+use App\Planet\Exception\InsufficientColonyProvisionsException;
+use App\Planet\Exception\PlanetAlreadyClaimedException;
+use App\Planet\Exception\ShipNotFoundException;
+use App\Planet\Model\Planet;
+use App\Planet\ValueObject\PlanetId;
+use App\Planet\ValueObject\PlanetType;
+use App\Player\Model\Player;
+use App\Player\ValueObject\PlayerId;
+use App\Resource\Service\StockLedger;
+use App\Resource\ValueObject\ResourceType;
+use App\Ship\Command\LoadCargoCommand;
+use App\Ship\Command\UnloadCargoCommand;
+use App\Ship\Model\Ship;
+use App\Ship\ValueObject\ShipId;
+use App\Ship\ValueObject\ShipType;
+use App\Tests\Integration\IntegrationTestCase;
+use App\Tick\Service\TimeAdvanceService;
+use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+/**
+ * T-227: Mengen, Herkunft und Ablehnung der Ausrüstung einer Kolonie.
+ */
+final class ColonyProvisionsTest extends IntegrationTestCase
+{
+    /** HUB 50 + Wasseraufbereiter 100 + Farm 100 Eisen, HUB 25 Kohle. */
+    private const IRON = 250;
+    private const COAL = 25;
+
+    /**
+     * Wasser und Nahrung: 96 Ticks bei 100 Einwohnern, Verbrauch je Tick wie im Tick-Processor
+     * (bei Faktor 1,5 rundet dieser 15,000000000000002 auf 16).
+     *
+     * @return iterable<string, array{PlanetType, int, int}>
+     */
+    public static function amountsPerPlanetType(): iterable
+    {
+        yield 'terran' => [PlanetType::TERRAN, 960, 960];
+        yield 'barren' => [PlanetType::BARREN, 960, 1536];
+        yield 'ice' => [PlanetType::ICE, 480, 1152];
+        yield 'gas giant' => [PlanetType::GAS_GIANT, 960, 960];
+        yield 'ocean' => [PlanetType::OCEAN, 480, 960];
+        yield 'volcanic' => [PlanetType::VOLCANIC, 1248, 1152];
+        yield 'desert' => [PlanetType::DESERT, 1536, 1536];
+    }
+
+    #[DataProvider('amountsPerPlanetType')]
+    public function test_moves_exact_amounts_from_home_to_colony(PlanetType $type, int $water, int $food): void
+    {
+        $player = $this->player();
+        $home = $this->ownPlanet($player, $this->stock(1700, 1600, 333, 77) + ['copper_ore' => 40]);
+        $target = $this->freePlanet($type);
+        $ship = $this->colonyShip($home);
+        $this->em->flush();
+
+        $this->colonize($ship->getId(), $target->getId());
+
+        $this->assertStock(
+            $this->stock(1700 - $water, 1600 - $food, 333 - self::IRON, 77 - self::COAL) + ['copper_ore' => 40],
+            $home->getId(),
+        );
+        $this->assertStock($this->stock($water, $food, self::IRON, self::COAL), $target->getId());
+    }
+
+    public function test_exactly_the_required_stock_is_enough(): void
+    {
+        $player = $this->player();
+        $home = $this->ownPlanet($player, $this->stock(1248, 1152, self::IRON, self::COAL));
+        $target = $this->freePlanet(PlanetType::VOLCANIC);
+        $ship = $this->colonyShip($home);
+        $this->em->flush();
+
+        $this->colonize($ship->getId(), $target->getId());
+
+        $this->assertStock($this->stock(0, 0, 0, 0), $home->getId());
+        $this->assertStock($this->stock(1248, 1152, self::IRON, self::COAL), $target->getId());
+    }
+
+    /**
+     * @return iterable<string, array{ResourceType, int}>
+     */
+    public static function shortResources(): iterable
+    {
+        yield 'water' => [ResourceType::WATER, 1248];
+        yield 'food' => [ResourceType::FOOD, 1152];
+        yield 'iron' => [ResourceType::IRON_ORE, self::IRON];
+        yield 'coal' => [ResourceType::COAL, self::COAL];
+    }
+
+    #[DataProvider('shortResources')]
+    public function test_one_unit_short_rejects_and_changes_nothing(ResourceType $short, int $required): void
+    {
+        $player = $this->player();
+        $stock = $this->stock(1248, 1152, self::IRON, self::COAL);
+        $stock[$short->value] = $required - 1;
+        $home = $this->ownPlanet($player, $stock);
+        $target = $this->freePlanet(PlanetType::VOLCANIC);
+        $ship = $this->colonyShip($home);
+        $this->em->flush();
+
+        try {
+            $this->colonize($ship->getId(), $target->getId());
+            self::fail('Kolonisation ohne ' . $short->value);
+        } catch (InsufficientColonyProvisionsException $e) {
+            self::assertSame([$short, $required, $required - 1], [$e->resource, $e->required, $e->available]);
+        }
+
+        // Auch ein späterer Flush darf nichts Halbes speichern
+        $this->em->flush();
+        $this->em->clear();
+
+        $this->assertStock($stock, $home->getId());
+        $this->assertStock([], $target->getId());
+        $reloadedHome = $this->em->find(Planet::class, $home->getId());
+        self::assertSame(100, $reloadedHome->getPopulation()->getTotal());
+        self::assertSame(50, $reloadedHome->getPopulation()->getAssigned());
+        $reloadedTarget = $this->em->find(Planet::class, $target->getId());
+        self::assertNull($reloadedTarget->getPlayer());
+        self::assertSame(0, $reloadedTarget->getPopulation()->getTotal());
+        $reloadedShip = $this->em->find(Ship::class, $ship->getId());
+        self::assertNotNull($reloadedShip);
+        self::assertSame(50, $reloadedShip->getPopulationAssigned());
+        self::assertEquals($home->getId(), $reloadedShip->getPlanet()?->getId());
+        self::assertEquals($home->getId(), $reloadedShip->getHomePlanet()?->getId());
+        self::assertCount(1, $this->em->find(Player::class, $player->getId())->getPlanets());
+    }
+
+    public function test_home_pays_even_if_the_ship_lies_at_another_planet(): void
+    {
+        $player = $this->player();
+        $home = $this->ownPlanet($player, $this->stock(1000, 1000, 300, 30));
+        $berth = $this->ownPlanet($player, $this->stock(1500, 1400, 500, 60));
+        $target = $this->freePlanet(PlanetType::TERRAN);
+        $ship = $this->colonyShip($home);
+        $ship->setPlanet($berth);
+        $this->em->flush();
+
+        $this->colonize($ship->getId(), $target->getId());
+
+        $this->assertStock($this->stock(40, 40, 50, 5), $home->getId());
+        $this->assertStock($this->stock(1500, 1400, 500, 60), $berth->getId());
+    }
+
+    public function test_rich_berth_does_not_make_up_for_a_short_home(): void
+    {
+        $player = $this->player();
+        $home = $this->ownPlanet($player, $this->stock(1000, 1000, 300, self::COAL - 1));
+        $berth = $this->ownPlanet($player, $this->stock(1500, 1400, 500, 60));
+        $target = $this->freePlanet(PlanetType::TERRAN);
+        $ship = $this->colonyShip($home);
+        $ship->setPlanet($berth);
+        $this->em->flush();
+
+        try {
+            $this->colonize($ship->getId(), $target->getId());
+            self::fail('Der Liegeplatz darf nicht zahlen');
+        } catch (InsufficientColonyProvisionsException $e) {
+            self::assertSame(ResourceType::COAL, $e->resource);
+        }
+        $this->em->flush();
+
+        $this->assertStock($this->stock(1000, 1000, 300, self::COAL - 1), $home->getId());
+        $this->assertStock($this->stock(1500, 1400, 500, 60), $berth->getId());
+        $this->assertStock([], $target->getId());
+    }
+
+    public function test_repeating_colonize_does_not_move_or_create_stock_again(): void
+    {
+        $player = $this->player();
+        $home = $this->ownPlanet($player, $this->stock(1600, 1650, 600, 60));
+        $target = $this->freePlanet(PlanetType::TERRAN);
+        $ship = $this->colonyShip($home);
+        $second = $this->colonyShip($home);
+        $this->em->flush();
+        $this->colonize($ship->getId(), $target->getId());
+
+        foreach ([[$ship, ShipNotFoundException::class], [$second, PlanetAlreadyClaimedException::class]] as [$again, $expected]) {
+            try {
+                $this->colonize($again->getId(), $target->getId());
+                self::fail($expected);
+            } catch (ShipNotFoundException | PlanetAlreadyClaimedException $e) {
+                self::assertInstanceOf($expected, $e);
+            }
+        }
+        $this->em->flush();
+
+        $this->assertStock($this->stock(640, 690, 350, 35), $home->getId());
+        $this->assertStock($this->stock(960, 960, self::IRON, self::COAL), $target->getId());
+    }
+
+    /** Kolonisieren, alles zurückfahren, mit demselben Material erneut kolonisieren. */
+    public function test_colonize_load_and_unload_in_a_loop_never_gains_stock(): void
+    {
+        $player = $this->player();
+        $start = $this->stock(1000, 1000, 300, 30);
+        $home = $this->ownPlanet($player, $start);
+        $freighter = new Ship(
+            id: ShipId::generate(),
+            type: ShipType::GENERIC,
+            populationAssigned: 0,
+            cargoVolumeCapacity: 1_000_000,
+        );
+        $freighter->setPlanet($home);
+        $this->em->persist($freighter);
+        $cargo = $this->stock(960, 960, self::IRON, self::COAL);
+        $targets = [];
+        $ships = [];
+        for ($i = 0; $i < 3; $i++) {
+            $targets[] = $this->freePlanet(PlanetType::TERRAN);
+            $ships[] = $this->colonyShip($home);
+        }
+        $this->em->flush();
+        $bus = self::getContainer()->get(CommandBusInterface::class);
+
+        foreach ($targets as $i => $target) {
+            $this->colonize($ships[$i]->getId(), $target->getId());
+
+            $this->em->find(Ship::class, $freighter->getId())->setPlanet($this->em->find(Planet::class, $target->getId()));
+            $this->em->flush();
+            $bus->dispatch(new LoadCargoCommand($freighter->getId(), $cargo));
+            $this->em->find(Ship::class, $freighter->getId())->setPlanet($this->em->find(Planet::class, $home->getId()));
+            $this->em->flush();
+            $bus->dispatch(new UnloadCargoCommand($freighter->getId(), $cargo));
+            // Zusätzlich mehrfach am selben Planeten hin und her
+            for ($n = 0; $n < 3; $n++) {
+                $bus->dispatch(new LoadCargoCommand($freighter->getId(), $cargo));
+                $bus->dispatch(new UnloadCargoCommand($freighter->getId(), $cargo));
+            }
+
+            $this->assertStock($start, $home->getId());
+            $this->assertStock($this->stock(0, 0, 0, 0), $target->getId());
+        }
+        foreach ($cargo as $resource => $amount) {
+            self::assertSame(
+                0,
+                $this->em->find(Ship::class, $freighter->getId())->getCargo()->getResource(ResourceType::from($resource)),
+            );
+        }
+    }
+
+    public function test_copper_mine_without_stock_row_produces_and_the_row_is_saved(): void
+    {
+        $playerId = PlayerId::generate();
+        $planetId = PlanetId::generate();
+        self::getContainer()->get(CommandBusInterface::class)
+            ->dispatch(new ClaimStartPlanetCommand($playerId, $planetId));
+        $planet = $this->em->find(Planet::class, $planetId);
+        $planet->getResources()->removeElement($planet->getResource(ResourceType::COPPER_ORE));
+        $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::COPPER_MINE, 1));
+        $deposit = $planet->getResourceDeposit(ResourceType::COPPER_ORE)->getAmount();
+        $this->em->flush();
+        $this->em->clear();
+        self::assertNotContains('copper_ore', array_keys($this->stockOf($planetId)));
+
+        self::getContainer()->get(TimeAdvanceService::class)->advance($playerId, 900);
+        $this->em->clear();
+
+        $mined = $this->stockOf($planetId)['copper_ore'] ?? 0;
+        self::assertGreaterThan(0, $mined);
+        self::assertSame(
+            $deposit - $mined,
+            $this->em->find(Planet::class, $planetId)->getResourceDeposit(ResourceType::COPPER_ORE)->getAmount(),
+        );
+    }
+
+    /** @return array<string, int> */
+    private function stock(int $water, int $food, int $iron, int $coal): array
+    {
+        return ['water' => $water, 'food' => $food, 'iron_ore' => $iron, 'coal' => $coal];
+    }
+
+    private function player(): Player
+    {
+        $player = new Player(PlayerId::generate());
+        $this->em->persist($player);
+
+        return $player;
+    }
+
+    /**
+     * Der erste eigene Planet bekommt 100 Einwohner, davon 50 je Kolonieschiff gebunden
+     * (siehe colonyShip()).
+     *
+     * @param array<string, int> $stock
+     */
+    private function ownPlanet(Player $player, array $stock): Planet
+    {
+        $planet = Planet::generatePlanet(PlanetId::generate());
+        $first = $player->getPlanets()->isEmpty();
+        $player->claimPlanet($planet);
+        $ledger = new StockLedger();
+        foreach ($stock as $resource => $amount) {
+            self::assertSame($amount, $ledger->credit($planet, ResourceType::from($resource), $amount, null));
+        }
+        if ($first) {
+            $planet->getPopulation()->grow(100);
+        }
+        $this->em->persist($planet);
+
+        return $planet;
+    }
+
+    private function freePlanet(PlanetType $type): Planet
+    {
+        $planet = Planet::generatePlanet(PlanetId::generate(), $type);
+        $this->em->persist($planet);
+
+        return $planet;
+    }
+
+    private function colonyShip(Planet $home): Ship
+    {
+        $crew = min(50, $home->getPopulation()->getFree());
+        $home->getPopulation()->assign($crew);
+        $ship = new Ship(id: ShipId::generate(), type: ShipType::COLONY_SHIP, populationAssigned: $crew);
+        $ship->setPlanet($home);
+        $ship->setFinishedAt(new DateTimeImmutable('-1 hour'));
+        $this->em->persist($ship);
+
+        return $ship;
+    }
+
+    private function colonize(ShipId $shipId, PlanetId $targetId): void
+    {
+        self::getContainer()->get(CommandBusInterface::class)
+            ->dispatch(new ColonizePlanetCommand($shipId, $targetId));
+    }
+
+    /** @return array<string, int> */
+    private function stockOf(PlanetId $planetId): array
+    {
+        $stock = [];
+        foreach ($this->em->find(Planet::class, $planetId)->getResources() as $resource) {
+            $stock[$resource->getType()->value] = $resource->getAmount();
+        }
+
+        return $stock;
+    }
+
+    /**
+     * Vergleicht die gespeicherten Bestände vollständig: kein Rohstoff zu viel oder zu wenig.
+     *
+     * @param array<string, int> $expected
+     */
+    private function assertStock(array $expected, PlanetId $planetId): void
+    {
+        $this->em->clear();
+        $actual = $this->stockOf($planetId);
+        ksort($expected);
+        ksort($actual);
+        self::assertSame($expected, $actual);
+    }
+}
