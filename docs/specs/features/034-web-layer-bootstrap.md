@@ -45,9 +45,11 @@ None
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · für die erste Web-Demo überarbeitet
 - 2026-12-24 10:57 · Draft → Ready · refined with user: demo block
+- 2026-12-24 11:05 · base 3a1289b, dev in worktree
+- 2026-12-24 11:05 · Ready → In Progress · delivery started
