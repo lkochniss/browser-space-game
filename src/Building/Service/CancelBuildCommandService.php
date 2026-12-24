@@ -13,14 +13,14 @@ use App\Common\Interface\ClockInterface;
 use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
-use App\Resource\ValueObject\ResourceType;
+use App\Resource\Service\StockLedger;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
  * T-094b: Bricht einen laufenden Build/Upgrade ab.
  *
  * Refund-Strategie (Decision):
- * - 50% der Resources zurück (floor)
+ * - 50% der Resources zurück (floor), was nicht ins Lager passt, verfällt (T-213)
  * - 100% Pop wird auf Planet released
  *
  * Initial-Build (Building Level 1, gerade entstanden):
@@ -37,6 +37,7 @@ readonly class CancelBuildCommandService
         private PlanetRepository $planetRepository,
         private BuildingCostConfig $costConfig,
         private ClockInterface $clock,
+        private StockLedger $stock,
     ) {
     }
 
@@ -69,12 +70,11 @@ readonly class CancelBuildCommandService
             if ($refund <= 0) {
                 continue;
             }
-            $resource = $planet->ensureResource($resourceType);
-            $resource->setAmount($resource->getAmount() + $refund);
+            $this->stock->credit($planet, $resourceType, $refund, $now);
         }
         // Pop voll zurück
         if ($cost->populationCost > 0) {
-            $planet->getPopulation()->release($cost->populationCost);
+            $this->stock->releasePopulation($planet, $cost->populationCost);
         }
 
         // Mutation

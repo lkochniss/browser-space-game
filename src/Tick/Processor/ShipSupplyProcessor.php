@@ -7,7 +7,7 @@ namespace App\Tick\Processor;
 use App\Planet\Model\Planet;
 use App\POI\Model\DebrisField;
 use App\POI\ValueObject\PoiId;
-use App\Resource\Model\Resource;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
@@ -25,7 +25,7 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
  * - undocked (planet=null): drain Schiff-Storage; falls leer → Schiff stirbt.
  *
  * Schiff-Death (T-012-Decision):
- * - Pop-Slots werden komplett verloren (release + kill auf Planet, wo das Schiff zuletzt war).
+ * - Besatzung und Passagiere gehen verloren, abgezogen an ihrem Heimatplaneten (T-213).
  * - T-021: kleines DebrisField (1-3 DEBRIS_LOW) spawnt im Heim-System.
  *
  * Hinweis: Undocked-Schiffe haben in T-012 noch keine Quelle (kein Movement). Der Code
@@ -39,6 +39,7 @@ readonly class ShipSupplyProcessor implements TickProcessorInterface
     public function __construct(
         private ShipRepository $shipRepository,
         private EntityManagerInterface $em,
+        private StockLedger $stock = new StockLedger(),
     ) {
     }
 
@@ -54,13 +55,9 @@ readonly class ShipSupplyProcessor implements TickProcessorInterface
 
     private function supplyDockedShip(Planet $planet, Ship $ship): void
     {
-        $waterRes = $planet->ensureResource(ResourceType::WATER);
-        $foodRes = $planet->ensureResource(ResourceType::FOOD);
-        $oxygenRes = $planet->ensureResource(ResourceType::OXYGEN);
-
-        $waterFromPlanet = $this->drainPlanet($waterRes);
-        $foodFromPlanet = $this->drainPlanet($foodRes);
-        $oxygenFromPlanet = $this->drainPlanet($oxygenRes);
+        $waterFromPlanet = $this->stock->consume($planet, ResourceType::WATER, self::CONSUMPTION_PER_TICK);
+        $foodFromPlanet = $this->stock->consume($planet, ResourceType::FOOD, self::CONSUMPTION_PER_TICK);
+        $oxygenFromPlanet = $this->stock->consume($planet, ResourceType::OXYGEN, self::CONSUMPTION_PER_TICK);
 
         $waterShortage = self::CONSUMPTION_PER_TICK - $waterFromPlanet;
         $foodShortage = self::CONSUMPTION_PER_TICK - $foodFromPlanet;
@@ -83,25 +80,9 @@ readonly class ShipSupplyProcessor implements TickProcessorInterface
         $ship->setSupplies($newWater, $newFood, $newOxygen);
     }
 
-    private function drainPlanet(Resource $resource): int
-    {
-        $taken = min(self::CONSUMPTION_PER_TICK, $resource->getAmount());
-        if ($taken > 0) {
-            $resource->setAmount($resource->getAmount() - $taken);
-        }
-
-        return $taken;
-    }
-
     private function killShip(Planet $planet, Ship $ship): void
     {
-        $pop = $planet->getPopulation();
-        $assigned = $ship->getPopulationAssigned();
-
-        // Crew geht verloren: Pop-Slot wird zuerst released (assigned→free),
-        // dann free gekillt — Netto: assigned -= n, total -= n.
-        $pop->release($assigned);
-        $pop->kill($assigned);
+        $this->stock->loseShipPopulation($ship);
 
         // T-021: Mini-DebrisField im Heim-System spawnen, wenn System bekannt.
         $sys = $planet->getSolarSystem();

@@ -6,6 +6,7 @@ namespace App\Tick\Processor;
 
 use App\Planet\Model\Planet;
 use App\Resource\Service\RefinementConfig;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\RefinementRecipe;
 use App\Resource\ValueObject\ResourceCategory;
 use App\Resource\ValueObject\ResourceType;
@@ -28,8 +29,10 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 #[AsTaggedItem(priority: 40)]
 readonly class RefinementProductionProcessor implements TickProcessorInterface
 {
-    public function __construct(private RefinementConfig $config)
-    {
+    public function __construct(
+        private RefinementConfig $config,
+        private StockLedger $stock = new StockLedger(),
+    ) {
     }
 
     public function process(Planet $planet, ?DateTimeImmutable $now = null): void
@@ -55,7 +58,7 @@ readonly class RefinementProductionProcessor implements TickProcessorInterface
                 continue;
             }
 
-            // T-065: Power-Throttle wirkt vor Input-/Storage-Cap-Clamp.
+            // T-065: Power-Throttle wirkt vor der Input-Begrenzung.
             $desiredOutput = (int) floor($recipe->outputAmount * $building->getLevel() * $powerThrottle);
             if ($desiredOutput <= 0) {
                 continue;
@@ -63,19 +66,15 @@ readonly class RefinementProductionProcessor implements TickProcessorInterface
 
             $maxByInputs = $this->maxOutputByAvailableInputs($planet, $recipe, $refinedSnapshot);
 
-            // Storage-cap stop (T-061): refinement pauses when output storage full.
-            $cap = $planet->getStorageCapacity($recipe->output, $now);
-            $currentOutput = $this->getAmount($planet, $recipe->output);
-            $capRoom = max(0, $cap - $currentOutput);
-
-            $actualOutput = min($desiredOutput, $maxByInputs, $capRoom);
+            $actualOutput = min($desiredOutput, $maxByInputs);
 
             if ($actualOutput <= 0) {
                 continue;
             }
 
             $this->debitInputs($planet, $recipe, $actualOutput, $refinedSnapshot);
-            $this->creditOutput($planet, $recipe->output, $actualOutput);
+            // T-213: erst abbuchen, das schafft Platz. Was dann nicht passt, verfällt.
+            $this->stock->credit($planet, $recipe->output, $actualOutput, $now);
         }
     }
 
@@ -145,8 +144,7 @@ readonly class RefinementProductionProcessor implements TickProcessorInterface
         array &$refinedSnapshot,
     ): void {
         foreach ($recipe->iterateInputs() as [$inputType, $perUnit]) {
-            $resource = $planet->getResource($inputType);
-            $resource->setAmount($resource->getAmount() - $perUnit * $outputUnits);
+            $this->stock->debit($planet, $inputType, $perUnit * $outputUnits);
 
             // Snapshot mitsenken für REFINED-Inputs, damit Future-Refineries (im
             // selben Tick, falls Recipes sich mal shared-input teilen) die schon
@@ -158,12 +156,6 @@ readonly class RefinementProductionProcessor implements TickProcessorInterface
                 );
             }
         }
-    }
-
-    private function creditOutput(Planet $planet, ResourceType $output, int $units): void
-    {
-        $resource = $planet->ensureResource($output);
-        $resource->setAmount($resource->getAmount() + $units);
     }
 
     private function getAmount(Planet $planet, ResourceType $type): int

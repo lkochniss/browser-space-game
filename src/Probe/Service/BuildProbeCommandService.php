@@ -14,6 +14,7 @@ use App\Probe\Exception\PlanetNotFoundException;
 use App\Probe\Model\Probe;
 use App\Probe\ValueObject\ProbeId;
 use App\Probe\ValueObject\ProbeType;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use DateInterval;
 use Doctrine\ORM\EntityManagerInterface;
@@ -34,6 +35,7 @@ readonly class BuildProbeCommandService
         private PlanetRepository $planetRepository,
         private ProbeCostConfig $costConfig,
         private ClockInterface $clock,
+        private StockLedger $stock,
     ) {
     }
 
@@ -91,8 +93,7 @@ readonly class BuildProbeCommandService
     {
         foreach ($cost as $resourceTypeValue => $amount) {
             $resourceType = ResourceType::from($resourceTypeValue);
-            $resource = $planet->getResource($resourceType);
-            $resource->setAmount($resource->getAmount() - $amount);
+            $this->stock->debit($planet, $resourceType, $amount);
         }
     }
 

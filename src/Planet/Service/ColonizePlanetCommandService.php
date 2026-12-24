@@ -15,6 +15,7 @@ use App\Planet\Exception\ShipNotReadyException;
 use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
+use App\Resource\Service\StockLedger;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
@@ -25,10 +26,10 @@ use Doctrine\ORM\EntityManagerInterface;
  *
  * Ablauf:
  * - Schiff existiert + ist COLONY_SHIP + isReady (Wallclock fertig)
- * - Heimat-Planet (= ship.planet) existiert + hat Player
+ * - Schiff liegt an einem Planeten mit Player
  * - Target-Planet existiert + ist NICHT geclaimt
  * - T-101: Player hat Planet-Cap nicht erreicht
- * - Pop-Transfer: Heimat verliert assigned-Pop (release+kill), Target erhält Start-Pop
+ * - Pop-Transfer: der Heimatplanet (ship.homePlanet) verliert die gebundene Pop, Target erhält sie (T-213)
  * - Player claimt Target-Planet
  * - Schiff wird gelöscht
  *
@@ -43,6 +44,7 @@ readonly class ColonizePlanetCommandService
         private ShipRepository $shipRepository,
         private ClockInterface $clock,
         private PlayerPlanetCapCalculator $planetCapCalculator,
+        private StockLedger $stock,
     ) {
     }
 
@@ -57,20 +59,19 @@ readonly class ColonizePlanetCommandService
             throw new NotAColonyShipException($shipId, $ship->getType());
         }
 
-        if (!$ship->isReady($this->clock->now())) {
+        $now = $this->clock->now();
+        if (!$ship->isReady($now)) {
             throw new ShipNotReadyException($shipId);
         }
 
-        $homePlanet = $ship->getPlanet();
-        if ($homePlanet === null) {
+        $dockedPlanet = $ship->getPlanet();
+        if ($dockedPlanet === null) {
             throw new ColonyShipNotDockedException($shipId);
         }
 
-        $player = $homePlanet->getPlayer();
+        $player = $dockedPlanet->getPlayer();
         if ($player === null) {
-            // Defensiv: Heimat-Planet hat keinen Player. In aktueller Domain wird das nie passieren
-            // (Schiff wird auf Player-Planet gebaut), aber explizit mappen wir das auf den
-            // gleichen Fehler wie "Schiff hat kein Heimat-Planet".
+            // Liegeplatz ohne Player: gleicher Fehler wie "Schiff ist nicht angedockt".
             throw new ColonyShipNotDockedException($shipId);
         }
 
@@ -90,17 +91,9 @@ readonly class ColonizePlanetCommandService
             throw new PlanetCapReachedException($current, $cap);
         }
 
-        $popTransfer = $ship->getPopulationAssigned();
-
-        // Heimat: Pop verlässt den Planeten (release: assigned→free, kill: free → 0).
-        // Netto: assigned -= popTransfer, total -= popTransfer.
-        $homePop = $homePlanet->getPopulation();
-        $homePop->release($popTransfer);
-        $homePop->kill($popTransfer);
-
-        // Target: Player claimt + Pop arrives.
+        // Target: Player claimt, Besatzung und Passagiere ziehen vom Heimatplaneten um.
         $player->claimPlanet($targetPlanet);
-        $targetPlanet->getPopulation()->grow($popTransfer);
+        $this->stock->settleShipPopulation($ship, $targetPlanet, $now);
 
         // T-150: Bubble-Exit-Trigger — ab dem 2. Planeten endet die Tutorial-Phase.
         if ($player->getPlanets()->count() >= 2) {

@@ -8,6 +8,7 @@ use App\Building\Service\RecyclingTable;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Service\Randomizer;
 use App\Planet\Model\Planet;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Tick\Interface\TickProcessorInterface;
 use DateTimeImmutable;
@@ -22,6 +23,8 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
  *  - Keine Recycling-Plant (ready) auf Planet → no-op
  *  - Keine Debris-Items auf Planet → no-op
  *
+ * Was nicht ins Lager passt, verfällt (T-213).
+ *
  * Zufall ist via Randomizer-Service injizierbar (Tests nutzen Stub).
  */
 #[AsTaggedItem(priority: 10)]
@@ -32,6 +35,7 @@ readonly class RecyclingProcessor implements TickProcessorInterface
     public function __construct(
         private RecyclingTable $table,
         private Randomizer $randomizer,
+        private StockLedger $stock = new StockLedger(),
     ) {
     }
 
@@ -69,7 +73,7 @@ readonly class RecyclingProcessor implements TickProcessorInterface
             }
 
             $consume = min($unitsBudget, $available);
-            $debrisRes->setAmount($available - $consume);
+            $this->stock->debit($planet, $debrisType, $consume);
             $unitsBudget -= $consume;
 
             for ($i = 0; $i < $consume; $i++) {
@@ -78,9 +82,7 @@ readonly class RecyclingProcessor implements TickProcessorInterface
                     continue;
                 }
                 [$resourceType, $amount] = $output;
-                $planet->ensureResource($resourceType)->setAmount(
-                    $planet->ensureResource($resourceType)->getAmount() + $amount,
-                );
+                $this->stock->credit($planet, $resourceType, $amount, $now);
             }
         }
     }

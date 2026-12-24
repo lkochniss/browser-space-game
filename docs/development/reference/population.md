@@ -83,9 +83,31 @@ Implementiert via `PopulationConsumptionProcessor` (`src/Tick/Processor/Populati
 
 Gerechnet wird mit `Building::getEffectiveLevel($now)` (T-236): Ein Neubau zählt nicht, ein Gebäude im Ausbau zählt mit der alten Stufe, der Cap sinkt also beim Ausbau nicht. Liegt `total` trotzdem über `cap` (Spielstände von vor T-236), bleibt die Bevölkerung erhalten und wächst erst wieder, wenn `total < cap` gilt. Verbrauch und Mangel-Tote laufen unverändert.
 
-Grenzfall: Wird Fracht-Bevölkerung auf einem vollen oder übervollen Planeten entladen (`UnloadCargoCommandService`), nimmt `grow` nur den Platz bis `cap` auf, der Rest geht verloren.
+Wird Fracht-Bevölkerung auf einem vollen Planeten entladen, bleibt der Rest an Bord (siehe unten).
 
 `Planet::recalculatePopulationCap()` wird auto-getriggert in `addBuilding()`. Level-Änderungen via `Building::setLevel()` müssen explizit `Planet::recalculatePopulationCap()` rufen — T-010 Upgrade übernimmt das.
+
+## Gebundene Bevölkerung (T-213)
+
+Alle Änderungen laufen über `StockLedger` ([resources.md](resources.md#bestandsänderungen-t-213)).
+
+- `Ship.homePlanet` (`home_planet_id`) ist der Bau-Planet und bleibt gleich, egal wo das Schiff liegt. Dort ist
+  die Besatzung gebunden.
+- Passagiere bleiben am Ladeplaneten gebunden. `ShipCargo.popOrigins` (`cargo_pop_origins`, JSON
+  Heimatplanet-ID → Personen) merkt sich die Herkunft. Wer von einer Station kommt, ist nirgends gebunden.
+
+| Vorgang | Wirkung |
+|---------|---------|
+| Aussteigen am Heimatplaneten | wird frei, die Gesamtzahl bleibt gleich |
+| Aussteigen anderswo (Planet, Station) | dort +n, am Heimatplaneten −n gebunden und gesamt |
+| Ziel voll | aufgenommen wird bis Bevölkerungslimit und Lagervolumen (10 m³ je Person), der Rest bleibt an Bord |
+| Schiff verhungert | Besatzung und Passagiere sterben, abgezogen am Heimatplaneten |
+| Kolonisation | Besatzung und Passagiere ziehen vom Heimatplaneten ans Ziel |
+
+Hat der Heimatplanet durch Hunger schon weniger Gebundene, wird nur so viel freigegeben, wie noch da ist.
+
+Das natürliche Wachstum begrenzt nur `cap`, nicht das Lagervolumen (offen in T-179). Schiffe, die im Kampf
+zerstört werden, geben ihre Bevölkerung noch nicht frei (T-239).
 
 ## Geplant
 

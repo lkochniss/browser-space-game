@@ -6,6 +6,7 @@ namespace App\Ship\Service;
 
 use App\Common\Interface\ClockInterface;
 use App\Resource\Service\ResourceVolumeConfig;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Exception\InsufficientPopulationException;
 use App\Ship\Exception\InsufficientResourcesException;
@@ -25,7 +26,7 @@ use Doctrine\ORM\EntityManagerInterface;
  *
  * Seit T-178 (volume-based): Jedes Schiff kann laden (kein Transport-Filter).
  * Volume-Cap-Check via `Ship::cargoVolumeCapacity` + `ResourceVolumeConfig`.
- * Pop-Mechanik: Pop wird auf Heimat assigned (analog Schiffs-Crew, T-012).
+ * Pop-Mechanik: Passagiere bleiben am Ladeplaneten gebunden, bis sie anderswo aussteigen (T-213).
  */
 readonly class LoadCargoCommandService
 {
@@ -33,6 +34,7 @@ readonly class LoadCargoCommandService
         private EntityManagerInterface $em,
         private ShipRepository $shipRepository,
         private ClockInterface $clock,
+        private StockLedger $stock,
     ) {
     }
 
@@ -88,12 +90,10 @@ readonly class LoadCargoCommandService
                     continue;
                 }
                 $type = ResourceType::from($resourceTypeValue);
-                $stationStorage->unloadResource($type, $amount);
-                $ship->loadResourceCargo($type, $amount);
+                $this->stock->loadFromStation($station, $ship, $type, $amount);
             }
             if ($popCount > 0) {
-                $station->setPopulationOnStation($station->getPopulationOnStation() - $popCount);
-                $ship->loadPopCargo($popCount);
+                $this->stock->loadPopulationFromStation($station, $ship, $popCount);
             }
             $this->em->flush();
 
@@ -127,15 +127,11 @@ readonly class LoadCargoCommandService
                 continue;
             }
             $type = ResourceType::from($resourceTypeValue);
-            $resource = $planet->getResource($type);
-            $resource->setAmount($resource->getAmount() - $amount);
-
-            $ship->loadResourceCargo($type, $amount);
+            $this->stock->loadFromPlanet($planet, $ship, $type, $amount);
         }
 
         if ($popCount > 0) {
-            $planet->getPopulation()->assign($popCount);
-            $ship->loadPopCargo($popCount);
+            $this->stock->loadPopulationFromPlanet($planet, $ship, $popCount);
         }
 
         $this->em->flush();
@@ -156,7 +152,7 @@ readonly class LoadCargoCommandService
             $type = ResourceType::from($resourceTypeValue);
             $volume += $amount * ResourceVolumeConfig::getMultiForResource($type);
         }
-        $volume += $popCount * ResourceVolumeConfig::getPopMulti();
+        $volume += max(0, $popCount) * ResourceVolumeConfig::getPopMulti();
 
         return (int) ceil($volume);
     }

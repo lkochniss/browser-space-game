@@ -44,3 +44,4 @@ description: "Entscheidungs-Log"
 | 2026-12-24 | **Konsolen-Demo ist primär** | Test- und Konzeptläufe passieren in der Konsole. Web und Konsole nutzen dieselben Spielaktionen |
 | 2026-12-24 | **Demo mit einem festen Spieler** | Login/Registrierung zurückgestellt, Multiuser darf nicht verbaut werden |
 | 2026-12-24 | **Spiel-Wiki ist Pflicht** | `docs/wiki` wird parallel zur technischen Doku gepflegt, Teil der Definition of Done |
+| 2026-12-24 | **Bestandsänderungen nur über `StockLedger` (T-213)** | Vorher rechnete jeder Service selbst, dadurch waren Lagergrenze und Bevölkerung umgehbar. Überschuss verfällt mit Hinweis (User), auch in der Produktion: ein volles Lager hält Minen und Hütten nicht an, ersetzt den Cap-Stop aus T-061/T-177. Ausnahmen: Trade-Routes behalten den Rest an Bord, das Demo-Guthaben liegt über der Grenze. Schiffe kennen ihren Heimatplaneten (`ships.home_planet_id`), Passagiere ihre Herkunft (`cargo_pop_origins`) |

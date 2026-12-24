@@ -121,35 +121,34 @@ final class RefinementProductionProcessorTest extends TestCase
         self::assertSame(3, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
     }
 
-    public function test_storage_cap_stops_refinement_when_full(): void
+    public function test_refinement_continues_when_storage_is_full_and_surplus_expires(): void
     {
         // T-177 Volume: base 5000 + IRON_SMELTER L1 (50) = 5050 m³.
-        // 10 iron (20m³) + 10 coal (18m³) + 3348 iron_bar (5022m³) = 5060 m³ → über cap.
+        // 10 iron (20m³) + 10 coal (18m³) + 3400 iron_bar (5100m³) → über cap, auch nach dem Abbuchen.
         $planet = $this->makePlanet(smelterLevel: 1, iron: 10, coal: 10);
-        $planet->getResource(ResourceType::IRON_BAR)->setAmount(3348);
+        $planet->getResource(ResourceType::IRON_BAR)->setAmount(3400);
 
         $this->processor->process($planet);
 
-        // Kein IRON_BAR addable → keine Production, keine Inputs konsumiert
-        self::assertSame(10, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(10, $planet->getResource(ResourceType::COAL)->getAmount());
-        self::assertSame(3348, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
+        // T-213: die Produktion läuft weiter, der Barren verfällt
+        self::assertSame(8, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(9, $planet->getResource(ResourceType::COAL)->getAmount());
+        self::assertSame(3400, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
     }
 
-    public function test_storage_cap_partially_clamps_refinement(): void
+    public function test_refinement_frees_room_for_its_own_output(): void
     {
         // T-177 Volume: base 5000 + IRON_SMELTER L3 (150) = 5150 m³.
         // 10 iron (20m³) + 10 coal (18m³) + 3406 iron_bar (5109m³) = 5147 m³ used.
-        // Free = 3 m³ → max 2 bars (3/1.5=2). L3 wants 3 bars → 2 produced.
+        // Free = 3 m³ = 2 bars. Das Abbuchen von 6 iron + 3 coal schafft Platz für alle 3 (T-213).
         $planet = $this->makePlanet(smelterLevel: 3, iron: 10, coal: 10);
         $planet->getResource(ResourceType::IRON_BAR)->setAmount(3406);
 
         $this->processor->process($planet);
 
-        // 2 Bars produziert: 4 iron + 2 coal verbraucht
-        self::assertSame(6, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(8, $planet->getResource(ResourceType::COAL)->getAmount());
-        self::assertSame(3408, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
+        self::assertSame(4, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(7, $planet->getResource(ResourceType::COAL)->getAmount());
+        self::assertSame(3409, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
     }
 
     public function test_in_progress_smelter_does_not_refine(): void

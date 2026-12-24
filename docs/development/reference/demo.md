@@ -25,8 +25,9 @@ php bin/console app:demo:run --env=demo --reset    # neu beginnen
 
 Die Uhr (`StoredClock`, siehe [tick.md](tick.md#weltuhr-t-199)) zeigt echte Zeit plus gespeicherten Offset:
 Vorspulen überlebt das Beenden, die Zeit läuft auch bei geschlossener Demo weiter. Reset setzt den Offset auf 0.
-Spielständen von vor T-199 fehlt die Tabelle `world_clock`. `DemoSession::findPlayer()` legt sie an, der
-Spielstand bleibt erhalten.
+Spielständen von vor T-199 fehlt die Tabelle `world_clock`, vor T-213 die Spalten `ships.home_planet_id` und
+`ships.cargo_pop_origins`. `DemoSession::findPlayer()` ergänzt beides, der Spielstand bleibt erhalten. Heimat alter
+Schiffe ist der Liegeplatz mit Raumwerft, sonst der Startplanet.
 
 Der Einstieg für das Setup ist `DemoSession` (T-198): nur sie kennt den Demo-Spieler,
 alle anderen Services bekommen die Spieler-ID.
@@ -40,7 +41,7 @@ Automatisch wird nie etwas verworfen:
 | keine Tabelle | Schema anlegen, Faction + Player + Galaxy (`ClaimStartPlanetCommand`) |
 | Tabellen passen, kein Spieler | Player + Galaxy in das vorhandene Schema, kein Drop |
 | Tabellen passen, Spieler da | fortsetzen |
-| Tabelle oder Spalte fehlt (außer `world_clock`) | `OutdatedSaveException`, nichts wird geändert |
+| Tabelle oder Spalte fehlt (außer den oben genannten) | `OutdatedSaveException`, nichts wird geändert |
 | Lesefehler (z. B. "database is locked") | Fehler wird durchgereicht, nichts wird geändert |
 
 Verworfen wird nur mit `--reset` oder der Menü-Aktion `Reset Demo` (`DemoSession::reset()`: Schema-Drop und
@@ -72,6 +73,8 @@ Fehlerseite. Geprüft wird nur, ob gemappte Tabellen und Spalten vorhanden sind,
 - Resource-Buff für Day-1-Komfort:
   - 3000 IRON_ORE, 800 COAL, 400 COPPER_ORE, 300 SILICON, 200 IRON_BAR
   - 1500 W/F/O (genug bis Renewable-Producer T-097a stehen)
+- Das Guthaben belegt rund 12.800 m³, mehr als das Lager fasst. Bis genug verbraucht ist, verfällt jeder Ertrag;
+  die Konsole weist nach jeder Aktion darauf hin (T-213)
 
 `DemoSession::ensureDemoGalaxyContent()` garantiert:
 - 1 AsteroidField (falls noch keiner) im Heimat-System

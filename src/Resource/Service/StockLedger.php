@@ -1,0 +1,417 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resource\Service;
+
+use App\Planet\Model\Planet;
+use App\Planet\Repository\PlanetRepository;
+use App\Planet\ValueObject\PlanetId;
+use App\Player\Model\Player;
+use App\POI\Model\SalvageableField;
+use App\POI\Model\SpaceStation;
+use App\Resource\Exception\InsufficientStockException;
+use App\Resource\Model\ResourceDeposit;
+use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StockOverflow;
+use App\Ship\Model\Ship;
+use DateTimeImmutable;
+use InvalidArgumentException;
+use LogicException;
+use Symfony\Contracts\Service\ResetInterface;
+
+/**
+ * T-213: Die einzige Stelle, die Bestände ändert (Rohstoffe und Bevölkerung auf
+ * Planeten, Schiffen, Stationen und in Vorkommen).
+ *
+ * - Kein Bestand wird negativ.
+ * - Gutschriften enden am Lagervolumen, der Überschuss verfällt und steht in
+ *   `pullOverflow()` für den Hinweis bereit.
+ * - Gebundene Bevölkerung (Besatzung, Passagiere) wird an ihrem Heimatplaneten
+ *   freigegeben oder abgezogen, nie am Liegeplatz.
+ *
+ * Andere Klassen dürfen die Setter der Models nicht aufrufen, das prüft
+ * `StockChangesOnlyInLedgerTest`. $now ist immer die Spielzeit: ohne sie zählen
+ * gerade fertige Lagerhäuser nicht mit.
+ */
+class StockLedger implements ResetInterface
+{
+    /** @var array<string, StockOverflow> */
+    private array $overflow = [];
+
+    public function __construct(private readonly ?PlanetRepository $planets = null)
+    {
+    }
+
+    // --- Rohstoffe auf dem Planeten ---
+
+    /**
+     * Schreibt gut, was ins Lager passt. Der Rest verfällt.
+     *
+     * @return int die tatsächlich gutgeschriebene Menge
+     */
+    public function credit(Planet $planet, ResourceType $type, int $amount, ?DateTimeImmutable $now): int
+    {
+        $this->requireNonNegative($amount);
+        $resource = $planet->ensureResource($type);
+        $credited = $planet->maxAddableQuantity($type, $amount, $now);
+        $resource->setAmount($resource->getAmount() + $credited);
+        $this->recordOverflow($planet, $type, $amount - $credited);
+
+        return $credited;
+    }
+
+    /**
+     * Bucht genau diese Menge ab oder wirft, ohne etwas zu ändern.
+     */
+    public function debit(Planet $planet, ResourceType $type, int $amount): void
+    {
+        $this->requireNonNegative($amount);
+        $available = $this->amountOn($planet, $type);
+        $this->requireAvailable($type->value, $amount, $available);
+        if ($amount > 0) {
+            $planet->getResource($type)->setAmount($available - $amount);
+        }
+    }
+
+    /**
+     * Bucht höchstens diese Menge ab (Verbrauch, der auch teilweise gedeckt sein darf).
+     *
+     * @return int die tatsächlich verbrauchte Menge
+     */
+    public function consume(Planet $planet, ResourceType $type, int $amount): int
+    {
+        $this->requireNonNegative($amount);
+        $taken = min($amount, $this->amountOn($planet, $type));
+        $this->debit($planet, $type, $taken);
+
+        return $taken;
+    }
+
+    /**
+     * Bucht über alle Planeten des Spielers ab, in deren Reihenfolge.
+     */
+    public function debitPlayer(Player $player, ResourceType $type, int $amount): void
+    {
+        $this->requireNonNegative($amount);
+        $available = 0;
+        foreach ($player->getPlanets() as $planet) {
+            $available += $this->amountOn($planet, $type);
+        }
+        $this->requireAvailable($type->value, $amount, $available);
+
+        foreach ($player->getPlanets() as $planet) {
+            $amount -= $this->consume($planet, $type, $amount);
+        }
+    }
+
+    /**
+     * Fördert aus dem Vorkommen ins Lager. Das Vorkommen sinkt um die geförderte
+     * Menge, auch wenn ein Teil davon im vollen Lager verfällt.
+     *
+     * @return int die tatsächlich gutgeschriebene Menge
+     */
+    public function mine(Planet $planet, ResourceDeposit $deposit, int $amount, ?DateTimeImmutable $now): int
+    {
+        $this->requireNonNegative($amount);
+        $this->requireAvailable($deposit->getResourceType()->value, $amount, $deposit->getAmount());
+        $deposit->setAmount($deposit->getAmount() - $amount);
+
+        return $this->credit($planet, $deposit->getResourceType(), $amount, $now);
+    }
+
+    /**
+     * Setzt einen Startbestand fest, ohne Lager-Obergrenze. Nur für das Demo-Guthaben,
+     * das absichtlich größer ist als das Lager.
+     */
+    public function seedAboveStorageLimit(Planet $planet, ResourceType $type, int $amount): void
+    {
+        $this->requireNonNegative($amount);
+        $planet->ensureResource($type)->setAmount($amount);
+    }
+
+    // --- Rohstoffe umladen ---
+
+    public function loadFromPlanet(Planet $planet, Ship $ship, ResourceType $type, int $amount): void
+    {
+        $this->requireAvailable($type->value, $amount, $this->amountOn($planet, $type));
+        $ship->loadResourceCargo($type, $amount);
+        $this->debit($planet, $type, $amount);
+    }
+
+    /**
+     * Entlädt genau diese Menge. Was nicht ins Lager passt, verfällt.
+     *
+     * @return int die tatsächlich gutgeschriebene Menge
+     */
+    public function unloadToPlanet(
+        Ship $ship,
+        Planet $planet,
+        ResourceType $type,
+        int $amount,
+        ?DateTimeImmutable $now,
+    ): int {
+        $ship->unloadResourceCargo($type, $amount);
+
+        return $this->credit($planet, $type, $amount, $now);
+    }
+
+    public function loadFromStation(SpaceStation $station, Ship $ship, ResourceType $type, int $amount): void
+    {
+        $this->requireAvailable($type->value, $amount, $station->getStorage()->getResource($type));
+        $ship->loadResourceCargo($type, $amount);
+        $station->getStorage()->unloadResource($type, $amount);
+    }
+
+    public function unloadToStation(Ship $ship, SpaceStation $station, ResourceType $type, int $amount): void
+    {
+        if ($amount > $station->getStorageFreeUnits()) {
+            throw new LogicException(sprintf('Station has no room for %d %s', $amount, $type->value));
+        }
+        $ship->unloadResourceCargo($type, $amount);
+        $station->getStorage()->loadResource($type, $amount);
+    }
+
+    public function salvage(SalvageableField $field, Ship $ship, ResourceType $type, int $amount): void
+    {
+        $this->requireAvailable($type->value, $amount, $field->getAmount($type));
+        $ship->loadResourceCargo($type, $amount);
+        $field->extract($type, $amount);
+    }
+
+    // --- Bevölkerung auf dem Planeten ---
+
+    /**
+     * Natürliches Wachstum, begrenzt durch das Bevölkerungslimit. Das Lagervolumen
+     * begrenzt nur Ankünfte (siehe unloadPopulationToPlanet).
+     *
+     * @return int die tatsächliche Zunahme
+     */
+    public function growPopulation(Planet $planet, int $amount): int
+    {
+        $before = $planet->getPopulation()->getTotal();
+        $planet->getPopulation()->grow($amount);
+
+        return $planet->getPopulation()->getTotal() - $before;
+    }
+
+    public function killPopulation(Planet $planet, int $amount): void
+    {
+        $planet->getPopulation()->kill($amount);
+    }
+
+    public function bindPopulation(Planet $planet, int $amount): void
+    {
+        $planet->getPopulation()->assign($amount);
+    }
+
+    /**
+     * Gibt gebundene Bevölkerung frei. Sind durch Hunger schon weniger gebunden,
+     * werden nur diese frei.
+     *
+     * @return int die tatsächlich freigegebene Zahl
+     */
+    public function releasePopulation(Planet $planet, int $amount): int
+    {
+        $released = min($amount, $planet->getPopulation()->getAssigned());
+        $planet->getPopulation()->release($released);
+
+        return $released;
+    }
+
+    // --- Bevölkerung umladen ---
+
+    /**
+     * Passagiere bleiben an ihrem Heimatplaneten gebunden, bis sie anderswo aussteigen.
+     */
+    public function loadPopulationFromPlanet(Planet $planet, Ship $ship, int $amount): void
+    {
+        $this->requireAvailable('population', $amount, $planet->getPopulation()->getFree());
+        $ship->loadPopCargo($amount, $planet->getId());
+        $this->bindPopulation($planet, $amount);
+    }
+
+    /**
+     * Lässt höchstens so viele Passagiere aussteigen, wie der Planet aufnimmt
+     * (Bevölkerungslimit und Lagervolumen). Die übrigen bleiben an Bord. Wer hier zu
+     * Hause ist, braucht keinen Platz und steigt zuerst aus.
+     *
+     * @return int die Zahl der ausgestiegenen Passagiere
+     */
+    public function unloadPopulationToPlanet(Ship $ship, Planet $planet, int $amount, ?DateTimeImmutable $now): int
+    {
+        $this->requireNonNegative($amount);
+        $this->requireAvailable('population', $amount, $ship->getCargo()->getPopCount());
+        $homeId = $planet->getId();
+        $origins = $this->originPlanets($ship, $planet);
+
+        $returning = min(
+            $amount,
+            $ship->getCargo()->getPopOrigins()[(string) $homeId] ?? 0,
+            $planet->getPopulation()->getAssigned(),
+        );
+        $arriving = min($amount - $returning, $this->populationRoom($planet, $now));
+        if ($returning + $arriving === 0) {
+            return 0;
+        }
+
+        $leaving = $ship->unloadPopCargo($returning + $arriving, $homeId);
+        $this->releasePopulation($planet, $returning);
+        // Erst ankommen, dann am alten Heimatplaneten abziehen: beides sind verschiedene Planeten.
+        $this->growPopulation($planet, $arriving);
+        unset($leaving[(string) $homeId]);
+        $this->removeBoundAtHome($leaving, $origins);
+
+        return $returning + $arriving;
+    }
+
+    public function loadPopulationFromStation(SpaceStation $station, Ship $ship, int $amount): void
+    {
+        $this->requireAvailable('population', $amount, $station->getPopulationOnStation());
+        $ship->loadPopCargo($amount);
+        $station->setPopulationOnStation($station->getPopulationOnStation() - $amount);
+    }
+
+    public function unloadPopulationToStation(Ship $ship, SpaceStation $station, int $amount): void
+    {
+        $this->requireAvailable('population', $amount, $ship->getCargo()->getPopCount());
+        $origins = $this->originPlanets($ship);
+        $leaving = $ship->unloadPopCargo($amount);
+        $station->setPopulationOnStation($station->getPopulationOnStation() + $amount);
+        $this->removeBoundAtHome($leaving, $origins);
+    }
+
+    /**
+     * Schiff verloren: Besatzung und Passagiere sterben. Abgezogen wird an ihren
+     * Heimatplaneten, egal wo das Schiff lag.
+     */
+    public function loseShipPopulation(Ship $ship): void
+    {
+        $origins = $this->originPlanets($ship);
+        $passengers = $ship->getCargo()->getPopCount();
+        if ($passengers > 0) {
+            $this->removeBoundAtHome($ship->unloadPopCargo($passengers), $origins);
+        }
+
+        $home = $ship->getHomePlanet();
+        if ($home !== null) {
+            $this->removeBound($home, $ship->getPopulationAssigned());
+        }
+    }
+
+    /**
+     * Kolonisation: Besatzung und Passagiere verlassen ihre Heimatplaneten und
+     * besiedeln das Ziel, soweit dort Platz ist.
+     */
+    public function settleShipPopulation(Ship $ship, Planet $target, ?DateTimeImmutable $now): void
+    {
+        $settlers = $ship->getPopulationAssigned() + $ship->getCargo()->getPopCount();
+        $this->loseShipPopulation($ship);
+        $this->growPopulation($target, min($settlers, $this->populationRoom($target, $now)));
+    }
+
+    // --- Hinweis auf verfallenen Überschuss ---
+
+    /**
+     * Liefert den seit dem letzten Aufruf verfallenen Überschuss, je Planet und
+     * Rohstoff summiert, und leert die Liste.
+     *
+     * @return list<StockOverflow>
+     */
+    public function pullOverflow(): array
+    {
+        $overflow = array_values($this->overflow);
+        $this->overflow = [];
+
+        return $overflow;
+    }
+
+    public function reset(): void
+    {
+        $this->overflow = [];
+    }
+
+    private function recordOverflow(Planet $planet, ResourceType $type, int $amount): void
+    {
+        if ($amount <= 0) {
+            return;
+        }
+        $key = $planet->getId() . ':' . $type->value;
+        $before = isset($this->overflow[$key]) ? $this->overflow[$key]->amount : 0;
+        $this->overflow[$key] = new StockOverflow($planet->getId(), $type, $before + $amount);
+    }
+
+    private function amountOn(Planet $planet, ResourceType $type): int
+    {
+        foreach ($planet->getResources() as $resource) {
+            if ($resource->getType() === $type) {
+                return $resource->getAmount();
+            }
+        }
+
+        return 0;
+    }
+
+    private function populationRoom(Planet $planet, ?DateTimeImmutable $now): int
+    {
+        $population = $planet->getPopulation();
+        $byCap = max(0, $population->getCap() - $population->getTotal());
+        $byVolume = (int) floor($planet->getStorageVolumeFree($now) / ResourceVolumeConfig::getPopMulti());
+
+        return min($byCap, $byVolume);
+    }
+
+    /**
+     * Löst die Heimatplaneten der Passagiere auf, bevor etwas gebucht wird.
+     *
+     * @return array<string, Planet>
+     */
+    private function originPlanets(Ship $ship, ?Planet $destination = null): array
+    {
+        $known = [];
+        foreach ([$destination, $ship->getHomePlanet()] as $planet) {
+            if ($planet !== null) {
+                $known[(string) $planet->getId()] = $planet;
+            }
+        }
+
+        $origins = [];
+        foreach (array_keys($ship->getCargo()->getPopOrigins()) as $id) {
+            $origins[$id] = $known[$id]
+                ?? $this->planets?->find(new PlanetId($id))
+                ?? throw new LogicException(sprintf('Home planet %s of passengers not found', $id));
+        }
+
+        return $origins;
+    }
+
+    /**
+     * @param array<string, int> $leaving Personen je Heimatplanet
+     * @param array<string, Planet> $origins
+     */
+    private function removeBoundAtHome(array $leaving, array $origins): void
+    {
+        foreach ($leaving as $id => $amount) {
+            $this->removeBound($origins[$id], $amount);
+        }
+    }
+
+    private function removeBound(Planet $home, int $amount): void
+    {
+        $this->killPopulation($home, $this->releasePopulation($home, $amount));
+    }
+
+    private function requireNonNegative(int $amount): void
+    {
+        if ($amount < 0) {
+            throw new InvalidArgumentException(sprintf('Booking amount must be >= 0, got %d', $amount));
+        }
+    }
+
+    private function requireAvailable(string $stock, int $amount, int $available): void
+    {
+        if ($amount > $available) {
+            throw new InsufficientStockException($stock, $amount, $available);
+        }
+    }
+}

@@ -20,6 +20,7 @@ use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
 use App\Research\Repository\PlayerResearchRepository;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use DateInterval;
 use Doctrine\ORM\EntityManagerInterface;
@@ -42,6 +43,7 @@ readonly class BuildBuildingCommandService
         private PlayerResearchRepository $playerResearchRepository,
         private ConstructionSpeedResearchConfig $constructionSpeedResearch,
         private BuildQueueCapCalculator $queueCapCalculator,
+        private StockLedger $stock,
     ) {
     }
 
@@ -98,7 +100,7 @@ readonly class BuildBuildingCommandService
         $this->checkPopulation($planet, $cost);
 
         $this->debitResources($planet, $cost);
-        $planet->getPopulation()->assign($cost->populationCost);
+        $this->stock->bindPopulation($planet, $cost->populationCost);
 
         $rawDuration = $this->durationConfig->getDurationSeconds($type, currentLevel: 0);
         // T-063: PlanetType × Size Construction-Speed-Bonus
@@ -168,8 +170,7 @@ readonly class BuildBuildingCommandService
     private function debitResources(Planet $planet, BuildingCost $cost): void
     {
         foreach ($cost->iterateResources() as [$resourceType, $amount]) {
-            $resource = $planet->getResource($resourceType);
-            $resource->setAmount($resource->getAmount() - $amount);
+            $this->stock->debit($planet, $resourceType, $amount);
         }
     }
 

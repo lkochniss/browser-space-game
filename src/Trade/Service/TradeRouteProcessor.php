@@ -10,6 +10,7 @@ use App\Fleet\Service\MoveFleetCommandService;
 use App\Fleet\ValueObject\FleetStatus;
 use App\Planet\Model\Planet;
 use App\Resource\Model\Resource;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
 use App\Trade\Model\TradeRoute;
@@ -41,6 +42,7 @@ readonly class TradeRouteProcessor
         private TradeRouteRepository $repo,
         private MoveFleetCommandService $moveFleet,
         private ClockInterface $clock,
+        private StockLedger $stock,
     ) {
     }
 
@@ -189,8 +191,7 @@ readonly class TradeRouteProcessor
         if ($loadable <= 0) {
             return 0;
         }
-        $resource->setAmount($available - $loadable);
-        $ship->loadResourceCargo($type, $loadable);
+        $this->stock->loadFromPlanet($planet, $ship, $type, $loadable);
 
         return $loadable;
     }
@@ -206,9 +207,8 @@ readonly class TradeRouteProcessor
             return 0;
         }
         $unloadable = min($loaded, $room);
-        $resource = $planet->ensureResource($type);
-        $resource->setAmount($resource->getAmount() + $unloadable);
-        $ship->unloadResourceCargo($type, $unloadable);
+        // Routen entladen nur, was passt: der Rest bleibt an Bord statt zu verfallen.
+        $this->stock->unloadToPlanet($ship, $planet, $type, $unloadable, $now);
 
         return $unloadable;
     }

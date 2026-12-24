@@ -6,6 +6,7 @@ namespace App\Tick\Processor;
 
 use App\Planet\Model\Planet;
 use App\Resource\Service\RenewableProductionConfig;
+use App\Resource\Service\StockLedger;
 use App\Tick\Interface\TickProcessorInterface;
 use DateTimeImmutable;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
@@ -16,7 +17,7 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
  * Pro Tick: für jeden konfigurierten Producer-Building-Type:
  *  - Sum-of-Levels über alle ready Buildings dieses Typs auf dem Planeten
  *  - Output = Σlevel × baseRate
- *  - Storage-Cap-Stop (T-061): clamp am Planet-Storage-Cap der Resource
+ *  - Was nicht ins Lager passt, verfällt (T-213)
  *
  * Reihenfolge: läuft vor PopulationConsumptionProcessor, damit frische W/F sofort konsumiert
  * werden. Die Reihenfolge aller Processors steht als AsTaggedItem-Priorität an den Klassen
@@ -27,6 +28,7 @@ readonly class RenewableProductionProcessor implements TickProcessorInterface
 {
     public function __construct(
         private RenewableProductionConfig $config,
+        private StockLedger $stock = new StockLedger(),
     ) {
     }
 
@@ -53,19 +55,12 @@ readonly class RenewableProductionProcessor implements TickProcessorInterface
                 continue;
             }
 
-            // T-065: Power-Throttle wirkt vor Storage-Cap-Clamp.
+            // T-065: Power-Throttle wirkt vor der Lager-Obergrenze.
             $produced = (int) floor($totalLevel * $entry['baseRate'] * $powerThrottle);
             if ($produced <= 0) {
                 continue;
             }
-            $resource = $planet->ensureResource($entry['resource']);
-            $cap = $planet->getStorageCapacity($entry['resource'], $now);
-            $room = max(0, $cap - $resource->getAmount());
-            $actual = min($produced, $room);
-            if ($actual <= 0) {
-                continue;
-            }
-            $resource->setAmount($resource->getAmount() + $actual);
+            $this->stock->credit($planet, $entry['resource'], $produced, $now);
         }
     }
 }

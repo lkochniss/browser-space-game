@@ -10,6 +10,7 @@ use App\Resource\Repository\ResourceDepositRepository;
 use App\Resource\ValueObject\ResourceDepositId;
 use App\Resource\ValueObject\ResourceType;
 use Doctrine\ORM\Mapping as ORM;
+use InvalidArgumentException;
 
 #[ORM\Entity(repositoryClass: ResourceDepositRepository::class)]
 #[ORM\Table(name: 'resource_deposits')]
@@ -30,6 +31,7 @@ class ResourceDeposit
         #[ORM\Column(type: 'integer')]
         private int $amount,
     ) {
+        $this->setAmount($amount);
     }
 
     public function getId(): ResourceDepositId
@@ -47,8 +49,16 @@ class ResourceDeposit
         return $this->amount;
     }
 
+    /**
+     * Nur StockLedger ruft das auf (T-213).
+     */
     public function setAmount(int $amount): void
     {
+        if ($amount < 0) {
+            throw new InvalidArgumentException(
+                sprintf('%s deposit must be >= 0, got %d', $this->resourceType->value, $amount)
+            );
+        }
         $this->amount = $amount;
     }
 

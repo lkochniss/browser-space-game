@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Ship\Service;
 
 use App\Common\Interface\ClockInterface;
-use App\Resource\Model\Resource;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Exception\InsufficientCargoException;
 use App\Ship\Exception\ShipNotDockedException;
@@ -20,8 +20,8 @@ use Doctrine\ORM\EntityManagerInterface;
  * T-015 Cargo-Unload.
  *
  * Lädt Resources + Pop vom Schiff am dockedAt-Planet aus. Hard-Reject wenn
- * Cargo-Inhalt nicht reicht. Resources werden direkt addiert (Storage-Cap-Check
- * Out-of-Scope für Foundation — würde T-061-Storage-System ähnliche Logik brauchen).
+ * Cargo-Inhalt nicht reicht. Auf einem Planeten verfällt, was nicht ins Lager passt;
+ * Passagiere ohne Platz bleiben an Bord (T-213).
  */
 readonly class UnloadCargoCommandService
 {
@@ -29,6 +29,7 @@ readonly class UnloadCargoCommandService
         private EntityManagerInterface $em,
         private ShipRepository $shipRepository,
         private ClockInterface $clock,
+        private StockLedger $stock,
     ) {
     }
 
@@ -42,7 +43,8 @@ readonly class UnloadCargoCommandService
             throw new ShipNotFoundException($shipId);
         }
 
-        if (!$ship->isReady($this->clock->now())) {
+        $now = $this->clock->now();
+        if (!$ship->isReady($now)) {
             throw new ShipNotReadyException($shipId);
         }
 
@@ -71,8 +73,7 @@ readonly class UnloadCargoCommandService
         if ($station !== null) {
             // T-015b/T-015c: Target = Station. Resources in station.storage,
             // Pop in station.populationOnStation (Cap-Check = T-023b Folge).
-            $stationStorage = $station->getStorage();
-            $needed = array_sum($resources);
+            $needed = array_sum(array_filter($resources, static fn (int $amount): bool => $amount > 0));
             if ($needed > $station->getStorageFreeUnits()) {
                 throw new \App\Ship\Exception\CargoCapacityExceededException(
                     $shipId,
@@ -85,12 +86,10 @@ readonly class UnloadCargoCommandService
                     continue;
                 }
                 $type = ResourceType::from($resourceTypeValue);
-                $stationStorage->loadResource($type, $amount);
-                $ship->unloadResourceCargo($type, $amount);
+                $this->stock->unloadToStation($ship, $station, $type, $amount);
             }
             if ($popCount > 0) {
-                $station->setPopulationOnStation($station->getPopulationOnStation() + $popCount);
-                $ship->unloadPopCargo($popCount);
+                $this->stock->unloadPopulationToStation($ship, $station, $popCount);
             }
             $this->em->flush();
 
@@ -104,25 +103,16 @@ readonly class UnloadCargoCommandService
                 continue;
             }
             $type = ResourceType::from($resourceTypeValue);
-            $resource = $this->ensurePlanetResource($planet, $type);
-            $resource->setAmount($resource->getAmount() + $amount);
-
-            $ship->unloadResourceCargo($type, $amount);
+            $this->stock->unloadToPlanet($ship, $planet, $type, $amount, $now);
         }
 
         if ($popCount > 0) {
-            // Pop arrives als "free" Pop — wächst auf den Planeten via grow (clamped at cap).
-            $planet->getPopulation()->grow($popCount);
-            $ship->unloadPopCargo($popCount);
+            // Wer keinen Platz findet, bleibt an Bord.
+            $this->stock->unloadPopulationToPlanet($ship, $planet, $popCount, $now);
         }
 
         $this->em->flush();
 
         return $ship;
-    }
-
-    private function ensurePlanetResource(\App\Planet\Model\Planet $planet, ResourceType $type): Resource
-    {
-        return $planet->ensureResource($type);
     }
 }

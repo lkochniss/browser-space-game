@@ -17,6 +17,7 @@ use App\Common\Interface\ClockInterface;
 use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use DateInterval;
 use Doctrine\ORM\EntityManagerInterface;
@@ -31,6 +32,7 @@ readonly class UpgradeBuildingCommandService
         private ClockInterface $clock,
         private ConstructionSpeedResearchConfig $constructionSpeedResearch,
         private BuildQueueCapCalculator $queueCapCalculator,
+        private StockLedger $stock,
     ) {
     }
 
@@ -72,7 +74,7 @@ readonly class UpgradeBuildingCommandService
         $this->checkPopulation($planet, $cost);
 
         $this->debitResources($planet, $cost);
-        $planet->getPopulation()->assign($cost->populationCost);
+        $this->stock->bindPopulation($planet, $cost->populationCost);
 
         $building->setLevel($currentLevel + 1);
         $building->setFinishedAt($now->add(new DateInterval(sprintf('PT%dS', $duration))));
@@ -119,8 +121,7 @@ readonly class UpgradeBuildingCommandService
     private function debitResources(Planet $planet, BuildingCost $cost): void
     {
         foreach ($cost->iterateResources() as [$resourceType, $amount]) {
-            $resource = $planet->getResource($resourceType);
-            $resource->setAmount($resource->getAmount() - $amount);
+            $this->stock->debit($planet, $resourceType, $amount);
         }
     }
 

@@ -9,6 +9,7 @@ use App\Crew\Repository\CrewRepository;
 use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Research\Repository\PlayerResearchRepository;
 use App\Ship\Exception\InsufficientPopulationException;
@@ -49,6 +50,7 @@ readonly class BuildShipCommandService
         private PlayerResearchRepository $playerResearchRepository,
         private ShipBlueprintRegistry $blueprintRegistry,
         private CrewRepository $crewRepository,
+        private StockLedger $stock,
     ) {
     }
 
@@ -94,7 +96,7 @@ readonly class BuildShipCommandService
         $this->checkPopulation($planet, $popCost);
 
         $this->debitResources($planet, $resourceCost);
-        $planet->getPopulation()->assign($popCost);
+        $this->stock->bindPopulation($planet, $popCost);
 
         $ship = new Ship(
             id: ShipId::generate(),
@@ -163,7 +165,7 @@ readonly class BuildShipCommandService
         $this->checkPopulation($planet, $bp->populationCost);
 
         $this->debitResources($planet, $bp->buildCost);
-        $planet->getPopulation()->assign($bp->populationCost);
+        $this->stock->bindPopulation($planet, $bp->populationCost);
 
         $ship = new Ship(
             id: ShipId::generate(),
@@ -216,8 +218,7 @@ readonly class BuildShipCommandService
     {
         foreach ($cost as $resourceTypeValue => $amount) {
             $resourceType = ResourceType::from($resourceTypeValue);
-            $resource = $planet->getResource($resourceType);
-            $resource->setAmount($resource->getAmount() - $amount);
+            $this->stock->debit($planet, $resourceType, $amount);
         }
     }
 

@@ -16,6 +16,7 @@ use App\Common\Interface\ClockInterface;
 use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use DateInterval;
 use Doctrine\ORM\EntityManagerInterface;
@@ -34,6 +35,7 @@ readonly class RepairBuildingCommandService
         private PlanetRepository $planetRepository,
         private BuildingCostConfig $costConfig,
         private ClockInterface $clock,
+        private StockLedger $stock,
     ) {
     }
 
@@ -106,8 +108,7 @@ readonly class RepairBuildingCommandService
     private function debitResources(Planet $planet, BuildingCost $cost): void
     {
         foreach ($cost->iterateResources() as [$resourceType, $amount]) {
-            $resource = $planet->getResource($resourceType);
-            $resource->setAmount($resource->getAmount() - $amount);
+            $this->stock->debit($planet, $resourceType, $amount);
         }
     }
 

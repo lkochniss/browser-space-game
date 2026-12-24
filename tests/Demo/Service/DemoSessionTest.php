@@ -9,9 +9,14 @@ use App\Common\Interface\CommandBusInterface;
 use App\Demo\Exception\OutdatedSaveException;
 use App\Demo\Service\DemoSession;
 use App\Faction\Service\FactionSeedService;
+use App\Planet\Model\Planet;
+use App\Planet\ValueObject\PlanetId;
 use App\Player\Repository\PlayerRepository;
 use App\POI\Repository\PoiRepository;
 use App\Resource\ValueObject\ResourceType;
+use App\Ship\Model\Ship;
+use App\Ship\ValueObject\ShipId;
+use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Repository\SolarSystemRepository;
 use App\Tests\Integration\IntegrationTestCase;
 use Doctrine\ORM\EntityManagerInterface;
@@ -209,6 +214,34 @@ final class DemoSessionTest extends IntegrationTestCase
         self::assertTrue($this->em->getConnection()->createSchemaManager()->tablesExist(['world_clock']));
     }
 
+    public function test_missing_ship_columns_from_before_213_are_added_and_filled(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $player = $session->getOrCreatePlayer();
+        $home = $player->getPlanets()->first();
+        $colony = Planet::generatePlanet(PlanetId::generate());
+        $player->claimPlanet($colony);
+        $this->em->persist($colony);
+        $ship = new Ship(ShipId::generate(), ShipType::TRANSPORT_SMALL, 15, cargoVolumeCapacity: 100);
+        $ship->setPlanet($colony);
+        $ship->loadPopCargo(4);
+        $this->em->persist($ship);
+        $this->em->flush();
+        $playerId = (string) $player->getId();
+        [$shipId, $homeId] = [$ship->getId(), (string) $home->getId()];
+        $this->em->clear();
+        $this->rebuildShipsAsBefore213();
+
+        $loaded = $session->getOrCreatePlayer();
+
+        self::assertSame($playerId, (string) $loaded->getId());
+        $ship = $this->em->find(Ship::class, $shipId);
+        self::assertSame($homeId, (string) $ship->getHomePlanet()?->getId());
+        self::assertSame([$homeId => 4], $ship->getCargo()->getPopOrigins());
+        // Ein zweites Laden ändert nichts mehr
+        self::assertNotNull($session->findPlayer());
+    }
+
     public function test_tables_without_a_player_are_filled_and_keep_their_rows(): void
     {
         // Ein Neuaufbau würde die Uhr-Zeile verwerfen und den Namen neu säen.
@@ -272,6 +305,38 @@ final class DemoSessionTest extends IntegrationTestCase
         $this->em->clear();
 
         return $id;
+    }
+
+    /**
+     * SQLite kann eine Spalte mit Fremdschlüssel nicht einzeln löschen: Tabelle mit dem alten Schema neu anlegen.
+     */
+    private function rebuildShipsAsBefore213(): void
+    {
+        $connection = $this->em->getConnection();
+        $table = (new SchemaTool($this->em))
+            ->getSchemaFromMetadata($this->em->getMetadataFactory()->getAllMetadata())
+            ->getTable('ships');
+        foreach ($table->getForeignKeys() as $name => $key) {
+            if ($key->getLocalColumns() === ['home_planet_id']) {
+                $table->removeForeignKey($name);
+            }
+        }
+        foreach ($table->getIndexes() as $name => $index) {
+            if ($index->getColumns() === ['home_planet_id']) {
+                $table->dropIndex($name);
+            }
+        }
+        $table->dropColumn('home_planet_id');
+        $table->dropColumn('cargo_pop_origins');
+        $columns = implode(', ', array_map(static fn ($column): string => $column->getName(), $table->getColumns()));
+
+        $connection->executeStatement(sprintf('CREATE TEMPORARY TABLE ships_copy AS SELECT %s FROM ships', $columns));
+        $connection->executeStatement('DROP TABLE ships');
+        foreach ($connection->getDatabasePlatform()->getCreateTableSQL($table) as $sql) {
+            $connection->executeStatement($sql);
+        }
+        $connection->executeStatement(sprintf('INSERT INTO ships (%1$s) SELECT %1$s FROM ships_copy', $columns));
+        $connection->executeStatement('DROP TABLE ships_copy');
     }
 
     private function dropAllTables(): void

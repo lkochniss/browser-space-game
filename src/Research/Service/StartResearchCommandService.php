@@ -23,6 +23,7 @@ use App\Research\Model\ActiveResearch;
 use App\Research\Model\Prerequisite\PlayerResearchLookup;
 use App\Research\Repository\ActiveResearchRepository;
 use App\Research\Repository\PlayerResearchRepository;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -58,6 +59,7 @@ readonly class StartResearchCommandService implements PlayerResearchLookup
         private ResearchTree $tree,
         private ResearchDurationConfig $durationConfig,
         private ClockInterface $clock,
+        private StockLedger $stock,
     ) {
     }
 
@@ -138,7 +140,7 @@ readonly class StartResearchCommandService implements PlayerResearchLookup
 
         // Effekt: Resources abziehen
         foreach ($cost as $resourceVal => $needed) {
-            $this->deductFromPlayer($player, ResourceType::from($resourceVal), $needed);
+            $this->stock->debitPlayer($player, ResourceType::from($resourceVal), $needed);
         }
 
         // Persist
@@ -295,25 +297,5 @@ readonly class StartResearchCommandService implements PlayerResearchLookup
         }
 
         return $totals;
-    }
-
-    private function deductFromPlayer(Player $player, ResourceType $type, int $amount): void
-    {
-        foreach ($player->getPlanets() as $planet) {
-            if ($amount <= 0) {
-                return;
-            }
-            foreach ($planet->getResources() as $r) {
-                if ($r->getType() !== $type) {
-                    continue;
-                }
-                $take = min($amount, $r->getAmount());
-                $r->setAmount($r->getAmount() - $take);
-                $amount -= $take;
-                if ($amount <= 0) {
-                    return;
-                }
-            }
-        }
     }
 }

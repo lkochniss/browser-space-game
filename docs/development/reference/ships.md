@@ -121,7 +121,7 @@ Systeme weit jumpen) folgt mit T-026d.
 
 `ShipSupplyProcessor` (Tick): jedes ready Schiff verbraucht 1 W/F/O pro Tick:
 - Docked → drain Planet-Storage; Fallback Schiff-Eigen-Storage
-- Bei Mangel beider → `killShip()`: Pop-Slots verloren + Schiff entfernt
+- Bei Mangel beider → `killShip()`: Besatzung und Passagiere verloren (abgezogen am Heimatplaneten, T-213) + Schiff entfernt
 - T-021: killShip spawnt **kleines DebrisField** (2 DEBRIS_LOW) im Heim-System
 
 ## Cargo (T-178 — Universal Volume-Cargo)
@@ -129,7 +129,7 @@ Systeme weit jumpen) folgt mit T-026d.
 **Seit T-178**: alle Ships haben Cargo, Capacity ist m³-basiert.
 `ShipCargo` Embeddable (Replacement von `CargoManifest` für Ship-Side):
 
-- `Ship.cargo: ShipCargo` Embeddable (json `cargo_resources` + `cargo_pop_count`)
+- `Ship.cargo: ShipCargo` Embeddable (json `cargo_resources` + `cargo_pop_count` + json `cargo_pop_origins`)
 - `Ship.cargoVolumeCapacity: int` (m³, gesetzt beim Build via `ShipCargoVolumeConfig`)
 - `Ship.getCargoVolumeUsed/Free` — live aus `cargo.usedVolume()` (Sum × `ResourceVolumeConfig`-Multi + Pop × 10 m³)
 - `Ship.canAddResource(type, qty)` / `canAddPop(qty)` / `maxAddableResource(type, qty)`
@@ -158,6 +158,11 @@ Mk II = Base × 1.5, Mk III = Base × 2.25 (analog T-102 Stats-Scaling).
 - `LoadCargoCommand` / `UnloadCargoCommand` akzeptieren **jede** Ship-ID
   (kein Transport-Filter mehr — Combat-Schiffe können Salvage/Munition tragen)
 - Volume-Cap-Check via `Ship::canAddResource(type, qty)` bzw. `canAddPop(qty)`
+
+**Entladen auf einem Planeten (T-213):**
+- Rohstoffe: Was nicht ins Lager passt, verfällt ([resources.md](resources.md#bestandsänderungen-t-213))
+- Bevölkerung: Wer keinen Platz findet, bleibt an Bord. Herkunft und Heimatplanet:
+  [population.md](population.md#gebundene-bevölkerung-t-213)
 
 **T-015b Station-Cargo (Foundation):**
 - Ship hat `station: ?SpaceStation`-Field (XOR mit `planet`); via `setStation()` umgeschaltet
@@ -192,7 +197,7 @@ Aktiv-Salvage Polymorph (T-021):
 - Schiff = COLONY_SHIP, isReady, an einem eigenen Planeten angedockt
 - Keine Prüfung von System, Entfernung oder Erkundung des Ziels (Stand Code)
 - Target-Planet unclaimed
-- Pop-Transfer aus Schiff in neuen Planet, Player.claimPlanet, Schiff entfernt
+- Besatzung und Passagiere ziehen vom Heimatplaneten des Schiffs um, Player.claimPlanet, Schiff entfernt. Rohstoffe an Bord gehen verloren
 
 ## Domain-Exceptions
 

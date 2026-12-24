@@ -116,16 +116,16 @@ final class CancelBuildCommandServiceTest extends IntegrationTestCase
         $this->bus->dispatch(new ClaimStartPlanetCommand($playerId, $planetId));
         $planet = self::getContainer()->get(PlanetRepository::class)->find($planetId);
 
-        // Resources & Pop großzügig
+        // Genug für HUB-Bau und -Ausbau, aber mit Platz im Lager für die Erstattung
         try {
-            $planet->getResource(ResourceType::IRON_ORE)->setAmount(5000);
+            $planet->getResource(ResourceType::IRON_ORE)->setAmount(500);
         } catch (\Throwable) {
-            $planet->addResource(Resource::generateWithAmount(ResourceType::IRON_ORE, 5000));
+            $planet->addResource(Resource::generateWithAmount(ResourceType::IRON_ORE, 500));
         }
         try {
-            $planet->getResource(ResourceType::COAL)->setAmount(5000);
+            $planet->getResource(ResourceType::COAL)->setAmount(500);
         } catch (\Throwable) {
-            $planet->addResource(Resource::generateWithAmount(ResourceType::COAL, 5000));
+            $planet->addResource(Resource::generateWithAmount(ResourceType::COAL, 500));
         }
         $planet->getPopulation()->grow(500);
         $this->em->flush();

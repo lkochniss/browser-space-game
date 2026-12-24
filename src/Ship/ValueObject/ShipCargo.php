@@ -18,6 +18,8 @@ use InvalidArgumentException;
  *
  * - `resources`: Map<ResourceType-value, int> (json column)
  * - `popCount`: Pop-Slot (Volume via `ResourceVolumeConfig::getPopMulti`)
+ * - `popOrigins` (T-213): Map<Heimatplanet-ID, int>. Diese Passagiere sind dort noch
+ *   gebunden. Der Rest von `popCount` (von Stationen) ist nirgends gebunden.
  */
 #[ORM\Embeddable]
 class ShipCargo
@@ -29,6 +31,10 @@ class ShipCargo
 
         #[ORM\Column(name: 'pop_count', type: 'integer')]
         private int $popCount = 0,
+
+        /** @var array<string, int>|null */
+        #[ORM\Column(name: 'pop_origins', type: 'json', nullable: true)]
+        private ?array $popOrigins = null,
     ) {
     }
 
@@ -53,6 +59,14 @@ class ShipCargo
     public function getPopCount(): int
     {
         return $this->popCount;
+    }
+
+    /**
+     * @return array<string, int> Map<Heimatplanet-ID, Personen>
+     */
+    public function getPopOrigins(): array
+    {
+        return $this->popOrigins ?? [];
     }
 
     public function getTotalUnits(): int
@@ -108,13 +122,27 @@ class ShipCargo
         }
     }
 
-    public function loadPop(int $amount): void
+    /**
+     * @param string|null $originId Planet, an dem die Passagiere gebunden sind
+     */
+    public function loadPop(int $amount, ?string $originId = null): void
     {
         $this->requirePositive($amount, 'loadPop');
         $this->popCount += $amount;
+        if ($originId !== null) {
+            $this->popOrigins = [
+                ...$this->getPopOrigins(),
+                $originId => ($this->getPopOrigins()[$originId] ?? 0) + $amount,
+            ];
+        }
     }
 
-    public function unloadPop(int $amount): void
+    /**
+     * Reihenfolge: Passagiere von $firstOriginId, dann die übrigen gebundenen, zuletzt ungebundene.
+     *
+     * @return array<string, int> die ausgestiegenen gebundenen Passagiere je Heimatplanet
+     */
+    public function unloadPop(int $amount, ?string $firstOriginId = null): array
     {
         $this->requirePositive($amount, 'unloadPop');
         if ($amount > $this->popCount) {
@@ -125,6 +153,25 @@ class ShipCargo
             ));
         }
         $this->popCount -= $amount;
+
+        $origins = $this->getPopOrigins();
+        $order = array_keys($origins);
+        if ($firstOriginId !== null && isset($origins[$firstOriginId])) {
+            $order = [$firstOriginId, ...array_diff($order, [$firstOriginId])];
+        }
+        $left = [];
+        foreach ($order as $originId) {
+            $taken = min($amount, $origins[$originId]);
+            if ($taken === 0) {
+                break;
+            }
+            $left[$originId] = $taken;
+            $amount -= $taken;
+            $origins[$originId] -= $taken;
+        }
+        $this->popOrigins = array_filter($origins) ?: null;
+
+        return $left;
     }
 
     private function requirePositive(int $amount, string $op): void

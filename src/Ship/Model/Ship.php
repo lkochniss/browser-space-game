@@ -8,6 +8,7 @@ use App\Common\Doctrine\Type\ShipIdType;
 use App\Fleet\Model\Fleet;
 use App\POI\Model\SpaceStation;
 use App\Planet\Model\Planet;
+use App\Planet\ValueObject\PlanetId;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Exception\ShipCargoOverflowException;
 use App\Ship\Repository\ShipRepository;
@@ -30,6 +31,14 @@ class Ship
     #[ORM\ManyToOne(targetEntity: Planet::class)]
     #[ORM\JoinColumn(name: 'planet_id', referencedColumnName: 'id', nullable: true)]
     private ?Planet $planet = null;
+
+    /**
+     * T-213: Planet, auf dem die Besatzung gebunden ist (Bau-Planet). Bleibt gleich,
+     * egal wo das Schiff liegt.
+     */
+    #[ORM\ManyToOne(targetEntity: Planet::class)]
+    #[ORM\JoinColumn(name: 'home_planet_id', referencedColumnName: 'id', nullable: true)]
+    private ?Planet $homePlanet = null;
 
     /**
      * T-015b: Schiff kann an Planet ODER an SpaceStation docken (XOR — beide
@@ -92,7 +101,7 @@ class Ship
         private ShipType $type,
 
         /**
-         * Pop-Slots, die durch dieses Schiff dauerhaft auf seinem Planet
+         * Pop-Slots, die durch dieses Schiff dauerhaft auf seinem Heimatplaneten
          * gebunden sind. Wird bei Schiff-Death komplett verloren (T-012-Decision).
          */
         #[ORM\Column(name: 'population_assigned', type: 'integer')]
@@ -160,9 +169,18 @@ class Ship
         return $this->planet;
     }
 
+    /**
+     * Der erste Planet (Bau) wird zum Heimatplaneten der Besatzung.
+     */
     public function setPlanet(?Planet $planet): void
     {
         $this->planet = $planet;
+        $this->homePlanet ??= $planet;
+    }
+
+    public function getHomePlanet(): ?Planet
+    {
+        return $this->homePlanet;
     }
 
     public function isDocked(): bool
@@ -345,7 +363,10 @@ class Ship
         $this->cargo->unloadResource($type, $amount);
     }
 
-    public function loadPopCargo(int $amount): void
+    /**
+     * @param PlanetId|null $origin Planet, an dem die Passagiere gebunden sind (NULL = Station)
+     */
+    public function loadPopCargo(int $amount, ?PlanetId $origin = null): void
     {
         if (!$this->canAddPop($amount)) {
             $needed = (int) ceil(
@@ -353,12 +374,15 @@ class Ship
             );
             throw new ShipCargoOverflowException($this->id, $needed, $this->getCargoVolumeFree());
         }
-        $this->cargo->loadPop($amount);
+        $this->cargo->loadPop($amount, $origin === null ? null : (string) $origin);
     }
 
-    public function unloadPopCargo(int $amount): void
+    /**
+     * @return array<string, int> die ausgestiegenen gebundenen Passagiere je Heimatplanet
+     */
+    public function unloadPopCargo(int $amount, ?PlanetId $firstOrigin = null): array
     {
-        $this->cargo->unloadPop($amount);
+        return $this->cargo->unloadPop($amount, $firstOrigin === null ? null : (string) $firstOrigin);
     }
 
     public function getFleet(): ?Fleet

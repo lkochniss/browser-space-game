@@ -20,6 +20,7 @@ use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\Model\Resource;
 use App\Resource\Model\ResourceDeposit;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceCategory;
 use App\Resource\ValueObject\ResourceType;
 use App\SolarSystem\Model\SolarSystem;
@@ -65,6 +66,7 @@ class ClaimStartPlanetCommandService
         private readonly EntityManagerInterface $em,
         private readonly ClockInterface $clock,
         private readonly TelescopeDiscoveryService $telescopeDiscovery,
+        private readonly StockLedger $stock,
     ) {
     }
 
@@ -245,13 +247,13 @@ class ClaimStartPlanetCommandService
         $startMine->setFinishedAt($now);
         $planet->addBuilding($startMine, $now);
 
-        $planet->addResource(Resource::generateWithAmount(ResourceType::IRON_ORE, self::START_IRON_STOCK));
+        $this->stock->credit($planet, ResourceType::IRON_ORE, self::START_IRON_STOCK, $now);
         // Ohne Bestandszeile bricht der Tick ab, sobald eine Mine fördert
         $planet->addResource(Resource::generateEmptyResource(ResourceType::COAL));
         $planet->addResource(Resource::generateEmptyResource(ResourceType::COPPER_ORE));
         $planet->addResource(Resource::generateEmptyResource(ResourceType::SILICON));
         foreach (self::RENEWABLES as $renewable) {
-            $planet->addResource(Resource::generateWithAmount($renewable, self::RENEWABLE_START_AMOUNT));
+            $this->stock->credit($planet, $renewable, self::RENEWABLE_START_AMOUNT, $now);
         }
 
         $planet->addDeposit(ResourceDeposit::generateDepositWithAmount(ResourceType::IRON_ORE, self::START_IRON_DEPOSIT));
@@ -259,7 +261,7 @@ class ClaimStartPlanetCommandService
         $planet->addDeposit(ResourceDeposit::generateDepositWithAmount(ResourceType::COPPER_ORE, self::START_COPPER_DEPOSIT));
         $planet->addDeposit(ResourceDeposit::generateDepositWithAmount(ResourceType::SILICON, self::START_SILICON_DEPOSIT));
 
-        $planet->getPopulation()->grow(self::START_POPULATION);
+        $this->stock->growPopulation($planet, self::START_POPULATION);
     }
 
     private function seedRandomPlanet(Planet $planet): void

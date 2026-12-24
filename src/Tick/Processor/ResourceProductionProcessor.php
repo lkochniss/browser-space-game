@@ -9,6 +9,7 @@ use App\Building\Service\ResourceProductionHelper;
 use App\Common\Service\SoftCapConfig;
 use App\Planet\Model\Planet;
 use App\Resource\Service\ResourceProductionConfig;
+use App\Resource\Service\StockLedger;
 use App\Tick\Interface\TickProcessorInterface;
 use App\Tick\Policy\BasicResourceExtractionPolicy;
 use DateTimeImmutable;
@@ -23,6 +24,7 @@ readonly class ResourceProductionProcessor implements TickProcessorInterface
         private ResourceProductionConfig $resourceProductionConfig,
         private ResourceProductionHelper $resourceProductionHelper,
         private SoftCapConfig $softCap = new SoftCapConfig(),
+        private StockLedger $stock = new StockLedger(),
     ) {
     }
 
@@ -58,28 +60,21 @@ readonly class ResourceProductionProcessor implements TickProcessorInterface
                 $desired += $baseValue * $building->getLevel() * $multiplier * $typeMulti * $stockpileMulti;
             }
 
-            // T-065: Power-Throttle wirkt vor Storage-Cap-Clamp.
+            // T-065: Power-Throttle wirkt vor der Lager-Obergrenze.
             $desired *= $powerThrottle;
 
             if ($desired <= 0) {
                 continue;
             }
 
-            // Storage-cap stop (T-061): production pauses when storage full.
-            $cap = $planet->getStorageCapacity($resourceType, $now);
-            $capRoom = max(0, $cap - $resource->getAmount());
-
-            // (Resource was already fetched above for stockpile-multiplier; reuse it)
-
-            // Clamp by deposit availability AND by storage room.
-            $extracted = (int) min($desired, $deposit->getAmount(), $capRoom);
+            $extracted = (int) min($desired, $deposit->getAmount());
 
             if ($extracted <= 0) {
                 continue;
             }
 
-            $deposit->setAmount($deposit->getAmount() - $extracted);
-            $resource->setAmount($resource->getAmount() + $extracted);
+            // T-213: Ein volles Lager hält die Förderung nicht an, der Überschuss verfällt.
+            $this->stock->mine($planet, $deposit, $extracted, $now);
         }
     }
 }

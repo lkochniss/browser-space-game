@@ -41,7 +41,9 @@ use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
 use App\Probe\Command\BuildProbeCommand;
 use App\Probe\ValueObject\ProbeType;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StockOverflow;
 use App\Ship\Command\BuildShipCommand;
 use App\Ship\Command\LoadCargoCommand;
 use App\Ship\Command\StartSalvageCommand;
@@ -116,6 +118,7 @@ class InteractiveDemoCommand extends Command
         private readonly ActiveResearchRepository $activeResearchRepository,
         private readonly BuildBuildingCommandService $buildService,
         private readonly BuildingUnlockConfig $unlockConfig,
+        private readonly StockLedger $stock,
         #[Autowire('%kernel.environment%')]
         private readonly string $kernelEnv,
         #[Autowire('%kernel.project_dir%')]
@@ -221,6 +224,12 @@ class InteractiveDemoCommand extends Command
                 $continue = true;
                 $error = $e->getMessage();
                 $success = false;
+            }
+
+            // T-213: Bei einem Fehler ist nichts gebucht, die Hinweise gelten dann nicht.
+            $overflow = $this->stock->pullOverflow();
+            if ($success) {
+                $this->showOverflow($io, $overflow);
             }
 
             // T-169: Wenn Reset-Action neuen Player gebootstrapped hat, schwenken
@@ -431,6 +440,30 @@ class InteractiveDemoCommand extends Command
         }
 
         return true;
+    }
+
+    /**
+     * T-213: Hinweis, was wegen vollen Lagers verfallen ist.
+     *
+     * @param list<StockOverflow> $overflow
+     */
+    private function showOverflow(SymfonyStyle $io, array $overflow): void
+    {
+        if ($overflow === []) {
+            return;
+        }
+
+        $lines = array_map(
+            static fn (StockOverflow $lost): string => sprintf(
+                '%d %s auf Planet %s',
+                $lost->amount,
+                $lost->resource->value,
+                $lost->planetId,
+            ),
+            $overflow,
+        );
+        $io->warning(['Lager voll, Überschuss verfallen:', ...$lines]);
+        $this->lastActionParams['storage_overflow'] = $lines;
     }
 
     private function exportLog(SymfonyStyle $io): bool

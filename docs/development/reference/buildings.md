@@ -175,13 +175,13 @@ Volumen-Methoden unten nehmen `?DateTimeImmutable $now`; Aufrufer mit Spielzeit 
 | `getStorageVolumeFree(?now): int` | clamp(cap - used, ≥ 0) |
 | `canAddItem(R, qty, ?now): bool` | Volume-Check für `qty × multi(R)` |
 | `maxAddableQuantity(R, qty, ?now): int` | min(qty, floor(free / multi(R))) |
-| `getStorageCapacity(R, ?now): int` *(legacy shim)* | `current(R) + maxAddable(R)` — Production-Processors |
+| `getStorageCapacity(R, ?now): int` *(legacy shim)* | `current(R) + maxAddable(R)`, nur noch von Tests genutzt |
 
-### Cap-Stop-Verhalten (Q3 = a)
+### Volles Lager (T-213)
 
-Volume-Cap-Stop für ALLE Production. Mines/Refineries/Renewables clampen
-Output gegen `getStorageCapacity(R, $now)`. Volles Lager → Produktion pausiert (kein
-Verfall). Inputs nur anteilig zur tatsächlich addierten Output-Menge debitiert.
+Produktion läuft bei vollem Lager weiter, der Überschuss verfällt: Vorkommen und Zutaten werden trotzdem
+verbraucht. Die Grenze setzt `StockLedger` durch, siehe
+[resources.md](resources.md#bestandsänderungen-t-213).
 
 ### T-061-Migration (Q1 = a)
 
@@ -351,6 +351,8 @@ ohne Mines, oder Mining-Hub ohne Strategic Buildings).
 | Bereits ready | `BuildingNotInProgressException` |
 
 Ein laufender Ausbau beginnt immer auf einem fertigen Gebäude (T-232), die Rückkehr zu Level N stellt also nichts früher fertig.
+
+Was von der Erstattung nicht ins Lager passt, verfällt (T-213).
 
 Refund-Rate ist hardcoded 50% — zukünftig via Logistics-Forschung anhebbar (T-094c-Folge).
 

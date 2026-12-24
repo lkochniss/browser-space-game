@@ -8,6 +8,7 @@ use App\Common\Interface\ClockInterface;
 use App\POI\Model\SalvageableField;
 use App\POI\Repository\PoiRepository;
 use App\POI\ValueObject\PoiId;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\SalvagingShipRepository;
@@ -21,7 +22,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * - Berechne `delta = now - salvageLastTickAt` (in Minuten)
  * - `extractable = floor(delta × ratePerMinute)`
  * - Limitiere durch verfügbares Field-Amount + Schiff-Cargo-Free
- * - Field.extract + Ship.loadResourceCargo
+ * - StockLedger::salvage (Field → Schiff)
  * - Update salvageLastTickAt = now
  * - Stop-Conditions: Field empty ODER Cargo voll → ship.stopSalvage()
  * - Field-Cleanup: wenn AsteroidField.isEmpty() → em->remove(field)
@@ -33,6 +34,7 @@ readonly class SalvageProcessor
         private SalvagingShipRepository $salvagingRepo,
         private PoiRepository $poiRepository,
         private ClockInterface $clock,
+        private StockLedger $stock,
     ) {
     }
 
@@ -91,8 +93,7 @@ readonly class SalvageProcessor
         $taken = min($extractable, $available, $maxByVolume);
 
         if ($taken > 0) {
-            $field->extract($resource, $taken);
-            $ship->loadResourceCargo($resource, $taken);
+            $this->stock->salvage($field, $ship, $resource, $taken);
         }
 
         $ship->updateSalvageTick($now);

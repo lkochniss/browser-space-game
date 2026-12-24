@@ -17,6 +17,13 @@ Die Konsolen-Demo (`app:demo:run`) ist der **primäre** Weg für Test und Konzep
 werden zuerst dort ausprobiert. Web und Konsole nutzen dieselben Spielaktionen und dieselbe Logik:
 keine Regel lebt nur in einem Controller, Template oder Konsolen-Command.
 
+### Bestände nur über den StockLedger
+
+Rohstoffe und Bevölkerung (Planet, Schiff, Station, Vorkommen) ändert nur
+`App\Resource\Service\StockLedger`. Er hält Bestände bei mindestens 0, setzt die Lager-Obergrenze durch und
+bucht gebundene Bevölkerung am Heimatplaneten. `tests/Resource/Service/StockChangesOnlyInLedgerTest.php`
+schlägt bei direkten Änderungen in `src/` fehl. Details: [resources.md](reference/resources.md#bestandsänderungen-t-213).
+
 ### Ein Spieler, später viele
 
 Das Spiel wird Multiplayer. Login und Registrierung sind vorerst nicht wichtig, die Demo nutzt immer
@@ -77,7 +84,7 @@ run() { docker compose run --rm --no-deps -u "$(id -u):$(id -g)" "$@"; }
 - `-e APP_ENV=test` ist nötig, weil Compose `APP_ENV=dev` setzt. Ohne schlagen viele Tests fehl.
 - `--env=demo` ist nötig, sonst ruft sich die Demo endlos selbst auf.
 - Lint- oder Static-Analysis-Werkzeuge sind nicht eingerichtet, eine CI auch nicht. Maßgeblich ist die
-  volle Testsuite (870 Tests, unter einer Minute). Die Zahl der Assertions schwankt, weil Tests
+  volle Testsuite (892 Tests, unter einer Minute). Die Zahl der Assertions schwankt, weil Tests
   zufällige Galaxien erzeugen.
 - Versionen: `composer.json` / `composer.lock`, Testkonfiguration `phpunit.dist.xml`. Tests nutzen
   SQLite im Speicher (`.env.test`).

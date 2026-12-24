@@ -19,6 +19,7 @@ use App\POI\Model\DebrisField;
 use App\POI\Model\Wormhole;
 use App\POI\Repository\PoiRepository;
 use App\POI\ValueObject\PoiId;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\SolarSystem\Repository\SolarSystemRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -32,6 +33,12 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  */
 readonly class DemoSession
 {
+    /** T-213: Spalten von `ships`, die Spielständen von vorher fehlen dürfen. */
+    private const ADDED_SHIP_COLUMNS = [
+        'home_planet_id' => 'CHAR(36)',
+        'cargo_pop_origins' => 'CLOB',
+    ];
+
     public function __construct(
         private EntityManagerInterface $em,
         private PlayerRepository $playerRepository,
@@ -41,6 +48,7 @@ readonly class DemoSession
         private CommandBusInterface $bus,
         #[Autowire('%kernel.environment%')]
         private string $kernelEnv,
+        private StockLedger $stock = new StockLedger(),
     ) {
     }
 
@@ -78,6 +86,7 @@ readonly class DemoSession
         }
         $this->assertSchemaIsCurrent();
         $this->addMissingWorldClock();
+        $this->addMissingShipColumns();
 
         return $this->playerRepository->findAll()[0] ?? null;
     }
@@ -155,8 +164,48 @@ readonly class DemoSession
     }
 
     /**
-     * T-250: Jede gemappte Tabelle und Spalte muss da sein. Die Weltuhr-Tabelle
-     * darf fehlen, sie wird nachgerüstet.
+     * T-213: Schiffe kannten vorher weder ihren Heimatplaneten noch die Herkunft der
+     * Passagiere. Nachrüsten und füllen: Heimat ist der Liegeplatz, wenn dort eine Raumwerft
+     * steht, sonst der Startplanet. Passagiere waren am selben Planeten gebunden wie die Besatzung.
+     */
+    private function addMissingShipColumns(): void
+    {
+        if (!$this->mayChangeSchema()) {
+            return;
+        }
+
+        $connection = $this->em->getConnection();
+        $existing = array_map(
+            static fn ($column): string => strtolower($column->getName()),
+            $connection->createSchemaManager()->listTableColumns('ships'),
+        );
+        $missing = array_diff_key(self::ADDED_SHIP_COLUMNS, array_flip($existing));
+        if ($missing === []) {
+            return;
+        }
+
+        // Spalten und Inhalt gemeinsam, sonst bliebe nach einem Abbruch die Heimat leer.
+        $connection->transactional(static function () use ($connection, $missing): void {
+            foreach ($missing as $column => $type) {
+                $connection->executeStatement(sprintf('ALTER TABLE ships ADD COLUMN %s %s DEFAULT NULL', $column, $type));
+            }
+            $connection->executeStatement(<<<'SQL'
+                UPDATE ships SET home_planet_id = COALESCE(
+                    (SELECT b.planet_id FROM buildings b WHERE b.planet_id = ships.planet_id AND b.type = 'shipyard' LIMIT 1),
+                    (SELECT p.id FROM planets p WHERE p.is_home_planet = 1 LIMIT 1),
+                    ships.planet_id
+                ) WHERE home_planet_id IS NULL
+                SQL);
+            $connection->executeStatement(<<<'SQL'
+                UPDATE ships SET cargo_pop_origins = json_object(home_planet_id, cargo_pop_count)
+                WHERE cargo_pop_origins IS NULL AND cargo_pop_count > 0 AND home_planet_id IS NOT NULL
+                SQL);
+        });
+    }
+
+    /**
+     * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
+     * werden die Weltuhr-Tabelle und die Schiffs-Spalten aus T-213.
      *
      * @throws OutdatedSaveException
      */
@@ -183,7 +232,8 @@ readonly class DemoSession
                 $columns[] = strtolower($column->getName());
             }
             foreach ($table->getColumns() as $column) {
-                if (!in_array(strtolower($column->getName()), $columns, true)) {
+                $addable = $name === 'ships' && isset(self::ADDED_SHIP_COLUMNS[$column->getName()]) && $this->mayChangeSchema();
+                if (!$addable && !in_array(strtolower($column->getName()), $columns, true)) {
                     $missing[] = $name . '.' . $column->getName();
                 }
             }
@@ -227,12 +277,8 @@ readonly class DemoSession
             ResourceType::OXYGEN->value => 1500,
         ];
         foreach ($boosts as $resVal => $amount) {
-            $type = ResourceType::from($resVal);
-            try {
-                $startPlanet->getResource($type)->setAmount($amount);
-            } catch (\Throwable) {
-                $startPlanet->ensureResource($type)->setAmount($amount);
-            }
+            // Das Guthaben ist absichtlich größer als das Lager.
+            $this->stock->seedAboveStorageLimit($startPlanet, ResourceType::from($resVal), $amount);
         }
 
         $this->em->flush();

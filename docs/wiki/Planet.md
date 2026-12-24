@@ -14,4 +14,4 @@ Die Vorkommen an Kohle und Kupfer lassen sich nutzen, sobald die Grundlagen des 
 
 Kupfer und Silizium reichen am Start für den ersten Ausbau des Forschungslabors, aber nicht für viel mehr. Alle Vorkommen sind endlich.
 
-Vorsicht beim Wachsen: Ein volles Lager lässt keinen Platz für neues Wasser und neue Nahrung. Lagerhäuser rechtzeitig bauen.
+Vorsicht beim Wachsen: Ein volles Lager lässt keinen Platz für neues Wasser und neue Nahrung, und auch gefördertes Erz verfällt. Lagerhäuser rechtzeitig bauen.

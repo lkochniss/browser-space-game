@@ -6,8 +6,8 @@ namespace App\Tick\Processor;
 
 use App\Common\Service\SoftCapConfig;
 use App\Planet\Model\Planet;
-use App\Resource\Model\Resource;
 use App\Resource\Service\PopulationConsumptionConfig;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Tick\Interface\TickProcessorInterface;
 use DateTimeImmutable;
@@ -19,6 +19,7 @@ readonly class PopulationConsumptionProcessor implements TickProcessorInterface
     public function __construct(
         private PopulationConsumptionConfig $config,
         private SoftCapConfig $softCap = new SoftCapConfig(),
+        private StockLedger $stock = new StockLedger(),
     ) {
     }
 
@@ -45,25 +46,19 @@ readonly class PopulationConsumptionProcessor implements TickProcessorInterface
         $waterShortage = max(0, $waterNeeded - $water->getAmount());
         $foodShortage = max(0, $foodNeeded - $food->getAmount());
 
-        $this->consume($water, $waterNeeded);
-        $this->consume($food, $foodNeeded);
+        $this->stock->consume($planet, ResourceType::WATER, $waterNeeded);
+        $this->stock->consume($planet, ResourceType::FOOD, $foodNeeded);
 
         if ($waterShortage > 0 || $foodShortage > 0) {
             $deaths = $this->calculateDeaths($waterShortage, $waterPerCap, $foodShortage, $foodPerCap);
-            $pop->kill(min($deaths, $total));
+            $this->stock->killPopulation($planet, min($deaths, $total));
             return;
         }
 
         $delta = $this->logisticGrowthDelta($total, $pop->getCap(), $planet->getEffectivePopGrowthMultiplier());
         if ($delta > 0) {
-            $pop->grow($delta);
+            $this->stock->growPopulation($planet, $delta);
         }
-    }
-
-    private function consume(Resource $resource, int $amount): void
-    {
-        $consumed = min($amount, $resource->getAmount());
-        $resource->setAmount($resource->getAmount() - $consumed);
     }
 
     private function calculateDeaths(int $waterShortage, float $waterPerCap, int $foodShortage, float $foodPerCap): int

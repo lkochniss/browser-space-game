@@ -11,6 +11,7 @@ use App\Crew\Model\Crew;
 use App\Crew\Repository\CrewRepository;
 use App\Crew\ValueObject\CrewId;
 use App\Resource\Exception\InsufficientPlayerResourcesException;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -32,6 +33,7 @@ readonly class BoostCrewCommandService
         private EntityManagerInterface $em,
         private CrewRepository $crewRepository,
         private ClockInterface $clock,
+        private StockLedger $stock,
     ) {
     }
 
@@ -68,7 +70,7 @@ readonly class BoostCrewCommandService
         }
 
         foreach ($costs as $resVal => $needed) {
-            $this->deductFromPlayer($player, ResourceType::from($resVal), $needed);
+            $this->stock->debitPlayer($player, ResourceType::from($resVal), $needed);
         }
 
         $crew->addXp(self::XP_GAIN);
@@ -92,28 +94,5 @@ readonly class BoostCrewCommandService
         }
 
         return $totals;
-    }
-
-    private function deductFromPlayer(
-        \App\Player\Model\Player $player,
-        ResourceType $type,
-        int $amount,
-    ): void {
-        foreach ($player->getPlanets() as $planet) {
-            if ($amount <= 0) {
-                return;
-            }
-            foreach ($planet->getResources() as $r) {
-                if ($r->getType() !== $type) {
-                    continue;
-                }
-                $take = min($amount, $r->getAmount());
-                $r->setAmount($r->getAmount() - $take);
-                $amount -= $take;
-                if ($amount <= 0) {
-                    return;
-                }
-            }
-        }
     }
 }

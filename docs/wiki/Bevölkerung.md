@@ -5,3 +5,9 @@ Der Planet verbraucht pro [[Tick]] abhängig der Bevölkerung und des Planetenty
 Sollten in einer [[Raumschlacht]] Schiffe zerstört werden, so stirbt dies für das [[Raumschiff]] benötigte Bevölkerung und kann somit auf dem entsprechenden Planeten wieder produziert werden.
 
 Das Limit steigt erst, wenn ein neuer [[Hub]], ein Ausbau oder ein Krankenhaus fertig ist. Während eines Ausbaus gilt die alte Stufe weiter. Liegt die Bevölkerung einmal über dem Limit, geht niemand verloren, sie wächst nur erst wieder, wenn sie darunter ist.
+
+## Heimatplanet
+
+Die Besatzung eines [[Raumschiff]]s gehört zu dem [[Planet]]en, auf dem es gebaut wurde. Geht das Schiff verloren, weil Wasser, Nahrung oder Sauerstoff fehlen, fehlen die Menschen dort, egal wo das Schiff lag.
+
+Auch Passagiere zählen bis zum Aussteigen zu ihrem Heimatplaneten. Steigen sie dort wieder aus, sind sie einfach wieder frei. Steigen sie anderswo aus, ziehen sie um. Hat das Ziel keinen Platz mehr, weil das Limit erreicht oder das Lager voll ist, bleiben die Übrigen an Bord.
