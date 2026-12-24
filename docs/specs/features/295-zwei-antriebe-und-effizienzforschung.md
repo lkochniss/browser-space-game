@@ -66,9 +66,11 @@ None
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-24 18:42 · created as Draft
 - 2026-12-24 18:42 · Draft → Ready · user agreed 2026-12-24
+- 2026-12-24 18:43 · base 76f6e70
+- 2026-12-24 18:43 · Ready → In Progress · delivery started, lean mode
