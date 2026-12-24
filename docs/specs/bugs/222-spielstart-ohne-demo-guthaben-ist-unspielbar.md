@@ -60,11 +60,13 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-24 · dev · pitfall · Forschung war ohne Demo-Buff unerreichbar (T-251); ResourceProductionProcessor braucht zu jedem Vorkommen eine Bestandszeile.
+- 2026-12-24 · tester · pitfall · HUB ist nicht unique: ein zweiter Start-HUB fällt nur durch eine Anzahl-Prüfung auf.
+- 2026-12-24 · tester · fit · right: trennscharfe Fixtures
 
 ## Progress Log
 
@@ -73,3 +75,4 @@ Werden im Refinement festgelegt.
 - 2026-12-24 11:23 · base 67e22af
 - 2026-12-24 11:23 · Ready → In Progress · delivery started (dev done in worktree)
 - 2026-12-24 11:23 · dev done: start HUB, coal deposit and iron stock
+- 2026-12-24 11:24 · In Progress → In QA

@@ -51,3 +51,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 231 | sonnet | tester | pitfall | Planet | Terran-Planeten haben +0,2 Wachstumsbonus; Mangel-Fixtures so wählen, dass die Überlebenden über dem Cap bleiben. |
 | 2026-12-24 | 231 | sonnet | tester | fit | Planet | right: eine Testdatei |
 | 2026-12-24 | 231 | sonnet | qa | fit | Planet | right: Verbraucher prüfen |
+| 2026-12-24 | 222 | sonnet | tester | pitfall | Player | HUB ist nicht unique: ein zweiter Start-HUB fällt nur durch eine Anzahl-Prüfung auf. |
+| 2026-12-24 | 222 | sonnet | tester | fit | Player | right: trennscharfe Fixtures |
