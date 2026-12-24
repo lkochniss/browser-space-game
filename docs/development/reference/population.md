@@ -50,11 +50,28 @@ Implementiert via `PopulationConsumptionProcessor` (`src/Tick/Processor/Populati
 | Nahrung per capita / Tick | 0.1 |
 | Wachstumsrate (logistic) | r = 0.1 |
 | Wachstumsformel | `delta = round(r * P * (1 - P/cap))` |
-| Mangel → Tote | `max(ceil(shortage / perCap))` über W und F |
+| Mangel → Tote / Tick (T-265) | `max(1, floor(total × 0.01 × Fehlanteil))`, siehe [Hunger](#hunger-t-265) |
+| Fehlanteil | `max(Fehlmenge / Bedarf)` über W und F, zählt also nicht doppelt |
 | Tot-Reihenfolge | free first, dann assigned (`Population::kill`) |
 | Mangel + Wachstum | Mangel stoppt Wachstum (early return nach kill) |
 | Sauerstoff | NICHT in T-005 — kommt mit T-008 (Planet-Typen) |
 | Type-Multiplier (T-008) | `effPerCap = baseCap × planet.type.getConsumptionMultiplier(resource)` |
+
+### Hunger (T-265)
+
+Die Sterberate (0,01) steht in `PopulationConsumptionConfig::getStarvationRate()`. Aus leerem Lager ohne
+Versorger (Terran):
+
+| Start | Ticks bis 0 |
+|-------|-------------|
+| 200 Einwohner, leerer Vorrat | 199 (rund 2 Tage) |
+| 50 Einwohner, leerer Vorrat | 50 (rund 12 Stunden, weil immer mindestens 1 stirbt) |
+| Neuer Start (50, Vorrat 100 W/F, wächst zunächst) | 127 |
+| Demo-Start (50, Vorrat 300 W/F) | 213 |
+
+Bei teilweisem Mangel sinkt die Bevölkerung nur bis zu dem Stand, dessen Bedarf die Versorgung deckt.
+Die Schiffsversorgung ist davon nicht betroffen: ein Schiff ohne Vorrat stirbt sofort
+([ships.md](ships.md)).
 
 `PopulationConsumptionConfig` als injizierbarer Service. Reihenfolge im TickEngine: Produktion vor Verbrauch, siehe [tick.md](tick.md#tick-reihenfolge-ist-stand).
 

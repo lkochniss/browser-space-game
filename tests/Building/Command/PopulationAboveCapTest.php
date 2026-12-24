@@ -119,14 +119,14 @@ final class PopulationAboveCapTest extends IntegrationTestCase
         self::assertSame(80, $planet->getResource(ResourceType::FOOD)->getAmount());
     }
 
-    public function test_shortage_above_cap_kills_only_the_unsupplied(): void
+    public function test_shortage_above_cap_kills_slowly(): void
     {
-        // Bedarf 20 Wasser, vorhanden 15: 50 Tote. 150 liegt bewusst noch über der Obergrenze 100.
+        // Bedarf 20 Wasser, vorhanden 15: 1 % × 1/4 von 200, mindestens 1 Toter. 199 liegt über der Obergrenze 100.
         [$playerId, $planetId] = $this->seedAboveCapPlanet(water: 15, food: 100);
 
         $this->tick($playerId, 1);
 
-        self::assertPopulation(total: 150, assigned: 10, cap: 100, planet: $this->reload($planetId));
+        self::assertPopulation(total: 199, assigned: 10, cap: 100, planet: $this->reload($planetId));
     }
 
     public function test_population_above_cap_grows_again_once_hubs_are_finished(): void

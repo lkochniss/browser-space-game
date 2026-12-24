@@ -47,8 +47,12 @@ readonly class PopulationConsumptionProcessor implements TickProcessorInterface
         $this->stock->consume($planet, ResourceType::FOOD, $foodNeeded);
 
         if ($waterShortage > 0 || $foodShortage > 0) {
-            $deaths = $this->calculateDeaths($waterShortage, $waterPerCap, $foodShortage, $foodPerCap);
-            $this->stock->killPopulation($planet, min($deaths, $total));
+            // Wasser und Nahrung zählen nicht doppelt: es gilt der größere fehlende Anteil.
+            $missingShare = max(
+                $waterNeeded > 0 ? $waterShortage / $waterNeeded : 0.0,
+                $foodNeeded > 0 ? $foodShortage / $foodNeeded : 0.0,
+            );
+            $this->stock->killPopulation($planet, $this->calculateDeaths($total, $missingShare));
             return;
         }
 
@@ -58,16 +62,12 @@ readonly class PopulationConsumptionProcessor implements TickProcessorInterface
         }
     }
 
-    private function calculateDeaths(int $waterShortage, float $waterPerCap, int $foodShortage, float $foodPerCap): int
+    /**
+     * T-265: Hunger wirkt langsam. Abgerundet, mindestens 1.
+     */
+    private function calculateDeaths(int $total, float $missingShare): int
     {
-        $deathsFromWater = $waterShortage > 0 && $waterPerCap > 0
-            ? (int) ceil($waterShortage / $waterPerCap)
-            : 0;
-        $deathsFromFood = $foodShortage > 0 && $foodPerCap > 0
-            ? (int) ceil($foodShortage / $foodPerCap)
-            : 0;
-
-        return max($deathsFromWater, $deathsFromFood);
+        return max(1, (int) floor($total * $this->config->getStarvationRate() * $missingShare));
     }
 
     private function logisticGrowthDelta(int $total, int $cap, float $typeGrowthMultiplier): int

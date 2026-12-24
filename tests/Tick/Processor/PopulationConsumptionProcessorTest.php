@@ -62,54 +62,50 @@ final class PopulationConsumptionProcessorTest extends TestCase
         self::assertSame(100, $planet->getPopulation()->getTotal());
     }
 
-    public function test_water_shortage_kills_pop(): void
+    public function test_water_shortage_kills_one_percent_per_tick(): void
     {
-        // Pop=50 needs 5 water. Provide 0 → shortage 5 → 5/0.1=50 deaths
-        $planet = $this->makePlanet(popTotal: 50, water: 0, food: 100);
+        // Pop=300 needs 30 water, has none: 1 % of 300 dies
+        $planet = $this->makePlanet(popTotal: 300, water: 0, food: 100, cap: 400);
 
         $this->processor->process($planet);
 
-        // 50 deaths but pop only 50 → killed all
-        self::assertSame(0, $planet->getPopulation()->getTotal());
+        self::assertSame(297, $planet->getPopulation()->getTotal());
         self::assertSame(0, $planet->getResource(ResourceType::WATER)->getAmount());
         // food still consumed up to available
-        self::assertSame(95, $planet->getResource(ResourceType::FOOD)->getAmount());
+        self::assertSame(70, $planet->getResource(ResourceType::FOOD)->getAmount());
     }
 
-    public function test_food_shortage_kills_pop(): void
+    public function test_partial_food_shortage_kills_in_proportion(): void
     {
-        // Pop=50 needs 5 food. Provide 2 → shortage 3 → 3/0.1=30 deaths
-        $planet = $this->makePlanet(popTotal: 50, water: 100, food: 2);
+        // Pop=500 needs 50 food, has 30: 40 % missing → 500 * 1 % * 0.4 = 2 deaths
+        $planet = $this->makePlanet(popTotal: 500, water: 100, food: 30, cap: 1000);
 
         $this->processor->process($planet);
 
-        self::assertSame(20, $planet->getPopulation()->getTotal());
+        self::assertSame(498, $planet->getPopulation()->getTotal());
         self::assertSame(0, $planet->getResource(ResourceType::FOOD)->getAmount());
-        self::assertSame(95, $planet->getResource(ResourceType::WATER)->getAmount());
+        self::assertSame(50, $planet->getResource(ResourceType::WATER)->getAmount());
     }
 
     public function test_kill_takes_from_free_first(): void
     {
-        // Pop=50 (assigned=20, free=30). Food shortage → kill 30 (only free).
-        // Provide 2 food → shortage 3 → 30 deaths → all free die, assigned untouched
         $planet = $this->makePlanet(popTotal: 50, water: 100, food: 2, assigned: 20);
 
         $this->processor->process($planet);
 
-        self::assertSame(20, $planet->getPopulation()->getTotal());
+        self::assertSame(49, $planet->getPopulation()->getTotal());
         self::assertSame(20, $planet->getPopulation()->getAssigned());
-        self::assertSame(0, $planet->getPopulation()->getFree());
+        self::assertSame(29, $planet->getPopulation()->getFree());
     }
 
-    public function test_severe_shortage_kills_into_assigned(): void
+    public function test_shortage_without_free_population_kills_assigned(): void
     {
-        // Pop=10 (assigned=8, free=2). Water=0 → shortage 1 → 10 deaths
-        $planet = $this->makePlanet(popTotal: 10, water: 0, food: 100, assigned: 8);
+        $planet = $this->makePlanet(popTotal: 10, water: 0, food: 100, assigned: 10);
 
         $this->processor->process($planet);
 
-        self::assertSame(0, $planet->getPopulation()->getTotal());
-        self::assertSame(0, $planet->getPopulation()->getAssigned());
+        self::assertSame(9, $planet->getPopulation()->getTotal());
+        self::assertSame(9, $planet->getPopulation()->getAssigned());
     }
 
     public function test_no_growth_during_shortage(): void
@@ -118,8 +114,8 @@ final class PopulationConsumptionProcessorTest extends TestCase
 
         $this->processor->process($planet);
 
-        // Shortage path: kill, no growth — only deaths happen
-        self::assertSame(0, $planet->getPopulation()->getTotal());
+        // Shortage path: at least one death, no growth
+        self::assertSame(49, $planet->getPopulation()->getTotal());
     }
 
     public function test_desert_planet_consumes_50_percent_more_water_and_food(): void

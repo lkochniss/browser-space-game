@@ -18,6 +18,9 @@ class PopulationConsumptionConfig
 
     private float $logisticGrowthRate = 0.1;
 
+    /** T-265: Anteil der Bevölkerung, der je Tick bei vollständigem Mangel stirbt. */
+    private float $starvationRate = 0.01;
+
     public function getPerCapita(ResourceType $resource): float
     {
         return $this->perCapita[$resource->value] ?? 0.0;
@@ -26,5 +29,10 @@ class PopulationConsumptionConfig
     public function getLogisticGrowthRate(): float
     {
         return $this->logisticGrowthRate;
+    }
+
+    public function getStarvationRate(): float
+    {
+        return $this->starvationRate;
     }
 }
