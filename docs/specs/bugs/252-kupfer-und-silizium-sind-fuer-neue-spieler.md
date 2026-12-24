@@ -72,7 +72,7 @@ Frischer Claim ohne Demo-Buff.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -80,6 +80,8 @@ Frischer Claim ohne Demo-Buff.
 - 2026-12-24 · dev · gap · Sackgassen: volles Lager verdrängt Wasser/Nahrung, Ausbau des einzigen Versorgers tötet, kein Abriss, Expansion vom Start unmöglich (219).
 - 2026-12-24 · dev · fit · hard: Balancing und Sackgassen über Tick, Lager, Bevölkerung
 - 2026-12-24 · po · pitfall · Mergekonflikt zwischen parallelen Tickets in StartPlanetPlayableTest: doppelte Helfer und addResource auf nun vorhandene Zeilen.
+- 2026-12-24 · tester · pitfall · Das Demo-Guthaben füllt das Lager, ein Tick fördert dann nichts: Bestände vor Produktionsprüfungen senken.
+- 2026-12-24 · tester · fit · easy: Kettentests lagen vor
 
 ## Progress Log
 
@@ -88,3 +90,4 @@ Frischer Claim ohne Demo-Buff.
 - 2026-12-24 11:24 · base 9cb57a0, dev in worktree
 - 2026-12-24 11:24 · Ready → In Progress · delivery started
 - 2026-12-24 11:56 · dev done: copper and silicon deposits, iron 2400 and coal 600 (user ok)
+- 2026-12-24 11:58 · In Progress → In QA

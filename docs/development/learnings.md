@@ -64,3 +64,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 252 | sonnet | dev | gap | - | Sackgassen: volles Lager verdrängt Wasser/Nahrung, Ausbau des einzigen Versorgers tötet, kein Abriss, Expansion vom Start unmöglich (219). |
 | 2026-12-24 | 252 | sonnet | dev | fit | - | hard: Balancing und Sackgassen über Tick, Lager, Bevölkerung |
 | 2026-12-24 | 252 | sonnet | po | pitfall | - | Mergekonflikt zwischen parallelen Tickets in StartPlanetPlayableTest: doppelte Helfer und addResource auf nun vorhandene Zeilen. |
+| 2026-12-24 | 252 | sonnet | tester | pitfall | - | Das Demo-Guthaben füllt das Lager, ein Tick fördert dann nichts: Bestände vor Produktionsprüfungen senken. |
+| 2026-12-24 | 252 | sonnet | tester | fit | - | easy: Kettentests lagen vor |
