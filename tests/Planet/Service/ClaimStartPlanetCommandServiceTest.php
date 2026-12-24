@@ -151,6 +151,28 @@ final class ClaimStartPlanetCommandServiceTest extends IntegrationTestCase
         }
     }
 
+    public function test_t255_generated_galaxy_planets_get_the_deposits_of_their_type_and_size(): void
+    {
+        // Mehrere Galaxien, damit verschiedene Typen und Größen vorkommen
+        for ($i = 0; $i < 5; $i++) {
+            $this->claimFreshPlayer();
+        }
+        $this->em->clear();
+
+        $unowned = $this->em->getRepository(\App\Planet\Model\Planet::class)->findBy(['player' => null]);
+        self::assertCount(20, $unowned);
+        foreach ($unowned as $planet) {
+            $actual = [];
+            foreach ($planet->getResourceDeposits() as $deposit) {
+                $actual[$deposit->getResourceType()->value] = $deposit->getAmount();
+            }
+            $expected = $planet->getType()->generateDeposits($planet->getSize());
+            ksort($actual);
+            ksort($expected);
+            self::assertSame($expected, $actual, $planet->getType()->value . ' ' . $planet->getSize()->value);
+        }
+    }
+
     public function test_t085_wormhole_pair_spawns_in_galaxy(): void
     {
         $this->claimFreshPlayer();

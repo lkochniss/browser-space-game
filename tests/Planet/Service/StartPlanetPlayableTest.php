@@ -19,12 +19,14 @@ use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
+use App\POI\Model\AsteroidField;
+use App\POI\ValueObject\PoiId;
 use App\Research\Command\StartResearchCommand;
 use App\Research\Repository\PlayerResearchRepository;
+use App\Resource\Model\ResourceDeposit;
 use App\Resource\ValueObject\ResourceType;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tick\Service\TimeAdvanceService;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * T-222: Ein neuer Spieler ohne Demo-Guthaben muss spielen können.
@@ -185,6 +187,45 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $this->assertOldDeposits($this->planet($session->findPlayer()), ironDeposit: 990);
     }
 
+    public function test_old_colony_and_asteroid_amounts_load_unchanged(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $session->getOrCreatePlayer();
+        // Mengen wie vor T-255, weit unter den neuen Werten
+        $planets = $this->em->getRepository(Planet::class)->findBy(['player' => null]);
+        $colony = null;
+        foreach ($planets as $candidate) {
+            foreach ($candidate->getResourceDeposits()->toArray() as $deposit) {
+                $candidate->getResourceDeposits()->removeElement($deposit);
+                $this->em->remove($deposit);
+            }
+            $colony ??= $candidate;
+        }
+        $old = ResourceDeposit::generateDepositWithAmount(ResourceType::IRON_ORE, 1500);
+        $colony->addDeposit($old);
+        $this->em->persist($old);
+        $field = new AsteroidField(PoiId::generate(), $colony->getSolarSystem(), 'Altes Feld', [
+            ResourceType::IRON_ORE->value => 2000,
+            ResourceType::COAL->value => 500,
+        ]);
+        $this->em->persist($field);
+        $this->em->flush();
+        $colonyId = $colony->getId();
+        $fieldId = $field->getId();
+        $this->em->clear();
+
+        $this->tick($session->findPlayer(), 1);
+        $this->em->clear();
+
+        $deposits = $this->em->find(Planet::class, $colonyId)->getResourceDeposits();
+        self::assertCount(1, $deposits);
+        self::assertSame(1500, $deposits->first()->getAmount());
+        self::assertSame(
+            ['iron_ore' => 2000, 'coal' => 500],
+            $this->em->find(AsteroidField::class, $fieldId)->getContents(),
+        );
+    }
+
     private function assertOldDeposits(Planet $planet, int $ironDeposit): void
     {
         $deposits = [];
@@ -297,6 +338,10 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         return self::getContainer()->get(PlayerRepository::class)->find($player->getId());
     }
 
+    /**
+     * T-257: Mit den Vorkommen aus 255 (Basisförderung × 350.400) und den Vorgabe-Grenzen
+     * darf kein Erz die anderen aus dem Schüttgutlager verdrängen.
+     */
     public function test_fresh_player_reaches_advanced_mining_and_lab_level_two(): void
     {
         $this->playToLabLevelTwo(idleTicksAfterSmelter: 0);
@@ -306,30 +351,6 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
     {
         // Die Hütte lässt sich nicht abschalten und verbraucht Eisenerz und Kohle
         $this->playToLabLevelTwo(idleTicksAfterSmelter: 150);
-    }
-
-    /**
-     * T-257: Mit den Vorkommen aus 255 (Basisförderung × 350.400) und den Vorgabe-Grenzen
-     * darf kein Erz die anderen aus dem Schüttgutlager verdrängen.
-     */
-    #[DataProvider('smelterIdleTimes')]
-    public function test_fresh_player_reaches_lab_level_two_with_deposits_that_last_years(int $idleTicks): void
-    {
-        $this->playToLabLevelTwo($idleTicks, [
-            ResourceType::IRON_ORE->value => 3_504_000,
-            ResourceType::COAL->value => 5_256_000,
-            ResourceType::COPPER_ORE->value => 2_803_200,
-            ResourceType::SILICON->value => 2_102_400,
-        ]);
-    }
-
-    /**
-     * @return iterable<string, array{int}>
-     */
-    public static function smelterIdleTimes(): iterable
-    {
-        yield 'direkt weiter' => [0];
-        yield 'Hütte läuft 150 Ticks' => [150];
     }
 
     public function test_demo_reset_does_not_double_deposits(): void
@@ -349,16 +370,9 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         self::assertSame(['coal', 'copper_ore', 'iron_ore', 'silicon'], $types);
     }
 
-    /**
-     * @param array<string, int> $deposits ersetzt die Mengen der Start-Vorkommen
-     */
-    private function playToLabLevelTwo(int $idleTicksAfterSmelter, array $deposits = []): void
+    private function playToLabLevelTwo(int $idleTicksAfterSmelter): void
     {
         $player = $this->claimFreshPlayer();
-        foreach ($deposits as $type => $amount) {
-            $this->planet($player)->getResourceDeposit(ResourceType::from($type))->setAmount($amount);
-        }
-        $this->em->flush();
         foreach ([
             BuildingType::WATER_RECLAIMER,
             BuildingType::AGRI_DOME,
