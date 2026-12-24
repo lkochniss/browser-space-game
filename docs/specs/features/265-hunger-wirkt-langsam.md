@@ -1,0 +1,71 @@
+---
+title: "Hunger wirkt langsam"
+date: 2026-12-24
+description: "Eine unversorgte Kolonie hält ein bis zwei Tage durch, bevor sie ausstirbt."
+---
+
+# 265 — Hunger wirkt langsam
+
+## Type, Epic, Domain
+
+- **Type**: Feature
+- **Epic**: None
+- **Domain**: None
+- **Blocked By**: None
+- **Dev Model**: sonnet
+
+## Summary
+
+<!-- fill: what changes and why, in two to four sentences -->
+
+## Context
+
+Aus den Demo-Läufen vom 2026-12-24 (13 Läufe, bis 2000 Ticks; ein Tick = 15 Minuten). Ohne Versorger ist die Kolonie nach 13 Ticks (gut 3 Stunden) tot, mit Demo-Guthaben nach 26.
+
+## Decisions
+
+### 2026-12-24 · Langsamer Hunger
+
+Eine Kolonie hält ein bis zwei Tage durch, bevor sie stirbt. (User)
+
+### 2026-12-24 · Regel
+
+Bei Mangel sterben je Tick höchstens 1 % der Bevölkerung (mindestens 1), anteilig zum fehlenden Anteil des Bedarfs; bei vollständigem Mangel an Wasser und Nahrung nicht doppelt. Schiffsversorgung bleibt unverändert. Ein anderer Wert ist erlaubt, wenn die Zeitspanne im Kriterium eingehalten wird. (PO)
+
+## Open Questions
+
+None
+
+## Acceptance Criteria
+
+- [ ] Ab leerem Vorrat ohne Versorger erreicht eine Kolonie mit 200 Einwohnern 0 frühestens nach 96 und spätestens nach 250 Ticks (Test, schlägt ohne Fix fehl)
+- [ ] Bei teilweisem Mangel sinkt die Bevölkerung auf den Stand, den die Versorgung trägt, nicht darunter auf 0 (Test)
+- [ ] Bevölkerung wird nie negativ, gebundene Bevölkerung bleibt stimmig (Test)
+- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben die neuen Werte
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+
+## Fixtures Needed
+
+Kolonie mit 200 Einwohnern und leerem Vorrat.
+
+## Status
+
+`Ready`
+
+## Progress Log
+
+- 2026-12-24 13:31 · created as Draft
+- 2026-12-24 13:31 · Draft → Ready · user: all three from demo runs

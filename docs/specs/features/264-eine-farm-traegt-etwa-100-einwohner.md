@@ -1,0 +1,66 @@
+---
+title: "Eine Farm trägt etwa 100 Einwohner"
+date: 2026-12-24
+description: "Die Nahrungsproduktion wird verdoppelt."
+---
+
+# 264 — Eine Farm trägt etwa 100 Einwohner
+
+## Type, Epic, Domain
+
+- **Type**: Feature
+- **Epic**: None
+- **Domain**: None
+- **Blocked By**: None
+- **Dev Model**: sonnet
+
+## Summary
+
+<!-- fill: what changes and why, in two to four sentences -->
+
+## Context
+
+Aus den Demo-Läufen vom 2026-12-24 (13 Läufe, bis 2000 Ticks; ein Tick = 15 Minuten). Mit einer Farm stabilisiert sich eine Kolonie bei etwa 55 Einwohnern, mit zwei bei 115, mit drei bei 180.
+
+## Decisions
+
+### 2026-12-24 · Farm verdoppeln
+
+Basisförderung Nahrung 3 auf 6 je Tick, sodass je ein Versorger etwa 100 Einwohner trägt. (User)
+
+## Open Questions
+
+None
+
+## Acceptance Criteria
+
+- [ ] Eine Farm auf Stufe 1 erzeugt ohne Boni 6 Nahrung je Tick (Test)
+- [ ] Vom echten Start mit je einem Wasseraufbereiter und einer Farm leben nach 1000 Ticks mindestens 90 Einwohner (Test, schlägt ohne Fix fehl)
+- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben die neuen Werte
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+
+## Fixtures Needed
+
+Frischer Claim mit je einem Versorger.
+
+## Status
+
+`Ready`
+
+## Progress Log
+
+- 2026-12-24 13:31 · created as Draft
+- 2026-12-24 13:31 · Draft → Ready · user: all three from demo runs
