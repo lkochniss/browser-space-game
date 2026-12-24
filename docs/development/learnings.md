@@ -36,3 +36,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 199 | sonnet | qa | fit | Tick | right: nur eine Doku-Zeile offen |
 | 2026-12-24 | 250 | sonnet | dev | pitfall | - | --reset darf nicht zuerst findPlayer() aufrufen, sonst ist ein veralteter Spielstand nie zu verwerfen. |
 | 2026-12-24 | 250 | sonnet | dev | fit | - | right: ein Service |
+| 2026-12-24 | 223 | sonnet | dev | gap | Tick | PlayerStartUpScenario verdrahtet eigene Prozessorliste (ohne Renewables, ShipSupply, Recycling). |
+| 2026-12-24 | 223 | sonnet | dev | fit | Tick | easy: sieben Attribute |

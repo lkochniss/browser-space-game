@@ -62,9 +62,15 @@ Werden im Refinement festgelegt.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-24 · dev · gap · PlayerStartUpScenario verdrahtet eigene Prozessorliste (ohne Renewables, ShipSupply, Recycling).
+- 2026-12-24 · dev · fit · easy: sieben Attribute
+
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
 - 2026-12-24 10:57 · Draft → Ready · refined with user: demo block
 - 2026-12-24 11:15 · base 5db42e2, dev in worktree
 - 2026-12-24 11:15 · Ready → In Progress · delivery started
+- 2026-12-24 11:16 · dev done: explicit priorities, order test from real container
