@@ -233,6 +233,8 @@ final class SupplyForecastServiceTest extends IntegrationTestCase
         yield 'water with production' => ['water', 300, 1500, false, 23];
         yield 'food from stock only' => ['food', 1500, 300, false, 13];
         yield 'water with docked ship' => ['water', 300, 1500, true, 21];
+        // Grenze 40: erst zehrt der Vorrat ohne Förderung, dann wird sie an der Grenze gekappt.
+        yield 'water with storage limit' => ['water', 300, 1500, false, 13, 2];
     }
 
     /**
@@ -245,6 +247,7 @@ final class SupplyForecastServiceTest extends IntegrationTestCase
         int $food,
         bool $withShip,
         int $expected,
+        ?int $waterLimitPercent = null,
     ): void {
         self::getContainer()->get(AdjustableClock::class)->reset($this->now);
         $player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
@@ -255,6 +258,9 @@ final class SupplyForecastServiceTest extends IntegrationTestCase
         $home->getPopulation()->grow($cap);
         $home->getResource(ResourceType::WATER)->setAmount($water);
         $home->getResource(ResourceType::FOOD)->setAmount($food);
+        if ($waterLimitPercent !== null) {
+            $home->setStorageLimitPercent(ResourceType::WATER, $waterLimitPercent);
+        }
         if ($withShip) {
             $this->addShip($home, $this->now);
         }
