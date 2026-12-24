@@ -289,6 +289,7 @@ final class BattleResolverTest extends IntegrationTestCase
             id: BattleId::generate(),
             attacker: $attacker->getPlayer(),
             attackerFleet: $attacker,
+            startedAt: self::getContainer()->get(AdjustableClock::class)->now(),
             defenderFleet: $defenderFleet,
             defenderPlanet: $defenderPlanet,
             location: $attacker->getOriginPlanet()?->getSolarSystem(),

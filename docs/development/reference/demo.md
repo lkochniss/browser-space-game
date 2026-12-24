@@ -23,8 +23,10 @@ php bin/console app:demo:run --env=demo --reset    # neu beginnen
 **`--env=demo` immer mitgeben.** Der Auto-Switch (T-168) ruft sich ohne die Option endlos selbst auf
 (offen, siehe [Bug-Tickets](../../specs/bugs/index.md)). Die Demo nutzt die SQLite-Datei `var/demo.db`.
 
-Die Uhr (`AdjustableClock`) startet bei jedem Aufruf auf der echten Zeit: vorgespulte Zeit geht beim
-Beenden verloren, gespeicherte Fertigstellungs-Zeitpunkte bleiben.
+Die Uhr (`StoredClock`, siehe [tick.md](tick.md#weltuhr-t-199)) zeigt echte Zeit plus gespeicherten Offset:
+Vorspulen überlebt das Beenden, die Zeit läuft auch bei geschlossener Demo weiter. Reset setzt den Offset auf 0.
+Spielständen von vor T-199 fehlt die Tabelle `world_clock`. `DemoSession::findPlayer()` legt sie an, der
+Spielstand bleibt erhalten.
 
 Auto-Setup: erkennt fehlendes Schema, erstellt es, seedet Faction + Player +
 Galaxy via `ClaimStartPlanetCommand`. Mit `--reset` zusätzlich Schema-Drop.
@@ -81,7 +83,7 @@ alle anderen Services bekommen die Spieler-ID.
 | Load/Unload Cargo | `Load/UnloadCargoCommand` |
 | Start/Stop Salvage | `Start/StopSalvageCommand` (polymorph: Asteroid + Debris) |
 | Colonize Planet | `ColonizePlanetCommand` |
-| **Tick Forward** | Choice 15min/1h/4h/1d/custom → `TimeAdvanceService::advance()` (siehe [tick.md](tick.md)): `AdjustableClock.advanceSeconds` + `TickEngine.run` + `FleetArrivalService` + `SalvageProcessor` + `TelescopeDiscoveryService` + `ResearchCompletionService` + `CrewTrainingCompletionService` |
+| **Tick Forward** | Choice 15min/1h/4h/1d/custom → `TimeAdvanceService::advance()` (siehe [tick.md](tick.md)): `StoredClock.advanceSeconds` + `TickEngine.run` + `FleetArrivalService` + `SalvageProcessor` + `TelescopeDiscoveryService` + `ResearchCompletionService` + `CrewTrainingCompletionService` |
 | **Export Log** (T-082d) | Zeigt Pfad + letzte 20 Action-Log-Einträge auf stdout |
 | **Forschung** (T-025) | Cost+Duration-Preview je Node; ein laufendes Research mit ETA; bei Abschluss Level++ |
 | Reset Demo | Drop+Recreate Schema + Re-Seed (+ Log-Backup `.bak`) |
@@ -136,9 +138,8 @@ Session geben.
 
 ## Time-Travel
 
-`AdjustableClock` (im `when@demo:` services-Block als ClockInterface aliased)
-erlaubt deterministisches Vorspulen via `advanceSeconds(int)`. Tick-Forward
-Action ruft `TimeAdvanceService::advance()` auf, das Clock, Tick-Engine und
+`StoredClock::advanceSeconds(int)` erhöht den gespeicherten Offset, 0 und negative
+Werte werden abgelehnt. Die Tick-Forward-Action ruft `TimeAdvanceService::advance()` auf, das Clock, Tick-Engine und
 globale Tick-Services in einem Schritt ausführt.
 
 ## Files
@@ -154,9 +155,8 @@ globale Tick-Services in einem Schritt ausführt.
 - `src/Demo/Service/StateSnapshotter.php` (T-082d, vollständiger Player-Snapshot)
 - `src/Demo/ValueObject/DemoGoal.php` (readonly DTO)
 - `.env.demo` (`DATABASE_URL=sqlite:///var/demo.db`)
-- `config/services.yaml` `when@demo:` Block (ClockInterface=AdjustableClock)
 - `config/bundles.php` (DoctrineFixturesBundle für demo aktiviert)
-- `src/Common/Service/AdjustableClock.php` (advanceSeconds, nullable Constructor)
+- `src/Common/Service/StoredClock.php` (T-199: Uhr mit gespeichertem Offset)
 
 ## Cross-Domain
 

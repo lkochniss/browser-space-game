@@ -65,8 +65,8 @@ geprüft.
 
 - Processor-Reihenfolge ist alphabetisch *(nachgestellt)*, weicht von der früheren Doku ab, kein Test.
 - Kein Nachholen: `+1 Tag` ist ein Tick, Salvage rechnet aber den ganzen Tag.
-- Der Uhr-Offset der Konsole wird nicht gespeichert.
-- `BattleResolver` (Zeilen 67 und 128) umgeht die Uhr.
+- Der Uhr-Offset der Konsole wird nicht gespeichert. *(behoben mit 199)*
+- `BattleResolver` (Zeilen 67 und 128) umgeht die Uhr. *(behoben mit 199, Stellen lagen in `Battle`)*
 - `PlayerStartUpScenario` (Zeilen 60–65) tickt, bevor die Zeit vorgestellt wird.
 
 ## Fehler

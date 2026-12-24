@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tick\Service;
 
-use App\Common\Service\AdjustableClock;
+use App\Common\Exception\InvalidTimeAdvanceException;
+use App\Common\Interface\AdvanceableClockInterface;
 use App\Crew\Service\CrewTrainingCompletionService;
 use App\Discovery\Service\TelescopeDiscoveryService;
 use App\Fleet\Service\FleetArrivalService;
@@ -27,7 +28,7 @@ use App\Tick\ValueObject\TimeAdvanceResult;
 readonly class TimeAdvanceService
 {
     public function __construct(
-        private AdjustableClock $clock,
+        private AdvanceableClockInterface $clock,
         private PlayerRepository $playerRepository,
         private TickEngine $tickEngine,
         private FleetArrivalService $fleetArrival,
@@ -40,6 +41,10 @@ readonly class TimeAdvanceService
 
     public function advance(PlayerId $playerId, int $seconds): TimeAdvanceResult
     {
+        if ($seconds <= 0) {
+            throw InvalidTimeAdvanceException::notPositive($seconds);
+        }
+
         $player = $this->playerRepository->find($playerId)
             ?? throw new PlayerNotFoundException($playerId);
 

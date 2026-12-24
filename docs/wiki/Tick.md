@@ -1,1 +1,1 @@
-[[Rohstoff]]e und [[Bevölkerung]] wachsen pro Tick. Ein Tick ist 15 Minuten lang
+[[Rohstoff]]e und [[Bevölkerung]] wachsen pro Tick. Ein Tick ist 15 Minuten lang. Wie die Uhr läuft, steht unter [[Spielzeit]].

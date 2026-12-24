@@ -9,6 +9,7 @@ use App\Building\ValueObject\BuildingId;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\ClockInterface;
 use App\Common\Interface\CommandBusInterface;
+use App\Common\Model\WorldClock;
 use App\Faction\Service\FactionSeedService;
 use App\Planet\Command\ClaimStartPlanetCommand;
 use App\Planet\ValueObject\PlanetId;
@@ -58,7 +59,12 @@ readonly class DemoSession
      */
     public function findPlayer(): ?Player
     {
-        return $this->loadPlayers()[0] ?? null;
+        $player = $this->loadPlayers()[0] ?? null;
+        if ($player !== null) {
+            $this->addMissingWorldClock();
+        }
+
+        return $player;
     }
 
     public function schemaExists(): bool
@@ -67,13 +73,13 @@ readonly class DemoSession
     }
 
     /**
-     * T-169: Verwirft den ganzen Spielstand (Schema-Drop) und legt Spieler,
-     * Galaxie und Startguthaben neu an.
+     * T-169: Verwirft den ganzen Spielstand (Schema-Drop, auch den Uhr-Offset)
+     * und legt Spieler, Galaxie und Startguthaben neu an.
      */
     public function reset(): Player
     {
         // reset() löscht alle Tabellen: nie auf einer dev- oder prod-Datenbank.
-        if (!in_array($this->kernelEnv, ['demo', 'test'], true)) {
+        if (!$this->mayChangeSchema()) {
             throw new LogicException(sprintf('Demo session must not run in env "%s".', $this->kernelEnv));
         }
 
@@ -94,6 +100,28 @@ readonly class DemoSession
         $this->ensureDemoGalaxyContent();
 
         return $player;
+    }
+
+    private function mayChangeSchema(): bool
+    {
+        return in_array($this->kernelEnv, ['demo', 'test'], true);
+    }
+
+    /**
+     * T-199: Spielstände von vorher haben keine Tabelle für die Weltuhr. Nachrüsten
+     * statt zurücksetzen, der Offset beginnt bei 0.
+     */
+    private function addMissingWorldClock(): void
+    {
+        if (!$this->mayChangeSchema()) {
+            return;
+        }
+
+        $metadata = $this->em->getClassMetadata(WorldClock::class);
+        if ($this->em->getConnection()->createSchemaManager()->tablesExist([$metadata->getTableName()])) {
+            return;
+        }
+        (new SchemaTool($this->em))->createSchema([$metadata]);
     }
 
     /**

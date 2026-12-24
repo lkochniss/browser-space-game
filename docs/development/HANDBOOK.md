@@ -92,8 +92,8 @@ Menüpunkte mit Zahl oder Name wählen. Ein sinnvoller erster Lauf:
 3. `Tick Forward`: die Bauzeit vorspulen.
 4. `Build Building`: `research_lab`, dann `Forschung`: `basic_mining`.
 
-Ein `Tick Forward` ist genau ein Produktions-Tick, egal wie weit die Uhr springt. Die vorgespulte Uhr
-geht beim Beenden verloren. Aktionen werden in `var/demo-log.jsonl` protokolliert.
+Ein `Tick Forward` ist genau ein Produktions-Tick, egal wie weit die Uhr springt. Der Vorsprung
+der Uhr wird gespeichert, erst ein Reset setzt ihn auf 0. Aktionen werden in `var/demo-log.jsonl` protokolliert.
 Details: [reference/demo.md](reference/demo.md).
 
 ## Web und Datenbank

@@ -7,6 +7,7 @@ namespace App\Battle\Service;
 use App\Battle\Exception\InvalidBattleTargetException;
 use App\Battle\Model\Battle;
 use App\Battle\ValueObject\BattleId;
+use App\Common\Interface\ClockInterface;
 use App\Fleet\Model\Fleet;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FleetId;
@@ -27,6 +28,7 @@ readonly class StartBattleCommandService
         private FleetRepository $fleetRepo,
         private PlanetRepository $planetRepo,
         private BattleResolver $resolver,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -75,6 +77,7 @@ readonly class StartBattleCommandService
             id: BattleId::generate(),
             attacker: $attacker->getPlayer(),
             attackerFleet: $attacker,
+            startedAt: $this->clock->now(),
             defenderFleet: $defenderFleet,
             defenderPlanet: $defenderPlanet,
             location: $location,

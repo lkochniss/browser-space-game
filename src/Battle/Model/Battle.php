@@ -33,9 +33,6 @@ class Battle
     #[ORM\Column(name: 'rounds', type: 'integer', options: ['default' => 0])]
     private int $rounds = 0;
 
-    #[ORM\Column(name: 'started_at', type: 'datetime_immutable')]
-    private DateTimeImmutable $startedAt;
-
     #[ORM\Column(name: 'ended_at', type: 'datetime_immutable', nullable: true)]
     private ?DateTimeImmutable $endedAt = null;
 
@@ -52,6 +49,9 @@ class Battle
         #[ORM\JoinColumn(name: 'attacker_fleet_id', referencedColumnName: 'id', nullable: true)]
         private ?Fleet $attackerFleet,
 
+        #[ORM\Column(name: 'started_at', type: 'datetime_immutable')]
+        private DateTimeImmutable $startedAt,
+
         #[ORM\ManyToOne(targetEntity: Fleet::class)]
         #[ORM\JoinColumn(name: 'defender_fleet_id', referencedColumnName: 'id', nullable: true)]
         private ?Fleet $defenderFleet = null,
@@ -64,7 +64,6 @@ class Battle
         #[ORM\JoinColumn(name: 'location_system_id', referencedColumnName: 'id', nullable: true)]
         private ?SolarSystem $location = null,
     ) {
-        $this->startedAt = new DateTimeImmutable();
     }
 
     public function getId(): BattleId
@@ -122,9 +121,9 @@ class Battle
         ++$this->rounds;
     }
 
-    public function endWith(BattleStatus $status, ?DateTimeImmutable $now = null): void
+    public function endWith(BattleStatus $status, DateTimeImmutable $now): void
     {
         $this->status = $status;
-        $this->endedAt = $now ?? new DateTimeImmutable();
+        $this->endedAt = $now;
     }
 }

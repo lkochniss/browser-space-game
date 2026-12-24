@@ -12,9 +12,28 @@ description: "Ist-Stand: Tick-System"
 via `_instanceof`-Tag + `tagged_iterator app.tick_processor`) und ruft pro Player-
 Planet `processor->process(planet, $now)`.
 
-`$now = gameState.getClock()->now()`. ClockInterface ist alias to:
-- `SystemClock` (default, prod/dev)
-- `AdjustableClock` (demo/test, time-travel via `advanceSeconds(int)`)
+`$now = gameState.getClock()->now()`. Welche Uhr das ist, steht unter [Weltuhr](#weltuhr-t-199).
+
+## Weltuhr (T-199)
+
+Spielzeit = echte Zeit + gespeicherter Offset. Sie läuft weiter, während das Spiel geschlossen ist.
+
+| Klasse | Umgebung | Verhalten |
+|--------|----------|-----------|
+| `StoredClock` | demo, dev, prod | `SystemClock` plus Offset aus Tabelle `world_clock` (eine Zeile, `id = 1`, `offset_seconds`) |
+| `AdjustableClock` | test, Simulation | steht im Speicher still, bis sie vorgespult wird |
+| `SystemClock` | nur innerhalb von `StoredClock` | echte Zeit |
+
+- Services lesen die Zeit über `ClockInterface`. Vorspulen geht über `AdvanceableClockInterface`, nur
+  `TimeAdvanceService` nutzt es. Beide Aliase in `config/services.yaml` müssen auf dasselbe Objekt zeigen.
+- Models holen keine Zeit, sie bekommen `$now` übergeben. Ausnahme vom Prinzip Spielzeit: Zeitstempel im
+  Action-Log (`DemoActionLogger`) sind bewusst echte Zeit.
+- Der Offset wird bei jedem `now()` gelesen und per `UPDATE ... offset + n` atomar erhöht, weil Konsole und
+  Web denselben Spielstand nutzen. Zwei `now()`-Aufrufe können deshalb verschiedene Werte liefern: innerhalb
+  einer Berechnung `$now` einmal holen und weiterreichen.
+- Keine Zeile oder keine Tabelle bedeutet Offset 0. Die Zeile entsteht beim ersten Vorspulen.
+- Vorspulen über das Jahr 9000 hinaus wird abgelehnt, weil die Datenbank nur vierstellige Jahre speichert.
+- Der Offset wird vor dem Tick gespeichert. Bricht der Tick ab, bleibt die Uhr trotzdem vorgespult.
 
 ## Tick-Reihenfolge (Ist-Stand)
 
@@ -44,13 +63,14 @@ Das Zielmodell (Weltuhr, nummerierte Ticks, Echtzeit-Aufträge) steht im
 einzige Einstieg, um die Zeit vorzuspulen. Demo-CLI (Tick Forward) und Web rufen
 ihn gleich auf. Er führt in fester Reihenfolge aus:
 
-1. `AdjustableClock::advanceSeconds()`
+1. `AdvanceableClockInterface::advanceSeconds()`
 2. `TickEngine::run()` (Processors, siehe oben)
 3. die globalen Tick-Services unten
 4. liefert `TimeAdvanceResult` (Uhrzeit und Zähler je Service)
 
 Ein Aufruf ist genau ein Produktions-Tick, egal wie viele Sekunden vergehen.
 Der Spieler wird per ID geladen (`PlayerNotFoundException`, wenn er fehlt).
+0 oder negative Sekunden lehnt der Service mit `InvalidTimeAdvanceException` ab, bevor sich etwas ändert.
 
 ## Globale Tick-Services (NICHT TickProcessorInterface)
 
@@ -80,7 +100,9 @@ Alle Services laufen im `TimeAdvanceService`, nicht im Command:
 - `src/Tick/Interface/TickProcessorInterface.php`
 - `src/Tick/Processor/*Processor.php` (7 Processors)
 - `src/Tick/Policy/BasicResourceExtractionPolicy.php` (Mining-Hook für T-151)
-- `src/Common/Service/{SoftCapConfig,Randomizer,AdjustableClock,SystemClock}.php`
+- `src/Common/Service/{SoftCapConfig,Randomizer,StoredClock,AdjustableClock,SystemClock}.php`
+- `src/Common/Interface/{ClockInterface,AdvanceableClockInterface}.php`
+- `src/Common/Model/WorldClock.php` (nur Schema der Tabelle `world_clock`)
 - `src/GameState/Model/GameState.php` (Player + Clock-Wrapper)
 
 ## Cross-Domain

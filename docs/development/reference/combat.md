@@ -89,7 +89,7 @@ Replay) kann das ergänzen.
   - Attacker-Fleet non-empty
   - Defender-Fleet non-empty (wenn gesetzt)
   - Attacker + Defender im selben SolarSystem
-- Persist Battle-Entity (status=RUNNING)
+- Persist Battle-Entity (status=RUNNING, `startedAt` aus `ClockInterface`)
 - Synchron `BattleResolver::resolve($battle)` aufrufen
 
 ## Captain-Skill-Trees (T-104b)

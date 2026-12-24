@@ -2,11 +2,15 @@
 
 namespace App\Common\Service;
 
+use App\Common\Interface\AdvanceableClockInterface;
 use App\Common\Interface\ClockInterface;
 use DateInterval;
 use DateTimeImmutable;
 
-class AdjustableClock implements ClockInterface
+/**
+ * Stehende Uhr im Speicher für Tests und Simulation. Das Spiel nutzt StoredClock.
+ */
+class AdjustableClock implements AdvanceableClockInterface
 {
     private DateTimeImmutable $currentTime;
 

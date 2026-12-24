@@ -32,9 +32,14 @@ services:
         arguments:
             $container: '@service_container'
 
-    # T-062: Default Clock = SystemClock (Wall-Clock). Tests/Scenario können überschreiben.
+    # T-199: Weltuhr = echte Zeit + gespeicherter Offset, in allen Umgebungen außer test.
+    # Beide Interfaces müssen auf dasselbe Objekt zeigen.
+    App\Common\Service\StoredClock:
+        public: true
     App\Common\Interface\ClockInterface:
-        alias: App\Common\Service\SystemClock
+        alias: App\Common\Service\StoredClock
+    App\Common\Interface\AdvanceableClockInterface:
+        alias: App\Common\Service\StoredClock
 
     App\Simulation\Scenario\:
         resource: '../src/Simulation/Scenario/*'
@@ -61,10 +66,6 @@ services:
 
     # T-016: SalvageProcessor (globaler Tick-Service analog FleetArrivalService).
     App\Ship\Service\SalvageProcessor:
-        public: true
-
-    # T-082: AdjustableClock public, damit Demo-Command direkt advance kann.
-    App\Common\Service\AdjustableClock:
         public: true
 
     # T-018: TelescopeDiscoveryService — Demo-Command und Tick-Loop greifen direkt zu.
@@ -101,23 +102,14 @@ services:
 
     # add more service definitions when explicit configuration is needed
 
-when@demo:
-    services:
-        # T-082 Demo-Env: ClockInterface ist AdjustableClock (Time-Travel via advance).
-        # Default-Constructor setzt now() — Demo-Command kann via reset() überschreiben.
-        App\Common\Service\AdjustableClock:
-            public: true
-        App\Common\Interface\ClockInterface:
-            alias: App\Common\Service\AdjustableClock
-    # please note that last definitions always *replace* previous ones
-
 when@test:
     services:
         # T-025 Tests: ClockInterface ist AdjustableClock damit Wallclock-Mechaniken
         # (Construction, Research, Salvage etc.) deterministisch via advanceSeconds()
-        # getestet werden können. Default-Konstruktor setzt now() — verhält sich wie
-        # SystemClock bis ein Test explizit advanced.
+        # getestet werden können. Default-Konstruktor setzt now(), die Uhr steht bis ein Test explizit advanced.
         App\Common\Service\AdjustableClock:
             public: true
         App\Common\Interface\ClockInterface:
+            alias: App\Common\Service\AdjustableClock
+        App\Common\Interface\AdvanceableClockInterface:
             alias: App\Common\Service\AdjustableClock
