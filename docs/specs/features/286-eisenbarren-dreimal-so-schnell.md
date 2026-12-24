@@ -34,8 +34,8 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Eine Eisenschmelze liefert je Stufe und Tick 3 Barren, Eingangsmaterial im bisherigen Verhältnis (Test)
-- [ ] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
+- [x] Eine Eisenschmelze liefert je Stufe und Tick 3 Barren, Eingangsmaterial im bisherigen Verhältnis (Test)
+- [x] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
 
 ## Manual Verification
 
@@ -57,7 +57,11 @@ None
 
 ## Status
 
-`In QA`
+`Done`
+
+## Learnings
+
+- 2026-12-24 · qa · pitfall · RefinementRecipe.inputs zählen je erzeugter Einheit, nicht je outputAmount.
 
 ## Progress Log
 
@@ -65,3 +69,5 @@ None
 - 2026-12-24 17:58 · Draft → Ready · from playthroughs
 - 2026-12-24 18:04 · Ready → In Progress
 - 2026-12-24 18:04 · In Progress → In QA · dev done, 1224 green
+- 2026-12-24 18:06 · In QA → In Acceptance
+- 2026-12-24 18:06 · In Acceptance → Done

@@ -9,7 +9,7 @@ use App\Building\ValueObject\BuildingType;
 readonly class RefinementRecipe
 {
     /**
-     * @param array<string, int> $inputs Map ResourceType.value → amount required per outputAmount
+     * @param array<string, int> $inputs Map ResourceType.value → amount consumed per output unit
      */
     public function __construct(
         public ResourceType $output,

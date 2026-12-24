@@ -34,9 +34,9 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Beim Kolonisieren wandern zusätzlich 50 Eisen mit; bei Eis und Ozean weitere 100, Gasriese 200, Wüste 400 (Test)
-- [ ] Die Farm vor der Eisenmine zu bauen führt nicht in eine Sackgasse (Test)
-- [ ] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
+- [x] Beim Kolonisieren wandern zusätzlich 50 Eisen mit; bei Eis und Ozean weitere 100, Gasriese 200, Wüste 400 (Test)
+- [x] Die Farm vor der Eisenmine zu bauen führt nicht in eine Sackgasse (Test)
+- [x] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
 
 ## Manual Verification
 
@@ -58,7 +58,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Progress Log
 
@@ -66,3 +66,5 @@ None
 - 2026-12-24 17:58 · Draft → Ready · from playthroughs
 - 2026-12-24 18:04 · Ready → In Progress
 - 2026-12-24 18:04 · In Progress → In QA · dev done, 1224 green
+- 2026-12-24 18:06 · In QA → In Acceptance
+- 2026-12-24 18:06 · In Acceptance → Done

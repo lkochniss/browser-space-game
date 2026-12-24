@@ -34,9 +34,9 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] HUB-Bau und -Ausbau binden keine Bevölkerung, auch bestehende Spielstände geraten nicht ins Minus (Test)
-- [ ] Bei voller Versorgung erreicht die Bevölkerung die Grenze genau (Test)
-- [ ] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
+- [x] HUB-Bau und -Ausbau binden keine Bevölkerung, auch bestehende Spielstände geraten nicht ins Minus (Test)
+- [x] Bei voller Versorgung erreicht die Bevölkerung die Grenze genau (Test)
+- [x] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
 
 ## Manual Verification
 
@@ -58,7 +58,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Progress Log
 
@@ -66,3 +66,5 @@ None
 - 2026-12-24 17:58 · Draft → Ready · from playthroughs
 - 2026-12-24 18:04 · Ready → In Progress
 - 2026-12-24 18:04 · In Progress → In QA · dev done, 1224 green
+- 2026-12-24 18:06 · In QA → In Acceptance
+- 2026-12-24 18:06 · In Acceptance → Done
