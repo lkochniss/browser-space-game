@@ -10,42 +10,36 @@ use App\Building\Model\Building;
 use App\Building\Service\BuildBuildingCommandService;
 use App\Building\Service\BuildingCostConfig;
 use App\Building\Service\BuildingUnlockConfig;
-use App\Building\ValueObject\BuildingId;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandBusInterface;
-use App\Common\Service\AdjustableClock;
+use App\Common\Interface\ClockInterface;
 use App\Demo\Service\DemoActionLogger;
 use App\Demo\Service\DemoGoalChecker;
+use App\Demo\Service\DemoSession;
 use App\Demo\Service\StateSnapshotter;
 use App\Discovery\Repository\PlayerSystemDiscoveryRepository;
-use App\Discovery\Service\TelescopeDiscoveryService;
 use App\Research\Command\StartResearchCommand;
 use App\Research\Repository\ActiveResearchRepository;
 use App\Research\Repository\PlayerResearchRepository;
-use App\Research\Service\ResearchCompletionService;
 use App\Research\Service\ResearchDurationConfig;
 use App\Research\Service\ResearchTree;
-use App\Faction\Service\FactionSeedService;
 use App\Fleet\Command\CreateFleetCommand;
 use App\Fleet\Command\DisbandFleetCommand;
 use App\Fleet\Command\MoveFleetCommand;
 use App\Fleet\Repository\FleetRepository;
-use App\Fleet\Service\FleetArrivalService;
 use App\Fleet\ValueObject\FleetStatus;
-use App\GameState\Model\GameState;
+use App\GameState\Service\PlayerStatusService;
 use App\POI\Model\AsteroidField;
 use App\POI\Model\DebrisField;
 use App\POI\Model\Nebula;
 use App\POI\Model\SpaceStation;
 use App\POI\Model\Wormhole;
 use App\POI\Repository\PoiRepository;
-use App\Planet\Command\ClaimStartPlanetCommand;
 use App\Planet\Command\ColonizePlanetCommand;
 use App\Planet\Repository\PlanetRepository;
 use App\Probe\Service\ProbeCostConfig;
 use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
-use App\Player\ValueObject\PlayerId;
 use App\Probe\Command\BuildProbeCommand;
 use App\Probe\ValueObject\ProbeType;
 use App\Resource\ValueObject\ResourceType;
@@ -55,17 +49,13 @@ use App\Ship\Command\StartSalvageCommand;
 use App\Ship\Command\StopSalvageCommand;
 use App\Ship\Command\UnloadCargoCommand;
 use App\Ship\Repository\ShipRepository;
-use App\Ship\Service\SalvageProcessor;
 use App\Ship\Service\ShipCostConfig;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\Repository\SolarSystemRepository;
 use App\SolarSystem\ValueObject\SolarSystemId;
-use App\POI\ValueObject\PoiId;
 use App\Resource\Model\Resource;
-use App\Tick\Engine\TickEngine;
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\Tools\SchemaTool;
+use App\Tick\Service\TimeAdvanceService;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -100,40 +90,33 @@ class InteractiveDemoCommand extends Command
     private ?Player $pendingPlayerSwap = null;
 
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly AdjustableClock $clock,
+        private readonly DemoSession $demoSession,
+        private readonly TimeAdvanceService $timeAdvance,
+        private readonly PlayerStatusService $statusService,
+        private readonly ClockInterface $clock,
         private readonly PlayerRepository $playerRepository,
         private readonly PlanetRepository $planetRepository,
         private readonly ShipRepository $shipRepository,
         private readonly FleetRepository $fleetRepository,
         private readonly PoiRepository $poiRepository,
         private readonly SolarSystemRepository $solarSystemRepository,
-        private readonly FactionSeedService $factionSeed,
         private readonly CommandBusInterface $bus,
-        private readonly TickEngine $tickEngine,
-        private readonly FleetArrivalService $fleetArrival,
-        private readonly SalvageProcessor $salvageProcessor,
         private readonly BuildingCostConfig $buildingCostConfig,
         private readonly ShipCostConfig $shipCostConfig,
         private readonly \App\Ship\Service\ShipCargoVolumeConfig $shipCargoVolumeConfig,
         private readonly ProbeCostConfig $probeCostConfig,
         private readonly DemoGoalChecker $goalChecker,
-        private readonly TelescopeDiscoveryService $telescopeDiscovery,
         private readonly PlayerSystemDiscoveryRepository $discoveryRepository,
         private readonly DemoActionLogger $logger,
         private readonly StateSnapshotter $snapshotter,
         private readonly ResearchTree $researchTree,
         private readonly ResearchDurationConfig $researchDurationConfig,
         private readonly \App\Research\Service\StartResearchCommandService $startResearchService,
-        private readonly ResearchCompletionService $researchCompletion,
-        private readonly \App\Crew\Service\CrewTrainingCompletionService $crewTrainingCompletion,
         private readonly \App\Crew\Repository\CrewRepository $crewRepository,
         private readonly PlayerResearchRepository $playerResearchRepository,
         private readonly ActiveResearchRepository $activeResearchRepository,
         private readonly BuildBuildingCommandService $buildService,
         private readonly BuildingUnlockConfig $unlockConfig,
-        private readonly \App\Building\Service\BuildQueueCapCalculator $queueCapCalculator,
-        private readonly \App\Planet\Service\PlayerPlanetCapCalculator $planetCapCalculator,
         #[Autowire('%kernel.environment%')]
         private readonly string $kernelEnv,
         #[Autowire('%kernel.project_dir%')]
@@ -195,12 +178,6 @@ class InteractiveDemoCommand extends Command
 
         $reset = (bool) $input->getOption('reset');
         $player = $this->setupSession($io, $reset);
-
-        if ($player === null) {
-            $io->error('Could not initialize demo session.');
-
-            return Command::FAILURE;
-        }
 
         $io->success(sprintf('Demo started for Player %s (Clock: %s)', $player->getId(), $this->clock->now()->format('Y-m-d H:i:s')));
 
@@ -319,25 +296,16 @@ class InteractiveDemoCommand extends Command
         ];
     }
 
-    private function setupSession(SymfonyStyle $io, bool $reset): ?Player
+    private function setupSession(SymfonyStyle $io, bool $reset): Player
     {
-        $tool = new SchemaTool($this->em);
-        $metadata = $this->em->getMetadataFactory()->getAllMetadata();
+        $schemaExists = $this->demoSession->schemaExists();
+        $player = $this->demoSession->findPlayer();
 
-        // Schema-Existence-Check: probiere PlayerRepository::findAll, fang DBAL-Error.
-        $players = [];
-        $schemaExists = true;
-        try {
-            $players = $this->playerRepository->findAll();
-        } catch (\Throwable) {
-            $schemaExists = false;
-        }
-
-        if ($reset || !$schemaExists || count($players) === 0) {
+        if ($reset || $player === null) {
             $io->section('Setup');
             if (!$schemaExists) {
                 $io->text('Schema does not exist, creating...');
-            } elseif (count($players) > 0) {
+            } elseif ($player !== null) {
                 $io->text('Resetting demo state...');
             } else {
                 $io->text('First-time setup, creating fresh demo state...');
@@ -348,94 +316,53 @@ class InteractiveDemoCommand extends Command
                 $io->text(sprintf('Previous demo-log backed up to %s', basename($backup)));
             }
 
-            return $this->bootstrapFreshPlayer($schemaExists);
+            return $this->demoSession->reset();
         }
 
         // Resume existing
-        $io->note(sprintf('Resuming with existing player %s. Use --reset for fresh state.', $players[0]->getId()));
-
-        return $players[0];
-    }
-
-    /**
-     * T-169: Zentrale Bootstrap-Routine — wird von setupSession (initial + --reset)
-     * und resetSession (Menu-Action) genutzt damit Buff + Galaxy-Garantie konsistent
-     * angewendet werden.
-     */
-    private function bootstrapFreshPlayer(bool $schemaExists): ?Player
-    {
-        $tool = new SchemaTool($this->em);
-        $metadata = $this->em->getMetadataFactory()->getAllMetadata();
-        if ($schemaExists) {
-            $tool->dropSchema($metadata);
-        }
-        $tool->createSchema($metadata);
-        $this->factionSeed->seed();
-
-        $playerId = PlayerId::generate();
-        $planetId = \App\Planet\ValueObject\PlanetId::generate();
-        $this->bus->dispatch(new ClaimStartPlanetCommand($playerId, $planetId));
-
-        $player = $this->playerRepository->find($playerId);
-        if ($player === null) {
-            return null;
-        }
-        $this->applyDemoBuff($player);
-        $this->ensureDemoGalaxyContent();
+        $io->note(sprintf('Resuming with existing player %s. Use --reset for fresh state.', $player->getId()));
 
         return $player;
     }
 
     private function showStatus(SymfonyStyle $io, Player $player): bool
     {
-        $io->section(sprintf('Status — Player %s — Clock: %s', $player->getId(), $this->clock->now()->format('Y-m-d H:i:s')));
+        $status = $this->statusService->getStatus($player->getId());
 
-        $planetCap = $this->planetCapCalculator->compute($player);
-        $planetUsed = $this->planetCapCalculator->currentUsage($player);
-        $io->text(sprintf('Planets: <info>%d/%d</info>', $planetUsed, $planetCap));
+        $io->section(sprintf('Status — Player %s — Clock: %s', $status->playerId, $status->now->format('Y-m-d H:i:s')));
+        $io->text(sprintf('Planets: <info>%d/%d</info>', $status->planetsUsed, $status->planetCap));
 
-        foreach ($player->getPlanets() as $planet) {
-            $sys = $planet->getSolarSystem();
+        foreach ($status->planets as $planet) {
             $io->text(sprintf(
                 '<info>Planet</info> %s [%s/%s] in %s',
-                $planet->getId(),
-                $planet->getType()->value,
-                $planet->getSize()->value,
-                $sys?->getName() ?? '<no-system>',
+                $planet->id,
+                $planet->type->value,
+                $planet->size->value,
+                $planet->systemName ?? '<no-system>',
             ));
+            $io->text(sprintf('  Pop: %d/%d (assigned %d)', $planet->populationTotal, $planet->populationCap, $planet->populationAssigned));
 
-            $pop = $planet->getPopulation();
-            $io->text(sprintf('  Pop: %d/%d (assigned %d)', $pop->getTotal(), $pop->getCap(), $pop->getAssigned()));
-
-            if (!$planet->getResources()->isEmpty()) {
+            if ($planet->resources !== []) {
                 $resourceLines = [];
-                foreach ($planet->getResources() as $r) {
-                    $resourceLines[] = sprintf('%s=%d', $r->getType()->value, $r->getAmount());
+                foreach ($planet->resources as $type => $amount) {
+                    $resourceLines[] = sprintf('%s=%d', $type, $amount);
                 }
                 $io->text('  Resources: ' . implode(', ', $resourceLines));
             }
 
-            if (!$planet->getBuildings()->isEmpty()) {
+            if ($planet->buildings !== []) {
                 $bLines = [];
-                foreach ($planet->getBuildings() as $b) {
-                    $ready = $b->isReady($this->clock->now()) ? 'ready' : 'building';
-                    $bLines[] = sprintf('%s L%d (%s)', $b->getType()->value, $b->getLevel(), $ready);
+                foreach ($planet->buildings as $b) {
+                    $bLines[] = sprintf('%s L%d (%s)', $b->type->value, $b->level, $b->ready ? 'ready' : 'building');
                 }
                 $io->text('  Buildings: ' . implode(', ', $bLines));
             }
-            // T-094 + T-094c: Bau-Queue Auslastung (Cap dynamisch via HQ-Level)
-            $now = $this->clock->now();
-            $active = $planet->countActiveBuildJobs($now);
-            $io->text(sprintf('  Build-Queue: %d/%d', $active, $this->queueCapCalculator->compute($planet, $player, $now)));
-            // T-171: Slot-Auslastung
-            $io->text(sprintf('  Building-Slots: %d/%d', $planet->getBuildingSlotsUsed(), $planet->getBuildingSlotCap()));
-            // T-065: Power-Bilanz mit Throttle-Tag bei Unter-Versorgung
-            $produced = $planet->getPowerProduced($now);
-            $consumed = $planet->getPowerConsumed($now);
-            $ratio = $planet->getPowerThrottleRatio($now);
-            $powerLine = sprintf('  Power: %d/%d (ratio %.2f)', $produced, $consumed, $ratio);
-            if ($ratio < 1.0) {
-                $powerLine .= sprintf(' <fg=red>[POWER LOW — ratio %.2f]</>', $ratio);
+            $io->text(sprintf('  Build-Queue: %d/%d', $planet->buildQueueUsed, $planet->buildQueueCap));
+            $io->text(sprintf('  Building-Slots: %d/%d', $planet->buildingSlotsUsed, $planet->buildingSlotCap));
+            // T-065: Throttle-Tag bei Unter-Versorgung
+            $powerLine = sprintf('  Power: %d/%d (ratio %.2f)', $planet->powerProduced, $planet->powerConsumed, $planet->powerRatio);
+            if ($planet->isPowerLow()) {
+                $powerLine .= sprintf(' <fg=red>[POWER LOW — ratio %.2f]</>', $planet->powerRatio);
             }
             $io->text($powerLine);
         }
@@ -1107,35 +1034,26 @@ class InteractiveDemoCommand extends Command
             'custom seconds' => (int) $io->ask('Seconds', '900'),
             default => 0,
         };
-        $this->clock->advanceSeconds($seconds);
-
-        // Resolve Tick
-        $gs = new GameState(player: $player, clock: $this->clock);
-        $this->tickEngine->run($gs);
-        $arrived = $this->fleetArrival->resolveArrivedFleets();
-        $salvaged = $this->salvageProcessor->runTick();
-        $discovered = $this->telescopeDiscovery->runTickForPlayer($player);
-        $researchDone = $this->researchCompletion->runTickForPlayer($player);
-        $crewTrained = $this->crewTrainingCompletion->runTick();
+        $result = $this->timeAdvance->advance($player->getId(), $seconds);
 
         $this->lastActionParams = [
             'advance_seconds' => $seconds,
-            'fleets_arrived' => $arrived,
-            'salvages_processed' => $salvaged,
-            'systems_discovered' => $discovered,
-            'research_completed' => $researchDone,
-            'crew_trained' => $crewTrained,
+            'fleets_arrived' => $result->fleetsArrived,
+            'salvages_processed' => $result->salvagesProcessed,
+            'systems_discovered' => $result->systemsDiscovered,
+            'research_completed' => $result->researchCompleted,
+            'crew_trained' => $result->crewTrained,
         ];
 
         $io->success(sprintf(
             'Tick advanced by %ds — Clock: %s | Fleets arrived: %d | Salvages: %d | Discovered: %d | Research-done: %d | Crew-trained: %d',
             $seconds,
-            $this->clock->now()->format('Y-m-d H:i:s'),
-            $arrived,
-            $salvaged,
-            $discovered,
-            $researchDone,
-            $crewTrained,
+            $result->now->format('Y-m-d H:i:s'),
+            $result->fleetsArrived,
+            $result->salvagesProcessed,
+            $result->systemsDiscovered,
+            $result->researchCompleted,
+            $result->crewTrained,
         ));
 
         return true;
@@ -1504,12 +1422,7 @@ class InteractiveDemoCommand extends Command
         if ($backup !== null) {
             $io->text(sprintf('Previous demo-log backed up to %s', basename($backup)));
         }
-        $newPlayer = $this->bootstrapFreshPlayer(schemaExists: true);
-        if ($newPlayer === null) {
-            $io->error('Reset failed — no new player could be bootstrapped.');
-
-            return false;
-        }
+        $newPlayer = $this->demoSession->reset();
         // T-169: signalisiere Main-Loop, dass der referenzierte $player ungültig
         // ist und durch den frisch erzeugten ersetzt werden muss.
         $this->pendingPlayerSwap = $newPlayer;
@@ -1521,139 +1434,6 @@ class InteractiveDemoCommand extends Command
         $io->success(sprintf('Demo state reset. Neuer Player %s.', $newPlayer->getId()));
 
         return true;
-    }
-
-    /**
-     * T-082b/T-082e: Start-Planet bekommt Hub L1 + großzügigen Resource-Buff.
-     *
-     * Day-1 soll flüssig spielbar sein: Tier-0-Bauten + erste Forschung möglich
-     * ohne Mining-Tick abzuwarten + ohne Wasser/Nahrung-Sorge. Long-term-Survival
-     * via T-097a Renewable-Producer.
-     */
-    private function applyDemoBuff(Player $player): void
-    {
-        $startPlanet = $player->getPlanets()->first();
-        if ($startPlanet === false) {
-            return;
-        }
-
-        $now = $this->clock->now();
-        // T-172: HQ wird via ClaimStartPlanet auto-built. Demo-Buff legt zusätzlich
-        // 1 HUB L1 als Wohnsiedlung an → Pop-Cap-Boost für Day-1.
-        $hub = new Building(BuildingId::generate(), BuildingType::HUB, 1);
-        $hub->setFinishedAt($now);
-        $startPlanet->addBuilding($hub, $now);
-
-        // T-082e Resource-Buff für Day-1-Komfort:
-        //   IRON_ORE   3000 — Tier-0-Bauten + Upgrades + Forschung
-        //   COAL        800 — HUB/Forschung-Cost-Buffer
-        //   COPPER_ORE  400 — RESEARCH_LAB + astronomy/shipbuilding/recycling
-        //   SILICON     300 — RESEARCH_LAB + ftl_tier_1
-        //   IRON_BAR    200 — shipbuilding-Forschung-Cost-Anteil
-        //   W/F/O      1500 — ~30 Ticks Buffer bei 50 Pop, deckt bis Producer steht
-        $boosts = [
-            ResourceType::IRON_ORE->value => 3000,
-            ResourceType::COAL->value => 800,
-            ResourceType::COPPER_ORE->value => 400,
-            ResourceType::SILICON->value => 300,
-            ResourceType::IRON_BAR->value => 200,
-            ResourceType::WATER->value => 1500,
-            ResourceType::FOOD->value => 1500,
-            ResourceType::OXYGEN->value => 1500,
-        ];
-        foreach ($boosts as $resVal => $amount) {
-            $type = ResourceType::from($resVal);
-            try {
-                $startPlanet->getResource($type)->setAmount($amount);
-            } catch (\Throwable) {
-                $startPlanet->ensureResource($type)->setAmount($amount);
-            }
-        }
-
-        $this->em->flush();
-    }
-
-    /**
-     * T-082b: garantiert mindestens 1 AsteroidField + 1 Wormhole-Pair in der
-     * Galaxy (für Salvage- und Travel-Demo). Falls Galaxy-Init bereits welche
-     * generiert hat, no-op.
-     */
-    private function ensureDemoGalaxyContent(): void
-    {
-        $systems = $this->solarSystemRepository->findAll();
-        if (count($systems) < 2) {
-            return;
-        }
-
-        $hasAsteroid = false;
-        $hasWormhole = false;
-        $hasDebris = false;
-        foreach ($this->poiRepository->findAll() as $poi) {
-            if ($poi instanceof AsteroidField) {
-                $hasAsteroid = true;
-            }
-            if ($poi instanceof Wormhole) {
-                $hasWormhole = true;
-            }
-            if ($poi instanceof DebrisField) {
-                $hasDebris = true;
-            }
-        }
-
-        if (!$hasAsteroid) {
-            // Asteroid auf erstem System (= Heimat-System)
-            $asteroid = new AsteroidField(
-                id: PoiId::generate(),
-                solarSystem: $systems[0],
-                name: 'Demo Asteroid Belt',
-                contents: [
-                    ResourceType::IRON_ORE->value => 2000,
-                    ResourceType::COAL->value => 1000,
-                ],
-            );
-            $systems[0]->addPoi($asteroid);
-            $this->em->persist($asteroid);
-        }
-
-        if (!$hasDebris) {
-            // T-021: kleines DebrisField im Heim-System für Recycling-Demo
-            $debris = new DebrisField(
-                id: PoiId::generate(),
-                solarSystem: $systems[0],
-                name: 'Demo Schlachtfeld',
-                contents: [
-                    ResourceType::DEBRIS_LOW->value => 6,
-                    ResourceType::DEBRIS_MEDIUM->value => 3,
-                ],
-            );
-            $systems[0]->addPoi($debris);
-            $this->em->persist($debris);
-        }
-
-        if (!$hasWormhole) {
-            // Wormhole-Pair zwischen System 0 und letztem System
-            $sysA = $systems[0];
-            $sysB = $systems[count($systems) - 1];
-            $whA = new Wormhole(
-                id: PoiId::generate(),
-                solarSystem: $sysA,
-                name: sprintf('Wurmloch %s ↔ %s', $sysA->getName(), $sysB->getName()),
-                requiredTechSlug: 'ftl_warp',
-            );
-            $whB = new Wormhole(
-                id: PoiId::generate(),
-                solarSystem: $sysB,
-                name: sprintf('Wurmloch %s ↔ %s', $sysB->getName(), $sysA->getName()),
-                requiredTechSlug: 'ftl_warp',
-            );
-            $whA->pairWith($whB);
-            $sysA->addPoi($whA);
-            $sysB->addPoi($whB);
-            $this->em->persist($whA);
-            $this->em->persist($whB);
-        }
-
-        $this->em->flush();
     }
 
     private function choosePlayerPlanet(SymfonyStyle $io, Player $player): ?\App\Planet\Model\Planet
