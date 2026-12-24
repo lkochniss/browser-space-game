@@ -6,7 +6,6 @@ namespace App\Demo\Command;
 
 use App\Building\Command\BuildBuildingCommand;
 use App\Building\Command\UpgradeBuildingCommand;
-use App\Building\Model\Building;
 use App\Building\Service\BuildBuildingCommandService;
 use App\Building\Service\BuildingCostConfig;
 use App\Building\Service\BuildingUnlockConfig;

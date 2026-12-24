@@ -49,7 +49,7 @@ alle anderen Services bekommen die Spieler-ID.
 
 | Action | Backing-Command/Service |
 |--------|-------------------------|
-| Status | `PlayerStatusService` (Planet, Resources, Pop, Buildings, Ships, Fleets, POIs) |
+| Status | `PlayerStatusService` (Planet, Resources, Pop, Buildings); Ships, Fleets, POIs liest der Command noch aus den Repositories |
 | **Goals** (T-082c) | `DemoGoalChecker` — 5 Mini-Quests mit ✓/✗ |
 | Galaxy Overview | `SolarSystemRepository` filterd auf entdeckte (T-018) |
 | Cancel Build | `CancelBuildCommand` |
