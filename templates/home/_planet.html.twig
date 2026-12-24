@@ -103,6 +103,9 @@
                                     {{ building.level > 1 ? 'Ausbau' : 'Neubau' }} fertig am {{ building.finishedAt|date }}
                                 {% endif %}
                             </p>
+                            {% if building.remainingLabel is not null %}
+                                <p class="text-sm text-muted">Restzeit: <span data-remaining>{{ building.remainingLabel }}</span></p>
+                            {% endif %}
                             {% if options.upgrades[building.id] is defined %}
                                 <details data-upgrade>
                                     <summary class="cursor-pointer text-accent">Ausbau</summary>

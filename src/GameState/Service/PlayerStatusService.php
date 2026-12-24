@@ -73,6 +73,7 @@ readonly class PlayerStatusService
                 finishedAt: $building->getFinishedAt(),
                 storageKinds: $building->getStorageKinds(),
                 demolishAt: $building->getDemolishAt(),
+                remainingSeconds: $this->secondsUntil($building->getDemolishAt() ?? $building->getFinishedAt(), $now),
             );
         }
 
@@ -115,5 +116,12 @@ readonly class PlayerStatusService
             ),
             supplyWarnings: $this->supplyForecast->getWarnings($planet, $now),
         );
+    }
+
+    private function secondsUntil(?DateTimeImmutable $end, DateTimeImmutable $now): ?int
+    {
+        $seconds = ($end?->getTimestamp() ?? 0) - $now->getTimestamp();
+
+        return $seconds > 0 ? $seconds : null;
     }
 }

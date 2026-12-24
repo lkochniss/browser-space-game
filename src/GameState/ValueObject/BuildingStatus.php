@@ -21,6 +21,13 @@ readonly class BuildingStatus
         public array $storageKinds = [],
         /** Ende des laufenden Abrisses (T-261). */
         public ?DateTimeImmutable $demolishAt = null,
+        /** T-201: Sekunden bis zum Ende von Bau, Ausbau oder Abriss, `null` wenn nichts mehr läuft. */
+        public ?int $remainingSeconds = null,
     ) {
+    }
+
+    public function getRemainingLabel(): ?string
+    {
+        return $this->remainingSeconds === null ? null : DurationLabel::fromSeconds($this->remainingSeconds);
     }
 }

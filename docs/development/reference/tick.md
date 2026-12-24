@@ -75,7 +75,7 @@ Das Zielmodell (Weltuhr, nummerierte Ticks, Echtzeit-Aufträge) steht im
 
 `TimeAdvanceService::advance(PlayerId, int $seconds): TimeAdvanceResult` ist der
 einzige Einstieg, um die Zeit vorzuspulen. Demo-CLI (Tick Forward) und Web rufen
-ihn gleich auf. Er führt in fester Reihenfolge aus:
+ihn gleich auf, das Web mit [vier festen Sprüngen](demo.md#web-zeit-vorspulen-t-201). Er führt in fester Reihenfolge aus:
 
 1. `AdvanceableClockInterface::advanceSeconds()`
 2. `TickEngine::run()` (Processors, siehe oben)

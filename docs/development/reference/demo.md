@@ -59,13 +59,14 @@ Fehlerseite. Geprüft wird nur, ob gemappte Tabellen und Spalten vorhanden sind,
 
 | Route | Controller | Inhalt |
 |-------|-----------|--------|
-| `GET /` (Name `home`) | `HomeController::index` | Statusseite: Planetenzahl/-Cap, Spielzeit, Spieler-ID, darunter alle Planeten |
+| `GET /` (Name `home`) | `HomeController::index` | Statusseite: Planetenzahl/-Cap, Spielzeit, Spieler-ID, [Zeit vorspulen](#web-zeit-vorspulen-t-201), darunter alle Planeten |
 
 Je Planet eine Karte (`templates/home/_planet.html.twig`): Typ und Größe,
 [Versorgungswarnungen](population.md#versorgungswarnung-t-259), Bevölkerung (gesamt/Cap, gebunden), Strom
 (Hinweis mit Prozent bei Mangel), Bauschlange, Bauplätze, Rohstoffe mit Bestand und Lagergrenze (vorhandene
 oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit Stufe und Fertigstellung
-(`fertig`, `Neubau`/`Ausbau fertig am ...`, `Abriss bis ...`).
+(`fertig`, `Neubau`/`Ausbau fertig am ...`, `Abriss bis ...`), bei laufendem Bau oder Abriss mit Restzeit
+(`BuildingStatus::getRemainingLabel()`, Format wie die Bauzeit: `DurationLabel`).
 
 - Alle Werte kommen aus `PlayerStatusService` (`PlayerStatus`), das Template rechnet keine Spielregel nach.
   Werte sind über `data-*`-Attribute auswählbar (`tests/Controller/StatusPageTest.php`).
@@ -83,7 +84,7 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
 - Die Startseite ruft `DemoSession::getOrCreatePlayer()` auf: fehlt der Spielstand, wird er wie bei der
   Konsole angelegt (Demo-Buff inklusive). Es gilt der [Schutz des Spielstands](#aufbau-und-schutz-des-spielstands-t-250).
 - Die Uhr ist die gespeicherte Weltuhr (echte Zeit plus Offset, T-199), dieselbe wie in der Konsole.
-- Weitere Aktionen (Abriss, Lagergrenzen, Forschung, Zeit vorspulen) sind im Web noch nicht gebaut. Die Regeln für
+- Weitere Aktionen (Abriss, Lagergrenzen, Forschung) sind im Web noch nicht gebaut. Die Regeln für
   den Aufbau der Seiten stehen in der [Frontend-Guideline](../frontend-guideline.md).
 
 ## Web-Aktionen (T-200)
@@ -103,6 +104,20 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
 - Kosten, Bauzeit und Sperrgrund je Planet liefert `BuildOptionService` aus `findBlocker()` und
   `getDurationSeconds()` der Bau- und Ausbau-Services. Gesperrte Knöpfe sind `disabled`.
 - Tests: `tests/Controller/BuildingActionTest.php`.
+
+## Web: Zeit vorspulen (T-201)
+
+`POST /time` (Name `time_advance`, `TimeController`) mit `_token` und `step` ruft wie die Konsole
+`TimeAdvanceService::advance()` auf.
+
+- `step` ist einer der Werte aus `TimeStep`: `15min`, `1h`, `4h`, `1d`. Freie Sekunden gibt es im Web nicht,
+  alles andere ergibt 400. Ein Request ist genau ein Tick und damit kurz.
+- CSRF sonst 403, ohne Spielstand 404, Redirect 303 auf `/`. `GET /time` ergibt 405.
+- Meldungen: Erfolg mit den Zählern der globalen Tick-Services (nur die über 0), je verfallenem Überschuss
+  ein Hinweis mit System. Versorgungswarnungen stehen nach dem Redirect auf den Planetenkarten.
+- Fehler wie bei den Bau-Aktionen: `DiscardChanges`, `DomainException` als Meldung. Die Uhr bleibt vorgestellt,
+  wenn erst der Tick scheitert.
+- Tests: `tests/Controller/TimeActionTest.php`.
 
 ## Demo-Buff (T-082b + T-082e)
 
@@ -220,6 +235,7 @@ globale Tick-Services in einem Schritt ausführt.
 - `src/Demo/Service/DemoSession.php` (T-198: Demo-Spieler, Reset, Demo-Buff, Galaxy-Content)
 - `src/Demo/Exception/OutdatedSaveException.php` (T-250)
 - `src/Controller/HomeController.php` (T-034: Startseite `/`, nutzt `DemoSession`)
+- `src/Controller/{BuildingController,TimeController}.php` (T-200, T-201: Web-Aktionen)
 - `templates/home/index.html.twig`, `templates/base.html.twig` (Layout)
 - `src/Tick/Service/TimeAdvanceService.php` (T-198: Zeit vorspulen, einziger Einstieg für Konsole und Web)
 - `src/GameState/Service/PlayerStatusService.php` (T-198: Status-Daten als View-Objekte)

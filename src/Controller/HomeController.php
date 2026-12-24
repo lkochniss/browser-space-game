@@ -9,6 +9,7 @@ use App\Demo\Service\DemoSession;
 use App\GameState\Service\BuildOptionService;
 use App\GameState\Service\PlayerStatusService;
 use App\Resource\ValueObject\StorageKind;
+use App\Tick\ValueObject\TimeStep;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -29,6 +30,7 @@ final class HomeController extends AbstractController
             'options' => $buildOptions->forPlayer($player),
             'csrfToken' => $csrfTokens->get(),
             'storageKinds' => StorageKind::cases(),
+            'timeSteps' => TimeStep::cases(),
         ]);
     }
 }

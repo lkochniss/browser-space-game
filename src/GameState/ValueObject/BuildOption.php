@@ -29,13 +29,6 @@ final readonly class BuildOption
 
     public function getDurationLabel(): string
     {
-        $parts = [];
-        foreach (['h' => intdiv($this->durationSeconds, 3600), 'min' => intdiv($this->durationSeconds, 60) % 60, 's' => $this->durationSeconds % 60] as $unit => $value) {
-            if ($value > 0) {
-                $parts[] = $value . ' ' . $unit;
-            }
-        }
-
-        return implode(' ', $parts);
+        return DurationLabel::fromSeconds($this->durationSeconds);
     }
 }

@@ -7,6 +7,16 @@
         <p>Spielzeit: <span data-game-time>{{ status.now|date }}</span></p>
         <p class="text-sm text-muted">Spieler: <code class="break-all" data-player-id>{{ status.playerId }}</code></p>
     </section>
+    <section class="card space-y-2" data-time-advance>
+        <h2>Zeit vorspulen</h2>
+        <form method="post" action="{{ path('time_advance') }}" class="flex flex-wrap gap-2">
+            <input type="hidden" name="_token" value="{{ csrfToken }}">
+            {% for step in timeSteps %}
+                <button type="submit" class="btn" name="step" value="{{ step.value }}">{{ step.label }}</button>
+            {% endfor %}
+        </form>
+        <p class="text-sm text-muted">Jeder Klick ist genau ein Produktions-Tick, egal wie weit die Uhr springt: +1 Tag bringt so viel Produktion wie +15 min. Bauzeiten laufen mit der Uhr.</p>
+    </section>
     {% for planet in status.planets %}
         {% include 'home/_planet.html.twig' with {planet: planet, options: options[planet.id], csrfToken: csrfToken, storageKinds: storageKinds} only %}
     {% endfor %}
