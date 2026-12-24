@@ -24,6 +24,7 @@ use App\POI\Model\DebrisField;
 use App\POI\Model\Wormhole;
 use App\POI\Repository\PoiRepository;
 use App\POI\ValueObject\PoiId;
+use App\Research\Model\QueuedResearch;
 use App\Resource\Model\ResourceDeposit;
 use App\Resource\Service\ResourceProductionConfig;
 use App\Resource\Service\StockLedger;
@@ -89,6 +90,7 @@ readonly class DemoSession
         private HomeSystemPlanetService $homeSystemPlanets,
         private SystemPlacementService $placement,
         private FlightPlanner $flights,
+        private FlatWorkerUpgrade $flatWorkers,
         #[Autowire('%kernel.environment%')]
         private string $kernelEnv,
         private StockLedger $stock = new StockLedger(),
@@ -148,6 +150,7 @@ readonly class DemoSession
         } else {
             $upgrade();
         }
+        $this->addMissingResearchQueue();
 
         return $this->playerRepository->findAll()[0] ?? null;
     }
@@ -241,6 +244,27 @@ readonly class DemoSession
         }
         (new SchemaTool($this->em))->createSchema([$metadata]);
         $this->tickStore->start($this->clock->now());
+    }
+
+    /**
+     * T-303, T-304: Fehlt die Tabelle der Warteschlange, ist der Spielstand auch älter als die gleichmäßig wachsenden
+     * Arbeiter. Beides gemeinsam, sonst bliebe nach einem Abbruch das Freigeben aus.
+     */
+    private function addMissingResearchQueue(): void
+    {
+        if (!$this->mayChangeSchema()) {
+            return;
+        }
+
+        $metadata = $this->em->getClassMetadata(QueuedResearch::class);
+        if ($this->em->getConnection()->createSchemaManager()->tablesExist([$metadata->getTableName()])) {
+            return;
+        }
+        $this->em->getConnection()->transactional(function () use ($metadata): void {
+            (new SchemaTool($this->em))->createSchema([$metadata]);
+            $this->flatWorkers->releaseSurplus();
+            $this->em->flush();
+        });
     }
 
     /**
@@ -446,7 +470,7 @@ readonly class DemoSession
 
     /**
      * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
-     * werden die Tabellen für Weltuhr und Welt-Ticks (T-209) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten) und T-295 (Flotten).
+     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209) und Forschungs-Warteschlange (T-303) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten) und T-295 (Flotten).
      *
      * @throws OutdatedSaveException
      */
@@ -467,6 +491,7 @@ readonly class DemoSession
         $optional = [$this->em->getClassMetadata(WorldClock::class)->getTableName()];
         if ($this->mayChangeSchema()) {
             $optional[] = $this->em->getClassMetadata(WorldTicks::class)->getTableName();
+            $optional[] = $this->em->getClassMetadata(QueuedResearch::class)->getTableName();
         }
 
         $missing = [];
@@ -513,19 +538,17 @@ readonly class DemoSession
 
         // Das Guthaben muss je Lagerart ins Grundlager passen (T-213, T-257) und Platz für die
         // Förderung lassen: 3.100 von 5.000 m³ Schüttgut, 150 von 2.000 m³ Lagerhaus,
-        // Wasser 300 und Nahrung 360 von je 2.000 m³, Sauerstoff 90 von 1.000 m³.
+        // Sauerstoff 90 von 1.000 m³. Wasser und Nahrung kommen aus dem Claim (T-305).
         //   IRON_ORE    900 — drei Versorger, Labor und HQ L2
         //   COAL        300 — HQ L2 + HUB
         //   COPPER_ORE  200, SILICON 200, IRON_BAR 100 — Labor L2 und Raumschiffbau
-        //   W/F/O       300 — ohne Versorger nach 20 bis 25 Ticks leer (Bevölkerung wächst)
+        //   OXYGEN      300 — Tank der ersten Schiffe
         $targets = [
             ResourceType::IRON_ORE->value => 900,
             ResourceType::COAL->value => 300,
             ResourceType::COPPER_ORE->value => 200,
             ResourceType::SILICON->value => 200,
             ResourceType::IRON_BAR->value => 100,
-            ResourceType::WATER->value => 300,
-            ResourceType::FOOD->value => 300,
             ResourceType::OXYGEN->value => 300,
         ];
         foreach ($targets as $value => $target) {

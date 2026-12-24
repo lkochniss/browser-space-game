@@ -36,9 +36,9 @@ final class BuildingCostConfigTest extends TestCase
         $config = new BuildingCostConfig();
         $cost = $config->getCost(BuildingType::IRON_MINE, currentLevel: 1);
 
-        // base 50 * 2^1 = 100; pop 5 * 2 = 10
+        // base 50 * 2^1 = 100; pop bleibt 5 (T-304)
         self::assertSame(100, $cost->resources[ResourceType::IRON_ORE->value]);
-        self::assertSame(10, $cost->populationCost);
+        self::assertSame(5, $cost->populationCost);
     }
 
     public function test_upgrade_from_level_5_uses_32x_multiplier(): void
@@ -46,10 +46,10 @@ final class BuildingCostConfigTest extends TestCase
         $config = new BuildingCostConfig();
         $cost = $config->getCost(BuildingType::HQ, currentLevel: 5);
 
-        // T-172: HQ base = 200 Iron + 100 Coal + 20 Pop. * 32:
+        // T-172: HQ base = 200 Iron + 100 Coal * 32, Pop bleibt 20 (T-304):
         self::assertSame(6400, $cost->resources[ResourceType::IRON_ORE->value]);
         self::assertSame(3200, $cost->resources[ResourceType::COAL->value]);
-        self::assertSame(640, $cost->populationCost);
+        self::assertSame(20, $cost->populationCost);
     }
 
     public function test_negative_level_throws(): void
@@ -58,6 +58,22 @@ final class BuildingCostConfigTest extends TestCase
 
         $this->expectException(LogicException::class);
         $config->getCost(BuildingType::IRON_MINE, currentLevel: -1);
+    }
+
+    /** T-304: Rohstoffe verdoppeln sich weiter, die Arbeiter nicht. */
+    public function test_every_level_binds_as_many_workers_as_the_new_build(): void
+    {
+        $config = new BuildingCostConfig();
+        foreach (BuildingType::cases() as $type) {
+            $base = $config->getCost($type);
+            foreach ([1, 5, 10, 50] as $level) {
+                self::assertSame($base->populationCost, $config->getCost($type, $level - 1)->populationCost, "$type->value L$level");
+            }
+        }
+        foreach ([1 => 50, 5 => 800, 10 => 25_600] as $level => $iron) {
+            $cost = $config->getCost(BuildingType::IRON_MINE, $level - 1);
+            self::assertSame([$iron, 5], [$cost->resources[ResourceType::IRON_ORE->value], $cost->populationCost], "Stufe $level");
+        }
     }
 
     public function test_shipyard_cost_at_level_0(): void
@@ -81,7 +97,7 @@ final class BuildingCostConfigTest extends TestCase
         self::assertSame(200, $cost->resources[ResourceType::COAL->value]);
         self::assertSame(400, $cost->resources[ResourceType::ALUMINUM_ORE->value]);
         self::assertSame(100, $cost->resources[ResourceType::TITANIUM_ORE->value]);
-        self::assertSame(60, $cost->populationCost);
+        self::assertSame(30, $cost->populationCost);
     }
 
     public function test_probe_lab_cost_at_level_0(): void
@@ -112,7 +128,7 @@ final class BuildingCostConfigTest extends TestCase
             ResourceType::SILICON->value => 200,
             ResourceType::COPPER_ORE->value => 100,
         ], $cost->resources);
-        self::assertSame(30, $cost->populationCost);
+        self::assertSame(15, $cost->populationCost);
     }
 
     public function test_research_lab_upgrade_costs_are_unchanged_for_all_levels(): void
@@ -130,7 +146,7 @@ final class BuildingCostConfigTest extends TestCase
                 ResourceType::SILICON->value => (int) ceil(100 * $factor),
                 ResourceType::COPPER_ORE->value => (int) ceil(50 * $factor),
             ], $cost->resources, 'Level ' . $level);
-            self::assertSame((int) ceil(15 * $factor), $cost->populationCost, 'Level ' . $level);
+            self::assertSame(15, $cost->populationCost, 'Level ' . $level);
         }
     }
 }

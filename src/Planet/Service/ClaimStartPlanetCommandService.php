@@ -29,7 +29,9 @@ use Doctrine\ORM\EntityManagerInterface;
 
 class ClaimStartPlanetCommandService
 {
-    private const RENEWABLE_START_AMOUNT = 100;
+    private const START_OXYGEN = 100;
+    /** T-305: Bedarf ohne jede Aktion für 96 Ticks: 1.920, die 50 Einwohner wachsen dabei bis zur Grenze von 225. */
+    private const START_PROVISIONS = 1950;
     private const START_POPULATION = 50;
     private const START_GALAXY_SYSTEM_COUNT = 5;
     // T-266: Stufe 5 (50 Eisen je Tick), damit die ersten Bauschritte Minuten statt Stunden dauern
@@ -66,13 +68,6 @@ class ClaimStartPlanetCommandService
     // T-085: 1 Wurmloch-Pair pro Galaxy (verbindet 2 zufällige unterschiedliche Systems)
     private const WORMHOLE_PAIRS_PER_GALAXY = 1;
     private const WORMHOLE_REQUIRED_TECH_SLUG = 'ftl_warp';
-
-    /** @var ResourceType[] */
-    private const RENEWABLES = [
-        ResourceType::WATER,
-        ResourceType::FOOD,
-        ResourceType::OXYGEN,
-    ];
 
     public function __construct(
         private readonly EntityManagerInterface $em,
@@ -265,9 +260,9 @@ class ClaimStartPlanetCommandService
         $planet->addBuilding($startMine, $now);
 
         $this->stock->credit($planet, ResourceType::IRON_ORE, self::START_IRON_STOCK, $now);
-        foreach (self::RENEWABLES as $renewable) {
-            $this->stock->credit($planet, $renewable, self::RENEWABLE_START_AMOUNT, $now);
-        }
+        $this->stock->credit($planet, ResourceType::WATER, self::START_PROVISIONS, $now);
+        $this->stock->credit($planet, ResourceType::FOOD, self::START_PROVISIONS, $now);
+        $this->stock->credit($planet, ResourceType::OXYGEN, self::START_OXYGEN, $now);
 
         $production = new ResourceProductionConfig();
         foreach (self::START_DEPOSITS as $type) {

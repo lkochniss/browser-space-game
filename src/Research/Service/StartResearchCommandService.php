@@ -20,6 +20,7 @@ use App\Research\Exception\MaxLevelReachedException;
 use App\Research\Exception\PrerequisiteNotMetException;
 use App\Research\Exception\ResearchLabMissingException;
 use App\Research\Model\ActiveResearch;
+use App\Research\Model\ResearchNode;
 use App\Research\Model\Prerequisite\PlayerResearchLookup;
 use App\Research\Repository\ActiveResearchRepository;
 use App\Research\Repository\PlayerResearchRepository;
@@ -84,8 +85,94 @@ readonly class StartResearchCommandService implements PlayerResearchLookup
             throw new \RuntimeException(sprintf('Player %s nicht gefunden', $playerId));
         }
 
-        $now = $this->clock->now();
+        return $this->startFor($player, $nodeSlug, $primaryLabPlanetId, $boosterLabPlanetIds, $this->clock->now());
+    }
 
+    /**
+     * T-303: Startet zu dieser Zeit, für die Warteschlange auch rückwirkend beim Nachholen von Ticks.
+     *
+     * @param list<PlanetId> $boosterLabPlanetIds
+     */
+    public function startFor(
+        Player $player,
+        string $nodeSlug,
+        ?PlanetId $primaryLabPlanetId,
+        array $boosterLabPlanetIds,
+        \DateTimeImmutable $now,
+    ): ActiveResearch {
+        [$node, $targetLevel, $cost, $effectiveLab, $primaryPlanet, $boosterPlanets] =
+            $this->plan($player, $nodeSlug, $primaryLabPlanetId, $boosterLabPlanetIds, $now);
+
+        // Effekt: Resources abziehen
+        foreach ($cost as $resourceVal => $needed) {
+            $this->stock->debitPlayer($player, ResourceType::from($resourceVal), $needed);
+        }
+
+        // Persist
+        $duration = $this->durationConfig->durationSeconds($node, $targetLevel, $effectiveLab);
+        $finishedAt = $now->add(new \DateInterval(sprintf('PT%dS', $duration)));
+
+        $boosterIds = array_map(fn (Planet $p): PlanetId => $p->getId(), $boosterPlanets);
+        $entry = ActiveResearch::generate(
+            $player,
+            $nodeSlug,
+            $targetLevel,
+            $now,
+            $finishedAt,
+            $primaryPlanet->getId(),
+            $boosterIds,
+        );
+        $this->em->persist($entry);
+        $this->em->flush();
+
+        return $entry;
+    }
+
+    /**
+     * T-303: Warum diese Forschung zu dieser Zeit nicht startet, `null` wenn sie es kann. Ändert nichts.
+     *
+     * @param list<PlanetId> $boosterLabPlanetIds
+     */
+    public function findBlocker(
+        Player $player,
+        string $nodeSlug,
+        ?PlanetId $primaryLabPlanetId,
+        array $boosterLabPlanetIds,
+        \DateTimeImmutable $now,
+    ): ?\DomainException {
+        try {
+            $this->plan($player, $nodeSlug, $primaryLabPlanetId, $boosterLabPlanetIds, $now);
+        } catch (\DomainException $e) {
+            return $e;
+        }
+
+        return null;
+    }
+
+    /**
+     * T-303: Eigene, fertige Labore ohne Doppelung, sonst dieselbe Ablehnung wie beim Start.
+     *
+     * @param list<PlanetId> $boosterLabPlanetIds
+     */
+    public function assertLabSelection(Player $player, ?PlanetId $primaryLabPlanetId, array $boosterLabPlanetIds): void
+    {
+        $this->resolveLabSelection($player, $primaryLabPlanetId, $boosterLabPlanetIds, $this->clock->now());
+    }
+
+    /**
+     * Prüft alles vor der ersten Änderung.
+     *
+     * @param list<PlanetId> $boosterLabPlanetIds
+     *
+     * @return array{ResearchNode, int, array<string, int>, float, Planet, list<Planet>} Forschung, Stufe, Kosten, wirksames Labor, Hauptlabor, Booster
+     */
+    private function plan(
+        Player $player,
+        string $nodeSlug,
+        ?PlanetId $primaryLabPlanetId,
+        array $boosterLabPlanetIds,
+        \DateTimeImmutable $now,
+    ): array {
         // 2. Lab-Gate: mindestens ein Ready-Lab muss existieren
         if (!$this->hasAnyReadyLab($player, $now)) {
             throw new ResearchLabMissingException();
@@ -138,29 +225,7 @@ readonly class StartResearchCommandService implements PlayerResearchLookup
             }
         }
 
-        // Effekt: Resources abziehen
-        foreach ($cost as $resourceVal => $needed) {
-            $this->stock->debitPlayer($player, ResourceType::from($resourceVal), $needed);
-        }
-
-        // Persist
-        $duration = $this->durationConfig->durationSeconds($node, $targetLevel, $effectiveLab);
-        $finishedAt = $now->add(new \DateInterval(sprintf('PT%dS', $duration)));
-
-        $boosterIds = array_map(fn (Planet $p): PlanetId => $p->getId(), $boosterPlanets);
-        $entry = ActiveResearch::generate(
-            $player,
-            $nodeSlug,
-            $targetLevel,
-            $now,
-            $finishedAt,
-            $primaryPlanet->getId(),
-            $boosterIds,
-        );
-        $this->em->persist($entry);
-        $this->em->flush();
-
-        return $entry;
+        return [$node, $targetLevel, $cost, $effectiveLab, $primaryPlanet, $boosterPlanets];
     }
 
     /**

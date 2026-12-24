@@ -102,7 +102,7 @@ final class UpgradeUnfinishedBuildingTest extends IntegrationTestCase
         [$bus, $planetId] = $this->startPlanet();
         $mine = $this->levelOneMine($planetId);
         $population = self::getContainer()->get(PlanetRepository::class)->find($planetId)->getPopulation();
-        $population->assign($population->getFree() - 9); // L1->L2 needs 10
+        $population->assign($population->getFree() - 4); // T-304: jede Stufe braucht 5
         $this->em->flush();
 
         $this->assertRejectedWithoutChange($bus, $planetId, $mine, InsufficientPopulationException::class);

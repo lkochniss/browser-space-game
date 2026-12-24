@@ -27,6 +27,7 @@ use App\POI\Model\AsteroidField;
 use App\POI\ValueObject\PoiId;
 use App\Research\Model\ActiveResearch;
 use App\Research\Service\ResearchCompletionService;
+use App\Research\Service\ResearchQueueService;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
 use App\Ship\Service\SalvageProcessor;
@@ -367,6 +368,7 @@ final class WorldTickServiceTest extends IntegrationTestCase
             $container->get(ResearchCompletionService::class),
             $container->get(CrewTrainingCompletionService::class),
             $container->get(Randomizer::class),
+            $container->get(ResearchQueueService::class),
         );
     }
 

@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Tests\Planet\Service;
 
+use App\Planet\Model\Planet;
 use App\Planet\Service\ClaimStartPlanetCommandService;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tick\Service\TimeAdvanceService;
 
 final class ClaimStartPlanetCommandServiceTest extends IntegrationTestCase
 {
@@ -44,14 +47,37 @@ final class ClaimStartPlanetCommandServiceTest extends IntegrationTestCase
         self::assertSame(2_102_400, $planet->getResourceDeposit(ResourceType::SILICON)->getAmount());
     }
 
-    public function test_start_planet_has_three_renewables_at_100(): void
+    public function test_start_planet_has_provisions_for_the_first_day(): void
     {
         $player = $this->claimFreshPlayer();
         $planet = $player->getPlanets()->first();
 
-        self::assertSame(100, $planet->getResource(ResourceType::WATER)->getAmount());
-        self::assertSame(100, $planet->getResource(ResourceType::FOOD)->getAmount());
+        self::assertSame(1950, $planet->getResource(ResourceType::WATER)->getAmount());
+        self::assertSame(1950, $planet->getResource(ResourceType::FOOD)->getAmount());
         self::assertSame(100, $planet->getResource(ResourceType::OXYGEN)->getAmount());
+    }
+
+    /** T-305: der erste Tag ganz ohne Aktion, dann erst wird es knapp. */
+    public function test_a_start_without_any_action_lacks_nothing_for_96_ticks(): void
+    {
+        $player = $this->claimFreshPlayer();
+        $planetId = $player->getPlanets()->first()->getId();
+        foreach (StorageKind::cases() as $kind) {
+            self::assertGreaterThanOrEqual(0, $player->getPlanets()->first()->getStorageVolumeFree($kind), $kind->value);
+        }
+        $time = self::getContainer()->get(TimeAdvanceService::class);
+        $people = 50;
+        for ($tick = 1; $tick <= 96; ++$tick) {
+            $time->advance($player->getId(), 900);
+            $planet = $this->em->find(Planet::class, $planetId);
+            self::assertGreaterThanOrEqual($people, $planet->getPopulation()->getTotal(), "Tick $tick: niemand stirbt");
+            $people = $planet->getPopulation()->getTotal();
+            foreach ([ResourceType::WATER, ResourceType::FOOD] as $type) {
+                self::assertGreaterThan(0, $planet->getResourceAmount($type), "Tick $tick: $type->value");
+            }
+        }
+        self::assertSame(225, $people);
+        self::assertSame([30, 30], [$planet->getResourceAmount(ResourceType::WATER), $planet->getResourceAmount(ResourceType::FOOD)]);
     }
 
     public function test_renewables_have_no_deposits(): void
@@ -77,7 +103,7 @@ final class ClaimStartPlanetCommandServiceTest extends IntegrationTestCase
         $planet = $reloaded->getPlanets()->first();
 
         self::assertSame(10, $planet->getResources()->count());
-        self::assertSame(100, $planet->getResource(ResourceType::WATER)->getAmount());
+        self::assertSame(1950, $planet->getResource(ResourceType::WATER)->getAmount());
     }
 
     public function test_start_planet_population_is_50_of_225_cap(): void

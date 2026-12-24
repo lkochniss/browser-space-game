@@ -19,12 +19,14 @@ enum StorageKind: string
     /**
      * Grundlager in m³ ohne Gebäude. Schüttgut behält die 5.000 m³ des früheren gemeinsamen
      * Lagers. Das Lagerhaus fasst die teuersten Baukosten der ersten Stufe (Transporter L:
-     * 1.000 Eisenbarren = 1.500 m³), damit nichts ohne Depot unbezahlbar ist.
+     * 1.000 Eisenbarren = 1.500 m³), damit nichts ohne Depot unbezahlbar ist. Das Kühllager fasst
+     * so viel Nahrung wie der Tank Wasser (2.000), sonst passte der Startvorrat nicht hinein (T-305).
      */
     public function getBaseVolume(): int
     {
         return match ($this) {
-            self::WATER_TANK, self::COLD_STORAGE, self::WAREHOUSE => 2000,
+            self::WATER_TANK, self::WAREHOUSE => 2000,
+            self::COLD_STORAGE => 2400,
             self::GAS_TANK => 1000,
             self::BULK => 5000,
         };

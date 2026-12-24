@@ -6,6 +6,7 @@ namespace App\Research\Service;
 
 use App\Common\Interface\ClockInterface;
 use App\Player\Model\Player;
+use App\Research\Model\ActiveResearch;
 use App\Research\Model\PlayerResearch;
 use App\Research\Repository\ActiveResearchRepository;
 use App\Research\Repository\PlayerResearchRepository;
@@ -22,6 +23,8 @@ use Doctrine\ORM\EntityManagerInterface;
  *  - Upsert PlayerResearch.level für (player, nodeSlug)
  *  - Lösche ActiveResearch
  *
+ * T-303: Danach startet der nächste Eintrag der Warteschlange, zur Zeit der Fertigstellung.
+ *
  * Returns Anzahl resolved.
  */
 readonly class ResearchCompletionService
@@ -31,22 +34,27 @@ readonly class ResearchCompletionService
         private ActiveResearchRepository $activeRepository,
         private PlayerResearchRepository $playerRepository,
         private ClockInterface $clock,
+        private ResearchQueueService $queue,
     ) {
     }
 
     /** @param DateTimeImmutable|null $now Stichzeit, ohne Angabe die Spielzeit */
     public function runTickForPlayer(Player $player, ?DateTimeImmutable $now = null): int
     {
-        $active = $this->activeRepository->findActiveForPlayer($player);
-        if ($active === null) {
-            return 0;
-        }
-
         $now ??= $this->clock->now();
-        if (!$active->isFinished($now)) {
-            return 0;
+        $completed = 0;
+        $active = $this->activeRepository->findActiveForPlayer($player);
+        while ($active !== null && $active->isFinished($now)) {
+            $this->complete($player, $active);
+            ++$completed;
+            $active = $this->queue->startNext($player, $active->getFinishedAt(), $now);
         }
 
+        return $completed;
+    }
+
+    private function complete(Player $player, ActiveResearch $active): void
+    {
         $existing = $this->playerRepository->findOneByPlayerAndSlug($player, $active->getNodeSlug());
         if ($existing === null) {
             $entry = PlayerResearch::generate($player, $active->getNodeSlug(), $active->getTargetLevel());
@@ -57,7 +65,5 @@ readonly class ResearchCompletionService
 
         $this->em->remove($active);
         $this->em->flush();
-
-        return 1;
     }
 }

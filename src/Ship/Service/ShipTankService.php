@@ -8,6 +8,7 @@ use App\Fleet\Service\DriveService;
 use App\Planet\Model\Planet;
 use App\Player\Model\Player;
 use App\Resource\Service\StockLedger;
+use App\Resource\ValueObject\ResourceType;
 use App\Ship\Exception\FlightOutOfRangeException;
 use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Model\Ship;
@@ -15,10 +16,14 @@ use App\Ship\Model\Ship;
 /**
  * T-287: Jedes Schiff verbraucht im Flug und beim Bergen je Tick 1 Wasser, 1 Nahrung und
  * 1 Sauerstoff aus dem eigenen Tank, im Flug mit Effizienzforschung etwas weniger (T-295). Gefüllt wird er nur beim Aufbruch, nur am eigenen Planeten.
+ * T-306: Getankt wird nur, was Flug, Rückweg und Bergung brauchen, was schon im Tank ist, zählt.
  * Damit kein Schiff strandet, bleibt an anderen Planeten immer der Heimweg im Tank ($reserve).
  */
 readonly class ShipTankService
 {
+    /** T-306: So lange kann ein Bergungsschiff nach dem Tanken arbeiten, den Rückweg nicht mitgezählt. */
+    public const SALVAGE_TICKS = 48;
+
     public function __construct(private StockLedger $stock, private DriveService $drives)
     {
     }
@@ -61,12 +66,75 @@ readonly class ShipTankService
     }
 
     /**
-     * Prüft und füllt dann die Tanks bis zur Reichweite, soweit der Bestand reicht. Zuerst bekommt
-     * jedes Schiff, was es für den Verbrauch braucht.
+     * Prüft und füllt dann die Tanks. Zuerst bekommt jedes Schiff, was es für Verbrauch und Reserve braucht. Danach
+     * wird, soweit der Bestand reicht, bis `levelFor()` aufgefüllt oder ganz voll.
+     *
+     * @param iterable<Ship> $ships
+     * @param int            $wayBack Verbrauch zurück zum Abflugort. Ohne ihn startet der Flug trotzdem
+     */
+    public function fillForDeparture(
+        iterable $ships,
+        ?Planet $port,
+        Player $owner,
+        int $supplies,
+        int $reserve = 0,
+        int $wayBack = 0,
+        bool $full = false,
+    ): void {
+        $this->fillForFlight($ships, $port, $owner, $supplies, $reserve);
+
+        $source = $this->ownPort($port, $owner);
+        if ($source === null) {
+            return;
+        }
+        $drives = $this->drives->drivesOf($owner);
+        foreach ($ships as $ship) {
+            $capacity = $drives->tankTicks($ship->getType());
+            $this->stock->fillTank($source, $ship, $full ? $capacity : min($capacity, $this->levelFor($ship, $supplies, $reserve, $wayBack)));
+        }
+    }
+
+    /** T-306: Bergen am Liegeplatz braucht einen Tick und den Heimweg, getankt wird für 48 Ticks. */
+    public function fillForSalvage(Ship $ship, ?Planet $port, Player $owner, int $reserve): void
+    {
+        $this->fillForFlight([$ship], $port, $owner, 1, $reserve);
+
+        $source = $this->ownPort($port, $owner);
+        if ($source !== null) {
+            $capacity = $this->drives->drivesOf($owner)->tankTicks($ship->getType());
+            $this->stock->fillTank($source, $ship, min($capacity, self::SALVAGE_TICKS + $reserve));
+        }
+    }
+
+    /**
+     * T-306: Was zum Auffüllen noch aus dem Bestand kommt, für alle Schiffe zusammen.
      *
      * @param iterable<Ship> $ships
      */
-    public function fillForDeparture(iterable $ships, ?Planet $port, Player $owner, int $supplies, int $reserve = 0): void
+    public function demandOf(iterable $ships, Player $owner, ResourceType $type, int $supplies, int $reserve, int $wayBack): int
+    {
+        $drives = $this->drives->drivesOf($owner);
+        $demand = 0;
+        foreach ($ships as $ship) {
+            $level = min($drives->tankTicks($ship->getType()), $this->levelFor($ship, $supplies, $reserve, $wayBack));
+            $demand += max(0, $level - $ship->getSupply($type));
+        }
+
+        return $demand;
+    }
+
+    /** Verbrauch, der längere der beiden Rückwege und bei Bergungsschiffen die Arbeit am Ziel. */
+    private function levelFor(Ship $ship, int $supplies, int $reserve, int $wayBack): int
+    {
+        return $supplies + max($reserve, $wayBack) + ($ship->getType()->isSalvage() ? self::SALVAGE_TICKS : 0);
+    }
+
+    /**
+     * T-294: Prüft und füllt nur, was Flug und Reserve brauchen (beim Kolonieschiff ginge der Rest verloren).
+     *
+     * @param iterable<Ship> $ships
+     */
+    public function fillForFlight(iterable $ships, ?Planet $port, Player $owner, int $supplies, int $reserve = 0): void
     {
         $this->assertCovered($ships, $port, $owner, $supplies, $reserve);
 
@@ -76,28 +144,6 @@ readonly class ShipTankService
         }
         foreach ($ships as $ship) {
             $this->stock->fillTank($source, $ship, $supplies + $reserve);
-        }
-        $drives = $this->drives->drivesOf($owner);
-        foreach ($ships as $ship) {
-            $this->stock->fillTank($source, $ship, $drives->tankTicks($ship->getType()));
-        }
-    }
-
-    /**
-     * T-294: Prüft und füllt nur, was der Flug braucht (Kolonieschiff, der Rest ginge verloren).
-     *
-     * @param iterable<Ship> $ships
-     */
-    public function fillForFlight(iterable $ships, ?Planet $port, Player $owner, int $supplies): void
-    {
-        $this->assertCovered($ships, $port, $owner, $supplies);
-
-        $source = $this->ownPort($port, $owner);
-        if ($source === null) {
-            return;
-        }
-        foreach ($ships as $ship) {
-            $this->stock->fillTank($source, $ship, $supplies);
         }
     }
 

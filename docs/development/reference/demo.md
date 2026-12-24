@@ -29,11 +29,15 @@ Spielständen von vor T-199 fehlt die Tabelle `world_clock`, vor T-209 `world_ti
 `ships.cargo_pop_origins`, vor T-257 `buildings.storage_kinds` und
 `planets.storage_limits` (leer: es gelten die Vorgaben), vor T-260 `planets.resettlement_wait_ticks`
 (leer: die Wartezeit beginnt bei 0), vor T-261 `buildings.demolish_at` und `buildings.paid_levels`
-(leer: kein Abriss, keine Stufe gilt als bezahlt). `DemoSession::findPlayer()` ergänzt alles, der
+(leer: kein Abriss, keine Stufe gilt als bezahlt), vor T-303 die Tabelle `research_queue`. `DemoSession::findPlayer()` ergänzt alles, der
 Spielstand bleibt erhalten. Lagerhäuser werden zu Depots, deren Stufen als Schüttgutlager zählen. Bestände bleiben,
 auch über der neuen Grenze, ebenso zu viele belegte Bauplätze. Heimat alter
 Schiffe ist der Liegeplatz mit Raumwerft, sonst der Startplanet. Passagiere gelten als dort gebunden, außer der
 Spielstand enthält eine Station: dann ist ihre Herkunft unbekannt und sie bleiben ungebunden.
+
+Fehlt `research_queue`, stammt der Spielstand auch aus der Zeit, in der sich die gebundenen Einwohner je Stufe verdoppelten (T-304).
+In derselben Transaktion zählt `FlatWorkerUpgrade` je Planet nach, wie viele gebunden sein dürfen (Gebäudestufen ohne geschenkte,
+Besatzungen, Passagiere), und gibt den Rest frei. Einmalig, weil die Tabelle danach da ist.
 
 Der Einstieg für das Setup ist `DemoSession` (T-198): nur sie kennt den Demo-Spieler,
 alle anderen Services bekommen die Spieler-ID.
@@ -126,9 +130,9 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
 - Keine Gebäude: HQ, Hub und Eisenmine kommen aus dem Claim ([Startausstattung](player.md#startausstattung))
 - Startguthaben, die Startbestände aus dem Claim zählen mit:
   - 900 IRON_ORE, 300 COAL, 200 COPPER_ORE, 200 SILICON, 100 IRON_BAR: reicht für die drei Versorger, das Labor und HQ L2
-  - 300 W/F/O (ohne Versorger nach 20 bis 25 Ticks aufgebraucht, weil die Bevölkerung wächst)
+  - 300 Sauerstoff für den Tank der ersten Schiffe. Wasser und Nahrung kommen aus dem Claim (je 1.950, T-305)
 - Es passt je Lagerart ins Grundlager (T-257): 3.100 von 5.000 m³ Schüttgut, 150 von 2.000 m³ Lagerhaus,
-  Wasser 300 und Nahrung 360 von je 2.000 m³, Sauerstoff 90 von 1.000 m³. Das Eisenerz liegt über seiner Grenze
+  Wasser 1.950 von 2.000 m³, Nahrung 2.340 von 2.400 m³, Sauerstoff 90 von 1.000 m³. Das Eisenerz liegt über seiner Grenze
   von 16 %: Die Eisenmine pausiert, bis davon genug verbaut ist
 
 `DemoSession::ensureDemoGalaxyContent()` garantiert:
@@ -154,7 +158,7 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
 | Upgrade Building | `UpgradeBuildingCommand`, beim Depot mit Frage nach der Lagerart (T-257) |
 | Build Ship | `BuildShipCommand` mit Shipyard-Pre-Check |
 | Build Probe | `BuildProbeCommand` mit Probe-Lab-Pre-Check |
-| Create/Move/Disband Fleet | `Create/Move/DisbandFleetCommand`. Status zeigt je Schiff, auch unterwegs, Tank und Reichweite in Ticks |
+| Create/Move/Disband Fleet | `Create/Move/DisbandFleetCommand`. Status zeigt je Schiff, auch unterwegs, Tank und Reichweite in Ticks. Move fragt, ob der Tank ganz gefüllt werden soll (Vorgabe nein, T-306) |
 | Load/Unload Cargo | `Load/UnloadCargoCommand` |
 | Start/Stop Salvage | `Start/StopSalvageCommand` (polymorph: Asteroid + Debris) |
 | Colonize Planet | `ColonizePlanetCommand`; die Zielauswahl zeigt je Planet Flugzeit, Verbrauch und Ablehnungsgrund (T-294, T-295). `Status` zeigt die Antriebe |
@@ -162,6 +166,7 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
 | **Tick Forward** | Choice 15min/1h/4h/1d/custom → `TimeAdvanceService::advance()` (siehe [tick.md](tick.md)): ein Tick je 15 Minuten, höchstens 7 Tage auf einmal. Die Ausgabe nennt `Ticks: N` |
 | **Export Log** (T-082d) | Zeigt Pfad + letzte 20 Action-Log-Einträge auf stdout |
 | **Forschung** (T-025) | Cost+Duration-Preview je Node; ein laufendes Research mit ETA; bei Abschluss Level++ |
+| Forschung vormerken / Vormerkung entfernen | `QueueResearchCommand`, `RemoveQueuedResearchCommand` ([Warteschlange](research.md#warteschlange-t-303)); Status und `Tick Forward` nennen, worauf der erste Eintrag wartet |
 | Reset Demo | Drop+Recreate Schema + Re-Seed (+ Log-Backup `.bak`) |
 
 ## Fehler in einer Aktion (T-242)

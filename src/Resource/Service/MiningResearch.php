@@ -10,12 +10,13 @@ use App\Research\ValueObject\BenefitCurve;
 
 /**
  * T-301: Fördertechnik, Forschung ohne Stufengrenze. Alle Minen des Spielers fördern mehr aus ihren Vorkommen.
+ * T-302: Schmelzen und Raffinerien verarbeiten nach derselben Kurve mehr.
  */
 readonly class MiningResearch
 {
     public const NODE = 'mining_efficiency';
 
-    /** Abbau plus 200 % mal L / (L + 4). */
+    /** Abbau und Verarbeitung plus 200 % mal L / (L + 4). */
     private const MAX_BONUS = 2.0;
 
     public function __construct(private PlayerResearchRepository $research)

@@ -36,7 +36,7 @@ use Doctrine\ORM\EntityManagerInterface;
  *   - Ship in Fleet IN_TRANSIT → reject
  *   - Ship undocked + ohne Fleet → reject
  *
- * T-287: Der Tank wird am eigenen Planeten gefüllt und muss für mindestens einen Tick reichen, an
+ * T-287: Der Tank wird am eigenen Planeten für 48 Ticks Arbeit gefüllt (T-306) und muss für mindestens einen Tick reichen, an
  * anderen Planeten zusätzlich für den Heimweg.
  *
  * Effekt: Schiff bekommt salvageTargetPoiId + salvageResourceType +
@@ -107,7 +107,7 @@ readonly class StartSalvageCommandService
         if ($owner === null) {
             throw new ShipNotDockedException($shipId);
         }
-        $this->tanks->fillForDeparture([$ship], $ship->getPlanet(), $owner, 1, $this->planner->reserveOf($ship));
+        $this->tanks->fillForSalvage($ship, $ship->getPlanet(), $owner, $this->planner->reserveOf($ship));
 
         $ship->startSalvage($poiId->__toString(), $resourceType, $now);
         $this->em->flush();

@@ -60,7 +60,7 @@ Graceful stops (kein State-Change, kein Throw):
 
 - Source-Resource leer → Route bleibt in AT_SOURCE
 - Tank und Bestand decken den Flug nicht (T-287) → Route wartet in AT_SOURCE bzw. AT_TARGET, ohne zu laden. Ist die
-  Fracht Wasser, Nahrung oder Sauerstoff, geht der Tank vor
+  Fracht Wasser, Nahrung oder Sauerstoff, geht der [Bedarf](ships.md#tank-und-reichweite-t-287) des Tanks vor
 - Target-Volume voll → Outbound partial unload, Route bleibt in AT_TARGET
 - Return-Resource am Target leer → Route bleibt in AT_TARGET
 

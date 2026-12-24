@@ -21,10 +21,13 @@ use App\Demo\Service\DemoGoalChecker;
 use App\Demo\Service\DemoSession;
 use App\Demo\Service\StateSnapshotter;
 use App\Discovery\Repository\PlayerSystemDiscoveryRepository;
+use App\Research\Command\QueueResearchCommand;
+use App\Research\Command\RemoveQueuedResearchCommand;
 use App\Research\Command\StartResearchCommand;
 use App\Research\Repository\ActiveResearchRepository;
 use App\Research\Repository\PlayerResearchRepository;
 use App\Research\Service\ResearchDurationConfig;
+use App\Research\Service\ResearchQueueService;
 use App\Research\Service\ResearchTree;
 use App\Fleet\Command\CreateFleetCommand;
 use App\Fleet\Command\DisbandFleetCommand;
@@ -143,6 +146,7 @@ class InteractiveDemoCommand extends Command
         private readonly ResearchDurationConfig $researchDurationConfig,
         private readonly \App\Research\Service\StartResearchCommandService $startResearchService,
         private readonly \App\Crew\Repository\CrewRepository $crewRepository,
+        private readonly ResearchQueueService $researchQueue,
         private readonly PlayerResearchRepository $playerResearchRepository,
         private readonly ActiveResearchRepository $activeResearchRepository,
         private readonly BuildBuildingCommandService $buildService,
@@ -249,6 +253,8 @@ class InteractiveDemoCommand extends Command
                     'Abort Colony Flight' => $this->abortColonyFlight($io, $player),
                     'Tick Forward (advance time)' => $this->tickForward($io, $player),
                     'Forschung' => $this->doResearch($io, $player),
+                    'Forschung vormerken' => $this->doResearch($io, $player, queue: true),
+                    'Vormerkung entfernen' => $this->removeQueuedResearch($io, $player),
                     'Crew: Train Captain' => $this->trainCaptain($io, $player),
                     'Crew: Assign to Ship' => $this->assignCaptain($io, $player),
                     'Crew: Boost' => $this->boostCaptain($io, $player),
@@ -358,6 +364,8 @@ class InteractiveDemoCommand extends Command
             'Abort Colony Flight',
             'Tick Forward (advance time)',
             'Forschung',
+            'Forschung vormerken',
+            'Vormerkung entfernen',
             'Crew: Train Captain',
             'Crew: Assign to Ship',
             'Crew: Boost',
@@ -465,6 +473,8 @@ class InteractiveDemoCommand extends Command
             $io->text($powerLine);
             $this->showSupplyWarnings($io, $planet);
         }
+
+        $this->showResearchQueue($io, $player);
 
         $playerFleets = array_filter(
             $this->fleetRepository->findAll(),
@@ -1184,7 +1194,10 @@ class InteractiveDemoCommand extends Command
             'fleet_id' => (string) $fleet->getId(),
             'target_planet_id' => $targetId,
         ];
-        $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), new \App\Planet\ValueObject\PlanetId($targetId)));
+        // T-306: sonst nur Flug, Rückweg und Bergung
+        $fullTank = $io->confirm('Tanks ganz füllen (für weitere Ziele ohne eigenen Planeten dazwischen)?', false);
+        $this->lastActionParams['full_tank'] = $fullTank;
+        $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), new \App\Planet\ValueObject\PlanetId($targetId), $fullTank));
         $io->success(sprintf('Fleet %s moving — arrives %s', $fleet->getId(), $fleet->getArrivedAt()?->format('Y-m-d H:i:s')));
 
         return true;
@@ -1461,6 +1474,7 @@ class InteractiveDemoCommand extends Command
         foreach ($this->statusService->getStatus($player->getId())->planets as $planet) {
             $this->showSupplyWarnings($io, $planet, sprintf(' (Planet %s in %s)', $planet->id, $planet->systemName ?? '<no-system>'));
         }
+        $this->showResearchQueue($io, $this->playerRepository->find($player->getId()) ?? $player);
 
         return true;
     }
@@ -1479,9 +1493,54 @@ class InteractiveDemoCommand extends Command
         }
     }
 
-    private function doResearch(SymfonyStyle $io, Player $player): bool
+    /** T-303: Vorgemerkte Forschungen und warum die erste wartet. */
+    private function showResearchQueue(SymfonyStyle $io, Player $player): void
     {
-        $io->section('Forschung');
+        foreach ($this->researchQueue->list($player) as $i => $item) {
+            if ($i === 0) {
+                $io->text('Vorgemerkte Forschung:');
+            }
+            $io->text(sprintf(
+                '  %d. %s L%d%s',
+                $i + 1,
+                $item->nodeSlug,
+                $item->targetLevel,
+                $item->blocker === null ? '' : sprintf(' <fg=red>wartet: %s</>', $item->blocker),
+            ));
+        }
+    }
+
+    private function removeQueuedResearch(SymfonyStyle $io, Player $player): bool
+    {
+        $items = $this->researchQueue->list($player);
+        if ($items === []) {
+            $io->note('Keine Forschung vorgemerkt.');
+
+            return true;
+        }
+
+        $choices = [];
+        foreach ($items as $i => $item) {
+            $choices[$i + 1] = sprintf('%s L%d (id=%s)', $item->nodeSlug, $item->targetLevel, $item->id);
+        }
+        $item = $items[array_search($io->choice('Vormerkung entfernen', $choices), $choices, true) - 1];
+
+        $this->lastActionParams = ['node_slug' => $item->nodeSlug, 'entry_id' => (string) $item->id];
+        $this->bus->dispatch(new RemoveQueuedResearchCommand($player->getId(), $item->id));
+        $io->success(sprintf('Vormerkung entfernt: %s', $item->nodeSlug));
+
+        return true;
+    }
+
+    /** @param bool $queue T-303: vormerken statt sofort starten */
+    private function doResearch(SymfonyStyle $io, Player $player, bool $queue = false): bool
+    {
+        $io->section($queue ? 'Forschung vormerken' : 'Forschung');
+        if ($queue) {
+            $io->text(sprintf('Bezahlt wird erst beim Start. Kosten nach heutigem Stand, höchstens %d Einträge.', ResearchQueueService::PLACES));
+            $this->showResearchQueue($io, $player);
+            $io->newLine();
+        }
 
         // Aktive Forschung anzeigen
         $active = $this->activeResearchRepository->findActiveForPlayer($player);
@@ -1608,8 +1667,9 @@ class InteractiveDemoCommand extends Command
         $costs = [];
         $planets = array_values($player->getPlanets()->toArray());
         foreach ($this->researchTree->all() as $node) {
-            $current = $this->playerResearchRepository->findOneByPlayerAndSlug($player, $node->slug);
-            $currentLevel = $current?->getLevel() ?? 0;
+            $currentLevel = $queue
+                ? $this->researchQueue->nextLevel($player, $node->slug) - 1
+                : $this->startResearchService->getPlayerResearchLevel($player, $node->slug);
 
             if (!$node->allowsLevel($currentLevel + 1)) {
                 $choices[$node->slug] = sprintf('%s [MAX %d]', $node->slug, $node->maxLevel);
@@ -1633,7 +1693,7 @@ class InteractiveDemoCommand extends Command
             return true;
         }
 
-        $label = $io->choice('Forschung starten', $choices);
+        $label = $io->choice($queue ? 'Forschung vormerken' : 'Forschung starten', $choices);
         $slug = array_search($label, $choices, true);
         if ($slug === false) {
             $slug = $label;
@@ -1644,6 +1704,16 @@ class InteractiveDemoCommand extends Command
             'primary_planet_id' => (string) $primaryPlanetId,
             'booster_planet_ids' => array_map(static fn ($id) => (string) $id, $boosterIds),
         ];
+
+        if ($queue) {
+            $started = $this->bus->dispatch(new QueueResearchCommand($player->getId(), (string) $slug, $primaryPlanetId, $boosterIds));
+            $io->success($started === null
+                ? sprintf('Forschung vorgemerkt: %s', $slug)
+                : sprintf('Forschung gestartet: %s', $started->getNodeSlug()));
+            $this->showResearchQueue($io, $player);
+
+            return true;
+        }
 
         $this->attemptedCost = [$planets, $costs[(string) $slug] ?? []];
         $this->bus->dispatch(new StartResearchCommand(

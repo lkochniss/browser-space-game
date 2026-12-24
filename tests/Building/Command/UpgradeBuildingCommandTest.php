@@ -33,7 +33,7 @@ final class UpgradeBuildingCommandTest extends IntegrationTestCase
 
     public function test_upgrade_iron_mine_l1_to_l2_doubles_cost(): void
     {
-        // L1 → L2 needs 100 Iron + 10 Pop (base 50/5 * 2^1)
+        // L1 → L2 needs 100 Iron (base 50 * 2^1) + 5 Pop (T-304: wie der Neubau)
         [$planet, $building] = $this->seedPlanetWithBuilding(
             type: BuildingType::IRON_MINE,
             iron: 200,
@@ -48,7 +48,7 @@ final class UpgradeBuildingCommandTest extends IntegrationTestCase
         $this->em->clear();
         $reloaded = $this->em->find(Planet::class, $planet->getId());
         self::assertSame(100, $reloaded->getResource(ResourceType::IRON_ORE)->getAmount()); // 200 - 100
-        self::assertSame(15, $reloaded->getPopulation()->getAssigned()); // 5 (build) + 10 (upgrade)
+        self::assertSame(10, $reloaded->getPopulation()->getAssigned()); // 5 (build) + 5 (upgrade)
     }
 
     public function test_upgrade_hub_keeps_old_cap_during_construction(): void

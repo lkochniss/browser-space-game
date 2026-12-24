@@ -43,7 +43,7 @@ final class PopulationAboveCapTest extends IntegrationTestCase
 
         $this->bus->dispatch(new UpgradeBuildingCommand($planetId, $buildings['hq']->getId()));
 
-        self::assertPopulation(total: 125, assigned: 40, cap: 125, planet: $this->reload($planetId));
+        self::assertPopulation(total: 125, assigned: 20, cap: 125, planet: $this->reload($planetId));
     }
 
     public function test_new_builds_during_upgrade_keep_total(): void
@@ -69,7 +69,7 @@ final class PopulationAboveCapTest extends IntegrationTestCase
         self::assertPopulation(total: 225, assigned: 0, cap: 225, planet: $this->reload($planetId));
 
         $this->bus->dispatch(new UpgradeBuildingCommand($planetId, $hqId));
-        self::assertPopulation(total: 225, assigned: 40, cap: 225, planet: $this->reload($planetId));
+        self::assertPopulation(total: 225, assigned: 20, cap: 225, planet: $this->reload($planetId));
 
         $this->bus->dispatch(new CancelBuildCommand($planetId, $hqId));
         self::assertPopulation(total: 225, assigned: 0, cap: 225, planet: $this->reload($planetId));

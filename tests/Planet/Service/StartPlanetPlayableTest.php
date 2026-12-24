@@ -697,7 +697,8 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         self::assertSame(0, $this->em->find(Planet::class, $colonyId)->getResourceAmount(ResourceType::OXYGEN));
         $ship = $this->em->find(Ship::class, $shipId);
         self::assertSame((string) $colonyId, (string) $ship->getPlanet()?->getId());
-        self::assertSame(46, $ship->getTankTicks());
+        // T-306: Hinflug verbraucht, der Rückweg ist noch im Tank
+        self::assertSame(2, $ship->getTankTicks());
         $coal = $this->em->find(Planet::class, $colonyId)->getResourceAmount(ResourceType::COAL);
         $bus->dispatch(new UnloadCargoCommand($shipId, [ResourceType::COAL->value => 10]));
         self::assertSame($coal + 10, $this->em->find(Planet::class, $colonyId)->getResourceAmount(ResourceType::COAL));
@@ -708,7 +709,7 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $this->tick($player, 2);
         $ship = $this->em->find(Ship::class, $shipId);
         self::assertSame((string) $homeId, (string) $ship->getPlanet()?->getId());
-        self::assertSame(44, $ship->getTankTicks());
+        self::assertSame(0, $ship->getTankTicks());
     }
 
     /**

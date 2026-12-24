@@ -141,15 +141,23 @@ wie die Reichweite Ticks hat (`Drives::tankTicks()`): `ShipType::getRangeTicks()
 | `TRANSPORT_MEDIUM`, `SALVAGE` | 144 (T-293) | 216 | 432 |
 | alle anderen, auch Kampfschiffe | 96 | 144 | 288 |
 
-Die Forschung füllt nichts auf, der größere Tank wird beim nächsten Aufbruch von einem eigenen Planeten gefüllt. Auch ein kurzer
-Flug tankt voll: ein großer Transporter nimmt mit Sprungantrieb einmalig bis zu 576 Wasser, Nahrung und Sauerstoff mit.
+Die Forschung füllt nichts auf. Getankt wird nur, was der Flug braucht (T-306), der größere Tank kostet also nichts extra.
 
 - **Verbrauch:** je Tick im Flug und beim Bergen 1 von jedem, im Flug mit [Effizienzforschung](#antriebe-t-295) weniger. Im Hafen nichts, auch nicht an fremden Planeten.
   Kein Schiff stirbt an fehlender Versorgung
-- **Füllen:** nur beim Aufbruch (`MoveFleet`, `StartSalvage`) und nur aus dem Bestand eines Planeten des Besitzers,
-  bis zur Reichweite, soweit der Bestand reicht. Fremde und freie Planeten geben nichts ab. In einer Flotte bekommt
-  zuerst jedes Schiff, was der Flug braucht, dann wird der Reihe nach aufgefüllt (`ShipTankService`, gebucht über
-  `StockLedger::fillTank()`)
+- **Füllen:** nur beim Aufbruch (`MoveFleet`, `StartSalvage`) und nur aus dem Bestand eines Planeten des Besitzers. Fremde und
+  freie Planeten geben nichts ab. Aufgefüllt wird bis zum Bedarf (T-306), was schon im Tank ist, zählt:
+
+  | Aufbruch | Pflicht, sonst Ablehnung | dazu, soweit der Bestand reicht |
+  |----------|--------------------------|---------------------------------|
+  | Flug zu eigenem Planeten | Hinflug | Rückweg zum Abflugort |
+  | Flug zu freiem oder fremdem Planeten | Hinflug und [Heimweg](#heimweg) | Rückweg zum Abflugort, falls länger |
+  | Bergungsschiff im Flug | wie oben | 48 Ticks Arbeit (`ShipTankService::SALVAGE_TICKS`) |
+  | `StartSalvage` | 1 Tick und Heimweg | 48 Ticks und Heimweg |
+
+  `MoveFleetCommand(..., fullTank: true)` füllt ganz, soweit der Bestand reicht: nötig für Ketten über mehrere fremde oder freie
+  Planeten. Die Konsole fragt danach. In einer Flotte bekommt zuerst jedes Schiff die Pflicht, dann wird der Reihe nach
+  aufgefüllt (`ShipTankService`, gebucht über `StockLedger::fillTank()`)
 - **Ablehnung** vor jeder Änderung: `FlightOutOfRangeException` (Flug braucht mehr, als der Tank eines Schiffs fasst) oder
   `InsufficientShipSuppliesException` (Tank plus Bestand decken den Flug nicht, nennt die fehlende Menge je Rohstoff).
   Bergen braucht mindestens 1 Tick im Tank
@@ -192,7 +200,7 @@ kürzester Flug zu einem eigenen Planeten, mit dem Tempo der Flotte):
 - Ein Flug zu einem eigenen Planeten braucht nur den Hinflug. Fehlt dort etwas, kann ein anderes Schiff es bringen
 - Die Meldung nennt die Ticks für den Heimweg, der Status die Reserve je Schiff
 - **Ziel geht im Flug verloren** (heute im Spiel nicht möglich, Planeten wechseln den Besitzer nicht): Das Schiff kommt an,
-  niemand stirbt, der Rest bleibt im Tank. Weil beim Abflug bis zur Reichweite getankt wird, reicht er meist für den Heimweg.
+  niemand stirbt, der Rest bleibt im Tank. Weil beim Abflug der Rückweg mitgetankt wird, reicht er meist für den Heimweg.
   War der Bestand beim Abflug knapp, liegt es fest, bis ein eigener Planet nahe genug ist oder der Planet wieder dem Spieler gehört
 
 **Bekannte Lücken:** Wird eine Flotte an einem fremden oder freien Planeten aufgelöst, lässt sich dort keine neue bilden.
@@ -261,7 +269,7 @@ Aktiv-Salvage Polymorph (T-021):
   Ship in selbem System
 - `SalvageProcessor` (global, kein TickProcessor, läuft nur im Welt-Tick): pro Tick `extractable = floor(deltaMinutes × 50)`
   vs. Field-Bestand vs. Cargo-Frei
-- Tank (T-287): Start füllt ihn am eigenen Planeten, jeder Tick Arbeit kostet 1 Wasser, Nahrung und Sauerstoff
+- Tank (T-287): Start füllt ihn am eigenen Planeten für 48 Ticks (T-306), jeder Tick Arbeit kostet 1 Wasser, Nahrung und Sauerstoff
 - Stop-Conditions: Field empty, Cargo voll, Tank leer (an nicht eigenen Planeten: nur noch der [Heimweg](#heimweg) übrig), Abflug, oder explizit via `StopSalvageCommand` (Bergung seit dem letzten Tick
   wird dabei nicht gutgeschrieben)
 - Field-Cleanup bei `isEmpty()` (`em->remove`)

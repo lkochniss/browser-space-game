@@ -14,9 +14,11 @@ use App\Planet\ValueObject\PlanetId;
  */
 class MoveFleetCommand implements CommandInterface
 {
+    /** @param bool $fullTank T-306: ganz volltanken, für weitere Ziele ohne eigenen Planeten dazwischen */
     public function __construct(
         public FleetId $fleetId,
         public PlanetId $targetPlanetId,
+        public bool $fullTank = false,
     ) {
     }
 }

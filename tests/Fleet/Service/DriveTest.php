@@ -146,7 +146,8 @@ final class DriveTest extends IntegrationTestCase
         $this->research('ftl_hyperdrive');
         [$one, $two, $three] = [$this->planet(1), $this->planet(2), $this->planet(3)];
         $fleet = $this->fleet($this->ship(ShipType::TRANSPORT_LARGE));
-        $this->move($fleet, $one);
+        // T-306: weitere Ziele ohne eigenen Planeten dazwischen brauchen den vollen Tank.
+        $this->move($fleet, $one, fullTank: true);
         $this->arrive($fleet);
         $this->em->flush();
         $this->em->refresh($fleet);
@@ -169,7 +170,7 @@ final class DriveTest extends IntegrationTestCase
         }
         $this->move($fleet, $colony);
         $this->arrive($fleet);
-        $this->move($fleet, $three);
+        $this->move($fleet, $three, fullTank: true);
         self::assertSame($colony, $fleet->getLastOwnPlanet());
         $this->arrive($fleet);
         $this->move($fleet, $two);
@@ -327,7 +328,7 @@ final class DriveTest extends IntegrationTestCase
         $this->arrive($fleet);
 
         self::assertEquals($arrival, $this->clock->now());
-        self::assertSame(96 - 24, $ship->getTankTicks());
+        self::assertSame(48 - 24, $ship->getTankTicks());
     }
 
     /** Auch der kleine Transporter: sein Tank fasst 48, der Heimweg über 4 Schritte braucht 80. */
@@ -414,7 +415,7 @@ final class DriveTest extends IntegrationTestCase
         $fleet = $this->fleet($ship);
         $this->research('propulsion_ion');
         $near = $this->planet(0, $this->player);
-        $this->move($fleet, $near);
+        $this->move($fleet, $near, fullTank: true);
         self::assertSame($tanks[0], $ship->getTankTicks(), 'ohne Sternenantrieb');
         $this->arrive($fleet);
 
@@ -424,7 +425,7 @@ final class DriveTest extends IntegrationTestCase
             $this->supply($this->home);
             $edge = $this->planet($range, $this->player);
 
-            $this->move($fleet, $edge);
+            $this->move($fleet, $edge, fullTank: true);
             self::assertSame($tank, $ship->getTankTicks(), $slug);
             $this->arrive($fleet);
             self::assertSame($edge, $ship->getPlanet());
@@ -443,7 +444,7 @@ final class DriveTest extends IntegrationTestCase
 
         $this->arrive($fleet);
 
-        self::assertSame(96 - 24, $ship->getTankTicks());
+        self::assertSame(48 - 24, $ship->getTankTicks());
         // Am Ziel ohne Bestand reicht der Rest für den Heimweg.
         $this->move($fleet, $this->home);
         $this->arrive($fleet);
@@ -494,9 +495,9 @@ final class DriveTest extends IntegrationTestCase
         return $this->bus->dispatch(new CreateFleetCommand($this->player->getId(), [$ship->getId()]));
     }
 
-    private function move(Fleet $fleet, Planet $target): void
+    private function move(Fleet $fleet, Planet $target, bool $fullTank = false): void
     {
-        $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), $target->getId()));
+        $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), $target->getId(), $fullTank));
     }
 
     private function arrive(Fleet $fleet): void

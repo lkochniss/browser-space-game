@@ -55,7 +55,7 @@ description: "Ist-Stand: Buildings"
 Pop-Cap je Level: `HQ` +25, `HUB` +100, `HOSPITAL` +20. `CULTURAL_CENTER` +2 %/Level auf Mining und Refinement (max. +20 %).
 `TEMPLE` hat noch keinen Effekt. Strom erzeugt nur `HUB` (`50 + 25 × Level`).
 
-Bauzeit und Kosten skalieren mit `2^aktuellesLevel` (ab Level 20 zusätzlich Kosten-Soft-Cap).
+Bauzeit und Kosten skalieren mit `2^aktuellesLevel` (ab Level 20 zusätzlich Kosten-Soft-Cap). Die Spalte Pop gilt für jede Stufe (T-304).
 
 Ausnahme `RESEARCH_LAB` (T-251): Der Neubau kostet nur Eisen, damit Forschung vom Spielstart aus erreichbar ist.
 Upgrades skalieren von einer eigenen Basis (200 IRON_ORE, 100 SILICON, 50 COPPER_ORE), L1 auf L2 kostet also
@@ -81,7 +81,8 @@ Upgrades skalieren von einer eigenen Basis (200 IRON_ORE, 100 SILICON, 50 COPPER
 
 - `UpgradeBuildingCommand(planetId, buildingId)` über CommandBus
 - T-232: Nur ein fertiges Gebäude (`isReady($now)`) kann ausgebaut werden, sonst `BuildingUnderConstructionException` (geprüft vor Bauschlange, Rohstoffen und Pop). Sonst würde `CancelBuildCommand` die vorherige Stufe eines unfertigen Gebäudes sofort fertigstellen
-- Cost skaliert exponentiell: `base × 2^currentLevel` für Resources UND Pop-Cost
+- Cost skaliert exponentiell: `base × 2^currentLevel`, nur für Resources. Jede Stufe bindet so viele Einwohner wie der Neubau (T-304),
+  Abbruch und Abriss geben genau diese wieder frei
 - Bauzeit auch exponentiell (gleiche Formel)
 - Während Upgrade-Phase: `level` ist schon das Ziel-Level, `finishedAt` liegt in der Zukunft. Alle Wirkungen und der Stromverbrauch bleiben auf der alten Stufe (`getEffectiveLevel`, siehe [Bauprozess](#bauprozess-t-009--t-062)). Auch der Ausbau des einzigen HUB oder Versorgers unterbricht nichts
 - Failing Validation → kein State-Change
@@ -151,7 +152,7 @@ nicht auf. Bevölkerung belegt auf Planeten kein Lager. Fracht von Schiffen und 
 |---------------|------|-----------|---------------|----------------------|
 | `WATER_TANK` | Wassertank | WATER | 2000 | — |
 | `GAS_TANK` | Gasbehälter | OXYGEN | 1000 | — |
-| `COLD_STORAGE` | Kühllager | FOOD | 2000 | — |
+| `COLD_STORAGE` | Kühllager | FOOD | 2400 | — |
 | `BULK` | Schüttgutlager | alle FINITE und DEBRIS | 5000 | HQ 25, Minen 50, `RECYCLING_PLANT` 100 |
 | `WAREHOUSE` | Lagerhaus | alle REFINED | 2000 | Hütten und Fabriken 50 |
 
@@ -161,7 +162,8 @@ Begründung der Werte:
 
 - Schüttgut behält das frühere gemeinsame Grundlager. Alte Spielstände verlieren dort keinen Platz.
 - Lagerhaus: Die teuersten Kosten der ersten Stufe passen ohne Depot hinein (`TRANSPORT_LARGE`, 1000 IRON_BAR = 1500 m³).
-- Wasser und Nahrung: 2000 m³ sind rund 87 bzw. 72 Ticks Verbrauch bei 225 Einwohnern.
+- Wasser und Nahrung: Platz für je 2000 Einheiten (Nahrung braucht 1,2 m³), rund 87 Ticks Verbrauch bei 225 Einwohnern. Der
+  Startvorrat von 1950 passt hinein (T-305).
 - Depot: 1000 m³ auf 2 Bauplätzen, je Bauplatz so viel wie das frühere Lagerhaus. Die Kosten sind unverändert.
 - `PLASTIC_RESIN` liegt beim Schüttgut (verpackt), damit es dem Trinkwasser keinen Platz nimmt.
 

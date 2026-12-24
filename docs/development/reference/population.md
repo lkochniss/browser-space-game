@@ -40,7 +40,8 @@ description: "Ist-Stand: Population"
 - Neuer Planet (generate): `(0, 0, 100)`
 - Claim Start-Planet: HQ + HUB, `grow(50)` → `(50, 0, 225)`
 - HUB-Bau und -Ausbau binden keine Bevölkerung (T-285, `populationCost: 0`). In alten Spielständen für
-  HUBs Gebundene bleiben gebunden; Abbruch und Abriss geben für den HUB nichts frei
+  HUBs Gebundene sind mit T-304 frei geworden; Abbruch und Abriss geben für den HUB nichts frei
+- Jede Gebäudestufe bindet so viele Einwohner wie der Neubau (T-304), siehe [Upgrade](buildings.md#upgrade-t-010--t-062)
 
 ## Tick-Verbrauch (T-005)
 
@@ -68,8 +69,7 @@ Versorger (Terran):
 |-------|-------------|
 | 200 Einwohner, leerer Vorrat | 199 (rund 2 Tage) |
 | 50 Einwohner, leerer Vorrat | 50 (rund 12 Stunden, weil immer mindestens 1 stirbt) |
-| Neuer Start (50, Vorrat 100 W/F, wächst zunächst) | 127 |
-| Demo-Start (50, Vorrat 300 W/F) | 213 |
+| Neuer Start und Demo-Start (50, Vorrat 1.950 W/F, wächst zunächst auf 225; T-305) | 309, der erste Tote nach 98 |
 
 Bei teilweisem Mangel sinkt die Bevölkerung nur bis zu dem Stand, dessen Bedarf die Versorgung deckt.
 Schiffe essen hier nicht mit: sie haben einen eigenen [Tank](ships.md#tank-und-reichweite-t-287).
@@ -133,8 +133,8 @@ höchstens ein Eintrag je Gut:
   (`PopulationConsumptionConfig::getDemandPerTick`, `RenewableProductionConfig::getOutputPerTick`).
 
 Anzeige: Konsolen-`Status` (je Planet), nach `Tick Forward` und auf der Web-Startseite
-(`[data-supply-warning="water|food"][data-warning-kind="stock|cap"]`). Ein neuer Demo-Start warnt sofort
-(noch 60 Ticks, keine Versorger).
+(`[data-supply-warning="water|food"][data-warning-kind="stock|cap"]`). Ein neuer Start warnt sofort,
+dass Versorger fehlen (HUB-Grenze). Die Warnung zum Vorrat kommt, sobald er bei der gewachsenen Bevölkerung keine 96 Ticks mehr reicht (T-305).
 
 ## Cap-Berechnung (T-006)
 

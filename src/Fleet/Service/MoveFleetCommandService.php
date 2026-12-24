@@ -17,6 +17,7 @@ use App\Planet\Exception\PlanetNotFoundException;
 use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
+use App\Resource\ValueObject\ResourceType;
 use App\Ship\Service\ShipTankService;
 use DateInterval;
 use Doctrine\ORM\EntityManagerInterface;
@@ -29,7 +30,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * - departedAt = now, arrivedAt = now + duration
  * - duration via FlightPlanner
  * - alle Schiffe der Fleet: planet=null (während Flug), eine laufende Bergung endet
- * - T-287: Tanks bis zur Reichweite füllen. Decken Tank und Bestand den Flug nicht, wird abgelehnt.
+ * - T-287, T-306: Tanks für Flug und Rückweg füllen, auf Wunsch ganz. Decken Tank und Bestand den Flug nicht, wird abgelehnt.
  *   T-295: ebenso, wenn das Ziel außerhalb der Sprungweite liegt.
  *   Ist das Ziel kein eigener Planet, zählt der Heimweg mit: dort gibt es keinen Nachschub
  *
@@ -47,15 +48,17 @@ readonly class MoveFleetCommandService
     ) {
     }
 
-    public function __invoke(FleetId $fleetId, PlanetId $targetPlanetId): Fleet
+    public function __invoke(FleetId $fleetId, PlanetId $targetPlanetId, bool $fullTank = false): Fleet
     {
-        [$fleet, $target, $flight, $suppliesHome] = $this->plan($fleetId, $targetPlanetId);
+        [$fleet, $target, $flight, $suppliesHome, $wayBack] = $this->plan($fleetId, $targetPlanetId);
         $this->tanks->fillForDeparture(
             $fleet->getShips(),
             $fleet->getOriginPlanet(),
             $fleet->getPlayer(),
             $flight->supplies(),
             $suppliesHome,
+            $wayBack,
+            $fullTank,
         );
 
         $now = $this->clock->now();
@@ -96,8 +99,16 @@ readonly class MoveFleetCommandService
         );
     }
 
+    /** T-306: Was der Start dem Abflugplaneten für die Tanks der Flotte nähme, reichte der Bestand. */
+    public function tankDemand(FleetId $fleetId, PlanetId $targetPlanetId, ResourceType $type): int
+    {
+        [$fleet, , $flight, $suppliesHome, $wayBack] = $this->plan($fleetId, $targetPlanetId);
+
+        return $this->tanks->demandOf($fleet->getShips(), $fleet->getPlayer(), $type, $flight->supplies(), $suppliesHome, $wayBack);
+    }
+
     /**
-     * @return array{Fleet, Planet, FlightPlan, int} Flotte, Ziel, Flug, Verbrauch vom Ziel zum nächsten eigenen Planeten
+     * @return array{Fleet, Planet, FlightPlan, int, int} Flotte, Ziel, Flug, Verbrauch vom Ziel zum nächsten eigenen Planeten und zum Abflugort, falls er eigen ist
      */
     private function plan(FleetId $fleetId, PlanetId $targetPlanetId): array
     {
@@ -125,6 +136,10 @@ readonly class MoveFleetCommandService
         $flight = $this->planner->flight($origin, $target, $owner, $speed);
         $this->planner->assertInJumpRange($origin, $target, $owner, $fleet->getLastOwnPlanet());
 
-        return [$fleet, $target, $flight, $this->planner->suppliesHome($target, $owner, $speed)];
+        $wayBack = $origin?->isOwnedBy($owner) === true
+            ? $this->planner->flight($target, $origin, $owner, $speed)->supplies()
+            : 0;
+
+        return [$fleet, $target, $flight, $this->planner->suppliesHome($target, $owner, $speed), $wayBack];
     }
 }

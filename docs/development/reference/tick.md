@@ -133,7 +133,8 @@ Alle Services laufen im `WorldTickService`, nicht im Command, und bekommen die S
 | `FleetArrivalService::resolveArrivedFleets()` | ja |
 | `SalvageProcessor::runTick()` | ja, nur im Tick |
 | `TelescopeDiscoveryService::runTickForPlayer()` | ja, nur im Tick |
-| `ResearchCompletionService::runTickForPlayer()` | ja |
+| `ResearchCompletionService::runTickForPlayer()` | ja, startet auch die [vorgemerkten Forschungen](research.md#warteschlange-t-303) |
+| `ResearchQueueService::startNext()` | ja, nach dem Tick: ein wartender Eintrag wird neu versucht (T-303) |
 | `CrewTrainingCompletionService::runTick()` | ja |
 | `TradeRouteProcessor` | nein, Trade-Routes laufen nur in Tests |
 

@@ -105,6 +105,7 @@ final class HomeControllerTest extends WebTestCase
     {
         $em = self::getContainer()->get(EntityManagerInterface::class);
         $planet = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer()->getPlanets()->first();
+        $planet->getResource(ResourceType::WATER)->setAmount(300);
         $planet->getResource(ResourceType::FOOD)->setAmount(200);
         $em->flush();
 

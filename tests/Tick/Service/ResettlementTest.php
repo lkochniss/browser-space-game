@@ -56,7 +56,7 @@ final class ResettlementTest extends IntegrationTestCase
         self::assertSame(50, $this->home()->getPopulation()->getFree());
         self::assertSame(0, $this->home()->getResettlementWaitTicks());
         // Vorrat vom Start: kein Notvorrat obendrauf
-        self::assertSame([100, 100], $this->waterAndFood());
+        self::assertSame([1950, 1950], $this->waterAndFood());
     }
 
     public function test_dead_home_without_stock_and_suppliers_gets_emergency_load_and_can_build_up_again(): void

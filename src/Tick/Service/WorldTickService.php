@@ -12,6 +12,7 @@ use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
 use App\Research\Service\ResearchCompletionService;
+use App\Research\Service\ResearchQueueService;
 use App\Ship\Service\SalvageProcessor;
 use App\Tick\Engine\TickEngine;
 use App\Tick\Exception\TickAlreadyProcessedException;
@@ -43,6 +44,7 @@ readonly class WorldTickService
         private ResearchCompletionService $researchCompletion,
         private CrewTrainingCompletionService $crewTrainingCompletion,
         private Randomizer $randomizer,
+        private ResearchQueueService $researchQueue,
     ) {
     }
 
@@ -126,6 +128,8 @@ readonly class WorldTickService
                 $this->tickEngine->process($player, $at);
                 $discovered = $this->telescopeDiscovery->runTickForPlayer($player, $at);
                 $counts['systems'] += $player->getId()->equals($reportFor) ? $discovered : 0;
+                // T-303: Der Tick kann gebracht haben, worauf ein vorgemerkter Eintrag wartet.
+                $this->researchQueue->startNext($player, $at, $at);
             }
         } finally {
             $this->randomizer->useSeed(null);

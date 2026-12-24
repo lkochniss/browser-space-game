@@ -42,7 +42,7 @@ use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * T-287: Tank und Reichweite. Ein Flug im System kostet je nach Schiff 2 bis 4 Ticks.
+ * T-287, T-306: Tank und Reichweite. Ein Flug im System kostet je nach Schiff 2 bis 4 Ticks.
  */
 final class ShipTankTest extends IntegrationTestCase
 {
@@ -69,7 +69,7 @@ final class ShipTankTest extends IntegrationTestCase
         $this->em->flush();
     }
 
-    public function test_departure_fills_the_tank_to_the_range_and_only_the_flight_consumes(): void
+    public function test_departure_fuels_flight_and_way_back_and_counts_what_is_in_the_tank(): void
     {
         $ship = $this->ship($this->home, ShipType::TRANSPORT_SMALL);
         $fleet = $this->fleet($ship);
@@ -77,22 +77,73 @@ final class ShipTankTest extends IntegrationTestCase
 
         $this->move($fleet, $this->target);
 
-        self::assertSame([48, 48, 48], $this->tank($ship));
-        self::assertSame([252, 252, 252], $this->stock($this->home));
+        // 2 Ticks hin, 2 zurück, obwohl der Tank 48 fasst
+        self::assertSame([4, 4, 4], $this->tank($ship));
+        self::assertSame([296, 296, 296], $this->stock($this->home));
         self::assertSame([], $ship->getCargo()->getResources(), 'Tank und Fracht sind getrennt');
 
         // 1500 s sind 2 Ticks, angebrochene zählen voll.
         $this->arrive($fleet);
         self::assertSame($this->target, $ship->getPlanet());
-        self::assertSame([46, 46, 46], $this->tank($ship));
+        self::assertSame([2, 2, 2], $this->tank($ship));
         self::assertSame([0, 0, 0], $this->stock($this->target));
 
-        // Zurück ohne jeden Bestand am Ziel, zu Hause wird nur der Verbrauch nachgefüllt.
+        // Zurück ohne jeden Bestand am Ziel, zu Hause zählt, was noch im Tank ist.
         $this->move($fleet, $this->home);
         $this->arrive($fleet);
-        self::assertSame([44, 44, 44], $this->tank($ship));
+        self::assertSame([0, 0, 0], $this->tank($ship));
+        $ship->setSupplies(3, 0, 10);
         $this->move($fleet, $this->target);
-        self::assertSame([248, 248, 248], $this->stock($this->home));
+        self::assertSame([4, 4, 10], $this->tank($ship));
+        self::assertSame([295, 292, 296], $this->stock($this->home));
+    }
+
+    /** T-306: auf Wunsch ganz voll, für weitere Ziele ohne eigenen Planeten dazwischen. */
+    public function test_a_full_tank_can_be_ordered_and_is_never_a_reason_to_reject(): void
+    {
+        $this->setStock($this->home, 300, 10, 4);
+        $ship = $this->ship($this->home, ShipType::TRANSPORT_SMALL);
+
+        $this->bus->dispatch(new MoveFleetCommand($this->fleet($ship)->getId(), $this->otherPort(false)->getId(), fullTank: true));
+
+        self::assertSame([48, 10, 4], $this->tank($ship));
+        self::assertSame([252, 0, 0], $this->stock($this->home));
+    }
+
+    /** T-306: Hin und zurück 6 Ticks, dazwischen 48 Ticks bergen. */
+    public function test_a_salvager_is_fuelled_for_48_ticks_of_work_and_the_way_back(): void
+    {
+        $port = $this->otherPort(false);
+        $ship = $this->ship($this->home, ShipType::SALVAGE);
+        $fleet = $this->fleet($ship);
+        $this->move($fleet, $port);
+        self::assertSame([54, 54, 54], $this->tank($ship));
+        $this->arrive($fleet);
+        $this->startSalvage($ship);
+
+        for ($tick = 1; $tick <= 48; ++$tick) {
+            self::assertTrue($ship->isSalvaging(), "Tick $tick");
+            // Umladen, sonst endet die Arbeit am vollen Frachtraum.
+            if ($tick > 1) {
+                $ship->unloadResourceCargo(ResourceType::IRON_ORE, 750);
+            }
+            $this->salvageTick();
+        }
+        self::assertFalse($ship->isSalvaging());
+        self::assertSame([3, 3, 3], $this->tank($ship));
+
+        $this->move($fleet, $this->home);
+        $this->arrive($fleet);
+        self::assertSame($this->home, $ship->getPlanet());
+    }
+
+    public function test_salvaging_at_home_fuels_48_ticks(): void
+    {
+        $ship = $this->ship($this->home, ShipType::SALVAGE);
+        $this->startSalvage($ship);
+
+        self::assertSame([48, 48, 48], $this->tank($ship));
+        self::assertSame([252, 252, 252], $this->stock($this->home));
     }
 
     public function test_short_flights_between_two_ticks_cost_a_whole_tick(): void
@@ -112,8 +163,8 @@ final class ShipTankTest extends IntegrationTestCase
 
         $this->move($this->fleet($ship), $this->target);
 
-        self::assertSame([48, 10, 2], $this->tank($ship));
-        self::assertSame([252, 0, 0], $this->stock($this->home));
+        self::assertSame([4, 4, 2], $this->tank($ship));
+        self::assertSame([296, 6, 0], $this->stock($this->home));
     }
 
     public function test_a_flight_not_covered_is_rejected_with_the_missing_amount_and_changes_nothing(): void
@@ -151,7 +202,7 @@ final class ShipTankTest extends IntegrationTestCase
 
         $this->bus->dispatch(new DisbandFleetCommand($fleet->getId()));
         $this->move($this->fleet($large), $this->target);
-        self::assertSame([192, 192, 192], $this->tank($large));
+        self::assertSame([98, 98, 98], $this->tank($large));
     }
 
     public function test_every_ship_of_a_fleet_gets_the_flight_before_the_first_one_is_full(): void
@@ -169,9 +220,9 @@ final class ShipTankTest extends IntegrationTestCase
         $this->setStock($this->home, 10, 8, 300);
         $this->move($fleet, $this->target);
 
-        self::assertSame([6, 4, 192], $this->tank($large));
-        self::assertSame([4, 4, 48], $this->tank($small));
-        self::assertSame([0, 0, 60], $this->stock($this->home));
+        self::assertSame([6, 4, 8], $this->tank($large));
+        self::assertSame([4, 4, 8], $this->tank($small));
+        self::assertSame([0, 0, 284], $this->stock($this->home));
     }
 
     /** @return iterable<string, array{bool}> */
@@ -299,7 +350,7 @@ final class ShipTankTest extends IntegrationTestCase
         $this->rejection(fn () => $this->startSalvage($ship), InsufficientShipSuppliesException::class);
         self::assertSame([2, 2, 2], $this->tank($ship));
 
-        // Mit dem üblichen vollen Tank kommt es zurück.
+        // Mit mehr im Tank kommt es zurück.
         $ship->setSupplies(93, 93, 93);
         $this->move($fleet, $this->home);
         $this->arrive($fleet);
@@ -353,7 +404,7 @@ final class ShipTankTest extends IntegrationTestCase
         // Ist am Ziel etwas da, geht es weiter.
         $this->setStock($this->target, 100, 100, 100);
         $this->move($fleet, $this->home);
-        self::assertSame([48, 48, 48], $this->tank($ship));
+        self::assertSame([4, 4, 4], $this->tank($ship));
     }
 
     public function test_salvaging_fills_the_tank_and_consumes_it_per_tick_until_the_work_stops(): void
@@ -419,7 +470,7 @@ final class ShipTankTest extends IntegrationTestCase
 
         self::assertFalse($ship->isSalvaging());
         self::assertSame(0, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
-        self::assertSame([144, 144, 144], $this->tank($ship));
+        self::assertSame([54, 54, 54], $this->tank($ship));
     }
 
     public function test_a_route_waits_unloaded_until_the_flight_is_covered(): void
@@ -437,9 +488,9 @@ final class ShipTankTest extends IntegrationTestCase
         $this->setStock($this->home, 300, 300, 100);
         $this->routeTick();
         self::assertSame(TradeRouteLeg::GOING_TO_TARGET, $route->getCurrentLeg());
-        self::assertSame([48, 48, 48], $this->tank($ship));
-        self::assertSame(252, $ship->getCargo()->getResource(ResourceType::WATER));
-        self::assertSame([0, 252, 52], $this->stock($this->home));
+        self::assertSame([4, 4, 4], $this->tank($ship));
+        self::assertSame(280, $ship->getCargo()->getResource(ResourceType::WATER));
+        self::assertSame([16, 296, 96], $this->stock($this->home));
 
         // Am Ziel ohne Bestand reicht der Tank für den Rückweg.
         $this->arrive($ship->getFleet());
@@ -459,7 +510,7 @@ final class ShipTankTest extends IntegrationTestCase
         $this->arrive($fleet);
 
         self::assertSame($this->target, $ship->getPlanet());
-        self::assertSame([46, 46, 46], $this->tank($ship));
+        self::assertSame([2, 2, 2], $this->tank($ship));
         $this->bus->dispatch(new DisbandFleetCommand($fleet->getId()));
         self::assertNull($ship->getFleet());
     }

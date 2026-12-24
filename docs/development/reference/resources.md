@@ -58,7 +58,7 @@ Der Start-Planet hat Eisen-, Kohle-, Kupfer-, Silizium-, Aluminium-, Titan- und 
 - Faktoren, alle multipliziert: Planetentyp und Kulturzentrum, Bremse ab 100.000 Bestand (T-151), Strom, [Fördertechnik](research.md#fördertechnik-t-301)
   des Besitzers (`MiningResearch`, T-301). Danach auf ganze Einheiten abgerundet: kleine Minen seltener Erze merken die ersten Stufen
   kaum (Uranmine Stufe 1: 2 → 2,8 → 2)
-- Fördertechnik wirkt nur auf Minen, nicht auf Versorger, Hütten und Bergung. Lagergrenze und Vorkommen bleiben die Grenze:
+- Fördertechnik wirkt auf Minen und [Hütten](#refinement-mechanik-t-003), nicht auf Versorger, Recycling und Bergung. Lagergrenze und Vorkommen bleiben die Grenze:
   die Mine pausiert früher, verloren geht nichts. Eine Forschung, die bis zum Tick fertig ist, zählt in diesem Tick
 
 ## Refinement-Mechanik (T-003)
@@ -66,6 +66,10 @@ Der Start-Planet hat Eisen-, Kohle-, Kupfer-, Silizium-, Aluminium-, Titan- und 
 - `RefinementConfig` mit Recipes (output, outputAmount, inputs, building)
 - `RefinementProductionProcessor` iteriert Buildings, prüft Recipe-Mapping
 - Output `level × outputAmount` pro Tick, limited durch Input-Verfügbarkeit und Lagerplatz (T-213)
+- [Fördertechnik](research.md#fördertechnik-t-301) erhöht den Durchsatz aller Schmelzen und Raffinerien nach derselben Kurve wie bei den Minen (T-302).
+  Mehr Ausgabe kostet im Rezeptverhältnis mehr Einsatz, reicht er nicht, wird nur so viel verarbeitet wie möglich
+- Der Bruchteil daraus verteilt sich auf die Ticks (`unitsInTick()`, nach der Tick-Nummer, kein gespeicherter Rest): 1 Einheit × 1,4
+  ergibt 7 in 5 Ticks. Sonst hätten Anlagen mit 1 Einheit je Tick bis Stufe 4 nichts davon. Bei den Minen wird weiter abgerundet
 - Inputs anteilig debitiert pro produzierter Output-Einheit
 - Output-Resource via `Planet::ensureResource()` lazy auto-created
 - Multiple Smelter stacken

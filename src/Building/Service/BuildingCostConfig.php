@@ -309,6 +309,7 @@ class BuildingCostConfig
      *
      * - $currentLevel = 0 → initial build cost (base, multiplier 2^0 = 1).
      * - $currentLevel = N → cost to upgrade from level N to N+1 (base × 2^N).
+     * - T-304: Die Bevölkerung wächst nicht mit, jede Stufe bindet so viel wie der Neubau.
      * - T-151: Ab Level 20+ kommt zusätzlich Soft-Cap-Multiplier 1.05^(lvl-20)
      *   on top des base-Doublers.
      */
@@ -333,7 +334,7 @@ class BuildingCostConfig
 
         return new BuildingCost(
             resources: $scaledResources,
-            populationCost: (int) ceil($base->populationCost * $multiplier),
+            populationCost: $base->populationCost,
         );
     }
 }

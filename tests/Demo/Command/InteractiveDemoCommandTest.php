@@ -134,6 +134,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
     {
         self::getContainer()->get(AdjustableClock::class)->reset(new DateTimeImmutable('2030-01-01 12:00:00'));
         $planet = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer()->getPlanets()->first();
+        $planet->getResource(ResourceType::WATER)->setAmount(300);
         $planet->getResource(ResourceType::FOOD)->setAmount($food);
         $this->em->flush();
 
@@ -265,7 +266,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $output = $this->play($logger, ['Status', 'Build Building', 'depot', 'water_tank', 'Status', 'Quit']);
 
         self::assertStringContainsString(
-            'Lager: Wassertank 300/2000 m³, Gasbehälter 90/1000 m³, Kühllager 360/2000 m³, Schüttgutlager 3100/5275 m³, Lagerhaus 150/2000 m³',
+            'Lager: Wassertank 1950/2000 m³, Gasbehälter 90/1000 m³, Kühllager 2340/2400 m³, Schüttgutlager 3100/5275 m³, Lagerhaus 150/2000 m³',
             $output,
         );
         self::assertStringContainsString('Lagerart (+1000 m³)', $output);
@@ -287,7 +288,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $output = $this->play($logger, ['Upgrade Building', $label, 'gas_tank', 'Status', 'Quit']);
 
         self::assertStringContainsString('Lagerart (+1000 m³)', $output);
-        self::assertStringContainsString('Wassertank 300/3000 m³', $output);
+        self::assertStringContainsString('Wassertank 1950/3000 m³', $output);
         self::assertStringContainsString('depot L2 [Wassertank, Gasbehälter] (building)', $output);
         self::assertStringNotContainsString('[ERROR]', $output);
         $this->em->clear();
@@ -372,12 +373,66 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         self::assertStringContainsString(sprintf('transport_large %s (cargo 0/0 m³, tank 0 ticks, range 192 ticks)', $docked->getId()), $output);
         self::assertStringContainsString('[no refuelling here, 2 ticks kept for the way home]', $output);
         // Start, nach einem Tick, nach der Ankunft am freien Planeten (weiter gelistet)
-        foreach ([48, 47, 46] as $ticks) {
+        foreach ([4, 3, 2] as $ticks) {
             self::assertStringContainsString(
                 sprintf('transport_small %s (cargo 0/0 m³, tank %d ticks, range 48 ticks)', $flying->getId(), $ticks),
                 $output,
             );
         }
+    }
+
+    /** T-303 */
+    public function test_the_console_queues_names_the_waiting_reason_and_removes(): void
+    {
+        self::getContainer()->get(AdjustableClock::class)->reset(new DateTimeImmutable('2030-01-01 12:00:00'));
+        $home = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer()->getPlanets()->first();
+        $home->addBuilding(new Building(\App\Building\ValueObject\BuildingId::generate(), BuildingType::RESEARCH_LAB, 1));
+        $home->getResource(ResourceType::IRON_ORE)->setAmount(250);
+        $home->getResource(ResourceType::COAL)->setAmount(0);
+        $this->em->flush();
+        $planetId = (string) $home->getId();
+
+        $output = $this->play(new DemoActionLogger($this->tmpDir), [
+            'Vormerkung entfernen',
+            'Forschung vormerken', $planetId, 'basic_mining',
+            'Forschung vormerken', $planetId, 'mining_efficiency',
+            'Status', 'Tick Forward (advance time)', '+15min', 'Vormerkung entfernen', '1', 'Status', 'Quit',
+        ]);
+
+        self::assertStringNotContainsString('[ERROR]', $output);
+        self::assertStringNotContainsString('Log-write failed', $output);
+        self::assertStringContainsString('Keine Forschung vorgemerkt.', $output);
+        self::assertStringContainsString('Forschung gestartet: basic_mining', $output);
+        self::assertStringContainsString('Forschung vorgemerkt: mining_efficiency', $output);
+        self::assertStringContainsString('1. mining_efficiency L1 ', $output);
+        // Nach dem Tick ist Eisen da, Kohle fehlt.
+        self::assertMatchesRegularExpression('/Tick advanced.*mining_efficiency L1 wartet: [^>]*coal/u', $output);
+        self::assertStringContainsString('Vormerkung entfernt: mining_efficiency', $output);
+        self::assertSame(0, (int) $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM research_queue'));
+    }
+
+    /** T-306: die Frage nach dem vollen Tank ist mit Nein vorbelegt. */
+    public function test_the_console_asks_for_a_full_tank_before_a_flight(): void
+    {
+        $player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
+        $home = $player->getPlanets()->first();
+        $target = $home->getSolarSystem()->getPlanets()->filter(static fn (Planet $p): bool => $p !== $home)->first();
+        $tanks = [];
+        foreach (['', 'yes'] as $answer) {
+            $ship = new Ship(ShipId::generate(), ShipType::TRANSPORT_SMALL, 0);
+            $ship->setPlanet($home);
+            $this->em->persist($ship);
+            $this->em->flush();
+            $fleet = self::getContainer()->get(CommandBusInterface::class)
+                ->dispatch(new CreateFleetCommand($player->getId(), [$ship->getId()]));
+
+            $output = $this->play(new DemoActionLogger($this->tmpDir), ['Move Fleet', (string) $fleet->getId(), (string) $target->getId(), $answer, 'Quit']);
+
+            self::assertStringNotContainsString('[ERROR]', $output);
+            $tanks[] = $ship->getTankTicks();
+        }
+
+        self::assertSame([4, 48], $tanks);
     }
 
     /** T-294 */

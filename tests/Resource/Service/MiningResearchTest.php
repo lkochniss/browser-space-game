@@ -26,14 +26,16 @@ use App\Research\Service\ResearchDurationConfig;
 use App\Research\Service\ResearchTree;
 use App\Resource\Model\ResourceDeposit;
 use App\Resource\Service\MiningResearch;
+use App\Resource\Service\RefinementConfig;
 use App\Resource\ValueObject\ResourceType;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tick\Processor\RefinementProductionProcessor;
 use App\Tick\Processor\ResourceProductionProcessor;
 use App\Tick\Service\TimeAdvanceService;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * T-301: Fördertechnik, Forschung ohne Stufengrenze für alle Minen.
+ * T-301, T-302: Fördertechnik, Forschung ohne Stufengrenze für alle Minen, Schmelzen und Raffinerien.
  */
 final class MiningResearchTest extends IntegrationTestCase
 {
@@ -184,6 +186,86 @@ final class MiningResearchTest extends IntegrationTestCase
         self::assertSame(1, self::getContainer()->get(PlayerResearchRepository::class)
             ->findOneByPlayerAndSlug($home->getPlayer(), MiningResearch::NODE)?->getLevel());
         self::assertSame(70, $home->getResourceAmount(ResourceType::IRON_ORE));
+    }
+
+    /** @return iterable<string, array{BuildingType}> */
+    public static function refineries(): iterable
+    {
+        foreach (BuildingType::cases() as $type) {
+            if ((new RefinementConfig())->getRecipeForBuilding($type) !== null) {
+                yield $type->value => [$type];
+            }
+        }
+    }
+
+    /** T-302: auch Anlagen mit 1 Einheit je Tick. Über 5 Ticks ist es immer genau 40 % mehr, egal wann man zählt. */
+    #[DataProvider('refineries')]
+    public function test_every_refinery_processes_forty_percent_more_with_level_one(BuildingType $type): void
+    {
+        $recipe = (new RefinementConfig())->getRecipeForBuilding($type);
+        $planet = $this->refineryPlanet($type, 300);
+        $before = $this->refine($planet, $type, 5);
+        self::assertSame(5 * $recipe->outputAmount, $before);
+        $this->research($planet->getPlayer(), 1);
+
+        foreach ([0, 1, 2, 3, 4] as $offset) {
+            $stock = array_map(static fn (string $input): int => $planet->getResourceAmount(ResourceType::from($input)), array_keys($recipe->inputs));
+            $output = $this->refine($planet, $type, 5, $offset);
+            self::assertSame((int) round($before * 1.4), $output, "ab Tick $offset");
+            // Der Einsatz wächst genau im Rezeptverhältnis.
+            foreach (array_keys($recipe->inputs) as $i => $input) {
+                self::assertSame(
+                    $output * $recipe->inputs[$input],
+                    $stock[$i] - $planet->getResourceAmount(ResourceType::from($input)),
+                    $input,
+                );
+            }
+        }
+    }
+
+    public function test_a_faster_smelter_never_makes_more_than_the_ore_allows(): void
+    {
+        $planet = $this->refineryPlanet(BuildingType::IRON_SMELTER, 0);
+        $this->research($planet->getPlayer(), 36);
+        $planet->ensureResource(ResourceType::IRON_ORE)->setAmount(9);
+        $planet->ensureResource(ResourceType::COAL)->setAmount(100);
+
+        // 9 Erz reichen für 4 Barren, eins bleibt liegen.
+        self::assertSame(4, $this->refine($planet, BuildingType::IRON_SMELTER, 1));
+        self::assertSame([1, 96], [$planet->getResourceAmount(ResourceType::IRON_ORE), $planet->getResourceAmount(ResourceType::COAL)]);
+        self::assertSame(0, $this->refine($planet, BuildingType::IRON_SMELTER, 5, 1));
+        self::assertSame([1, 96], [$planet->getResourceAmount(ResourceType::IRON_ORE), $planet->getResourceAmount(ResourceType::COAL)]);
+    }
+
+    private function refineryPlanet(BuildingType $type, int $inputs): Planet
+    {
+        $planet = Planet::generatePlanet(PlanetId::generate(), PlanetType::TERRAN, PlanetSize::MEDIUM);
+        $this->player()->claimPlanet($planet);
+        $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::HUB, 1000));
+        $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::DEPOT, 1000));
+        $planet->addBuilding(new Building(BuildingId::generate(), $type, 1));
+        $recipe = (new RefinementConfig())->getRecipeForBuilding($type);
+        $planet->setStorageLimitPercent($recipe->output, 100);
+        foreach (array_keys($recipe->inputs) as $input) {
+            $planet->ensureResource(ResourceType::from($input))->setAmount($inputs);
+        }
+        $this->em->persist($planet);
+        $this->em->flush();
+
+        return $planet;
+    }
+
+    /** @return int Zuwachs am Produkt über so viele Ticks */
+    private function refine(Planet $planet, BuildingType $type, int $ticks, int $offset = 0): int
+    {
+        $output = (new RefinementConfig())->getRecipeForBuilding($type)->output;
+        $before = $planet->getResourceAmount($output);
+        $processor = self::getContainer()->get(RefinementProductionProcessor::class);
+        for ($tick = 0; $tick < $ticks; ++$tick) {
+            $processor->process($planet, new \DateTimeImmutable('@' . (1_893_456_000 + ($offset + $tick) * 900)));
+        }
+
+        return $planet->getResourceAmount($output) - $before;
     }
 
     private function player(): Player

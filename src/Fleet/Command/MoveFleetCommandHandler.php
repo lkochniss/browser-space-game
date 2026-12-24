@@ -16,6 +16,6 @@ class MoveFleetCommandHandler implements CommandHandlerInterface
 
     public function __invoke(MoveFleetCommand $command): Fleet
     {
-        return $this->service->__invoke($command->fleetId, $command->targetPlanetId);
+        return $this->service->__invoke($command->fleetId, $command->targetPlanetId, $command->fullTank);
     }
 }

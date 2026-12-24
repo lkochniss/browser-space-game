@@ -12,6 +12,7 @@ use App\Common\Interface\ClockInterface;
 use App\Common\Interface\CommandBusInterface;
 use App\Demo\Exception\OutdatedSaveException;
 use App\Demo\Service\DemoSession;
+use App\Demo\Service\FlatWorkerUpgrade;
 use App\Faction\Service\FactionSeedService;
 use App\Fleet\Service\FlightPlanner;
 use App\Planet\Service\HomeSystemPlanetService;
@@ -69,15 +70,17 @@ final class DemoSessionTest extends IntegrationTestCase
 
         foreach ([
             [ResourceType::IRON_ORE, 900],
-            [ResourceType::WATER, 300],
-            [ResourceType::FOOD, 300],
+            [ResourceType::WATER, 1950],
+            [ResourceType::FOOD, 1950],
             [ResourceType::OXYGEN, 300],
         ] as [$type, $amount]) {
             self::assertSame($amount, $planet->getResource($type)->getAmount(), $type->value);
         }
         // T-213: das Guthaben passt ins Lager, und die Förderung hat noch Platz.
         foreach (StorageKind::cases() as $kind) {
-            self::assertGreaterThanOrEqual(500, $planet->getStorageVolumeFree($kind), $kind->value);
+            // T-305: Wasser und Nahrung reichen für den ersten Tag, ihre Lager sind fast voll.
+            $free = in_array($kind, [StorageKind::WATER_TANK, StorageKind::COLD_STORAGE], true) ? 50 : 500;
+            self::assertGreaterThanOrEqual($free, $planet->getStorageVolumeFree($kind), $kind->value);
         }
         self::assertSame([], self::getContainer()->get(StockLedger::class)->pullOverflow());
     }
@@ -159,6 +162,7 @@ final class DemoSessionTest extends IntegrationTestCase
             new HomeSystemPlanetService(),
             self::getContainer()->get(SystemPlacementService::class),
             self::getContainer()->get(FlightPlanner::class),
+            self::getContainer()->get(FlatWorkerUpgrade::class),
             'test',
         );
 
@@ -503,6 +507,7 @@ final class DemoSessionTest extends IntegrationTestCase
             new HomeSystemPlanetService(),
             self::getContainer()->get(SystemPlacementService::class),
             self::getContainer()->get(FlightPlanner::class),
+            self::getContainer()->get(FlatWorkerUpgrade::class),
             $env,
         );
 

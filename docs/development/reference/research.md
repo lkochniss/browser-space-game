@@ -8,7 +8,7 @@ description: "Ist-Stand: Research (Forschungs-Framework)"
 
 ## Zweck (T-025)
 
-Wallclock-basierte Forschung. Pro Player läuft maximal **1 aktive Forschung**;
+Wallclock-basierte Forschung. Pro Player läuft maximal **1 aktive Forschung**, 3 weitere lassen sich [vormerken](#warteschlange-t-303);
 RESEARCH_LAB-Building auf einem Player-Planeten ist Voraussetzung; höheres
 Lab-Level reduziert Forschungs-Dauer multiplikativ.
 
@@ -144,7 +144,8 @@ weiterhin gültig — Test- und API-Friction minimiert.
 | `ResearchTree` | Zentrale Node-Konfiguration (analog `BuildingCostConfig`); registriert alle verfügbaren Nodes |
 | `ResearchDurationConfig` | Wallclock-Formel + Cost-Skalierung |
 | `StartResearchCommandService` | Validation + Effect (Resources abziehen + ActiveResearch persistieren) |
-| `ResearchCompletionService` | Globaler Tick-Resolver — `runTickForPlayer(player)` upsert PlayerResearch.level++ und löscht ActiveResearch wenn `finished_at <= now` |
+| `ResearchCompletionService` | Globaler Tick-Resolver — `runTickForPlayer(player)` upsert PlayerResearch.level++ und löscht ActiveResearch wenn `finished_at <= now`, dann startet der nächste Eintrag der Warteschlange |
+| `ResearchQueueService` | [Warteschlange](#warteschlange-t-303): vormerken, entfernen, nächsten starten, Anzeige mit Wartegrund |
 
 ## CommandFlow
 
@@ -161,6 +162,22 @@ TickForward → ResearchCompletionService.runTickForPlayer
   ↓ ActiveResearch.isFinished(now)? → ja
   ↓ Upsert PlayerResearch.level++ + Remove ActiveResearch
 ```
+
+## Warteschlange (T-303)
+
+Neben der laufenden Forschung lassen sich `ResearchQueueService::PLACES` = 3 vormerken (`QueuedResearch`, Tabelle `research_queue`),
+auch dieselbe mehrfach für mehrere Stufen. `QueueResearchCommand(playerId, slug, primary?, [boosters])`,
+`RemoveQueuedResearchCommand(playerId, entryId)`.
+
+- **Beim Vormerken** geprüft: freier Platz, Forschung bekannt, Stufe erlaubt (laufende und vorgemerkte zählen mit), Labore vorhanden.
+  Bestand und Voraussetzungen dürfen fehlen. Bezahlt wird nichts, Entfernen kostet nichts
+- **Start** mit allen Prüfungen und Kosten von `StartResearchCommandService`, genau zur Zeit, zu der die vorige fertig wurde, auch
+  mehrere je Tick und beim Vorspulen. Nie vor der Vormerkung: sonst wäre die Zeit davor geschenkt
+- **Warten:** Kann der erste Eintrag nicht starten, warten alle. Neu versucht wird nach jedem Welt-Tick (`WorldTickService`), nach Vormerken und
+  Entfernen. `ResearchQueueService::list()` nennt den Grund, die Konsole zeigt ihn in Status, Forschung und nach `Tick Forward`
+- **Keine Sackgasse:** Solange die Schlange wartet, geht der direkte Start weiter. Ein Eintrag, der nie mehr möglich ist
+  (Höchststufe inzwischen erreicht), fällt weg
+- Ohne gewähltes Labor zählt das stärkste beim Start, gewählte Labore müssen dann noch stehen
 
 ## Polymorphe Prerequisites (T-170)
 
@@ -225,11 +242,12 @@ Ab etwa Stufe 85 sättigen die Kosten bei `PHP_INT_MAX` und sind nie bezahlbar. 
 ## Fördertechnik (T-301)
 
 `mining_efficiency` (`MiningResearch::NODE`), Voraussetzung `basic_mining`, Labor Stufe 1, ohne Stufengrenze. Alle Minen des Spielers
-fördern × (1 + 2 × L / (L + 4)), nie das Dreifache. Wirkung im Tick: [resources.md](resources.md#mining-mechanik-t-002).
+fördern und alle Schmelzen und Raffinerien verarbeiten (T-302) × (1 + 2 × L / (L + 4)), nie das Dreifache. Wirkung im Tick:
+[Minen](resources.md#mining-mechanik-t-002), [Hütten](resources.md#refinement-mechanik-t-003).
 
 | Stufe | 1 | 2 | 3 | 4 | 5 | 10 | 20 |
 |-------|---|---|---|---|---|----|----|
-| Abbau | +40 % | +67 % | +86 % | +100 % | +111 % | +143 % | +167 % |
+| Abbau, Verarbeitung | +40 % | +67 % | +86 % | +100 % | +111 % | +143 % | +167 % |
 | IRON_ORE | 100 | 160 | 256 | 410 | 656 | 6.872 | 755.579 |
 | COAL | 50 | 80 | 128 | 205 | 328 | 3.436 | 377.790 |
 | Dauer im Labor Stufe 1 | 10 min | 16 min | 26 min | 41 min | 1,1 h | 11,5 h | 52 Tage |
@@ -250,6 +268,8 @@ Die Nutzenkurve mit frühem Anstieg, `Grenze × L / (L + 4)`, liefert `BenefitCu
 |-----------|---------|
 | `ResearchLabMissingException` | Kein wirksames RESEARCH_LAB beim Player |
 | `AlreadyResearchingException` | ActiveResearch existiert bereits |
+| `ResearchQueueFullException` (T-303) | Schon 3 Forschungen vorgemerkt |
+| `ResearchNotQueuedException` (T-303) | Eintrag gibt es nicht oder er gehört einem anderen Spieler |
 | `ResearchNodeNotFoundException` | Slug nicht im ResearchTree |
 | `MaxLevelReachedException` | targetLevel > node.maxLevel |
 | `PrerequisiteNotMetException` | Prereq-Slug nicht auf required Level |
@@ -282,11 +302,11 @@ Player-Planeten (Booster-Labs siehe Multi-Lab Opt-In).
 ## Files
 
 - `src/Research/ValueObject/ResearchId.php` (UUID)
-- `src/Research/Model/{ResearchNode,PlayerResearch,ActiveResearch}.php`
-- `src/Research/Repository/{PlayerResearch,ActiveResearch}Repository.php`
-- `src/Research/Service/{ResearchTree,ResearchDurationConfig,StartResearchCommandService,ResearchCompletionService}.php`
-- `src/Research/Command/StartResearchCommand.php` + Handler
-- `src/Research/Exception/*.php` (6 DomainExceptions)
+- `src/Research/Model/{ResearchNode,PlayerResearch,ActiveResearch,QueuedResearch}.php`
+- `src/Research/Repository/{PlayerResearch,ActiveResearch,QueuedResearch}Repository.php`
+- `src/Research/Service/{ResearchTree,ResearchDurationConfig,StartResearchCommandService,ResearchCompletionService,ResearchQueueService}.php`
+- `src/Research/Command/{StartResearch,QueueResearch,RemoveQueuedResearch}Command.php` + Handler
+- `src/Research/Exception/*.php` (DomainExceptions)
 - `src/Common/Doctrine/Type/ResearchIdType.php`
 
 ## Cross-Domain

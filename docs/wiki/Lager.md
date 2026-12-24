@@ -4,7 +4,7 @@ Jeder [[Planet]] hat fünf Lagerarten. Jede hat ihre eigene Grenze, und jeder [[
 |----------|--------|------------------|
 | Wassertank | [[Wasser]] | 2.000 m³ |
 | Gasbehälter | [[Sauerstoff]] | 1.000 m³ |
-| Kühllager | [[Nahrung]] | 2.000 m³ |
+| Kühllager | [[Nahrung]] | 2.400 m³ |
 | Schüttgutlager | Erze, [[Kohle]], [[Silizium]], Kunstharz, [[Trümmer]] | 5.000 m³ |
 | Lagerhaus | Barren und andere [[Erzeugnis]]se | 2.000 m³ |
 
