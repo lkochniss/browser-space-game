@@ -69,3 +69,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 252 | sonnet | qa | fit | - | hard: Balancing über Tick, Lager, Bevölkerung |
 | 2026-12-24 | 232 | sonnet | dev | pitfall | Building | Tests, die Ausbauten verketten, müssen dazwischen die Uhr vorstellen (PopulationAboveCapTest verließ sich auf Ausbau im Bau). |
 | 2026-12-24 | 232 | sonnet | dev | fit | Building | easy: ein Guard und eine Exception |
+| 2026-12-24 | 232 | sonnet | tester | pitfall | Building | Echter Startplanet hat nur 300 Eisen: verkettete Bauten vorher auffüllen, sonst greift die falsche Ablehnung. |
+| 2026-12-24 | 232 | sonnet | tester | fit | Building | easy: ein Guard, vorhandene Muster |
