@@ -166,3 +166,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 209 | opus | dev | pitfall | Tick | Tick-Dienste nie selbst die Uhr lesen lassen; Tickzeit ist Sekundenende (.999999), da die DB keine Mikrosekunden hält. |
 | 2026-12-24 | 209 | opus | dev | pitfall | Tick | Nach langem advance() hungern geparkte Testschiffe: nur bis arrivedAt vorspulen. |
 | 2026-12-24 | 209 | opus | dev | fit | Tick | right: opus angemessen |
+| 2026-12-24 | 209 | opus | qa | pitfall | Tick | Sortieren nach Zufalls-UUID ist je Spielstand fest, je Testlauf zufällig: planetenübergreifende Effekte wackeln; ein grüner Lauf zeigt es nicht. |
