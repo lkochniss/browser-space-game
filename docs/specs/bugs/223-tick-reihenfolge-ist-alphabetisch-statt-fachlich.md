@@ -24,7 +24,9 @@ Nachgestellt mit `debug:container --tag=app.tick_processor`: keine Prioritäten.
 
 ## Decisions
 
-Noch keine, wird im Refinement entschieden.
+### 2026-12-24 · Teil der Demo
+
+Wird mit dem Demo-Block geliefert. (User)
 
 ## Open Questions
 
@@ -58,8 +60,9 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`Draft`
+`Ready`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
+- 2026-12-24 10:57 · Draft → Ready · refined with user: demo block

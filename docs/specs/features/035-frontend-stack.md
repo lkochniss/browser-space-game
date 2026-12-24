@@ -10,6 +10,7 @@ description: "Frontend-Stack: AssetMapper und Tailwind, Stimulus vorbereitet"
 - **Epic**: Web Layer & Auth
 - **Domain**: User
 - **Blocked By**: 034
+- **Dev Model**: sonnet
 - **FX**: No
 - **MIG**: No
 
@@ -23,22 +24,26 @@ Vorschlag: AssetMapper und Importmap ohne Node, Tailwind über `symfonycasts/tai
 
 ## Decisions
 
-Vorschläge stehen im Context und in den Fragen, entschieden wird im Refinement.
+### 2026-12-24 · Optik
+
+Dunkles, schlichtes Weltraum-Layout mit Tailwind, Karten und Tabellen, Deutsch, auf dem Handy nutzbar. Verworfen: Konsolen-Optik; ungestaltet. (User)
 
 ## Open Questions
 
-- Tailwind oder schlichtes CSS? Empfehlung: Tailwind.
+None
 
 ## Acceptance Criteria
 
 - [ ] Die Startseite lädt ein gebautes Stylesheet (Test)
 - [ ] Ein Befehl im Handbuch baut die Assets; die Tests laufen auf frischem Klon ohne Handarbeit
 - [ ] Eine leere `assets/controllers/`-Struktur ist eingebunden
+- [ ] [manual] Layout ist dunkel und bei 360 px Breite läuft nichts seitlich heraus
 
 ## Status
 
-`Draft`
+`Blocked`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · für die erste Web-Demo überarbeitet
+- 2026-12-24 10:57 · Draft → Blocked

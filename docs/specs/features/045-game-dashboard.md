@@ -10,6 +10,7 @@ description: "Statusseite der Demo: Planet, Rohstoffe, Bevölkerung, Gebäude"
 - **Epic**: Game UI
 - **Domain**: UI
 - **Blocked By**: 035, 198
+- **Dev Model**: sonnet
 - **FX**: No
 - **MIG**: No
 
@@ -23,11 +24,17 @@ Erste sichtbare Seite mit Spieldaten, entspricht `Status` in der Konsole. Ein fe
 
 ## Decisions
 
-Vorschläge stehen im Context und in den Fragen, entschieden wird im Refinement.
+### 2026-12-24 · Optik
+
+Dunkles, schlichtes Weltraum-Layout mit Tailwind, Karten und Tabellen, Deutsch, auf dem Handy nutzbar. Verworfen: Konsolen-Optik; ungestaltet. (User)
+
+### 2026-12-24 · Mehrere Planeten
+
+Alle Planeten untereinander. Verworfen: Auswahlliste (für die Demo unnötig).
 
 ## Open Questions
 
-- Planet-Auswahl bei mehreren Planeten? Empfehlung: alle untereinander.
+None
 
 ## Acceptance Criteria
 
@@ -38,8 +45,9 @@ Vorschläge stehen im Context und in den Fragen, entschieden wird im Refinement.
 
 ## Status
 
-`Draft`
+`Blocked`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · für die erste Web-Demo überarbeitet
+- 2026-12-24 10:57 · Draft → Blocked

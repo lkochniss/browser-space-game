@@ -58,8 +58,9 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`Draft`
+`Blocked`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
+- 2026-12-24 10:57 · Draft → Blocked

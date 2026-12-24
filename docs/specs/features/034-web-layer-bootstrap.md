@@ -10,6 +10,7 @@ description: "Web-Grundgerüst: Controller, Layout, Startseite in der Demo-Umgeb
 - **Epic**: Web Layer & Auth
 - **Domain**: User
 - **Blocked By**: None
+- **Dev Model**: sonnet
 - **FX**: No
 - **MIG**: No
 
@@ -23,11 +24,17 @@ Erstes Ticket der kleinen Klick-Demo. Es gibt keine Route außer der Fehler-Vors
 
 ## Decisions
 
-Vorschläge stehen im Context und in den Fragen, entschieden wird im Refinement.
+### 2026-12-24 · Optik
+
+Dunkles, schlichtes Weltraum-Layout mit Tailwind, Karten und Tabellen, Deutsch, auf dem Handy nutzbar. Verworfen: Konsolen-Optik; ungestaltet. (User)
+
+### 2026-12-24 · Demo-Umfang
+
+Erste Demo: Planet ansehen, bauen, ausbauen, abbrechen, Zeit vorspulen. Verworfen: zusätzlich Forschung und Schiffe; reine Ansicht. (User)
 
 ## Open Questions
 
-- Nur Deutsch? Empfehlung: ja, Übersetzung (T-056) später.
+None
 
 ## Acceptance Criteria
 
@@ -38,8 +45,9 @@ Vorschläge stehen im Context und in den Fragen, entschieden wird im Refinement.
 
 ## Status
 
-`Draft`
+`Ready`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · für die erste Web-Demo überarbeitet
+- 2026-12-24 10:57 · Draft → Ready · refined with user: demo block

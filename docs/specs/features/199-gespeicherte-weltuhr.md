@@ -24,11 +24,13 @@ Eine persistierte Uhr mit Offset statt AdjustableClock ab Jetzt, damit Vorspulen
 
 ## Decisions
 
-Noch keine, wird im Refinement entschieden.
+### 2026-12-24 · Zeit läuft offline weiter
+
+Spielzeit = echte Zeit plus gespeicherter Offset; Vorspulen erhöht den Offset. Verworfen: Zeit steht bis zum Klick. (User)
 
 ## Open Questions
 
-- Läuft die Spielzeit in der Demo offline weiter? Empfehlung: ja (echte Zeit plus Offset).
+None
 
 ## Acceptance Criteria
 
@@ -59,8 +61,9 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`Draft`
+`Ready`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
+- 2026-12-24 10:57 · Draft → Ready · refined with user: demo block

@@ -24,13 +24,17 @@ Spieler-Bootstrap, Zeit vorspulen und Status-Daten aus InteractiveDemoCommand in
 
 ## Decisions
 
-### Nur herausziehen, nichts ändern
+### 2026-12-24 · Nur herausziehen
 
-Vorschlag: reine Umstrukturierung. Verhaltensfehler haben eigene Tickets. Verworfen: gleich mit dem Zeitkern neu bauen (verzögert die Demo).
+Reine Umstrukturierung, Verhaltensfehler haben eigene Tickets. Verworfen: gleich mit dem Zeitkern neu bauen (verzögert die Demo).
 
-### Spieler als Parameter
+### 2026-12-24 · Spieler als Parameter
 
-Vorschlag: Services bekommen die Spieler-ID, nur der Demo-Einstieg kennt den festen Spieler.
+Services bekommen die Spieler-ID, nur der Demo-Einstieg kennt den festen Spieler.
+
+### 2026-12-24 · Demo-Umfang
+
+Erste Demo: Planet ansehen, bauen, ausbauen, abbrechen, Zeit vorspulen. Verworfen: zusätzlich Forschung und Schiffe; reine Ansicht. (User)
 
 ## Open Questions
 
@@ -65,8 +69,9 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`Draft`
+`Ready`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
+- 2026-12-24 10:57 · Draft → Ready · refined with user: demo block

@@ -24,7 +24,9 @@ B8: während des Ausbaus sinkt die Obergrenze und die Bevölkerung wird gekappt.
 
 ## Decisions
 
-Noch keine, wird im Refinement entschieden.
+### 2026-12-24 · Bevölkerung bleibt
+
+Sinkt die Obergrenze durch einen Ausbau, bleibt die vorhandene Bevölkerung erhalten und wächst nur nicht weiter. Dass das alte Level beim Ausbau weiterarbeitet, ist T-214 und nicht Teil dieses Tickets.
 
 ## Open Questions
 
@@ -58,8 +60,9 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`Draft`
+`Ready`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
+- 2026-12-24 10:57 · Draft → Ready · refined with user: demo block
