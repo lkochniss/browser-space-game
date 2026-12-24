@@ -24,3 +24,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 034 | sonnet | dev | pitfall | User | DemoSession::reset() wirft außerhalb demo/test; compose setzt APP_ENV=dev: Web-Demo nur mit -e APP_ENV=demo. |
 | 2026-12-24 | 034 | sonnet | dev | pitfall | User | WebTestCase mit SQLite im Speicher verliert die DB beim Kernel-Reboot: $client->disableReboot(). |
 | 2026-12-24 | 034 | sonnet | dev | fit | User | right: kleines Gerüst |
+| 2026-12-24 | 034 | sonnet | tester | aha | User | Web/Konsole prüfen ohne var/demo.db anzufassen: -v <scratch>:/var/www/html/var beim docker compose run. |
+| 2026-12-24 | 034 | sonnet | tester | fit | User | right: ein Controller |
