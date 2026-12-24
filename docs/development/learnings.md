@@ -67,3 +67,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 252 | sonnet | tester | pitfall | - | Das Demo-Guthaben füllt das Lager, ein Tick fördert dann nichts: Bestände vor Produktionsprüfungen senken. |
 | 2026-12-24 | 252 | sonnet | tester | fit | - | easy: Kettentests lagen vor |
 | 2026-12-24 | 252 | sonnet | qa | fit | - | hard: Balancing über Tick, Lager, Bevölkerung |
+| 2026-12-24 | 232 | sonnet | dev | pitfall | Building | Tests, die Ausbauten verketten, müssen dazwischen die Uhr vorstellen (PopulationAboveCapTest verließ sich auf Ausbau im Bau). |
+| 2026-12-24 | 232 | sonnet | dev | fit | Building | easy: ein Guard und eine Exception |
