@@ -184,11 +184,15 @@ mit Namespace oder Alias) und Schreibzugriffe über SQL, DBAL, DQL und QueryBuil
 | `mine(planet, deposit, amount, now)` | Vorkommen → Lager, höchstens was passt. Das Vorkommen sinkt nur um diese Menge |
 | `refine(planet, recipe, units, now)` | Zutaten → Erzeugnis, höchstens was danach passt. Liefert die erzeugten Einheiten |
 | `createDeposit(planet, type, amount)` | Legt ein neues Vorkommen an, samt leerer Bestandszeile (T-262) |
+| `transfer(from, to, amounts, now)` | Planet → Planet, alles oder nichts (Vorräte bei der Kolonisation, T-227) |
 | `loadFrom…`, `unloadTo…`, `salvage` | Umladen zwischen Planet, Station, Feld und Schiff |
 | `…Population…` | Bevölkerung, siehe [population.md](population.md#gebundene-bevölkerung-t-213) |
 | `pullOverflow()` | Verfallener Überschuss seit dem letzten Aufruf, je Planet und Rohstoff summiert |
 
 - `$now` ist immer die Spielzeit, sonst zählen gerade fertige Depots nicht mit.
+- **Fehlende Bestandszeile** (T-227): zählt als Bestand 0 und wird beim ersten Buchen angelegt. Gelesen wird
+  mit `Planet::getResourceAmount()`. `Planet::getResource()` wirft weiterhin `OutOfBoundsException` und gehört
+  nicht in Spiellogik, die auf jedem Planeten laufen muss (Tick-Prozessoren).
 - **Überschuss verfällt** mit Hinweis bei Recycling, Abbruch-Erstattung und Entladen.
 - **Produktion pausiert** bei vollem Lager oder an der Grenze des Rohstoffs, ohne Hinweis: Minen, Hütten und Versorger erzeugen nur, was passt.
   Vorkommen und Zutaten sinken nur um den genutzten Teil.

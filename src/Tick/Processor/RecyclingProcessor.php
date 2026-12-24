@@ -62,12 +62,7 @@ readonly class RecyclingProcessor implements TickProcessorInterface
             if ($unitsBudget <= 0) {
                 break;
             }
-            try {
-                $debrisRes = $planet->getResource($debrisType);
-            } catch (\Throwable) {
-                continue;
-            }
-            $available = $debrisRes->getAmount();
+            $available = $planet->getResourceAmount($debrisType);
             if ($available <= 0) {
                 continue;
             }

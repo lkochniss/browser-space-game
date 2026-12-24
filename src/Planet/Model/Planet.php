@@ -182,6 +182,21 @@ class Planet
         );
     }
 
+    /**
+     * T-227: Bestand eines Rohstoffs. Eine fehlende Bestandszeile zählt als 0; angelegt wird
+     * sie erst beim ersten Buchen über den StockLedger.
+     */
+    public function getResourceAmount(ResourceType $type): int
+    {
+        foreach ($this->resources as $resource) {
+            if ($resource->getType() === $type) {
+                return $resource->getAmount();
+            }
+        }
+
+        return 0;
+    }
+
     public function ensureResource(ResourceType $type): Resource
     {
         foreach ($this->resources as $resource) {
@@ -595,13 +610,7 @@ class Planet
      */
     public function maxProducibleQuantity(ResourceType $type, int $quantity, ?DateTimeImmutable $now = null): int
     {
-        $stored = 0;
-        foreach ($this->resources as $resource) {
-            if ($resource->getType() === $type) {
-                $stored = $resource->getAmount();
-            }
-        }
-        $room = max(0, $this->getStorageLimitQuantity($type, $now) - $stored);
+        $room = max(0, $this->getStorageLimitQuantity($type, $now) - $this->getResourceAmount($type));
 
         return min($this->maxAddableQuantity($type, $quantity, $now), $room);
     }

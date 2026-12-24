@@ -18,6 +18,8 @@ use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
+use App\Resource\Service\StockLedger;
+use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\ValueObject\ShipId;
@@ -225,6 +227,9 @@ final class ColonizePlanetCommandTest extends IntegrationTestCase
         $home = Planet::generatePlanet(PlanetId::generate());
         $player->claimPlanet($home);
 
+        // T-227: Vorräte für die Siedler
+        (new StockLedger())->credit($home, ResourceType::WATER, 2000, null);
+        (new StockLedger())->credit($home, ResourceType::FOOD, 1600, null);
         $home->getPopulation()->grow($popHomeTotal);
         if ($popHomeAssigned > 0) {
             $home->getPopulation()->assign($popHomeAssigned);

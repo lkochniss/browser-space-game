@@ -198,6 +198,11 @@ Aktiv-Salvage Polymorph (T-021):
 - Keine Prüfung von System, Entfernung oder Erkundung des Ziels (Stand Code)
 - Target-Planet unclaimed
 - Besatzung und Passagiere ziehen vom Heimatplaneten des Schiffs um, Player.claimPlanet, Schiff entfernt. Rohstoffe an Bord gehen verloren
+- **Vorräte** (T-227): Wasser und Nahrung für 96 Ticks werden vom Heimatplaneten des Schiffs auf das Ziel
+  umgebucht (`StockLedger::transfer`), nicht erzeugt. Je Rohstoff
+  `ceil(Bevölkerungslimit des Ziels × 0.1 × Verbrauchsfaktor des Planetentyps) × 96`, bei Limit 100 also
+  960 bis 1536. Fehlt etwas, wirft die Aktion `InsufficientColonyProvisionsException`, ohne etwas zu ändern
+  (das Schiff bleibt). Die Fracht an Bord zählt nicht als Vorrat
 
 ## Domain-Exceptions
 
@@ -210,6 +215,7 @@ Aktiv-Salvage Polymorph (T-021):
 | `SalvageTargetNotInSystemException` | Ship ist nicht im POI-System |
 | `CargoCapacityExceededException` | Station-Storage Load > free units (T-015b/Station-Pfad) |
 | `ShipCargoOverflowException` | Ship-Volume-Cap überschritten (T-178) |
+| `InsufficientColonyProvisionsException` | Kolonisation: Heimatplanet hat zu wenig Wasser oder Nahrung (T-227) |
 | `ShipNotFoundException` / `ShipNotReadyException` / `ShipNotDockedException` | Ship-State |
 | `PropulsionResearchNotMetException` | Build mit Antriebs-Typ, dessen Required-Research dem Player fehlt (T-026c) |
 | `MissingShipyardLevelException` | Combat-Schiff-Build unter dem nötigen Shipyard-Level (T-102) |

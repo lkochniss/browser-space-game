@@ -46,9 +46,8 @@ readonly class ResourceProductionProcessor implements TickProcessorInterface
             $desired = 0.0;
             $buildings = $this->resourceProductionHelper->getBuildingsForResourceOnPlanet($planet, $resourceType);
             $typeMulti = $planet->getEffectiveMiningMultiplier($resourceType, $now); // T-063
-            $resource = $planet->getResource($resourceType);
             // T-151: Stockpile-Soft-Cap drosselt Mining bei großen Lagerbeständen
-            $stockpileMulti = $this->softCap->miningMultiplier($resource->getAmount());
+            $stockpileMulti = $this->softCap->miningMultiplier($planet->getResourceAmount($resourceType));
 
             foreach ($buildings as $building) {
                 // T-062: Building wirkt nur wenn ready

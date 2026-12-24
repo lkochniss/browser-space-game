@@ -70,7 +70,7 @@ class StockLedger implements ResetInterface
     public function debit(Planet $planet, ResourceType $type, int $amount): void
     {
         $this->requireNonNegative($amount);
-        $available = $this->amountOn($planet, $type);
+        $available = $planet->getResourceAmount($type);
         $this->requireAvailable($type->value, $amount, $available);
         if ($amount > 0) {
             $planet->getResource($type)->setAmount($available - $amount);
@@ -85,7 +85,7 @@ class StockLedger implements ResetInterface
     public function consume(Planet $planet, ResourceType $type, int $amount): int
     {
         $this->requireNonNegative($amount);
-        $taken = min($amount, $this->amountOn($planet, $type));
+        $taken = min($amount, $planet->getResourceAmount($type));
         $this->debit($planet, $type, $taken);
 
         return $taken;
@@ -99,7 +99,7 @@ class StockLedger implements ResetInterface
         $this->requireNonNegative($amount);
         $available = 0;
         foreach ($player->getPlanets() as $planet) {
-            $available += $this->amountOn($planet, $type);
+            $available += $planet->getResourceAmount($type);
         }
         $this->requireAvailable($type->value, $amount, $available);
 
@@ -147,7 +147,7 @@ class StockLedger implements ResetInterface
     {
         $this->requireNonNegative($units);
         foreach ($recipe->iterateInputs() as [$input, $perUnit]) {
-            $this->requireAvailable($input->value, $perUnit * $units, $this->amountOn($planet, $input));
+            $this->requireAvailable($input->value, $perUnit * $units, $planet->getResourceAmount($input));
         }
 
         for (; $units > 0; --$units) {
@@ -179,7 +179,7 @@ class StockLedger implements ResetInterface
 
     public function loadFromPlanet(Planet $planet, Ship $ship, ResourceType $type, int $amount): void
     {
-        $this->requireAvailable($type->value, $amount, $this->amountOn($planet, $type));
+        $this->requireAvailable($type->value, $amount, $planet->getResourceAmount($type));
         $ship->loadResourceCargo($type, $amount);
         $this->debit($planet, $type, $amount);
     }
@@ -199,6 +199,24 @@ class StockLedger implements ResetInterface
         $ship->unloadResourceCargo($type, $amount);
 
         return $this->credit($planet, $type, $amount, $now);
+    }
+
+    /**
+     * T-227: Planet → Planet (Vorräte der Siedler). Bucht alles oder wirft, ohne etwas zu
+     * ändern. Was am Ziel nicht ins Lager passt, verfällt.
+     *
+     * @param array<string, int> $amounts ResourceType-Wert => Menge
+     */
+    public function transfer(Planet $from, Planet $to, array $amounts, ?DateTimeImmutable $now): void
+    {
+        foreach ($amounts as $value => $amount) {
+            $this->requireNonNegative($amount);
+            $this->requireAvailable($value, $amount, $from->getResourceAmount(ResourceType::from($value)));
+        }
+        foreach ($amounts as $value => $amount) {
+            $this->debit($from, ResourceType::from($value), $amount);
+            $this->credit($to, ResourceType::from($value), $amount, $now);
+        }
     }
 
     public function loadFromStation(SpaceStation $station, Ship $ship, ResourceType $type, int $amount): void
@@ -383,17 +401,6 @@ class StockLedger implements ResetInterface
         $key = $planet->getId() . ':' . $type->value;
         $before = isset($this->overflow[$key]) ? $this->overflow[$key]->amount : 0;
         $this->overflow[$key] = new StockOverflow($planet->getId(), $type, $before + $amount);
-    }
-
-    private function amountOn(Planet $planet, ResourceType $type): int
-    {
-        foreach ($planet->getResources() as $resource) {
-            if ($resource->getType() === $type) {
-                return $resource->getAmount();
-            }
-        }
-
-        return 0;
     }
 
     private function populationRoom(Planet $planet): int

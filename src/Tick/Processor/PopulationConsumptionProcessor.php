@@ -40,11 +40,8 @@ readonly class PopulationConsumptionProcessor implements TickProcessorInterface
         $waterNeeded = (int) ceil($total * $waterPerCap);
         $foodNeeded = (int) ceil($total * $foodPerCap);
 
-        $water = $planet->getResource(ResourceType::WATER);
-        $food = $planet->getResource(ResourceType::FOOD);
-
-        $waterShortage = max(0, $waterNeeded - $water->getAmount());
-        $foodShortage = max(0, $foodNeeded - $food->getAmount());
+        $waterShortage = max(0, $waterNeeded - $planet->getResourceAmount(ResourceType::WATER));
+        $foodShortage = max(0, $foodNeeded - $planet->getResourceAmount(ResourceType::FOOD));
 
         $this->stock->consume($planet, ResourceType::WATER, $waterNeeded);
         $this->stock->consume($planet, ResourceType::FOOD, $foodNeeded);

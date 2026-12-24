@@ -15,6 +15,7 @@ use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\Model\Resource;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StorageKind;
 use App\Ship\Command\BuildShipCommand;
@@ -85,6 +86,9 @@ final class PlayerStatsCountersTest extends IntegrationTestCase
         $player->claimPlanet($home);
         $home->getPopulation()->grow(100);
         $home->getPopulation()->assign(50);
+        // T-227: Vorräte für die Siedler
+        (new StockLedger())->credit($home, ResourceType::WATER, 2000, null);
+        (new StockLedger())->credit($home, ResourceType::FOOD, 1600, null);
 
         $target = Planet::generatePlanet(PlanetId::generate());
 

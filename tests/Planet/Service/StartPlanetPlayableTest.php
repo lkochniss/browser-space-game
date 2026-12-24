@@ -439,7 +439,37 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
             ->dispatch(new ColonizePlanetCommand($shipId, $targetId)));
 
         self::assertCount(2, $this->reload($player)->getPlanets());
-        self::assertGreaterThan(0, $this->em->find(Planet::class, $targetId)->getPopulation()->getTotal());
+        $colony = $this->em->find(Planet::class, $targetId);
+        self::assertGreaterThan(0, $colony->getPopulation()->getTotal());
+        // T-227: Vorräte für 96 Ticks, auch wenn die Kolonie bis zum Bevölkerungslimit wächst
+        foreach ([ResourceType::WATER, ResourceType::FOOD] as $resource) {
+            $perTick = (int) ceil($colony->getPopulation()->getCap() * 0.1
+                * $colony->getType()->getConsumptionMultiplier($resource));
+            self::assertGreaterThanOrEqual(96 * $perTick, $colony->getResource($resource)->getAmount());
+        }
+
+        $this->tick($this->reload($player), 100);
+    }
+
+    /**
+     * T-227: Spielstände, in denen die Kolonie keine einzige Bestandszeile hat.
+     */
+    public function test_planet_without_stock_rows_ticks_and_its_mine_produces(): void
+    {
+        $player = $this->claimFreshPlayer();
+        $planet = $this->planet($player);
+        foreach ($planet->getResources()->toArray() as $resource) {
+            $planet->getResources()->removeElement($resource);
+        }
+        $this->em->flush();
+        $id = $player->getId();
+        $this->em->clear();
+
+        $this->tick(self::getContainer()->get(PlayerRepository::class)->find($id), 1);
+        $this->em->clear();
+
+        $planet = $this->planet(self::getContainer()->get(PlayerRepository::class)->find($id));
+        self::assertGreaterThan(0, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
     public function test_all_six_mines_running_long_give_every_resource_room_with_default_limits(): void

@@ -6,6 +6,7 @@ namespace App\Planet\Service;
 
 use App\Common\Interface\ClockInterface;
 use App\Planet\Exception\ColonyShipNotDockedException;
+use App\Planet\Exception\InsufficientColonyProvisionsException;
 use App\Planet\Exception\NotAColonyShipException;
 use App\Planet\Exception\PlanetAlreadyClaimedException;
 use App\Planet\Exception\PlanetCapReachedException;
@@ -15,7 +16,9 @@ use App\Planet\Exception\ShipNotReadyException;
 use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
+use App\Resource\Service\PopulationConsumptionConfig;
 use App\Resource\Service\StockLedger;
+use App\Resource\ValueObject\ResourceType;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
@@ -29,6 +32,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * - Schiff liegt an einem Planeten mit Player
  * - Target-Planet existiert + ist NICHT geclaimt
  * - T-101: Player hat Planet-Cap nicht erreicht
+ * - T-227: der Heimatplanet des Schiffs gibt Wasser und Nahrung für PROVISION_TICKS Ticks ab
  * - Pop-Transfer: der Heimatplanet (ship.homePlanet) verliert die gebundene Pop, Target erhält sie (T-213)
  * - Player claimt Target-Planet
  * - Schiff wird gelöscht
@@ -38,6 +42,9 @@ use Doctrine\ORM\EntityManagerInterface;
  */
 readonly class ColonizePlanetCommandService
 {
+    /** T-227: So lange reichen die mitgebrachten Vorräte mindestens. */
+    private const PROVISION_TICKS = 96;
+
     public function __construct(
         private EntityManagerInterface $em,
         private PlanetRepository $planetRepository,
@@ -45,6 +52,7 @@ readonly class ColonizePlanetCommandService
         private ClockInterface $clock,
         private PlayerPlanetCapCalculator $planetCapCalculator,
         private StockLedger $stock,
+        private PopulationConsumptionConfig $consumption,
     ) {
     }
 
@@ -91,6 +99,19 @@ readonly class ColonizePlanetCommandService
             throw new PlanetCapReachedException($current, $cap);
         }
 
+        // T-227: Vorräte vom Heimatplaneten, nicht erzeugt, sonst gäbe es Gratis-Bestand.
+        // Geprüft vor jeder Änderung.
+        $source = $ship->getHomePlanet() ?? $dockedPlanet;
+        $provisions = $this->provisionsFor($targetPlanet);
+        foreach ($provisions as $resource => $required) {
+            $type = ResourceType::from($resource);
+            $available = $source->getResourceAmount($type);
+            if ($available < $required) {
+                throw new InsufficientColonyProvisionsException($type, $required, $available);
+            }
+        }
+        $this->stock->transfer($source, $targetPlanet, $provisions, $now);
+
         // Target: Player claimt, Besatzung und Passagiere ziehen vom Heimatplaneten um.
         $player->claimPlanet($targetPlanet);
         $this->stock->settleShipPopulation($ship, $targetPlanet);
@@ -107,5 +128,24 @@ readonly class ColonizePlanetCommandService
         $this->em->flush();
 
         return $targetPlanet;
+    }
+
+    /**
+     * Bemessen am Bevölkerungslimit des Ziels: die Kolonie wächst vom ersten Tick an.
+     * Gerechnet wie in `PopulationConsumptionProcessor`.
+     *
+     * @return array<string, int> ResourceType-Wert => Menge
+     */
+    private function provisionsFor(Planet $target): array
+    {
+        $provisions = [];
+        foreach ([ResourceType::WATER, ResourceType::FOOD] as $type) {
+            $perCapita = $this->consumption->getPerCapita($type)
+                * $target->getType()->getConsumptionMultiplier($type);
+            $provisions[$type->value] = (int) ceil($target->getPopulation()->getCap() * $perCapita)
+                * self::PROVISION_TICKS;
+        }
+
+        return $provisions;
     }
 }
