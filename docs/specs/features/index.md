@@ -238,3 +238,6 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [286-eisenbarren-dreimal-so-schnell.md](286-eisenbarren-dreimal-so-schnell.md) | Feature | None | None | Done | None | Forschung und Kolonieschiff brauchen 550 Barren bei 1 je Tick und Schmelzen-Stufe. |
 | [287-schiffe-haben-eine-reichweite-und-tanken-beim.md](287-schiffe-haben-eine-reichweite-und-tanken-beim.md) | Feature | None | None | Done | None | Schiffe verbrauchen auch im Hafen Vorräte, haben nie welche dabei und sterben bei der Ankunft. |
 | [288-kaelteschlaf-fuer-sehr-weite-fluege.md](288-kaelteschlaf-fuer-sehr-weite-fluege.md) | Feature | None | None | Draft | None | Forschung, mit der die Besatzung unterwegs kaum verbraucht. |
+| [292-kleines-uranvorkommen-auf-dem-startplaneten.md](292-kleines-uranvorkommen-auf-dem-startplaneten.md) | Feature | None | None | Ready | None | Der Hyperraum-Antrieb braucht Uran, das es vom Start aus nicht gibt. |
+| [293-systeme-haben-entfernungen.md](293-systeme-haben-entfernungen.md) | Feature | None | None | Ready | None | Jeder Flug in ein fremdes System dauert gleich lang. |
+| [294-kolonieschiff-fliegt-wirklich-zum-ziel.md](294-kolonieschiff-fliegt-wirklich-zum-ziel.md) | Feature | None | None | Ready | None | Kolonisieren passiert sofort, egal wie weit der Planet liegt, und umgeht den Hyperraum-Antrieb. |

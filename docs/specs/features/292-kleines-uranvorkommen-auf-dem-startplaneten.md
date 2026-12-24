@@ -1,0 +1,66 @@
+---
+title: "Kleines Uranvorkommen auf dem Startplaneten"
+date: 2026-12-24
+description: "Der Hyperraum-Antrieb braucht Uran, das es vom Start aus nicht gibt."
+---
+
+# 292 — Kleines Uranvorkommen auf dem Startplaneten
+
+## Type, Epic, Domain
+
+- **Type**: Feature
+- **Epic**: None
+- **Domain**: None
+- **Blocked By**: None
+- **Dev Model**: sonnet
+
+## Summary
+
+Der Hyperraum-Antrieb braucht Uran, das es vom Start aus nicht gibt.
+
+## Context
+
+Reisen wachsen Schritt für Schritt, Kolonien sind Tankpunkte.
+
+## Decisions
+
+### 2026-12-24 · Startregel
+
+Alles bis zum ersten fremden System kommt vom Startplaneten; seltene Stoffe dürfen erst weiter draußen liegen. (User)
+
+## Open Questions
+
+Keine
+
+## Acceptance Criteria
+
+- [ ] Ein neuer Startplanet hat ein kleines Uranvorkommen; bestehende Spielstände bekommen es genau einmal (Test)
+- [ ] Vom echten Start aus ist ftl_hyperdrive nur mit Vorkommen des Startplaneten erforschbar, inklusive genug Bauplätzen (Test ohne Guthaben von außen)
+- [ ] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+
+## Fixtures Needed
+
+None
+
+## Status
+
+`Ready`
+
+## Progress Log
+
+- 2026-12-24 18:24 · created as Draft
+- 2026-12-24 18:24 · Draft → Ready · user agreed concept 2026-12-24
