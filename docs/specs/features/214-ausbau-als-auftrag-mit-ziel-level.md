@@ -71,9 +71,11 @@ Planet mit je einem Gebäude im Ausbau (Stufe 3 auf 4, damit alte, neue und kein
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
 - 2026-12-24 13:09 · Draft → Ready · refined with user: cancel refunds half
+- 2026-12-24 14:04 · base 01381f9
+- 2026-12-24 14:04 · Ready → In Progress · delivery started
