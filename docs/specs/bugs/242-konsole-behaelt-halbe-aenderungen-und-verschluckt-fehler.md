@@ -34,11 +34,11 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Zuerst ein Regressionstest, der ohne Fix fehlschlägt: nach einer fehlgeschlagenen Aktion wird eine Teiländerung beim nächsten Flush gespeichert
-- [ ] Nach einem Fehler entspricht der Zustand dem vor der Aktion (Test)
-- [ ] Unerwartete Fehler zeigen Klasse und Stelle
-- [ ] Volle Testsuite grün
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
+- [x] Zuerst ein Regressionstest, der ohne Fix fehlschlägt: nach einer fehlgeschlagenen Aktion wird eine Teiländerung beim nächsten Flush gespeichert
+- [x] Nach einem Fehler entspricht der Zustand dem vor der Aktion (Test)
+- [x] Unerwartete Fehler zeigen Klasse und Stelle
+- [x] Volle Testsuite grün
+- [x] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
 
 ## Manual Verification
 
@@ -61,12 +61,13 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-24 · dev · pitfall · clear() reicht nicht: ein Rollback in wrapInTransaction schließt den EntityManager, dann resetManager().
 - 2026-12-24 · dev · fit · right: Sparmodus
+- 2026-12-24 · qa · fit · right: kleiner Fix
 
 ## Progress Log
 
@@ -75,3 +76,5 @@ Werden im Refinement festgelegt.
 - 2026-12-24 16:34 · base 97b9d50
 - 2026-12-24 16:34 · Ready → In Progress · delivery started, lean mode
 - 2026-12-24 16:36 · In Progress → In QA · dev done, 1163 green
+- 2026-12-24 16:37 · In QA → In Acceptance · QA pass: 1163 tests
+- 2026-12-24 16:37 · In Acceptance → Done
