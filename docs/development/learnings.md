@@ -97,3 +97,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 257 | opus | qa | pitfall | - | 25 % je Rohstoff trägt nur vier Rohstoffe je Lagerart; bei mehr Vorkommen (262) bekommen spätere Minen keinen Platz. |
 | 2026-12-24 | 257 | opus | qa | fit | - | right: Zusammenspiel mit großen Vorkommen |
 | 2026-12-24 | 255 | sonnet | po | aha | - | Blockiertes Ticket: Stand als wip-Commit sichern und nach dem Blocker per cherry-pick auf main setzen. |
+| 2026-12-24 | 255 | sonnet | tester | pitfall | - | DemoSession legt den Demo-Asteroiden nur an, wenn keiner gewürfelt wurde: Suche über den Namen ist flaky. |
+| 2026-12-24 | 255 | sonnet | tester | fit | - | right: Verteilungstests |

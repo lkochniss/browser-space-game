@@ -68,11 +68,13 @@ Frischer Claim; erzeugte Planeten je Typ und Größe.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-24 · po · aha · Blockiertes Ticket: Stand als wip-Commit sichern und nach dem Blocker per cherry-pick auf main setzen.
+- 2026-12-24 · tester · pitfall · DemoSession legt den Demo-Asteroiden nur an, wenn keiner gewürfelt wurde: Suche über den Namen ist flaky.
+- 2026-12-24 · tester · fit · right: Verteilungstests
 
 ## Progress Log
 
@@ -82,3 +84,4 @@ Frischer Claim; erzeugte Planeten je Typ und Größe.
 - 2026-12-24 13:22 · Blocked → Ready · 257 done
 - 2026-12-24 13:22 · base ef4b019; dev applied on top of 257, 974 tests green
 - 2026-12-24 13:22 · Ready → In Progress · delivery continued
+- 2026-12-24 13:26 · In Progress → In QA
