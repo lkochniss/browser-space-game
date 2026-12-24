@@ -65,3 +65,5 @@ description: "Meldungen wie 'Insufficient iron_ore' erscheinen in der deutschen 
 ## Progress Log
 
 - 2026-12-24 16:54 · created as Draft
+
+- 2026-12-24 · Screenshot 200: auch interne Namen sichtbar ("coal_mine", "basic_mining"); Ausbau-Text steht sehr schmal in der dritten Spalte.
