@@ -20,15 +20,15 @@ Was ein Kolonieschiff zusätzlich geladen hat, geht beim Gründen der Kolonie ve
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+Entfällt.
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Entfällt.
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+Entfällt.
 
 ## Decisions
 
@@ -42,12 +42,12 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Fracht des Kolonieschiffs liegt nach der Gründung in der Kolonie, Überschuss wird genannt (Test)
-- [ ] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
+- [x] Fracht des Kolonieschiffs liegt nach der Gründung in der Kolonie, Überschuss wird genannt (Test)
+- [x] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+Entfällt.
 
 ## Not In This Ticket
 
@@ -61,11 +61,11 @@ Keine
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Entfällt.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Progress Log
 
@@ -74,3 +74,5 @@ Keine
 - 2026-12-24 18:43 · base 76f6e70
 - 2026-12-24 18:43 · Ready → In Progress · delivery started, lean mode
 - 2026-12-24 18:53 · In Progress → In QA · dev done, 1276 green
+- 2026-12-24 18:55 · In QA → In Acceptance
+- 2026-12-24 18:55 · In Acceptance → Done

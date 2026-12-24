@@ -38,13 +38,13 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Jedes Schiff nutzt im System den besten erforschten Systemantrieb und zwischen Systemen den besten erforschten Sternenantrieb, ohne Neubau (Test)
-- [ ] Sprungweite ab dem letzten eigenen Planeten: Hyperraum 2, Warp 4, Sprungantrieb 10 Schritte; weitere Ziele werden vor dem Start abgelehnt (Test)
-- [ ] Je Antriebsart eine Effizienzforschung mit 10 Stufen: Tempo +3 % je Stufe, Verbrauch minus 0,2 % mal Stufe zum Quadrat (Stufe 1: 0,2 %, 5: 5 %, 10: 20 %), aufgerundet auf ganze Einheiten je Flug (Test)
-- [ ] Flugzeit, Tankbedarf, Rückflugreserve und Konsolenvorschau verwenden dieselben Werte (Test)
-- [ ] Bestehende Spielstände und Schiffe bleiben nutzbar (Test)
-- [ ] Schiffe eines alten Spielstands an fremden oder freien Planeten, deren Tank für den längeren Heimweg nicht reicht, werden einmalig so aufgefüllt, dass sie heimkommen (Test)
-- [ ] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
+- [x] Jedes Schiff nutzt im System den besten erforschten Systemantrieb und zwischen Systemen den besten erforschten Sternenantrieb, ohne Neubau (Test)
+- [x] Sprungweite ab dem letzten eigenen Planeten: Hyperraum 2, Warp 4, Sprungantrieb 10 Schritte; weitere Ziele werden vor dem Start abgelehnt (Test)
+- [x] Je Antriebsart eine Effizienzforschung mit 10 Stufen: Tempo +3 % je Stufe, Verbrauch minus 0,2 % mal Stufe zum Quadrat (Stufe 1: 0,2 %, 5: 5 %, 10: 20 %), aufgerundet auf ganze Einheiten je Flug (Test)
+- [x] Flugzeit, Tankbedarf, Rückflugreserve und Konsolenvorschau verwenden dieselben Werte (Test)
+- [x] Bestehende Spielstände und Schiffe bleiben nutzbar (Test)
+- [x] Schiffe eines alten Spielstands an fremden oder freien Planeten, deren Tank für den längeren Heimweg nicht reicht, werden einmalig so aufgefüllt, dass sie heimkommen (Test)
+- [x] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
 
 ## Manual Verification
 
@@ -66,7 +66,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -79,3 +79,5 @@ None
 - 2026-12-24 18:43 · base 76f6e70
 - 2026-12-24 18:43 · Ready → In Progress · delivery started, lean mode
 - 2026-12-24 18:53 · In Progress → In QA · dev done, 1276 green
+- 2026-12-24 18:55 · In QA → In Acceptance
+- 2026-12-24 18:55 · In Acceptance → Done

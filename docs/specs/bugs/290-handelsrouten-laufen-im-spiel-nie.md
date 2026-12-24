@@ -65,3 +65,5 @@ description: "TradeRouteProcessor wird weder vom Welt-Tick noch sonst aufgerufen
 ## Progress Log
 
 - 2026-12-24 18:21 · created as Draft
+
+Aus QA 295: Beim Anschließen auch ablehnen, was weiter als die Sprungweite liegt (CreateTradeRouteCommandService), und den Pausengrund nennen.
