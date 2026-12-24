@@ -384,6 +384,7 @@ final class DemoSessionTest extends IntegrationTestCase
         $connection->executeStatement("UPDATE buildings SET type = 'warehouse' WHERE type = 'depot'");
         $connection->executeStatement('ALTER TABLE buildings DROP COLUMN storage_kinds');
         $connection->executeStatement('ALTER TABLE planets DROP COLUMN storage_limits');
+        $connection->executeStatement('ALTER TABLE planets DROP COLUMN resettlement_wait_ticks');
         $stocks = $connection->fetchAllAssociative('SELECT * FROM resources ORDER BY id');
         self::assertNotSame([], $stocks);
 

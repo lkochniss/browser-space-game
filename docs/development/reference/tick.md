@@ -48,6 +48,7 @@ Priorität läuft früher. Die Engine arbeitet alle Processors für einen Planet
 | 40 | `RefinementProductionProcessor` | alle Refinery-Rezepte |
 | 30 | `PopulationConsumptionProcessor` | Verbrauch Wasser und Nahrung, Wachstum |
 | 20 | `ShipSupplyProcessor` | Versorgung der Schiffe |
+| 15 | `ResettlementProcessor` | Neue Siedler auf der Heimat mit 0 Einwohnern ([population.md](population.md#neue-siedler-auf-der-heimat-t-260)) |
 | 10 | `RecyclingProcessor` | DEBRIS zu Rohstoffen |
 
 Folgen:
@@ -111,7 +112,7 @@ Alle Services laufen im `TimeAdvanceService`, nicht im Command:
 - `src/Tick/ValueObject/TimeAdvanceResult.php` (Ergebnis eines Aufrufs)
 - `src/Tick/Engine/TickEngine.php` (atomic, `tagged_iterator`)
 - `src/Tick/Interface/TickProcessorInterface.php`
-- `src/Tick/Processor/*Processor.php` (7 Processors, Priorität als Attribut)
+- `src/Tick/Processor/*Processor.php` (8 Processors, Priorität als Attribut)
 - `src/Tick/Policy/BasicResourceExtractionPolicy.php` (Mining-Hook für T-151)
 - `src/Common/Service/{SoftCapConfig,Randomizer,StoredClock,AdjustableClock,SystemClock}.php`
 - `src/Common/Interface/{ClockInterface,AdvanceableClockInterface}.php`

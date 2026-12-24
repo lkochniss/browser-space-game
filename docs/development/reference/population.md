@@ -87,6 +87,30 @@ Die Schiffsversorgung ist davon nicht betroffen: ein Schiff ohne Vorrat stirbt s
 | VOLCANIC | 1.3 | 1.2 |
 | DESERT | 1.5 | 1.5 |
 
+## Neue Siedler auf der Heimat (T-260)
+
+`ResettlementProcessor` (`src/Tick/Processor/`, Priorität 15) wirkt nur auf `Planet::isHomePlanet()`.
+Kolonien bleiben bei 0, bis jemand Menschen hinbringt.
+
+| Wert (Konstante) | Stand |
+|------------------|-------|
+| Wartezeit (`WAIT_TICKS`) | 96 Ticks mit 0 Einwohnern. Der Tick, in dem der Letzte stirbt, zählt mit |
+| Siedler (`SETTLERS`) | 50, alle frei, höchstens bis `cap` |
+| Notvorrat (`EMERGENCY_SUPPLY_TICKS`) | Bedarf der 50 für 96 Ticks: auf der Terran-Heimat je 480 Wasser und Nahrung |
+
+- Der Zähler steht in `planets.resettlement_wait_ticks` (`NULL` = 0) und wird gelöscht, sobald ein Tick
+  Einwohner sieht oder die Siedler eintreffen. Ein Tick ist ein Lauf der TickEngine, egal wie viel Zeit
+  vergeht.
+- Wasser und Nahrung zählen getrennt als versorgt, wenn Vorrat > 0 oder Ertrag je Tick > 0 ist.
+- Die Wartezeit pausiert (Zähler bleibt), solange ein Gut unversorgt ist und dafür ein Versorger im Bau steht.
+- Steht für ein unversorgtes Gut gar kein Versorger (oder liefert er nichts), läuft die Wartezeit, und die
+  Siedler bringen für **dieses Gut** den Notvorrat mit. Ein Gut mit Vorrat oder Ertrag bekommt nichts.
+- Gutschrift über `StockLedger::credit()`, also höchstens bis zum Lagervolumen.
+- Der Notvorrat ist ohne Wachstum gerechnet. Weil die Bevölkerung wächst (Grenze am Start 225), reicht er
+  ohne Versorger deutlich kürzer als 96 Ticks. Die Versorgungswarnung meldet das ab der Ankunft.
+- Die wartende Heimat selbst zeigt nichts an (0 Einwohner warnen nicht).
+- Spielstände von vorher: Die Spalte wird nachgerüstet, eine tote Heimat wartet ab dann 96 Ticks.
+
 ## Versorgungswarnung (T-259)
 
 Das Wachstum läuft auch ohne ausreichende Versorger weiter. `SupplyForecastService`

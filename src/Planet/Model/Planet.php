@@ -83,6 +83,10 @@ class Planet
     #[ORM\Column(name: 'storage_limits', type: 'json', nullable: true)]
     private ?array $storageLimits = null;
 
+    /** T-260: Ticks mit 0 Einwohnern, die bis zu neuen Siedlern schon gezählt sind. */
+    #[ORM\Column(name: 'resettlement_wait_ticks', type: 'integer', nullable: true)]
+    private ?int $resettlementWaitTicks = null;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\Column(type: PlanetIdType::NAME)]
@@ -276,6 +280,21 @@ class Planet
     public function markAsHome(): void
     {
         $this->isHomePlanet = true;
+    }
+
+    public function getResettlementWaitTicks(): int
+    {
+        return $this->resettlementWaitTicks ?? 0;
+    }
+
+    public function countResettlementWaitTick(): void
+    {
+        $this->resettlementWaitTicks = $this->getResettlementWaitTicks() + 1;
+    }
+
+    public function resetResettlementWait(): void
+    {
+        $this->resettlementWaitTicks = null;
     }
 
     /**

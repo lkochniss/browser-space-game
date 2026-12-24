@@ -44,9 +44,10 @@ readonly class DemoSession
         'storage_kinds' => 'CLOB',
     ];
 
-    /** T-257: Spalten von `planets`, die Spielständen von vorher fehlen dürfen. */
+    /** T-257, T-260: Spalten von `planets`, die Spielständen von vorher fehlen dürfen. */
     private const ADDED_PLANET_COLUMNS = [
         'storage_limits' => 'CLOB',
+        'resettlement_wait_ticks' => 'INTEGER',
     ];
 
     public function __construct(
@@ -241,7 +242,7 @@ readonly class DemoSession
     }
 
     /**
-     * T-257: Ohne Eintrag gelten die Vorgaben für die Lagergrenzen.
+     * T-257, T-260: Ohne Eintrag gelten die Vorgaben für die Lagergrenzen, die Wartezeit beginnt bei 0.
      */
     private function addMissingPlanetColumns(): void
     {
@@ -272,7 +273,7 @@ readonly class DemoSession
 
     /**
      * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
-     * werden die Weltuhr-Tabelle und die Spalten aus T-213 (Schiffe) und T-257 (Gebäude, Planeten).
+     * werden die Weltuhr-Tabelle und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten) und T-260 (Planeten).
      *
      * @throws OutdatedSaveException
      */
