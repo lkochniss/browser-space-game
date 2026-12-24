@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Planet\Command;
 
+use App\Building\Command\BuildBuildingCommand;
 use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingId;
 use App\Building\ValueObject\BuildingType;
@@ -72,6 +73,51 @@ final class ColonyProvisionsTest extends IntegrationTestCase
             $home->getId(),
         );
         $this->assertStock($this->stock($water, $food, self::IRON, self::COAL), $target->getId());
+    }
+
+    /**
+     * T-264: Ränder der Spanne "etwa 65 bis 120" (docs/wiki/Kolonisationsschiff.md): Wüste hat den
+     * höchsten Verbrauch (Wasser begrenzt, 66), Ozean den niedrigsten (Nahrung begrenzt, 120).
+     *
+     * @return iterable<string, array{PlanetType, int}>
+     */
+    public static function capacityExtremes(): iterable
+    {
+        yield 'desert' => [PlanetType::DESERT, 66];
+        yield 'ocean' => [PlanetType::OCEAN, 120];
+    }
+
+    #[DataProvider('capacityExtremes')]
+    public function test_colony_with_one_supplier_each_levels_off_at_its_capacity(PlanetType $type, int $capacity): void
+    {
+        $player = $this->player();
+        $home = $this->ownPlanet($player, $this->stock(1600, 1600, self::IRON, self::COAL));
+        $target = $this->freePlanet($type);
+        $ship = $this->colonyShip($home);
+        $this->em->flush();
+        $this->colonize($ship->getId(), $target->getId());
+        $playerId = $player->getId();
+        $targetId = $target->getId();
+        $bus = self::getContainer()->get(CommandBusInterface::class);
+        foreach ([BuildingType::HUB, BuildingType::WATER_RECLAIMER, BuildingType::AGRI_DOME] as $building) {
+            $bus->dispatch(new BuildBuildingCommand($targetId, $building));
+        }
+
+        $time = self::getContainer()->get(TimeAdvanceService::class);
+        $late = [];
+        for ($tick = 1; $tick <= 400; $tick++) {
+            $time->advance($playerId, 900);
+            // Query-Log leeren, sonst läuft der Speicher bei vielen Ticks voll
+            if (self::getContainer()->has('doctrine.debug_data_holder')) {
+                self::getContainer()->get('doctrine.debug_data_holder')->reset();
+            }
+            if ($tick > 300) {
+                $late[] = $this->em->find(Planet::class, $targetId)->getPopulation()->getTotal();
+            }
+        }
+
+        // Wachstum und Mangel pendeln um die Grenze, darum der Mittelwert über 100 Ticks
+        self::assertEqualsWithDelta($capacity, array_sum($late) / count($late), 6);
     }
 
     public function test_exactly_the_required_stock_is_enough(): void
