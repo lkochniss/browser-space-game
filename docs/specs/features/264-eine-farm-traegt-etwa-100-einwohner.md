@@ -38,9 +38,9 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Eine Farm auf Stufe 1 erzeugt ohne Boni 12 Nahrung je Tick (Test)
-- [ ] Vom echten Start mit je einem Wasseraufbereiter und einer Farm leben nach 1000 Ticks mindestens 90 Einwohner (Test, schlägt ohne Fix fehl)
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben die neuen Werte
+- [x] Eine Farm auf Stufe 1 erzeugt ohne Boni 12 Nahrung je Tick (Test)
+- [x] Vom echten Start mit je einem Wasseraufbereiter und einer Farm leben nach 1000 Ticks mindestens 90 Einwohner (Test, schlägt ohne Fix fehl)
+- [x] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben die neuen Werte
 
 ## Manual Verification
 
@@ -62,7 +62,7 @@ Frischer Claim mit je einem Versorger.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -70,6 +70,7 @@ Frischer Claim mit je einem Versorger.
 - 2026-12-24 · dev · fit · right: klein, Wert war zu klären
 - 2026-12-24 · tester · aha · Bevölkerung schwankt um das Versorgungslimit: Mittelwert über ~100 Ticks prüfen, nicht einen Tick.
 - 2026-12-24 · tester · fit · right: Kapazität simuliert
+- 2026-12-24 · qa · fit · right: ein Wert
 
 ## Progress Log
 
@@ -79,3 +80,5 @@ Frischer Claim mit je einem Versorger.
 - 2026-12-24 14:19 · Ready → In Progress · delivery started
 - 2026-12-24 14:22 · dev done: AGRI_DOME 6 -> 12
 - 2026-12-24 14:23 · In Progress → In QA
+- 2026-12-24 14:25 · In QA → In Acceptance · QA pass: 1095 tests
+- 2026-12-24 14:25 · In Acceptance → Done
