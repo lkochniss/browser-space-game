@@ -194,6 +194,38 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $this->assertOldDeposits($this->planet($session->findPlayer()), ironDeposit: 990);
     }
 
+    public function test_save_with_four_deposits_keeps_the_old_default_and_gets_no_aluminium_or_titanium(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $planet = $this->planet($session->getOrCreatePlayer());
+        // Startzustand vor T-262
+        foreach ([ResourceType::ALUMINUM_ORE, ResourceType::TITANIUM_ORE] as $type) {
+            $planet->getResourceDeposits()->removeElement($planet->getResourceDeposit($type));
+            $planet->getResources()->removeElement($planet->getResource($type));
+        }
+        $this->em->flush();
+        $this->em->clear();
+
+        $this->tick($session->findPlayer(), 1);
+        $this->em->clear();
+
+        $planet = $this->planet($session->findPlayer());
+        $deposits = array_map(
+            static fn ($deposit): string => $deposit->getResourceType()->value,
+            $planet->getResourceDeposits()->toArray(),
+        );
+        sort($deposits);
+        self::assertSame(['coal', 'copper_ore', 'iron_ore', 'silicon'], $deposits);
+        $rows = array_map(
+            static fn ($resource): string => $resource->getType()->value,
+            $planet->getResources()->toArray(),
+        );
+        self::assertNotContains(ResourceType::ALUMINUM_ORE->value, $rows);
+        self::assertNotContains(ResourceType::TITANIUM_ORE->value, $rows);
+        self::assertSame(25, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
+        self::assertFalse($planet->hasCustomStorageLimit(ResourceType::IRON_ORE));
+    }
+
     public function test_old_colony_and_asteroid_amounts_load_unchanged(): void
     {
         $session = self::getContainer()->get(DemoSession::class);

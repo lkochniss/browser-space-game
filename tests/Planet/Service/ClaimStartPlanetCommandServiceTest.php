@@ -173,6 +173,27 @@ final class ClaimStartPlanetCommandServiceTest extends IntegrationTestCase
         }
     }
 
+    public function test_t262_every_deposit_in_the_galaxy_has_a_stock_row_after_reload(): void
+    {
+        $this->claimFreshPlayer();
+        $this->claimFreshPlayer();
+        $this->em->clear();
+
+        $planets = $this->em->getRepository(\App\Planet\Model\Planet::class)->findAll();
+        $checkedUnowned = 0;
+        foreach ($planets as $planet) {
+            $rows = array_map(
+                static fn ($resource): string => $resource->getType()->value,
+                $planet->getResources()->toArray(),
+            );
+            foreach ($planet->getResourceDeposits() as $deposit) {
+                self::assertContains($deposit->getResourceType()->value, $rows, $planet->getType()->value);
+                $checkedUnowned += $planet->getPlayer() === null ? 1 : 0;
+            }
+        }
+        self::assertGreaterThan(0, $checkedUnowned);
+    }
+
     public function test_t085_wormhole_pair_spawns_in_galaxy(): void
     {
         $this->claimFreshPlayer();

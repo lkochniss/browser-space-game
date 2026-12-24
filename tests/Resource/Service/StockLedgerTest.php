@@ -52,6 +52,23 @@ final class StockLedgerTest extends TestCase
         self::assertSame(5, $planet->getResource(ResourceType::WATER)->getAmount());
     }
 
+    public function test_creating_a_deposit_adds_an_empty_stock_row_and_keeps_an_existing_one(): void
+    {
+        // T-262
+        $planet = $this->planet();
+        $planet->addResource(Resource::generateWithAmount(ResourceType::COAL, 7));
+
+        $this->ledger->createDeposit($planet, ResourceType::ALUMINUM_ORE, 100);
+        $this->ledger->createDeposit($planet, ResourceType::COAL, 100);
+
+        self::assertSame(0, $planet->getResource(ResourceType::ALUMINUM_ORE)->getAmount());
+        self::assertSame(7, $planet->getResource(ResourceType::COAL)->getAmount());
+        $coalRows = $planet->getResources()->filter(
+            static fn (Resource $resource): bool => $resource->getType() === ResourceType::COAL,
+        );
+        self::assertCount(1, $coalRows);
+    }
+
     public function test_debit_across_planets_is_all_or_nothing(): void
     {
         $player = new Player(PlayerId::generate());

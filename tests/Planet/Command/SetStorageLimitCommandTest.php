@@ -21,6 +21,7 @@ use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tick\Service\TimeAdvanceService;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -108,6 +109,29 @@ final class SetStorageLimitCommandTest extends IntegrationTestCase
         }
 
         self::assertFalse($this->planet($unownedId)->hasCustomStorageLimit(ResourceType::IRON_ORE));
+    }
+
+    public function test_player_limits_on_the_six_deposit_start_planet_survive_reload_and_ticks(): void
+    {
+        // T-262: 40 % liegt über der Vorgabe (16 %), 25 % entspricht der alten Vorgabe
+        [$playerId, $planetId] = $this->claim();
+        $this->bus()->dispatch(new SetStorageLimitCommand($playerId, $planetId, ResourceType::IRON_ORE, 40));
+        $this->bus()->dispatch(new SetStorageLimitCommand($playerId, $planetId, ResourceType::COAL, 25));
+        self::assertCount(6, $this->planet($planetId)->getResourceDeposits());
+
+        $time = self::getContainer()->get(TimeAdvanceService::class);
+        for ($i = 0; $i < 150; $i++) {
+            $time->advance($playerId, 900);
+        }
+
+        $planet = $this->planet($planetId);
+        self::assertSame(40, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
+        self::assertSame(25, $planet->getStorageLimitPercent(ResourceType::COAL));
+        self::assertSame(16, $planet->getStorageLimitPercent(ResourceType::SILICON));
+        // Die Start-Mine füllt bis zur eigenen Grenze, weit über die Vorgabe (406) hinaus
+        $limit = $planet->getStorageLimitQuantity(ResourceType::IRON_ORE, new DateTimeImmutable('+30 days'));
+        self::assertGreaterThan(1000, $limit);
+        self::assertSame($limit, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
     public function test_unloading_a_ship_goes_above_the_limit_up_to_the_storage_kind(): void
