@@ -42,11 +42,11 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Jedes Start-Vorkommen ist Basisförderung × 350.400 (Test)
-- [ ] Jedes erzeugte Vorkommen eines mittelgroßen Planeten reicht bei Stufe 5 ohne Boni mindestens 2 Jahre; Größe skaliert die Menge (Test)
-- [ ] Jeder Rohstoff eines neu erzeugten Asteroidenfelds enthält 200.000 bis 500.000 Einheiten (Test)
-- [ ] Bestehende Spielstände laden unverändert (Test)
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben die Laufzeiten
+- [x] Jedes Start-Vorkommen ist Basisförderung × 350.400 (Test)
+- [x] Jedes erzeugte Vorkommen eines mittelgroßen Planeten reicht bei Stufe 5 ohne Boni mindestens 2 Jahre; Größe skaliert die Menge (Test)
+- [x] Jeder Rohstoff eines neu erzeugten Asteroidenfelds enthält 200.000 bis 500.000 Einheiten (Test)
+- [x] Bestehende Spielstände laden unverändert (Test)
+- [x] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben die Laufzeiten
 
 ## Manual Verification
 
@@ -68,13 +68,15 @@ Frischer Claim; erzeugte Planeten je Typ und Größe.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-24 · po · aha · Blockiertes Ticket: Stand als wip-Commit sichern und nach dem Blocker per cherry-pick auf main setzen.
 - 2026-12-24 · tester · pitfall · DemoSession legt den Demo-Asteroiden nur an, wenn keiner gewürfelt wurde: Suche über den Namen ist flaky.
 - 2026-12-24 · tester · fit · right: Verteilungstests
+- 2026-12-24 · qa · pitfall · Nach cherry-pick über einen Blocker hinweg die geänderten Doku-Absätze gegen den neuen Stand lesen.
+- 2026-12-24 · qa · fit · right: Werte, Doku, Verteilungstests
 
 ## Progress Log
 
@@ -85,3 +87,5 @@ Frischer Claim; erzeugte Planeten je Typ und Größe.
 - 2026-12-24 13:22 · base ef4b019; dev applied on top of 257, 974 tests green
 - 2026-12-24 13:22 · Ready → In Progress · delivery continued
 - 2026-12-24 13:26 · In Progress → In QA
+- 2026-12-24 13:27 · In QA → In Acceptance · QA pass: 1020 tests
+- 2026-12-24 13:27 · In Acceptance → Done

@@ -67,9 +67,10 @@ Frischer Claim ohne Demo-Buff.
 
 ## Status
 
-`Blocked`
+`Ready`
 
 ## Progress Log
 
 - 2026-12-24 13:06 · created as Draft
 - 2026-12-24 13:06 · Draft → Blocked
+- 2026-12-24 13:27 · Blocked → Ready · blocker 255 done

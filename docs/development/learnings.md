@@ -99,3 +99,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 255 | sonnet | po | aha | - | Blockiertes Ticket: Stand als wip-Commit sichern und nach dem Blocker per cherry-pick auf main setzen. |
 | 2026-12-24 | 255 | sonnet | tester | pitfall | - | DemoSession legt den Demo-Asteroiden nur an, wenn keiner gewürfelt wurde: Suche über den Namen ist flaky. |
 | 2026-12-24 | 255 | sonnet | tester | fit | - | right: Verteilungstests |
+| 2026-12-24 | 255 | sonnet | qa | pitfall | - | Nach cherry-pick über einen Blocker hinweg die geänderten Doku-Absätze gegen den neuen Stand lesen. |
+| 2026-12-24 | 255 | sonnet | qa | fit | - | right: Werte, Doku, Verteilungstests |
