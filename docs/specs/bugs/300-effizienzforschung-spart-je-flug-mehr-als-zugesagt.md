@@ -42,9 +42,9 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Ein Flug verbraucht bei Effizienzstufe L höchstens den Verbrauch ohne Forschung mal (1 minus Senkung(L)), aufgerundet, mindestens 1; bei Stufe 10 sind es 80 % (Test)
-- [ ] Tankbedarf, Rückflugreserve, Ankunft, Abbruch und Vorschau verwenden denselben Wert (Test)
-- [ ] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
+- [x] Ein Flug verbraucht bei Effizienzstufe L höchstens den Verbrauch ohne Forschung mal (1 minus Senkung(L)), aufgerundet, mindestens 1; bei Stufe 10 sind es 80 % (Test)
+- [x] Tankbedarf, Rückflugreserve, Ankunft, Abbruch und Vorschau verwenden denselben Wert (Test)
+- [x] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
 
 ## Manual Verification
 
@@ -66,7 +66,7 @@ Entfällt.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -78,3 +78,5 @@ Entfällt.
 - 2026-12-24 19:14 · Draft → Ready · user agreed 2026-12-24
 - 2026-12-24 19:14 · Ready → In Progress · delivery started
 - 2026-12-24 19:16 · In Progress → In QA · dev done, 1290 green
+- 2026-12-24 19:18 · In QA → In Acceptance
+- 2026-12-24 19:18 · In Acceptance → Done
