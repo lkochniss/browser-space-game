@@ -30,7 +30,11 @@ Eine Mine auf Stufe 5 fördert 2 Jahre (Stufe 1: 10 Jahre, Stufe 20: ein halbes 
 
 ### 2026-12-24 · Andere Planeten
 
-Gleicher Maßstab für einen mittelgroßen Planeten, Größe skaliert wie bisher. Asteroidenfelder bleiben unverändert: sie sind keine Planeten. (PO)
+Gleicher Maßstab für einen mittelgroßen Planeten, Größe skaliert wie bisher. (PO)
+
+### 2026-12-24 · Asteroidenfelder
+
+Asteroidenfelder halten Tage bis Wochen (User). Je Rohstoff zufällig 200.000 bis 500.000 Einheiten: ein Bergungsschiff im Dauerbetrieb (50 je Minute) braucht für ein Feld mit einem Rohstoff 3 bis 7 Tage, mit drei Rohstoffen bis etwa 3 Wochen. Verworfen: Felder unverändert (heute 10 bis 40 Minuten je Rohstoff).
 
 ## Open Questions
 
@@ -40,7 +44,7 @@ None
 
 - [ ] Jedes Start-Vorkommen ist Basisförderung × 350.400 (Test)
 - [ ] Jedes erzeugte Vorkommen eines mittelgroßen Planeten reicht bei Stufe 5 ohne Boni mindestens 2 Jahre; Größe skaliert die Menge (Test)
-- [ ] Asteroidenfelder bleiben unverändert (Test)
+- [ ] Jeder Rohstoff eines neu erzeugten Asteroidenfelds enthält 200.000 bis 500.000 Einheiten (Test)
 - [ ] Bestehende Spielstände laden unverändert (Test)
 - [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben die Laufzeiten
 
