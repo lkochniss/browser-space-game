@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Common\Service\CsrfTokens;
 use App\Demo\Service\DemoSession;
+use App\GameState\Service\BuildOptionService;
 use App\GameState\Service\PlayerStatusService;
+use App\Resource\ValueObject\StorageKind;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -17,10 +20,15 @@ use Symfony\Component\Routing\Attribute\Route;
 final class HomeController extends AbstractController
 {
     #[Route('/', name: 'home', methods: ['GET'])]
-    public function index(DemoSession $demoSession, PlayerStatusService $statusService): Response
+    public function index(DemoSession $demoSession, PlayerStatusService $statusService, BuildOptionService $buildOptions, CsrfTokens $csrfTokens): Response
     {
-        $status = $statusService->getStatus($demoSession->getOrCreatePlayer()->getId());
+        $player = $demoSession->getOrCreatePlayer();
 
-        return $this->render('home/index.html.twig', ['status' => $status]);
+        return $this->render('home/index.html.twig', [
+            'status' => $statusService->getStatus($player->getId()),
+            'options' => $buildOptions->forPlayer($player),
+            'csrfToken' => $csrfTokens->get(),
+            'storageKinds' => StorageKind::cases(),
+        ]);
     }
 }

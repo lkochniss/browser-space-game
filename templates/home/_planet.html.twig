@@ -1,4 +1,4 @@
-{# T-045: Ein Planet aus `PlanetStatus`. Nur Anzeige, keine Spielregel. #}
+{# T-045: Ein Planet aus `PlanetStatus`. Anzeige und Formulare (T-200), keine Spielregel. #}
 <section class="card space-y-4" data-planet="{{ planet.id }}">
     <div>
         <h2>{{ planet.systemName ?? 'Unbekanntes System' }}</h2>
@@ -7,12 +7,11 @@
 
     {% for warning in planet.supplyWarnings %}
         {% set good = warning.resource.label %}
-        {% set where = 'Planet ' ~ planet.id ~ ' in ' ~ (planet.systemName ?? '<no-system>') %}
         {% if warning.ticksLeft is not null %}
-            <p class="notice notice-warning" data-supply-warning="{{ warning.resource.value }}" data-warning-kind="stock">WARNUNG {{ good }} ({{ where }}): Vorrat und Produktion reichen noch {{ warning.ticksLeft }} Ticks.</p>
+            <p class="notice notice-warning" data-supply-warning="{{ warning.resource.value }}" data-warning-kind="stock">WARNUNG {{ good }}: Vorrat und Produktion reichen noch {{ warning.ticksLeft }} Ticks.</p>
         {% endif %}
         {% if warning.capNotCovered %}
-            <p class="notice notice-warning" data-supply-warning="{{ warning.resource.value }}" data-warning-kind="cap">WARNUNG {{ good }} ({{ where }}): Die fertigen Versorger reichen nicht für die HUB-Grenze.</p>
+            <p class="notice notice-warning" data-supply-warning="{{ warning.resource.value }}" data-warning-kind="cap">WARNUNG {{ good }}: Die fertigen Versorger reichen nicht für die HUB-Grenze.</p>
         {% endif %}
     {% endfor %}
 
@@ -94,13 +93,33 @@
                             {% endfor %}
                         </th>
                         <td data-level>{{ building.level }}</td>
-                        <td data-state>
-                            {% if building.demolishAt is not null %}
-                                Abriss bis {{ building.demolishAt|date }}
-                            {% elseif building.ready %}
-                                fertig
-                            {% else %}
-                                {{ building.level > 1 ? 'Ausbau' : 'Neubau' }} fertig am {{ building.finishedAt|date }}
+                        <td>
+                            <p data-state>
+                                {% if building.demolishAt is not null %}
+                                    Abriss bis {{ building.demolishAt|date }}
+                                {% elseif building.ready %}
+                                    fertig
+                                {% else %}
+                                    {{ building.level > 1 ? 'Ausbau' : 'Neubau' }} fertig am {{ building.finishedAt|date }}
+                                {% endif %}
+                            </p>
+                            {% if options.upgrades[building.id] is defined %}
+                                <details data-upgrade>
+                                    <summary class="cursor-pointer text-accent">Ausbau</summary>
+                                    {% include 'home/_build_option.html.twig' with {
+                                        option: options.upgrades[building.id],
+                                        action: path('building_upgrade', {planetId: planet.id, buildingId: building.id}),
+                                        type: null,
+                                        label: 'Ausbauen',
+                                        csrfToken: csrfToken,
+                                        storageKinds: storageKinds,
+                                    } only %}
+                                </details>
+                            {% elseif building.demolishAt is null and not building.ready %}
+                                <form method="post" action="{{ path('building_cancel', {planetId: planet.id, buildingId: building.id}) }}" data-cancel>
+                                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                    <button type="submit" class="btn">Abbrechen</button>
+                                </form>
                             {% endif %}
                         </td>
                     </tr>
@@ -110,4 +129,23 @@
             </tbody>
         </table>
     </div>
+
+    <details data-build>
+        <summary class="cursor-pointer font-semibold">Gebäude bauen</summary>
+        <ul class="divide-y divide-line">
+            {% for option in options.builds %}
+                <li class="py-3" data-option="{{ option.type.value }}">
+                    <h3 class="font-medium">{{ option.type.label }}</h3>
+                    {% include 'home/_build_option.html.twig' with {
+                        option: option,
+                        action: path('building_build', {planetId: planet.id}),
+                        type: option.type.value,
+                        label: 'Bauen',
+                        csrfToken: csrfToken,
+                        storageKinds: storageKinds,
+                    } only %}
+                </li>
+            {% endfor %}
+        </ul>
+    </details>
 </section>

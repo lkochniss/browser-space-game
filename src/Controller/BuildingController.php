@@ -1,0 +1,156 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller;
+
+use App\Building\Command\BuildBuildingCommand;
+use App\Building\Command\CancelBuildCommand;
+use App\Building\Command\UpgradeBuildingCommand;
+use App\Building\Exception\InsufficientResourcesException;
+use App\Building\Service\BuildingCostConfig;
+use App\Building\ValueObject\BuildingCost;
+use App\Building\ValueObject\BuildingId;
+use App\Building\ValueObject\BuildingType;
+use App\Common\Interface\ClockInterface;
+use App\Common\Interface\CommandBusInterface;
+use App\Common\Interface\CommandInterface;
+use App\Common\Service\CsrfTokens;
+use App\Common\Service\DiscardChanges;
+use App\Demo\Service\DemoSession;
+use App\GameState\Service\BuildOptionService;
+use App\Planet\Model\Planet;
+use App\Resource\Service\StockLedger;
+use App\Resource\ValueObject\StorageKind;
+use DomainException;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
+use Throwable;
+
+/**
+ * T-200: Bauen, Ausbauen und Abbrechen im Web, mit denselben Commands wie die Konsole.
+ * Jede Aktion prüft CSRF-Token und Besitz des Planeten und leitet auf die Statusseite zurück.
+ */
+#[Route('/planets/{planetId}/buildings', requirements: ['planetId' => Requirement::UUID], methods: ['POST'])]
+final class BuildingController extends AbstractController
+{
+    public function __construct(
+        private readonly DemoSession $demoSession,
+        private readonly CommandBusInterface $bus,
+        private readonly CsrfTokens $csrfTokens,
+        private readonly DiscardChanges $discardChanges,
+        private readonly StockLedger $stock,
+        private readonly BuildingCostConfig $costConfig,
+        private readonly BuildOptionService $buildOptions,
+        private readonly ClockInterface $clock,
+    ) {
+    }
+
+    #[Route('', name: 'building_build')]
+    public function build(Request $request, string $planetId): Response
+    {
+        $planet = $this->ownPlanet($request, $planetId);
+        $type = BuildingType::tryFrom($request->request->getString('type'))
+            ?? throw new BadRequestHttpException('Unbekannter Gebäudetyp.');
+
+        return $this->run(
+            $planet,
+            new BuildBuildingCommand($planet->getId(), $type, $this->storageKind($request)),
+            sprintf('Bau gestartet: %s.', $type->getLabel()),
+            $this->costConfig->getCost($type),
+        );
+    }
+
+    #[Route('/{buildingId}/upgrade', name: 'building_upgrade', requirements: ['buildingId' => Requirement::UUID])]
+    public function upgrade(Request $request, string $planetId, string $buildingId): Response
+    {
+        $planet = $this->ownPlanet($request, $planetId);
+        $cost = null;
+        $name = 'Gebäude';
+        foreach ($planet->getBuildings() as $building) {
+            if ((string) $building->getId() === $buildingId) {
+                $cost = $this->costConfig->getCost($building->getType(), $building->getLevel());
+                $name = $building->getType()->getLabel();
+            }
+        }
+
+        return $this->run(
+            $planet,
+            new UpgradeBuildingCommand($planet->getId(), new BuildingId($buildingId), $this->storageKind($request)),
+            sprintf('Ausbau gestartet: %s.', $name),
+            $cost,
+        );
+    }
+
+    #[Route('/{buildingId}/cancel', name: 'building_cancel', requirements: ['buildingId' => Requirement::UUID])]
+    public function cancel(Request $request, string $planetId, string $buildingId): Response
+    {
+        $planet = $this->ownPlanet($request, $planetId);
+
+        return $this->run(
+            $planet,
+            new CancelBuildCommand($planet->getId(), new BuildingId($buildingId)),
+            'Auftrag abgebrochen: 50 % der Rohstoffe und die Bevölkerung sind zurück.',
+        );
+    }
+
+    private function run(Planet $planet, CommandInterface $command, string $success, ?BuildingCost $cost = null): Response
+    {
+        try {
+            $this->bus->dispatch($command);
+            $this->addFlash('success', $success);
+            foreach ($this->stock->pullOverflow() as $lost) {
+                $this->addFlash('info', sprintf('Lager voll, Überschuss verfallen: %d %s.', $lost->amount, $lost->resource->getLabel()));
+            }
+        } catch (DomainException $e) {
+            // Vor dem Verwerfen: die Hinweise brauchen den noch geladenen Planeten.
+            $hints = $e instanceof InsufficientResourcesException && $cost !== null
+                ? $this->buildOptions->storageHints($planet, $cost, $this->clock->now())
+                : [];
+            $this->discard();
+            $this->addFlash('error', implode(' ', [$e->getMessage(), ...$hints]));
+        } catch (Throwable $e) {
+            $this->discard();
+
+            throw $e;
+        }
+
+        return $this->redirectToRoute('home', status: Response::HTTP_SEE_OTHER);
+    }
+
+    private function discard(): void
+    {
+        // Bei einem Fehler ist nichts gebucht, gemerkter Überschuss gilt dann nicht.
+        $this->stock->pullOverflow();
+        $this->discardChanges->__invoke();
+    }
+
+    private function ownPlanet(Request $request, string $planetId): Planet
+    {
+        if (!$this->csrfTokens->isValid($request->request->getString('_token'))) {
+            throw new AccessDeniedHttpException('Ungültiges oder fehlendes CSRF-Token.');
+        }
+        foreach ($this->demoSession->findPlayer()?->getPlanets() ?? [] as $planet) {
+            if ((string) $planet->getId() === $planetId) {
+                return $planet;
+            }
+        }
+
+        throw $this->createNotFoundException('Planet nicht gefunden.');
+    }
+
+    private function storageKind(Request $request): ?StorageKind
+    {
+        $value = $request->request->getString('storage_kind');
+        if ($value === '') {
+            return null;
+        }
+
+        return StorageKind::tryFrom($value) ?? throw new BadRequestHttpException('Unbekannte Lagerart.');
+    }
+}

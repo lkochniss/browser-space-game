@@ -1,0 +1,30 @@
+{# T-200: Kosten, Bauzeit, Sperrgrund und Knopf für einen Neubau oder Ausbau. #}
+<div class="space-y-1 text-sm">
+    <p class="text-muted" data-cost>
+        Kosten:
+        {% for item in option.resources %}{{ item.amount }} {{ item.resource.label }}, {% endfor %}{{ option.population }} Bevölkerung.
+        Bauzeit: <span data-duration>{{ option.durationLabel }}</span>
+    </p>
+    {% if option.blocker is not null %}
+        <p class="text-warning" data-blocker>Gesperrt: {{ option.blocker }}</p>
+    {% endif %}
+    {% for hint in option.storageHints %}
+        <p class="text-warning" data-storage-hint>{{ hint }}</p>
+    {% endfor %}
+    <form method="post" action="{{ action }}" class="flex flex-wrap items-center gap-2">
+        <input type="hidden" name="_token" value="{{ csrfToken }}">
+        {% if type is not null %}
+            <input type="hidden" name="type" value="{{ type }}">
+        {% endif %}
+        {% if option.type.value is same as 'depot' %}
+            <label>Lagerart
+                <select class="field" name="storage_kind">
+                    {% for kind in storageKinds %}
+                        <option value="{{ kind.value }}">{{ kind.label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+        {% endif %}
+        <button type="submit" class="btn" {{ option.blocker is not null ? 'disabled' }}>{{ label }}</button>
+    </form>
+</div>

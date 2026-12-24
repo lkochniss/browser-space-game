@@ -79,8 +79,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Process\Process;
 use Throwable;
-use Doctrine\Persistence\ManagerRegistry;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Common\Service\DiscardChanges;
 use DomainException;
 
 /**
@@ -147,7 +146,7 @@ class InteractiveDemoCommand extends Command
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
         private readonly StorageShortfallService $storageShortfalls,
-        private readonly ManagerRegistry $doctrine,
+        private readonly DiscardChanges $discardChanges,
     ) {
         parent::__construct();
     }
@@ -256,7 +255,7 @@ class InteractiveDemoCommand extends Command
                     $error .= ' [' . $origin . ']';
                 }
                 $io->error($message);
-                $this->discardChanges();
+                $this->discardChanges->__invoke();
                 $continue = true;
                 $success = false;
             }
@@ -303,21 +302,6 @@ class InteractiveDemoCommand extends Command
         $io->success('Bye.');
 
         return Command::SUCCESS;
-    }
-
-    /**
-     * T-242: Verwirft alles Ungespeicherte, sonst schriebe der nächste Flush die halbe Aktion mit.
-     * Nach einem Rollback ist der EntityManager geschlossen und muss neu aufgebaut werden.
-     */
-    private function discardChanges(): void
-    {
-        $em = $this->doctrine->getManager();
-        if ($em instanceof EntityManagerInterface && !$em->isOpen()) {
-            $this->doctrine->resetManager();
-
-            return;
-        }
-        $em->clear();
     }
 
     /**
@@ -790,15 +774,7 @@ class InteractiveDemoCommand extends Command
         [$planets, $cost] = $this->attemptedCost;
 
         return array_map(
-            static fn (StorageShortfall $s): string => sprintf(
-                'Lagerplatz fehlt: %s kostet %d, die Grenze ist %d. %s',
-                $s->resource->value,
-                $s->required,
-                $s->limit,
-                $s->raiseLimitSuffices
-                    ? 'Grenze anheben (Lagergrenzen).'
-                    : sprintf('Depot der Art %s ausbauen.', $s->kind->getLabel()),
-            ),
+            static fn (StorageShortfall $s): string => $s->hint($s->resource->value),
             $this->storageShortfalls->find($planets, $cost, $this->clock->now(), onlyMissing: true),
         );
     }

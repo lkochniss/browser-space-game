@@ -8,6 +8,6 @@
         <p class="text-sm text-muted">Spieler: <code class="break-all" data-player-id>{{ status.playerId }}</code></p>
     </section>
     {% for planet in status.planets %}
-        {% include 'home/_planet.html.twig' with {planet: planet} only %}
+        {% include 'home/_planet.html.twig' with {planet: planet, options: options[planet.id], csrfToken: csrfToken, storageKinds: storageKinds} only %}
     {% endfor %}
 {% endblock %}

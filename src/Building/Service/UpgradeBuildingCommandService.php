@@ -22,7 +22,9 @@ use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StorageKind;
 use DateInterval;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use DomainException;
 
 readonly class UpgradeBuildingCommandService
 {
@@ -53,32 +55,9 @@ readonly class UpgradeBuildingCommandService
         $building->getType()->assertStorageKind($storageKind);
 
         $now = $this->clock->now();
-        if ($building->isBeingDemolished()) {
-            throw new BuildingBeingDemolishedException($building->getType(), $building->getId());
-        }
-        if (!$building->isReady($now)) {
-            throw new BuildingUnderConstructionException($building->getType(), $building->getId());
-        }
-
-        $active = $planet->countActiveBuildJobs($now);
-        $queueCap = $this->queueCapCalculator->compute($planet, $planet->getPlayer(), $now);
-        if ($active >= $queueCap) {
-            throw new BuildQueueFullException($active, $queueCap);
-        }
-
-        $currentLevel = $building->getLevel();
-        $cost = $this->costConfig->getCost($building->getType(), $currentLevel);
-        $rawDuration = $this->durationConfig->getDurationSeconds($building->getType(), $currentLevel);
-        // T-063: PlanetType × Size Construction-Speed-Bonus
-        $speedMulti = $planet->getEffectiveConstructionSpeedMultiplier($building->getType());
-        // T-064: Forschungs-Bonus stackt multiplikativ
-        $speedMulti *= $this->constructionSpeedResearch->getMultiplier($planet->getPlayer());
-        // T-064b → T-172 Rename: Lokales Construction-Yard-Building stackt multiplikativ
-        $speedMulti *= $planet->getConstructionYardSpeedMultiplier($now);
-        $duration = (int) max(1, round($rawDuration / $speedMulti));
-
-        $this->checkResources($planet, $cost);
-        $this->checkPopulation($planet, $cost);
+        $this->assertUpgradable($planet, $building, $now);
+        $cost = $this->costConfig->getCost($building->getType(), $building->getLevel());
+        $duration = $this->getDurationSeconds($planet, $building, $now);
 
         $this->debitResources($planet, $cost);
         $this->stock->bindPopulation($planet, $cost->populationCost);
@@ -95,6 +74,52 @@ readonly class UpgradeBuildingCommandService
         $this->em->flush();
 
         return $building;
+    }
+
+    /** T-200: Warum der Ausbau gerade nicht geht, `null` wenn er geht. Ändert nichts. */
+    public function findBlocker(Planet $planet, Building $building): ?DomainException
+    {
+        try {
+            $this->assertUpgradable($planet, $building, $this->clock->now());
+        } catch (DomainException $e) {
+            return $e;
+        }
+
+        return null;
+    }
+
+    /** Bauzeit der nächsten Stufe, mit allen Boni. */
+    public function getDurationSeconds(Planet $planet, Building $building, DateTimeImmutable $now): int
+    {
+        $rawDuration = $this->durationConfig->getDurationSeconds($building->getType(), $building->getLevel());
+        // T-063: PlanetType × Size Construction-Speed-Bonus
+        $speedMulti = $planet->getEffectiveConstructionSpeedMultiplier($building->getType());
+        // T-064: Forschungs-Bonus stackt multiplikativ
+        $speedMulti *= $this->constructionSpeedResearch->getMultiplier($planet->getPlayer());
+        // T-064b → T-172 Rename: Lokales Construction-Yard-Building stackt multiplikativ
+        $speedMulti *= $planet->getConstructionYardSpeedMultiplier($now);
+
+        return (int) max(1, round($rawDuration / $speedMulti));
+    }
+
+    private function assertUpgradable(Planet $planet, Building $building, DateTimeImmutable $now): void
+    {
+        if ($building->isBeingDemolished()) {
+            throw new BuildingBeingDemolishedException($building->getType(), $building->getId());
+        }
+        if (!$building->isReady($now)) {
+            throw new BuildingUnderConstructionException($building->getType(), $building->getId());
+        }
+
+        $active = $planet->countActiveBuildJobs($now);
+        $queueCap = $this->queueCapCalculator->compute($planet, $planet->getPlayer(), $now);
+        if ($active >= $queueCap) {
+            throw new BuildQueueFullException($active, $queueCap);
+        }
+
+        $cost = $this->costConfig->getCost($building->getType(), $building->getLevel());
+        $this->checkResources($planet, $cost);
+        $this->checkPopulation($planet, $cost);
     }
 
     private function findBuilding(Planet $planet, BuildingId $buildingId): ?Building

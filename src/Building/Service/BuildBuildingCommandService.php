@@ -24,7 +24,9 @@ use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StorageKind;
 use DateInterval;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use DomainException;
 
 readonly class BuildBuildingCommandService
 {
@@ -75,43 +77,14 @@ readonly class BuildBuildingCommandService
         $this->checkUnlock($planet, $type);
         $type->assertStorageKind($storageKind);
 
-        // T-171 Uniqueness-Check
-        if ($type->isUnique() && $planet->hasBuildingOfType($type)) {
-            throw new BuildingAlreadyExistsException($type);
-        }
-
         $now = $this->clock->now();
-
-        // T-171 + T-172 Slot-Cap-Check (effektiver Cap inkl. HQ-Bonus)
-        $needed = $type->getSlotSize();
-        $used = $planet->getBuildingSlotsUsed();
-        $cap = $planet->getEffectiveBuildingSlotCap($now);
-        if ($used + $needed > $cap) {
-            throw new PlanetSlotsFullException($used, $cap, $needed);
-        }
-
-        $active = $planet->countActiveBuildJobs($now);
-        $queueCap = $this->queueCapCalculator->compute($planet, $planet->getPlayer(), $now);
-        if ($active >= $queueCap) {
-            throw new BuildQueueFullException($active, $queueCap);
-        }
-
+        $this->assertBuildable($planet, $type, $now);
         $cost = $this->costConfig->getCost($type);
-
-        $this->checkResources($planet, $cost);
-        $this->checkPopulation($planet, $cost);
 
         $this->debitResources($planet, $cost);
         $this->stock->bindPopulation($planet, $cost->populationCost);
 
-        $rawDuration = $this->durationConfig->getDurationSeconds($type, currentLevel: 0);
-        // T-063: PlanetType × Size Construction-Speed-Bonus
-        $speedMulti = $planet->getEffectiveConstructionSpeedMultiplier($type);
-        // T-064: Forschungs-Bonus stackt multiplikativ
-        $speedMulti *= $this->constructionSpeedResearch->getMultiplier($planet->getPlayer());
-        // T-064b → T-172 Rename: Lokales Construction-Yard-Building stackt multiplikativ
-        $speedMulti *= $planet->getConstructionYardSpeedMultiplier($now);
-        $duration = (int) max(1, round($rawDuration / $speedMulti));
+        $duration = $this->getDurationSeconds($planet, $type, $now);
 
         $building = Building::createNewBuilding($type, $storageKind);
         $building->recordPaidLevel();
@@ -130,6 +103,62 @@ readonly class BuildBuildingCommandService
         $this->em->flush();
 
         return $building;
+    }
+
+    /**
+     * T-200: Warum `$type` hier gerade nicht gebaut werden kann, `null` wenn es geht. Ändert
+     * nichts. Die Lagerart beim Depot wählt erst der Bau selbst.
+     */
+    public function findBlocker(Planet $planet, BuildingType $type): ?DomainException
+    {
+        try {
+            $this->checkUnlock($planet, $type);
+            $this->assertBuildable($planet, $type, $this->clock->now());
+        } catch (DomainException $e) {
+            return $e;
+        }
+
+        return null;
+    }
+
+    /** Bauzeit eines Neubaus auf diesem Planeten, mit allen Boni. */
+    public function getDurationSeconds(Planet $planet, BuildingType $type, DateTimeImmutable $now): int
+    {
+        $rawDuration = $this->durationConfig->getDurationSeconds($type, currentLevel: 0);
+        // T-063: PlanetType × Size Construction-Speed-Bonus
+        $speedMulti = $planet->getEffectiveConstructionSpeedMultiplier($type);
+        // T-064: Forschungs-Bonus stackt multiplikativ
+        $speedMulti *= $this->constructionSpeedResearch->getMultiplier($planet->getPlayer());
+        // T-064b → T-172 Rename: Lokales Construction-Yard-Building stackt multiplikativ
+        $speedMulti *= $planet->getConstructionYardSpeedMultiplier($now);
+
+        return (int) max(1, round($rawDuration / $speedMulti));
+    }
+
+    private function assertBuildable(Planet $planet, BuildingType $type, DateTimeImmutable $now): void
+    {
+        // T-171 Uniqueness-Check
+        if ($type->isUnique() && $planet->hasBuildingOfType($type)) {
+            throw new BuildingAlreadyExistsException($type);
+        }
+
+        // T-171 + T-172 Slot-Cap-Check (effektiver Cap inkl. HQ-Bonus)
+        $needed = $type->getSlotSize();
+        $used = $planet->getBuildingSlotsUsed();
+        $cap = $planet->getEffectiveBuildingSlotCap($now);
+        if ($used + $needed > $cap) {
+            throw new PlanetSlotsFullException($used, $cap, $needed);
+        }
+
+        $active = $planet->countActiveBuildJobs($now);
+        $queueCap = $this->queueCapCalculator->compute($planet, $planet->getPlayer(), $now);
+        if ($active >= $queueCap) {
+            throw new BuildQueueFullException($active, $queueCap);
+        }
+
+        $cost = $this->costConfig->getCost($type);
+        $this->checkResources($planet, $cost);
+        $this->checkPopulation($planet, $cost);
     }
 
     private function checkUnlock(Planet $planet, BuildingType $type): void

@@ -40,6 +40,12 @@ final class StatusPageTest extends WebTestCase
         $newBuild = $this->building($planet, BuildingType::AGRI_DOME, 1, '2999-05-01 10:00:00');
         $upgrade = $this->building($planet, BuildingType::WATER_RECLAIMER, 2, '2999-05-02 10:00:00');
         $done = $this->building($planet, BuildingType::HUB, 3, '2000-01-01 00:00:00');
+        $razed = $this->building($planet, BuildingType::COAL_MINE, 1, '2000-01-01 00:00:00');
+        foreach ($planet->getBuildings() as $building) {
+            if ((string) $building->getId() === $razed) {
+                $building->startDemolition(new \DateTimeImmutable('2999-05-03 10:00:00 UTC'));
+            }
+        }
         self::getContainer()->get(EntityManagerInterface::class)->flush();
 
         $crawler = $this->client->request('GET', '/');
@@ -60,6 +66,17 @@ final class StatusPageTest extends WebTestCase
             $section->filter(sprintf('[data-building="%s"] [data-state]', $upgrade))->text(),
         );
         self::assertSame('fertig', $section->filter(sprintf('[data-building="%s"] [data-state]', $done))->text());
+        self::assertSame(
+            'Abriss bis 03.05.2999 12:00:00 CEST',
+            $section->filter(sprintf('[data-building="%s"] [data-state]', $razed))->text(),
+        );
+        foreach ($view->storageLimits as $limit) {
+            $cell = $section->filter(sprintf('[data-resource="%s"] [data-limit]', $limit->resource->value));
+            if ($cell->count() > 0) {
+                self::assertSame((string) $limit->limit, $cell->text(), $limit->resource->value);
+            }
+        }
+        self::assertCount(1, $section->filter('[data-resource="iron_ore"] [data-limit]'));
         self::assertSame('3', $section->filter(sprintf('[data-building="%s"] [data-level]', $done))->text());
     }
 

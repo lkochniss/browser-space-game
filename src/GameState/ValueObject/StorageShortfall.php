@@ -21,4 +21,18 @@ final readonly class StorageShortfall
         public bool $raiseLimitSuffices,
     ) {
     }
+
+    /** T-263, T-200: Was zu tun ist. Gleicher Text in Konsole und Web. */
+    public function hint(string $resourceName): string
+    {
+        return sprintf(
+            'Lagerplatz fehlt: %s kostet %d, die Grenze ist %d. %s',
+            $resourceName,
+            $this->required,
+            $this->limit,
+            $this->raiseLimitSuffices
+                ? 'Grenze anheben (Lagergrenzen).'
+                : sprintf('Depot der Art %s ausbauen.', $this->kind->getLabel()),
+        );
+    }
 }

@@ -23,8 +23,10 @@ Die bekannten Lücken und Widersprüche stehen in den Wiki-Tickets im [Ticket-In
 
 Die Startseite zeigt den Stand aller eigenen Planeten: Rohstoffe und Lager, Bevölkerung, Strom, Gebäude mit
 Stufe und Fertigstellung, Bauschlange und Bauplätze. Sie zeigt denselben Spielstand wie die Konsole.
-Handeln (Bauen, Forschen, Zeit vorspulen) geht im Web noch nicht (**geplant**). Die Seite lädt nicht von
-selbst neu.
+Dort lassen sich [[Gebäude]] bauen und ausbauen und laufende Aufträge abbrechen. Zu jeder Möglichkeit stehen
+Kosten, Bauzeit und, falls sie gerade nicht geht, der Grund dabei; reicht die Lagergrenze für die Kosten nicht,
+sagt die Seite, was zu tun ist. Abreißen, Lagergrenzen einstellen, Forschen und Zeit vorspulen gehen im Web
+noch nicht (**geplant**). Die Seite lädt nicht von selbst neu.
 
 ## Einstiege
 

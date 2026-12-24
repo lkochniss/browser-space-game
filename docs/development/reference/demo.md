@@ -83,8 +83,26 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
 - Die Startseite ruft `DemoSession::getOrCreatePlayer()` auf: fehlt der Spielstand, wird er wie bei der
   Konsole angelegt (Demo-Buff inklusive). Es gilt der [Schutz des Spielstands](#aufbau-und-schutz-des-spielstands-t-250).
 - Die Uhr ist die gespeicherte Weltuhr (echte Zeit plus Offset, T-199), dieselbe wie in der Konsole.
-- Weitere Aktionen (Bauen, Forschung, Zeit vorspulen) sind im Web noch nicht gebaut. Die Regeln für
+- Weitere Aktionen (Abriss, Lagergrenzen, Forschung, Zeit vorspulen) sind im Web noch nicht gebaut. Die Regeln für
   den Aufbau der Seiten stehen in der [Frontend-Guideline](../frontend-guideline.md).
+
+## Web-Aktionen (T-200)
+
+| Route (POST) | Name | Command |
+|--------------|------|---------|
+| `/planets/{planetId}/buildings` (`type`, `storage_kind`) | `building_build` | `BuildBuildingCommand` |
+| `/planets/{planetId}/buildings/{buildingId}/upgrade` (`storage_kind`) | `building_upgrade` | `UpgradeBuildingCommand` |
+| `/planets/{planetId}/buildings/{buildingId}/cancel` | `building_cancel` | `CancelBuildCommand` |
+
+- CSRF: Feld `_token`, ein Token je Sitzung (`App\Common\Service\CsrfTokens`), sonst 403. Eigener Dienst,
+  weil `symfony/security-csrf` wegen Sicherheitsmeldungen zu `security-core` nicht installiert werden kann.
+  Jedes neue ändernde Formular nutzt ihn.
+- Ein Planet, der nicht dem Demo-Spieler gehört, ergibt 404. Danach Redirect 303 auf `/`.
+- Domain-Exceptions erscheinen als Fehlermeldung (Text wie in der Konsole, bei fehlenden Rohstoffen mit
+  Lagerplatz-Hinweis). Nach jedem Fehler verwirft `DiscardChanges` alles Ungespeicherte.
+- Kosten, Bauzeit und Sperrgrund je Planet liefert `BuildOptionService` aus `findBlocker()` und
+  `getDurationSeconds()` der Bau- und Ausbau-Services. Gesperrte Knöpfe sind `disabled`.
+- Tests: `tests/Controller/BuildingActionTest.php`.
 
 ## Demo-Buff (T-082b + T-082e)
 

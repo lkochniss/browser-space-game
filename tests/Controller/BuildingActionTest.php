@@ -1,0 +1,238 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Controller;
+
+use App\Building\ValueObject\BuildingType;
+use App\Common\Service\AdjustableClock;
+use App\Demo\Service\DemoSession;
+use App\Planet\Model\Planet;
+use App\Planet\ValueObject\PlanetId;
+use App\Planet\ValueObject\PlanetSize;
+use App\Planet\ValueObject\PlanetType;
+use App\Resource\ValueObject\ResourceType;
+use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
+
+/**
+ * T-200: Bauen, Ausbauen und Abbrechen auf der Statusseite.
+ */
+final class BuildingActionTest extends WebTestCase
+{
+    private KernelBrowser $client;
+
+    protected function setUp(): void
+    {
+        $this->client = static::createClient();
+        $this->client->disableReboot();
+    }
+
+    public function test_every_building_type_shows_cost_duration_and_block_reason(): void
+    {
+        $crawler = $this->client->request('GET', '/');
+
+        self::assertResponseIsSuccessful();
+        self::assertCount(count(BuildingType::cases()), $crawler->filter('[data-option]'));
+        foreach (BuildingType::cases() as $type) {
+            $option = $crawler->filter(sprintf('[data-option="%s"]', $type->value));
+            self::assertStringContainsString('Bevölkerung', $option->filter('[data-cost]')->text(), $type->value);
+            self::assertNotSame('', $option->filter('[data-duration]')->text(), $type->value);
+            self::assertSame(
+                $option->filter('[data-blocker]')->count(),
+                $option->filter('button[disabled]')->count(),
+                $type->value,
+            );
+        }
+        self::assertStringContainsString('50 Eisenerz, 5 Bevölkerung', $crawler->filter('[data-option="iron_mine"] [data-cost]')->text());
+        self::assertStringContainsString('unique', $crawler->filter('[data-option="hq"] [data-blocker]')->text());
+        self::assertGreaterThan(0, $crawler->filter('[data-option="depot"] select[name="storage_kind"]')->count());
+    }
+
+    public function test_build_upgrade_and_cancel_change_the_game_state(): void
+    {
+        $crawler = $this->client->request('GET', '/');
+
+        $this->client->submit($crawler->filter('[data-option="water_reclaimer"] form')->form());
+        self::assertResponseRedirects('/', 303);
+        $crawler = $this->client->followRedirect();
+        self::assertCount(1, $crawler->filter('[data-flash="success"]'));
+        $building = $this->find(BuildingType::WATER_RECLAIMER);
+        self::assertNotNull($building);
+        self::assertSame(1, $building->getLevel());
+
+        $this->client->submit($crawler->filter(sprintf('[data-building="%s"] [data-cancel]', $building->getId()))->form());
+        $crawler = $this->client->followRedirect();
+        self::assertCount(1, $crawler->filter('[data-flash="success"]'));
+        self::assertNull($this->find(BuildingType::WATER_RECLAIMER));
+
+        $this->client->submit($crawler->filter('[data-option="water_reclaimer"] form')->form());
+        $this->client->followRedirect();
+        self::getContainer()->get(AdjustableClock::class)->advanceSeconds(86400);
+        $id = (string) $this->find(BuildingType::WATER_RECLAIMER)?->getId();
+        $crawler = $this->client->request('GET', '/');
+
+        $this->client->submit($crawler->filter(sprintf('[data-building="%s"] [data-upgrade] form', $id))->form());
+        $crawler = $this->client->followRedirect();
+        self::assertSame(2, $this->find(BuildingType::WATER_RECLAIMER)?->getLevel());
+
+        $this->client->submit($crawler->filter(sprintf('[data-building="%s"] [data-cancel]', $id))->form());
+        $this->client->followRedirect();
+        self::assertSame(1, $this->find(BuildingType::WATER_RECLAIMER)?->getLevel());
+    }
+
+    public function test_too_few_resources_shows_message_and_changes_nothing(): void
+    {
+        $token = $this->token();
+        $this->planet()->getResource(ResourceType::IRON_ORE)->setAmount(1);
+        $this->flush();
+
+        $this->assertRejected($token, BuildingType::IRON_MINE, 'Insufficient iron_ore');
+    }
+
+    public function test_full_queue_shows_message_and_changes_nothing(): void
+    {
+        $token = $this->token();
+        $cap = $this->client->getCrawler()->filter('[data-queue-cap]')->text();
+        for ($i = 0; $i < (int) $cap; ++$i) {
+            $this->post($this->buildUrl(), ['_token' => $token, 'type' => BuildingType::IRON_MINE->value]);
+        }
+        $this->client->request('GET', '/');
+
+        $this->assertRejected($token, BuildingType::IRON_MINE, 'Bau-Queue voll');
+    }
+
+    public function test_locked_building_shows_message_and_changes_nothing(): void
+    {
+        $token = $this->token();
+        $blocked = $this->client->getCrawler()->filter('[data-option]')->reduce(
+            static fn (Crawler $option): bool => str_contains($option->filter('[data-blocker]')->text(''), 'gesperrt'),
+        );
+        self::assertGreaterThan(0, $blocked->count());
+
+        $this->assertRejected($token, BuildingType::from((string) $blocked->first()->attr('data-option')), 'gesperrt');
+    }
+
+    public function test_storage_limit_hint_is_shown_at_the_option_and_after_a_rejection(): void
+    {
+        $token = $this->token();
+        $this->planet()->getResource(ResourceType::IRON_ORE)->setAmount(0);
+        $this->planet()->setStorageLimitPercent(ResourceType::IRON_ORE, 0);
+        $this->flush();
+
+        $crawler = $this->client->request('GET', '/');
+        self::assertStringContainsString('Lagerplatz fehlt: Eisenerz', $crawler->filter('[data-option="iron_mine"] [data-storage-hint]')->text());
+
+        $this->assertRejected($token, BuildingType::IRON_MINE, 'Lagerplatz fehlt: Eisenerz');
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function actions(): iterable
+    {
+        yield 'build' => [''];
+        yield 'upgrade' => ['/00000000-0000-4000-8000-000000000001/upgrade'];
+        yield 'cancel' => ['/00000000-0000-4000-8000-000000000001/cancel'];
+    }
+
+    #[DataProvider('actions')]
+    public function test_missing_or_wrong_csrf_token_is_rejected(string $suffix): void
+    {
+        $this->token();
+        $before = $this->snapshot();
+
+        foreach ([[], ['_token' => 'falsch']] as $token) {
+            $this->post($this->buildUrl() . $suffix, $token + ['type' => 'iron_mine']);
+            self::assertResponseStatusCodeSame(403);
+        }
+        self::assertSame($before, $this->snapshot());
+    }
+
+    #[DataProvider('actions')]
+    public function test_foreign_planet_is_rejected(string $suffix): void
+    {
+        $token = $this->token();
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $foreign = new Planet(PlanetId::generate(), null, PlanetType::DESERT, PlanetSize::TINY);
+        $em->persist($foreign);
+        $em->flush();
+
+        $this->post(sprintf('/planets/%s/buildings%s', $foreign->getId(), $suffix), ['_token' => $token, 'type' => 'iron_mine']);
+
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    private function assertRejected(string $token, BuildingType $type, string $message): void
+    {
+        $before = $this->snapshot();
+
+        $this->post($this->buildUrl(), ['_token' => $token, 'type' => $type->value]);
+
+        self::assertResponseRedirects('/', 303);
+        $crawler = $this->client->followRedirect();
+        self::assertStringContainsString($message, $crawler->filter('[data-flash="error"]')->text());
+        self::assertSame($before, $this->snapshot());
+    }
+
+    /** @param array<string, string> $data */
+    private function post(string $url, array $data): void
+    {
+        $this->client->request('POST', $url, $data);
+    }
+
+    private function token(): string
+    {
+        $crawler = $this->client->request('GET', '/');
+
+        return (string) $crawler->filter('input[name="_token"]')->first()->attr('value');
+    }
+
+    private function buildUrl(): string
+    {
+        return sprintf('/planets/%s/buildings', $this->planet()->getId());
+    }
+
+    private function planet(): Planet
+    {
+        $player = self::getContainer()->get(DemoSession::class)->findPlayer();
+        self::assertNotNull($player);
+
+        return $player->getPlanets()->first();
+    }
+
+    private function flush(): void
+    {
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
+    }
+
+    private function find(BuildingType $type): ?\App\Building\Model\Building
+    {
+        self::getContainer()->get(EntityManagerInterface::class)->clear();
+        foreach ($this->planet()->getBuildings() as $building) {
+            if ($building->getType() === $type) {
+                return $building;
+            }
+        }
+
+        return null;
+    }
+
+    /** @return array<string, mixed> */
+    private function snapshot(): array
+    {
+        self::getContainer()->get(EntityManagerInterface::class)->clear();
+        $planet = $this->planet();
+        $state = ['population' => $planet->getPopulation()->getFree()];
+        foreach ($planet->getResources() as $resource) {
+            $state[$resource->getType()->value] = $resource->getAmount();
+        }
+        foreach ($planet->getBuildings() as $building) {
+            $state[(string) $building->getId()] = $building->getLevel();
+        }
+        ksort($state);
+
+        return $state;
+    }
+}

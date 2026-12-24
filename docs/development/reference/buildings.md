@@ -465,6 +465,12 @@ Build- und Upgrade-Service multiplizieren alle drei zusammen.
 Player kann so eine **Industrie-Welt** spezialisieren: Construction-Yard L5 = ×1.61
 nur auf diesem Planeten, kombiniert mit Forschung × Planet-Type-Bonus.
 
+## Vorschau (T-200)
+
+`BuildBuildingCommandService::findBlocker()` und `UpgradeBuildingCommandService::findBlocker()` liefern die
+Domain-Exception, an der die Aktion gerade scheitern würde, ohne etwas zu ändern. Es sind dieselben Prüfungen
+wie beim Ausführen. `getDurationSeconds()` liefert die Bauzeit mit allen Boni.
+
 ## Geplant
 
 Siehe [Feature-Tickets](../../specs/features/index.md), Domain `Building`.
