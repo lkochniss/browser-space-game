@@ -1,0 +1,124 @@
+---
+title: "Player + Galaxy-Bootstrap"
+date: 2026-12-24
+description: "Ist-Stand: Player + Galaxy-Bootstrap"
+---
+
+# Player + Galaxy-Bootstrap
+
+## Player-Aggregat
+
+```
+Player
+ ├ id (PlayerId, UUID)
+ ├ bubbleStatus: PlayerBubbleStatus (T-150, default BUBBLE)
+ └ planets: Collection<Planet>   (1:N, Player.claimPlanet)
+```
+
+Player ist Aggregat-Wurzel für Planeten. Resources/Buildings/Pop hängen am
+Planet, nicht am Player.
+
+## Bubble-Schutz (T-150)
+
+Newbie-Schutz: jeder Player startet in `PlayerBubbleStatus::BUBBLE` und
+verlässt diese Tutorial-Phase automatisch, sobald er den 2. Planeten
+koloniert hat (`ColonizePlanetCommandService::exitBubble()`).
+
+Foundation-Flag: bestehende Services können `$player->isInBubble()` lesen.
+Skip-Effekte (Pirate-Spawn, Auction, Galaxy-Map-Filter, Notifications) und
+Catch-Up-Mining-Multiplier sind in T-197 ausgelagert (warten auf
+T-074/T-075/T-111/T-160/T-161).
+
+Migration `Version20260622000003` setzt bestehende Player mit >= 2 Planeten
+direkt auf EXITED (Backfill).
+
+## Player-Background (T-122)
+
+Pro Player optional `PlayerBackground` aus 5 Werten (40k-Imperial-Flavor):
+- `IMPERIAL_NOBILITY` — +5% Reputation, -2% Mining
+- `COMMON_BORN` — +5% Mining, -2% Reputation
+- `TECH_ADEPT` — +5% RP, -2% Pop-Wachstum
+- `VETERAN_PILOT` — +5% Schiff-Speed/Crit, -2% Pop-Wachstum
+- `FRONTIER_BORN` — +5% Sonden-Range/Discovery, -2% Trade-Income
+
+Default `NULL` = noch nicht gewählt (alle Multi ×1.0). Wahl via
+`SetPlayerBackgroundCommand` (Demo-CLI Action "Set Background") ist **PERMANENT**
+— `Player::setBackground()` wirft `BackgroundAlreadySetException` bei Re-Spec.
+
+Foundation-only: Multiplier-Hooks (Mining/Rep/RP/Pop/Ship/Probe/Trade) folgen
+in T-196. Onboarding-UI in T-046 (Open). Demo-CLI deckt Wahl-Flow interim ab.
+
+Migration `Version20260622000005` fügt das nullable `background`-Feld.
+
+## Player-Stats Foundation (T-096)
+
+3 Lifetime-Counter direkt auf `Player` (pragmatisch — separate Entity wäre
+Overengineering für 3 ints):
+
+| Counter | Hook |
+|---------|------|
+| `statsBuildingsBuilt` | `BuildBuildingCommandService` nach Erfolg (Initial-Build, nicht Upgrade) |
+| `statsPlanetsColonized` | `ColonizePlanetCommandService` nach Erfolg |
+| `statsShipsBuilt` | `BuildShipCommandService` nach Erfolg |
+
+Migration `Version20260622000006`. Tick-basierte Counter (Resource-Mining-Total),
+Battle-Counters, FactionRep-Lifetime und XP-Aggregation folgen in T-188.
+
+Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
+
+## Bootstrap: ClaimStartPlanet (T-007 + T-008 + T-085 + T-018)
+
+`ClaimStartPlanetCommand(playerId, planetId)` → `ClaimStartPlanetCommandService`:
+
+1. **Player anlegen** + claim Start-Planet (TERRAN/MEDIUM, hardcoded für Onboarding)
+2. **Start-Planet seeden** (T-001/T-002): 100 W/F/O initial, 50 Pop, IRON_ORE-Deposit 1000
+3. **Galaxy generieren** (T-007): 5 SolarSystems
+   - System 0 = Start-System (enthält Start-Planet)
+   - System 1-4 = random PlanetType+Size, eigener seedRandomPlanet
+4. **POIs spawnen**:
+   - **AsteroidFields** (T-020): 0-2 pro System, 1-3 FINITE-Resources, 500-2000 Amount
+   - **Nebulae** (T-022): 30% Chance pro System, Concealment 3-9
+   - **Wormhole-Pair** (T-085): 1 Paar zwischen 2 random Systems, FTL-Tier-2-Lock
+5. **Persistieren** (`em->flush`)
+6. **T-018**: `TelescopeDiscoveryService::markDiscovered($player, $homeSystem)` — Heimat-System sofort entdeckt
+
+## Files
+
+- `src/Player/Model/Player.php` (Entity)
+- `src/Player/ValueObject/PlayerId.php`
+- `src/Player/ValueObject/PlayerBubbleStatus.php` (T-150)
+- `src/Player/ValueObject/PlayerBackground.php` (T-122)
+- `src/Player/Command/SetPlayerBackgroundCommand.php` + Handler + Service (T-122)
+- `src/Player/Exception/{BackgroundAlreadySetException,PlayerNotFoundException}.php`
+- `src/Player/Repository/PlayerRepository.php`
+- `src/Player/Command/{CreateNewPlayerCommand,...}.php`
+- `src/Player/Service/{CreateNewPlayerService,...}.php`
+- `src/Planet/Service/ClaimStartPlanetCommandService.php` (zentral, da Galaxy + Player + Planet zusammen)
+- `src/Common/Doctrine/Type/PlayerIdType.php`
+
+## Cross-Domain
+
+- **Planet**: 1:N Ownership; Planet.player ManyToOne
+- **SolarSystem**: Galaxy-Container, Foundation-Layer
+- **POI**: alle POIs hängen an SolarSystem aus Galaxy-Init
+- **Discovery (T-018)**: Initial-Hook für Heimat-System
+- **Faction (T-073)**: Reputation-Anker, aktuell nicht aktiv genutzt
+
+## Galaxy-Konstanten
+
+| Konstante | Wert | Quelle |
+|-----------|------|--------|
+| `START_GALAXY_SYSTEM_COUNT` | 5 | T-007 |
+| `START_POPULATION` | 50 | T-004 |
+| `RENEWABLE_START_AMOUNT` | 100 W/F/O | T-001 |
+| `START_IRON_DEPOSIT` | 1000 | T-002 |
+| `ASTEROID_FIELD_MAX_PER_SYSTEM` | 2 | T-020 |
+| `NEBULA_SPAWN_CHANCE_PERCENT` | 30 | T-022 |
+| `WORMHOLE_PAIRS_PER_GALAXY` | 1 | T-085 |
+
+## Geplant
+
+- **T-036** User-Entity (separater Account-Layer; Player wird Spielfigur)
+- **T-043** User-vs-Player-Trennung
+- **T-101** Planet-Cap pro Player (max 5, erweiterbar via Forschung)
+- **T-122** Player-Background (5 Backgrounds, +5%/-2% Identity-Boni)

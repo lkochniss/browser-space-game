@@ -1,0 +1,270 @@
+---
+title: "Research (Forschungs-Framework)"
+date: 2026-12-24
+description: "Ist-Stand: Research (Forschungs-Framework)"
+---
+
+# Research (Forschungs-Framework)
+
+## Zweck (T-025)
+
+Wallclock-basierte Forschung. Pro Player läuft maximal **1 aktive Forschung**;
+RESEARCH_LAB-Building auf einem Player-Planeten ist Voraussetzung; höheres
+Lab-Level reduziert Forschungs-Dauer multiplikativ.
+
+T-025 ist Foundation: Domain + Stub-Nodes + Demo-Action. Echte Tech-Trees mit
+Wirkung folgen via Branch-Tickets (T-026 Antrieb, T-027 Planetologie, T-064
+Bauzeit-Boost, T-127 Mining-Branch …).
+
+## Decisions (2026-06-19, ergänzt 2026-06-22 T-025c)
+
+1. **Wallclock, kein RP-Pool** — `finished_at = now + duration`; Tick-Resolver
+   prüft `finished_at <= now` analog FleetArrivalService.
+2. **1 Forschung gleichzeitig** — UNIQUE(player_id) auf `active_research`-Tabelle.
+3. **Lab-Gate** — mindestens 1 fertiger RESEARCH_LAB irgendwo beim Player.
+4. **Multi-Lab Opt-In (T-025c)** — Player wählt explizit Primary-Lab + N Booster
+   (vorher T-025b Auto-Aggregator, jetzt entfernt). Booster kostet Resources,
+   Single-Lab bleibt der Default und kostet wie früher.
+5. **Frozen-at-Start (T-025c D4)** — Effective-Lab + finished_at + Booster-IDs
+   werden bei StartResearch eingefroren. Lab-Upgrade/-Verlust während laufender
+   Forschung wird ignoriert.
+
+## Wallclock-Formel
+
+```
+effectiveDuration = node.baseDurationSeconds × 2^(targetLevel-1) ÷ pow(1.18, maxLabLevel-1)
+```
+
+| Lab-Level | Speed-Multiplier | -% |
+|-----------|------------------|----|
+| 1 | 1.00× | 0% |
+| 2 | 1.18× | -15% |
+| 3 | 1.39× | -28% |
+| 4 | 1.64× | -39% |
+| 5 | 1.93× | -48% |
+
+Resource-Cost skaliert ebenfalls `2^(targetLevel-1)` — analog Building-Upgrades.
+
+## Lab-Tier-Gating (T-069)
+
+Jeder Node hat `requiredLabLevel: int = 1` (Default Tier-1). Effective-Lab
+(Primary-Lab.Level + Multi-Lab-Booster-Decay, T-025c) muss diesen Wert
+erreichen — sonst wirft `StartResearchCommandService` `LabLevelTooLowException`.
+
+| Tier | Required Lab | Beispiele |
+|------|--------------|-----------|
+| 1 | L1 | basic_mining, metallurgy, astronomy, shipbuilding, advanced_mining, recycling, propulsion_hydrogen, construction_speed_1, logistics_1 |
+| 2 | L2 | propulsion_ion, propulsion_fusion, ftl_hyperdrive |
+| 3 | L3 | propulsion_antimatter, ftl_warp, ftl_jumpdrive |
+
+Booster lifting: ein Player mit Primary L2 + Booster L2 (effective 3.0)
+schafft Tier-3, ohne ein einzelnes L3-Lab bauen zu müssen. Tradeoff: Cost
+(T-025c D2).
+
+**Power-Consumption** (T-065-Hook): Lab L3+ wird Reaktor brauchen; aktuell
+Stub-NoOp da T-065 Draft.
+
+## Multi-Lab Opt-In (T-025c)
+
+Multi-Lab ist eine **bewusste Entscheidung pro Forschung mit Kosten**. Player wählt
+beim Start einen **Primary-Lab-Planet** (Anchor) und optional N **Booster-Lab-
+Planeten** aus eigenen Planeten. Beide Mechaniken sind unabhängig: schwächere
+Booster sind günstig zu addieren? Nein — Mismatch-Penalty bestraft Schwach-Boost.
+
+### Effective-Lab-Formel (D1, Geometric-Decay 0.5)
+
+```
+sorted = boosterLvls sorted desc
+effective = primaryLvl + sum_i(sorted[i] × 0.5^(i+1))
+```
+
+Beispiele:
+- `primary=10, boosters=[]` → 10.0 (Single-Lab, kein Booster-Bonus)
+- `primary=10, boosters=[10]` → 15.0
+- `primary=10, boosters=[10, 8, 1]` → 17.125
+- `primary=1, boosters=[1, 1, 1]` → 1.875 (konvergiert gegen 2)
+
+`ResearchTree::computeEffectiveLabLevel(int, list<int>): float` ist pure Function.
+
+### Cost-Formel (D2, Pauschal + Mismatch-Penalty)
+
+```
+baseScaled       = node.resourceCostBase × 2^(targetLevel - 1)
+N                = count(boosterLvls)
+mismatchPenalty  = sum( max(0, primary - booster)² )    // asymmetrisch
+costMultiplier   = 1 + 0.10×N + 0.02×mismatchPenalty
+finalCost        = baseScaled × costMultiplier
+```
+
+Verhalten (Base 1000, Primary L10):
+- `+L10 Booster` → ×1.10 = 1100 (lohnt klar)
+- `+L5 Booster`  → ×1.60 = 1600 (grenzwertig)
+- `+L1 Booster`  → ×2.72 = 2720 (klar unrentable)
+- `+L10+L8`      → ×1.28 = 1280
+- Booster > Primary → keine Penalty (gap = `max(0, ...)`)
+
+Konstanten `ResearchDurationConfig::FLAT_BOOSTER_COST` + `MISMATCH_PENALTY` als
+Tuning-Knobs.
+
+### Persistence (D3, JSON)
+
+`active_research.primary_planet_id` (string, nullable für legacy) +
+`active_research.booster_planet_ids` (json array of UUID-Strings). Frozen bei
+StartResearch — Lab-Upgrade/-Verlust während laufender Forschung wird ignoriert.
+
+### Demo-CLI Flow (D5)
+
+1. **Primary Research-Lab** — single-choice aus allen Player-Lab-Planeten
+2. **Booster-Labs** — multi-select (Komma-getrennt) aus verbleibenden Lab-Planeten
+3. **Node-Auswahl** — Live-Preview von effectiveLab + finalCost + Duration pro Node
+4. Confirm → `StartResearchCommand(playerId, slug, primary, [boosters])`
+
+Wenn nur ein Lab-Planet existiert: Step 2 entfällt (auto-empty).
+
+### Default-Verhalten (kein Primary übergeben)
+
+Wenn `StartResearchCommand` ohne `primaryLabPlanetId` aufgerufen wird, wählt der
+Service automatisch den Planeten mit dem höchsten Ready-Lab als Primary (kein
+Booster). Das macht den klassischen `new StartResearchCommand($playerId, 'slug')`
+weiterhin gültig — Test- und API-Friction minimiert.
+
+## Domain-Modell
+
+| Entity | Felder | Zweck |
+|--------|--------|-------|
+| `ResearchNode` (VO) | slug, name, description, baseDurationSeconds, maxLevel, prerequisites: list<{slug,level}>, resourceCostBase: array<resVal,int>, requiredLabLevel (T-069) | Deklarative Tree-Definition |
+| `PlayerResearch` | id, player_id, node_slug, level — UNIQUE(player_id, node_slug) | Persistierter Forschungsstand |
+| `ActiveResearch` | id, player_id (UNIQUE), node_slug, target_level, started_at, finished_at, primary_planet_id, booster_planet_ids (JSON) | Aktuell laufende Forschung; Multi-Lab-Konstellation frozen at start (T-025c) |
+
+## Services
+
+| Service | Zweck |
+|---------|-------|
+| `ResearchTree` | Zentrale Node-Konfiguration (analog `BuildingCostConfig`); registriert alle verfügbaren Nodes |
+| `ResearchDurationConfig` | Wallclock-Formel + Cost-Skalierung |
+| `StartResearchCommandService` | Validation + Effect (Resources abziehen + ActiveResearch persistieren) |
+| `ResearchCompletionService` | Globaler Tick-Resolver — `runTickForPlayer(player)` upsert PlayerResearch.level++ und löscht ActiveResearch wenn `finished_at <= now` |
+
+## CommandFlow
+
+```
+StartResearchCommand(playerId, nodeSlug)
+  ↓
+StartResearchCommandService.__invoke
+  ↓ Validation: Lab-Gate, kein Active, Node existiert, Max-Level, Prereqs, Resources
+  ↓ Effekt: Resources abziehen + ActiveResearch persistieren mit finished_at
+  ↓
+... (Wallclock vergeht) ...
+  ↓
+TickForward → ResearchCompletionService.runTickForPlayer
+  ↓ ActiveResearch.isFinished(now)? → ja
+  ↓ Upsert PlayerResearch.level++ + Remove ActiveResearch
+```
+
+## Polymorphe Prerequisites (T-170)
+
+ResearchNode.prerequisites ist `list<ResearchPrerequisite>`. 2 Implementations:
+
+| Implementation | Bedingung |
+|----------------|-----------|
+| `ResearchLevelPrerequisite(slug, level)` | `PlayerResearch[slug].level >= level` |
+| `BuildingLevelPrerequisite(BuildingType, level)` | Player hat Building auf >= level + isReady($now) auf irgendeinem Planeten |
+
+`StartResearchCommandService` implementiert `PlayerResearchLookup` und ruft
+`prereq->isMetBy($player, $now, $this)` für jeden Eintrag. `PrerequisiteNotMetException`
+zeigt das fehlende Prereq via `describe()` an den Player ("Building iron_mine L2").
+
+**Decision: "currently-has-ready":** Building-Prereq braucht das Gebäude im
+aktuellen Tick + ready. Während Upgrade-Phase fällt es kurz aus dem Prereq —
+akzeptable Friktion. Foundation hat keinen Demolish, also kein nachträgliches
+Lock-Risiko.
+
+## Tech-Tree-Tier-Mapping (T-170)
+
+Tier-0 (frei): IRON_MINE, HUB, RESEARCH_LAB, WATER_TANK, FOOD_SILO, OXYGEN_STORAGE.
+
+| Forschung | Building-Prereq | Forschungs-Prereq | Unlocks Buildings |
+|-----------|-----------------|-------------------|-------------------|
+| `basic_mining` | IRON_MINE L1 | — | COAL_MINE, COPPER_MINE, IRON_STORAGE, COAL_STORAGE |
+| `metallurgy` | IRON_MINE L2 | basic_mining L1 | IRON_SMELTER, IRON_BAR_STORAGE |
+| `astronomy` | HUB L2 | basic_mining L1 | TELESCOPE, PROBE_LAB |
+| `shipbuilding` | IRON_SMELTER L1 | metallurgy L1 | SHIPYARD |
+| `advanced_mining` | IRON_SMELTER L1 | metallurgy L1 | SILICON_MINE, ALUMINUM_MINE, TITANIUM_MINE, URANIUM_MINE |
+| `recycling` | HUB L2 | basic_mining L1 | RECYCLING_PLANT |
+
+`BuildingUnlockConfig` mappt BuildingType → required Research. `BuildBuildingCommandService`
+prüft via `checkUnlock($planet, $type)` vor Cost-Validation und wirft `BuildingLockedException`.
+
+`BuildBuildingCommandService::isUnlockedFor($player, $type)` als Public-Helper für
+Demo-CLI / UI (zeigt 🔒 + Reason).
+
+## Antriebs-Tree (T-026)
+
+7 Nodes mit linearer Chain Standard-Antriebe + FTL:
+`propulsion_hydrogen → propulsion_ion → propulsion_fusion → propulsion_antimatter`,
+parallel `ftl_hyperdrive → ftl_warp → ftl_jumpdrive` (FTL braucht
+`propulsion_fusion` als Prereq). `ftl_hyperdrive` L1 schaltet Inter-System-
+Travel frei (siehe fleets.md). `ftl_warp` ist Wormhole-Tech-Slug für T-026b.
+
+## Domain-Exceptions
+
+| Exception | Trigger |
+|-----------|---------|
+| `ResearchLabMissingException` | Kein fertiges RESEARCH_LAB beim Player |
+| `AlreadyResearchingException` | ActiveResearch existiert bereits |
+| `ResearchNodeNotFoundException` | Slug nicht im ResearchTree |
+| `MaxLevelReachedException` | targetLevel > node.maxLevel |
+| `PrerequisiteNotMetException` | Prereq-Slug nicht auf required Level |
+| `InsufficientResearchResourcesException` | Resources über alle Player-Planeten reichen nicht |
+| `InvalidLabSelectionException` (T-025c) | Primary/Booster gehört nicht Player, kein ready Lab, Overlap oder Duplikat |
+| `LabLevelTooLowException` (T-069) | Effective Lab-Level (Primary + Booster-Decay) liegt unter `node.requiredLabLevel` |
+
+Alle extenden `\DomainException`. Validation vor Mutation — kein State-Change bei Failure.
+
+## RESEARCH_LAB-Building
+
+Cost: 200 IRON_ORE + 100 SILICON + 50 COPPER_ORE + 15 pop
+Duration: 45min × 2^level
+
+`Planet::getResearchLabLevel($now)` Helper liefert höchstes Level eines fertigen
+LAB auf dem Planeten. `StartResearchCommandService` aggregiert max über alle
+Player-Planeten (T-025b stackt später).
+
+## Demo-CLI Integration
+
+- "Forschung"-Action ersetzt T-025-Stub. Listet alle Tree-Nodes mit:
+  - Cost + Duration-Preview (live nach maxLab-Level)
+  - Aktuelles Level + ✓ MAX wenn ausgereizt
+  - Aktive Forschung + Restzeit
+- Tick-Forward callt `researchCompletion->runTickForPlayer($player)`; Status
+  zeigt `Research-done: N`
+- Demo-Goal #6 "Erste Forschung abschließen" (T-082c-Erweiterung)
+
+## Files
+
+- `src/Research/ValueObject/ResearchId.php` (UUID)
+- `src/Research/Model/{ResearchNode,PlayerResearch,ActiveResearch}.php`
+- `src/Research/Repository/{PlayerResearch,ActiveResearch}Repository.php`
+- `src/Research/Service/{ResearchTree,ResearchDurationConfig,StartResearchCommandService,ResearchCompletionService}.php`
+- `src/Research/Command/StartResearchCommand.php` + Handler
+- `src/Research/Exception/*.php` (6 DomainExceptions)
+- `src/Common/Doctrine/Type/ResearchIdType.php`
+
+## Cross-Domain
+
+- **Building/RESEARCH_LAB**: Voraussetzung + Speed-Source
+- **Player + Planet**: Player-Aggregat (Research auf Player-Ebene), Planet hält Lab-Building
+- **Resource**: Cost wird über alle Player-Planeten aggregiert + abgezogen
+- **Demo/Goals**: Demo-Goal #6 + Forschung-Action
+
+## Geplant
+
+- **T-025b superseded durch T-025c** Multi-Lab Opt-In + Cost (Done)
+- **T-026** Antrieb-Tree (echte FTL-Nodes inkl. ftl_tier_2 Unlock)
+- **T-027** Planetologie-Forschung (Probe-Boost)
+- **T-064** Bauzeit-Boost (Decisions vorab dokumentiert)
+- **T-069 Done** Lab-Tier-Mechanik (requiredLabLevel-Gates pro Node)
+- **T-098** Specialist-Tracks (Branch-spezifischer Speed-Multiplier)
+- **T-117** Allianz-Forschung (Cross-Player-Donate)
+- **T-126/T-128/T-127/T-129/T-134/T-135/T-136/T-137/T-138** Echte Tech-Branches
+- **T-139** Tech-Tree Master-Design (Cap, Branch-Lock-Konsistenz)
