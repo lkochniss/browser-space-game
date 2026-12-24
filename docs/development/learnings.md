@@ -179,3 +179,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 293 | sonnet | qa | pitfall | - | Längere Flugzeiten ändern auch die Rückflugreserve: alte Stände mit dünnem Tank an fremden Planeten testen. |
 | 2026-12-24 | 295 | sonnet | dev | pitfall | - | Alte Spielstände: SQLite kann keine Spalte mit Fremdschlüssel droppen; Testmuster rebuildFleetsAsBefore295() in DriveTest. |
 | 2026-12-24 | 297 | sonnet | dev | aha | - | Bei unendlicher Forschung begrenzt das Lager, nicht die Stufe; seltene Rohstoffe höherer Stufen erst gegen die Lagergrenze prüfen. |
+| 2026-12-24 | 300 | sonnet | dev | pitfall | - | Fleet::getUsedSupplies() rechnet je geflogenem (verkürzten) Tick; nur FlightPlan zu ändern lässt die Ankunft doppelt sparen. |

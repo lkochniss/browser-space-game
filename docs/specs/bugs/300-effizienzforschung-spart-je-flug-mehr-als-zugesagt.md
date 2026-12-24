@@ -66,10 +66,15 @@ Entfällt.
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2026-12-24 · dev · pitfall · Fleet::getUsedSupplies() rechnet je geflogenem (verkürzten) Tick; nur FlightPlan zu ändern lässt die Ankunft doppelt sparen.
 
 ## Progress Log
 
 - 2026-12-24 19:14 · created as Draft
 - 2026-12-24 19:14 · Draft → Ready · user agreed 2026-12-24
 - 2026-12-24 19:14 · Ready → In Progress · delivery started
+- 2026-12-24 19:16 · In Progress → In QA · dev done, 1290 green
