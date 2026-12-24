@@ -83,3 +83,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 213 | opus | dev | pitfall | Resource | Neue gemappte Spalten machen alte Demo-Spielstände ungültig: Eintrag wie ADDED_SHIP_COLUMNS plus Backfill in DemoSession. |
 | 2026-12-24 | 213 | opus | dev | pitfall | Resource | Hunger tötet auch gebundene Bevölkerung: Freigaben immer über StockLedger::releasePopulation(), das kappt. |
 | 2026-12-24 | 213 | opus | dev | fit | Resource | right: 20 Aufrufstellen und Schema-Änderung |
+| 2026-12-24 | 213 | opus | tester | pitfall | Resource | Demo-Guthaben liegt weit über dem Lagerlimit: vor Lagerplatz-Tests erst verbrauchen. |
+| 2026-12-24 | 213 | opus | tester | fit | Resource | right: Flotten und Lager aufbauen |

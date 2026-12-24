@@ -28,6 +28,14 @@ Jeder Service rechnet selbst. Daraus folgen E2, E6 und B4. Siehe [Architektur-Re
 
 Überschuss verfällt, mit Hinweis. Die Grenze gilt überall, auch beim Entladen, Recycling und bei Erstattungen. Verworfen: Produktion pausiert; Überlaufen erlaubt. (User)
 
+### 2026-12-24 · Minen bei vollem Lager
+
+Minen pausieren: das Vorkommen schrumpft nicht. Hütten verbrauchen keinen Einsatz, wenn für das Ergebnis kein Platz ist. Verworfen: weiter fördern und verfallen lassen. (User)
+
+### 2026-12-24 · Demo-Guthaben
+
+Das Demo-Startguthaben passt ins Lager, die Sonderbuchung für die Demo entfällt. (User)
+
 ## Open Questions
 
 None
@@ -68,6 +76,8 @@ Werden im Refinement festgelegt.
 - 2026-12-24 · dev · pitfall · Neue gemappte Spalten machen alte Demo-Spielstände ungültig: Eintrag wie ADDED_SHIP_COLUMNS plus Backfill in DemoSession.
 - 2026-12-24 · dev · pitfall · Hunger tötet auch gebundene Bevölkerung: Freigaben immer über StockLedger::releasePopulation(), das kappt.
 - 2026-12-24 · dev · fit · right: 20 Aufrufstellen und Schema-Änderung
+- 2026-12-24 · tester · pitfall · Demo-Guthaben liegt weit über dem Lagerlimit: vor Lagerplatz-Tests erst verbrauchen.
+- 2026-12-24 · tester · fit · right: Flotten und Lager aufbauen
 
 ## Progress Log
 
