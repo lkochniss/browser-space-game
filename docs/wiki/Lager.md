@@ -17,7 +17,7 @@ Die [[Bevölkerung]] braucht nur Wohnraum und belegt kein Lager.
 In Schüttgutlager und Lagerhaus teilen sich viele Stoffe den Platz. Damit [[Eisenerz]] nicht alles füllt, bevor Kupfer und Silizium Platz finden, hat jeder Stoff eine eigene Grenze. Sie ist ein Anteil seiner Lagerart und wächst mit, wenn man die Lagerart vergrößert.
 
 - Anfangs liegt sie bei 25 % in Schüttgutlager und Lagerhaus und bei 100 % für Wasser, Sauerstoff und Nahrung.
-- Hat ein Planet mehr als vier Vorkommen, sinkt die anfängliche Grenze im Schüttgutlager, damit für jedes Platz bleibt. Der Heimatplanet hat sechs, dort sind es 16 %. Selbst gesetzte Grenzen bleiben unverändert.
+- Hat ein Planet mehr als vier Vorkommen fürs Schüttgutlager, sinkt die anfängliche Grenze im Schüttgutlager, damit für jedes Platz bleibt. Der Heimatplanet hat sechs, dort sind es 16 %. Selbst gesetzte Grenzen bleiben unverändert.
 - Man kann sie für jeden Planeten und jeden Stoff zwischen 0 und 100 % einstellen. Zusammen dürfen die Grenzen mehr als 100 % ergeben.
 - Ist die Grenze erreicht, pausieren Mine, Hütte oder Versorgungsgebäude. Verloren geht nichts.
 - Sie bremst nur die Produktion. Entladen, [[Recycling-Anlage|Recycling]] und Erstattungen dürfen darüber hinausgehen, solange die Lagerart Platz hat.
