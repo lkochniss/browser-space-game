@@ -78,3 +78,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 236 | sonnet | dev | fit | Building | right: Ausbau-Fall und 231-Tests |
 | 2026-12-24 | 236 | sonnet | tester | pitfall | Building | TradeRouteProcessor::runTick fängt jedes Throwable und pausiert die Route: kaputte Fixtures zeigen sich nur als falsche Mengen. |
 | 2026-12-24 | 236 | sonnet | tester | fit | Building | right: Wirkungen über Planet, Player, Handel |
+| 2026-12-24 | 236 | sonnet | qa | pitfall | Building | getEffectiveLevel(null) liefert still level - 1: jeder neue Aufrufer braucht einen Test mit fertigem Gebäude. |
+| 2026-12-24 | 236 | sonnet | qa | fit | Building | right: alle Aufrufer prüfen |
