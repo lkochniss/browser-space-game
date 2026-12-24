@@ -58,9 +58,11 @@ Frischer Claim mit je einem Versorger.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-24 13:31 · created as Draft
 - 2026-12-24 13:31 · Draft → Ready · user: all three from demo runs
+- 2026-12-24 14:19 · base 0940474
+- 2026-12-24 14:19 · Ready → In Progress · delivery started

@@ -224,6 +224,6 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [261-gebaeude-abreissen.md](261-gebaeude-abreissen.md) | Feature | None | None | Ready | None | Gebäude lassen sich mit halber Erstattung abreißen, außer HQ und letzter HUB. |
 | [262-aluminium-und-titan-auf-der-heimat.md](262-aluminium-und-titan-auf-der-heimat.md) | Feature | None | None | Done | 255 | Kleine Vorkommen am Start, damit Werft und Kolonieschiff erreichbar sind. |
 | [263-baumenue-nennt-fehlenden-lagerplatz.md](263-baumenue-nennt-fehlenden-lagerplatz.md) | Feature | None | None | Ready | None | Liegen Kosten über der Lagergrenze eines Rohstoffs, sagt das Spiel, was zu tun ist. |
-| [264-eine-farm-traegt-etwa-100-einwohner.md](264-eine-farm-traegt-etwa-100-einwohner.md) | Feature | None | None | Ready | None | Die Nahrungsproduktion wird verdoppelt. |
+| [264-eine-farm-traegt-etwa-100-einwohner.md](264-eine-farm-traegt-etwa-100-einwohner.md) | Feature | None | None | In Progress | None | Die Nahrungsproduktion wird verdoppelt. |
 | [265-hunger-wirkt-langsam.md](265-hunger-wirkt-langsam.md) | Feature | None | None | Ready | None | Eine unversorgte Kolonie hält ein bis zwei Tage durch, bevor sie ausstirbt. |
 | [266-start-eisenmine-auf-stufe-5.md](266-start-eisenmine-auf-stufe-5.md) | Feature | None | None | Ready | None | Die ersten Bauschritte dauern Minuten statt Stunden. |
