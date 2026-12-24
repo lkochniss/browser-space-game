@@ -63,9 +63,11 @@ Frischer Claim ohne Demo-Buff.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-24 13:31 · created as Draft
 - 2026-12-24 13:31 · Draft → Ready · user: all three from demo runs
+- 2026-12-24 14:30 · base 706ad11
+- 2026-12-24 14:30 · Ready → In Progress · delivery started
