@@ -41,11 +41,11 @@ None
 - [x] `/` antwortet mit 200 und zeigt ein Layout mit Titel und Platz für Meldungen (WebTestCase)
 - [x] Ein dokumentierter Befehl im Handbuch startet die Web-Demo auf der Demo-Datenbank, ohne MySQL
 - [x] Konsole und Web sehen denselben Spielstand
-- [ ] [manual] Seite im Browser öffnen
+- [x] [manual] Seite im Browser öffnen
 
 ## Status
 
-`Awaiting Manual Check`
+`Done`
 
 ## Learnings
 
@@ -66,3 +66,4 @@ None
 - 2026-12-24 11:08 · In Progress → In QA
 - 2026-12-24 11:09 · In QA → In Acceptance · QA pass: 761 tests
 - 2026-12-24 11:09 · In Acceptance → Awaiting Manual Check
+- 2026-12-24 16:35 · Awaiting Manual Check → Done · manual check passed 2026-12-24 (user)

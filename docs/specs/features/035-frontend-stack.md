@@ -41,9 +41,10 @@ None
 
 ## Status
 
-`Blocked`
+`Ready`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · für die erste Web-Demo überarbeitet
 - 2026-12-24 10:57 · Draft → Blocked
+- 2026-12-24 16:35 · Blocked → Ready · blockers done
