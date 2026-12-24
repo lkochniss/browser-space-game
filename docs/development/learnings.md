@@ -59,3 +59,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 222 | sonnet | qa | fit | Player | right: Sackgassen per Simulation |
 | 2026-12-24 | 251 | sonnet | tester | pitfall | - | Die Bauschlange (3 Plätze) wird vor den Rohstoffen geprüft: vor einer Ablehnung wegen Rohstoffen erst ticken. |
 | 2026-12-24 | 251 | sonnet | tester | fit | - | right: Queue, Forschungs- und Reparaturkosten |
+| 2026-12-24 | 251 | sonnet | qa | fit | - | right: Upgrade, Erstattung, Reparatur |

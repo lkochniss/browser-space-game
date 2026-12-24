@@ -43,9 +43,9 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Stufe 1 des Forschungslabors kostet ausschließlich Eisen (Test)
-- [ ] Vom Start ohne Demo-Guthaben aus lässt sich mit Spielaktionen und Ticks das Labor bauen und `basic_mining` erforschen (Test, schlägt ohne Fix fehl)
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben die Kosten
+- [x] Stufe 1 des Forschungslabors kostet ausschließlich Eisen (Test)
+- [x] Vom Start ohne Demo-Guthaben aus lässt sich mit Spielaktionen und Ticks das Labor bauen und `basic_mining` erforschen (Test, schlägt ohne Fix fehl)
+- [x] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben die Kosten
 
 ## Manual Verification
 
@@ -67,7 +67,7 @@ Frischer Claim ohne Demo-Buff.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -75,6 +75,7 @@ Frischer Claim ohne Demo-Buff.
 - 2026-12-24 · dev · fit · right: Ausbaukosten getrennt
 - 2026-12-24 · tester · pitfall · Die Bauschlange (3 Plätze) wird vor den Rohstoffen geprüft: vor einer Ablehnung wegen Rohstoffen erst ticken.
 - 2026-12-24 · tester · fit · right: Queue, Forschungs- und Reparaturkosten
+- 2026-12-24 · qa · fit · right: Upgrade, Erstattung, Reparatur
 
 ## Progress Log
 
@@ -83,3 +84,5 @@ Frischer Claim ohne Demo-Buff.
 - 2026-12-24 11:24 · base 9cb57a0
 - 2026-12-24 11:24 · Ready → In Progress · delivery started (dev done in worktree)
 - 2026-12-24 11:27 · In Progress → In QA
+- 2026-12-24 11:28 · In QA → In Acceptance · QA pass: 826 tests
+- 2026-12-24 11:28 · In Acceptance → Done
