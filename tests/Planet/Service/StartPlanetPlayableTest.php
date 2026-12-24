@@ -8,7 +8,9 @@ use App\Building\Command\BuildBuildingCommand;
 use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingId;
 use App\Building\ValueObject\BuildingType;
+use App\Common\Interface\ClockInterface;
 use App\Common\Interface\CommandBusInterface;
+use App\Demo\Service\DemoSession;
 use App\Planet\Command\ClaimStartPlanetCommand;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
@@ -61,6 +63,106 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $this->tick($player, 1);
 
         self::assertGreaterThan(0, $this->planet($player)->getResource(ResourceType::COAL)->getAmount());
+    }
+
+    public function test_demo_reset_starts_with_exactly_one_hub(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $session->getOrCreatePlayer();
+        $id = $session->reset()->getId();
+        $this->em->clear();
+
+        $planet = $this->planet(self::getContainer()->get(PlayerRepository::class)->find($id));
+
+        self::assertCount(1, $this->buildingsOfType($planet, BuildingType::HUB));
+    }
+
+    public function test_persisted_start_planet_has_finished_hub_coal_deposit_and_stocks(): void
+    {
+        $id = $this->claimFreshPlayer()->getId();
+        $this->em->clear();
+
+        $planet = $this->planet(self::getContainer()->get(PlayerRepository::class)->find($id));
+
+        $this->assertStartSetup($planet);
+    }
+
+    public function test_second_claim_gets_own_start_setup_and_leaves_first_colony_unchanged(): void
+    {
+        $first = $this->claimFreshPlayer();
+        // Abweichung von den Startwerten, damit ein erneutes Seeden auffällt
+        $this->planet($first)->getResource(ResourceType::IRON_ORE)->setAmount(7);
+        $this->planet($first)->getResource(ResourceType::COAL)->setAmount(11);
+        $this->planet($first)->getResourceDeposit(ResourceType::COAL)->setAmount(13);
+        $this->em->flush();
+        $firstId = $first->getId();
+
+        $secondId = $this->claimFreshPlayer()->getId();
+        $this->em->clear();
+
+        $players = self::getContainer()->get(PlayerRepository::class);
+        $firstPlanet = $this->planet($players->find($firstId));
+        $secondPlanet = $this->planet($players->find($secondId));
+
+        $this->assertStartSetup($secondPlanet);
+        self::assertSame(7, $firstPlanet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(11, $firstPlanet->getResource(ResourceType::COAL)->getAmount());
+        self::assertSame(13, $firstPlanet->getResourceDeposit(ResourceType::COAL)->getAmount());
+        self::assertCount(1, $this->buildingsOfType($firstPlanet, BuildingType::HUB));
+
+        // Unbewohnte Planeten beider Galaxien bekommen keine Startausstattung
+        $unowned = $this->em->getRepository(Planet::class)->findBy(['player' => null]);
+        self::assertCount(8, $unowned);
+        foreach ($unowned as $planet) {
+            self::assertCount(0, $planet->getBuildings());
+        }
+    }
+
+    public function test_save_from_before_the_fix_loads_and_is_not_retrofitted(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $player = $session->getOrCreatePlayer();
+        // Alter Startzustand: ohne HUB, ohne Kohle-Vorkommen und Kohle-Bestand
+        $planet = $this->planet($player);
+        foreach ($this->buildingsOfType($planet, BuildingType::HUB) as $hub) {
+            $planet->getBuildings()->removeElement($hub);
+        }
+        $planet->getResourceDeposits()->removeElement($planet->getResourceDeposit(ResourceType::COAL));
+        $planet->getResources()->removeElement($planet->getResource(ResourceType::COAL));
+        $this->em->flush();
+        $id = $player->getId();
+        $this->em->clear();
+
+        $loaded = $session->findPlayer();
+        self::assertNotNull($loaded);
+        self::assertEquals($id, $loaded->getId());
+        $this->tick($loaded, 1);
+        $this->em->clear();
+
+        $planet = $this->planet($session->findPlayer());
+        self::assertCount(0, $this->buildingsOfType($planet, BuildingType::HUB));
+        self::assertSame(1, $planet->getResourceDeposits()->count());
+    }
+
+    private function assertStartSetup(Planet $planet): void
+    {
+        $hubs = $this->buildingsOfType($planet, BuildingType::HUB);
+        self::assertCount(1, $hubs);
+        self::assertTrue($hubs[0]->isReady(self::getContainer()->get(ClockInterface::class)->now()));
+        self::assertNotNull($hubs[0]->getFinishedAt());
+        self::assertSame(300, $planet->getResourceDeposit(ResourceType::COAL)->getAmount());
+        self::assertSame(0, $planet->getResource(ResourceType::COAL)->getAmount());
+        self::assertSame(300, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+    }
+
+    /**
+     * @return list<Building>
+     */
+    private function buildingsOfType(Planet $planet, BuildingType $type): array
+    {
+        return array_values($planet->getBuildings()
+            ->filter(static fn (Building $b): bool => $b->getType() === $type)
+            ->toArray());
     }
 
     private function claimFreshPlayer(): Player
