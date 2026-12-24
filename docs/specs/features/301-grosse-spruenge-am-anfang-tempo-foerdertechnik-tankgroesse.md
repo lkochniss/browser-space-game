@@ -60,7 +60,11 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2026-12-24 · dev · pitfall · Bergbau-Boni werden nach allen Faktoren auf ganze Einheiten gekürzt; kleine Prozente verschwinden bei seltenen Erzen. Gegen die Lagergrenze prüfen.
 
 ## Progress Log
 
@@ -68,3 +72,4 @@ None
 - 2026-12-24 19:24 · Draft → Ready · user agreed; start after the running playthrough
 - 2026-12-24 20:05 · base 5ed9eee
 - 2026-12-24 20:05 · Ready → In Progress · baseline run done
+- 2026-12-24 20:14 · In Progress → In QA · dev done, 1314 green
