@@ -91,3 +91,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 213 | opus | qa | fit | Resource | right: viele Aufrufstellen, Schema, Bevölkerungsregeln |
 | 2026-12-24 | 257 | opus | dev | pitfall | - | Getrennte Arten schützen nur die Versorgung: im Schüttgut blockiert das erste Erz die späteren; Lagerregeln immer gegen die großen Vorkommen (255) prüfen. |
 | 2026-12-24 | 257 | opus | dev | fit | - | right: Konflikt erst in der Simulation sichtbar |
+| 2026-12-24 | 257 | opus | dev | pitfall | - | Tests, die eine gemeinsame Lagerart mit einem Rohstoff füllen, stoppen bei 25 %: Grenze im Test auf 100 setzen. |
