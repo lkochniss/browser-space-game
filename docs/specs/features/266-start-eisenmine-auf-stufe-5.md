@@ -65,9 +65,15 @@ Frischer Claim ohne Demo-Buff.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-24 · dev · pitfall · Höhere Start-Stufe erhöht auch Lagerkapazität und Stromverbrauch; rund ein Dutzend Tests haben die Werte fest.
+- 2026-12-24 · dev · fit · right: eine Zeile plus Folgen
+
 ## Progress Log
 
 - 2026-12-24 13:31 · created as Draft
 - 2026-12-24 13:31 · Draft → Ready · user: all three from demo runs
 - 2026-12-24 14:30 · base 706ad11
 - 2026-12-24 14:30 · Ready → In Progress · delivery started
+- 2026-12-24 14:33 · dev done: START_IRON_MINE_LEVEL 5, lab ready at tick 7
