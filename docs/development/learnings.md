@@ -60,3 +60,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 251 | sonnet | tester | pitfall | - | Die Bauschlange (3 Plätze) wird vor den Rohstoffen geprüft: vor einer Ablehnung wegen Rohstoffen erst ticken. |
 | 2026-12-24 | 251 | sonnet | tester | fit | - | right: Queue, Forschungs- und Reparaturkosten |
 | 2026-12-24 | 251 | sonnet | qa | fit | - | right: Upgrade, Erstattung, Reparatur |
+| 2026-12-24 | 252 | sonnet | dev | pitfall | - | Vor Ready die ganze Kostenkette gegen die Vorkommen rechnen: für Labor 2 reichten auch Eisen und Kohle nicht. |
+| 2026-12-24 | 252 | sonnet | dev | gap | - | Sackgassen: volles Lager verdrängt Wasser/Nahrung, Ausbau des einzigen Versorgers tötet, kein Abriss, Expansion vom Start unmöglich (219). |
+| 2026-12-24 | 252 | sonnet | dev | fit | - | hard: Balancing und Sackgassen über Tick, Lager, Bevölkerung |
+| 2026-12-24 | 252 | sonnet | po | pitfall | - | Mergekonflikt zwischen parallelen Tickets in StartPlanetPlayableTest: doppelte Helfer und addResource auf nun vorhandene Zeilen. |

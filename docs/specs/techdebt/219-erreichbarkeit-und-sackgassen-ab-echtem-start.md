@@ -41,6 +41,11 @@ None
 - [ ] Bei Bevölkerung 0 gibt es einen Ausweg (Test)
 - [ ] Vom echten Start aus lässt sich die Versorgung dauerhaft halten: 1000 Ticks ohne Bevölkerungsverlust bis 0 (Test; Stand heute: mit je einem Versorgungsgebäude Bevölkerung 0 bei Tick 600)
 - [ ] Ist das Eisen-Vorkommen am Start erschöpft, gibt es weiterhin einen Weg zu Eisen (Test)
+- [ ] Ein volles Lager verhindert nicht dauerhaft die Produktion von Wasser und Nahrung (Test)
+- [ ] Ein Ausbau des einzigen Versorgungsgebäudes führt nicht zum Aussterben (Test)
+- [ ] Falsch belegte Bauplätze blockieren keinen Fortschritt dauerhaft, z. B. durch Abriss (Test)
+- [ ] Kupfer-Raffinerien können das endliche Kupfer nicht so verbrauchen, dass Fortschritt unmöglich wird (Test)
+- [ ] Vom echten Start aus ist Expansion möglich: Werft und Kolonieschiff sind erreichbar (Test)
 
 ## Manual Verification
 

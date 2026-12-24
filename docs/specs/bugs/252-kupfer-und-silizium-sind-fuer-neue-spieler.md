@@ -37,6 +37,10 @@ Kein Kupfer- und Silizium-Vorkommen am Start; die Kupfermine verlangt `basic_min
 
 Der Startplanet bekommt wenig Kupfer und Silizium; für mehr muss man expandieren. Verworfen: nur durch Expansion; Entscheidung vertagen. (User)
 
+### 2026-12-24 · Auch Eisen und Kohle erhöht
+
+Start-Vorkommen Eisen 2400 und Kohle 600, sonst reicht das Material nicht bis Labor Stufe 2. Verworfen: Kosten senken. (User)
+
 ## Open Questions
 
 None
@@ -70,9 +74,17 @@ Frischer Claim ohne Demo-Buff.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-24 · dev · pitfall · Vor Ready die ganze Kostenkette gegen die Vorkommen rechnen: für Labor 2 reichten auch Eisen und Kohle nicht.
+- 2026-12-24 · dev · gap · Sackgassen: volles Lager verdrängt Wasser/Nahrung, Ausbau des einzigen Versorgers tötet, kein Abriss, Expansion vom Start unmöglich (219).
+- 2026-12-24 · dev · fit · hard: Balancing und Sackgassen über Tick, Lager, Bevölkerung
+- 2026-12-24 · po · pitfall · Mergekonflikt zwischen parallelen Tickets in StartPlanetPlayableTest: doppelte Helfer und addResource auf nun vorhandene Zeilen.
+
 ## Progress Log
 
 - 2026-12-24 11:24 · created as Draft
 - 2026-12-24 11:24 · Draft → Ready · user: small deposits at start
 - 2026-12-24 11:24 · base 9cb57a0, dev in worktree
 - 2026-12-24 11:24 · Ready → In Progress · delivery started
+- 2026-12-24 11:56 · dev done: copper and silicon deposits, iron 2400 and coal 600 (user ok)
