@@ -26,6 +26,6 @@ Für jede der beiden Antriebsarten gibt es eine eigene Forschung ohne Stufengren
 | schneller | 4 % | 18 % | 30 % | 47 % | 69 % |
 | weniger Verbrauch | 0,3 % | 8 % | 20 % | 32 % | 38 % |
 
-Doppelt so schnell oder 40 % sparsamer wird ein Antrieb nie, egal wie weit du forschst. Jeder Flug kostet mindestens 1 von jedem Vorrat.
+Doppelt so schnell oder Je Tick wird ein Antrieb nie 40 % sparsamer; weil schnellere Flüge auch weniger Ticks brauchen, ist die Ersparnis je Flug größer, egal wie weit du forschst. Jeder Flug kostet mindestens 1 von jedem Vorrat.
 
 Die ersten Stufen sind billig, jede weitere kostet und dauert das 1,6-Fache der vorigen. Hohe Stufen sind ein Ziel für viele Tage und brauchen viele Lager. Ein Schiff im Flug behält Ankunft und Verbrauch vom Start.
