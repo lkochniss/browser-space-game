@@ -174,8 +174,7 @@ cap = min(HARD_CAP=10, BASE_CAP=5 + logistics_1.level)
 
 ## Strategic-Building-Helper
 
-Pro Strategic-Building bietet Planet einen Level-Helper, der nur fertige
-die höchste wirksame Stufe liefert (`getEffectiveLevel($now)`: Neubau 0, im Ausbau die alte Stufe,
+Pro Strategic-Building bietet Planet einen Level-Helper, der die höchste wirksame Stufe liefert (`getEffectiveLevel($now)`: Neubau 0, im Ausbau die alte Stufe,
 siehe [buildings.md](buildings.md#bauprozess-t-009--t-062)):
 
 | Method | Building | Konsument |

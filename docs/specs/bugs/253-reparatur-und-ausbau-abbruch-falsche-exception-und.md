@@ -65,3 +65,4 @@ description: "Reparatur eines unbekannten Gebäudes wirft ArgumentCountError; ab
 ## Progress Log
 
 - 2026-12-24 12:04 · created as Draft
+- 2026-12-24 · QA 214: Ausbau eines beschädigten Verteidigungsgebäudes füllt sofort die HP der Zielstufe (Gratis-Reparatur), sobald es Kampfschäden gibt.
