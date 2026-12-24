@@ -11,7 +11,7 @@ description: "Vorkommen auf Planeten so groß, dass eine Mine auf Stufe 5 zwei S
 - **Type**: Feature
 - **Epic**: None
 - **Domain**: None
-- **Blocked By**: None
+- **Blocked By**: 257
 - **Dev Model**: sonnet
 
 ## Summary
@@ -68,9 +68,10 @@ Frischer Claim; erzeugte Planeten je Typ und Größe.
 
 ## Status
 
-`Ready`
+`Blocked`
 
 ## Progress Log
 
 - 2026-12-24 12:35 · created as Draft
 - 2026-12-24 12:35 · Draft → Ready · user: level 5 mine lasts 2 years
+- 2026-12-24 12:57 · Ready → Blocked
