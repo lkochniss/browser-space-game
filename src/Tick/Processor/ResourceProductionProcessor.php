@@ -50,13 +50,9 @@ readonly class ResourceProductionProcessor implements TickProcessorInterface
             $stockpileMulti = $this->softCap->miningMultiplier($planet->getResourceAmount($resourceType));
 
             foreach ($buildings as $building) {
-                // T-062: Building wirkt nur wenn ready
-                if (!$building->isReady($now)) {
-                    continue;
-                }
                 $baseValue = $this->resourceProductionConfig->getBaseProduction($resourceType);
                 $multiplier = $this->resourceBuildingMap->getMultiplier($resourceType, $building->getType());
-                $desired += $baseValue * $building->getLevel() * $multiplier * $typeMulti * $stockpileMulti;
+                $desired += $baseValue * $building->getEffectiveLevel($now) * $multiplier * $typeMulti * $stockpileMulti;
             }
 
             // T-065: Power-Throttle wirkt vor der Lager-Obergrenze.

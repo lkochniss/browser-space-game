@@ -109,7 +109,7 @@ final class ResourceProductionProcessorTest extends TestCase
     {
         // T-062: Mine mit finishedAt in Zukunft → not ready → keine Production
         $planet = $this->makePlanet(buildingLevel: 1, depositAmount: 1000);
-        $mine = $planet->getBuildings()->first();
+        $mine = $planet->getBuildings()->last();
         $mine->setFinishedAt((new \DateTimeImmutable())->modify('+1 hour'));
 
         $this->processor->process($planet, new \DateTimeImmutable());
@@ -121,7 +121,7 @@ final class ResourceProductionProcessorTest extends TestCase
     public function test_completed_mine_produces_after_finishedAt(): void
     {
         $planet = $this->makePlanet(buildingLevel: 1, depositAmount: 1000);
-        $mine = $planet->getBuildings()->first();
+        $mine = $planet->getBuildings()->last();
         $mine->setFinishedAt((new \DateTimeImmutable())->modify('-1 second'));
 
         $this->processor->process($planet, new \DateTimeImmutable());

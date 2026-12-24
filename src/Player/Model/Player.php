@@ -184,7 +184,7 @@ class Player
                 if ($building->getType() !== \App\Building\ValueObject\BuildingType::ACADEMY) {
                     continue;
                 }
-                if ($now === null || $building->isReady($now)) {
+                if ($now === null || $building->getEffectiveLevel($now) > 0) {
                     return true;
                 }
             }
@@ -218,7 +218,7 @@ class Player
                 if (!$b->isOperational($now)) {
                     continue;
                 }
-                if ($b->getLevel() >= $range) {
+                if ($b->getEffectiveLevel($now) >= $range) {
                     return true;
                 }
             }

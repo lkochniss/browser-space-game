@@ -67,9 +67,10 @@ Upgrades skalieren von einer eigenen Basis (200 IRON_ORE, 100 SILICON, 50 COPPER
 - Service prüft Resources + freie Pop, zieht Cost ab, assigniert Pop, fügt Building hinzu, persistiert
 - Pop bleibt assigned solange Building existiert
 - T-062: Service injiziert `ClockInterface` + `BuildingDurationConfig`; setzt `finishedAt = now + duration`
-- Ein Neubau wirkt erst, wenn `isReady($now)` true: keine Produktion, kein Lagervolumen, kein Bonus während der Bauzeit
-- T-236: Lager- und Bonus-Wirkungen rechnen mit `Building::getEffectiveLevel(?$now)`: `level`, wenn ready, sonst `level - 1` (min. 0). Ein Neubau zählt damit 0, ein Ausbau wirkt mit der alten Stufe weiter. Betrifft Lagervolumen, Pop-Cap, `CULTURAL_CENTER`, `CONSTRUCTION_YARD`, HQ-Slot- und Queue-Bonus und den Crew-Cap (`OFFICER_QUARTERS`)
-- Produktion, Strom (auch die Erzeugung des `HUB`), Verteidigung und die Freischaltungen (`SHIPYARD`, `PROBE_LAB`, `TELESCOPE`, `RESEARCH_LAB`, `ACADEMY`) nutzen weiter `isReady($now)` und pausieren auch während eines Ausbaus
+- T-236/T-214: Alle Wirkungen rechnen mit `Building::getEffectiveLevel(?$now)`: `level`, wenn ready, sonst `level - 1` (min. 0). Ein Neubau zählt damit 0 und wirkt nirgends, ein Ausbau arbeitet mit der alten Stufe weiter, nach Fälligkeit gilt die neue
+- Das betrifft Förderung, Versorger (Wasser, Nahrung, Sauerstoff), Hütten, Recycling, Strom (Erzeugung und Verbrauch), Verteidigung samt Sensoren, die Freischaltungen (`SHIPYARD`, `PROBE_LAB`, `TELESCOPE`, `RESEARCH_LAB`, `ACADEMY`, Gebäude-Voraussetzungen der Forschung), Lagervolumen, Pop-Cap, `CULTURAL_CENTER`, `CONSTRUCTION_YARD`, HQ-Slot- und Queue-Bonus und den Crew-Cap (`OFFICER_QUARTERS`)
+- Bei Stufe 0 wird die Stromerzeugung übersprungen: die HUB-Formel `50 + 25 × Level` hat einen Sockel
+- Wer eine neue Wirkung einbaut, nimmt `getEffectiveLevel($now)`, nicht `isReady` + `getLevel`. `isReady` steht nur für "läuft noch ein Auftrag" (Bau-Queue, Ausbau, Abbruch, Anzeige)
 
 `Building::isReady(?DateTimeImmutable $now)`:
 - `finishedAt === null` → ready (Legacy/Tests)
@@ -82,7 +83,7 @@ Upgrades skalieren von einer eigenen Basis (200 IRON_ORE, 100 SILICON, 50 COPPER
 - T-232: Nur ein fertiges Gebäude (`isReady($now)`) kann ausgebaut werden, sonst `BuildingUnderConstructionException` (geprüft vor Bauschlange, Rohstoffen und Pop). Sonst würde `CancelBuildCommand` die vorherige Stufe eines unfertigen Gebäudes sofort fertigstellen
 - Cost skaliert exponentiell: `base × 2^currentLevel` für Resources UND Pop-Cost
 - Bauzeit auch exponentiell (gleiche Formel)
-- Während Upgrade-Phase: Building level-inkrementiert, aber `finishedAt` in Zukunft → not ready → keine Production und kein Strom. Lager und Boni bleiben auf der alten Stufe (`getEffectiveLevel`, siehe [Bauprozess](#bauprozess-t-009--t-062)): Hub-Upgrade L1→L2 lässt den Cap auf dem L1-Stand, bis das Upgrade fertig ist.
+- Während Upgrade-Phase: `level` ist schon das Ziel-Level, `finishedAt` liegt in der Zukunft. Alle Wirkungen und der Stromverbrauch bleiben auf der alten Stufe (`getEffectiveLevel`, siehe [Bauprozess](#bauprozess-t-009--t-062)). Auch der Ausbau des einzigen HUB oder Versorgers unterbricht nichts
 - Failing Validation → kein State-Change
 
 ## Domain-Exceptions
@@ -238,7 +239,7 @@ mehr). Repair-Mechanik mit 24h-Cooldown.
 ### DefenseStats (live, für T-103-Konsum)
 
 `Planet::getDefenseStats($now): DefenseStats` aggregiert operational Buildings
-(`isReady` + `currentHp > 0`). VO mit Feldern `shieldHp`, `shieldHpMax`,
+(wirksame Stufe > 0 + `currentHp > 0`, im Ausbau mit der alten Stufe). VO mit Feldern `shieldHp`, `shieldHpMax`,
 `turretDamage`, `sensorRange`, `aaDamage`.
 
 Foundation: `shieldHp == shieldHpMax` (volle Auffüllung). T-103 wird den
@@ -319,8 +320,8 @@ Mangel erodieren (Renewable drosselt → W/F/O sinkt → Pop stirbt) — realist
 
 | Methode | Zweck |
 |---------|-------|
-| `Planet::getPowerProduced($now): int` | Σ produktion ready Buildings |
-| `Planet::getPowerConsumed($now): int` | Σ consumption ready Buildings |
+| `Planet::getPowerProduced($now): int` | Σ Produktion aller Gebäude mit wirksamer Stufe |
+| `Planet::getPowerConsumed($now): int` | Σ Verbrauch aller Gebäude mit wirksamer Stufe |
 | `Planet::getPowerBalance($now): int` | produced - consumed |
 | `Planet::getPowerThrottleRatio($now): float` | clamp(0..1) |
 

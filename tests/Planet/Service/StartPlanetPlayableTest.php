@@ -65,6 +65,43 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         self::assertGreaterThan(0, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
+    /**
+     * T-214: Der Start-HUB ist die einzige Stromquelle. Sein Ausbau darf weder Strom noch
+     * Versorgung abstellen, sonst verhungert die Kolonie.
+     */
+    public function test_upgrading_the_only_hub_keeps_power_and_supply_from_a_real_start(): void
+    {
+        $player = $this->claimFreshPlayer();
+        $this->build($player, BuildingType::WATER_RECLAIMER);
+        $this->build($player, BuildingType::AGRI_DOME);
+        $this->build($player, BuildingType::RESEARCH_LAB);
+        $this->research($player, 'basic_mining');
+        // Der HUB-Ausbau kostet Kohle
+        $this->build($player, BuildingType::COAL_MINE);
+        $this->tick($player, 5);
+        $this->upgrade($player, BuildingType::HUB);
+        $before = $this->planet($this->reload($player));
+        $iron = $before->getResource(ResourceType::IRON_ORE)->getAmount();
+
+        // Viele Produktions-Ticks, während die Uhr innerhalb der Bauzeit bleibt
+        $time = self::getContainer()->get(TimeAdvanceService::class);
+        for ($i = 0; $i < 200; $i++) {
+            $time->advance($player->getId(), 1);
+        }
+
+        $planet = $this->planet($this->reload($player));
+        $now = self::getContainer()->get(ClockInterface::class)->now();
+        self::assertFalse($this->buildingsOfType($planet, BuildingType::HUB)[0]->isReady($now));
+        self::assertSame(75, $planet->getPowerProduced($now));
+        self::assertSame(1.0, $planet->getPowerThrottleRatio($now));
+        self::assertGreaterThanOrEqual(50, $planet->getPopulation()->getTotal());
+        self::assertGreaterThan($iron, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+
+        $this->tick($this->reload($player), 4);
+        $planet = $this->planet($this->reload($player));
+        self::assertSame(100, $planet->getPowerProduced(self::getContainer()->get(ClockInterface::class)->now()));
+    }
+
     public function test_mines_on_start_deposits_do_not_break_the_tick(): void
     {
         // Minen direkt angelegt: der Forschungs-Weg dorthin wird weiter unten geprüft
@@ -427,7 +464,11 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $this->upgrade($player, BuildingType::AGRI_DOME);
         $this->upgrade($player, BuildingType::WATER_RECLAIMER);
         $this->upgrade($player, BuildingType::AGRI_DOME);
-        $this->tick($player, 20);
+        // T-214: Ausbauten lassen niemanden mehr verhungern, gebundene Arbeiter bleiben gebunden.
+        // Die Schiffsbesatzung braucht deshalb mehr Wohnraum. Erst Nahrung anhäufen: beim höheren
+        // Limit wird mehr verbraucht als erzeugt
+        $this->tick($player, 400);
+        $this->upgrade($player, BuildingType::HUB);
         $this->retry($player, 'build colony ship', fn () => self::getContainer()->get(CommandBusInterface::class)
             ->dispatch(new BuildShipCommand($this->planet($this->reload($player))->getId(), ShipType::COLONY_SHIP)));
 

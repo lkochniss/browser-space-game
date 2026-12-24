@@ -213,7 +213,7 @@ Aktiv-Salvage Polymorph (T-021):
 
 | Exception | Trigger |
 |-----------|---------|
-| `MissingShipyardException` | Kein fertiger SHIPYARD auf Planet |
+| `MissingShipyardException` | Kein wirksamer SHIPYARD auf Planet (Neubau zählt nicht, Ausbau schon) |
 | `NotASalvageShipException` | Salvage-Action mit non-SALVAGE-Ship |
 | `NotATransportShipException` | Cargo-Action mit non-Transport-Ship |
 | `InvalidSalvageTargetException` | POI ist kein SalvageableField oder leer |

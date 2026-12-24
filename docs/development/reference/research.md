@@ -21,7 +21,7 @@ Bauzeit-Boost, T-127 Mining-Branch …).
 1. **Wallclock, kein RP-Pool** — `finished_at = now + duration`; Tick-Resolver
    prüft `finished_at <= now` analog FleetArrivalService.
 2. **1 Forschung gleichzeitig** — UNIQUE(player_id) auf `active_research`-Tabelle.
-3. **Lab-Gate** — mindestens 1 fertiger RESEARCH_LAB irgendwo beim Player.
+3. **Lab-Gate** — mindestens 1 wirksames RESEARCH_LAB (fertig oder im Ausbau) irgendwo beim Player.
 4. **Multi-Lab Opt-In (T-025c)** — Player wählt explizit Primary-Lab + N Booster
    (vorher T-025b Auto-Aggregator, jetzt entfernt). Booster kostet Resources,
    Single-Lab bleibt der Default und kostet wie früher.
@@ -168,7 +168,7 @@ ResearchNode.prerequisites ist `list<ResearchPrerequisite>`. 2 Implementations:
 | Implementation | Bedingung |
 |----------------|-----------|
 | `ResearchLevelPrerequisite(slug, level)` | `PlayerResearch[slug].level >= level` |
-| `BuildingLevelPrerequisite(BuildingType, level)` | Player hat Building auf >= level + isReady($now) auf irgendeinem Planeten |
+| `BuildingLevelPrerequisite(BuildingType, level)` | Player hat Building mit wirksamer Stufe >= level auf irgendeinem Planeten (im Ausbau zählt die alte) |
 
 `StartResearchCommandService` implementiert `PlayerResearchLookup` und ruft
 `prereq->isMetBy($player, $now, $this)` für jeden Eintrag. `PrerequisiteNotMetException`
@@ -210,7 +210,7 @@ Travel frei (siehe fleets.md). `ftl_warp` ist Wormhole-Tech-Slug für T-026b.
 
 | Exception | Trigger |
 |-----------|---------|
-| `ResearchLabMissingException` | Kein fertiges RESEARCH_LAB beim Player |
+| `ResearchLabMissingException` | Kein wirksames RESEARCH_LAB beim Player |
 | `AlreadyResearchingException` | ActiveResearch existiert bereits |
 | `ResearchNodeNotFoundException` | Slug nicht im ResearchTree |
 | `MaxLevelReachedException` | targetLevel > node.maxLevel |

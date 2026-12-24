@@ -155,7 +155,7 @@ final class RefinementProductionProcessorTest extends TestCase
     {
         // T-062: Smelter mit finishedAt in Zukunft → keine Refinement
         $planet = $this->makePlanet(smelterLevel: 1, iron: 100, coal: 100);
-        $smelter = $planet->getBuildings()->first();
+        $smelter = $planet->getBuildings()->last();
         $smelter->setFinishedAt((new \DateTimeImmutable())->modify('+1 hour'));
 
         $this->processor->process($planet, new \DateTimeImmutable());

@@ -20,7 +20,7 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
  * ein Resource-Output via RecyclingTable.
  *
  * Stop-Conditions:
- *  - Keine Recycling-Plant (ready) auf Planet → no-op
+ *  - Keine wirksame Recycling-Plant auf Planet → no-op
  *  - Keine Debris-Items auf Planet → no-op
  *
  * Was nicht ins Lager passt, verfällt (T-213).
@@ -46,10 +46,7 @@ readonly class RecyclingProcessor implements TickProcessorInterface
             if ($b->getType() !== BuildingType::RECYCLING_PLANT) {
                 continue;
             }
-            if (!$b->isReady($now)) {
-                continue;
-            }
-            $totalLevel += $b->getLevel();
+            $totalLevel += $b->getEffectiveLevel($now);
         }
         if ($totalLevel === 0) {
             return;

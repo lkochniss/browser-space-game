@@ -173,7 +173,7 @@ class Building
     }
 
     /**
-     * T-062: Building wirkt nur, wenn Bauzeit abgelaufen ist.
+     * T-062: Ist die Bauzeit abgelaufen? Wirkungen rechnen mit `getEffectiveLevel()`.
      *
      * Semantik:
      * - `finishedAt === null` → instant ready (Legacy / Test-Fixtures ohne Wall-Clock)
@@ -194,7 +194,8 @@ class Building
     }
 
     /**
-     * T-236: Level, mit dem Lager- und Bonus-Wirkungen rechnen. Ein Neubau wirkt noch nicht (0),
+     * T-236/T-214: Level, mit dem alle Wirkungen rechnen (Produktion, Strom, Verteidigung,
+     * Freischaltungen, Lager, Boni). Ein Neubau wirkt noch nicht (0),
      * ein Ausbau wirkt mit der alten Stufe weiter (`level` ist beim Ausbau schon das Ziel-Level).
      */
     public function getEffectiveLevel(?DateTimeImmutable $now = null): int
@@ -248,7 +249,7 @@ class Building
     /** T-068: Defense-Building ist nur wirksam wenn currentHp > 0. */
     public function isOperational(?DateTimeImmutable $now = null): bool
     {
-        if (!$this->isReady($now)) {
+        if ($this->getEffectiveLevel($now) === 0) {
             return false;
         }
         if (!$this->type->isDefenseBuilding()) {

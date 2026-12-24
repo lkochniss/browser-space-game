@@ -9,11 +9,11 @@ use App\Player\Model\Player;
 use DateTimeImmutable;
 
 /**
- * T-170: Player muss Building X auf >= $level besitzen UND `isReady($now)`.
+ * T-170: Player muss Building X mit wirksamer Stufe >= $level besitzen.
  *
- * "Currently-has-ready"-Semantik (T-170 Decision):
- *  - Während Bau-Phase: nicht erfüllt (finishedAt > now)
- *  - Während Upgrade-Phase: nicht erfüllt — Player muss warten bis Upgrade fertig
+ * "Currently-has"-Semantik (T-170 Decision, geändert durch T-214):
+ *  - Während Neubau-Phase: nicht erfüllt
+ *  - Während Upgrade-Phase: die alte Stufe zählt
  *  - Building zerstört (Foundation hat keinen Demolish, also irrelevant): nicht erfüllt
  */
 final readonly class BuildingLevelPrerequisite implements ResearchPrerequisite
@@ -31,10 +31,7 @@ final readonly class BuildingLevelPrerequisite implements ResearchPrerequisite
                 if ($b->getType() !== $this->buildingType) {
                     continue;
                 }
-                if (!$b->isReady($now)) {
-                    continue;
-                }
-                if ($b->getLevel() >= $this->level) {
+                if ($b->getEffectiveLevel($now) >= $this->level) {
                     return true;
                 }
             }

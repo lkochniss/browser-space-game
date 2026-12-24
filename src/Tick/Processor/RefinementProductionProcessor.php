@@ -53,13 +53,10 @@ readonly class RefinementProductionProcessor implements TickProcessorInterface
                 continue;
             }
 
-            // T-062: Building wirkt nur wenn ready
-            if (!$building->isReady($now)) {
-                continue;
-            }
+            // T-062: Ein Neubau hat Stufe 0 und erzeugt nichts.
 
             // T-065: Power-Throttle wirkt vor der Input-Begrenzung.
-            $desiredOutput = (int) floor($recipe->outputAmount * $building->getLevel() * $powerThrottle);
+            $desiredOutput = (int) floor($recipe->outputAmount * $building->getEffectiveLevel($now) * $powerThrottle);
             if ($desiredOutput <= 0) {
                 continue;
             }

@@ -15,7 +15,7 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
  * T-097a: Renewable-Production (W/F/O).
  *
  * Pro Tick: für jeden konfigurierten Producer-Building-Type:
- *  - Sum-of-Levels über alle ready Buildings dieses Typs auf dem Planeten
+ *  - Summe der wirksamen Stufen aller Buildings dieses Typs auf dem Planeten
  *  - Output = Σlevel × baseRate
  *  - Bei vollem Lager pausiert die Erzeugung (T-213)
  *
@@ -46,10 +46,7 @@ readonly class RenewableProductionProcessor implements TickProcessorInterface
                 if ($b->getType() !== $entry['building']) {
                     continue;
                 }
-                if (!$b->isReady($now)) {
-                    continue;
-                }
-                $totalLevel += $b->getLevel();
+                $totalLevel += $b->getEffectiveLevel($now);
             }
             if ($totalLevel === 0) {
                 continue;

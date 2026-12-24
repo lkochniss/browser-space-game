@@ -279,26 +279,13 @@ class Planet
     }
 
     /**
-     * T-011: Höchstes Level einer fertiggestellten Raumwerft auf diesem Planeten (0 wenn keine).
+     * T-011: Höchste wirksame Stufe einer Raumwerft auf diesem Planeten (0 wenn keine).
      * Voraussetzungs-Check für Schiffsbau (T-012ff). Schiff-Klassen-Mark-Tier wird via T-102/T-128
      * gegen diesen Wert verglichen.
      */
     public function getShipyardLevel(?DateTimeImmutable $now = null): int
     {
-        $level = 0;
-        foreach ($this->buildings as $building) {
-            if ($building->getType() !== BuildingType::SHIPYARD) {
-                continue;
-            }
-            if (!$building->isReady($now)) {
-                continue;
-            }
-            if ($building->getLevel() > $level) {
-                $level = $building->getLevel();
-            }
-        }
-
-        return $level;
+        return $this->getHighestEffectiveLevel(BuildingType::SHIPYARD, $now);
     }
 
     public function hasShipyard(?DateTimeImmutable $now = null): bool
@@ -307,25 +294,12 @@ class Planet
     }
 
     /**
-     * T-013: Höchstes Level eines fertigen PROBE_LAB auf diesem Planeten (0 wenn keine).
+     * T-013: Höchste wirksame Stufe eines PROBE_LAB auf diesem Planeten (0 wenn keine).
      * Voraussetzungs-Check für Sondenbau.
      */
     public function getProbeLabLevel(?DateTimeImmutable $now = null): int
     {
-        $level = 0;
-        foreach ($this->buildings as $building) {
-            if ($building->getType() !== BuildingType::PROBE_LAB) {
-                continue;
-            }
-            if (!$building->isReady($now)) {
-                continue;
-            }
-            if ($building->getLevel() > $level) {
-                $level = $building->getLevel();
-            }
-        }
-
-        return $level;
+        return $this->getHighestEffectiveLevel(BuildingType::PROBE_LAB, $now);
     }
 
     public function hasProbeLab(?DateTimeImmutable $now = null): bool
@@ -384,25 +358,12 @@ class Planet
     }
 
     /**
-     * T-018: Höchstes Level eines fertigen TELESCOPE auf diesem Planeten (0 wenn keiner).
+     * T-018: Höchste wirksame Stufe eines TELESCOPE auf diesem Planeten (0 wenn keiner).
      * TelescopeDiscoveryProcessor summiert über alle Planeten des Players.
      */
     public function getTelescopeLevel(?DateTimeImmutable $now = null): int
     {
-        $level = 0;
-        foreach ($this->buildings as $building) {
-            if ($building->getType() !== BuildingType::TELESCOPE) {
-                continue;
-            }
-            if (!$building->isReady($now)) {
-                continue;
-            }
-            if ($building->getLevel() > $level) {
-                $level = $building->getLevel();
-            }
-        }
-
-        return $level;
+        return $this->getHighestEffectiveLevel(BuildingType::TELESCOPE, $now);
     }
 
     /**
@@ -481,21 +442,23 @@ class Planet
     }
 
     /**
-     * T-025: Höchstes Level eines fertigen RESEARCH_LAB auf diesem Planeten (0 wenn keiner).
+     * T-025: Höchste wirksame Stufe eines RESEARCH_LAB auf diesem Planeten (0 wenn keiner).
      * StartResearchCommandService nutzt das maximum über alle Player-Planeten als Speed-Multiplier.
      */
     public function getResearchLabLevel(?DateTimeImmutable $now = null): int
     {
+        return $this->getHighestEffectiveLevel(BuildingType::RESEARCH_LAB, $now);
+    }
+
+    /**
+     * Höchste wirksame Stufe aller Gebäude eines Typs (`Building::getEffectiveLevel`), 0 wenn keines wirkt.
+     */
+    private function getHighestEffectiveLevel(BuildingType $type, ?DateTimeImmutable $now): int
+    {
         $level = 0;
         foreach ($this->buildings as $building) {
-            if ($building->getType() !== BuildingType::RESEARCH_LAB) {
-                continue;
-            }
-            if (!$building->isReady($now)) {
-                continue;
-            }
-            if ($building->getLevel() > $level) {
-                $level = $building->getLevel();
+            if ($building->getType() === $type) {
+                $level = max($level, $building->getEffectiveLevel($now));
             }
         }
 
@@ -617,8 +580,8 @@ class Planet
 
     /**
      * T-068 Live-aggregated Defense-Stats für T-103 Battle-Resolver-Konsum.
-     * Nur operational Buildings (`isReady` + `currentHp > 0` für Defense-Types)
-     * tragen bei.
+     * Nur operational Buildings (wirksame Stufe > 0 + `currentHp > 0` für Defense-Types)
+     * tragen bei, im Ausbau mit der alten Stufe.
      */
     public function getDefenseStats(?DateTimeImmutable $now = null): \App\Battle\ValueObject\DefenseStats
     {
@@ -636,7 +599,7 @@ class Planet
             if (!$type->isDefenseBuilding()) {
                 continue;
             }
-            $level = $b->getLevel();
+            $level = $b->getEffectiveLevel($now);
             // Planet-Shield-Buffer (Q2). Foundation: shieldHp = shieldHpMax; T-103
             // managed Battle-Shield-Depletion via eigene Mechanik.
             $shieldContribution = $type->getDefenseShieldHpPerLevel() * $level;
@@ -657,7 +620,7 @@ class Planet
     }
 
     /**
-     * T-065 Power-Net pro Planet. Summe der Produktion aller ready Buildings.
+     * T-065 Power-Net pro Planet. Summe der Produktion aller Gebäude mit ihrer wirksamen Stufe.
      * Foundation-Producer: HUB liefert `50 + 25/Lvl` per Instance. T-071 erweitert
      * dies um dedizierte Power-Plants (Solar/Fusion/Antimatter).
      */
@@ -665,26 +628,24 @@ class Planet
     {
         $sum = 0;
         foreach ($this->buildings as $b) {
-            if (!$b->isReady($now)) {
-                continue;
+            $level = $b->getEffectiveLevel($now);
+            // Stufe 0 überspringen: die Formel des HUB hat einen Sockel.
+            if ($level > 0) {
+                $sum += $b->getType()->getPowerProduction($level);
             }
-            $sum += $b->getType()->getPowerProduction($b->getLevel());
         }
 
         return $sum;
     }
 
     /**
-     * T-065 Power-Net pro Planet. Summe der Consumption aller ready Buildings.
+     * T-065 Power-Net pro Planet. Summe der Consumption aller Gebäude mit ihrer wirksamen Stufe.
      */
     public function getPowerConsumed(?DateTimeImmutable $now = null): int
     {
         $sum = 0;
         foreach ($this->buildings as $b) {
-            if (!$b->isReady($now)) {
-                continue;
-            }
-            $sum += $b->getType()->getPowerConsumption($b->getLevel());
+            $sum += $b->getType()->getPowerConsumption($b->getEffectiveLevel($now));
         }
 
         return $sum;

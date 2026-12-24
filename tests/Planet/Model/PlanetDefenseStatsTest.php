@@ -83,7 +83,8 @@ final class PlanetDefenseStatsTest extends TestCase
     public function test_unfinished_building_excluded(): void
     {
         $planet = Planet::generatePlanet(PlanetId::generate());
-        $b = new Building(BuildingId::generate(), BuildingType::DEFENSE_TURRET, 3);
+        // Stufe 1 in Bau = Neubau; ein Ausbau würde mit der alten Stufe wirken
+        $b = new Building(BuildingId::generate(), BuildingType::DEFENSE_TURRET, 1);
         $b->restoreFullHp();
         $b->setFinishedAt((new \DateTimeImmutable())->modify('+1 hour'));
         $planet->addBuilding($b);

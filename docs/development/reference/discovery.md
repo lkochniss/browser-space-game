@@ -33,7 +33,7 @@ T-018-Foundation.
 | `markDiscovered(player, system)` | Idempotent. Genutzt von ClaimStartPlanet für Heimat-System |
 | `runTickForPlayer(player): int` | Pro Tick reveals N=`Σ telescopeLevel` random unseen Systems via Fisher-Yates × Randomizer |
 
-`Planet::getTelescopeLevel($now)` aggregiert max-Level aller fertigen TELESCOPE-
+`Planet::getTelescopeLevel($now)` aggregiert max. wirksame Stufe (im Ausbau die alte) aller TELESCOPE-
 Buildings auf dem Planeten. Service summiert über alle Player-Planets.
 
 ## TELESCOPE-Building (T-018)

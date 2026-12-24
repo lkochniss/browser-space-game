@@ -80,7 +80,7 @@ final class PlanetPowerBalanceTest extends TestCase
         $finished->setFinishedAt((new \DateTimeImmutable())->modify('-1 hour'));
         $planet->addBuilding($finished);
 
-        $inProgress = new Building(BuildingId::generate(), BuildingType::IRON_MINE, 5);
+        $inProgress = new Building(BuildingId::generate(), BuildingType::IRON_MINE, 1);
         $inProgress->setFinishedAt((new \DateTimeImmutable())->modify('+1 hour'));
         $planet->addBuilding($inProgress);
 

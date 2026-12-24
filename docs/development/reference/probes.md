@@ -19,7 +19,7 @@ Kosten + Bauzeit via `ProbeCostConfig::getResourceCost/getDurationSeconds`.
 ## Bauprozess (T-013)
 
 `BuildProbeCommand(planetId, probeType)` → `BuildProbeCommandService`:
-- Voraussetzung: `Planet::hasProbeLab($now)` — fertiger PROBE_LAB-Building
+- Voraussetzung: `Planet::hasProbeLab($now)` — wirksamer PROBE_LAB (im Ausbau mit alter Stufe)
 - Resource-Cost (Pop-Cost optional je nach Config)
 - `finishedAt = now + duration`, ProbeFoundation als eigene Entity persistiert
 - T-013 ist Foundation: Probes werden gebaut, Effekte/Targets sind Folge-Tickets:

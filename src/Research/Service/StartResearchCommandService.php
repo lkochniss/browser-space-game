@@ -201,12 +201,7 @@ readonly class StartResearchCommandService implements PlayerResearchLookup
             if ($b->getType() !== BuildingType::RESEARCH_LAB) {
                 continue;
             }
-            if (!$b->isReady($now)) {
-                continue;
-            }
-            if ($b->getLevel() > $max) {
-                $max = $b->getLevel();
-            }
+            $max = max($max, $b->getEffectiveLevel($now));
         }
 
         return $max;
