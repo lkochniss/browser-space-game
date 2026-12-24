@@ -54,17 +54,17 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Jeder Rohstoff gehört genau einer Lagerart, die Grenze gilt je Art (Test)
-- [ ] Ein volles Schüttgutlager hält Wasser-, Nahrungs- und Sauerstoffproduktion nicht an (Test, schlägt ohne Fix fehl)
-- [ ] Bau und Ausbau des Depots vergrößern genau die gewählte Art; Abbruch nimmt die Wahl zurück, ein laufender Ausbau wirkt auf alter Stufe (Test)
-- [ ] Bevölkerung auf Planeten belegt kein Lagervolumen (Test)
-- [ ] Bestehende Spielstände laden ohne Verlust von Beständen (Test)
-- [ ] Die Konsolen-Demo zeigt Belegung je Art und fragt die Art beim Bau und Ausbau ab (Test)
-- [ ] Vom echten Start ohne Demo-Guthaben bleibt Labor Stufe 2 erreichbar (Test)
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben Lagerarten und Depot
-- [ ] Eine Mine oder Hütte pausiert an der Grenze ihres Rohstoffs; Vorkommen und Einsatz bleiben (Test)
-- [ ] Der Spieler kann die Grenze je Planet und Rohstoff zwischen 0 und 100 % setzen, die Konsolen-Demo bietet das an und zeigt sie (Test)
-- [ ] Mit den Vorgaben und den Vorkommen aus 255 (Millionen) bleibt Labor Stufe 2 vom echten Start aus erreichbar (Test)
+- [x] Jeder Rohstoff gehört genau einer Lagerart, die Grenze gilt je Art (Test)
+- [x] Ein volles Schüttgutlager hält Wasser-, Nahrungs- und Sauerstoffproduktion nicht an (Test, schlägt ohne Fix fehl)
+- [x] Bau und Ausbau des Depots vergrößern genau die gewählte Art; Abbruch nimmt die Wahl zurück, ein laufender Ausbau wirkt auf alter Stufe (Test)
+- [x] Bevölkerung auf Planeten belegt kein Lagervolumen (Test)
+- [x] Bestehende Spielstände laden ohne Verlust von Beständen (Test)
+- [x] Die Konsolen-Demo zeigt Belegung je Art und fragt die Art beim Bau und Ausbau ab (Test)
+- [x] Vom echten Start ohne Demo-Guthaben bleibt Labor Stufe 2 erreichbar (Test)
+- [x] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben Lagerarten und Depot
+- [x] Eine Mine oder Hütte pausiert an der Grenze ihres Rohstoffs; Vorkommen und Einsatz bleiben (Test)
+- [x] Der Spieler kann die Grenze je Planet und Rohstoff zwischen 0 und 100 % setzen, die Konsolen-Demo bietet das an und zeigt sie (Test)
+- [x] Mit den Vorgaben und den Vorkommen aus 255 (Millionen) bleibt Labor Stufe 2 vom echten Start aus erreichbar (Test)
 
 ## Manual Verification
 
@@ -86,7 +86,7 @@ Volles Schüttgutlager neben leeren Versorgungslagern; alter Spielstand mit Lage
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -95,6 +95,8 @@ Volles Schüttgutlager neben leeren Versorgungslagern; alter Spielstand mit Lage
 - 2026-12-24 · dev · pitfall · Tests, die eine gemeinsame Lagerart mit einem Rohstoff füllen, stoppen bei 25 %: Grenze im Test auf 100 setzen.
 - 2026-12-24 · tester · pitfall · Planet-Methoden ohne $now überspringen Gebäude mit finishedAt: Tests auf geclaimten Planeten brauchen die Spielzeit.
 - 2026-12-24 · tester · fit · right: trennscharfe Fixtures
+- 2026-12-24 · qa · pitfall · 25 % je Rohstoff trägt nur vier Rohstoffe je Lagerart; bei mehr Vorkommen (262) bekommen spätere Minen keinen Platz.
+- 2026-12-24 · qa · fit · right: Zusammenspiel mit großen Vorkommen
 
 ## Progress Log
 
@@ -105,3 +107,5 @@ Volles Schüttgutlager neben leeren Versorgungslagern; alter Spielstand mit Lage
 - 2026-12-24 13:07 · dev done: five storage kinds, depot; 255 chain still fails, ores crowd each other
 - 2026-12-24 13:12 · dev done: limits per resource, 255 chain green in scratch
 - 2026-12-24 13:17 · In Progress → In QA
+- 2026-12-24 13:21 · In QA → In Acceptance · QA pass: 974 tests
+- 2026-12-24 13:21 · In Acceptance → Done

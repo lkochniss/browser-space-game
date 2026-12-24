@@ -94,3 +94,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 257 | opus | dev | pitfall | - | Tests, die eine gemeinsame Lagerart mit einem Rohstoff füllen, stoppen bei 25 %: Grenze im Test auf 100 setzen. |
 | 2026-12-24 | 257 | opus | tester | pitfall | - | Planet-Methoden ohne $now überspringen Gebäude mit finishedAt: Tests auf geclaimten Planeten brauchen die Spielzeit. |
 | 2026-12-24 | 257 | opus | tester | fit | - | right: trennscharfe Fixtures |
+| 2026-12-24 | 257 | opus | qa | pitfall | - | 25 % je Rohstoff trägt nur vier Rohstoffe je Lagerart; bei mehr Vorkommen (262) bekommen spätere Minen keinen Platz. |
+| 2026-12-24 | 257 | opus | qa | fit | - | right: Zusammenspiel mit großen Vorkommen |

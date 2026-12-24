@@ -32,6 +32,10 @@ Kleine Vorkommen Aluminium und Titan am Start, die Kosten bleiben. Verworfen: er
 
 "Klein" = ein Zehntel des Maßstabs aus 255: Basisförderung × 35.040 (eine Mine auf Stufe 5 fördert 0,2 Jahre, gut 2 Monate). Für mehr muss man expandieren. (PO)
 
+### 2026-12-24 · Platz für sechs Rohstoffe
+
+Mit 25 % je Rohstoff bekommen später gebaute Minen keinen Platz. Die Vorgabe-Grenze teilt das Schüttgutlager so, dass die Summe aller am Planeten vorhandenen Rohstoffe 100 % nicht übersteigt; vom Spieler gesetzte Werte bleiben. Jedes neue Vorkommen braucht eine Bestandszeile. (PO, aus QA 257)
+
 ## Open Questions
 
 None
@@ -41,6 +45,7 @@ None
 - [ ] Der Startplanet hat Aluminium- und Titan-Vorkommen (Basisförderung × 35.040) samt Bestandszeile (Test)
 - [ ] Vom Start ohne Demo-Guthaben lassen sich mit Spielaktionen Werft und Kolonieschiff bauen und ein zweiter Planet besiedeln (Test, schlägt ohne Fix fehl)
 - [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das Verhalten
+- [ ] Laufen alle sechs Minen der Heimat lange durch, bekommt jeder Rohstoff mit Vorgabe-Grenzen Lagerplatz (Test)
 
 ## Manual Verification
 
