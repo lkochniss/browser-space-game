@@ -61,7 +61,7 @@ Fehlerseite. Geprüft wird nur, ob gemappte Tabellen und Spalten vorhanden sind,
 |-------|-----------|--------|
 | `GET /` (Name `home`) | `HomeController::index` | Titel, Hinweis, Spieler-ID des Demo-Spielers, [Versorgungswarnungen](population.md#versorgungswarnung-t-259) je Planet |
 
-- Start mit dem eingebauten PHP-Server: `APP_ENV=demo php -S 127.0.0.1:8000 -t public`
+- Start mit dem eingebauten PHP-Server: `APP_ENV=demo php -S 127.0.0.1:8000 -t public public/index.php`
   (im Container siehe [HANDBOOK](../HANDBOOK.md#befehle)).
 - `APP_ENV=demo` ist Pflicht. Der Web-Einstieg kennt kein `--env`. In `dev` oder `prod` legt die
   Startseite keinen Spielstand an und bricht mit einem Fehler ab (Anlegen und `reset()` sind nur in

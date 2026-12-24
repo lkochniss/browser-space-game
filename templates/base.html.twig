@@ -9,13 +9,17 @@
         {% endblock %}
 
         {% block javascripts %}
+            {# Lädt auch das Stylesheet, das app.js importiert. #}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
     </head>
     <body>
-        <header>
-            <a href="{{ path('home') }}">Browser Space Game</a>
+        <header class="border-b border-line bg-panel">
+            <div class="mx-auto max-w-3xl px-4 py-3">
+                <a class="font-semibold" href="{{ path('home') }}">Browser Space Game</a>
+            </div>
         </header>
-        <main>
+        <main class="mx-auto max-w-3xl space-y-4 px-4 py-4">
             {% include '_flashes.html.twig' with {flashes: app.flashes} only %}
             {% block body %}{% endblock %}
         </main>

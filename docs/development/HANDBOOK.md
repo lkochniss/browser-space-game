@@ -63,6 +63,10 @@ docker compose build php
 docker compose run --rm --no-deps -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer php composer install
 ```
 
+`composer install` holt auch die JavaScript-Pakete (`assets/vendor/`) und das Tailwind-Programm (ca. 100 MB,
+nach `var/tailwind/`) und baut das Stylesheet. Dafür ist Netzzugriff nötig, Node nicht. Danach laufen die
+Tests ohne weitere Schritte. Beides liegt nicht im Repo.
+
 ## Befehle
 
 Vorweg in jeder Shell:
@@ -78,14 +82,16 @@ run() { docker compose run --rm --no-deps -u "$(id -u):$(id -g)" "$@"; }
 | Ein Test | `run -e APP_ENV=test php vendor/bin/phpunit --filter <Name>` |
 | Demo fortsetzen | `run php bin/console app:demo:run --env=demo` |
 | Demo neu beginnen | `run php bin/console app:demo:run --env=demo --reset` |
-| Web-Demo (http://localhost:8080) | `run -p 127.0.0.1:8080:8000 -e APP_ENV=demo php php -S 0.0.0.0:8000 -t public` |
+| Assets bauen (Stylesheet, JS-Pakete) | `run php bin/console importmap:install && run php bin/console tailwind:build` |
+| Stylesheet beim Entwickeln mitbauen | `run php bin/console tailwind:build --watch` |
+| Web-Demo (http://localhost:8080) | `run -p 127.0.0.1:8080:8000 -e APP_ENV=demo php php -S 0.0.0.0:8000 -t public public/index.php` |
 | Lager-Volumen je Rohstoff | `run php bin/console app:debug:resource-volume` |
 | Container-Prüfung | `run php bin/console lint:container` |
 
 - `-e APP_ENV=test` ist nötig, weil Compose `APP_ENV=dev` setzt. Ohne schlagen viele Tests fehl.
 - `--env=demo` ist nötig, sonst ruft sich die Demo endlos selbst auf.
 - Lint- oder Static-Analysis-Werkzeuge sind nicht eingerichtet, eine CI auch nicht. Maßgeblich ist die
-  volle Testsuite (1163 Tests, mit paratest ca. 15 s). Die Zahl der Assertions schwankt, weil Tests
+  volle Testsuite (1165 Tests, mit paratest ca. 15 s). Die Zahl der Assertions schwankt, weil Tests
   zufällige Galaxien erzeugen.
 - Versionen: `composer.json` / `composer.lock`, Testkonfiguration `phpunit.dist.xml`. Tests nutzen
   SQLite im Speicher (`.env.test`).
@@ -110,6 +116,11 @@ Die Web-Demo (Befehl oben) läuft mit dem eingebauten PHP-Server in der Demo-Umg
 MySQL noch nginx. Sie nutzt dieselbe `var/demo.db` wie die Konsole, beide sehen denselben Spielstand. Ohne
 Spielstand legt die Startseite den Demo-Spieler an. Beenden mit Strg+C.
 
+Das `public/index.php` am Ende des Befehls ist nötig: ohne liefert der eingebaute Server für `/assets/...`
+404, die Seite bleibt ungestaltet. Nach Änderungen an Klassen in Templates muss das Stylesheet neu gebaut
+werden (Befehl oben oder `--watch`). Liegt ein kompiliertes `public/assets/` herum (`asset-map:compile`, nur
+für Produktion), wird es statt der aktuellen Dateien ausgeliefert: löschen.
+
 `docker compose up` startet nginx (Port 8080), PHP und MySQL (Port 3306) in der Umgebung `dev`. Für die
 Demo ist dieser Stack nicht gedacht: ist 3306 belegt, startet er nicht, und die Migrationen laufen
 zurzeit nicht durch (siehe [Bug-Tickets](../specs/bugs/index.md)).
@@ -128,6 +139,7 @@ Secrets gehören nicht ins Repo (es ist öffentlich): lokale Werte in `.env.loca
 | `src/Demo/Service/` | `DemoSession`: Demo-Spieler, Reset, Demo-Buff |
 | `src/Demo/` | Konsolen-Demo |
 | `src/Controller/` | Web-Controller, dünn (`HomeController` für `/`) |
+| `assets/` | `app.js`, `styles/app.css` (Tailwind), Stimulus-Controller in `controllers/`; Pakete in `importmap.php` |
 | `tests/` | PHPUnit, je Domäne |
 | `migrations/` | Doctrine-Migrationen |
 | `docs/development/` | technische Doku |

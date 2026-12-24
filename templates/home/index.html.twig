@@ -2,17 +2,19 @@
 
 {% block body %}
     <h1>Browser Space Game</h1>
-    <p>Web-Demo. Sie nutzt denselben Spielstand wie die Konsole.</p>
-    <p>Spieler: <code data-player-id>{{ playerId }}</code></p>
+    <section class="card space-y-2">
+        <p>Web-Demo. Sie nutzt denselben Spielstand wie die Konsole.</p>
+        <p class="text-sm text-muted">Spieler: <code class="break-all" data-player-id>{{ playerId }}</code></p>
+    </section>
     {% for planet in planets %}
         {% for warning in planet.supplyWarnings %}
             {% set good = warning.resource.value == 'water' ? 'Wasser' : 'Nahrung' %}
             {% set where = 'Planet ' ~ planet.id ~ ' in ' ~ (planet.systemName ?? '<no-system>') %}
             {% if warning.ticksLeft is not null %}
-                <p data-supply-warning="{{ warning.resource.value }}" data-warning-kind="stock">WARNUNG {{ good }} ({{ where }}): Vorrat und Produktion reichen noch {{ warning.ticksLeft }} Ticks.</p>
+                <p class="notice notice-warning" data-supply-warning="{{ warning.resource.value }}" data-warning-kind="stock">WARNUNG {{ good }} ({{ where }}): Vorrat und Produktion reichen noch {{ warning.ticksLeft }} Ticks.</p>
             {% endif %}
             {% if warning.capNotCovered %}
-                <p data-supply-warning="{{ warning.resource.value }}" data-warning-kind="cap">WARNUNG {{ good }} ({{ where }}): Die fertigen Versorger reichen nicht für die HUB-Grenze.</p>
+                <p class="notice notice-warning" data-supply-warning="{{ warning.resource.value }}" data-warning-kind="cap">WARNUNG {{ good }} ({{ where }}): Die fertigen Versorger reichen nicht für die HUB-Grenze.</p>
             {% endif %}
         {% endfor %}
     {% endfor %}

@@ -7,8 +7,9 @@ description: "Regeln für das Web-Frontend mit Twig und Stimulus"
 # Frontend-Guideline
 
 Regeln für das Web-Frontend. Gebaut ist bisher nur die Startseite (`HomeController`, Layout
-`templates/base.html.twig`, Flash-Partial). Die Stack-Wahl (Symfony AssetMapper, Stimulus, Tailwind)
-ist noch nicht eingerichtet. Sie ist ein Vorschlag aus den Tickets und wird im Refinement entschieden.
+`templates/base.html.twig`, Flash-Partial). Stack: Symfony AssetMapper mit Importmap,
+`symfonycasts/tailwind-bundle` (Version in `config/packages/symfonycasts_tailwind.yaml`) und StimulusBundle.
+Befehle im [Handbuch](HANDBOOK.md#befehle).
 
 ## Grundsätze
 
@@ -16,14 +17,17 @@ ist noch nicht eingerichtet. Sie ist ein Vorschlag aus den Tickets und wird im R
   Frontend rechnet keine Kosten, Sperren oder Zeiten selbst nach, es zeigt an, was der Server liefert.
 - **Erst HTML, dann JavaScript.** Aktionen sind normale Formulare (POST, dann Redirect). Stimulus
   ergänzt Komfort wie Countdown oder Nachladen. So bleibt die erste Demo klein und gut testbar.
-- **Kein Node-Build** ohne zwingenden Grund: AssetMapper mit Importmap.
+- **Kein Node-Build** ohne zwingenden Grund: AssetMapper mit Importmap. Keine Skripte oder Styles von
+  fremden Servern, auch kein Polyfill.
 
 ## Aufbau
 
 - `templates/base.html.twig` als Layout, je Bereich ein Ordner, wiederholte Teile als Partial.
 - Controller bleiben dünn: Request lesen, Command dispatchen, Domain-Exception als Flash-Meldung.
 - Lesende Daten kommen als vorbereitete View-Objekte aus PHP, nicht aus Logik im Template.
-- Stimulus: `assets/controllers/resource_counter_controller.js` heißt im Template `resource-counter`.
+- Stimulus: `assets/controllers/resource_counter_controller.js` heißt im Template `resource-counter`. Der
+  Ordner ist noch leer. Jeder Controller bekommt `/* stimulusFetch: 'lazy' */` vor die Klasse, dann wird er
+  erst geladen, wenn eine Seite ihn nutzt.
 - Reine JavaScript-Logik (Formatierung, Restzeit) in eigene Module ohne Stimulus-Import. Die lassen
   sich mit `node --test` ohne Paketinstallation testen.
 
@@ -53,7 +57,12 @@ ist noch nicht eingerichtet. Sie ist ein Vorschlag aus den Tickets und wird im R
 
 ## Styling und Zugänglichkeit
 
-- Farben nur als Tokens (Tailwind `@theme`), keine Hex-Werte in Templates.
+- Farben nur als Tokens (Tailwind `@theme` in `assets/styles/app.css`: `space`, `panel`, `line`, `ink`,
+  `muted`, `accent`, `success`, `danger`, `warning`), keine Hex-Werte in Templates.
+- Bausteine: `card` (Inhaltsblock), `notice` mit `notice-success|error|warning` (Meldung). Überschriften,
+  Links und Tabellen sind ohne Klassen gestaltet. Breite Tabellen in ein `<div class="overflow-x-auto">`,
+  damit die Seite bei 360 px nicht seitlich rollt.
+- Tailwind durchsucht nur `templates/` und `assets/controllers/`. Klassen aus PHP-Code werden nicht gebaut.
 - Keine `style="..."`-Attribute, außer um CSS-Variablen zu setzen (z. B. ein Fortschritt in Prozent).
 - Status nie nur über Farbe zeigen (Sperre, Mangel, fertig): zusätzlich Text oder Symbol.
 - Kontrast mindestens 4,5:1. Bei mehreren Themes per Test prüfen.
