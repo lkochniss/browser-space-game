@@ -6,6 +6,10 @@ namespace App\Demo\Command;
 
 use App\Building\Command\BuildBuildingCommand;
 use App\Building\Command\UpgradeBuildingCommand;
+use App\Building\Exception\InsufficientResourcesException as InsufficientBuildingResources;
+use App\Ship\Exception\InsufficientResourcesException as InsufficientShipResources;
+use App\Probe\Exception\InsufficientResourcesException as InsufficientProbeResources;
+use App\Research\Exception\InsufficientResearchResourcesException;
 use App\Building\Service\BuildBuildingCommandService;
 use App\Building\Service\BuildingCostConfig;
 use App\Building\Service\BuildingUnlockConfig;
@@ -28,6 +32,8 @@ use App\Fleet\Command\MoveFleetCommand;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FleetStatus;
 use App\GameState\Service\PlayerStatusService;
+use App\GameState\Service\StorageShortfallService;
+use App\GameState\ValueObject\StorageShortfall;
 use App\GameState\ValueObject\PlanetStatus;
 use App\GameState\ValueObject\StorageLimitStatus;
 use App\GameState\ValueObject\StorageStatus;
@@ -97,6 +103,13 @@ class InteractiveDemoCommand extends Command
     /** T-169: nach Reset-Action gesetzter neuer Player; Main-Loop schwenkt um. */
     private ?Player $pendingPlayerSwap = null;
 
+    /**
+     * T-263: Planeten und Kosten der zuletzt versuchten Aktion, für den Lagerhinweis bei Ablehnung.
+     *
+     * @var array{list<Planet>, array<string, int>}|null
+     */
+    private ?array $attemptedCost = null;
+
     public function __construct(
         private readonly DemoSession $demoSession,
         private readonly TimeAdvanceService $timeAdvance,
@@ -130,6 +143,7 @@ class InteractiveDemoCommand extends Command
         private readonly string $kernelEnv,
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
+        private readonly StorageShortfallService $storageShortfalls,
     ) {
         parent::__construct();
     }
@@ -194,6 +208,7 @@ class InteractiveDemoCommand extends Command
         while (true) {
             $action = $io->choice('Action', $this->menuOptions(), 'Status');
             $this->lastActionParams = [];
+            $this->attemptedCost = null;
             $error = null;
             $success = true;
 
@@ -229,9 +244,9 @@ class InteractiveDemoCommand extends Command
                     default => true,
                 };
             } catch (Throwable $e) {
-                $io->error(sprintf('Error: %s', $e->getMessage()));
+                $error = implode(' ', [$e->getMessage(), ...$this->storageHints($e)]);
+                $io->error(sprintf('Error: %s', $error));
                 $continue = true;
-                $error = $e->getMessage();
                 $success = false;
             }
 
@@ -668,6 +683,9 @@ class InteractiveDemoCommand extends Command
                 $sizeNote = $bt->getSlotSize() > 1 ? sprintf(', %d slots', $bt->getSlotSize()) : '';
                 $choices[$bt->value] = sprintf('%s (%s%s)', $bt->value, $costStr, $sizeNote);
             }
+            if (!($bt->isUnique() && $planet->hasBuildingOfType($bt))) {
+                $choices[$bt->value] .= $this->storageMarker([$planet], $this->buildingResourceCost($bt, 0));
+            }
         }
         $type = $io->choice('Building Type', $choices);
         // $type ist hier der Display-Wert; finde den enum-Key zurück
@@ -681,10 +699,67 @@ class InteractiveDemoCommand extends Command
         ];
         $buildingType = BuildingType::from((string) $enumValue);
         $storageKind = $this->chooseStorageKind($io, $planet, $buildingType);
+        $this->attemptedCost = [[$planet], $this->buildingResourceCost($buildingType, 0)];
         $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), $buildingType, $storageKind));
         $io->success(sprintf('Build started: %s on %s', $enumValue, $planet->getId()));
 
         return true;
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function buildingResourceCost(BuildingType $type, int $currentLevel): array
+    {
+        try {
+            return $this->buildingCostConfig->getCost($type, currentLevel: $currentLevel)->resources;
+        } catch (Throwable) {
+            return [];
+        }
+    }
+
+    /**
+     * T-263: Kennzeichen im Auswahlmenü, leer wenn alle Kosten unter der Lagergrenze liegen.
+     *
+     * @param list<Planet> $planets
+     * @param array<string, int> $cost
+     */
+    private function storageMarker(array $planets, array $cost): string
+    {
+        $parts = array_map(
+            static fn (StorageShortfall $s): string => sprintf('%s %d', $s->resource->value, $s->limit),
+            $this->storageShortfalls->find($planets, $cost, $this->clock->now()),
+        );
+
+        return $parts === [] ? '' : sprintf(' [über Lagergrenze: %s]', implode(', ', $parts));
+    }
+
+    /**
+     * T-263: Was zu tun ist, wenn eine Aktion an Rohstoffen scheitert, die die Grenze nicht zulässt.
+     *
+     * @return list<string>
+     */
+    private function storageHints(Throwable $e): array
+    {
+        $missing = $e instanceof InsufficientBuildingResources || $e instanceof InsufficientShipResources
+            || $e instanceof InsufficientProbeResources || $e instanceof InsufficientResearchResourcesException;
+        if (!$missing || $this->attemptedCost === null) {
+            return [];
+        }
+        [$planets, $cost] = $this->attemptedCost;
+
+        return array_map(
+            static fn (StorageShortfall $s): string => sprintf(
+                'Lagerplatz fehlt: %s kostet %d, die Grenze ist %d. %s',
+                $s->resource->value,
+                $s->required,
+                $s->limit,
+                $s->raiseLimitSuffices
+                    ? 'Grenze anheben (Lagergrenzen).'
+                    : sprintf('Depot der Art %s ausbauen.', $s->kind->getLabel()),
+            ),
+            $this->storageShortfalls->find($planets, $cost, $this->clock->now(), onlyMissing: true),
+        );
     }
 
     /**
@@ -868,7 +943,8 @@ class InteractiveDemoCommand extends Command
 
         $choices = [];
         foreach ($buildings as $i => $b) {
-            $choices[$i] = sprintf('%s L%d (id=%s)', $b->getType()->value, $b->getLevel(), $b->getId());
+            $choices[$i] = sprintf('%s L%d (id=%s)', $b->getType()->value, $b->getLevel(), $b->getId())
+                . $this->storageMarker([$planet], $this->buildingResourceCost($b->getType(), $b->getLevel()));
         }
         $idx = $io->choice('Building to upgrade', $choices);
         $idxNum = array_search($idx, $choices, true);
@@ -886,6 +962,7 @@ class InteractiveDemoCommand extends Command
             'from_level' => $building->getLevel(),
         ];
         $storageKind = $this->chooseStorageKind($io, $planet, $building->getType());
+        $this->attemptedCost = [[$planet], $this->buildingResourceCost($building->getType(), $building->getLevel())];
         $this->bus->dispatch(new UpgradeBuildingCommand($planet->getId(), $building->getId(), $storageKind));
         $io->success(sprintf('Upgrade started: %s', $building->getType()->value));
 
@@ -914,7 +991,8 @@ class InteractiveDemoCommand extends Command
             }
             $costParts[] = sprintf('%d pop', $this->shipCostConfig->getPopulationCost($st));
             $costParts[] = sprintf('%dmin', (int) round($this->shipCostConfig->getDurationSeconds($st) / 60));
-            $choices[$st->value] = sprintf('%s (%s, cargo %d m³)', $st->value, implode(', ', $costParts), $this->shipCargoVolumeConfig->getCargoVolume($st));
+            $choices[$st->value] = sprintf('%s (%s, cargo %d m³)', $st->value, implode(', ', $costParts), $this->shipCargoVolumeConfig->getCargoVolume($st))
+                . $this->storageMarker([$planet], $resources);
         }
         $label = $io->choice('Ship Type', $choices);
         $enumValue = array_search($label, $choices, true);
@@ -925,6 +1003,7 @@ class InteractiveDemoCommand extends Command
             'planet_id' => (string) $planet->getId(),
             'ship_type' => (string) $enumValue,
         ];
+        $this->attemptedCost = [[$planet], $this->shipCostConfig->getResourceCost(ShipType::from((string) $enumValue))];
         $ship = $this->bus->dispatch(new BuildShipCommand($planet->getId(), ShipType::from((string) $enumValue)));
         $io->success(sprintf('Building Ship %s (%s) — finishedAt %s', $ship->getId(), $enumValue, $ship->getFinishedAt()?->format('H:i:s') ?? '—'));
 
@@ -952,7 +1031,8 @@ class InteractiveDemoCommand extends Command
                 $costParts[] = sprintf('%d %s', $amount, $rType);
             }
             $costParts[] = sprintf('%dmin', (int) round($this->probeCostConfig->getDurationSeconds($pt) / 60));
-            $choices[$pt->value] = sprintf('%s (%s)', $pt->value, implode(', ', $costParts));
+            $choices[$pt->value] = sprintf('%s (%s)', $pt->value, implode(', ', $costParts))
+                . $this->storageMarker([$planet], $resources);
         }
         $label = $io->choice('Probe Type', $choices);
         $enumValue = array_search($label, $choices, true);
@@ -963,6 +1043,7 @@ class InteractiveDemoCommand extends Command
             'planet_id' => (string) $planet->getId(),
             'probe_type' => (string) $enumValue,
         ];
+        $this->attemptedCost = [[$planet], $this->probeCostConfig->getResourceCost(ProbeType::from((string) $enumValue))];
         $probe = $this->bus->dispatch(new BuildProbeCommand($planet->getId(), ProbeType::from((string) $enumValue)));
         $io->success(sprintf('Building Probe %s (%s)', $probe->getId(), $enumValue));
 
@@ -1385,6 +1466,8 @@ class InteractiveDemoCommand extends Command
 
         // Schritt 3: Node-Auswahl mit Cost-Preview
         $choices = [];
+        $costs = [];
+        $planets = array_values($player->getPlanets()->toArray());
         foreach ($this->researchTree->all() as $node) {
             $current = $this->playerResearchRepository->findOneByPlayerAndSlug($player, $node->slug);
             $currentLevel = $current?->getLevel() ?? 0;
@@ -1401,7 +1484,9 @@ class InteractiveDemoCommand extends Command
                 $costParts[] = sprintf('%d %s', $amount, $resVal);
             }
             $costParts[] = sprintf('%dmin', (int) round($duration / 60));
-            $choices[$node->slug] = sprintf('%s L%d (%s)', $node->slug, $targetLevel, implode(', ', $costParts));
+            $costs[$node->slug] = $cost;
+            $choices[$node->slug] = sprintf('%s L%d (%s)', $node->slug, $targetLevel, implode(', ', $costParts))
+                . $this->storageMarker($planets, $cost);
         }
         if ($choices === []) {
             $io->note('Keine Nodes im Tree verfügbar.');
@@ -1421,6 +1506,7 @@ class InteractiveDemoCommand extends Command
             'booster_planet_ids' => array_map(static fn ($id) => (string) $id, $boosterIds),
         ];
 
+        $this->attemptedCost = [$planets, $costs[(string) $slug] ?? []];
         $this->bus->dispatch(new StartResearchCommand(
             $player->getId(),
             (string) $slug,

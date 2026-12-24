@@ -22,7 +22,7 @@ In Schüttgutlager und Lagerhaus teilen sich viele Stoffe den Platz. Damit [[Eis
 - Ist die Grenze erreicht, pausieren Mine, Hütte oder Versorgungsgebäude. Verloren geht nichts.
 - Sie bremst nur die Produktion. Entladen, [[Recycling-Anlage|Recycling]] und Erstattungen dürfen darüber hinausgehen, solange die Lagerart Platz hat.
 
-Kostet ein Bau mehr, als die Grenze zulässt, muss man sie erhöhen oder ein Depot bauen. Mit 0 % schaltet man die Produktion eines Stoffs ab, auch die von Wasser oder Nahrung.
+Kostet ein Bau mehr, als die Grenze zulässt, muss man sie erhöhen oder ein Depot bauen. Solche Gebäude, Schiffe, Sonden und Forschungen sind im Menü mit „über Lagergrenze“ gekennzeichnet. Scheitert der Bau an fehlenden Rohstoffen, nennt die Meldung Rohstoff, Grenze und den nächsten Schritt: Grenze anheben, oder das Depot der Lagerart ausbauen, wenn auch 100 % nicht reichen. Mit 0 % schaltet man die Produktion eines Stoffs ab, auch die von Wasser oder Nahrung.
 
 ## Depot
 

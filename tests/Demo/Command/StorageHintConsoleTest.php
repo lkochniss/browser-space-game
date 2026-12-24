@@ -1,0 +1,166 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Demo\Command;
+
+use App\Building\Model\Building;
+use App\Building\ValueObject\BuildingType;
+use App\Common\Service\AdjustableClock;
+use App\Demo\Command\InteractiveDemoCommand;
+use App\Demo\Service\DemoActionLogger;
+use App\Demo\Service\DemoSession;
+use App\Planet\Model\Planet;
+use App\Resource\ValueObject\ResourceType;
+use App\Tests\Integration\IntegrationTestCase;
+use DateTimeImmutable;
+use ReflectionClass;
+use ReflectionProperty;
+use Symfony\Component\Console\Tester\CommandTester;
+
+/**
+ * T-263: Menü-Markierung und Meldung bei Kosten über der Lagergrenze.
+ */
+final class StorageHintConsoleTest extends IntegrationTestCase
+{
+    private string $tmpDir;
+    private Planet $planet;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->tmpDir = sys_get_temp_dir() . '/storage-hint-' . bin2hex(random_bytes(6));
+        mkdir($this->tmpDir);
+        self::getContainer()->get(AdjustableClock::class)->reset(new DateTimeImmutable('2030-01-01 12:00:00'));
+        $this->planet = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer()->getPlanets()->first();
+    }
+
+    protected function tearDown(): void
+    {
+        array_map(unlink(...), glob($this->tmpDir . '/var/*') ?: []);
+        @rmdir($this->tmpDir . '/var');
+        @rmdir($this->tmpDir);
+        parent::tearDown();
+    }
+
+    public function test_the_ship_menu_marks_the_large_transporter_and_the_rejection_says_raise_the_limit(): void
+    {
+        $this->addReady(BuildingType::SHIPYARD);
+
+        $output = $this->play(['Build Ship', 'transport_large', 'Quit']);
+
+        self::assertMatchesRegularExpression('/transport_large \([^)]*\) \[über Lagergrenze: iron_bar 333\]/u', $output);
+        self::assertStringContainsString(
+            'Lagerplatz fehlt: iron_bar kostet 1000, die Grenze ist 333. Grenze anheben (Lagergrenzen).',
+            $output,
+        );
+        // Unter der Grenze bleibt ein Eintrag ohne Kennzeichen.
+        self::assertMatchesRegularExpression('/generic \([^)]*\) \[colony_ship/u', $output);
+    }
+
+    public function test_the_building_and_upgrade_menus_mark_and_name_the_depot_when_the_kind_is_too_small(): void
+    {
+        $hq = null;
+        foreach ($this->planet->getBuildings() as $building) {
+            if ($building->getType() === BuildingType::HQ) {
+                $hq = $building;
+            }
+        }
+        self::assertNotNull($hq);
+        (new ReflectionProperty(Building::class, 'level'))->setValue($hq, 8);
+        $this->em->flush();
+        $label = sprintf('hq L8 (id=%s)', $hq->getId());
+        $this->planet->setStorageLimitPercent(ResourceType::IRON_ORE, 0);
+        $this->em->flush();
+
+        $output = $this->play(['Build Building', 'iron_mine', 'Quit']);
+        self::assertMatchesRegularExpression('/iron_mine \([^)]*\) \[über Lagergrenze: iron_ore 0\]/u', $output);
+
+        // Gekennzeichnete Einträge wählt man über die Nummer.
+        $index = (string) array_search($hq, $this->planet->getBuildings()->toArray(), true);
+        $output = $this->play(['Upgrade Building', $index, 'Quit']);
+        self::assertStringContainsString($label . ' [über Lagergrenze: iron_ore 0', $output);
+        self::assertMatchesRegularExpression(
+            '/Lagerplatz fehlt: iron_ore kostet \d+, die Grenze ist 0\. Depot der Art Schüttgutlager ausbauen\./u',
+            $output,
+        );
+    }
+
+    public function test_the_probe_menu_marks_and_the_rejection_names_the_limit(): void
+    {
+        $this->addReady(BuildingType::PROBE_LAB);
+        $this->planet->setStorageLimitPercent(ResourceType::IRON_BAR, 1);
+        $this->em->flush();
+        $this->planet->getResource(ResourceType::IRON_BAR)?->setAmount(0);
+        $this->em->flush();
+
+        $output = $this->play(['Build Probe', 'system', 'Quit']);
+
+        self::assertMatchesRegularExpression('/system \([^)]*\) \[über Lagergrenze: iron_bar 13\]/u', $output);
+        self::assertStringContainsString(
+            'Lagerplatz fehlt: iron_bar kostet 30, die Grenze ist 13. Grenze anheben (Lagergrenzen).',
+            $output,
+        );
+    }
+
+    public function test_research_is_marked_and_its_rejection_names_the_limit(): void
+    {
+        $this->addReady(BuildingType::RESEARCH_LAB);
+        $this->addReady(BuildingType::IRON_MINE);
+        $this->planet->setStorageLimitPercent(ResourceType::IRON_ORE, 0);
+        $this->planet->getResource(ResourceType::IRON_ORE)->setAmount(0);
+        $this->em->flush();
+
+        $output = $this->play(['Forschung', (string) $this->planet->getId(), 'basic_mining', 'Quit']);
+
+        self::assertMatchesRegularExpression('/basic_mining L1 \([^)]*\) \[über Lagergrenze: iron_ore 0\]/u', $output);
+        self::assertStringContainsString(
+            'Lagerplatz fehlt: iron_ore kostet 100, die Grenze ist 0. Grenze anheben (Lagergrenzen).',
+            $output,
+        );
+    }
+
+    public function test_costs_under_the_limit_show_no_hint(): void
+    {
+        $this->addReady(BuildingType::PROBE_LAB);
+        $this->planet->getResource(ResourceType::IRON_BAR)?->setAmount(0);
+        $this->em->flush();
+
+        $output = $this->play(['Build Probe', 'system', 'Quit']);
+
+        self::assertStringContainsString('Insufficient iron_bar', $output);
+        self::assertStringNotContainsString('über Lagergrenze', $output);
+        self::assertStringNotContainsString('Lagerplatz fehlt', $output);
+    }
+
+    private function addReady(BuildingType $type): void
+    {
+        $building = Building::createNewBuilding($type);
+        $building->setFinishedAt(new DateTimeImmutable('2000-01-01'));
+        $this->planet->addBuilding($building);
+        $this->em->persist($building);
+        $this->em->flush();
+    }
+
+    /**
+     * @param list<string> $inputs
+     */
+    private function play(array $inputs): string
+    {
+        $args = [];
+        foreach ((new ReflectionClass(InteractiveDemoCommand::class))->getConstructor()->getParameters() as $parameter) {
+            $name = $parameter->getName();
+            $args[$name] = match ($name) {
+                'kernelEnv' => 'demo',
+                'projectDir' => $this->tmpDir,
+                'logger' => new DemoActionLogger($this->tmpDir),
+                default => self::getContainer()->get((string) $parameter->getType()),
+            };
+        }
+        $tester = new CommandTester(new InteractiveDemoCommand(...$args));
+        $tester->setInputs($inputs);
+        self::assertSame(0, $tester->execute([]));
+
+        return preg_replace('/\s+/', ' ', $tester->getDisplay());
+    }
+}

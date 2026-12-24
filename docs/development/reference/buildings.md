@@ -212,7 +212,7 @@ der Kapazität seiner Lagerart. Sie wächst mit dem Depot.
   allein die Lagerart. Ein Bestand über der Grenze bleibt, bis er verbraucht ist, pausiert die Produktion.
 - `planets.storage_limits` (JSON, Rohstoff → Prozent) enthält nur gesetzte Werte. `NULL` heißt: überall die Vorgabe.
 - Kostet ein Bau mehr als die Grenze, muss der Spieler sie erhöhen oder ein Depot bauen (z. B. `TRANSPORT_LARGE`:
-  1000 IRON_BAR, Vorgabe im Grundlager 333).
+  1000 IRON_BAR, Vorgabe im Grundlager 333). Die Konsole sagt das, siehe [Hinweis](#hinweis-auf-fehlenden-lagerplatz-t-263).
 
 | Methode auf `Planet` | Zweck |
 |----------------------|-------|
@@ -222,6 +222,21 @@ der Kapazität seiner Lagerart. Sie wächst mit dem Depot.
 | `maxProducibleQuantity(R, qty, ?now): int` | wie viel die Produktion noch einlagern darf (Lagerart und Grenze) |
 
 `PlanetStatus::$storageLimits` liefert je Rohstoff Prozent, Bestand, Grenze und ob der Spieler sie gesetzt hat.
+
+### Hinweis auf fehlenden Lagerplatz (T-263)
+
+`StorageShortfallService::find(planets, cost, now, onlyMissing)` (in `GameState`, ändert nichts) liefert je
+Rohstoff mit Kosten über der Grenzmenge einen `StorageShortfall` (Rohstoff, Lagerart, Kosten, Grenze,
+`raiseLimitSuffices`: fassen 100 % der Lagerart die Kosten). Kosten gleich der Grenze zählen nicht. Bei
+Forschungen zählt die Summe über alle Planeten des Spielers, wie bei der Bezahlung.
+
+| Ort in der Konsole | Verhalten |
+|--------------------|-----------|
+| Menüs `Build Building`, `Upgrade Building`, `Build Ship`, `Build Probe`, `Forschung` | Eintrag erhält ` [über Lagergrenze: iron_bar 333]` (Rohstoff und Grenze), auch wenn der Bestand reicht. Bereits gebaute einmalige Gebäude nicht. |
+| Ablehnung wegen fehlender Rohstoffe | Die Fehlermeldung nennt für jeden Rohstoff über der Grenze, dessen Bestand nicht reicht: `Lagerplatz fehlt: <R> kostet <K>, die Grenze ist <G>.` plus `Grenze anheben (Lagergrenzen).` oder `Depot der Art <Lagerart> ausbauen.` |
+
+Grenzen werden nicht selbst geändert. Ein gekennzeichneter Eintrag im Upgrade-Menü lässt sich über die Nummer
+oder den vollen Text samt Kennzeichen wählen.
 
 ## Defense-Buildings (T-068)
 
