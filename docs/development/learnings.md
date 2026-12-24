@@ -142,3 +142,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 260 | sonnet | qa | fit | - | right: Prozessor und Spalte |
 | 2026-12-24 | 261 | sonnet | dev | pitfall | - | Start-Gebäude sind gratis: Erstattungen über bezahlte Stufen, nie über level. |
 | 2026-12-24 | 261 | sonnet | dev | fit | - | right: Sparmodus |
+| 2026-12-24 | 261 | sonnet | qa | pitfall | - | 'Unbezahlt = NULL' entscheidet auch über die Freigabe gebundener Bevölkerung; alte Spielstände brauchen dafür eine eigene Regel. |
+| 2026-12-24 | 261 | sonnet | qa | fit | - | right: mechanisch |

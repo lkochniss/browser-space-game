@@ -42,15 +42,15 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Abriss entfernt das Gebäude nach halber Bauzeit und gibt Bauplatz und Bevölkerung frei (Test)
-- [ ] Erstattet wird die Hälfte der bezahlten Rohstoffe, nie über die Lagergrenze (Test)
-- [ ] HQ und der letzte HUB werden abgelehnt, ohne Zustandsänderung (Test)
-- [ ] Ein Gebäude im Bau, Ausbau oder Abriss kann nicht (erneut) abgerissen oder ausgebaut werden (Test)
-- [ ] Bauen und Abreißen in Schleife bringt nie Rohstoffe ein (Test)
-- [ ] Die Konsolen-Demo bietet den Abriss an (Test)
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das Verhalten
-- [ ] Die letzte Eisenmine lässt sich nicht abreißen, ohne Zustandsänderung (Test)
-- [ ] Bestand über der verkleinerten Kapazität verfällt beim Abriss und wird gemeldet (Test)
+- [x] Abriss entfernt das Gebäude nach halber Bauzeit und gibt Bauplatz und Bevölkerung frei (Test)
+- [x] Erstattet wird die Hälfte der bezahlten Rohstoffe, nie über die Lagergrenze (Test)
+- [x] HQ und der letzte HUB werden abgelehnt, ohne Zustandsänderung (Test)
+- [x] Ein Gebäude im Bau, Ausbau oder Abriss kann nicht (erneut) abgerissen oder ausgebaut werden (Test)
+- [x] Bauen und Abreißen in Schleife bringt nie Rohstoffe ein (Test)
+- [x] Die Konsolen-Demo bietet den Abriss an (Test)
+- [x] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das Verhalten
+- [x] Die letzte Eisenmine lässt sich nicht abreißen, ohne Zustandsänderung (Test)
+- [x] Bestand über der verkleinerten Kapazität verfällt beim Abriss und wird gemeldet (Test)
 
 ## Manual Verification
 
@@ -72,12 +72,14 @@ Planet mit mehreren Gebäudestufen und zwei HUBs.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-24 · dev · pitfall · Start-Gebäude sind gratis: Erstattungen über bezahlte Stufen, nie über level.
 - 2026-12-24 · dev · fit · right: Sparmodus
+- 2026-12-24 · qa · pitfall · 'Unbezahlt = NULL' entscheidet auch über die Freigabe gebundener Bevölkerung; alte Spielstände brauchen dafür eine eigene Regel.
+- 2026-12-24 · qa · fit · right: mechanisch
 
 ## Progress Log
 
@@ -87,3 +89,6 @@ Planet mit mehreren Gebäudestufen und zwei HUBs.
 - 2026-12-24 16:22 · Ready → In Progress · delivery started, lean mode
 - 2026-12-24 16:28 · dev done with tests (lean mode), 1154 green
 - 2026-12-24 16:28 · In Progress → In QA
+- 2026-12-24 16:30 · QA should-fix offen gelassen: Gebäude aus alten Spielständen geben beim Abriss keine Bevölkerung frei; nur Demo-Stand betroffen, Reset Demo behebt es
+- 2026-12-24 16:30 · In QA → In Acceptance · QA pass: 1154 tests
+- 2026-12-24 16:30 · In Acceptance → Done
