@@ -204,7 +204,7 @@ der Kapazität seiner Lagerart. Sie wächst mit dem Depot.
 - Vorgabe (`StorageKind::getDefaultLimitPercent()`): 25 % in Arten mit mehreren Rohstoffen (Schüttgutlager,
   Lagerhaus), sonst 100 %. Im Grundlager sind das 625 Erz, 694 Kohle oder Silizium und 333 Barren.
 - T-262: Im Schüttgutlager ist die Vorgabe `min(25, ⌊100 / Schüttgut-Vorkommen des Planeten⌋)`, damit die
-  Vorkommen zusammen höchstens 100 % belegen (Heimat mit sechs: 16 %). Sie gilt je Planet für alle
+  Vorkommen zusammen höchstens 100 % belegen (Heimat mit sechs: 16 %, dazu Uran fest 4 %, T-292). Sie gilt je Planet für alle
   Schüttgut-Stoffe ohne eigenen Wert. Gesetzte Werte bleiben und verkleinern die Vorgabe der anderen nicht.
 - Der Spieler setzt 0 bis 100 % mit `SetStorageLimitCommand(playerId, planetId, resource, percent)`. Andere Werte:
   `InvalidStorageLimitException`. Fremder Planet: `PlanetNotFoundException`. Die Summe darf über 100 % liegen.

@@ -33,6 +33,13 @@ class SolarSystem
     )]
     private Collection $pois;
 
+    /** T-293: Platz auf der Karte. NULL nur in Spielständen von vorher, sie bekommen ihn beim Laden. */
+    #[ORM\Column(name: 'position_x', type: 'integer', nullable: true)]
+    private ?int $positionX = null;
+
+    #[ORM\Column(name: 'position_y', type: 'integer', nullable: true)]
+    private ?int $positionY = null;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\Column(type: SolarSystemIdType::NAME)]
@@ -63,6 +70,38 @@ class SolarSystem
     public function getName(): string
     {
         return $this->name;
+    }
+
+    public function getPositionX(): ?int
+    {
+        return $this->positionX;
+    }
+
+    public function getPositionY(): ?int
+    {
+        return $this->positionY;
+    }
+
+    public function placeAt(int $x, int $y): void
+    {
+        $this->positionX = $x;
+        $this->positionY = $y;
+    }
+
+    /**
+     * T-293: Entfernung in Schritten, schräg zählt wie gerade. Mindestens 1 zwischen zwei Systemen,
+     * auch wenn eines keine Position hat; 0 nur zu sich selbst.
+     */
+    public function stepsTo(self $other): int
+    {
+        if ($this->id->equals($other->id)) {
+            return 0;
+        }
+        if ($this->positionX === null || $this->positionY === null || $other->positionX === null || $other->positionY === null) {
+            return 1;
+        }
+
+        return max(1, abs($this->positionX - $other->positionX), abs($this->positionY - $other->positionY));
     }
 
     /** @return Collection<int, Planet> */

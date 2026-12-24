@@ -78,6 +78,24 @@ readonly class ShipTankService
         }
     }
 
+    /**
+     * T-294: Prüft und füllt nur, was der Flug braucht (Kolonieschiff, der Rest ginge verloren).
+     *
+     * @param iterable<Ship> $ships
+     */
+    public function fillForFlight(iterable $ships, ?Planet $port, Player $owner, int $ticks): void
+    {
+        $this->assertCovered($ships, $port, $owner, $ticks);
+
+        $source = $this->ownPort($port, $owner);
+        if ($source === null) {
+            return;
+        }
+        foreach ($ships as $ship) {
+            $this->stock->fillTank($source, $ship, $ticks);
+        }
+    }
+
     /** Fremde und freie Planeten geben nichts ab. */
     private function ownPort(?Planet $port, Player $owner): ?Planet
     {

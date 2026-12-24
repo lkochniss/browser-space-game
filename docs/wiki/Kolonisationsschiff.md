@@ -1,13 +1,25 @@
 Das Koloschiff ist ein [[Raumschiff]] und ermöglicht es einen [[Planet]]en zu besiedeln.
 
-Die Besatzung und alle Passagiere verlassen ihren Heimatplaneten und werden zur ersten [[Bevölkerung]] der Kolonie. Das Schiff wird dabei verbraucht.
+Das Schiff fliegt wirklich hin. Im eigenen [[Sonnensystem]] dauert das etwa 43 Minuten, in andere Systeme gut 8,5 Stunden je Schritt, und dafür brauchst du den [[Hyperraum Antrieb]]. Die Flugzeit steht vor dem Start dabei, und falls der Flug nicht geht, auch der Grund. Die Kolonie entsteht bei der Ankunft.
 
-Die Siedler nehmen [[Wasser]] und [[Nahrung]] für 96 [[Tick]]s aus dem Lager des Heimatplaneten mit, auf dem das Schiff gebaut wurde. Je nach Art des Zielplaneten sind das 480 bis 1536 Wasser und 960 bis 1536 Nahrung.
+Die Besatzung und alle Passagiere verlassen dann ihren Heimatplaneten und werden zur ersten [[Bevölkerung]] der Kolonie. Das Schiff wird dabei verbraucht.
 
-Dazu kommt das Baumaterial für einen [[Hub]], einen Wasseraufbereiter und eine Agrarkuppel: 250 [[Eisenerz]] und 25 [[Kohle]]. Zusätzlich reisen 50 Eisenerz für die erste Eisenmine mit, auf Eis- und Ozeanwelten weitere 100, auf Gasriesen 200, auf Wüstenwelten 400. Insgesamt sind das 300 bis 700 Eisenerz. Für mehr als 400 musst du auf dem Heimatplaneten die Lagergrenze für Eisenerz anheben. Fehlt etwas, startet die Besiedlung nicht und das Schiff bleibt erhalten.
+Die Siedler nehmen [[Wasser]] und [[Nahrung]] für 96 [[Tick]]s aus dem Lager des Planeten mit, von dem das Schiff abfliegt. Je nach Art des Zielplaneten sind das 480 bis 1536 Wasser und 960 bis 1536 Nahrung.
+
+Dazu kommt das Baumaterial für einen [[Hub]], einen Wasseraufbereiter und eine Agrarkuppel: 250 [[Eisenerz]] und 25 [[Kohle]]. Zusätzlich reisen 50 Eisenerz für die erste Eisenmine mit, auf Eis- und Ozeanwelten weitere 100, auf Gasriesen 200, auf Wüstenwelten 400. Insgesamt sind das 300 bis 700 Eisenerz. Für mehr als 400 musst du dort die Lagergrenze für Eisenerz anheben. Fehlt etwas, startet das Schiff nicht.
+
+Kommt dir am Ziel jemand zuvor, kehrt das Schiff um und bringt alles zurück. Du kannst den Flug auch selbst abbrechen, solange es unterwegs ist. Der Rückweg gelingt immer, auch mit leerem Tank. Verloren ist nur, was die Besatzung unterwegs verbraucht hat. Was zu Hause nicht mehr ins Lager passt, bleibt für den nächsten Start an Bord.
+
+## Weiter hinaus
+
+Das Schiff kommt zwei Schritte weit, zurück muss es nicht. Für weiter entfernte Systeme brauchst du einen Zwischenstopp: Schicke es als [[Flotte]] zu einer eigenen Kolonie und starte von dort. Diese Kolonie braucht dann selbst die Vorräte und das Baumaterial, dazu [[Sauerstoff]] für den Tank.
+
+Kolonieschiffe unterwegs belegen schon einen Platz in deinem Planeten-Limit.
+
+## Nach der Ankunft
 
 Baue die drei Gebäude gleich nach der Ankunft. Der Hub liefert den Strom. Mit nur je einem Versorger trägt die Kolonie etwa 100 Einwohner, je nach Planetentyp etwa 65 bis 120. Wächst sie darüber hinaus, schrumpft sie später wieder. Für mehr braucht sie weitere Versorger.
 
 Rohstoffe an Bord gehen beim Besiedeln verloren. Lade sie vorher aus.
 
-Ein fertiges Schiff kann beliebig lange am Planeten warten, im Hafen verbraucht es nichts. Was noch im Tank ist, geht beim Besiedeln mit dem Schiff verloren.
+Ein fertiges Schiff kann beliebig lange am Planeten warten, im Hafen verbraucht es nichts. Getankt wird nur für den Hinweg.

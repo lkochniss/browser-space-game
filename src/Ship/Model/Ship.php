@@ -97,6 +97,14 @@ class Ship
     private ?DateTimeImmutable $salvageLastTickAt = null;
 
     /**
+     * T-294: Vorräte und Baumaterial für eine Kolonie, getrennt von Fracht und Tank.
+     *
+     * @var array<string, int>|null ResourceType-Wert => Menge
+     */
+    #[ORM\Column(name: 'colony_supplies', type: 'json', nullable: true)]
+    private ?array $colonySupplies = null;
+
+    /**
      * T-102 Combat-Klasse. NULL für non-combat (Spezial-Schiffe via ShipType).
      * Wenn gesetzt liefert `ShipBlueprintRegistry` Stats (hp/damage/shield/etc).
      */
@@ -253,6 +261,24 @@ class Ship
         $this->supplyWater = max(0, min($capacity, $water));
         $this->supplyFood = max(0, min($capacity, $food));
         $this->supplyOxygen = max(0, min($capacity, $oxygen));
+    }
+
+    /** @return array<string, int> ResourceType-Wert => Menge */
+    public function getColonySupplies(): array
+    {
+        return $this->colonySupplies ?? [];
+    }
+
+    public function getColonySupply(ResourceType $type): int
+    {
+        return $this->colonySupplies[$type->value] ?? 0;
+    }
+
+    /** Nur für den StockLedger. */
+    public function setColonySupply(ResourceType $type, int $amount): void
+    {
+        $supplies = [...$this->getColonySupplies(), $type->value => $amount];
+        $this->colonySupplies = array_filter($supplies, static fn (int $left): bool => $left > 0) ?: null;
     }
 
     public function getFinishedAt(): ?DateTimeImmutable

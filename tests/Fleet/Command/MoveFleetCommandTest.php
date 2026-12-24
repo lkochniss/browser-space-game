@@ -70,9 +70,9 @@ final class MoveFleetCommandTest extends IntegrationTestCase
         $this->em->clear();
         $reloaded = self::getContainer()->get(FleetRepository::class)->find($fleetId);
 
-        // Inter-System / Speed 1.0 → 14400s = 4h
+        // Inter-System / Speed 1.0 → 21600s = 6h (T-293)
         $diff = $reloaded->getArrivedAt()->getTimestamp() - $reloaded->getDepartedAt()->getTimestamp();
-        self::assertEqualsWithDelta(14400, $diff, 5);
+        self::assertEqualsWithDelta(21600, $diff, 5);
     }
 
     public function test_move_inter_system_blocked_without_ftl(): void
@@ -94,9 +94,9 @@ final class MoveFleetCommandTest extends IntegrationTestCase
         $this->em->clear();
         $reloaded = self::getContainer()->get(FleetRepository::class)->find($fleet->getId());
 
-        // 14400s × 0.2 = 2880s
+        // 21600s × 0.2 = 4320s
         $diff = $reloaded->getArrivedAt()->getTimestamp() - $reloaded->getDepartedAt()->getTimestamp();
-        self::assertEqualsWithDelta(2880, $diff, 5, 'Wormhole-Travel = 5× schneller');
+        self::assertEqualsWithDelta(4320, $diff, 5, 'Wormhole-Travel = 5× schneller');
     }
 
     public function test_t017b_wormhole_without_tech_falls_back_to_normal(): void
@@ -110,9 +110,9 @@ final class MoveFleetCommandTest extends IntegrationTestCase
         $this->em->clear();
         $reloaded = self::getContainer()->get(FleetRepository::class)->find($fleet->getId());
 
-        // Normal inter-system 14400s — kein Bonus
+        // Normal inter-system 21600s — kein Bonus
         $diff = $reloaded->getArrivedAt()->getTimestamp() - $reloaded->getDepartedAt()->getTimestamp();
-        self::assertEqualsWithDelta(14400, $diff, 5, 'ohne ftl_warp normal travel');
+        self::assertEqualsWithDelta(21600, $diff, 5, 'ohne ftl_warp normal travel');
     }
 
     /**

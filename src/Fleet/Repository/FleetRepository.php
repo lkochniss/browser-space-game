@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Fleet\Repository;
 
 use App\Fleet\Model\Fleet;
+use App\Fleet\ValueObject\ColonyFlight;
 use App\Fleet\ValueObject\FleetStatus;
+use App\Player\Model\Player;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -32,7 +34,24 @@ class FleetRepository extends ServiceEntityRepository
             ->andWhere('f.arrivedAt <= :now')
             ->setParameter('status', FleetStatus::IN_TRANSIT->value)
             ->setParameter('now', $now)
+            // T-294: wer zuerst ankommt, bekommt den Planeten
+            ->orderBy('f.arrivedAt', 'ASC')
+            ->addOrderBy('f.id', 'ASC')
             ->getQuery()
             ->getResult();
+    }
+
+    /**
+     * T-294: Kolonieschiffe des Spielers auf dem Hinweg.
+     *
+     * @return list<Fleet>
+     */
+    public function findOutboundColonyFlights(Player $player): array
+    {
+        return $this->findBy([
+            'player' => $player,
+            'status' => FleetStatus::IN_TRANSIT,
+            'colonyFlight' => ColonyFlight::OUTBOUND,
+        ]);
     }
 }

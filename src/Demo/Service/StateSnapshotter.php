@@ -125,6 +125,7 @@ readonly class StateSnapshotter
                         'food' => $ship->getSupply(ResourceType::FOOD),
                         'oxygen' => $ship->getSupply(ResourceType::OXYGEN),
                     ],
+                    'colony_supplies' => $ship->getColonySupplies(),
                     'salvaging' => $ship->isSalvaging(),
                     'salvage_target' => $ship->getSalvageTargetPoiId(),
                     'salvage_resource' => $ship->getSalvageResourceType()?->value,
@@ -146,6 +147,8 @@ readonly class StateSnapshotter
                 'id' => (string) $f->getId(),
                 'status' => $f->getStatus()->value,
                 'origin_planet' => (string) ($f->getOriginPlanet()?->getId() ?? ''),
+                'target_planet' => (string) ($f->getTargetPlanet()?->getId() ?? ''),
+                'colony_flight' => $f->getColonyFlight()?->value,
                 'arrived_at' => $f->getArrivedAt()?->format(\DateTimeInterface::ATOM),
                 'ship_ids' => $shipIds,
             ];

@@ -287,7 +287,8 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
 
         $planet = $this->planet($session->findPlayer());
         self::assertCount(0, $this->buildingsOfType($planet, BuildingType::HUB));
-        self::assertSame(3, $planet->getResourceDeposits()->count());
+        // T-292: nur das Uran kommt dazu
+        self::assertSame(4, $planet->getResourceDeposits()->count());
     }
 
     public function test_save_with_old_deposits_loads_unchanged_and_gets_no_copper_or_silicon(): void
@@ -328,7 +329,7 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $this->assertOldDeposits($this->planet($session->findPlayer()), ironDeposit: 990);
     }
 
-    public function test_save_with_four_deposits_keeps_the_old_default_and_gets_no_aluminium_or_titanium(): void
+    public function test_save_with_four_deposits_gets_no_aluminium_or_titanium(): void
     {
         $session = self::getContainer()->get(DemoSession::class);
         $planet = $this->planet($session->getOrCreatePlayer());
@@ -349,14 +350,15 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
             $planet->getResourceDeposits()->toArray(),
         );
         sort($deposits);
-        self::assertSame(['coal', 'copper_ore', 'iron_ore', 'silicon'], $deposits);
+        self::assertSame(['coal', 'copper_ore', 'iron_ore', 'silicon', 'uranium_ore'], $deposits);
         $rows = array_map(
             static fn ($resource): string => $resource->getType()->value,
             $planet->getResources()->toArray(),
         );
         self::assertNotContains(ResourceType::ALUMINUM_ORE->value, $rows);
         self::assertNotContains(ResourceType::TITANIUM_ORE->value, $rows);
-        self::assertSame(25, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
+        // 4 % gehen an das nachgerüstete Uran (T-292)
+        self::assertSame(24, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
         self::assertFalse($planet->hasCustomStorageLimit(ResourceType::IRON_ORE));
     }
 
@@ -406,7 +408,8 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
             $deposits[$deposit->getResourceType()->value] = $deposit->getAmount();
         }
         ksort($deposits);
-        self::assertSame(['coal' => 300, 'iron_ore' => $ironDeposit], $deposits);
+        // T-292: Uran wird nachgerüstet
+        self::assertSame(['coal' => 300, 'iron_ore' => $ironDeposit, 'uranium_ore' => 70_080], $deposits);
 
         $stockTypes = array_map(
             static fn ($resource): string => $resource->getType()->value,
@@ -428,7 +431,8 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         self::assertSame(2_102_400, $planet->getResourceDeposit(ResourceType::SILICON)->getAmount());
         self::assertSame(280_320, $planet->getResourceDeposit(ResourceType::ALUMINUM_ORE)->getAmount());
         self::assertSame(140_160, $planet->getResourceDeposit(ResourceType::TITANIUM_ORE)->getAmount());
-        foreach ([ResourceType::COAL, ResourceType::COPPER_ORE, ResourceType::SILICON, ResourceType::ALUMINUM_ORE, ResourceType::TITANIUM_ORE] as $resource) {
+        self::assertSame(70_080, $planet->getResourceDeposit(ResourceType::URANIUM_ORE)->getAmount());
+        foreach ([ResourceType::COAL, ResourceType::COPPER_ORE, ResourceType::SILICON, ResourceType::ALUMINUM_ORE, ResourceType::TITANIUM_ORE, ResourceType::URANIUM_ORE] as $resource) {
             self::assertSame(0, $planet->getResource($resource)->getAmount());
         }
         self::assertSame(300, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
@@ -581,18 +585,96 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $this->retry($player, 'colonize', fn () => self::getContainer()->get(CommandBusInterface::class)
             ->dispatch(new ColonizePlanetCommand($shipId, $targetId)));
 
+        // T-294: unterwegs gehört der Planet noch niemandem
+        self::assertCount(1, $this->reload($player)->getPlanets());
+        $this->tick($player, 3);
+
         self::assertCount(2, $this->reload($player)->getPlanets());
         $colony = $this->em->find(Planet::class, $targetId);
         self::assertGreaterThan(0, $colony->getPopulation()->getTotal());
-        // T-227: Vorräte für 96 Ticks, auch wenn die Kolonie bis zum Bevölkerungslimit wächst
+        // T-227: Vorräte für 96 Ticks, auch wenn die Kolonie bis zum Bevölkerungslimit wächst. Der Tick
+        // der Ankunft hat schon verbraucht
         foreach ([ResourceType::WATER, ResourceType::FOOD] as $resource) {
             $perTick = (int) ceil($colony->getPopulation()->getCap() * 0.1
                 * $colony->getType()->getConsumptionMultiplier($resource));
-            self::assertGreaterThanOrEqual(96 * $perTick, $colony->getResource($resource)->getAmount());
+            self::assertGreaterThanOrEqual(95 * $perTick, $colony->getResource($resource)->getAmount());
         }
 
         $this->tick($this->reload($player), 100);
         $this->assertTransportReachesTheColonyAndReturns($player, $targetId);
+    }
+
+    /** T-292: Ohne Guthaben, nur mit Vorkommen und Bauplätzen des Startplaneten. */
+    public function test_fresh_player_researches_the_hyperdrive_from_home_deposits_alone(): void
+    {
+        $player = $this->claimFreshPlayer();
+        $this->build($player, BuildingType::WATER_RECLAIMER);
+        $this->build($player, BuildingType::AGRI_DOME);
+        $this->upgrade($player, BuildingType::AGRI_DOME);
+        $this->upgrade($player, BuildingType::WATER_RECLAIMER);
+        $this->build($player, BuildingType::RESEARCH_LAB);
+        $this->research($player, 'basic_mining');
+        $this->build($player, BuildingType::COAL_MINE);
+        $this->upgrade($player, BuildingType::HQ);
+        $this->research($player, 'metallurgy');
+        $this->build($player, BuildingType::IRON_SMELTER);
+        $this->build($player, BuildingType::COPPER_MINE);
+        $this->research($player, 'shipbuilding');
+        $this->research($player, 'advanced_mining');
+        $this->build($player, BuildingType::ALUMINUM_MINE);
+        $this->build($player, BuildingType::TITANIUM_MINE);
+        $this->build($player, BuildingType::SILICON_MINE);
+        $this->upgrade($player, BuildingType::RESEARCH_LAB);
+        $this->setStorageLimit($player, ResourceType::IRON_ORE, 40);
+        // Versorgung, Wohnraum und Bauplätze für Werft und Uranmine
+        $this->upgrade($player, BuildingType::AGRI_DOME);
+        $this->upgrade($player, BuildingType::WATER_RECLAIMER);
+        $this->upgrade($player, BuildingType::HUB);
+        $this->upgrade($player, BuildingType::HQ);
+        $this->build($player, BuildingType::URANIUM_MINE);
+        $this->build($player, BuildingType::SHIPYARD);
+        // Zurück zur Vorgabe, sonst füllt das Eisen das Lager und das Uran findet keinen Platz
+        $this->setStorageLimit($player, ResourceType::IRON_ORE, 16);
+        foreach (['propulsion_hydrogen', 'propulsion_ion', 'propulsion_fusion', 'ftl_hyperdrive'] as $slug) {
+            $this->research($player, $slug);
+        }
+        $this->tick($player, 4);
+
+        $level = fn (string $slug): int => self::getContainer()->get(PlayerResearchRepository::class)
+            ->findOneByPlayerAndSlug($this->reload($player), $slug)?->getLevel() ?? 0;
+        self::assertSame(1, $level('ftl_hyperdrive'));
+        $planet = $this->planet($player);
+        self::assertCount(1, $this->reload($player)->getPlanets());
+        self::assertLessThan(70_080, $planet->getResourceDeposit(ResourceType::URANIUM_ORE)->getAmount());
+        self::assertLessThanOrEqual(
+            $planet->getEffectiveBuildingSlotCap(self::getContainer()->get(ClockInterface::class)->now()),
+            $planet->getBuildingSlotsUsed(),
+        );
+        // Der Einwohnerstand hält die Versorgung aus
+        self::assertGreaterThanOrEqual(100, $planet->getPopulation()->getTotal());
+    }
+
+    /** T-292: Nur einmal, auch wenn das Vorkommen leer ist oder abgebaut wird. */
+    public function test_an_old_save_gets_the_uranium_once(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $planet = $this->planet($session->getOrCreatePlayer());
+        $planet->getResourceDeposits()->removeElement($planet->getResourceDeposit(ResourceType::URANIUM_ORE));
+        $planet->getResources()->removeElement($planet->getResource(ResourceType::URANIUM_ORE));
+        $this->em->flush();
+        $this->em->clear();
+
+        $planet = $this->planet($session->findPlayer());
+        self::assertSame(70_080, $planet->getResourceDeposit(ResourceType::URANIUM_ORE)->getAmount());
+        $planet->getResourceDeposit(ResourceType::URANIUM_ORE)->setAmount(0);
+        $this->em->flush();
+        $this->em->clear();
+
+        $uranium = $this->planet($session->findPlayer())->getResourceDeposits()->filter(
+            static fn (ResourceDeposit $d): bool => $d->getResourceType() === ResourceType::URANIUM_ORE,
+        );
+        self::assertCount(1, $uranium);
+        self::assertSame(0, $uranium->first()->getAmount());
     }
 
     /** T-287: Vom echten Start aus, die Kolonie hat keinen Sauerstoff zum Nachfüllen. */
@@ -650,12 +732,12 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         self::assertGreaterThan(0, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
-    public function test_all_six_mines_running_long_give_every_resource_room_with_default_limits(): void
+    public function test_all_seven_mines_running_long_give_every_resource_room_with_default_limits(): void
     {
         $player = $this->claimFreshPlayer();
         $mines = [
             BuildingType::COAL_MINE, BuildingType::COPPER_MINE, BuildingType::SILICON_MINE,
-            BuildingType::ALUMINUM_MINE, BuildingType::TITANIUM_MINE,
+            BuildingType::ALUMINUM_MINE, BuildingType::TITANIUM_MINE, BuildingType::URANIUM_MINE,
         ];
         foreach ($mines as $type) {
             $this->planet($player)->addBuilding(new Building(BuildingId::generate(), $type, 1));
@@ -669,7 +751,7 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $now = self::getContainer()->get(ClockInterface::class)->now();
         foreach ($planet->getResourceDeposits() as $deposit) {
             $type = $deposit->getResourceType();
-            self::assertSame(16, $planet->getStorageLimitPercent($type), $type->value);
+            self::assertSame($type === ResourceType::URANIUM_ORE ? 4 : 16, $planet->getStorageLimitPercent($type), $type->value);
             self::assertSame(
                 $planet->getStorageLimitQuantity($type, $now),
                 $planet->getResource($type)->getAmount(),
@@ -741,7 +823,7 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
             $planet->getResourceDeposits()->toArray(),
         );
         sort($types);
-        self::assertSame(['aluminum_ore', 'coal', 'copper_ore', 'iron_ore', 'silicon', 'titanium_ore'], $types);
+        self::assertSame(['aluminum_ore', 'coal', 'copper_ore', 'iron_ore', 'silicon', 'titanium_ore', 'uranium_ore'], $types);
     }
 
     private function playToLabLevelTwo(int $idleTicksAfterSmelter): void

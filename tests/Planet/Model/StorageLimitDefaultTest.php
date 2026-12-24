@@ -79,6 +79,18 @@ final class StorageLimitDefaultTest extends TestCase
         self::assertSame(25, $planet->getStorageLimitPercent(ResourceType::IRON_BAR));
     }
 
+    /** T-292: Das Uran der Heimat lässt den übrigen Vorkommen ihren Platz. */
+    public function test_home_uranium_takes_only_four_percent(): void
+    {
+        $planet = $this->planetWith(...array_slice(self::BULK, 0, 7));
+        $planet->markAsHome();
+
+        self::assertSame(16, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
+        self::assertSame(4, $planet->getStorageLimitPercent(ResourceType::URANIUM_ORE));
+        // Genug für den Hyperraum-Antrieb, auch ohne jedes Gebäude
+        self::assertSame(80, $planet->getStorageLimitQuantity(ResourceType::URANIUM_ORE));
+    }
+
     public function test_a_player_limit_stays_when_another_deposit_appears(): void
     {
         $planet = $this->planetWith(...array_slice(self::BULK, 0, 6));

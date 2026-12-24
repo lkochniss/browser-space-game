@@ -31,18 +31,18 @@ readonly class FlightPlanner
      */
     public function durationSeconds(?Planet $origin, Planet $target, Player $player, float $speed): int
     {
-        $sameSystem = $this->isSameSystem($origin, $target);
+        $steps = $this->stepsBetween($origin, $target);
         // T-026: Inter-System-Travel braucht FTL (ftl_hyperdrive L1+)
-        if (!$sameSystem && !$this->hasResearch($player, 'ftl_hyperdrive')) {
+        if ($steps > 0 && !$this->hasResearch($player, 'ftl_hyperdrive')) {
             throw new InterSystemTravelLockedException();
         }
-        $duration = $this->movementConfig->computeDurationSeconds($sameSystem, $speed);
+        $duration = $this->movementConfig->computeDurationSeconds($steps, $speed);
 
         // T-017b: Wormhole-Speed-Bonus wenn Pair zwischen Origin/Target-System
         // existiert + Player hat Wormhole-Tech (z.B. ftl_warp).
         $originSystem = $origin?->getSolarSystem();
         $targetSystem = $target->getSolarSystem();
-        if (!$sameSystem && $originSystem !== null && $targetSystem !== null) {
+        if ($steps > 0 && $originSystem !== null && $targetSystem !== null) {
             $wormhole = $this->wormholeRouteDetector->findRoute($originSystem, $targetSystem);
             $requiredSlug = $wormhole?->getRequiredTechSlug();
             if ($wormhole !== null && ($requiredSlug === null || $this->hasResearch($player, $requiredSlug))) {
@@ -103,15 +103,12 @@ readonly class FlightPlanner
         return ($this->playerResearchRepository->findOneByPlayerAndSlug($player, $slug)?->getLevel() ?? 0) >= 1;
     }
 
-    private function isSameSystem(?Planet $origin, Planet $target): bool
+    /** T-293: 0 im selben System. Ohne System gilt ein Planet als 1 Schritt entfernt. */
+    private function stepsBetween(?Planet $origin, Planet $target): int
     {
         $originSystem = $origin?->getSolarSystem();
         $targetSystem = $target->getSolarSystem();
-        if ($originSystem === null || $targetSystem === null) {
-            // Falls SolarSystem nicht gesetzt: defaultiere zu inter-system (konservativ).
-            return false;
-        }
 
-        return $originSystem->getId()->equals($targetSystem->getId());
+        return $originSystem === null || $targetSystem === null ? 1 : $originSystem->stepsTo($targetSystem);
     }
 }

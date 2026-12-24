@@ -22,6 +22,9 @@ use App\Ship\Command\BuildShipCommand;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
+use App\Fleet\Service\FleetArrivalService;
+use App\SolarSystem\Model\SolarSystem;
+use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
 use DateTimeImmutable;
 
@@ -93,9 +96,14 @@ final class PlayerStatsCountersTest extends IntegrationTestCase
         (new StockLedger())->credit($home, ResourceType::COAL, 25, null);
 
         $target = Planet::generatePlanet(PlanetId::generate());
+        $system = SolarSystem::generate(SolarSystemId::generate());
+        $system->addPlanet($home);
+        $system->addPlanet($target);
+        $this->em->persist($system);
 
         $ship = new Ship(id: ShipId::generate(), type: ShipType::COLONY_SHIP, populationAssigned: 50);
         $ship->setPlanet($home);
+        $ship->setSupplies(3, 3, 3);
         $ship->setFinishedAt(new DateTimeImmutable('-1 hour'));
 
         $this->em->persist($player);
@@ -105,8 +113,10 @@ final class PlayerStatsCountersTest extends IntegrationTestCase
 
         self::assertSame(0, $player->getStatsPlanetsColonized());
 
-        self::getContainer()->get(CommandBusInterface::class)
+        $fleet = self::getContainer()->get(CommandBusInterface::class)
             ->dispatch(new ColonizePlanetCommand($ship->getId(), $target->getId()));
+        self::assertSame(0, $player->getStatsPlanetsColonized(), 'erst bei Ankunft');
+        self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets($fleet->getArrivedAt());
 
         $this->em->clear();
         $reloaded = $this->em->find(Player::class, $player->getId());

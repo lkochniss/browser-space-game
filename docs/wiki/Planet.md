@@ -8,13 +8,17 @@
 
 Im [[Sonnensystem]] des Heimatplaneten liegen drei freie Planeten zum Besiedeln, mindestens zwei davon mit [[Eisenerz]].
 
-Der Heimatplanet hat ein fertiges Hauptquartier, einen fertigen [[Hub]] und eine fertige Eisenmine auf Stufe 5. Sie fördert 50 [[Eisenerz]] je [[Tick]], also 100 in einer halben Stunde, solange Platz im [[Lager]] ist. Die drei Versorgungsgebäude und ein Forschungslabor stehen so nach weniger als zwei Stunden. Ein weiterer Ausbau dieser Mine ist teuer (1.600 Eisenerz und 160 freie Einwohner), eine zweite Eisenmine lohnt sich früher. Dazu gehören 50 [[Bevölkerung]], Vorkommen an [[Eisenerz]], [[Kohle]], Kupfer und [[Silizium]], kleine Vorkommen an Aluminium und Titan und genug Eisenerz im Lager für die drei Versorgungsgebäude.
+Der Heimatplanet hat ein fertiges Hauptquartier, einen fertigen [[Hub]] und eine fertige Eisenmine auf Stufe 5. Sie fördert 50 [[Eisenerz]] je [[Tick]], also 100 in einer halben Stunde, solange Platz im [[Lager]] ist. Die drei Versorgungsgebäude und ein Forschungslabor stehen so nach weniger als zwei Stunden. Ein weiterer Ausbau dieser Mine ist teuer (1.600 Eisenerz und 160 freie Einwohner), eine zweite Eisenmine lohnt sich früher. Dazu gehören 50 [[Bevölkerung]], Vorkommen an [[Eisenerz]], [[Kohle]], Kupfer und [[Silizium]], kleine Vorkommen an Aluminium, Titan und Uran und genug Eisenerz im Lager für die drei Versorgungsgebäude.
 
 Die Versorgungsgebäude für [[Wasser]], [[Nahrung]] und [[Sauerstoff]] baut jeder Spieler selbst. Das sollte als Erstes passieren, denn der Startvorrat hält nur etwa 12 [[Tick]]s. Wächst die Bevölkerung, braucht sie mehr davon.
 
-Die Vorkommen an Kohle und Kupfer lassen sich nutzen, sobald die Grundlagen des Bergbaus erforscht sind. Dafür reicht ein Forschungslabor aus Eisen, siehe [[Forschung]]. Silizium, Aluminium und Titan brauchen den Tier-2-Bergbau.
+Die Vorkommen an Kohle und Kupfer lassen sich nutzen, sobald die Grundlagen des Bergbaus erforscht sind. Dafür reicht ein Forschungslabor aus Eisen, siehe [[Forschung]]. Silizium, Aluminium, Titan und Uran brauchen den Tier-2-Bergbau.
 
 Aluminium und Titan braucht man für die [[Raumwerft]] und damit für das [[Kolonisationsschiff]]. Die Vorkommen sind klein: Eine Mine auf Stufe 5 leert sie in gut zwei Monaten. Für mehr muss man andere Planeten besiedeln.
+
+Uran braucht man für den [[Hyperraum Antrieb]], den Weg in andere Sonnensysteme. Das kleine Vorkommen reicht dafür. Die Uranmine füllt anfangs nur 4 % des Lagers, das sind gerade die 80 Uranerz für diese Forschung. Ist das Lager mit anderem voll, pausiert sie: dann eine Lagergrenze senken oder ein Depot bauen.
+
+Das nächste fremde System liegt einen Schritt entfernt, jedes weitere einen Schritt mehr, siehe [[Flotte]].
 
 Alle [[Rohstoffvorkommen]] sind endlich, halten aber Jahre. Die Minen fördern, solange Platz im Lager ist.
 

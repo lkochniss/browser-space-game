@@ -23,6 +23,7 @@ use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceCategory;
 use App\Resource\ValueObject\ResourceType;
 use App\SolarSystem\Model\SolarSystem;
+use App\SolarSystem\Service\SystemPlacementService;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -41,9 +42,11 @@ class ClaimStartPlanetCommandService
         ResourceType::SILICON,
     ];
     // T-262: kleine Vorkommen, damit Werft und Kolonieschiff vom Start aus erreichbar sind
+    // T-292: Uran für den Hyperraum-Antrieb, sonst ginge es ohne fremdes System nicht dorthin
     private const START_SMALL_DEPOSITS = [
         ResourceType::ALUMINUM_ORE,
         ResourceType::TITANIUM_ORE,
+        ResourceType::URANIUM_ORE,
     ];
     // T-222: Eisen für Wasser-, Nahrungs- und Sauerstoff-Gebäude
     private const START_IRON_STOCK = 300;
@@ -77,6 +80,7 @@ class ClaimStartPlanetCommandService
         private readonly TelescopeDiscoveryService $telescopeDiscovery,
         private readonly StockLedger $stock,
         private readonly HomeSystemPlanetService $homeSystemPlanets,
+        private readonly SystemPlacementService $placement,
     ) {
     }
 
@@ -135,6 +139,7 @@ class ClaimStartPlanetCommandService
             $systems[] = $system;
         }
 
+        $this->placement->place($startSystem, array_slice($systems, 1));
         $this->generateWormholePairs($systems);
 
         return $systems;

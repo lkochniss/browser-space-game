@@ -22,9 +22,13 @@ use App\POI\Model\DebrisField;
 use App\POI\Model\Wormhole;
 use App\POI\Repository\PoiRepository;
 use App\POI\ValueObject\PoiId;
+use App\Resource\Model\ResourceDeposit;
+use App\Resource\Service\ResourceProductionConfig;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
+use App\Ship\Model\Ship;
 use App\SolarSystem\Repository\SolarSystemRepository;
+use App\SolarSystem\Service\SystemPlacementService;
 use App\Tick\Model\WorldTicks;
 use App\Tick\Service\WorldTickStore;
 use Doctrine\ORM\EntityManagerInterface;
@@ -42,6 +46,13 @@ readonly class DemoSession
     private const ADDED_SHIP_COLUMNS = [
         'home_planet_id' => 'CHAR(36)',
         'cargo_pop_origins' => 'CLOB',
+    ];
+
+    /** T-293, T-294: Spalten je Tabelle, die leer bleiben oder danach gefüllt werden. */
+    private const ADDED_NULL_COLUMNS = [
+        'ships' => ['colony_supplies' => 'CLOB'],
+        'fleets' => ['colony_flight' => 'VARCHAR(16)'],
+        'solar_systems' => ['position_x' => 'INTEGER', 'position_y' => 'INTEGER'],
     ];
 
     /** T-257: Spalten von `buildings`, die Spielständen von vorher fehlen dürfen. */
@@ -67,6 +78,7 @@ readonly class DemoSession
         private ClockInterface $clock,
         private WorldTickStore $tickStore,
         private HomeSystemPlanetService $homeSystemPlanets,
+        private SystemPlacementService $placement,
         #[Autowire('%kernel.environment%')]
         private string $kernelEnv,
         private StockLedger $stock = new StockLedger(),
@@ -111,7 +123,10 @@ readonly class DemoSession
         $this->addMissingShipColumns();
         $this->addMissingBuildingColumns();
         $this->addMissingPlanetColumns();
+        $this->addMissingNullColumns();
         $this->addMissingHomeSystemPlanets();
+        $this->addMissingHomeUranium();
+        $this->addMissingSystemPositions();
 
         return $this->playerRepository->findAll()[0] ?? null;
     }
@@ -287,6 +302,59 @@ readonly class DemoSession
         }
     }
 
+    private function addMissingNullColumns(): void
+    {
+        if (!$this->mayChangeSchema()) {
+            return;
+        }
+        foreach (self::ADDED_NULL_COLUMNS as $table => $columns) {
+            foreach ($this->missingColumns($table, $columns) as $column => $type) {
+                $this->em->getConnection()->executeStatement(
+                    sprintf('ALTER TABLE %s ADD COLUMN %s %s DEFAULT NULL', $table, $column, $type),
+                );
+            }
+        }
+    }
+
+    /** T-292: Einmal je Heimatplanet. Auch ein leeres Vorkommen bleibt als Zeile stehen und zählt. */
+    private function addMissingHomeUranium(): void
+    {
+        if (!$this->mayChangeSchema()) {
+            return;
+        }
+
+        $changed = false;
+        foreach ($this->em->getRepository(Planet::class)->findBy(['isHomePlanet' => true]) as $home) {
+            $hasUranium = $home->getResourceDeposits()->exists(
+                static fn (int $key, ResourceDeposit $deposit): bool => $deposit->getResourceType() === ResourceType::URANIUM_ORE,
+            );
+            if (!$hasUranium) {
+                $amount = (new ResourceProductionConfig())->getSmallDepositAmount(ResourceType::URANIUM_ORE);
+                $this->stock->createDeposit($home, ResourceType::URANIUM_ORE, $amount);
+                $changed = true;
+            }
+        }
+        if ($changed) {
+            $this->em->flush();
+        }
+    }
+
+    /** T-293: Spielstände von vorher kennen keine Karte. */
+    private function addMissingSystemPositions(): void
+    {
+        if (!$this->mayChangeSchema() || $this->solarSystemRepository->findOneBy(['positionX' => null]) === null) {
+            return;
+        }
+
+        $visited = [];
+        foreach ($this->em->getRepository(Ship::class)->findAll() as $ship) {
+            foreach ([$ship->getPlanet(), $ship->getFleet()?->getTargetPlanet()] as $planet) {
+                $visited[] = (string) $planet?->getSolarSystem()?->getId();
+            }
+        }
+        $this->placement->placeMissing($visited);
+    }
+
     /** T-283: In Spielständen von vorher besteht das Heimatsystem nur aus dem Startplaneten. */
     private function addMissingHomeSystemPlanets(): void
     {
@@ -327,7 +395,7 @@ readonly class DemoSession
 
     /**
      * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
-     * werden die Tabellen für Weltuhr und Welt-Ticks (T-209) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten) und T-261 (Gebäude).
+     * werden die Tabellen für Weltuhr und Welt-Ticks (T-209) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme) und T-294 (Schiffe, Flotten).
      *
      * @throws OutdatedSaveException
      */
@@ -339,7 +407,8 @@ readonly class DemoSession
             ->getSchemaFromMetadata($this->em->getMetadataFactory()->getAllMetadata());
         $addableColumns = $this->mayChangeSchema()
             ? [
-                'ships' => self::ADDED_SHIP_COLUMNS,
+                ...self::ADDED_NULL_COLUMNS,
+                'ships' => [...self::ADDED_SHIP_COLUMNS, ...self::ADDED_NULL_COLUMNS['ships']],
                 'buildings' => self::ADDED_BUILDING_COLUMNS,
                 'planets' => self::ADDED_PLANET_COLUMNS,
             ]

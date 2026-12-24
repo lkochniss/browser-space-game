@@ -7,6 +7,7 @@ namespace App\Fleet\Service;
 use App\Common\Interface\ClockInterface;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FleetStatus;
+use App\Planet\Service\ColonyFlightService;
 use App\Resource\Service\StockLedger;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -22,6 +23,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * - Schiffe: planet = targetPlanet, der Tank verliert die Ticks des Flugs (T-287)
  * - Fleet: status = DOCKED, originPlanet = targetPlanet, targetPlanet = null,
  *   departedAt/arrivedAt bleiben für History
+ * - Kolonieflüge (T-294): siehe `ColonyFlightService::arrive()`
  */
 readonly class FleetArrivalService
 {
@@ -30,6 +32,7 @@ readonly class FleetArrivalService
         private FleetRepository $fleetRepository,
         private ClockInterface $clock,
         private StockLedger $stock,
+        private ColonyFlightService $colonyFlights,
     ) {
     }
 
@@ -40,6 +43,11 @@ readonly class FleetArrivalService
         $arrived = $this->fleetRepository->findArrivedFleets($now);
 
         foreach ($arrived as $fleet) {
+            if ($fleet->getColonyFlight() !== null) {
+                $this->colonyFlights->arrive($fleet, $now);
+                continue;
+            }
+
             $target = $fleet->getTargetPlanet();
             if ($target === null) {
                 // Defensiv: ohne target können wir nicht docken. Reset auf origin.

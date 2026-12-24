@@ -16,6 +16,7 @@ use App\Demo\Service\DemoActionLogger;
 use App\Demo\Service\DemoSession;
 use App\Fleet\Command\CreateFleetCommand;
 use App\Fleet\Command\MoveFleetCommand;
+use App\Fleet\Model\Fleet;
 use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StorageKind;
 use App\Ship\Model\Ship;
@@ -306,7 +307,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
             ['Status', 'Lagergrenzen', 'iron_ore', '40', 'Status', 'Quit'],
         );
 
-        // Vorgabe bei sechs Vorkommen 16 % von 5.275 m³ / 2 m³ = 422, danach 40 % = 1055
+        // Vorgabe bei sechs Vorkommen und Uran 16 % von 5.275 m³ / 2 m³ = 422, danach 40 % = 1055
         self::assertStringContainsString('iron_ore 16 % (900/422)', $output);
         self::assertStringContainsString('Grenze in % von Schüttgutlager (0-100)', $output);
         self::assertStringContainsString('iron_ore 40 % (900/1055)', $output);
@@ -377,6 +378,45 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
                 $output,
             );
         }
+    }
+
+    /** T-294 */
+    public function test_the_console_shows_time_and_reason_before_a_colony_flight_and_can_abort_it(): void
+    {
+        $player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
+        $home = $player->getPlanets()->first();
+        foreach (['water' => 2000, 'food' => 2000, 'iron_ore' => 900, 'coal' => 300] as $resource => $amount) {
+            $home->ensureResource(ResourceType::from($resource))->setAmount($amount);
+        }
+        $ship = new Ship(ShipId::generate(), ShipType::COLONY_SHIP, 0);
+        $ship->setPlanet($home);
+        $this->em->persist($ship);
+        $this->em->flush();
+        $target = $home->getSolarSystem()->getPlanets()->filter(static fn (Planet $p): bool => $p !== $home)->first();
+        [$shipId, $targetId] = [(string) $ship->getId(), (string) $target->getId()];
+
+        $output = $this->play(new DemoActionLogger($this->tmpDir), [
+            'Galaxy Overview', 'Abort Colony Flight', 'Colonize Planet', $shipId, $targetId, 'Status', 'Quit',
+        ]);
+        $fleetId = (string) $this->em->getRepository(Fleet::class)->findOneBy([])->getId();
+        $output .= $this->play(new DemoActionLogger($this->tmpDir), [
+            'Abort Colony Flight', $fleetId, 'Status', 'Tick Forward (advance time)', '+15min', 'Status', 'Quit',
+        ]);
+
+        self::assertStringContainsString('— home', $output);
+        self::assertStringContainsString('No colony ship on its way', $output);
+        self::assertStringContainsString('flight 0 h 42 min, 3 ticks', $output);
+        self::assertStringContainsString('no flight [not possible: Inter-System-Reise gesperrt', $output);
+        self::assertStringContainsString('will found a colony on ' . $targetId, $output);
+        self::assertStringContainsString('[colony supplies water=', $output);
+        self::assertStringContainsString('Colony ship returns with its load', $output);
+        self::assertStringContainsString('colony ship returning to ' . $home->getId(), $output);
+        self::assertStringNotContainsString('[ERROR]', $output);
+        self::assertStringNotContainsString('Log-write failed', $output);
+        $this->em->clear();
+        $ship = $this->em->find(Ship::class, $ship->getId());
+        self::assertSame((string) $home->getId(), (string) $ship->getPlanet()?->getId());
+        self::assertNull($ship->getFleet());
     }
 
     /**

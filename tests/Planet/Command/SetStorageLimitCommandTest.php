@@ -111,13 +111,13 @@ final class SetStorageLimitCommandTest extends IntegrationTestCase
         self::assertFalse($this->planet($unownedId)->hasCustomStorageLimit(ResourceType::IRON_ORE));
     }
 
-    public function test_player_limits_on_the_six_deposit_start_planet_survive_reload_and_ticks(): void
+    public function test_player_limits_on_the_start_planet_survive_reload_and_ticks(): void
     {
         // T-262: 40 % liegt über der Vorgabe (16 %), 25 % entspricht der alten Vorgabe
         [$playerId, $planetId] = $this->claim();
         $this->bus()->dispatch(new SetStorageLimitCommand($playerId, $planetId, ResourceType::IRON_ORE, 40));
         $this->bus()->dispatch(new SetStorageLimitCommand($playerId, $planetId, ResourceType::COAL, 25));
-        self::assertCount(6, $this->planet($planetId)->getResourceDeposits());
+        self::assertCount(7, $this->planet($planetId)->getResourceDeposits());
 
         $time = self::getContainer()->get(TimeAdvanceService::class);
         for ($i = 0; $i < 150; $i++) {

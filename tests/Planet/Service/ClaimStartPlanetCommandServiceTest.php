@@ -63,7 +63,7 @@ final class ClaimStartPlanetCommandServiceTest extends IntegrationTestCase
             fn ($d) => $d->getResourceType() === ResourceType::WATER
         )->first() ?: null);
 
-        self::assertSame(6, $planet->getResourceDeposits()->count());
+        self::assertSame(7, $planet->getResourceDeposits()->count());
     }
 
     public function test_resources_persisted_after_claim(): void
@@ -76,7 +76,7 @@ final class ClaimStartPlanetCommandServiceTest extends IntegrationTestCase
         $reloaded = $this->em->find(Player::class, $playerId);
         $planet = $reloaded->getPlanets()->first();
 
-        self::assertSame(9, $planet->getResources()->count());
+        self::assertSame(10, $planet->getResources()->count());
         self::assertSame(100, $planet->getResource(ResourceType::WATER)->getAmount());
     }
 

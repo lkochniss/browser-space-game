@@ -8,7 +8,7 @@ use App\Resource\ValueObject\ResourceType;
 use DomainException;
 
 /**
- * T-227: Am Heimatplaneten des Kolonieschiffs fehlen die Vorräte für die Siedler.
+ * T-227: Am Abflugplaneten des Kolonieschiffs fehlen die Vorräte für die Siedler.
  */
 final class InsufficientColonyProvisionsException extends DomainException
 {
@@ -18,7 +18,7 @@ final class InsufficientColonyProvisionsException extends DomainException
         public readonly int $available,
     ) {
         parent::__construct(sprintf(
-            'Colonization needs %d %s from the ship\'s home planet: only %d available',
+            'Colonization needs %d %s from the planet of departure (tank included): only %d available',
             $required,
             $resource->value,
             $available,

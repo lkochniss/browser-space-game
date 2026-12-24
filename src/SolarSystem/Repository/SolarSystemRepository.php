@@ -17,4 +17,21 @@ class SolarSystemRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, SolarSystem::class);
     }
+
+    /** T-293: Das System mit der größten x-Position, NULL ohne Systeme mit Position. */
+    public function findRightmost(): ?SolarSystem
+    {
+        return $this->createQueryBuilder('s')
+            ->where('s.positionX IS NOT NULL')
+            ->orderBy('s.positionX', 'DESC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    /** Die Abfrage nach dem Rand der Karte sieht nur Gespeichertes. */
+    public function flush(): void
+    {
+        $this->getEntityManager()->flush();
+    }
 }

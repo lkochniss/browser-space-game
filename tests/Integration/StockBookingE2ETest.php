@@ -14,6 +14,7 @@ use App\Common\Service\AdjustableClock;
 use App\Common\Service\Randomizer;
 use App\Fleet\Command\CreateFleetCommand;
 use App\Fleet\Command\MoveFleetCommand;
+use App\Fleet\Service\FleetArrivalService;
 use App\Fleet\ValueObject\FleetId;
 use App\Planet\Command\ClaimStartPlanetCommand;
 use App\Planet\Command\ColonizePlanetCommand;
@@ -220,16 +221,17 @@ final class StockBookingE2ETest extends IntegrationTestCase
         $this->moveShip($shipId, $berthId);
         $this->dispatch(new LoadCargoCommand($shipId, popCount: 4));
         $targetId = $this->unownedPlanet();
-        // T-227: Vorräte und Baumaterial für die Siedler vom Heimatplaneten
+        // T-227: Vorräte und Baumaterial für die Siedler vom Abflugplaneten
         foreach ([ResourceType::WATER, ResourceType::FOOD, ResourceType::IRON_ORE, ResourceType::COAL] as $resource) {
-            $this->ledger()->credit($this->planet($this->homeId), $resource, 1500, $this->now());
+            $this->ledger()->credit($this->planet($berthId), $resource, 1500, $this->now());
         }
         $this->em->flush();
         [$total, $assigned] = $this->population($this->homeId);
         [$berthTotal, $berthAssigned] = $this->population($berthId);
         self::assertSame(4, $berthAssigned);
 
-        $this->dispatch(new ColonizePlanetCommand($shipId, $targetId));
+        $fleet = $this->dispatch(new ColonizePlanetCommand($shipId, $targetId));
+        self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets($fleet->getArrivedAt());
         $this->em->clear();
 
         self::assertSame([$total - $crew, $assigned - $crew], $this->population($this->homeId));

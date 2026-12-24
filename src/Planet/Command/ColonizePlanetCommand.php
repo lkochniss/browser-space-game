@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Planet\Command;
 
 use App\Common\Interface\CommandInterface;
-use App\Planet\Model\Planet;
+use App\Fleet\Model\Fleet;
 use App\Planet\ValueObject\PlanetId;
 use App\Ship\ValueObject\ShipId;
 
 /**
- * @implements CommandInterface<Planet>
+ * @implements CommandInterface<Fleet>
  */
 class ColonizePlanetCommand implements CommandInterface
 {

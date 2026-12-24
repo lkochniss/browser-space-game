@@ -5,41 +5,35 @@ declare(strict_types=1);
 namespace App\Fleet\Service;
 
 /**
- * T-017 Foundation-Stub für Reisezeiten. Pauschal pro Hop-Type.
+ * Reisezeiten: Grundzeit nach Entfernung, geteilt durch das Tempo.
  *
- * - Inter-Planet (gleiches System): Default 30min
- * - Inter-System (anderes System): Default 4h
+ * - gleiches System (0 Schritte): 30 min
+ * - anderes System: 6 h je Schritt (T-293), siehe `SolarSystem::stepsTo()`
  *
- * `effectiveDuration = base / fleetMinSpeed` — langsamstes Schiff der Fleet
- * bestimmt, also kann sich Travel-Time z.B. bei TRANSPORT_LARGE (Speed 0.6)
- * auf 30min/0.6 = 50min strecken.
- *
- * Spätere Erweiterung: T-026 Antriebs-Tech, T-160 Galaxy-Map (Distance pro
- * System-Hop).
+ * Das langsamste Schiff der Flotte bestimmt: TRANSPORT_LARGE (Tempo 0.6) braucht im System
+ * 30 min / 0.6 = 50 min.
  */
 class FleetMovementConfig
 {
     public const INTRA_SYSTEM_BASE_SECONDS = 1800;   // 30min
-    public const INTER_SYSTEM_BASE_SECONDS = 14400;  // 4h
+    public const SECONDS_PER_STEP = 21600;           // 6h
 
-    public function getBaseDurationSeconds(bool $sameSystem): int
+    /** @param int $steps Schritte zwischen den Systemen, 0 im selben System */
+    public function getBaseDurationSeconds(int $steps): int
     {
-        return $sameSystem
-            ? self::INTRA_SYSTEM_BASE_SECONDS
-            : self::INTER_SYSTEM_BASE_SECONDS;
+        return $steps === 0 ? self::INTRA_SYSTEM_BASE_SECONDS : $steps * self::SECONDS_PER_STEP;
     }
 
     /**
      * Effective Travel-Duration in Sekunden.
      * fleetMinSpeed = min(getSpeed) aller Schiffe in der Fleet.
      */
-    public function computeDurationSeconds(bool $sameSystem, float $fleetMinSpeed): int
+    public function computeDurationSeconds(int $steps, float $fleetMinSpeed): int
     {
         if ($fleetMinSpeed <= 0.0) {
             $fleetMinSpeed = 1.0;
         }
-        $base = $this->getBaseDurationSeconds($sameSystem);
 
-        return (int) max(60, round($base / $fleetMinSpeed));
+        return (int) max(60, round($this->getBaseDurationSeconds($steps) / $fleetMinSpeed));
     }
 }

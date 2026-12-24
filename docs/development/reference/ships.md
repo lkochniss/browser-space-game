@@ -126,6 +126,7 @@ wie die Reichweite Ticks hat (`ShipType::getRangeTicks()`):
 |--------|--------------------|
 | `TRANSPORT_SMALL` | 48 |
 | `TRANSPORT_LARGE` | 192 |
+| `TRANSPORT_MEDIUM`, `SALVAGE` | 144 (T-293) |
 | alle anderen, auch Kampfschiffe | 96 |
 
 - **Verbrauch:** je Tick im Flug und beim Bergen 1 von jedem. Im Hafen nichts, auch nicht an fremden Planeten.
@@ -141,10 +142,12 @@ wie die Reichweite Ticks hat (`ShipType::getRangeTicks()`):
   davon, wie viele Welt-Ticks in die Flugzeit fallen. Ein Flug zwischen zwei Ticks kostet also 1. Die Konsole zieht die schon
   geflogenen Ticks in der Anzeige ab
 - **Bergen:** siehe [Salvage](#salvage-t-016). Ein Abflug beendet eine laufende Bergung
-- **Kolonisieren** hat keinen Flug und braucht keinen Tank. Der Rest im Tank geht mit dem Schiff verloren
+- **Kolonisieren** tankt nur den Hinweg, siehe [Kolonisation](#kolonisation-t-014)
 - Aus dem Tank lässt sich nichts entladen
-- Heute dauert kein Flug länger als 27 Ticks (System zu System, großer Transporter): die Reichweite begrenzt also
-  Hin- und Rückflug zu freien Planeten (kleiner Transporter zusammen mit einem großen) und mehrere Flüge ohne Nachfüllen
+- **Reichweite in Schritten** (T-293, [Entfernung](fleets.md#travel-duration), Standardantrieb): Hin- und Rückflug schaffen alle
+  Schiffe über 2 Schritte (96 bis 160 Ticks), der kleine Transporter über 1 (40 Ticks). Zu einem eigenen Planeten zählt
+  nur der Hinflug, da schafft auch er 2. Das Kolonieschiff fliegt 2 Schritte hin (69 Ticks). In einer Flotte gilt das Tempo
+  des langsamsten Schiffs: ein kleiner Transporter neben einem großen kommt nur zu eigenen Planeten in 1 Schritt Entfernung
 - **Alte Spielstände** brauchen keine Anpassung: Schiffe im Flug mit leerem Tank kommen an, eine Bergung mit
   leerem Tank endet. Die Spalte `supply_capacity` wird nicht mehr gelesen
 
@@ -236,26 +239,49 @@ Aktiv-Salvage Polymorph (T-021):
 
 ## Kolonisation (T-014)
 
-`ColonizePlanetCommand(shipId, targetPlanetId)`:
-- Schiff = COLONY_SHIP, isReady, an einem eigenen Planeten angedockt
-- Keine Prüfung von System, Entfernung oder Erkundung des Ziels (Stand Code)
-- Target-Planet unclaimed
-- Besatzung und Passagiere ziehen vom Heimatplaneten des Schiffs um, Player.claimPlanet, Schiff entfernt. Rohstoffe an Bord gehen verloren
-- **Vorräte** (T-227): Wasser und Nahrung für 96 Ticks werden vom Heimatplaneten des Schiffs auf das Ziel
-  umgebucht (`StockLedger::transfer`), nicht erzeugt. Je Rohstoff
+`ColonizePlanetCommand(shipId, targetPlanetId)` startet einen Flug (T-294) und liefert die Flotte. Die Kolonie entsteht erst
+bei Ankunft.
+
+**Start** (`ColonizePlanetCommandService`), alles geprüft vor der ersten Änderung:
+- Schiff = COLONY_SHIP, isReady, an einem Planeten seines Spielers angedockt, in keiner Handelsroute. Liegt es in einer
+  Flotte, verlässt es sie; eine leere Flotte wird gelöscht
+- Ziel frei und noch nicht Ziel eines eigenen Kolonieflugs. Planeten-Limit: Kolonieschiffe auf dem Hinweg zählen mit
+- Anderes System nur mit `ftl_hyperdrive`. Keine Prüfung, ob das Ziel erkundet ist (Stand Code)
+- Der Tank muss nur für den Hinweg reichen und wird nur so weit gefüllt (`ShipTankService::fillForFlight()`): der Rest ginge
+  mit dem Schiff verloren
+- Es entsteht eine Flotte mit `Fleet.colonyFlight = OUTBOUND`
+- `preview()` liefert Flugzeit und Ablehnungsgrund mit denselben Prüfungen, ohne etwas zu ändern (Konsole)
+
+**Vorräte und Baumaterial** gibt der **Abflugplanet** ab, nicht mehr der Bauplanet des Schiffs. Sie liegen bis zur Ankunft in
+`Ship.colonySupplies`, getrennt von Fracht und Tank, ohne Volumen-Grenze (`StockLedger::loadColonySupplies()`). Fehlt etwas,
+wirft die Aktion `InsufficientColonyProvisionsException`; Tankbedarf aus demselben Bestand ist mitgerechnet. Die Fracht an Bord
+zählt nicht:
+- **Vorräte** (T-227): Wasser und Nahrung für 96 Ticks. Je Rohstoff
   `ceil(Bevölkerungslimit des Ziels × 0.1 × Verbrauchsfaktor des Planetentyps) × 96`, bei Limit 100 also
-  Wasser 480 bis 1536, Nahrung 960 bis 1536. Fehlt etwas, wirft die Aktion `InsufficientColonyProvisionsException`, ohne etwas zu ändern
-  (das Schiff bleibt). Die Fracht an Bord zählt nicht als Vorrat
-- **Baumaterial** (T-227): in derselben Umbuchung, alles oder nichts, die Neubaukosten von HUB,
-  Wasseraufbereiter und Agrarkuppel aus `BuildingCostConfig` (heute 250 Eisenerz, 25 Kohle). Die drei sind
+  Wasser 480 bis 1536, Nahrung 960 bis 1536
+- **Baumaterial** (T-227): die Neubaukosten von HUB, Wasseraufbereiter und Agrarkuppel aus `BuildingCostConfig`
+  (heute 250 Eisenerz, 25 Kohle). Die drei sind
   ohne Forschung baubar, belegen 3 Bauplätze und 3 Plätze der Bauschleife und binden 10 Einwohner (der HUB keine, T-285); der HUB
   liefert den Strom. Eine Stufe 1 trägt das Wachstum bis zum neuen Limit (200) nicht: die Bevölkerung
   schrumpft auf das, was der knappere Versorger ernährt (Wasser 10, Nahrung 12 je Tick, geteilt durch
   0.1 × Verbrauchsfaktor: Terran 100, je nach Typ rund 66 bis 120)
 - **Zusatzeisen** (T-284): dazu 50 Eisenerz für die erste Eisenmine, bei ICE und OCEAN weitere 100,
-  GAS_GIANT 200, DESERT 400 (`ColonizePlanetCommandService`). Eisen insgesamt also 300 (TERRAN, BARREN,
-  VOLCANIC), 400, 500 oder 700. Am Heimatplaneten liegt die Vorgabe-Grenze für Eisenerz bei 400: für
+  GAS_GIANT 200, DESERT 400. Eisen insgesamt also 300 (TERRAN, BARREN,
+  VOLCANIC), 400, 500 oder 700. Am Startplaneten liegt die Vorgabe-Grenze für Eisenerz bei 400: für
   Gasriese und Wüste muss der Spieler sie anheben
+
+**Ankunft** (`ColonyFlightService::arrive()`, gerufen von `FleetArrivalService`): Player.claimPlanet, Vorräte ins Lager,
+Besatzung und Passagiere ziehen von ihren Heimatplaneten um, Schiff und Flotte werden entfernt. Rohstoffe in der Fracht gehen verloren.
+
+**Umkehr:** Ist das Ziel bei Ankunft vergeben oder das Planeten-Limit erreicht, dreht das Schiff um (`RETURNING`) und ist nach
+derselben Zeit wieder am Abflugplaneten. Dasselbe bewirkt `AbortColonyFlightCommand(playerId, fleetId)` auf dem Hinweg; der Rückweg
+dauert dann so lange, wie schon geflogen wurde. Der Rückweg klappt auch mit leerem Tank. Danach liegt das Schiff ohne
+Flotte im Hafen, Vorräte und Material gehen ins Lager zurück. Was nicht passt, bleibt an Bord und zählt beim nächsten Start.
+Verbraucht ist nur der Tank. Kommen zwei Schiffe zum selben Ziel, gewinnt die frühere Ankunft.
+
+**Kolonien als Tankpunkte:** Das Kolonieschiff kommt mit dem Standardantrieb 2 Schritte weit. Weiter geht es, indem man es mit
+einer Flotte zu einer eigenen Kolonie bringt und von dort startet. Die Kolonie braucht dann selbst Vorräte, Material und
+Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung).
 
 ## Domain-Exceptions
 
@@ -268,7 +294,9 @@ Aktiv-Salvage Polymorph (T-021):
 | `SalvageTargetNotInSystemException` | Ship ist nicht im POI-System |
 | `CargoCapacityExceededException` | Station-Storage Load > free units (T-015b/Station-Pfad) |
 | `ShipCargoOverflowException` | Ship-Volume-Cap überschritten (T-178) |
-| `InsufficientColonyProvisionsException` | Kolonisation: Heimatplanet hat zu wenig Wasser, Nahrung oder Baumaterial (T-227) |
+| `InsufficientColonyProvisionsException` | Kolonisation: Abflugplanet hat zu wenig Wasser, Nahrung oder Baumaterial (T-227) |
+| `ColonyFlightAlreadyUnderwayException` | Ein eigenes Kolonieschiff fliegt schon zu diesem Planeten (T-294) |
+| `NoColonyFlightException` | Abbruch ohne eigenen Kolonieflug auf dem Hinweg (T-294) |
 | `FlightOutOfRangeException` | Flug länger als die Reichweite eines Schiffs (T-287) |
 | `InsufficientShipSuppliesException` | Tank und Bestand des eigenen Planeten decken Flug oder Bergung nicht (T-287) |
 | `ShipNotFoundException` / `ShipNotReadyException` / `ShipNotDockedException` | Ship-State |

@@ -27,7 +27,7 @@ description: "Ist-Stand: Resources"
 | `SILICON` | silicon | FINITE | `SILICON_MINE` | 6.0 | 0 | 2.102.400 |
 | `ALUMINUM_ORE` | aluminum_ore | FINITE | `ALUMINUM_MINE` | 8.0 | 0 | 280.320 |
 | `TITANIUM_ORE` | titanium_ore | FINITE | `TITANIUM_MINE` | 4.0 | 0 | 140.160 |
-| `URANIUM_ORE` | uranium_ore | FINITE | `URANIUM_MINE` | 2.0 | 0 | nein |
+| `URANIUM_ORE` | uranium_ore | FINITE | `URANIUM_MINE` | 2.0 | 0 | 70.080 |
 | `PLASTIC_RESIN` (T-067) | plastic_resin | FINITE | `PLASTIC_RESIN_MINE` | 5.0 | 0 | nein |
 | `TRITIUM_ORE` (T-067) | tritium_ore | FINITE | `TRITIUM_MINE` | 3.0 | 0 | nein |
 | `WATER` | water | RENEWABLE | — (T-005/T-006) | 5.0 | 100 | nein |
@@ -48,7 +48,7 @@ description: "Ist-Stand: Resources"
 
 **Bekannte Lücke:** Kein Planetentyp erzeugt Deposits für `PLASTIC_RESIN` und `TRITIUM_ORE`.
 Ihre Minen lassen sich bauen, produzieren aber nie. Beide Rohstoffe kommen nur aus zufälligen Asteroidenfeldern.
-Der Start-Planet hat Eisen-, Kohle-, Kupfer-, Silizium-, Aluminium- und Titan-Deposits, siehe [player.md](player.md#startausstattung).
+Der Start-Planet hat Eisen-, Kohle-, Kupfer-, Silizium-, Aluminium-, Titan- und Uran-Deposits, siehe [player.md](player.md#startausstattung).
 
 ## Mining-Mechanik (T-002)
 
@@ -186,7 +186,9 @@ mit Namespace oder Alias) und Schreibzugriffe über SQL, DBAL, DQL und QueryBuil
 | `mine(planet, deposit, amount, now)` | Vorkommen → Lager, höchstens was passt. Das Vorkommen sinkt nur um diese Menge |
 | `refine(planet, recipe, units, now)` | Zutaten → Erzeugnis, höchstens was danach passt. Liefert die erzeugten Einheiten |
 | `createDeposit(planet, type, amount)` | Legt ein neues Vorkommen an, samt leerer Bestandszeile (T-262) |
-| `transfer(from, to, amounts, now)` | Planet → Planet, alles oder nichts (Vorräte bei der Kolonisation, T-227) |
+| `loadColonySupplies(from, ship, amounts)` | Planet → Kolonieschiff, füllt bis zu diesen Mengen auf, alles oder nichts (T-227, T-294) |
+| `unloadColonySupplies(ship, colony, now)` | Gründung: alles ins Lager, Überschuss verfällt |
+| `returnColonySupplies(ship, port, now)` | nach Umkehr: was nicht passt, bleibt an Bord |
 | `fillTank`, `drainTank` | Schiffstank füllen (Planet) und verbrauchen (T-287) |
 | `loadFrom…`, `unloadTo…`, `salvage` | Umladen zwischen Planet, Station, Feld und Schiff |
 | `…Population…` | Bevölkerung, siehe [population.md](population.md#gebundene-bevölkerung-t-213) |

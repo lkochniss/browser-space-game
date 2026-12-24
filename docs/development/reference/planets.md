@@ -54,7 +54,7 @@ Planet (Entity)
 
 - **Start-Planet:** hard `TERRAN + MEDIUM`. Onboarding-Predictability.
 - **Andere Planeten in Galaxy:** random Type + random Size via `array_rand()`.
-- **Deposit-Generation:** automatisch via `Type::generateDeposits(Size)` für non-Start-Planets. Start-Planet bekommt IRON_ORE, COAL, COPPER_ORE und SILICON in der Menge eines mittelgroßen Planeten, dazu kleine Vorkommen ALUMINUM_ORE und TITANIUM_ORE (T-262).
+- **Deposit-Generation:** automatisch via `Type::generateDeposits(Size)` für non-Start-Planets. Start-Planet bekommt IRON_ORE, COAL, COPPER_ORE und SILICON in der Menge eines mittelgroßen Planeten, dazu kleine Vorkommen ALUMINUM_ORE und TITANIUM_ORE (T-262) sowie URANIUM_ORE (T-292).
 
 ## Laufzeit der Vorkommen (T-255)
 
@@ -69,6 +69,12 @@ die Größe multipliziert (TINY 0.5 bis HUGE 2.0). Ein Tick sind 15 Minuten, ein
 
 Die kleinen Vorkommen des Start-Planeten (`getSmallDepositAmount(R)`, T-262) sind Basisförderung × 35.040,
 ein Zehntel: Mine Stufe 5 fördert 0,2 Jahre. Wer mehr braucht, muss expandieren.
+
+**Uran auf dem Startplaneten (T-292):** 70.080 URANIUM_ORE, damit `ftl_hyperdrive` (80) vom Start aus erforschbar ist. Die
+Vorgabe-Grenze ist dort fest 4 %, im Grundlager genau 80 Stück, so behalten die übrigen Erze ihre 16 %. Für teurere
+Forschung (`propulsion_antimatter` 100, `ftl_warp` 150) muss der Spieler die Grenze anheben. Platz: Der ganze Weg passt mit
+HQ-Ausbauten auf den Startplaneten. Spielstände von vorher bekommen das Vorkommen beim Laden, genau einmal (die Zeile bleibt
+auch leer bestehen); mit vier Vorkommen sinkt ihre Vorgabe von 25 auf 24 %.
 
 Mining-Boni und mehrere Minen verkürzen die Laufzeit. Bestehende Spielstände behalten ihre Mengen.
 Asteroidenfelder: [poi.md](poi.md#asteroidfield-t-020).
@@ -167,7 +173,7 @@ cap = min(HARD_CAP=10, BASE_CAP=5 + logistics_1.level)
 
 `PlayerPlanetCapCalculator::compute($player)` liefert das aktuelle Cap.
 `ColonizePlanetCommandService` wirft `PlanetCapReachedException` wenn
-`currentUsage >= cap`. Heimat-Planet wird gleich gewertet (kein Sonder-Slot).
+`currentUsage >= cap`, eigene Kolonieschiffe auf dem Hinweg zählen mit (T-294); bei Ankunft wird erneut geprüft. Heimat-Planet wird gleich gewertet (kein Sonder-Slot).
 
 **Abandon-Mechanik** (Slot freigeben durch Aufgabe) ist in T-189 ausgelagert
 (Draft mit Open Questions zu Resource-Reset/Cooldown/Heimat-Schutz).
@@ -194,5 +200,6 @@ siehe [buildings.md](buildings.md#bauprozess-t-009--t-062)):
 - `src/Planet/Service/ClaimStartPlanetCommandService.php` (Galaxy + Start-Planet)
 - `src/Planet/Service/GeneratePlanetCommandService.php` (heute redundant — Folge-TechDebt)
 - `src/Planet/Service/ColonizePlanetCommandService.php` (T-014 + T-101 Cap)
+- `src/Planet/Service/ColonyFlightService.php` (T-294 Ankunft, Umkehr, Abbruch)
 - `src/Planet/Service/PlayerPlanetCapCalculator.php` (T-101)
 - `src/Planet/Repository/PlanetRepository.php`

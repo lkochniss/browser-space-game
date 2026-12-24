@@ -9,6 +9,7 @@ use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingId;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandBusInterface;
+use App\Fleet\Service\FleetArrivalService;
 use App\Planet\Command\ClaimStartPlanetCommand;
 use App\Planet\Command\ColonizePlanetCommand;
 use App\Planet\Exception\InsufficientColonyProvisionsException;
@@ -26,6 +27,8 @@ use App\Ship\Command\UnloadCargoCommand;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
+use App\SolarSystem\Model\SolarSystem;
+use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tick\Service\TimeAdvanceService;
 use DateTimeImmutable;
@@ -39,6 +42,8 @@ final class ColonyProvisionsTest extends IntegrationTestCase
     /** HUB 50 + Wasseraufbereiter 100 + Farm 100 + Zusatz 50 (T-284) Eisen, HUB 25 Kohle. */
     private const IRON = 300;
     private const COAL = 25;
+
+    private ?SolarSystem $system = null;
 
     /**
      * Wasser und Nahrung: 96 Ticks bei 100 Einwohnern, Verbrauch je Tick wie im Tick-Processor
@@ -207,7 +212,8 @@ final class ColonyProvisionsTest extends IntegrationTestCase
         self::assertCount(1, $this->em->find(Player::class, $player->getId())->getPlanets());
     }
 
-    public function test_home_pays_even_if_the_ship_lies_at_another_planet(): void
+    /** T-294: Bezahlt der Abflugplanet, sind Kolonien Zwischenstopps. */
+    public function test_the_planet_of_departure_pays_not_the_home_of_the_ship(): void
     {
         $player = $this->player();
         $home = $this->ownPlanet($player, $this->stock(1000, 1000, 350, 30));
@@ -219,15 +225,15 @@ final class ColonyProvisionsTest extends IntegrationTestCase
 
         $this->colonize($ship->getId(), $target->getId());
 
-        $this->assertStock($this->stock(40, 40, 50, 5), $home->getId());
-        $this->assertStock($this->stock(1500, 1400, 500, 60), $berth->getId());
+        $this->assertStock($this->stock(1000, 1000, 350, 30), $home->getId());
+        $this->assertStock($this->stock(540, 440, 200, 35), $berth->getId());
     }
 
-    public function test_rich_berth_does_not_make_up_for_a_short_home(): void
+    public function test_a_rich_home_does_not_make_up_for_a_short_berth(): void
     {
         $player = $this->player();
-        $home = $this->ownPlanet($player, $this->stock(1000, 1000, 300, self::COAL - 1));
-        $berth = $this->ownPlanet($player, $this->stock(1500, 1400, 500, 60));
+        $home = $this->ownPlanet($player, $this->stock(1500, 1400, 500, 60));
+        $berth = $this->ownPlanet($player, $this->stock(1000, 1000, 300, self::COAL - 1));
         $target = $this->freePlanet(PlanetType::TERRAN);
         $ship = $this->colonyShip($home);
         $ship->setPlanet($berth);
@@ -235,14 +241,14 @@ final class ColonyProvisionsTest extends IntegrationTestCase
 
         try {
             $this->colonize($ship->getId(), $target->getId());
-            self::fail('Der Liegeplatz darf nicht zahlen');
+            self::fail('Die Heimat darf nicht zahlen');
         } catch (InsufficientColonyProvisionsException $e) {
             self::assertSame(ResourceType::COAL, $e->resource);
         }
         $this->em->flush();
 
-        $this->assertStock($this->stock(1000, 1000, 300, self::COAL - 1), $home->getId());
-        $this->assertStock($this->stock(1500, 1400, 500, 60), $berth->getId());
+        $this->assertStock($this->stock(1500, 1400, 500, 60), $home->getId());
+        $this->assertStock($this->stock(1000, 1000, 300, self::COAL - 1), $berth->getId());
         $this->assertStock([], $target->getId());
     }
 
@@ -368,6 +374,7 @@ final class ColonyProvisionsTest extends IntegrationTestCase
     private function ownPlanet(Player $player, array $stock): Planet
     {
         $planet = Planet::generatePlanet(PlanetId::generate());
+        $this->system()->addPlanet($planet);
         $first = $player->getPlanets()->isEmpty();
         $player->claimPlanet($planet);
         $ledger = new StockLedger();
@@ -385,6 +392,7 @@ final class ColonyProvisionsTest extends IntegrationTestCase
     private function freePlanet(PlanetType $type): Planet
     {
         $planet = Planet::generatePlanet(PlanetId::generate(), $type);
+        $this->system()->addPlanet($planet);
         $this->em->persist($planet);
 
         return $planet;
@@ -396,6 +404,8 @@ final class ColonyProvisionsTest extends IntegrationTestCase
         $home->getPopulation()->assign($crew);
         $ship = new Ship(id: ShipId::generate(), type: ShipType::COLONY_SHIP, populationAssigned: $crew);
         $ship->setPlanet($home);
+        // Der Tank reicht schon (3 Ticks), so zählen hier nur die Vorräte der Siedler.
+        $ship->setSupplies(3, 3, 3);
         $ship->setFinishedAt(new DateTimeImmutable('-1 hour'));
         $this->em->persist($ship);
 
@@ -404,8 +414,19 @@ final class ColonyProvisionsTest extends IntegrationTestCase
 
     private function colonize(ShipId $shipId, PlanetId $targetId): void
     {
-        self::getContainer()->get(CommandBusInterface::class)
+        $fleet = self::getContainer()->get(CommandBusInterface::class)
             ->dispatch(new ColonizePlanetCommand($shipId, $targetId));
+        self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets($fleet->getArrivedAt());
+    }
+
+    private function system(): SolarSystem
+    {
+        if ($this->system === null) {
+            $this->system = SolarSystem::generate(SolarSystemId::generate());
+            $this->em->persist($this->system);
+        }
+
+        return $this->system;
     }
 
     /** @return array<string, int> */

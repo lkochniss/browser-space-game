@@ -60,6 +60,8 @@ enum ShipType: string
     {
         return match ($this) {
             self::TRANSPORT_SMALL => 48,
+            // T-293: 96 reichen mit ihrem Tempo nicht für 2 Schritte hin und zurück (108 und 120)
+            self::TRANSPORT_MEDIUM, self::SALVAGE => 144,
             self::TRANSPORT_LARGE => 192,
             default => 96,
         };

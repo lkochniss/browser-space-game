@@ -31,6 +31,9 @@ class Planet
 {
     public const BASE_POPULATION_CAP = 100;
 
+    /** T-292: Im Grundlager genau die 80 Uranerz, die `ftl_hyperdrive` kostet. */
+    private const HOME_URANIUM_LIMIT_PERCENT = 4;
+
     /** @var Collection<int, Building> */
     #[ORM\OneToMany(
         targetEntity: Building::class,
@@ -540,6 +543,8 @@ class Planet
     /**
      * T-257: Vom Spieler gesetzte Grenze, sonst die Vorgabe der Lagerart. T-262: Im Schüttgutlager
      * sinkt die Vorgabe so weit, dass die Vorkommen des Planeten zusammen höchstens 100 % belegen.
+     * T-292: Das kleine Uranvorkommen der Heimat bekommt einen festen kleinen Anteil, damit es den
+     * übrigen Erzen kaum Platz nimmt.
      */
     public function getStorageLimitPercent(ResourceType $type): int
     {
@@ -554,13 +559,19 @@ class Planet
         }
 
         $deposits = 0;
+        $reserved = 0;
         foreach ($this->resourceDeposits as $deposit) {
-            if ($deposit->getResourceType()->getStorageKind() === $kind) {
+            if ($this->isHomePlanet && $deposit->getResourceType() === ResourceType::URANIUM_ORE) {
+                $reserved = self::HOME_URANIUM_LIMIT_PERCENT;
+            } elseif ($deposit->getResourceType()->getStorageKind() === $kind) {
                 $deposits++;
             }
         }
+        if ($reserved > 0 && $type === ResourceType::URANIUM_ORE) {
+            return $reserved;
+        }
 
-        return min($default, intdiv(100, max(1, $deposits)));
+        return min($default, intdiv(100 - $reserved, max(1, $deposits)));
     }
 
     public function hasCustomStorageLimit(ResourceType $type): bool

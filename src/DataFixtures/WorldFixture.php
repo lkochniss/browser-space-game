@@ -42,12 +42,13 @@ class WorldFixture extends Fixture
     public const DEBRIS_GAMMA_ID = '49a00000-0000-4000-8000-0000000000d3';
 
     /**
-     * @var list<array{id: string, name: string, planets: list<array{id: string, type: PlanetType, size: PlanetSize}>, asteroidId: string, asteroidContents: array<string, int>, nebulaId: ?string}>
+     * @var list<array{id: string, name: string, position: array{int, int}, planets: list<array{id: string, type: PlanetType, size: PlanetSize}>, asteroidId: string, asteroidContents: array<string, int>, nebulaId: ?string}>
      */
     private const SYSTEMS = [
         [
             'id' => self::SYSTEM_ALPHA_ID,
             'name' => 'Sol-Alpha',
+            'position' => [0, 0],
             'planets' => [
                 ['id' => '49a00000-0000-4000-8000-000000000011', 'type' => PlanetType::TERRAN, 'size' => PlanetSize::MEDIUM],
                 ['id' => '49a00000-0000-4000-8000-000000000012', 'type' => PlanetType::DESERT, 'size' => PlanetSize::SMALL],
@@ -59,6 +60,7 @@ class WorldFixture extends Fixture
         [
             'id' => self::SYSTEM_BETA_ID,
             'name' => 'Sol-Beta',
+            'position' => [1, 0],
             'planets' => [
                 ['id' => '49a00000-0000-4000-8000-000000000021', 'type' => PlanetType::ICE, 'size' => PlanetSize::LARGE],
                 ['id' => '49a00000-0000-4000-8000-000000000022', 'type' => PlanetType::BARREN, 'size' => PlanetSize::TINY],
@@ -70,6 +72,7 @@ class WorldFixture extends Fixture
         [
             'id' => self::SYSTEM_GAMMA_ID,
             'name' => 'Sol-Gamma',
+            'position' => [2, 1],
             'planets' => [
                 ['id' => '49a00000-0000-4000-8000-000000000031', 'type' => PlanetType::GAS_GIANT, 'size' => PlanetSize::HUGE],
                 ['id' => '49a00000-0000-4000-8000-000000000032', 'type' => PlanetType::OCEAN, 'size' => PlanetSize::MEDIUM],
@@ -82,6 +85,7 @@ class WorldFixture extends Fixture
         [
             'id' => self::SYSTEM_DELTA_ID,
             'name' => 'Sol-Delta',
+            'position' => [3, 1],
             'planets' => [
                 ['id' => '49a00000-0000-4000-8000-000000000041', 'type' => PlanetType::TERRAN, 'size' => PlanetSize::LARGE],
                 ['id' => '49a00000-0000-4000-8000-000000000042', 'type' => PlanetType::DESERT, 'size' => PlanetSize::MEDIUM],
@@ -93,6 +97,7 @@ class WorldFixture extends Fixture
         [
             'id' => self::SYSTEM_EPSILON_ID,
             'name' => 'Sol-Epsilon',
+            'position' => [4, 1],
             'planets' => [
                 ['id' => '49a00000-0000-4000-8000-000000000051', 'type' => PlanetType::ICE, 'size' => PlanetSize::SMALL],
                 ['id' => '49a00000-0000-4000-8000-000000000052', 'type' => PlanetType::BARREN, 'size' => PlanetSize::HUGE],
@@ -109,6 +114,7 @@ class WorldFixture extends Fixture
 
         foreach (self::SYSTEMS as $sysSpec) {
             $system = new SolarSystem(new SolarSystemId($sysSpec['id']), $sysSpec['name']);
+            $system->placeAt(...$sysSpec['position']);
             $manager->persist($system);
             $systemsByName[$sysSpec['name']] = $system;
 

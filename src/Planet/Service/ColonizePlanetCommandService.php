@@ -7,6 +7,13 @@ namespace App\Planet\Service;
 use App\Building\Service\BuildingCostConfig;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\ClockInterface;
+use App\Fleet\Model\Fleet;
+use App\Fleet\Repository\FleetRepository;
+use App\Fleet\Service\FlightPlanner;
+use App\Fleet\ValueObject\ColonyFlight;
+use App\Fleet\ValueObject\FleetId;
+use App\Fleet\ValueObject\FleetStatus;
+use App\Planet\Exception\ColonyFlightAlreadyUnderwayException;
 use App\Planet\Exception\ColonyShipNotDockedException;
 use App\Planet\Exception\InsufficientColonyProvisionsException;
 use App\Planet\Exception\NotAColonyShipException;
@@ -17,33 +24,37 @@ use App\Planet\Exception\ShipNotFoundException;
 use App\Planet\Exception\ShipNotReadyException;
 use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
+use App\Planet\ValueObject\ColonyFlightPreview;
 use App\Planet\ValueObject\PlanetId;
 use App\Planet\ValueObject\PlanetType;
+use App\Player\Model\Player;
 use App\Resource\Service\PopulationConsumptionConfig;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
+use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
+use App\Ship\Service\ShipTankService;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
+use App\Tick\ValueObject\TickLength;
+use App\Trade\Exception\ShipAlreadyBoundException;
+use App\Trade\Repository\TradeRouteRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use DomainException;
 
 /**
- * T-014 Kolonisation: COLONY_SHIP wird beim Kolonisieren verbraucht (User-Decision).
+ * T-014, T-294: Schickt ein Kolonieschiff zu einem freien Planeten. Die Kolonie entsteht bei Ankunft
+ * (`ColonyFlightService`), dabei wird das Schiff verbraucht.
  *
- * Ablauf:
- * - Schiff existiert + ist COLONY_SHIP + isReady (Wallclock fertig)
- * - Schiff liegt an einem Planeten mit Player
- * - Target-Planet existiert + ist NICHT geclaimt
- * - T-101: Player hat Planet-Cap nicht erreicht
- * - T-227: der Heimatplanet des Schiffs gibt Wasser und Nahrung für PROVISION_TICKS Ticks
- *   und das Baumaterial der SUPPLY_BUILDINGS ab
- * - T-284: dazu Zusatzeisen, je nach Planetentyp des Ziels
- * - Pop-Transfer: der Heimatplanet (ship.homePlanet) verliert die gebundene Pop, Target erhält sie (T-213)
- * - Player claimt Target-Planet
- * - Schiff wird gelöscht
+ * Bedingungen:
+ * - Schiff ist COLONY_SHIP, fertig, nicht in einer Handelsroute und liegt an einem Planeten seines Spielers
+ * - Ziel existiert, ist frei und noch nicht Ziel eines eigenen Kolonieflugs
+ * - T-101: Planeten-Limit, Kolonieschiffe auf dem Hinweg zählen mit
+ * - anderes System: Forschung `ftl_hyperdrive`; der Tank muss nur für den Hinweg reichen
+ * - T-227, T-284: der Abflugplanet gibt Wasser und Nahrung für PROVISION_TICKS Ticks, das Baumaterial der
+ *   SUPPLY_BUILDINGS und Zusatzeisen ab. Was nach einem Abbruch noch an Bord ist, zählt mit
  *
- * Out-of-Scope: Erkundungs-Check (T-087), Movement-Time (T-017),
- * Planet-Abandon (T-101b Folge).
+ * Out-of-Scope: Erkundungs-Check (T-087), Planet-Abandon (T-101b Folge).
  */
 readonly class ColonizePlanetCommandService
 {
@@ -60,15 +71,82 @@ readonly class ColonizePlanetCommandService
         private EntityManagerInterface $em,
         private PlanetRepository $planetRepository,
         private ShipRepository $shipRepository,
+        private FleetRepository $fleetRepository,
+        private TradeRouteRepository $tradeRouteRepository,
         private ClockInterface $clock,
         private PlayerPlanetCapCalculator $planetCapCalculator,
+        private FlightPlanner $planner,
+        private ShipTankService $tanks,
         private StockLedger $stock,
         private PopulationConsumptionConfig $consumption,
         private BuildingCostConfig $buildingCosts,
     ) {
     }
 
-    public function __invoke(ShipId $shipId, PlanetId $targetPlanetId): Planet
+    public function __invoke(ShipId $shipId, PlanetId $targetPlanetId): Fleet
+    {
+        [$ship, $port, $player, $target, $duration, $provisions] = $this->plan($shipId, $targetPlanetId);
+
+        $this->stock->loadColonySupplies($port, $ship, $provisions);
+        // Nur für den Hinweg: der Rest ginge mit dem Schiff verloren.
+        $this->tanks->fillForFlight([$ship], $port, $player, TickLength::ticksFor($duration));
+
+        $previous = $ship->getFleet();
+        if ($previous !== null) {
+            $previous->detachShip($ship);
+            if ($previous->getShips()->isEmpty()) {
+                $this->em->remove($previous);
+            }
+        }
+
+        $now = $this->clock->now();
+        $fleet = new Fleet(
+            id: FleetId::generate(),
+            player: $player,
+            status: FleetStatus::IN_TRANSIT,
+            originPlanet: $port,
+            targetPlanet: $target,
+            departedAt: $now,
+            arrivedAt: $now->modify(sprintf('+%d seconds', $duration)),
+        );
+        $fleet->setColonyFlight(ColonyFlight::OUTBOUND);
+        $fleet->attachShip($ship);
+        $ship->setPlanet(null);
+
+        $this->em->persist($fleet);
+        $this->em->flush();
+
+        return $fleet;
+    }
+
+    /**
+     * T-294: Flugzeit und Grund einer Ablehnung, ohne etwas zu ändern. Prüft dasselbe wie der Start.
+     */
+    public function preview(ShipId $shipId, PlanetId $targetPlanetId): ColonyFlightPreview
+    {
+        $duration = null;
+        $blocker = null;
+        try {
+            $ship = $this->shipRepository->find($shipId) ?? throw new ShipNotFoundException($shipId);
+            $target = $this->planetRepository->find($targetPlanetId) ?? throw new PlanetNotFoundException($targetPlanetId);
+            $owner = $ship->getOwner();
+            if ($owner !== null) {
+                $duration = $this->planner->durationSeconds($ship->getPlanet(), $target, $owner, $ship->getEffectiveSpeed());
+            }
+            $this->plan($shipId, $targetPlanetId);
+        } catch (DomainException $e) {
+            $blocker = $e->getMessage();
+        }
+
+        return new ColonyFlightPreview($duration, $duration === null ? null : TickLength::ticksFor($duration), $blocker);
+    }
+
+    /**
+     * Prüft alles vor der ersten Änderung.
+     *
+     * @return array{Ship, Planet, Player, Planet, int, array<string, int>} Schiff, Abflugplanet, Spieler, Ziel, Flugdauer in Sekunden, Vorräte und Material
+     */
+    private function plan(ShipId $shipId, PlanetId $targetPlanetId): array
     {
         $ship = $this->shipRepository->find($shipId);
         if ($ship === null) {
@@ -79,67 +157,60 @@ readonly class ColonizePlanetCommandService
             throw new NotAColonyShipException($shipId, $ship->getType());
         }
 
-        $now = $this->clock->now();
-        if (!$ship->isReady($now)) {
+        if (!$ship->isReady($this->clock->now())) {
             throw new ShipNotReadyException($shipId);
         }
 
-        $dockedPlanet = $ship->getPlanet();
-        if ($dockedPlanet === null) {
+        $port = $ship->getPlanet();
+        $player = $ship->getOwner() ?? $port?->getPlayer();
+        // Fremde Planeten geben nichts ab.
+        if ($port === null || $player === null || !$port->isOwnedBy($player)) {
             throw new ColonyShipNotDockedException($shipId);
         }
 
-        $player = $dockedPlanet->getPlayer();
-        if ($player === null) {
-            // Liegeplatz ohne Player: gleicher Fehler wie "Schiff ist nicht angedockt".
-            throw new ColonyShipNotDockedException($shipId);
+        if ($this->tradeRouteRepository->findByShip($ship) !== null) {
+            throw new ShipAlreadyBoundException($shipId);
         }
 
-        $targetPlanet = $this->planetRepository->find($targetPlanetId);
-        if ($targetPlanet === null) {
+        $target = $this->planetRepository->find($targetPlanetId);
+        if ($target === null) {
             throw new PlanetNotFoundException($targetPlanetId);
         }
 
-        if ($targetPlanet->getPlayer() !== null) {
+        if ($target->getPlayer() !== null) {
             throw new PlanetAlreadyClaimedException($targetPlanetId);
         }
 
-        // T-101: Planet-Cap-Check (vor Pop-Transfer + Ship-Remove → State-Sicherheit)
+        $flights = $this->fleetRepository->findOutboundColonyFlights($player);
+        foreach ($flights as $flight) {
+            if ($flight->getTargetPlanet()?->getId()->equals($targetPlanetId) === true) {
+                throw new ColonyFlightAlreadyUnderwayException($targetPlanetId);
+            }
+        }
+
         $cap = $this->planetCapCalculator->compute($player);
-        $current = $this->planetCapCalculator->currentUsage($player);
+        $current = $this->planetCapCalculator->currentUsage($player) + count($flights);
         if ($current >= $cap) {
             throw new PlanetCapReachedException($current, $cap);
         }
 
-        // T-227: Vorräte und Baumaterial vom Heimatplaneten, nicht erzeugt, sonst gäbe es Gratis-Bestand.
-        // Geprüft vor jeder Änderung.
-        $source = $ship->getHomePlanet() ?? $dockedPlanet;
-        $provisions = $this->provisionsFor($targetPlanet);
-        foreach ($provisions as $resource => $required) {
+        $duration = $this->planner->durationSeconds($port, $target, $player, $ship->getEffectiveSpeed());
+        $ticks = TickLength::ticksFor($duration);
+        $this->tanks->assertCovered([$ship], $port, $player, $ticks);
+
+        $provisions = $this->provisionsFor($target);
+        foreach ($provisions as $resource => $amount) {
             $type = ResourceType::from($resource);
-            $available = $source->getResourceAmount($type);
+            // Tank und Vorräte kommen aus demselben Bestand.
+            $forTank = in_array($type, Ship::TANK_RESOURCES, true) ? max(0, $ticks - $ship->getSupply($type)) : 0;
+            $required = max(0, $amount - $ship->getColonySupply($type)) + $forTank;
+            $available = $port->getResourceAmount($type);
             if ($available < $required) {
                 throw new InsufficientColonyProvisionsException($type, $required, $available);
             }
         }
-        $this->stock->transfer($source, $targetPlanet, $provisions, $now);
 
-        // Target: Player claimt, Besatzung und Passagiere ziehen vom Heimatplaneten um.
-        $player->claimPlanet($targetPlanet);
-        $this->stock->settleShipPopulation($ship, $targetPlanet);
-
-        // T-150: Bubble-Exit-Trigger — ab dem 2. Planeten endet die Tutorial-Phase.
-        if ($player->getPlanets()->count() >= 2) {
-            $player->exitBubble();
-        }
-
-        // T-096: Lifetime-Counter
-        $player->recordPlanetColonized();
-
-        $this->em->remove($ship);
-        $this->em->flush();
-
-        return $targetPlanet;
+        return [$ship, $port, $player, $target, $duration, $provisions];
     }
 
     /**

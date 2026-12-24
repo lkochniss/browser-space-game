@@ -12,7 +12,7 @@ final class ColonyShipNotDockedException extends DomainException
     public function __construct(public readonly ShipId $shipId)
     {
         parent::__construct(sprintf(
-            'Colony-Ship "%s" has no home planet — cannot determine pop-source for colonization',
+            'Colony-Ship "%s" is not docked at one of your planets — only there it can load supplies for a colony',
             $shipId,
         ));
     }

@@ -261,20 +261,44 @@ class StockLedger implements ResetInterface
     }
 
     /**
-     * T-227: Planet → Planet (Vorräte der Siedler). Bucht alles oder wirft, ohne etwas zu
-     * ändern. Was am Ziel nicht ins Lager passt, verfällt.
+     * T-227, T-294: Vorräte und Baumaterial der Siedler, vom Abflugplaneten bis zu diesen Mengen
+     * aufgefüllt. Bucht alles oder wirft, ohne etwas zu ändern.
      *
-     * @param array<string, int> $amounts ResourceType-Wert => Menge
+     * @param array<string, int> $amounts ResourceType-Wert => Menge an Bord danach
      */
-    public function transfer(Planet $from, Planet $to, array $amounts, ?DateTimeImmutable $now): void
+    public function loadColonySupplies(Planet $from, Ship $ship, array $amounts): void
     {
+        $missing = [];
         foreach ($amounts as $value => $amount) {
+            $type = ResourceType::from($value);
             $this->requireNonNegative($amount);
-            $this->requireAvailable($value, $amount, $from->getResourceAmount(ResourceType::from($value)));
+            $missing[$value] = max(0, $amount - $ship->getColonySupply($type));
+            $this->requireAvailable($value, $missing[$value], $from->getResourceAmount($type));
         }
-        foreach ($amounts as $value => $amount) {
-            $this->debit($from, ResourceType::from($value), $amount);
-            $this->credit($to, ResourceType::from($value), $amount, $now);
+        foreach ($missing as $value => $amount) {
+            $type = ResourceType::from($value);
+            $this->debit($from, $type, $amount);
+            $ship->setColonySupply($type, $ship->getColonySupply($type) + $amount);
+        }
+    }
+
+    /** T-294: Gründung. Was am Ziel nicht ins Lager passt, verfällt. */
+    public function unloadColonySupplies(Ship $ship, Planet $colony, ?DateTimeImmutable $now): void
+    {
+        foreach ($ship->getColonySupplies() as $value => $amount) {
+            $type = ResourceType::from($value);
+            $ship->setColonySupply($type, 0);
+            $this->credit($colony, $type, $amount, $now);
+        }
+    }
+
+    /** T-294: Zurück vom abgebrochenen Flug. Was nicht ins Lager passt, bleibt an Bord. */
+    public function returnColonySupplies(Ship $ship, Planet $port, ?DateTimeImmutable $now): void
+    {
+        foreach ($ship->getColonySupplies() as $value => $amount) {
+            $type = ResourceType::from($value);
+            $returned = $this->credit($port, $type, $port->maxAddableQuantity($type, $amount, $now), $now);
+            $ship->setColonySupply($type, $amount - $returned);
         }
     }
 

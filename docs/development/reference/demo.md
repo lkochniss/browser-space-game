@@ -144,7 +144,7 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
 |--------|-------------------------|
 | Status | `PlayerStatusService` (Planet, Resources, Belegung je Lagerart, Lagergrenzen der vorhandenen oder eingestellten Rohstoffe, Pop, Buildings, [Versorgungswarnungen](population.md#versorgungswarnung-t-259), diese auch nach `Tick Forward`); Ships, Fleets, POIs liest der Command noch aus den Repositories |
 | **Goals** (T-082c) | `DemoGoalChecker` — 5 Mini-Quests mit ✓/✗ |
-| Galaxy Overview | `SolarSystemRepository` filterd auf entdeckte (T-018) |
+| Galaxy Overview | `SolarSystemRepository` filterd auf entdeckte (T-018), mit Schritten ab der Heimat (T-293) |
 | Cancel Build | `CancelBuildCommand` |
 | Demolish Building | `DemolishBuildingCommand`; fertig beim nächsten Tick nach Ablauf (T-261) |
 | Lagergrenzen | `SetStorageLimitCommand`: Planet, Rohstoff, dann 0 bis 100 % (T-257) |
@@ -157,7 +157,8 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
 | Create/Move/Disband Fleet | `Create/Move/DisbandFleetCommand`. Status zeigt je Schiff, auch unterwegs, Tank und Reichweite in Ticks |
 | Load/Unload Cargo | `Load/UnloadCargoCommand` |
 | Start/Stop Salvage | `Start/StopSalvageCommand` (polymorph: Asteroid + Debris) |
-| Colonize Planet | `ColonizePlanetCommand` |
+| Colonize Planet | `ColonizePlanetCommand`; die Zielauswahl zeigt je Planet Flugzeit und Ablehnungsgrund (T-294) |
+| Abort Colony Flight | `AbortColonyFlightCommand` (T-294) |
 | **Tick Forward** | Choice 15min/1h/4h/1d/custom → `TimeAdvanceService::advance()` (siehe [tick.md](tick.md)): ein Tick je 15 Minuten, höchstens 7 Tage auf einmal. Die Ausgabe nennt `Ticks: N` |
 | **Export Log** (T-082d) | Zeigt Pfad + letzte 20 Action-Log-Einträge auf stdout |
 | **Forschung** (T-025) | Cost+Duration-Preview je Node; ein laufendes Research mit ETA; bei Abschluss Level++ |

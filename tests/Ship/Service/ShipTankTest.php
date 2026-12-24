@@ -133,7 +133,7 @@ final class ShipTankTest extends IntegrationTestCase
 
     public function test_a_flight_beyond_the_range_is_rejected_and_changes_nothing(): void
     {
-        // Heute dauert kein Flug länger als 27 Ticks, hier 49.
+        // Kein Flug zwischen den Systemen dauert genau 49 Ticks.
         $config = $this->createStub(FleetMovementConfig::class);
         $config->method('computeDurationSeconds')->willReturn(48 * 900 + 1);
         self::getContainer()->set(FleetMovementConfig::class, $config);
@@ -256,7 +256,7 @@ final class ShipTankTest extends IntegrationTestCase
         $this->move($fleet, $this->home);
     }
 
-    /** Mit einem großen Transporter dauert ein Flug zwischen Systemen 27 Ticks, der kleine schafft 48. */
+    /** Mit einem großen Transporter dauert ein Schritt 40 Ticks, der kleine schafft 48. */
     public function test_range_of_the_smallest_ship_must_cover_the_way_back_from_another_system(): void
     {
         $this->em->persist(PlayerResearch::generate($this->player, 'ftl_hyperdrive', 1));
@@ -270,14 +270,14 @@ final class ShipTankTest extends IntegrationTestCase
         $fleet = $this->fleet($small, $large);
 
         $message = $this->rejection(fn () => $this->move($fleet, $free), FlightOutOfRangeException::class);
-        self::assertStringContainsString('54 ticks including 27 for the way back', $message);
+        self::assertStringContainsString('80 ticks including 40 for the way back', $message);
         $this->assertStillDocked($fleet, $small);
 
         // Eine eigene Kolonie dort ist ein Zwischenstopp.
         $this->player->claimPlanet($free);
         $this->move($fleet, $free);
         $this->arrive($fleet);
-        self::assertSame([21, 21, 21], $this->tank($small));
+        self::assertSame([8, 8, 8], $this->tank($small));
     }
 
     /** Das Ziel geht während des Flugs verloren: niemand stirbt, der Resttank entscheidet über den Heimweg. */
@@ -419,7 +419,7 @@ final class ShipTankTest extends IntegrationTestCase
 
         self::assertFalse($ship->isSalvaging());
         self::assertSame(0, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
-        self::assertSame([96, 96, 96], $this->tank($ship));
+        self::assertSame([144, 144, 144], $this->tank($ship));
     }
 
     public function test_a_route_waits_unloaded_until_the_flight_is_covered(): void

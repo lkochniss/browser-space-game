@@ -48,9 +48,9 @@ final class ShipTest extends TestCase
             'generic' => 96,
             'colony_ship' => 96,
             'transport_small' => 48,
-            'transport_medium' => 96,
+            'transport_medium' => 144,
             'transport_large' => 192,
-            'salvage' => 96,
+            'salvage' => 144,
         ], $ranges);
     }
 

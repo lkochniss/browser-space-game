@@ -32,6 +32,7 @@ use App\Fleet\Command\MoveFleetCommand;
 use App\Fleet\Exception\InterSystemTravelLockedException;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\Service\FlightPlanner;
+use App\Fleet\ValueObject\ColonyFlight;
 use App\Fleet\ValueObject\FleetStatus;
 use App\GameState\Service\PlayerStatusService;
 use App\GameState\Service\StorageShortfallService;
@@ -46,10 +47,12 @@ use App\POI\Model\Nebula;
 use App\POI\Model\SpaceStation;
 use App\POI\Model\Wormhole;
 use App\POI\Repository\PoiRepository;
+use App\Planet\Command\AbortColonyFlightCommand;
 use App\Planet\Command\ColonizePlanetCommand;
 use App\Planet\Command\SetStorageLimitCommand;
 use App\Planet\Exception\InvalidStorageLimitException;
 use App\Planet\Repository\PlanetRepository;
+use App\Planet\Service\ColonizePlanetCommandService;
 use App\Probe\Service\ProbeCostConfig;
 use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
@@ -150,6 +153,7 @@ class InteractiveDemoCommand extends Command
         private readonly StorageShortfallService $storageShortfalls,
         private readonly DiscardChanges $discardChanges,
         private readonly FlightPlanner $flightPlanner,
+        private readonly ColonizePlanetCommandService $colonize,
     ) {
         parent::__construct();
     }
@@ -239,6 +243,7 @@ class InteractiveDemoCommand extends Command
                     'Start Salvage' => $this->startSalvage($io, $player),
                     'Stop Salvage' => $this->stopSalvage($io, $player),
                     'Colonize Planet' => $this->colonizePlanet($io, $player),
+                    'Abort Colony Flight' => $this->abortColonyFlight($io, $player),
                     'Tick Forward (advance time)' => $this->tickForward($io, $player),
                     'Forschung' => $this->doResearch($io, $player),
                     'Crew: Train Captain' => $this->trainCaptain($io, $player),
@@ -347,6 +352,7 @@ class InteractiveDemoCommand extends Command
             'Start Salvage',
             'Stop Salvage',
             'Colonize Planet',
+            'Abort Colony Flight',
             'Tick Forward (advance time)',
             'Forschung',
             'Crew: Train Captain',
@@ -479,6 +485,13 @@ class InteractiveDemoCommand extends Command
             } catch (InterSystemTravelLockedException) {
                 $extra .= ' [no way home without ftl_hyperdrive]';
             }
+            if ($ship->getColonySupplies() !== []) {
+                $supplies = [];
+                foreach ($ship->getColonySupplies() as $resource => $amount) {
+                    $supplies[] = sprintf('%s=%d', $resource, $amount);
+                }
+                $extra .= sprintf(' [colony supplies %s]', implode(', ', $supplies));
+            }
             // Abgebucht wird bei der Ankunft, angezeigt wird der Stand von jetzt.
             $flown = $fleet?->isInTransit() === true ? $fleet->getFlownTicks($now) : 0;
             $shipLines[] = sprintf(
@@ -507,7 +520,12 @@ class InteractiveDemoCommand extends Command
                 if ($f->isInTransit() && $f->getArrivedAt() !== null) {
                     $statusInfo .= sprintf(' (arrives %s)', $f->getArrivedAt()->format('Y-m-d H:i:s'));
                 }
-                $io->text(sprintf('  Fleet %s [%s] ships=%d', $f->getId(), $statusInfo, $f->getShips()->count()));
+                $mission = match ($f->getColonyFlight()) {
+                    ColonyFlight::OUTBOUND => sprintf(' — will found a colony on %s', $f->getTargetPlanet()?->getId()),
+                    ColonyFlight::RETURNING => sprintf(' — colony ship returning to %s, target was not free or flight aborted', $f->getTargetPlanet()?->getId()),
+                    null => '',
+                };
+                $io->text(sprintf('  Fleet %s [%s] ships=%d%s', $f->getId(), $statusInfo, $f->getShips()->count(), $mission));
             }
         }
 
@@ -663,7 +681,7 @@ class InteractiveDemoCommand extends Command
             $planets = $system->getPlanets()->toArray();
             $pois = $this->poiRepository->findBySolarSystem($system);
 
-            $io->text(sprintf('<info>System</info> %s [%s]', $system->getName(), $system->getId()));
+            $io->text(sprintf('<info>System</info> %s [%s]%s', $system->getName(), $system->getId(), $this->distanceLabel($player, $system)));
 
             // Planets
             foreach ($planets as $planet) {
@@ -1307,6 +1325,7 @@ class InteractiveDemoCommand extends Command
             $shipChoices[$s->getId()->__toString()] = sprintf('%s (on %s)', $s->getId(), $s->getPlanet()?->getId());
         }
         $shipIdStr = $io->choice('Colony-Ship', $shipChoices);
+        $shipId = new \App\Ship\ValueObject\ShipId($shipIdStr);
 
         // Unclaimed Planets
         $allPlanets = $this->planetRepository->findAll();
@@ -1319,7 +1338,17 @@ class InteractiveDemoCommand extends Command
 
         $targetChoices = [];
         foreach ($unclaimed as $p) {
-            $targetChoices[$p->getId()->__toString()] = sprintf('%s (%s)', $p->getId(), $p->getSolarSystem()?->getName() ?? '?');
+            $preview = $this->colonize->preview($shipId, $p->getId());
+            $targetChoices[$p->getId()->__toString()] = sprintf(
+                '%s (%s, %s) — %s%s',
+                $p->getId(),
+                $p->getSolarSystem()?->getName() ?? '?',
+                $p->getType()->value,
+                $preview->durationSeconds === null
+                    ? 'no flight'
+                    : sprintf('flight %d h %02d min, %d ticks', intdiv($preview->durationSeconds, 3600), intdiv($preview->durationSeconds % 3600, 60), $preview->ticks),
+                $preview->blocker === null ? '' : sprintf(' [not possible: %s]', $preview->blocker),
+            );
         }
         $targetIdStr = $io->choice('Target Planet', $targetChoices);
 
@@ -1327,13 +1356,55 @@ class InteractiveDemoCommand extends Command
             'ship_id' => $shipIdStr,
             'target_planet_id' => $targetIdStr,
         ];
-        $this->bus->dispatch(new ColonizePlanetCommand(
-            shipId: new \App\Ship\ValueObject\ShipId($shipIdStr),
+        $fleet = $this->bus->dispatch(new ColonizePlanetCommand(
+            shipId: $shipId,
             targetPlanetId: new \App\Planet\ValueObject\PlanetId($targetIdStr),
         ));
-        $io->success(sprintf('Colonized %s.', $targetIdStr));
+        $io->success(sprintf(
+            'Colony ship on its way to %s — the colony is founded on arrival at %s.',
+            $targetIdStr,
+            $fleet->getArrivedAt()?->format('Y-m-d H:i:s'),
+        ));
 
         return true;
+    }
+
+    private function abortColonyFlight(SymfonyStyle $io, Player $player): bool
+    {
+        $choices = [];
+        foreach ($this->fleetRepository->findOutboundColonyFlights($player) as $fleet) {
+            $choices[(string) $fleet->getId()] = sprintf(
+                '%s (to %s, arrives %s)',
+                $fleet->getId(),
+                $fleet->getTargetPlanet()?->getId(),
+                $fleet->getArrivedAt()?->format('Y-m-d H:i:s'),
+            );
+        }
+        if ($choices === []) {
+            $io->note('No colony ship on its way to a planet.');
+
+            return true;
+        }
+
+        $fleetId = $io->choice('Colony flight', $choices);
+        $this->lastActionParams = ['fleet_id' => $fleetId];
+        $fleet = $this->bus->dispatch(new AbortColonyFlightCommand($player->getId(), new \App\Fleet\ValueObject\FleetId($fleetId)));
+        $io->success(sprintf('Colony ship returns with its load — back at %s.', $fleet->getArrivedAt()?->format('Y-m-d H:i:s')));
+
+        return true;
+    }
+
+    /** T-293 */
+    private function distanceLabel(Player $player, SolarSystem $system): string
+    {
+        foreach ($player->getPlanets() as $planet) {
+            $home = $planet->isHomePlanet() ? $planet->getSolarSystem() : null;
+            if ($home !== null) {
+                return $home->getId()->equals($system->getId()) ? ' — home' : sprintf(' — %d step(s) from home', $home->stepsTo($system));
+            }
+        }
+
+        return '';
     }
 
     private function tickForward(SymfonyStyle $io, Player $player): bool

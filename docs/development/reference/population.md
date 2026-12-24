@@ -168,7 +168,7 @@ Alle Änderungen laufen über `StockLedger` ([resources.md](resources.md#bestand
 | Aussteigen am Heimatplaneten | wird frei, die Gesamtzahl bleibt gleich |
 | Aussteigen anderswo (Planet, Station) | dort +n, am Heimatplaneten −n gebunden und gesamt |
 | Ziel voll | aufgenommen wird bis zum Bevölkerungslimit, der Rest bleibt an Bord. Lagerplatz spielt keine Rolle (T-257) |
-| Kolonisation | Besatzung und Passagiere ziehen vom Heimatplaneten ans Ziel, samt Vorräten und Baumaterial ([ships.md](ships.md#kolonisation-t-014)) |
+| Kolonisation | Besatzung und Passagiere ziehen bei Ankunft vom Heimatplaneten ans Ziel, Vorräte und Baumaterial kommen vom Abflugplaneten ([ships.md](ships.md#kolonisation-t-014)) |
 
 Hat der Heimatplanet durch Hunger schon weniger Gebundene, wird nur so viel freigegeben, wie noch da ist.
 

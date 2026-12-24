@@ -7,6 +7,7 @@ namespace App\Tests\Planet\Command;
 use App\Building\Command\BuildBuildingCommand;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandBusInterface;
+use App\Fleet\Service\FleetArrivalService;
 use App\Planet\Exception\InsufficientColonyProvisionsException;
 use App\Planet\ValueObject\PlanetSize;
 use App\Planet\ValueObject\PlanetType;
@@ -30,6 +31,8 @@ use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
+use App\SolarSystem\Model\SolarSystem;
+use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
 use DateTimeImmutable;
 
@@ -52,7 +55,7 @@ final class ColonizePlanetCommandTest extends IntegrationTestCase
             shipReady: true,
         );
 
-        $this->bus->dispatch(new ColonizePlanetCommand($ship->getId(), $target->getId()));
+        $this->colonize($ship, $target);
 
         $this->em->clear();
 
@@ -81,7 +84,7 @@ final class ColonizePlanetCommandTest extends IntegrationTestCase
             shipType: ShipType::COLONY_SHIP,
             shipReady: true,
         );
-        $this->bus->dispatch(new ColonizePlanetCommand($ship->getId(), $target->getId()));
+        $this->colonize($ship, $target);
 
         self::getContainer()->get(TimeAdvanceService::class)->advance($player->getId(), 900);
         $this->em->clear();
@@ -99,7 +102,7 @@ final class ColonizePlanetCommandTest extends IntegrationTestCase
             shipReady: true,
             target: Planet::generatePlanet(PlanetId::generate(), PlanetType::DESERT, PlanetSize::TINY),
         );
-        $this->bus->dispatch(new ColonizePlanetCommand($ship->getId(), $target->getId()));
+        $this->colonize($ship, $target);
 
         foreach ([BuildingType::HUB, BuildingType::WATER_RECLAIMER, BuildingType::AGRI_DOME] as $type) {
             $this->bus->dispatch(new BuildBuildingCommand($target->getId(), $type));
@@ -237,7 +240,7 @@ final class ColonizePlanetCommandTest extends IntegrationTestCase
         );
         self::assertTrue($player->isInBubble(), 'Player startet in BUBBLE');
 
-        $this->bus->dispatch(new ColonizePlanetCommand($ship->getId(), $target->getId()));
+        $this->colonize($ship, $target);
 
         $this->em->clear();
         $reloaded = $this->em->find(\App\Player\Model\Player::class, $player->getId());
@@ -293,6 +296,12 @@ final class ColonizePlanetCommandTest extends IntegrationTestCase
         self::assertNotNull($repo->find($ship->getId()));
     }
 
+    private function colonize(Ship $ship, Planet $target): void
+    {
+        $fleet = $this->bus->dispatch(new ColonizePlanetCommand($ship->getId(), $target->getId()));
+        self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets($fleet->getArrivedAt());
+    }
+
     /**
      * @return array{Player, Planet, Planet, Ship}
      */
@@ -313,6 +322,7 @@ final class ColonizePlanetCommandTest extends IntegrationTestCase
         // ... und das Baumaterial ihrer Versorger
         (new StockLedger())->credit($home, ResourceType::IRON_ORE, 700, null);
         (new StockLedger())->credit($home, ResourceType::COAL, 25, null);
+        (new StockLedger())->credit($home, ResourceType::OXYGEN, 3, null);
         $home->getPopulation()->grow($popHomeTotal);
         if ($popHomeAssigned > 0) {
             $home->getPopulation()->assign($popHomeAssigned);
@@ -320,6 +330,10 @@ final class ColonizePlanetCommandTest extends IntegrationTestCase
 
         // Target ist ein un-claimed Planet, in keinem Player
         $target ??= Planet::generatePlanet(PlanetId::generate());
+        $system = SolarSystem::generate(SolarSystemId::generate());
+        $system->addPlanet($home);
+        $system->addPlanet($target);
+        $this->em->persist($system);
 
         $ship = new Ship(
             id: ShipId::generate(),

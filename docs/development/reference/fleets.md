@@ -30,13 +30,21 @@ am Ende des Sprungs auf ([tick.md](tick.md#welt-ticks-t-209)):
 
 - Sucht alle Fleets mit `IN_TRANSIT && arrivedAt <= $now`
 - Pro Fleet: setzt Status=DOCKED, dockt alle Ships an `targetPlanet`, bucht die Ticks des Flugs vom Tank ab (T-287), originPlanet = targetPlanet
+- Flotten mit `colonyFlight` gründen bei Ankunft eine Kolonie oder kehren um (T-294, [ships.md](ships.md#kolonisation-t-014))
 - Returns Anzahl resolved
 
 ## Travel-Duration
 
 `FleetMovementConfig::computeDuration(originPlanet, targetPlanet, ships)`:
 - Slowest-Ship-Speed = MIN über alle Ship-Type-Speeds (T-017)
-- Distance: aktuell konstant per Inter-System-Hop (Foundation, T-160 macht echte Galaxy-Map)
+- Grundzeit: 30 min im selben System, sonst 6 h je Schritt (T-293), geteilt durch das Tempo
+- Schritte = `SolarSystem::stepsTo()`: größerer Unterschied von `positionX` und `positionY`, schräg zählt wie gerade,
+  zwischen zwei Systemen mindestens 1 (auch ohne Position)
+
+Die Karte legt `SystemPlacementService` an: Die fremden Systeme einer neuen Galaxie bilden eine Kette, das n-te liegt n Schritte von
+der Heimat und 1 Schritt vom vorigen. Bei 5 Systemen also 1, 2, 3 und 4 Schritte. Jedes ist damit über Kolonien erreichbar, auch
+wenn eines dazwischen ausfällt. Eine weitere Galaxie beginnt 2 Schritte rechts vom äußersten System. Alte Spielstände bekommen die Positionen einmal beim Laden
+(`DemoSession`): besiedelte Systeme zuerst, dann solche mit Schiffen, laufende Flüge behalten ihre Ankunftszeit.
 
 ## Wormhole-Travel-Shortcut (T-017b)
 
@@ -60,7 +68,9 @@ Treibstoff-Multiplier ×5 (T-066), Nebel-Detection-Hook (T-074).
 - `src/Fleet/ValueObject/{FleetId,FleetStatus}.php`
 - `src/Fleet/Command/{CreateFleet,MoveFleet,DisbandFleet}Command.php` + Handler
 - `src/Fleet/Service/FlightPlanner.php` (Flugdauer mit FTL und Wormhole, Weg zum nächsten eigenen Planeten)
-- `src/Fleet/Service/FleetMovementConfig.php` (Speed pro ShipType, Distance-Stub)
+- `src/Fleet/Service/FleetMovementConfig.php` (Grundzeit nach Schritten)
+- `src/Fleet/ValueObject/ColonyFlight.php` (OUTBOUND, RETURNING)
+- `src/SolarSystem/Service/SystemPlacementService.php` (Positionen der Systeme)
 - `src/Fleet/Service/FleetArrivalService.php` (Tick-Resolver, public, vom Demo-CLI/T-044 gerufen)
 
 ## Cross-Domain

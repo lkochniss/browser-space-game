@@ -22,7 +22,7 @@ Planet, nicht am Player.
 
 Newbie-Schutz: jeder Player startet in `PlayerBubbleStatus::BUBBLE` und
 verlässt diese Tutorial-Phase automatisch, sobald er den 2. Planeten
-koloniert hat (`ColonizePlanetCommandService::exitBubble()`).
+koloniert hat (`ColonyFlightService::arrive()`).
 
 Foundation-Flag: bestehende Services können `$player->isInBubble()` lesen.
 Skip-Effekte (Pirate-Spawn, Auction, Galaxy-Map-Filter, Notifications) und
@@ -58,7 +58,7 @@ Overengineering für 3 ints):
 | Counter | Hook |
 |---------|------|
 | `statsBuildingsBuilt` | `BuildBuildingCommandService` nach Erfolg (Initial-Build, nicht Upgrade) |
-| `statsPlanetsColonized` | `ColonizePlanetCommandService` nach Erfolg |
+| `statsPlanetsColonized` | `ColonyFlightService` bei Ankunft |
 | `statsShipsBuilt` | `BuildShipCommandService` nach Erfolg |
 
 Migration `Version20260622000006`. Tick-basierte Counter (Resource-Mining-Total),
@@ -90,8 +90,8 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
 |-----|------|
 | Gebäude, sofort fertig | HQ L1, HUB L1, IRON_MINE L5 (T-266) |
 | Bevölkerung | 50 (Obergrenze 225) |
-| Bestand | 300 IRON_ORE, 100 WATER / FOOD / OXYGEN, COAL / COPPER_ORE / SILICON / ALUMINUM_ORE / TITANIUM_ORE 0 |
-| Vorkommen | 3.504.000 IRON_ORE, 5.256.000 COAL, 2.803.200 COPPER_ORE, 2.102.400 SILICON, klein: 280.320 ALUMINUM_ORE, 140.160 TITANIUM_ORE (siehe [planets.md](planets.md#laufzeit-der-vorkommen-t-255)) |
+| Bestand | 300 IRON_ORE, 100 WATER / FOOD / OXYGEN, COAL / COPPER_ORE / SILICON / ALUMINUM_ORE / TITANIUM_ORE / URANIUM_ORE 0 |
+| Vorkommen | 3.504.000 IRON_ORE, 5.256.000 COAL, 2.803.200 COPPER_ORE, 2.102.400 SILICON, klein: 280.320 ALUMINUM_ORE, 140.160 TITANIUM_ORE, 70.080 URANIUM_ORE (T-292, siehe [planets.md](planets.md#laufzeit-der-vorkommen-t-255)) |
 
 - Die 300 IRON_ORE reichen für `water_reclaimer`, `agri_dome` und `atmospheric_processor` (je 100). Diese
   baut der Spieler selbst. Ohne sie ist der Startvorrat nach etwa 12 Ticks verbraucht.
@@ -109,11 +109,11 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
 - Die Vorkommen reichen für Jahre (T-255) und sind im Einstieg kein Engpass.
 - **Bekannte Lücke:** Der Weg ist eng. Nachgespielt ist er mit zwei Wasser- und zwei Nahrungsgebäuden. Ein Depot ist
   nicht nötig: Wasser und Nahrung haben eigene Lager (T-257), und jedes Erz füllt höchstens
-  16 % des Schüttgutlagers (sechs Vorkommen, T-262) ([Grenze je Rohstoff](buildings.md#grenze-je-rohstoff)). Dort pausiert die Mine,
+  16 % des Schüttgutlagers (sechs Vorkommen, T-262; Uran 4 %, T-292) ([Grenze je Rohstoff](buildings.md#grenze-je-rohstoff)). Dort pausiert die Mine,
   das Vorkommen bleibt erhalten (T-213).
 - Die Kohlemine braucht `basic_mining`. Das `RESEARCH_LAB` L1 (200 IRON_ORE) und die Forschung (100 IRON_ORE)
   sind aus dem Startvorrat bzw. der Eisenförderung bezahlbar (T-251).
-- Spielstände von vorher werden nicht nachgerüstet.
+- Spielstände von vorher werden nicht nachgerüstet, außer mit Uran ([planets.md](planets.md#laufzeit-der-vorkommen-t-255)).
 
 ### Weg zur zweiten Kolonie (T-262)
 

@@ -6,6 +6,7 @@ namespace App\Fleet\Model;
 
 use App\Common\Doctrine\Type\FleetIdType;
 use App\Fleet\Repository\FleetRepository;
+use App\Fleet\ValueObject\ColonyFlight;
 use App\Fleet\ValueObject\FleetId;
 use App\Fleet\ValueObject\FleetStatus;
 use App\Planet\Model\Planet;
@@ -35,6 +36,10 @@ class Fleet
     /** @var Collection<int, Ship> */
     #[ORM\OneToMany(targetEntity: Ship::class, mappedBy: 'fleet')]
     private Collection $ships;
+
+    /** T-294: NULL für alle Flüge, die keine Kolonie gründen sollen. */
+    #[ORM\Column(name: 'colony_flight', type: 'string', length: 16, enumType: ColonyFlight::class, nullable: true)]
+    private ?ColonyFlight $colonyFlight = null;
 
     public function __construct(
         #[ORM\Id]
@@ -83,6 +88,16 @@ class Fleet
     public function setStatus(FleetStatus $status): void
     {
         $this->status = $status;
+    }
+
+    public function getColonyFlight(): ?ColonyFlight
+    {
+        return $this->colonyFlight;
+    }
+
+    public function setColonyFlight(?ColonyFlight $colonyFlight): void
+    {
+        $this->colonyFlight = $colonyFlight;
     }
 
     public function getOriginPlanet(): ?Planet

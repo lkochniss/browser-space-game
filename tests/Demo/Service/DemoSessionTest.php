@@ -28,6 +28,7 @@ use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Repository\SolarSystemRepository;
+use App\SolarSystem\Service\SystemPlacementService;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tick\Service\TimeAdvanceService;
 use App\Tick\Service\WorldTickStore;
@@ -155,6 +156,7 @@ final class DemoSessionTest extends IntegrationTestCase
             $container->get(ClockInterface::class),
             $container->get(WorldTickStore::class),
             new HomeSystemPlanetService(),
+            self::getContainer()->get(SystemPlacementService::class),
             'test',
         );
 
@@ -432,7 +434,7 @@ final class DemoSessionTest extends IntegrationTestCase
         // 5.000 Grundlager + 3 Stufen + HQ 25 + Eisenmine 250
         self::assertSame(8275, $planet->getStorageVolumeCapacity(StorageKind::BULK, new DateTimeImmutable()));
         self::assertSame(2000, $planet->getStorageVolumeCapacity(StorageKind::WATER_TANK));
-        // Vorgabe bei sechs Vorkommen (T-262)
+        // Vorgabe bei sechs Vorkommen (T-262), Uran nimmt nur 4 % (T-292)
         self::assertSame(16, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
         self::assertFalse($planet->hasCustomStorageLimit(ResourceType::IRON_ORE));
         // Ein zweites Laden ändert nichts mehr
@@ -497,6 +499,7 @@ final class DemoSessionTest extends IntegrationTestCase
             self::getContainer()->get(ClockInterface::class),
             self::getContainer()->get(WorldTickStore::class),
             new HomeSystemPlanetService(),
+            self::getContainer()->get(SystemPlacementService::class),
             $env,
         );
 
