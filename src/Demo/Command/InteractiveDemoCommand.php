@@ -1611,7 +1611,7 @@ class InteractiveDemoCommand extends Command
             $current = $this->playerResearchRepository->findOneByPlayerAndSlug($player, $node->slug);
             $currentLevel = $current?->getLevel() ?? 0;
 
-            if ($currentLevel >= $node->maxLevel) {
+            if (!$node->allowsLevel($currentLevel + 1)) {
                 $choices[$node->slug] = sprintf('%s [MAX %d]', $node->slug, $node->maxLevel);
                 continue;
             }

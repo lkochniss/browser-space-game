@@ -19,6 +19,13 @@ Die Schritte zählen ab dem letzten eigenen [[Planet]]en, von dem das Schiff ges
 
 ## Effizienz
 
-Für jede der beiden Antriebsarten gibt es eine eigene Forschung mit 10 Stufen. Jede Stufe macht Flüge 3 % schneller. Der Verbrauch sinkt anfangs kaum: 0,2 % auf Stufe 1, 5 % auf Stufe 5, 20 % auf Stufe 10.
+Für jede der beiden Antriebsarten gibt es eine eigene Forschung ohne Stufengrenze. Jede Stufe macht Flüge schneller und sparsamer, aber jede weitere bringt weniger:
 
-Die ersten Stufen sind billig, jede weitere kostet und dauert doppelt so viel. Die letzten sind ein Ziel für viele Tage und brauchen größere Lager. Ein Schiff im Flug behält Ankunft und Verbrauch vom Start.
+| Stufe | 1 | 5 | 10 | 20 | 50 |
+|-------|---|---|----|----|----|
+| schneller | 4 % | 18 % | 30 % | 47 % | 69 % |
+| weniger Verbrauch | 0,3 % | 8 % | 20 % | 32 % | 38 % |
+
+Doppelt so schnell oder 40 % sparsamer wird ein Antrieb nie, egal wie weit du forschst. Jeder Flug kostet mindestens 1 von jedem Vorrat.
+
+Die ersten Stufen sind billig, jede weitere kostet und dauert das 1,6-Fache der vorigen. Hohe Stufen sind ein Ziel für viele Tage und brauchen viele Lager. Ein Schiff im Flug behält Ankunft und Verbrauch vom Start.

@@ -12,7 +12,9 @@ use App\Research\Model\ResearchNode;
  * Formel:
  *   effectiveDuration = baseDuration × levelMultiplier(targetLevel) ÷ labSpeedMultiplier(effectiveLab)
  *
- * - levelMultiplier:  2^(targetLevel - 1)  → L1 = 1×, L2 = 2×, L3 = 4×, ... (analog Buildings)
+ * - levelMultiplier:  node.levelGrowth^(targetLevel - 1)
+ *      Standard 2 → L1 = 1×, L2 = 2×, L3 = 4×, ... (analog Buildings)
+ *      T-297, Forschung ohne Stufengrenze: 1,6
  * - labSpeedMultiplier: stetig steigend mit Lab-Level via Exponentialfunktion:
  *      L1 = 1.00× (no boost)
  *      L2 = 1.18× (-15%)
@@ -24,7 +26,7 @@ use App\Research\Model\ResearchNode;
  *
  * T-025c Opt-In-Multi-Lab-Cost (ersetzt T-025b Auto-Aggregator):
  *
- *   baseScaled       = node.resourceCostBase × 2^(targetLevel - 1)
+ *   baseScaled       = node.resourceCostBase × levelMultiplier
  *   N                = count(boosterLvls)
  *   mismatchPenalty  = sum( max(0, primaryLvl - boosterLvl)² )  // asymmetrisch
  *   costMultiplier   = 1 + (FLAT_BOOSTER_COST × N) + (MISMATCH_PENALTY × mismatchPenalty)
@@ -45,16 +47,19 @@ class ResearchDurationConfig
     /** T-025c D2 — quadratische Mismatch-Penalty pro Level-Lücke (Primary − Booster). */
     public const MISMATCH_PENALTY = 0.02;
 
+    /** T-297: 100 Jahre. Darüber lägen Ablaufzeiten außerhalb dessen, was die Datenbank speichert. */
+    public const MAX_DURATION_SECONDS = 3_153_600_000;
+
     public function durationSeconds(ResearchNode $node, int $targetLevel, float $effectiveLabLevel): int
     {
         if ($effectiveLabLevel < 1.0) {
             // Lab fehlt — wird vom Service vor Aufruf abgefangen; Fallback = Default-Lab-Speed
             $effectiveLabLevel = 1.0;
         }
-        $levelMultiplier = 2 ** ($targetLevel - 1);
+        $levelMultiplier = $this->levelMultiplier($node, $targetLevel);
         $labSpeed = pow(1.18, $effectiveLabLevel - 1);
 
-        return (int) ceil($node->baseDurationSeconds * $levelMultiplier / $labSpeed);
+        return (int) min(self::MAX_DURATION_SECONDS, ceil($node->baseDurationSeconds * $levelMultiplier / $labSpeed));
     }
 
     /**
@@ -70,7 +75,7 @@ class ResearchDurationConfig
         int $primaryLvl = 1,
         array $boosterLvls = [],
     ): array {
-        $levelMultiplier = 2 ** ($targetLevel - 1);
+        $levelMultiplier = $this->levelMultiplier($node, $targetLevel);
 
         $n = count($boosterLvls);
         $mismatchPenalty = 0;
@@ -82,9 +87,17 @@ class ResearchDurationConfig
 
         $scaled = [];
         foreach ($node->resourceCostBase as $resourceVal => $amount) {
-            $scaled[$resourceVal] = (int) ceil($amount * $levelMultiplier * $costMultiplier);
+            // T-297: Bei sehr hohen Stufen sättigen statt überzulaufen.
+            $units = ceil($amount * $levelMultiplier * $costMultiplier);
+            $scaled[$resourceVal] = $units >= PHP_INT_MAX ? PHP_INT_MAX : (int) $units;
         }
 
         return $scaled;
+    }
+
+    private function levelMultiplier(ResearchNode $node, int $targetLevel): float
+    {
+        // Gerundet, sonst wird aus 900 × 1,6² durch den Gleitkommafehler 2305 statt 2304.
+        return round($node->levelGrowth ** ($targetLevel - 1), 9);
     }
 }

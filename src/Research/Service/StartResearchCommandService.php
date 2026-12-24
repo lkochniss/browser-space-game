@@ -107,8 +107,8 @@ readonly class StartResearchCommandService implements PlayerResearchLookup
         $current = $this->playerResearchRepository->findOneByPlayerAndSlug($player, $nodeSlug);
         $currentLevel = $current?->getLevel() ?? 0;
         $targetLevel = $currentLevel + 1;
-        if ($targetLevel > $node->maxLevel) {
-            throw new MaxLevelReachedException($nodeSlug, $node->maxLevel);
+        if (!$node->allowsLevel($targetLevel)) {
+            throw new MaxLevelReachedException($nodeSlug, (int) $node->maxLevel);
         }
 
         // 7. Prerequisites (T-170 polymorph)

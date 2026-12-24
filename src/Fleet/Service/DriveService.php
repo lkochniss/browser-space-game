@@ -15,7 +15,7 @@ use App\Ship\ValueObject\PropulsionType;
  */
 readonly class DriveService
 {
-    /** Forschungen mit `Drive::MAX_EFFICIENCY` Stufen, siehe `ResearchTree`. */
+    /** T-297: Forschungen ohne Stufengrenze, siehe `ResearchTree`. */
     public const SYSTEM_EFFICIENCY = 'propulsion_efficiency';
     public const INTERSTELLAR_EFFICIENCY = 'ftl_efficiency';
 
@@ -44,11 +44,9 @@ readonly class DriveService
             }
         }
 
-        $efficiency = static fn (string $slug): int => min(Drive::MAX_EFFICIENCY, $levels[$slug] ?? 0);
-
         return new Drives(
-            new Drive($system, $efficiency(self::SYSTEM_EFFICIENCY)),
-            $interstellar === null ? null : new Drive($interstellar, $efficiency(self::INTERSTELLAR_EFFICIENCY)),
+            new Drive($system, $levels[self::SYSTEM_EFFICIENCY] ?? 0),
+            $interstellar === null ? null : new Drive($interstellar, $levels[self::INTERSTELLAR_EFFICIENCY] ?? 0),
         );
     }
 }

@@ -32,7 +32,7 @@ Bauzeit-Boost, T-127 Mining-Branch …).
 ## Wallclock-Formel
 
 ```
-effectiveDuration = node.baseDurationSeconds × 2^(targetLevel-1) ÷ pow(1.18, maxLabLevel-1)
+effectiveDuration = node.baseDurationSeconds × node.levelGrowth^(targetLevel-1) ÷ pow(1.18, maxLabLevel-1)
 ```
 
 | Lab-Level | Speed-Multiplier | -% |
@@ -43,7 +43,8 @@ effectiveDuration = node.baseDurationSeconds × 2^(targetLevel-1) ÷ pow(1.18, m
 | 4 | 1.64× | -39% |
 | 5 | 1.93× | -48% |
 
-Resource-Cost skaliert ebenfalls `2^(targetLevel-1)` — analog Building-Upgrades.
+Resource-Cost skaliert ebenfalls `levelGrowth^(targetLevel-1)`. `levelGrowth` ist 2 (analog Building-Upgrades), bei
+[Forschung ohne Stufengrenze](#forschung-ohne-stufengrenze-t-297) 1,6.
 
 ## Lab-Tier-Gating (T-069)
 
@@ -89,7 +90,7 @@ Beispiele:
 ### Cost-Formel (D2, Pauschal + Mismatch-Penalty)
 
 ```
-baseScaled       = node.resourceCostBase × 2^(targetLevel - 1)
+baseScaled       = node.resourceCostBase × node.levelGrowth^(targetLevel - 1)
 N                = count(boosterLvls)
 mismatchPenalty  = sum( max(0, primary - booster)² )    // asymmetrisch
 costMultiplier   = 1 + 0.10×N + 0.02×mismatchPenalty
@@ -132,7 +133,7 @@ weiterhin gültig — Test- und API-Friction minimiert.
 
 | Entity | Felder | Zweck |
 |--------|--------|-------|
-| `ResearchNode` (VO) | slug, name, description, baseDurationSeconds, maxLevel, prerequisites: list<{slug,level}>, resourceCostBase: array<resVal,int>, requiredLabLevel (T-069) | Deklarative Tree-Definition |
+| `ResearchNode` (VO) | slug, name, description, baseDurationSeconds, maxLevel (null = unbegrenzt), levelGrowth, prerequisites: list<{slug,level}>, resourceCostBase: array<resVal,int>, requiredLabLevel (T-069) | Deklarative Tree-Definition |
 | `PlayerResearch` | id, player_id, node_slug, level — UNIQUE(player_id, node_slug) | Persistierter Forschungsstand |
 | `ActiveResearch` | id, player_id (UNIQUE), node_slug, target_level, started_at, finished_at, primary_planet_id, booster_planet_ids (JSON) | Aktuell laufende Forschung; Multi-Lab-Konstellation frozen at start (T-025c) |
 
@@ -207,15 +208,25 @@ parallel `ftl_hyperdrive → ftl_warp → ftl_jumpdrive` (FTL braucht
 Travel frei (siehe fleets.md). Schiffe nutzen immer die beste erforschte Stufe, Werte in
 [ships.md](ships.md#antriebe-t-295). `ftl_warp` ist Wormhole-Tech-Slug für T-026b.
 
-**Effizienz (T-295):** zwei Nodes mit je 10 Stufen, Labor Stufe 2. Kosten und Dauer verdoppeln sich je Stufe wie überall:
+**Effizienz (T-295, T-297):** zwei Nodes ohne Stufengrenze, Labor Stufe 2. Nutzen siehe [ships.md](ships.md#antriebe-t-295).
 
-| Node | Voraussetzung | Stufe 1 | Stufe 5 | Stufe 10 |
-|------|---------------|---------|---------|----------|
-| `propulsion_efficiency` | `propulsion_ion` | 20 IRON_BAR, 10 COPPER_ORE | 320, 160 | 10.240, 5.120 |
-| `ftl_efficiency` | `ftl_hyperdrive` | 20 IRON_BAR, 10 TITANIUM_ORE, 5 URANIUM_ORE | 320, 160, 80 | 10.240, 5.120, 2.560 |
+| Node | Voraussetzung | Stufe 1 | Stufe 5 | Stufe 10 | Stufe 20 |
+|------|---------------|---------|---------|----------|----------|
+| `propulsion_efficiency` | `propulsion_ion` | 20 IRON_BAR, 10 COPPER_ORE | 132, 66 | 1.375, 688 | 151.116, 75.558 |
+| `ftl_efficiency` | `ftl_hyperdrive` | 20 IRON_BAR, 10 TITANIUM_ORE, 5 URANIUM_ORE | 132, 66, 33 | 1.375, 688, 344 | 151.116, 75.558, 37.779 |
+| Dauer im Labor Stufe 2 | | 13 min | 1,4 h | 15 h | 67 Tage |
 
-Dauer im Labor Stufe 2: 13 min, 3,4 h und 4,5 Tage. Stufe 10 braucht 15.360 m³ Lagerhaus für die Barren. Kosten zählen über alle
-Planeten, das Grundlager von fünf Planeten fasst 10.000 m³: ohne Depots endet es bei Stufe 9.
+**Grenzen in der Praxis:** eine Stufengrenze gibt es nicht, die Kosten überholen aber das Lager. Kosten zählen über alle Planeten,
+das Grundlager Lagerhaus fasst 1.333 Barren je Planet: ohne Depots endet es mit 5 Planeten bei Stufe 13, mit 10 bei Stufe 14
+(Booster kosten Aufschlag und senken das). Jede Depot-Stufe gibt 666 Barren mehr, Stufe 20 bräuchte rund 217 Depot-Stufen.
+Ab etwa Stufe 85 sättigen die Kosten bei `PHP_INT_MAX` und sind nie bezahlbar. Das kleine Uranvorkommen der Heimat
+(70.080) reicht für `ftl_efficiency` zusammengerechnet nur bis etwa Stufe 19.
+
+### Forschung ohne Stufengrenze (T-297)
+
+`ResearchNode.maxLevel = null` heißt unbegrenzt, `levelGrowth` ist der Faktor je Stufe für Kosten und Dauer
+(Standard 2, unbegrenzt `ResearchTree::INFINITE_LEVEL_GROWTH` = 1,6). Kosten sättigen bei `PHP_INT_MAX`, die Dauer bei
+`ResearchDurationConfig::MAX_DURATION_SECONDS` (100 Jahre). Regeln für neue Nodes dieser Art: [ADR](../adr/index.md).
 
 ## Domain-Exceptions
 

@@ -195,50 +195,33 @@ final class DriveTest extends IntegrationTestCase
         self::assertSame($this->home, $ship->getPlanet());
     }
 
-    public function test_efficiency_makes_drives_three_percent_faster_and_late_noticeably_thriftier(): void
-    {
-        $saved = [];
-        for ($level = 0; $level <= 10; $level++) {
-            $drive = new Drive(PropulsionType::HYDROGEN, $level);
-            self::assertEqualsWithDelta(1 + 0.03 * $level, $drive->getSpeedMultiplier(), 1e-9);
-            $saved[] = 1000 - $drive->getConsumptionPermille();
-        }
-        self::assertSame([0, 2, 8, 18, 32, 50, 72, 98, 128, 162, 200], $saved);
-
-        // Aufgerundet auf ganze Einheiten je Flug
-        self::assertSame([0, 1, 1, 80, 81], array_map(static fn (int $ticks): int => Drive::suppliesFor($ticks, 800), [0, 1, 1, 100, 101]));
-        self::assertSame(100, Drive::suppliesFor(100, 998));
-    }
-
     public function test_each_efficiency_counts_only_for_its_drive(): void
     {
         $this->research('ftl_hyperdrive');
         [$near, $far] = [$this->planet(0), $this->planet(1)];
 
         $this->research(DriveService::SYSTEM_EFFICIENCY, 10);
-        self::assertSame([1385, 800], $this->flight($near));
+        self::assertSame([1381, 800], $this->flight($near));
         self::assertSame([21_600, 1000], $this->flight($far));
 
         $this->research(DriveService::INTERSTELLAR_EFFICIENCY, 5);
-        self::assertSame([18_783, 950], $this->flight($far));
+        self::assertSame([18_327, 920], $this->flight($far));
     }
 
-    public function test_both_efficiency_researches_are_affordable_after_the_hyperdrive_and_double_per_level(): void
+    public function test_both_efficiency_researches_are_affordable_after_the_hyperdrive(): void
     {
         $tree = new ResearchTree();
         $config = new ResearchDurationConfig();
         $hyperdrive = $tree->get('ftl_hyperdrive');
         foreach ([DriveService::SYSTEM_EFFICIENCY => 'propulsion_ion', DriveService::INTERSTELLAR_EFFICIENCY => 'ftl_hyperdrive'] as $slug => $needs) {
             $node = $tree->get($slug);
-            self::assertSame(10, $node->maxLevel);
             self::assertLessThanOrEqual($hyperdrive->requiredLabLevel, $node->requiredLabLevel);
             self::assertStringContainsString($needs, $node->prerequisites[0]->describe());
             self::assertLessThan($hyperdrive->resourceCostBase['iron_bar'], $config->resourceCost($node, 1)['iron_bar']);
-            self::assertSame(20 * 512, $config->resourceCost($node, 10)['iron_bar']);
         }
     }
 
-    /** Zu einem freien Planeten: 21600 / 1,3 = 16616 s = 19 Ticks, minus 20 % = 16 je Richtung. */
+    /** Zu einem freien Planeten: 21600 / (1 + 10/33) = 16577 s = 19 Ticks, minus 20 % = 16 je Richtung. */
     public function test_tank_way_home_and_arrival_use_the_same_values(): void
     {
         $this->research('ftl_hyperdrive');
@@ -266,7 +249,7 @@ final class DriveTest extends IntegrationTestCase
         self::assertSame(0, $ship->getTankTicks());
     }
 
-    /** Kolonieschiff: 21600 / (0,7 × 1,3) = 23736 s = 27 Ticks, minus 20 % = 22. */
+    /** Kolonieschiff: 21600 / (0,7 × (1 + 10/33)) = 23681 s = 27 Ticks, minus 20 % = 22. */
     public function test_the_colony_preview_matches_the_flight(): void
     {
         $this->research('ftl_hyperdrive');
@@ -275,10 +258,10 @@ final class DriveTest extends IntegrationTestCase
         $ship = $this->ship(ShipType::COLONY_SHIP);
 
         $preview = self::getContainer()->get(ColonizePlanetCommandService::class)->preview($ship->getId(), $target->getId());
-        self::assertSame([23_736, 27, 22, null], [$preview->durationSeconds, $preview->ticks, $preview->supplies, $preview->blocker]);
+        self::assertSame([23_681, 27, 22, null], [$preview->durationSeconds, $preview->ticks, $preview->supplies, $preview->blocker]);
 
         $fleet = $this->bus->dispatch(new ColonizePlanetCommand($ship->getId(), $target->getId()));
-        self::assertSame(23_736, $fleet->getArrivedAt()->getTimestamp() - $fleet->getDepartedAt()->getTimestamp());
+        self::assertSame(23_681, $fleet->getArrivedAt()->getTimestamp() - $fleet->getDepartedAt()->getTimestamp());
         self::assertSame(22, $ship->getTankTicks());
 
         // Abbruch nach 10 Ticks: 8 hin, 8 zurück

@@ -6,7 +6,6 @@ namespace App\Research\Service;
 
 use App\Building\ValueObject\BuildingType;
 use App\Fleet\Service\DriveService;
-use App\Fleet\ValueObject\Drive;
 use App\Research\Exception\ResearchNodeNotFoundException;
 use App\Research\Model\Prerequisite\BuildingLevelPrerequisite;
 use App\Research\Model\Prerequisite\ResearchLevelPrerequisite;
@@ -32,6 +31,9 @@ use App\Resource\ValueObject\ResourceType;
  */
 class ResearchTree
 {
+    /** T-297: Kosten- und Dauerfaktor je Stufe für Forschungen ohne Stufengrenze. */
+    public const INFINITE_LEVEL_GROWTH = 1.6;
+
     /** @var array<string, ResearchNode> */
     private array $nodes;
 
@@ -289,9 +291,9 @@ class ResearchTree
         $this->register(new ResearchNode(
             slug: DriveService::SYSTEM_EFFICIENCY,
             name: 'Effizienz Systemantrieb',
-            description: 'Flüge im System: je Stufe 3 % schneller, Verbrauch minus 0,2 % mal Stufe zum Quadrat.',
+            description: 'Flüge im System: jede Stufe etwas schneller und sparsamer, ohne Stufengrenze.',
             baseDurationSeconds: 900,
-            maxLevel: Drive::MAX_EFFICIENCY,
+            maxLevel: null,
             prerequisites: [
                 new ResearchLevelPrerequisite('propulsion_ion', 1),
             ],
@@ -300,13 +302,14 @@ class ResearchTree
                 ResourceType::COPPER_ORE->value => 10,
             ],
             requiredLabLevel: 2,
+            levelGrowth: self::INFINITE_LEVEL_GROWTH,
         ));
         $this->register(new ResearchNode(
             slug: DriveService::INTERSTELLAR_EFFICIENCY,
             name: 'Effizienz Sternenantrieb',
-            description: 'Flüge zwischen Systemen: je Stufe 3 % schneller, Verbrauch minus 0,2 % mal Stufe zum Quadrat.',
+            description: 'Flüge zwischen Systemen: jede Stufe etwas schneller und sparsamer, ohne Stufengrenze.',
             baseDurationSeconds: 900,
-            maxLevel: Drive::MAX_EFFICIENCY,
+            maxLevel: null,
             prerequisites: [
                 new ResearchLevelPrerequisite('ftl_hyperdrive', 1),
             ],
@@ -316,6 +319,7 @@ class ResearchTree
                 ResourceType::URANIUM_ORE->value => 5,
             ],
             requiredLabLevel: 2,
+            levelGrowth: self::INFINITE_LEVEL_GROWTH,
         ));
 
         // T-102: Mark-Tier-Research für Combat-Schiff-Klassen (5 Familien × 2

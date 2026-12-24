@@ -15,6 +15,9 @@ use App\Research\Model\Prerequisite\ResearchPrerequisite;
  * skalieren via `ResearchDurationConfig::resourceCost(targetLevel)` analog
  * Building-Cost-Pattern.
  *
+ * T-297: `maxLevel` NULL = keine Stufengrenze. `levelGrowth` ist der Faktor, um den Kosten und
+ * Dauer je Stufe wachsen.
+ *
  * T-069: `requiredLabLevel` definiert das minimum effective Lab-Level (Primary
  * + Booster-Beitrag, T-025c) das Player haben muss um diesen Node zu starten.
  * Tier-Gating-Pattern: Tier-1 = L1, Tier-2 = L2, Tier-3 (Endgame) = L3.
@@ -30,10 +33,16 @@ readonly class ResearchNode
         public string $name,
         public string $description,
         public int $baseDurationSeconds,
-        public int $maxLevel,
+        public ?int $maxLevel,
         public array $prerequisites = [],
         public array $resourceCostBase = [],
         public int $requiredLabLevel = 1,
+        public float $levelGrowth = 2.0,
     ) {
+    }
+
+    public function allowsLevel(int $level): bool
+    {
+        return $this->maxLevel === null || $level <= $this->maxLevel;
     }
 }

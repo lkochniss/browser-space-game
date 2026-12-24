@@ -101,8 +101,17 @@ Spielers (`DriveService::drivesOf()`), auch für schon gebaute Schiffe. Werte in
 | `FUSION` | 1,4 | `propulsion_fusion` | `JUMPDRIVE` | 1,6 | 10 | `ftl_jumpdrive` |
 | `ANTIMATTER` | 1,6 | `propulsion_antimatter` | | | | |
 
-**Effizienz:** je Antriebsart eine Forschung mit 10 Stufen ([research.md](research.md#antriebs-tree-t-026)). Tempo × (1 + 0,03 × Stufe),
-Verbrauch minus 0,2 % × Stufe² (Stufe 1: 0,2 %, 5: 5 %, 10: 20 %), je Flug auf ganze Einheiten aufgerundet (`Drive`).
+**Effizienz:** je Antriebsart eine Forschung ohne Stufengrenze ([research.md](research.md#antriebs-tree-t-026)), Stufe `L`:
+
+- Tempo × (1 + L / (L + 23)), nie das Doppelte
+- Verbrauch minus 40 % × L² / (L² + 100), auf ganze Promille abgerundet, nie 40 %
+
+| Stufe | 1 | 5 | 10 | 20 | 50 |
+|-------|---|---|----|----|----|
+| Tempo | +4,2 % | +17,9 % | +30,3 % | +46,5 % | +68,5 % |
+| Verbrauch | -0,3 % | -8 % | -20 % | -32 % | -38,4 % |
+
+Je Flug auf ganze Einheiten aufgerundet, ein Flug kostet also mindestens 1 (`Drive`). Stufen über 1.000.000 rechnen wie diese.
 
 `FlightPlanner::flight()` liefert Dauer und Verbrauch als `FlightPlan`. Start, Heimweg-Reserve und Vorschau rechnen damit. Der
 Verbrauchssatz wird beim Start in `Fleet.consumptionPermille` festgehalten: Forschung während des Flugs ändert weder Ankunft noch
