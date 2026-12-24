@@ -53,3 +53,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 231 | sonnet | qa | fit | Planet | right: Verbraucher prüfen |
 | 2026-12-24 | 222 | sonnet | tester | pitfall | Player | HUB ist nicht unique: ein zweiter Start-HUB fällt nur durch eine Anzahl-Prüfung auf. |
 | 2026-12-24 | 222 | sonnet | tester | fit | Player | right: trennscharfe Fixtures |
+| 2026-12-24 | 251 | sonnet | dev | pitfall | - | BuildingCostConfig skaliert eine Basis für alle Stufen: L1 ändern ändert jeden Ausbau ($upgradeCosts); Reparatur folgt L1. |
+| 2026-12-24 | 251 | sonnet | dev | fit | - | right: Ausbaukosten getrennt |

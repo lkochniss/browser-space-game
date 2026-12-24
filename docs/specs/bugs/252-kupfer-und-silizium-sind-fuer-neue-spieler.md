@@ -68,9 +68,11 @@ Frischer Claim ohne Demo-Buff.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-24 11:24 · created as Draft
 - 2026-12-24 11:24 · Draft → Ready · user: small deposits at start
+- 2026-12-24 11:24 · base 9cb57a0, dev in worktree
+- 2026-12-24 11:24 · Ready → In Progress · delivery started

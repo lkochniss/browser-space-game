@@ -67,9 +67,16 @@ Frischer Claim ohne Demo-Buff.
 
 ## Status
 
-`Ready`
+`In Progress`
+
+## Learnings
+
+- 2026-12-24 · dev · pitfall · BuildingCostConfig skaliert eine Basis für alle Stufen: L1 ändern ändert jeden Ausbau ($upgradeCosts); Reparatur folgt L1.
+- 2026-12-24 · dev · fit · right: Ausbaukosten getrennt
 
 ## Progress Log
 
 - 2026-12-24 11:22 · created as Draft
 - 2026-12-24 11:22 · Draft → Ready · user: lab costs only iron
+- 2026-12-24 11:24 · base 9cb57a0
+- 2026-12-24 11:24 · Ready → In Progress · delivery started (dev done in worktree)
