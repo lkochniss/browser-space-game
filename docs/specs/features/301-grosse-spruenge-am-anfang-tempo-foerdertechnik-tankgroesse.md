@@ -1,0 +1,68 @@
+---
+title: "Große Sprünge am Anfang: Tempo, Fördertechnik, Tankgröße"
+date: 2026-12-24
+description: "Erste Forschungsstufen sollen spürbar helfen und dann abflachen; Bergbau hat keine Forschung und der Tank passt nicht zur Sprungweite."
+---
+
+# 301 — Große Sprünge am Anfang: Tempo, Fördertechnik, Tankgröße
+
+## Type, Epic, Domain
+
+- **Type**: Feature
+- **Epic**: None
+- **Domain**: None
+- **Blocked By**: None
+- **Dev Model**: sonnet
+
+## Summary
+
+Erste Forschungsstufen sollen spürbar helfen und dann abflachen; Bergbau hat keine Forschung und der Tank passt nicht zur Sprungweite.
+
+## Context
+
+Vergleich gegen den Spiellauf vor dieser Änderung. Löst auch 299.
+
+## Decisions
+
+### 2026-12-24 · Grundregel
+
+Am Anfang große Sprünge, danach flacher; große Sprünge nur durch neue Technik oder neue Rohstoffe. Umsetzung erst nach dem laufenden Spiellauf. (User)
+
+## Open Questions
+
+Keine
+
+## Acceptance Criteria
+
+- [ ] Tempo der Antriebseffizienz: plus 100 % mal L / (L + 4), Stufe 1 = 20 % (Test); Verbrauch unverändert
+- [ ] Neue unendliche Forschung Fördertechnik ab Grundlagen-Bergbau: Abbau plus 200 % mal L / (L + 4), Stufe 1 = 40 %, Kosten mal 1,6 je Stufe (Test)
+- [ ] Tank wächst mit dem besten Sternenantrieb: Warp mal 1,5, Sprungantrieb mal 3 (Test je Schiffstyp)
+- [ ] Vergleichslauf vor und nach der Änderung steht in docs/development/playthroughs.md
+- [ ] ADR, Wiki-Notiz und technische Referenzseite beschreiben die Regel
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+
+## Fixtures Needed
+
+None
+
+## Status
+
+`Ready`
+
+## Progress Log
+
+- 2026-12-24 19:24 · created as Draft
+- 2026-12-24 19:24 · Draft → Ready · user agreed; start after the running playthrough
