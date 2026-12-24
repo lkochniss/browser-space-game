@@ -156,7 +156,17 @@ class Building
      */
     public function getStorageVolume(StorageKind $kind, ?DateTimeImmutable $now = null): int
     {
-        $level = $this->getEffectiveLevel($now);
+        return $this->storageVolumeAtLevel($kind, $this->getEffectiveLevel($now));
+    }
+
+    /** T-261: Lagervolumen der gebauten Stufen, auch wenn das Gebäude gerade nicht wirkt. */
+    public function getBuiltStorageVolume(StorageKind $kind): int
+    {
+        return $this->storageVolumeAtLevel($kind, $this->level);
+    }
+
+    private function storageVolumeAtLevel(StorageKind $kind, int $level): int
+    {
         $volume = $this->type->getStorageContribution($kind) * $level;
         foreach (array_slice($this->getStorageKinds(), 0, $level) as $chosen) {
             $volume += $chosen === $kind ? BuildingType::DEPOT_VOLUME_PER_LEVEL : 0;

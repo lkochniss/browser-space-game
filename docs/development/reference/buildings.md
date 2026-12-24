@@ -398,11 +398,12 @@ Refund-Rate ist hardcoded 50% — zukünftig via Logistics-Forschung anhebbar (T
 |-------|-----------|
 | Dauer | halbe Bauzeit der aktuellen Stufe, inklusive der Bauzeit-Boni; belegt einen Platz in der Bauschlange |
 | Wirkung | ab Start keine (`getEffectiveLevel()` = 0: Strom, Lager, Wohnraum, Förderung, Boni); Slot und Bevölkerung bleiben bis zum Ende belegt |
-| Ende | `ConstructionCompletionProcessor` entfernt das Gebäude, gibt die Bevölkerung frei und erstattet je Rohstoff die Hälfte (abgerundet) aller bezahlten Stufen; die Lagergrenze gilt ohne das Gebäude, Überschuss verfällt |
+| Ende | `ConstructionCompletionProcessor` entfernt das Gebäude, gibt die Bevölkerung frei und erstattet je Rohstoff die Hälfte (abgerundet) aller bezahlten Stufen; die Lagergrenze gilt ohne das Gebäude |
+| Lagerverlust | Was ohne das Gebäude nicht mehr passt, verfällt am Ende (`StockLedger::expireOverCapacity`, höchstens das Volumen dieses Gebäudes, größte Bestände zuerst). Hinweis über `pullOverflow()`, auch für verfallene Erstattung |
 | Bezahlte Stufen | `Building::paidLevels` zählt Neubau und Ausbau. Gratis-Stufen (Startgebäude) erstatten nichts und binden keine Bevölkerung. Spielstände von vorher gelten als unbezahlt |
-| Abgelehnt | HQ; HUB ohne zweiten wirkenden HUB (`BuildingNotDemolishableException`); Bau oder Ausbau läuft (`BuildingUnderConstructionException`); Abriss läuft (`BuildingBeingDemolishedException`, auch beim Ausbau); volle Bauschlange |
+| Abgelehnt | HQ; HUB ohne zweiten wirkenden HUB, Eisenmine ohne zweite wirkende Eisenmine (`BuildingNotDemolishableException`); Bau oder Ausbau läuft (`BuildingUnderConstructionException`); Abriss läuft (`BuildingBeingDemolishedException`, auch beim Ausbau); volle Bauschlange |
 
-Ein Abriss lässt sich nicht abbrechen. Lagerbestand über der geschrumpften Kapazität bleibt erhalten.
+Ein Abriss lässt sich nicht abbrechen.
 
 ## Bau-Queue (T-094 Foundation)
 

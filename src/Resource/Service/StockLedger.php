@@ -15,6 +15,8 @@ use App\Resource\Model\ResourceDeposit;
 use App\Resource\ValueObject\RefinementRecipe;
 use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StockOverflow;
+use App\Resource\ValueObject\StorageKind;
+use App\Resource\Model\Resource;
 use App\Ship\Model\Ship;
 use DateTimeImmutable;
 use InvalidArgumentException;
@@ -62,6 +64,38 @@ class StockLedger implements ResetInterface
         $this->recordOverflow($planet, $type, $amount - $credited);
 
         return $credited;
+    }
+
+    /**
+     * T-261: Lässt nach einem Abriss verfallen, was nicht mehr ins Lager passt, höchstens
+     * `$lostVolume` m³ (das Volumen des abgerissenen Gebäudes). Die größten Bestände zuerst;
+     * der Verlust steht in `pullOverflow()`.
+     */
+    public function expireOverCapacity(Planet $planet, StorageKind $kind, int $lostVolume, ?DateTimeImmutable $now): void
+    {
+        $used = $planet->getStorageVolumeUsed($kind);
+        $target = $used - min($lostVolume, $used - $planet->getStorageVolumeCapacity($kind, $now));
+        if ($target >= $used) {
+            return;
+        }
+
+        $volumeOf = static fn (Resource $r): float => $r->getAmount() * ResourceVolumeConfig::getMultiForResource($r->getType());
+        $stocks = array_filter(
+            $planet->getResources()->toArray(),
+            static fn (Resource $r): bool => $r->getType()->getStorageKind() === $kind && $volumeOf($r) > 0,
+        );
+        usort($stocks, static fn (Resource $a, Resource $b): int => $volumeOf($b) <=> $volumeOf($a));
+
+        foreach ($stocks as $stock) {
+            $excess = $planet->getStorageVolumeUsed($kind) - $target;
+            if ($excess <= 0) {
+                return;
+            }
+            $multi = ResourceVolumeConfig::getMultiForResource($stock->getType());
+            $lost = min($stock->getAmount(), (int) ceil($excess / $multi));
+            $stock->setAmount($stock->getAmount() - $lost);
+            $this->recordOverflow($planet, $stock->getType(), $lost);
+        }
     }
 
     /**

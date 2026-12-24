@@ -7,15 +7,16 @@ namespace App\Building\Exception;
 use App\Building\ValueObject\BuildingType;
 use DomainException;
 
-/** T-261: Das HQ und der letzte wirkende HUB bleiben stehen. */
+/** T-261: Das HQ, der letzte wirkende HUB und die letzte wirkende Eisenmine bleiben stehen. */
 final class BuildingNotDemolishableException extends DomainException
 {
     public function __construct(BuildingType $type)
     {
-        parent::__construct(sprintf(
-            '%s kann nicht abgerissen werden%s.',
-            $type->value,
-            $type === BuildingType::HUB ? ', es ist der letzte HUB' : '',
-        ));
+        $reason = match ($type) {
+            BuildingType::HUB => ', es ist der letzte HUB',
+            BuildingType::IRON_MINE => ', es ist die letzte Eisenmine',
+            default => '',
+        };
+        parent::__construct(sprintf('%s kann nicht abgerissen werden%s.', $type->value, $reason));
     }
 }

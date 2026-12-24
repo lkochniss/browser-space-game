@@ -23,7 +23,9 @@ use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\ValueObject\PlayerId;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StockOverflow;
 use App\Resource\ValueObject\StorageKind;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tick\Processor\ConstructionCompletionProcessor;
@@ -80,7 +82,7 @@ final class DemolishBuildingCommandServiceTest extends IntegrationTestCase
 
     public function test_demolished_building_has_no_effect_while_it_is_torn_down(): void
     {
-        $mine = $this->find(BuildingType::IRON_MINE);
+        $mine = $this->mineNextToASecondOne();
         $power = $this->planet->getPowerConsumed($this->clock->now());
 
         $this->demolish($mine);
@@ -125,7 +127,7 @@ final class DemolishBuildingCommandServiceTest extends IntegrationTestCase
         self::assertSame($assigned, $this->planet->getPopulation()->getAssigned());
     }
 
-    public function test_refund_respects_the_storage_limit_without_the_demolished_building(): void
+    public function test_stock_over_the_smaller_capacity_expires_and_is_reported(): void
     {
         $depot = $this->build(BuildingType::DEPOT, StorageKind::BULK);
         $this->finishJobs();
@@ -134,11 +136,22 @@ final class DemolishBuildingCommandServiceTest extends IntegrationTestCase
         $this->em->flush();
         $capacity = $this->planet->getStorageVolumeCapacity(StorageKind::BULK, $this->clock->now());
 
+        $stock = self::getContainer()->get(StockLedger::class);
+        $stock->pullOverflow();
+
         $this->demolish($depot);
+        self::assertSame($full, $this->iron());
         $this->finishJobs();
 
         self::assertLessThan($capacity, $this->planet->getStorageVolumeCapacity(StorageKind::BULK, $this->clock->now()));
-        self::assertSame($full, $this->iron());
+        self::assertLessThan($full, $this->iron());
+        $left = $this->planet->getStorageVolumeCapacity(StorageKind::BULK, $this->clock->now())
+            - $this->planet->getStorageVolumeUsed(StorageKind::BULK);
+        // Nur so viel verfällt wie nötig: es bleibt weniger frei als eine Einheit Eisen (2 m³).
+        self::assertGreaterThanOrEqual(0, $left);
+        self::assertLessThan(2, $left);
+        $lost = array_sum(array_map(static fn (StockOverflow $o): int => $o->resource === ResourceType::IRON_ORE ? $o->amount : 0, $stock->pullOverflow()));
+        self::assertSame($full - $this->iron() + 50, $lost);
     }
 
     public function test_build_and_demolish_loop_never_gains_resources(): void
@@ -160,10 +173,11 @@ final class DemolishBuildingCommandServiceTest extends IntegrationTestCase
     {
         yield 'HQ' => [BuildingType::HQ];
         yield 'letzter HUB' => [BuildingType::HUB];
+        yield 'letzte Eisenmine' => [BuildingType::IRON_MINE];
     }
 
     #[DataProvider('protectedTypes')]
-    public function test_hq_and_the_last_hub_are_refused(BuildingType $type): void
+    public function test_hq_last_hub_and_last_iron_mine_are_refused(BuildingType $type): void
     {
         $this->assertRefused($this->find($type), BuildingNotDemolishableException::class);
     }
@@ -198,7 +212,7 @@ final class DemolishBuildingCommandServiceTest extends IntegrationTestCase
 
     public function test_a_demolition_cannot_be_repeated_upgraded_or_cancelled(): void
     {
-        $mine = $this->find(BuildingType::IRON_MINE);
+        $mine = $this->mineNextToASecondOne();
         $this->demolish($mine);
 
         $this->assertRefused($mine, BuildingBeingDemolishedException::class);
@@ -209,12 +223,22 @@ final class DemolishBuildingCommandServiceTest extends IntegrationTestCase
 
     public function test_demolition_needs_a_free_queue_slot(): void
     {
-        $mine = $this->find(BuildingType::IRON_MINE);
+        $mine = $this->mineNextToASecondOne();
         for ($i = 0; $i < 3; ++$i) {
             $this->build(BuildingType::DEPOT, StorageKind::BULK);
         }
 
         $this->assertRefused($mine, BuildQueueFullException::class);
+    }
+
+    /** Die Start-Eisenmine, abreißbar, weil eine zweite fördert. */
+    private function mineNextToASecondOne(): Building
+    {
+        $mine = $this->find(BuildingType::IRON_MINE);
+        $this->build(BuildingType::IRON_MINE);
+        $this->finishJobs();
+
+        return $mine;
     }
 
     /** @param class-string<DomainException> $exception */

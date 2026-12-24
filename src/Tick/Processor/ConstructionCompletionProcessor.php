@@ -9,6 +9,7 @@ use App\Building\Service\BuildingCostConfig;
 use App\Planet\Model\Planet;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use App\Tick\Interface\TickProcessorInterface;
 use DateTimeImmutable;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
@@ -21,7 +22,7 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
  * pro Planet, ohne State-Tracking.
  *
  * T-261: Entfernt außerdem fertig abgerissene Gebäude und erstattet die Hälfte der
- * bezahlten Rohstoffe.
+ * bezahlten Rohstoffe. Was ohne das Gebäude nicht mehr ins Lager passt, verfällt.
  *
  * Reihenfolge in TickEngine: ZUERST (vor Production/Refinement/Consumption), damit
  * neu fertige Buildings im selben Tick wirken.
@@ -63,6 +64,9 @@ readonly class ConstructionCompletionProcessor implements TickProcessorInterface
         // Erst entfernen (orphanRemoval löscht), dann erstatten: die Lagergrenze gilt ohne das Gebäude.
         $planet->getBuildings()->removeElement($building);
         $this->stock->releasePopulation($planet, $population);
+        foreach (StorageKind::cases() as $kind) {
+            $this->stock->expireOverCapacity($planet, $kind, $building->getBuiltStorageVolume($kind), $now);
+        }
         foreach ($paid as $resource => $amount) {
             $this->stock->credit($planet, ResourceType::from($resource), intdiv($amount, 2), $now);
         }

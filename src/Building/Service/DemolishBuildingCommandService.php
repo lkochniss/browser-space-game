@@ -28,6 +28,9 @@ use Doctrine\ORM\EntityManagerInterface;
  */
 readonly class DemolishBuildingCommandService
 {
+    /** Ohne Strom oder Eisen kommt ein Planet nicht mehr voran: je einer bleibt stehen. */
+    private const KEEP_ONE = [BuildingType::HUB, BuildingType::IRON_MINE];
+
     public function __construct(
         private EntityManagerInterface $em,
         private PlanetRepository $planetRepository,
@@ -58,7 +61,8 @@ readonly class DemolishBuildingCommandService
         if (!$building->isReady($now)) {
             throw new BuildingUnderConstructionException($type, $buildingId);
         }
-        if ($type === BuildingType::HQ || ($type === BuildingType::HUB && !$this->hasOtherWorkingHub($planet, $building, $now))) {
+        $onlyOneOfItsKind = in_array($type, self::KEEP_ONE, true) && !$this->hasOtherWorking($planet, $building, $now);
+        if ($type === BuildingType::HQ || $onlyOneOfItsKind) {
             throw new BuildingNotDemolishableException($type);
         }
 
@@ -82,11 +86,11 @@ readonly class DemolishBuildingCommandService
         return $building;
     }
 
-    /** Ein HUB im Neubau oder Abriss zählt nicht: sonst bliebe der Planet ohne Strom. */
-    private function hasOtherWorkingHub(Planet $planet, Building $hub, DateTimeImmutable $now): bool
+    /** Ein Gebäude im Neubau oder Abriss zählt nicht: der Neubau ließe sich noch abbrechen. */
+    private function hasOtherWorking(Planet $planet, Building $building, DateTimeImmutable $now): bool
     {
         foreach ($planet->getBuildings() as $other) {
-            if ($other !== $hub && $other->getType() === BuildingType::HUB && $other->getEffectiveLevel($now) > 0) {
+            if ($other !== $building && $other->getType() === $building->getType() && $other->getEffectiveLevel($now) > 0) {
                 return true;
             }
         }

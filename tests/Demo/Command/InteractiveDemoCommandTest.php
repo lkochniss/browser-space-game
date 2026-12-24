@@ -165,19 +165,21 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
     {
         self::getContainer()->get(AdjustableClock::class)->reset(new DateTimeImmutable('2030-01-01 12:00:00'));
         $player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
-        $mine = $player->getPlanets()->first()->getBuildings()
-            ->filter(static fn (Building $b): bool => $b->getType() === BuildingType::IRON_MINE)->first();
-        $label = sprintf('%s L%d (id=%s)', BuildingType::IRON_MINE->value, $mine->getLevel(), $mine->getId());
+        $planet = $player->getPlanets()->first();
+        $depot = self::getContainer()->get(CommandBusInterface::class)
+            ->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::DEPOT, StorageKind::BULK));
+        self::getContainer()->get(AdjustableClock::class)->advanceSeconds(99999);
+        $label = sprintf('%s L1 (id=%s)', BuildingType::DEPOT->value, $depot->getId());
 
         $tester = new CommandTester($this->buildCommand(new DemoActionLogger($this->tmpDir)));
         $tester->setInputs(['Demolish Building', $label, 'Status', 'Quit']);
         $tester->execute([]);
         $output = preg_replace('/\s+/', ' ', $tester->getDisplay());
 
-        self::assertStringContainsString('Abriss gestartet: iron_mine', $output);
+        self::assertStringContainsString('Abriss gestartet: depot', $output);
         self::assertStringContainsString('(demolishing)', $output);
         $this->em->clear();
-        self::assertNotNull($this->em->find(Building::class, $mine->getId())->getDemolishAt());
+        self::assertNotNull($this->em->find(Building::class, $depot->getId())->getDemolishAt());
     }
 
     public function test_the_console_reports_once_what_a_full_storage_lost(): void
