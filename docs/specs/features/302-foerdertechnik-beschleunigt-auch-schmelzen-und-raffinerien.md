@@ -1,0 +1,68 @@
+---
+title: "Fördertechnik beschleunigt auch Schmelzen und Raffinerien"
+date: 2026-12-24
+description: "Der Start wartet auf Eisenbarren; die Fördertechnik hilft nur den Minen."
+---
+
+# 302 — Fördertechnik beschleunigt auch Schmelzen und Raffinerien
+
+## Type, Epic, Domain
+
+- **Type**: Feature
+- **Epic**: None
+- **Domain**: None
+- **Blocked By**: None
+- **Dev Model**: sonnet
+
+## Summary
+
+Der Start wartet auf Eisenbarren; die Fördertechnik hilft nur den Minen.
+
+## Context
+
+Befunde: `docs/development/playthroughs.md`, vierter Lauf und Vergleich.
+
+## Decisions
+
+### 2026-12-24 · Festlegung
+
+Durchsatz statt Ausbeute: mehr Barren kosten entsprechend mehr Erz und Kohle. (User: Fördertechnik wirkt auch auf die Schmelze)
+
+## Open Questions
+
+Keine
+
+## Acceptance Criteria
+
+- [ ] Fördertechnik erhöht den Durchsatz aller Schmelzen und Raffinerien nach derselben Kurve wie die Minen, der Eingang wächst im Rezeptverhältnis mit; Stufe 1 = plus 40 % (Test)
+- [ ] Reicht der Eingang nicht, wird nur so viel verarbeitet wie möglich, nichts wird aus dem Nichts erzeugt (Test)
+- [ ] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+
+## Fixtures Needed
+
+None
+
+## Status
+
+`In Progress`
+
+## Progress Log
+
+- 2026-12-24 21:05 · created as Draft
+- 2026-12-24 21:05 · Draft → Ready · user agreed 2026-12-24
+- 2026-12-24 21:05 · base 19fb008
+- 2026-12-24 21:05 · Ready → In Progress · delivery started
