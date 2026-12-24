@@ -71,3 +71,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 232 | sonnet | dev | fit | Building | easy: ein Guard und eine Exception |
 | 2026-12-24 | 232 | sonnet | tester | pitfall | Building | Echter Startplanet hat nur 300 Eisen: verkettete Bauten vorher auffüllen, sonst greift die falsche Ablehnung. |
 | 2026-12-24 | 232 | sonnet | tester | fit | Building | easy: ein Guard, vorhandene Muster |
+| 2026-12-24 | 232 | sonnet | qa | fit | Building | easy: ein Guard |
+| 2026-12-24 | 232 | sonnet | qa | pitfall | Building | RepairBuildingCommandService ruft BuildingNotFoundException mit falschen Argumenten; Ausbau stellt HP voll her und Abbruch kappt nicht. |
