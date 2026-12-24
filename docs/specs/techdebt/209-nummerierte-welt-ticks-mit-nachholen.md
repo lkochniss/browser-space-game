@@ -63,8 +63,11 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`Draft`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
+- 2026-12-24 17:00 · Draft → Ready · needed for playthroughs over several days
+- 2026-12-24 17:00 · base e9b0467
+- 2026-12-24 17:00 · Ready → In Progress · delivery started, lean mode
