@@ -19,6 +19,7 @@ use App\POI\Repository\PoiRepository;
 use App\POI\ValueObject\PoiId;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use App\Ship\Command\UnloadCargoCommand;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
@@ -68,7 +69,9 @@ final class DemoSessionTest extends IntegrationTestCase
             self::assertSame($amount, $planet->getResource($type)->getAmount(), $type->value);
         }
         // T-213: das Guthaben passt ins Lager, und die Förderung hat noch Platz.
-        self::assertGreaterThanOrEqual(500, $planet->getStorageVolumeFree());
+        foreach (StorageKind::cases() as $kind) {
+            self::assertGreaterThanOrEqual(500, $planet->getStorageVolumeFree($kind), $kind->value);
+        }
         self::assertSame([], self::getContainer()->get(StockLedger::class)->pullOverflow());
     }
 

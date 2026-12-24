@@ -26,6 +26,7 @@ use App\Player\ValueObject\PlayerId;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StockOverflow;
+use App\Resource\ValueObject\StorageKind;
 use App\Ship\Command\BuildShipCommand;
 use App\Ship\Command\LoadCargoCommand;
 use App\Ship\Command\UnloadCargoCommand;
@@ -76,16 +77,17 @@ final class StockBookingE2ETest extends IntegrationTestCase
         $this->em->clear();
         self::assertSame($ironBefore + 5, $this->amount($this->homeId, ResourceType::IRON_ORE));
         self::assertSame(0, $this->ship($shipId)->getCargo()->getResource(ResourceType::IRON_ORE));
-        self::assertSame(0, $this->planet($this->homeId)->getStorageVolumeFree());
+        self::assertSame(0, $this->planet($this->homeId)->getStorageVolumeFree(StorageKind::BULK, $this->now()));
     }
 
     /**
-     * @return iterable<string, array{int, ?int, int}> Bevölkerung am Ziel, freies Volumen, Ankünfte
+     * @return iterable<string, array{int, ?int, int}> Bevölkerung am Ziel, freies Schüttgutlager, Ankünfte
      */
     public static function fullTargets(): iterable
     {
         yield 'population cap' => [96, null, 4];
-        yield 'storage volume' => [0, 25, 2];
+        // T-257: Menschen belegen kein Lager
+        yield 'full storage' => [0, 0, 10];
         yield 'nothing fits' => [100, null, 0];
     }
 
@@ -173,7 +175,7 @@ final class StockBookingE2ETest extends IntegrationTestCase
         $this->ledger()->credit($colony, ResourceType::DEBRIS_LOW, 6, null);
         $this->em->flush();
         $this->fillStorageLeaving($colonyId, 0);
-        $capacity = $this->planet($colonyId)->getStorageVolumeCapacity($this->now());
+        $capacity = $this->planet($colonyId)->getStorageVolumeCapacity(StorageKind::BULK, $this->now());
         $this->ledger()->pullOverflow();
 
         $this->advance(60);
@@ -183,7 +185,7 @@ final class StockBookingE2ETest extends IntegrationTestCase
         $this->em->clear();
         self::assertSame(4, $this->amount($colonyId, ResourceType::DEBRIS_LOW));
         self::assertSame(1, $this->amount($colonyId, ResourceType::IRON_ORE));
-        self::assertLessThanOrEqual($capacity, $this->planet($colonyId)->getStorageVolumeUsed());
+        self::assertLessThanOrEqual($capacity, $this->planet($colonyId)->getStorageVolumeUsed(StorageKind::BULK));
     }
 
     public function test_a_ship_starving_away_from_home_costs_crew_and_passengers_at_their_homes(): void
@@ -299,15 +301,15 @@ final class StockBookingE2ETest extends IntegrationTestCase
         ));
     }
 
-    /** Füllt mit Wasser (1 m³) auf, bis genau $free m³ frei sind. */
+    /** Füllt das Schüttgutlager mit Trümmern (1 m³) auf, bis genau $free m³ frei sind. */
     private function fillStorageLeaving(PlanetId $id, int $free): void
     {
         $planet = $this->planet($id);
-        $fill = $planet->getStorageVolumeFree($this->now()) - $free;
+        $fill = $planet->getStorageVolumeFree(StorageKind::BULK, $this->now()) - $free;
         self::assertGreaterThanOrEqual(0, $fill);
-        $this->ledger()->credit($planet, ResourceType::WATER, $fill, $this->now());
+        $this->ledger()->credit($planet, ResourceType::DEBRIS_HIGH, $fill, $this->now());
         $this->em->flush();
-        self::assertSame($free, $planet->getStorageVolumeFree($this->now()));
+        self::assertSame($free, $planet->getStorageVolumeFree(StorageKind::BULK, $this->now()));
     }
 
     private function growToCap(PlanetId $id): void

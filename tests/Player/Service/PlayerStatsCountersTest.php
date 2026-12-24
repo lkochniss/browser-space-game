@@ -16,6 +16,7 @@ use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\Model\Resource;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use App\Ship\Command\BuildShipCommand;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
@@ -115,7 +116,7 @@ final class PlayerStatsCountersTest extends IntegrationTestCase
         // Tier-0 Buildings ohne Research-Lock
         $bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::HUB));
         $bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::IRON_MINE));
-        $bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::WAREHOUSE));
+        $bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::DEPOT, StorageKind::BULK));
 
         $this->em->clear();
         $reloaded = $this->em->find(Player::class, $player->getId());

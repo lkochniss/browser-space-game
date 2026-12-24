@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Resource\ValueObject;
+
+/**
+ * T-257: Lagerarten eines Planeten. Jeder Rohstoff gehört genau einer Art an
+ * (`ResourceType::getStorageKind()`), jede Art hat ihre eigene Grenze.
+ */
+enum StorageKind: string
+{
+    case WATER_TANK = 'water_tank';
+    case GAS_TANK = 'gas_tank';
+    case COLD_STORAGE = 'cold_storage';
+    case BULK = 'bulk';
+    case WAREHOUSE = 'warehouse';
+
+    /**
+     * Grundlager in m³ ohne Gebäude. Schüttgut behält die 5.000 m³ des früheren gemeinsamen
+     * Lagers. Das Lagerhaus fasst die teuersten Baukosten der ersten Stufe (Transporter L:
+     * 1.000 Eisenbarren = 1.500 m³), damit nichts ohne Depot unbezahlbar ist.
+     */
+    public function getBaseVolume(): int
+    {
+        return match ($this) {
+            self::WATER_TANK, self::COLD_STORAGE, self::WAREHOUSE => 2000,
+            self::GAS_TANK => 1000,
+            self::BULK => 5000,
+        };
+    }
+
+    public function getLabel(): string
+    {
+        return match ($this) {
+            self::WATER_TANK => 'Wassertank',
+            self::GAS_TANK => 'Gasbehälter',
+            self::COLD_STORAGE => 'Kühllager',
+            self::BULK => 'Schüttgutlager',
+            self::WAREHOUSE => 'Lagerhaus',
+        };
+    }
+}

@@ -12,6 +12,7 @@ use App\Planet\ValueObject\PlanetId;
 use App\Resource\Model\Resource;
 use App\Resource\Service\RenewableProductionConfig;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use App\Tick\Processor\RenewableProductionProcessor;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
@@ -61,28 +62,28 @@ final class RenewableProductionProcessorTest extends TestCase
 
     public function test_storage_cap_clamps_production(): void
     {
-        // T-177 Volume: base 5000 m³, WATER_RECLAIMER trägt 0 m³ (Producer).
-        // WATER multi=1.0. WATER=4995 (m³) → frei 5 m³ → 5 WATER addable.
-        $planet = $this->makePlanet(initialWater: 4995, waterReclaimerLevel: 5);
+        // T-257 Wassertank: 2000 m³, WATER_RECLAIMER trägt nichts bei.
+        // WATER multi=1.0. WATER=1995 (m³) → frei 5 m³ → 5 WATER addable.
+        $planet = $this->makePlanet(initialWater: 1995, waterReclaimerLevel: 5);
         $processor = new RenewableProductionProcessor(new RenewableProductionConfig());
         $processor->process($planet, new DateTimeImmutable('now'));
 
-        // 5 WATER addable bei 5 m³ frei → 4995 + 5 = 5000
-        self::assertSame(5000, $planet->getResource(ResourceType::WATER)->getAmount());
+        // 5 WATER addable bei 5 m³ frei → 1995 + 5 = 2000
+        self::assertSame(2000, $planet->getResource(ResourceType::WATER)->getAmount());
     }
 
     public function test_finished_warehouse_makes_room_for_production(): void
     {
-        // T-236: ohne Lager nur 5 m³ frei, mit fertigem Lager passen alle 50 Wasser.
-        $planet = $this->makePlanet(initialWater: 4995, waterReclaimerLevel: 5);
-        $warehouse = new Building(BuildingId::generate(), BuildingType::WAREHOUSE, 1);
+        // T-236: ohne Depot nur 5 m³ frei, mit fertigem Depot passen alle 50 Wasser.
+        $planet = $this->makePlanet(initialWater: 1995, waterReclaimerLevel: 5);
+        $warehouse = Building::createNewBuilding(BuildingType::DEPOT, StorageKind::WATER_TANK);
         $warehouse->setFinishedAt(new DateTimeImmutable('-1 minute'));
         $planet->addBuilding($warehouse);
 
         $processor = new RenewableProductionProcessor(new RenewableProductionConfig());
         $processor->process($planet, new DateTimeImmutable('now'));
 
-        self::assertSame(5045, $planet->getResource(ResourceType::WATER)->getAmount());
+        self::assertSame(2045, $planet->getResource(ResourceType::WATER)->getAmount());
     }
 
     public function test_agri_dome_produces_food(): void

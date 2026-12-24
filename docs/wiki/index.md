@@ -21,4 +21,4 @@ Die bekannten Lücken und Widersprüche stehen in den Wiki-Tickets im [Ticket-In
 
 ## Einstiege
 
-[[Planet]] · [[Gebäude]] · [[Bevölkerung]] · [[Rohstoff]] · [[Erzeugnis]] · [[Raumschiff]] · [[Flotte]] · [[POI]] · [[Erkundung]] · [[Forschung]] · [[Tick]] · [[Spielzeit]]
+[[Planet]] · [[Gebäude]] · [[Bevölkerung]] · [[Rohstoff]] · [[Lager]] · [[Erzeugnis]] · [[Raumschiff]] · [[Flotte]] · [[POI]] · [[Erkundung]] · [[Forschung]] · [[Tick]] · [[Spielzeit]]

@@ -28,6 +28,8 @@ use App\Fleet\Command\MoveFleetCommand;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FleetStatus;
 use App\GameState\Service\PlayerStatusService;
+use App\GameState\ValueObject\StorageStatus;
+use App\Planet\Model\Planet;
 use App\POI\Model\AsteroidField;
 use App\POI\Model\DebrisField;
 use App\POI\Model\Nebula;
@@ -43,6 +45,7 @@ use App\Probe\Command\BuildProbeCommand;
 use App\Probe\ValueObject\ProbeType;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use App\Resource\ValueObject\StockOverflow;
 use App\Ship\Command\BuildShipCommand;
 use App\Ship\Command\LoadCargoCommand;
@@ -357,11 +360,20 @@ class InteractiveDemoCommand extends Command
                 }
                 $io->text('  Resources: ' . implode(', ', $resourceLines));
             }
+            // T-257: Belegung je Lagerart
+            $io->text('  Lager: ' . implode(', ', array_map($this->storageLabel(...), $planet->storages)));
 
             if ($planet->buildings !== []) {
                 $bLines = [];
                 foreach ($planet->buildings as $b) {
-                    $bLines[] = sprintf('%s L%d (%s)', $b->type->value, $b->level, $b->ready ? 'ready' : 'building');
+                    $kinds = array_map(static fn (StorageKind $kind): string => $kind->getLabel(), $b->storageKinds);
+                    $bLines[] = sprintf(
+                        '%s L%d%s (%s)',
+                        $b->type->value,
+                        $b->level,
+                        $kinds === [] ? '' : sprintf(' [%s]', implode(', ', $kinds)),
+                        $b->ready ? 'ready' : 'building',
+                    );
                 }
                 $io->text('  Buildings: ' . implode(', ', $bLines));
             }
@@ -650,10 +662,44 @@ class InteractiveDemoCommand extends Command
             'planet_id' => (string) $planet->getId(),
             'building_type' => (string) $enumValue,
         ];
-        $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::from((string) $enumValue)));
+        $buildingType = BuildingType::from((string) $enumValue);
+        $storageKind = $this->chooseStorageKind($io, $planet, $buildingType);
+        $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), $buildingType, $storageKind));
         $io->success(sprintf('Build started: %s on %s', $enumValue, $planet->getId()));
 
         return true;
+    }
+
+    /**
+     * T-257: Fragt beim Depot, welche Lagerart die neue Stufe vergrößert.
+     */
+    private function chooseStorageKind(SymfonyStyle $io, Planet $planet, BuildingType $type): ?StorageKind
+    {
+        if ($type !== BuildingType::DEPOT) {
+            return null;
+        }
+
+        $now = $this->clock->now();
+        $choices = [];
+        foreach (StorageKind::cases() as $kind) {
+            $choices[$kind->value] = $this->storageLabel(new StorageStatus(
+                $kind,
+                $planet->getStorageVolumeUsed($kind),
+                $planet->getStorageVolumeCapacity($kind, $now),
+            ));
+        }
+        $kind = StorageKind::from((string) $io->choice(
+            sprintf('Lagerart (+%d m³)', BuildingType::DEPOT_VOLUME_PER_LEVEL),
+            $choices,
+        ));
+        $this->lastActionParams['storage_kind'] = $kind->value;
+
+        return $kind;
+    }
+
+    private function storageLabel(StorageStatus $storage): string
+    {
+        return sprintf('%s %d/%d m³', $storage->kind->getLabel(), $storage->used, $storage->capacity);
     }
 
     private function cancelBuild(SymfonyStyle $io, Player $player): bool
@@ -735,7 +781,8 @@ class InteractiveDemoCommand extends Command
             'building_type' => $building->getType()->value,
             'from_level' => $building->getLevel(),
         ];
-        $this->bus->dispatch(new UpgradeBuildingCommand($planet->getId(), $building->getId()));
+        $storageKind = $this->chooseStorageKind($io, $planet, $building->getType());
+        $this->bus->dispatch(new UpgradeBuildingCommand($planet->getId(), $building->getId(), $storageKind));
         $io->success(sprintf('Upgrade started: %s', $building->getType()->value));
 
         return true;

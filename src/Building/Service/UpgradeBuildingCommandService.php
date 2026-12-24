@@ -19,6 +19,7 @@ use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use DateInterval;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -36,7 +37,7 @@ readonly class UpgradeBuildingCommandService
     ) {
     }
 
-    public function __invoke(PlanetId $planetId, BuildingId $buildingId): Building
+    public function __invoke(PlanetId $planetId, BuildingId $buildingId, ?StorageKind $storageKind = null): Building
     {
         $planet = $this->planetRepository->find($planetId);
         if ($planet === null) {
@@ -47,6 +48,8 @@ readonly class UpgradeBuildingCommandService
         if ($building === null) {
             throw new BuildingNotFoundException($planetId, $buildingId);
         }
+
+        $building->getType()->assertStorageKind($storageKind);
 
         $now = $this->clock->now();
         if (!$building->isReady($now)) {
@@ -76,7 +79,7 @@ readonly class UpgradeBuildingCommandService
         $this->debitResources($planet, $cost);
         $this->stock->bindPopulation($planet, $cost->populationCost);
 
-        $building->setLevel($currentLevel + 1);
+        $building->raiseLevel($storageKind);
         $building->setFinishedAt($now->add(new DateInterval(sprintf('PT%dS', $duration))));
         // T-068: bei Defense-Building-Upgrade Max-HP wächst — HP auf neuen Max
         // füllen, damit Player nicht durch Upgrade "geschwächt" wird.

@@ -32,17 +32,17 @@ class DebugResourceVolumeCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $io->title('Resource-Volume-Multi (T-180)');
 
-        $io->text(sprintf('Reference: 1 m³ Wasser. Pop-Multi: <info>%.1f m³/Person</info>.', ResourceVolumeConfig::getPopMulti()));
+        $io->text(sprintf('Reference: 1 m³ Wasser. Passagiere an Bord: <info>%.1f m³/Person</info> (auf Planeten kein Lagerplatz).', ResourceVolumeConfig::getPopMulti()));
         $io->newLine();
 
         // Tabelle: alle Resources sortiert nach Volume desc
         $rows = [];
         foreach (ResourceType::cases() as $type) {
             $multi = ResourceVolumeConfig::getMultiForResource($type);
-            $rows[] = [$type->value, $type->getCategory()->value, sprintf('%.1f m³', $multi)];
+            $rows[] = [$type->value, $type->getCategory()->value, $type->getStorageKind()->getLabel(), sprintf('%.1f m³', $multi)];
         }
-        usort($rows, fn ($a, $b) => (float) $b[2] <=> (float) $a[2]);
-        $io->table(['Resource', 'Category', 'm³/Unit'], $rows);
+        usort($rows, fn ($a, $b) => (float) $b[3] <=> (float) $a[3]);
+        $io->table(['Resource', 'Category', 'Lagerart', 'm³/Unit'], $rows);
 
         // Beispiel-Berechnungen
         $io->section('Beispiel-Storage-Berechnungen');
@@ -64,7 +64,6 @@ class DebugResourceVolumeCommand extends Command
         // Typisches Storage-Profil
         $io->section('Typisches Storage-Profil (frischer Start-Planet)');
         $profile = [
-            ['50 Pop', ResourceVolumeConfig::getPopMulti() * 50],
             ['900 Iron-Ore', ResourceVolumeConfig::getMultiForResource(ResourceType::IRON_ORE) * 900],
             ['300 Coal', ResourceVolumeConfig::getMultiForResource(ResourceType::COAL) * 300],
             ['300 Water', ResourceVolumeConfig::getMultiForResource(ResourceType::WATER) * 300],

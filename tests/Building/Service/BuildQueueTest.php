@@ -18,6 +18,7 @@ use App\Planet\ValueObject\PlanetId;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\Model\Resource;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use App\Tests\Integration\IntegrationTestCase;
 
 final class BuildQueueTest extends IntegrationTestCase
@@ -37,7 +38,7 @@ final class BuildQueueTest extends IntegrationTestCase
         // 3 verschiedene Tier-0 Buildings parallel — alle drei sollten durchlaufen
         $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::IRON_MINE));
         $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::HUB));
-        $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::WAREHOUSE));
+        $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::DEPOT, StorageKind::BULK));
 
         $clock = self::getContainer()->get(AdjustableClock::class);
         self::assertSame(3, $planet->countActiveBuildJobs($clock->now()));
@@ -49,7 +50,7 @@ final class BuildQueueTest extends IntegrationTestCase
 
         $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::IRON_MINE));
         $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::HUB));
-        $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::WAREHOUSE));
+        $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::DEPOT, StorageKind::BULK));
 
         $this->expectException(BuildQueueFullException::class);
         $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::AGRI_DOME));
@@ -66,7 +67,7 @@ final class BuildQueueTest extends IntegrationTestCase
         $this->em->refresh($building);
         // 2 weitere parallel starten
         $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::HUB));
-        $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::WAREHOUSE));
+        $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::DEPOT, StorageKind::BULK));
         // Upgrade auf existing IRON_MINE = 3. Slot
         $this->bus->dispatch(new UpgradeBuildingCommand($planet->getId(), $building->getId()));
 
@@ -81,7 +82,7 @@ final class BuildQueueTest extends IntegrationTestCase
 
         $b1 = $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::IRON_MINE));
         $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::HUB));
-        $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::WAREHOUSE));
+        $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::DEPOT, StorageKind::BULK));
 
         // Clock voraus → b1 fertig (b2/b3 dauern länger, sind noch active)
         $clock = self::getContainer()->get(AdjustableClock::class);

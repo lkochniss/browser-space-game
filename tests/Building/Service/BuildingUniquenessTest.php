@@ -18,6 +18,7 @@ use App\Planet\ValueObject\PlanetId;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\Model\Resource;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use App\Tests\Integration\IntegrationTestCase;
 
 final class BuildingUniquenessTest extends IntegrationTestCase
@@ -92,7 +93,7 @@ final class BuildingUniquenessTest extends IntegrationTestCase
         self::assertSame(18, $planet->getBuildingSlotCap());
 
         $this->expectException(PlanetSlotsFullException::class);
-        $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::WAREHOUSE));
+        $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::DEPOT, StorageKind::BULK));
     }
 
     public function test_unique_strategic_buildings_are_unique(): void
@@ -108,7 +109,7 @@ final class BuildingUniquenessTest extends IntegrationTestCase
             self::assertTrue($bt->isUnique(), $bt->value . ' soll unique sein');
         }
         foreach ([BuildingType::HUB, BuildingType::IRON_MINE, BuildingType::COAL_MINE,
-                  BuildingType::WAREHOUSE, BuildingType::WATER_RECLAIMER,
+                  BuildingType::DEPOT, BuildingType::WATER_RECLAIMER,
                   BuildingType::IRON_SMELTER] as $bt) {
             self::assertFalse($bt->isUnique(), $bt->value . ' soll non-unique sein');
         }

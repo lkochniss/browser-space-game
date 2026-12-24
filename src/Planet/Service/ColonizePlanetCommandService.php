@@ -93,7 +93,7 @@ readonly class ColonizePlanetCommandService
 
         // Target: Player claimt, Besatzung und Passagiere ziehen vom Heimatplaneten um.
         $player->claimPlanet($targetPlanet);
-        $this->stock->settleShipPopulation($ship, $targetPlanet, $now);
+        $this->stock->settleShipPopulation($ship, $targetPlanet);
 
         // T-150: Bubble-Exit-Trigger — ab dem 2. Planeten endet die Tutorial-Phase.
         if ($player->getPlanets()->count() >= 2) {

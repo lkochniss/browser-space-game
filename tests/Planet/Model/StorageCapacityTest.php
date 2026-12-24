@@ -11,14 +11,11 @@ use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
 use App\Resource\Model\Resource;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use PHPUnit\Framework\TestCase;
 
 /**
- * T-177 Generic-Storage-Refactor. Per-Resource-Cap (T-061) ersetzt durch
- * Volume-Cap in m³ über `Planet::getStorageVolumeCapacity()` +
- * `getStorageVolumeUsed()` + `maxAddableQuantity()`.
- *
- * Legacy `getStorageCapacity(R)` ist Approximation: `current + maxAddable(R)`.
+ * T-257: Lagervolumen in m³ je Lagerart.
  */
 final class StorageCapacityTest extends TestCase
 {
@@ -26,26 +23,25 @@ final class StorageCapacityTest extends TestCase
     {
         $planet = Planet::generatePlanet(PlanetId::generate());
 
-        // T-177: BASE_VOLUME_CAPACITY = 5000 m³
-        self::assertSame(5000, $planet->getStorageVolumeCapacity());
-        self::assertSame(0, $planet->getStorageVolumeUsed());
-        self::assertSame(5000, $planet->getStorageVolumeFree());
+        self::assertSame([2000, 1000, 2000, 5000, 2000], array_map($planet->getStorageVolumeCapacity(...), StorageKind::cases()));
+        self::assertSame([2000, 1000, 2000, 5000, 2000], array_map($planet->getStorageVolumeFree(...), StorageKind::cases()));
+        self::assertSame([0, 0, 0, 0, 0], array_map($planet->getStorageVolumeUsed(...), StorageKind::cases()));
     }
 
-    public function test_warehouse_l1_adds_500(): void
+    public function test_depot_l1_adds_1000(): void
     {
         $planet = Planet::generatePlanet(PlanetId::generate());
-        $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::WAREHOUSE, 1));
+        $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::DEPOT, 1));
 
-        self::assertSame(5500, $planet->getStorageVolumeCapacity());
+        self::assertSame(6000, $planet->getStorageVolumeCapacity(StorageKind::BULK));
     }
 
-    public function test_warehouse_l3_stacks(): void
+    public function test_depot_l3_stacks(): void
     {
         $planet = Planet::generatePlanet(PlanetId::generate());
-        $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::WAREHOUSE, 3));
+        $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::DEPOT, 3));
 
-        self::assertSame(6500, $planet->getStorageVolumeCapacity());
+        self::assertSame(8000, $planet->getStorageVolumeCapacity(StorageKind::BULK));
     }
 
     public function test_hq_l1_adds_25(): void
@@ -53,7 +49,7 @@ final class StorageCapacityTest extends TestCase
         $planet = Planet::generatePlanet(PlanetId::generate());
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::HQ, 1));
 
-        self::assertSame(5025, $planet->getStorageVolumeCapacity());
+        self::assertSame(5025, $planet->getStorageVolumeCapacity(StorageKind::BULK));
     }
 
     public function test_iron_mine_adds_50(): void
@@ -61,7 +57,7 @@ final class StorageCapacityTest extends TestCase
         $planet = Planet::generatePlanet(PlanetId::generate());
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::IRON_MINE, 1));
 
-        self::assertSame(5050, $planet->getStorageVolumeCapacity());
+        self::assertSame(5050, $planet->getStorageVolumeCapacity(StorageKind::BULK));
     }
 
     public function test_hub_contributes_zero_volume(): void
@@ -70,7 +66,7 @@ final class StorageCapacityTest extends TestCase
         $planet = Planet::generatePlanet(PlanetId::generate());
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::HUB, 5));
 
-        self::assertSame(5000, $planet->getStorageVolumeCapacity());
+        self::assertSame(5000, $planet->getStorageVolumeCapacity(StorageKind::BULK));
     }
 
     public function test_volume_used_sums_resources_via_multi(): void
@@ -80,15 +76,16 @@ final class StorageCapacityTest extends TestCase
         $planet->addResource(Resource::generateWithAmount(ResourceType::COAL, 50));         // 50  × 1.8 = 90
         $planet->addResource(Resource::generateWithAmount(ResourceType::WATER, 200));       // 200 × 1.0 = 200
 
-        self::assertSame(490, $planet->getStorageVolumeUsed());
+        self::assertSame(290, $planet->getStorageVolumeUsed(StorageKind::BULK));
+        self::assertSame(200, $planet->getStorageVolumeUsed(StorageKind::WATER_TANK));
     }
 
-    public function test_pop_counts_against_volume(): void
+    public function test_population_takes_no_storage(): void
     {
         $planet = Planet::generatePlanet(PlanetId::generate());
-        $planet->getPopulation()->grow(50); // 50 × 10.0 = 500 m³
+        $planet->getPopulation()->grow(50);
 
-        self::assertSame(500, $planet->getStorageVolumeUsed());
+        self::assertSame([0, 0, 0, 0, 0], array_map($planet->getStorageVolumeUsed(...), StorageKind::cases()));
     }
 
     public function test_can_add_item_when_room_available(): void
@@ -103,10 +100,10 @@ final class StorageCapacityTest extends TestCase
     public function test_max_addable_clamps_to_available_volume(): void
     {
         $planet = Planet::generatePlanet(PlanetId::generate());
-        $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::WAREHOUSE, 1));
+        $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::DEPOT, 1));
 
-        // 5500 m³ frei → IRON_ORE (2 m³): max 2750
-        self::assertSame(2750, $planet->maxAddableQuantity(ResourceType::IRON_ORE, 999999));
+        // 6000 m³ frei → IRON_ORE (2 m³): max 3000
+        self::assertSame(3000, $planet->maxAddableQuantity(ResourceType::IRON_ORE, 999999));
     }
 
     public function test_can_add_item_false_when_full(): void
@@ -115,7 +112,7 @@ final class StorageCapacityTest extends TestCase
         // Belege das gesamte Volumen mit IRON_ORE (5000 / 2.0 = 2500)
         $planet->addResource(Resource::generateWithAmount(ResourceType::IRON_ORE, 2500));
 
-        self::assertSame(0, $planet->getStorageVolumeFree());
+        self::assertSame(0, $planet->getStorageVolumeFree(StorageKind::BULK));
         self::assertFalse($planet->canAddItem(ResourceType::IRON_ORE, 1));
     }
 }

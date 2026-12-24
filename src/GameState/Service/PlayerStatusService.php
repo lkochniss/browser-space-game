@@ -9,12 +9,14 @@ use App\Common\Interface\ClockInterface;
 use App\GameState\ValueObject\BuildingStatus;
 use App\GameState\ValueObject\PlanetStatus;
 use App\GameState\ValueObject\PlayerStatus;
+use App\GameState\ValueObject\StorageStatus;
 use App\Planet\Model\Planet;
 use App\Planet\Service\PlayerPlanetCapCalculator;
 use App\Player\Exception\PlayerNotFoundException;
 use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
+use App\Resource\ValueObject\StorageKind;
 use DateTimeImmutable;
 
 /**
@@ -66,6 +68,7 @@ readonly class PlayerStatusService
                 level: $building->getLevel(),
                 ready: $building->isReady($now),
                 finishedAt: $building->getFinishedAt(),
+                storageKinds: $building->getStorageKinds(),
             );
         }
 
@@ -88,8 +91,14 @@ readonly class PlayerStatusService
             powerProduced: $planet->getPowerProduced($now),
             powerConsumed: $planet->getPowerConsumed($now),
             powerRatio: $planet->getPowerThrottleRatio($now),
-            storageUsed: $planet->getStorageVolumeUsed(),
-            storageCapacity: $planet->getStorageVolumeCapacity($now),
+            storages: array_map(
+                static fn (StorageKind $kind): StorageStatus => new StorageStatus(
+                    $kind,
+                    $planet->getStorageVolumeUsed($kind),
+                    $planet->getStorageVolumeCapacity($kind, $now),
+                ),
+                StorageKind::cases(),
+            ),
         );
     }
 }

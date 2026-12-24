@@ -27,7 +27,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * - Building wird gelöscht (em->remove)
  *
  * Upgrade (Building Level >= 2, gerade upgegradet):
- * - Level wird um 1 reduziert (zurück zum vorherigen)
+ * - Level wird um 1 reduziert (zurück zum vorherigen), beim Depot samt gewählter Lagerart (T-257)
  * - finishedAt = null → ist sofort wieder ready
  */
 readonly class CancelBuildCommandService

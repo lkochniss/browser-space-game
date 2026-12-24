@@ -27,7 +27,7 @@ description: "Ist-Stand: Buildings"
 | `RECYCLING_PLANT` | 250 IRON_ORE, 100 COPPER_ORE, 80 SILICON | 10 | 30 min | 2 | ja | -6 | 100 | `recycling` 1 |
 | `TELESCOPE` | 150 IRON_ORE, 200 SILICON, 100 COPPER_ORE | 10 | 45 min | 2 | ja | -10 | 0 | `astronomy` 1 |
 | `RESEARCH_LAB` | 200 IRON_ORE (Upgrade-Basis siehe unten) | 15 | 45 min | 3 | ja | -10 | 0 | frei |
-| `WAREHOUSE` | 100 IRON_ORE, 50 COAL | 5 | 15 min | 1 | nein | -1 | 500 | frei |
+| `DEPOT` | 100 IRON_ORE, 50 COAL | 5 | 15 min | 2 | nein | -1 | 1000 für die gewählte Art | frei |
 | `WATER_RECLAIMER` | 100 IRON_ORE | 5 | 15 min | 1 | nein | -1 | 0 | frei |
 | `AGRI_DOME` | 100 IRON_ORE | 5 | 15 min | 1 | nein | -1 | 0 | frei |
 | `ATMOSPHERIC_PROCESSOR` | 100 IRON_ORE | 5 | 15 min | 1 | nein | -1 | 0 | frei |
@@ -94,6 +94,7 @@ Upgrades skalieren von einer eigenen Basis (200 IRON_ORE, 100 SILICON, 50 COPPER
 | `PlanetNotFoundException` | PlanetId existiert nicht |
 | `BuildingNotFoundException` | BuildingId nicht auf gefundenem Planet |
 | `BuildingUnderConstructionException` | Ausbau eines Gebäudes, das noch gebaut oder ausgebaut wird (T-232) |
+| `InvalidStorageKindException` | Depot ohne Lagerart, oder Lagerart bei einem anderen Gebäude (T-257) |
 
 Alle extenden `\DomainException`. Failing Validation → kein State-Change (Pre-Check vor Mutation).
 
@@ -101,7 +102,7 @@ Alle extenden `\DomainException`. Failing Validation → kein State-Change (Pre-
 
 - **Pop-Cap** (T-006/T-062): `Planet::addBuilding(building, ?now)` triggert auto `recalculatePopulationCap(?now)`. `UpgradeBuildingCommandService` ruft expliziten Recalc mit `now`. **Cap zählt pro Gebäude `getEffectiveLevel($now)`** (T-062/T-236).
 - **`ConstructionCompletionProcessor`** (T-062): TickProcessor läuft als ERSTER pro Tick und ruft `recalculatePopulationCap($now)` — sobald ein Hub fertig wird, fließt der Cap-Bonus im selben Tick ein. Idempotent.
-- **Lager** (T-177): ein gemeinsames Volumen je Planet, live berechnet, siehe [Storage](#storage-t-177-generic-volume--supersedes-t-061).
+- **Lager** (T-257): ein Volumen je Lagerart, live berechnet, siehe [Lager je Art](#lager-je-art-t-257).
 
 ## Refinement (T-003)
 
@@ -139,55 +140,65 @@ Tier-Mapping: research.md.
 | `RECYCLING_PLANT` | DEBRIS-Konversion | (über `RecyclingProcessor` ausgewertet) | T-021, resources.md |
 | `RESEARCH_LAB` | Forschungs-Voraussetzung + Speed-Multiplier | `Planet::getResearchLabLevel($now)` | T-025, research.md |
 
-## Storage (T-177 Generic-Volume — supersedes T-061)
+## Lager je Art (T-257)
 
-Pro Planet existiert **ein einheitliches Volume-Storage in m³**. Jede Item-
-Quantity belegt Volume via `ResourceVolumeConfig` (Pop = 10 m³, Wasser = 1 m³,
-IRON_ORE = 2 m³, etc.). Per-Resource-Caps gibt es nicht mehr — alles teilt
-sich einen Pool.
+Ein Planet hat fünf Lagerarten (`StorageKind`), jede mit eigener Grenze in m³. Jeder Rohstoff gehört genau
+einer Art an (`ResourceType::getStorageKind()`). Ein volles Schüttgutlager hält Wasser, Nahrung und Sauerstoff
+nicht auf. Bevölkerung belegt auf Planeten kein Lager. Fracht von Schiffen und Stationen bleibt ein gemeinsames Volumen.
 
-### Volume-Capacity-Formel
+| `StorageKind` | Name | Rohstoffe | Grundlager m³ | Gebäude, m³ je Stufe |
+|---------------|------|-----------|---------------|----------------------|
+| `WATER_TANK` | Wassertank | WATER | 2000 | — |
+| `GAS_TANK` | Gasbehälter | OXYGEN | 1000 | — |
+| `COLD_STORAGE` | Kühllager | FOOD | 2000 | — |
+| `BULK` | Schüttgutlager | alle FINITE und DEBRIS | 5000 | HQ 25, Minen 50, `RECYCLING_PLANT` 100 |
+| `WAREHOUSE` | Lagerhaus | alle REFINED | 2000 | Hütten und Fabriken 50 |
+
+Das `DEPOT` vergrößert je Stufe die dafür gewählte Art um 1000 m³ (`BuildingType::DEPOT_VOLUME_PER_LEVEL`).
+
+Begründung der Werte:
+
+- Schüttgut behält das frühere gemeinsame Grundlager. Alte Spielstände verlieren dort keinen Platz.
+- Lagerhaus: Die teuersten Kosten der ersten Stufe passen ohne Depot hinein (`TRANSPORT_LARGE`, 1000 IRON_BAR = 1500 m³).
+- Wasser und Nahrung: 2000 m³ sind rund 87 bzw. 72 Ticks Verbrauch bei 225 Einwohnern.
+- Depot: 1000 m³ auf 2 Bauplätzen, je Bauplatz so viel wie das frühere Lagerhaus. Die Kosten sind unverändert.
+- `PLASTIC_RESIN` liegt beim Schüttgut (verpackt), damit es dem Trinkwasser keinen Platz nimmt.
 
 ```
-cap = Planet::BASE_VOLUME_CAPACITY (5000)
-    + Σ (building.type.getVolumeContribution × building.getEffectiveLevel($now))
+cap(Art) = Art.getBaseVolume() + Σ building.getStorageVolume(Art, $now)
 ```
 
-Ein Lager im Neubau erhöht die Kapazität nicht, ein Lager im Ausbau zählt mit der alten Stufe (T-236). Alle
-Volumen-Methoden unten nehmen `?DateTimeImmutable $now`; Aufrufer mit Spielzeit müssen ihn übergeben, ohne
-`$now` gilt jedes Gebäude mit `finishedAt` als noch in Arbeit.
+### Wahl der Lagerart
 
-| Building | m³/Lvl | Rolle |
-|----------|--------|-------|
-| `WAREHOUSE` (T-177) | 500 | Hauptquelle Volume (Tier-0, non-unique) |
-| `HQ` (T-172) | 25 | Verwaltungs-Buffer |
-| Mines (alle 9) | 50 | Per-Mine kleiner Buffer für Output |
-| Refineries (alle 9 inkl. IRON_SMELTER) | 50 | Per-Refinery Output-Buffer |
-| `RECYCLING_PLANT` | 100 | Voluminöses Debris-Handling |
-| `HUB` / QoL / Strategic-Buildings | 0 | Kein Storage-Beitrag |
+- `BuildBuildingCommand` und `UpgradeBuildingCommand` haben `storageKind`: Pflicht beim Depot, bei anderen
+  Gebäuden verboten (`InvalidStorageKindException`, ohne Zustandsänderung).
+- `buildings.storage_kinds` (JSON-Liste, eine Art je Stufe in Baureihenfolge) speichert die Wahl.
+  `Building::raiseLevel()` hängt an, `setLevel()` kürzt beim Abbruch.
+- Stufen ohne Eintrag (`NULL`, frühere Lagerhäuser) zählen als Schüttgutlager.
+- Ein Neubau erhöht die Kapazität erst nach Fertigstellung, ein Ausbau wirkt bis dahin mit der alten Stufe (T-236).
+  Ohne `$now` gilt jedes Gebäude mit `finishedAt` als noch in Arbeit: die Spielzeit immer übergeben.
 
-### Planet-Storage-API
+### Planet-API
 
 | Methode | Zweck |
 |---------|-------|
-| `getStorageVolumeCapacity(?now): int` | Gesamt-Cap in m³ |
-| `getStorageVolumeUsed(): int` | Σ items × multi + pop × 10 |
-| `getStorageVolumeFree(?now): int` | clamp(cap - used, ≥ 0) |
-| `canAddItem(R, qty, ?now): bool` | Volume-Check für `qty × multi(R)` |
-| `maxAddableQuantity(R, qty, ?now): int` | min(qty, floor(free / multi(R))) |
-| `getStorageCapacity(R, ?now): int` *(legacy shim)* | `current(R) + maxAddable(R)`, nur noch von Tests genutzt |
+| `getStorageVolumeCapacity(StorageKind, ?now): int` | Grenze der Art in m³ |
+| `getStorageVolumeUsed(StorageKind): int` | Σ Menge × m³ der Rohstoffe dieser Art |
+| `getStorageVolumeFree(StorageKind, ?now): int` | freier Platz, mindestens 0 |
+| `maxAddableQuantity(R, qty, ?now): int` | wie viel davon in das Lager der Art von R passt |
+| `canAddItem(R, qty, ?now): bool` | passt die ganze Menge? |
+
+`PlanetStatus::$storages` liefert Belegung und Grenze je Art, `BuildingStatus::$storageKinds` die Arten eines Depots.
 
 ### Volles Lager (T-213)
 
-Produktion pausiert bei vollem Lager: Vorkommen und Zutaten bleiben erhalten. Überschuss aus Recycling,
-Erstattung und Entladen verfällt. Die Grenze setzt `StockLedger` durch, siehe
+Produktion pausiert, wenn das Lager ihrer Art voll ist: Vorkommen und Zutaten bleiben erhalten. Überschuss aus
+Recycling, Erstattung und Entladen verfällt. Die Grenze setzt `StockLedger` durch, siehe
 [resources.md](resources.md#bestandsänderungen-t-213).
 
-### T-061-Migration (Q1 = a)
-
-Die 6 alten Storage-Buildings (IRON_STORAGE / COAL_STORAGE / IRON_BAR_STORAGE /
-WATER_TANK / FOOD_SILO / OXYGEN_STORAGE) sind **gelöscht**. WAREHOUSE ist
-ihre einzige Konsolidierung — non-unique, beliebig stapelbar.
+**Bekannte Lücke:** Erze, Kohle und Silizium teilen sich das Schüttgutlager. Füllen Eisen und Kohle es, bekommen
+Kupfer und Silizium nur Platz, wenn Schüttgut verbraucht wird. Die heutigen Startvorkommen (zusammen rund
+7.400 m³) sind irgendwann leer, dann schafft jeder Verbrauch bleibend Platz. Bei deutlich größeren Vorkommen nicht.
 
 ## Defense-Buildings (T-068)
 
@@ -249,7 +260,7 @@ Mining/Refinement/Renewable-Production proportional.
 |----------|------------------|-------------------|
 | `HUB` | `50 + 25 × Lvl` | 1 |
 | `HQ` | 0 | 1 |
-| `WAREHOUSE` | 0 | 1 |
+| `DEPOT` | 0 | 1 |
 | Renewable (W/F/O) | 0 | 1 |
 | Mines (alle 9) | 0 | 3 |
 | Hospital / Cultural-Center / Temple | 0 | 5 |
@@ -323,7 +334,7 @@ Die tatsächliche Reihenfolge steht in [tick.md](tick.md#tick-reihenfolge-ist-st
 ### Non-unique (Multi-Instance erlaubt)
 
 Alles, was in der Tabelle [BuildingTypes](#buildingtypes) `Unique = nein` hat (Mines, Refineries, Renewables,
-`WAREHOUSE`, `HUB`, `ACADEMY`, `OFFICER_QUARTERS`, `DEFENSE_TURRET`, `AA_BATTERY`).
+`DEPOT`, `HUB`, `ACADEMY`, `OFFICER_QUARTERS`, `DEFENSE_TURRET`, `AA_BATTERY`).
 
 ### Slot-Cap pro PlanetSize
 
@@ -347,7 +358,7 @@ ohne Mines, oder Mining-Hub ohne Strategic Buildings).
 | Fall | Effekt |
 |------|--------|
 | Initial-Build (Level 1, in Bau) | Building wird gelöscht; 50% Resource-Refund (floor); 100% Pop released |
-| Upgrade (Level N+1, in Bau) | Level → N, finishedAt=null (sofort wieder ready); 50% Upgrade-Cost-Refund; 100% Upgrade-Pop released |
+| Upgrade (Level N+1, in Bau) | Level → N, beim Depot samt gewählter Lagerart (T-257), finishedAt=null (sofort wieder ready); 50% Upgrade-Cost-Refund; 100% Upgrade-Pop released |
 | Bereits ready | `BuildingNotInProgressException` |
 
 Ein laufender Ausbau beginnt immer auf einem fertigen Gebäude (T-232), die Rückkehr zu Level N stellt also nichts früher fertig.

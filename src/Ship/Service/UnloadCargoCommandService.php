@@ -108,7 +108,7 @@ readonly class UnloadCargoCommandService
 
         if ($popCount > 0) {
             // Wer keinen Platz findet, bleibt an Bord.
-            $this->stock->unloadPopulationToPlanet($ship, $planet, $popCount, $now);
+            $this->stock->unloadPopulationToPlanet($ship, $planet, $popCount);
         }
 
         $this->em->flush();

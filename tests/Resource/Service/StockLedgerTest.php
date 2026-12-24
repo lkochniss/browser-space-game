@@ -18,6 +18,7 @@ use App\Resource\Model\ResourceDeposit;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\RefinementRecipe;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
@@ -72,12 +73,12 @@ final class StockLedgerTest extends TestCase
 
     public function test_credit_stops_at_the_storage_limit_and_reports_the_surplus_once(): void
     {
-        $planet = $this->planet(water: 4990);
+        $planet = $this->planet(water: 1990);
 
         self::assertSame(10, $this->ledger->credit($planet, ResourceType::WATER, 15, null));
         self::assertSame(0, $this->ledger->credit($planet, ResourceType::WATER, 3, null));
 
-        self::assertSame(5000, $planet->getStorageVolumeUsed());
+        self::assertSame(2000, $planet->getStorageVolumeUsed(StorageKind::WATER_TANK));
         $overflow = $this->ledger->pullOverflow();
         self::assertCount(1, $overflow);
         self::assertSame(8, $overflow[0]->amount);
@@ -96,7 +97,8 @@ final class StockLedgerTest extends TestCase
 
     public function test_mining_takes_only_what_fits_and_loses_nothing(): void
     {
-        $planet = $this->planet(water: 4995);
+        $planet = $this->planet();
+        $planet->addResource(Resource::generateWithAmount(ResourceType::DEBRIS_LOW, 4995));
         $deposit = ResourceDeposit::generateDepositWithAmount(ResourceType::IRON_ORE, 100);
 
         // 5 m³ frei, Erz braucht 2 m³.
@@ -110,41 +112,42 @@ final class StockLedgerTest extends TestCase
 
     public function test_producing_stops_at_the_storage_limit_without_a_notice(): void
     {
-        $planet = $this->planet(water: 4990);
+        $planet = $this->planet(water: 1990);
 
         self::assertSame(10, $this->ledger->produce($planet, ResourceType::WATER, 15, null));
 
-        self::assertSame(5000, $planet->getResource(ResourceType::WATER)->getAmount());
+        self::assertSame(2000, $planet->getResource(ResourceType::WATER)->getAmount());
         self::assertSame([], $this->ledger->pullOverflow());
     }
 
     /**
-     * @return iterable<string, array{int, int}> Wasser im Lager, erzeugte Einheiten
+     * @return iterable<string, array{int, int}> Titanbarren im Lager, erzeugte Einheiten
      */
     public static function refineryRoom(): iterable
     {
-        // 10 Eisenerz belegen 20 m³. Aus 1 Erz (2 m³) werden hier 1 Rumpfplatte (2,5 m³).
-        yield 'room for all' => [4900, 4];
-        yield 'room for two' => [4979, 2];
-        yield 'no room' => [4980, 0];
-        yield 'over the limit' => [6000, 0];
+        // 10 Eisenbarren belegen 15 von 2000 m³. Aus 1 Barren (1,5 m³) wird hier 1 Rumpfplatte (2,5 m³).
+        yield 'room for all' => [1900, 4];
+        yield 'room for two' => [1983, 2];
+        yield 'no room' => [1985, 0];
+        yield 'over the limit' => [3000, 0];
     }
 
     #[DataProvider('refineryRoom')]
-    public function test_refining_consumes_input_only_for_output_that_fits(int $water, int $refined): void
+    public function test_refining_consumes_input_only_for_output_that_fits(int $stored, int $refined): void
     {
-        $planet = $this->planet(water: $water);
-        $planet->addResource(Resource::generateWithAmount(ResourceType::IRON_ORE, 10));
+        $planet = $this->planet();
+        $planet->addResource(Resource::generateWithAmount(ResourceType::TITANIUM_BAR, $stored));
+        $planet->addResource(Resource::generateWithAmount(ResourceType::IRON_BAR, 10));
         $recipe = new RefinementRecipe(
             ResourceType::HULL_PLATE,
             1,
-            [ResourceType::IRON_ORE->value => 1],
+            [ResourceType::IRON_BAR->value => 1],
             BuildingType::IRON_SMELTER,
         );
 
         self::assertSame($refined, $this->ledger->refine($planet, $recipe, 4, null));
 
-        self::assertSame(10 - $refined, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(10 - $refined, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
         self::assertSame($refined, $planet->ensureResource(ResourceType::HULL_PLATE)->getAmount());
         self::assertSame([], $this->ledger->pullOverflow());
     }
@@ -185,7 +188,7 @@ final class StockLedgerTest extends TestCase
 
         $this->ledger->loadPopulationFromPlanet($home, $ship, 10);
         self::assertSame(10, $home->getPopulation()->getAssigned());
-        $this->ledger->unloadPopulationToPlanet($ship, $home, 10, null);
+        $this->ledger->unloadPopulationToPlanet($ship, $home, 10);
 
         self::assertSame([50, 0], [$home->getPopulation()->getTotal(), $home->getPopulation()->getAssigned()]);
         self::assertSame(0, $ship->getCargo()->getPopCount());
@@ -198,7 +201,7 @@ final class StockLedgerTest extends TestCase
         $ship = $this->ship($home);
         $this->ledger->loadPopulationFromPlanet($home, $ship, 10);
 
-        self::assertSame(4, $this->ledger->unloadPopulationToPlanet($ship, $target, 10, null));
+        self::assertSame(4, $this->ledger->unloadPopulationToPlanet($ship, $target, 10));
 
         self::assertSame(100, $target->getPopulation()->getTotal());
         self::assertSame([(string) $home->getId() => 6], $ship->getCargo()->getPopOrigins());
@@ -206,17 +209,18 @@ final class StockLedgerTest extends TestCase
         self::assertSame([46, 6], [$home->getPopulation()->getTotal(), $home->getPopulation()->getAssigned()]);
     }
 
-    public function test_population_without_storage_volume_stays_aboard(): void
+    public function test_population_needs_no_storage_volume(): void
     {
         $home = $this->planet(population: 50);
-        $target = $this->planet(water: 4975);
+        $target = $this->planet(water: 9000);
+        $target->addResource(Resource::generateWithAmount(ResourceType::IRON_ORE, 9000));
         $ship = $this->ship($home);
         $this->ledger->loadPopulationFromPlanet($home, $ship, 10);
 
-        self::assertSame(2, $this->ledger->unloadPopulationToPlanet($ship, $target, 10, null));
+        self::assertSame(10, $this->ledger->unloadPopulationToPlanet($ship, $target, 10));
 
-        self::assertSame(8, $ship->getCargo()->getPopCount());
-        self::assertLessThanOrEqual(5000, $target->getStorageVolumeUsed());
+        self::assertSame(0, $ship->getCargo()->getPopCount());
+        self::assertSame(10, $target->getPopulation()->getTotal());
     }
 
     public function test_passengers_from_two_planets_leave_their_own_homes(): void
@@ -229,7 +233,7 @@ final class StockLedgerTest extends TestCase
         $ledger->loadPopulationFromPlanet($first, $ship, 3);
         $ledger->loadPopulationFromPlanet($second, $ship, 5);
 
-        $ledger->unloadPopulationToPlanet($ship, $target, 8, null);
+        $ledger->unloadPopulationToPlanet($ship, $target, 8);
 
         self::assertSame(8, $target->getPopulation()->getTotal());
         self::assertSame([47, 0], [$first->getPopulation()->getTotal(), $first->getPopulation()->getAssigned()]);

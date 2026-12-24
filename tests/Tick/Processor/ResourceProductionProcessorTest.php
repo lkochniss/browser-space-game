@@ -175,10 +175,10 @@ final class ResourceProductionProcessorTest extends TestCase
 
     public function test_finished_warehouse_makes_room_for_extraction(): void
     {
-        // T-236: 2525 Erz füllen 5050 m³. Nur das fertige Lager (+500) schafft Platz.
+        // T-236: 2525 Erz füllen 5050 m³. Nur das fertige Depot (+1000) schafft Platz.
         $planet = $this->makePlanet(buildingLevel: 1, depositAmount: 1000);
         $planet->getResource(ResourceType::IRON_ORE)->setAmount(2525);
-        $this->addFinished($planet, BuildingType::WAREHOUSE, 1);
+        $this->addFinished($planet, BuildingType::DEPOT, 1);
 
         $this->processor->process($planet, new \DateTimeImmutable());
 

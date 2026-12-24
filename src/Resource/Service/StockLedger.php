@@ -26,7 +26,7 @@ use Symfony\Contracts\Service\ResetInterface;
  * Planeten, Schiffen, Stationen und in Vorkommen).
  *
  * - Kein Bestand wird negativ.
- * - Gutschriften enden am Lagervolumen, der Überschuss verfällt und steht in
+ * - Gutschriften enden am Volumen der Lagerart (T-257), der Überschuss verfällt und steht in
  *   `pullOverflow()` für den Hinweis bereit.
  * - Produktion verliert nichts: Minen, Hütten und Versorger pausieren bei vollem Lager.
  * - Gebundene Bevölkerung (Besatzung, Passagiere) wird an ihrem Heimatplaneten
@@ -34,7 +34,7 @@ use Symfony\Contracts\Service\ResetInterface;
  *
  * Andere Klassen dürfen die Setter der Models nicht aufrufen, das prüft
  * `StockChangesOnlyInLedgerTest`. $now ist immer die Spielzeit: ohne sie zählen
- * gerade fertige Lagerhäuser nicht mit.
+ * gerade fertige Depots nicht mit.
  */
 class StockLedger implements ResetInterface
 {
@@ -224,8 +224,7 @@ class StockLedger implements ResetInterface
     // --- Bevölkerung auf dem Planeten ---
 
     /**
-     * Natürliches Wachstum, begrenzt durch das Bevölkerungslimit. Das Lagervolumen
-     * begrenzt nur Ankünfte (siehe unloadPopulationToPlanet).
+     * Natürliches Wachstum, begrenzt durch das Bevölkerungslimit.
      *
      * @return int die tatsächliche Zunahme
      */
@@ -275,12 +274,12 @@ class StockLedger implements ResetInterface
 
     /**
      * Lässt höchstens so viele Passagiere aussteigen, wie der Planet aufnimmt
-     * (Bevölkerungslimit und Lagervolumen). Die übrigen bleiben an Bord. Wer hier zu
+     * (Bevölkerungslimit, T-257: kein Lagerplatz). Die übrigen bleiben an Bord. Wer hier zu
      * Hause ist, braucht keinen Platz und steigt zuerst aus.
      *
      * @return int die Zahl der ausgestiegenen Passagiere
      */
-    public function unloadPopulationToPlanet(Ship $ship, Planet $planet, int $amount, ?DateTimeImmutable $now): int
+    public function unloadPopulationToPlanet(Ship $ship, Planet $planet, int $amount): int
     {
         $this->requireNonNegative($amount);
         $this->requireAvailable('population', $amount, $ship->getCargo()->getPopCount());
@@ -292,7 +291,7 @@ class StockLedger implements ResetInterface
             $ship->getCargo()->getPopOrigins()[(string) $homeId] ?? 0,
             $planet->getPopulation()->getAssigned(),
         );
-        $arriving = min($amount - $returning, $this->populationRoom($planet, $now));
+        $arriving = min($amount - $returning, $this->populationRoom($planet));
         if ($returning + $arriving === 0) {
             return 0;
         }
@@ -345,11 +344,11 @@ class StockLedger implements ResetInterface
      * Kolonisation: Besatzung und Passagiere verlassen ihre Heimatplaneten und
      * besiedeln das Ziel, soweit dort Platz ist.
      */
-    public function settleShipPopulation(Ship $ship, Planet $target, ?DateTimeImmutable $now): void
+    public function settleShipPopulation(Ship $ship, Planet $target): void
     {
         $settlers = $ship->getPopulationAssigned() + $ship->getCargo()->getPopCount();
         $this->loseShipPopulation($ship);
-        $this->growPopulation($target, min($settlers, $this->populationRoom($target, $now)));
+        $this->growPopulation($target, min($settlers, $this->populationRoom($target)));
     }
 
     // --- Hinweis auf verfallenen Überschuss ---
@@ -394,13 +393,11 @@ class StockLedger implements ResetInterface
         return 0;
     }
 
-    private function populationRoom(Planet $planet, ?DateTimeImmutable $now): int
+    private function populationRoom(Planet $planet): int
     {
         $population = $planet->getPopulation();
-        $byCap = max(0, $population->getCap() - $population->getTotal());
-        $byVolume = (int) floor($planet->getStorageVolumeFree($now) / ResourceVolumeConfig::getPopMulti());
 
-        return min($byCap, $byVolume);
+        return max(0, $population->getCap() - $population->getTotal());
     }
 
     /**

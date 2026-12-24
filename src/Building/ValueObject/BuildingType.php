@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Building\ValueObject;
 
+use App\Building\Exception\InvalidStorageKindException;
+use App\Resource\ValueObject\StorageKind;
+
 enum BuildingType: string
 {
     case IRON_MINE = 'iron_mine';
@@ -17,7 +20,7 @@ enum BuildingType: string
     // T-172: HQ ist die zentrale Planet-Verwaltung — strikt-unique, gibt Pop-Cap-
     // Foundation + Slot-Bonus (PlanetSize-abhängig, capped) + Trade-Output-Hook.
     // Wird beim ClaimStartPlanet automatisch als L1 errichtet.
-    // T-177: HQ trägt 25 m³/Lvl zum Generic-Storage bei (Verwaltungs-Buffer).
+    // T-257: HQ trägt 25 m³/Lvl zum Schüttgutlager bei.
     case HQ = 'hq';
 
     // T-172: HUB ist Wohnsiedlung — non-unique, multi-instance Pop-Cap-Booster
@@ -42,10 +45,9 @@ enum BuildingType: string
     // erweitert um Tier-Gates für höhere Tech-Tiers.
     case RESEARCH_LAB = 'research_lab';
 
-    // T-177: WAREHOUSE konsolidiert die 6 T-061-Storage-Buildings (IRON_STORAGE /
-    // COAL_STORAGE / IRON_BAR_STORAGE / WATER_TANK / FOOD_SILO / OXYGEN_STORAGE
-    // wurden gelöscht). Generisches Volume-Lager: +500 m³/Lvl, non-unique.
-    case WAREHOUSE = 'warehouse';
+    // T-257: Depot (vorher Lagerhaus, T-177). Non-unique; jede Stufe vergrößert die
+    // beim Bau bzw. Ausbau gewählte Lagerart um DEPOT_VOLUME_PER_LEVEL.
+    case DEPOT = 'depot';
 
     // T-097a: Renewable-Producer. Tier-0, ohne sie kein Pop-Survival.
     case WATER_RECLAIMER = 'water_reclaimer';
@@ -90,6 +92,9 @@ enum BuildingType: string
     case DEFENSE_TURRET = 'defense_turret';
     case SENSOR_ARRAY = 'sensor_array';
     case AA_BATTERY = 'aa_battery';
+
+    /** T-257: 1.000 m³ auf 2 Bauplätzen, je Bauplatz so viel wie das frühere Lagerhaus. */
+    public const DEPOT_VOLUME_PER_LEVEL = 1000;
 
     public function getPopulationCapBonusPerLevel(): int
     {
@@ -136,6 +141,7 @@ enum BuildingType: string
             self::CONSTRUCTION_YARD,
             self::ACADEMY,
             self::OFFICER_QUARTERS,
+            self::DEPOT,
             self::PLANETARY_SHIELD,
             self::SENSOR_ARRAY => 2,
             default => 1,
@@ -164,7 +170,7 @@ enum BuildingType: string
         return match ($this) {
             self::HQ,
             self::HUB,
-            self::WAREHOUSE,
+            self::DEPOT,
             self::WATER_RECLAIMER,
             self::AGRI_DOME,
             self::ATMOSPHERIC_PROCESSOR => 1 * $level,
@@ -258,24 +264,14 @@ enum BuildingType: string
     }
 
     /**
-     * T-177: Volume-Beitrag pro Building-Level zum generischen Planet-Storage.
-     *
-     * Ersetzt den alten `getStorageContribution(ResourceType)` (T-061 per-Resource-
-     * Cap). Generisches Lager in m³ — alle Items belegen Volume × Multi via
-     * `ResourceVolumeConfig`.
-     *
-     * Werte (T-177 Q2-Decision):
-     * - HQ: 25 m³/Lvl (Verwaltungs-Buffer; mit Base 50 m³ → HQ L1 = 75 m³)
-     * - WAREHOUSE: 500 m³/Lvl (Hauptquelle Volume)
-     * - Mines / Refineries: 50 m³/Lvl (kleiner Buffer für eigene Output)
-     * - Recycling-Plant: 100 m³/Lvl (voluminöses Debris)
-     * - HUB / QoL / Strategic: 0
+     * T-257: Fester Lagerbeitrag je Stufe in m³, nur für die Art, die das Gebäude selbst
+     * füllt. Das Depot steht nicht hier: seine Art wird je Stufe gewählt
+     * (`Building::getStorageVolume()`).
      */
-    public function getVolumeContribution(): int
+    public function getStorageContribution(StorageKind $kind): int
     {
-        return match ($this) {
-            self::HQ => 25,
-            self::WAREHOUSE => 500,
+        [$ownKind, $volume] = match ($this) {
+            self::HQ => [StorageKind::BULK, 25],
             self::IRON_MINE,
             self::COAL_MINE,
             self::COPPER_MINE,
@@ -284,7 +280,8 @@ enum BuildingType: string
             self::TITANIUM_MINE,
             self::URANIUM_MINE,
             self::PLASTIC_RESIN_MINE,
-            self::TRITIUM_MINE,
+            self::TRITIUM_MINE => [StorageKind::BULK, 50],
+            self::RECYCLING_PLANT => [StorageKind::BULK, 100],
             self::IRON_SMELTER,
             self::ALUMINUM_REFINERY,
             self::COPPER_REFINERY,
@@ -293,10 +290,25 @@ enum BuildingType: string
             self::CHIP_FAB,
             self::COMPOSITE_PLANT,
             self::HULL_FOUNDRY,
-            self::SHIELD_ASSEMBLER => 50,
-            self::RECYCLING_PLANT => 100,
-            default => 0,
+            self::SHIELD_ASSEMBLER => [StorageKind::WAREHOUSE, 50],
+            default => [null, 0],
         };
+
+        return $ownKind === $kind ? $volume : 0;
+    }
+
+    /**
+     * T-257: Das Depot braucht bei Bau und Ausbau eine Lagerart, alle anderen Gebäude keine.
+     *
+     * @throws InvalidStorageKindException
+     */
+    public function assertStorageKind(?StorageKind $kind): void
+    {
+        if ($this === self::DEPOT && $kind === null) {
+            throw InvalidStorageKindException::missing($this);
+        }
+        if ($this !== self::DEPOT && $kind !== null) {
+            throw InvalidStorageKindException::notSupported($this);
+        }
     }
 }
-

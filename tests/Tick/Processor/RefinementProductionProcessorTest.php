@@ -12,6 +12,7 @@ use App\Planet\ValueObject\PlanetId;
 use App\Resource\Model\Resource;
 use App\Resource\Service\RefinementConfig;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use App\Tick\Processor\RefinementProductionProcessor;
 use PHPUnit\Framework\TestCase;
 
@@ -123,32 +124,30 @@ final class RefinementProductionProcessorTest extends TestCase
 
     public function test_refinement_keeps_its_inputs_when_the_output_has_no_room(): void
     {
-        // T-177 Volume: base 5000 + IRON_SMELTER L1 (50) = 5050 m³.
-        // 10 iron (20m³) + 10 coal (18m³) + 3400 iron_bar (5100m³) → über cap, auch nach dem Abbuchen.
+        // T-257 Lagerhaus: 2000 + IRON_SMELTER L1 (50) = 2050 m³, 1366 iron_bar = 2049 m³.
         $planet = $this->makePlanet(smelterLevel: 1, iron: 10, coal: 10);
-        $planet->getResource(ResourceType::IRON_BAR)->setAmount(3400);
+        $planet->getResource(ResourceType::IRON_BAR)->setAmount(1366);
 
         $this->processor->process($planet);
 
         // T-213: die Hütte pausiert, der Einsatz bleibt
         self::assertSame(10, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
         self::assertSame(10, $planet->getResource(ResourceType::COAL)->getAmount());
-        self::assertSame(3400, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
+        self::assertSame(1366, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
     }
 
-    public function test_refinement_frees_room_for_its_own_output(): void
+    public function test_refinement_stops_at_the_room_in_the_warehouse(): void
     {
-        // T-177 Volume: base 5000 + IRON_SMELTER L3 (150) = 5150 m³.
-        // 10 iron (20m³) + 10 coal (18m³) + 3406 iron_bar (5109m³) = 5147 m³ used.
-        // Free = 3 m³ = 2 bars. Das Abbuchen von 6 iron + 3 coal schafft Platz für alle 3 (T-213).
+        // T-257 Lagerhaus: 2000 + IRON_SMELTER L3 (150) = 2150 m³, 1432 iron_bar = 2148 m³.
+        // Free = 2 m³ = 1 bar. Verbrauchtes Erz schafft nur im Schüttgutlager Platz.
         $planet = $this->makePlanet(smelterLevel: 3, iron: 10, coal: 10);
-        $planet->getResource(ResourceType::IRON_BAR)->setAmount(3406);
+        $planet->getResource(ResourceType::IRON_BAR)->setAmount(1432);
 
         $this->processor->process($planet);
 
-        self::assertSame(4, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(7, $planet->getResource(ResourceType::COAL)->getAmount());
-        self::assertSame(3409, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
+        self::assertSame(8, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(9, $planet->getResource(ResourceType::COAL)->getAmount());
+        self::assertSame(1433, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
     }
 
     public function test_in_progress_smelter_does_not_refine(): void
@@ -167,16 +166,16 @@ final class RefinementProductionProcessorTest extends TestCase
 
     public function test_finished_warehouse_makes_room_for_refinement(): void
     {
-        // T-236: ohne Lager passen nur 2 Barren (siehe Teil-Clamp oben), mit fertigem Lager alle 3.
+        // T-236: ohne Depot passt nur 1 Barren (siehe oben), mit fertigem Depot alle 3.
         $planet = $this->makePlanet(smelterLevel: 3, iron: 10, coal: 10);
-        $planet->getResource(ResourceType::IRON_BAR)->setAmount(3406);
-        $warehouse = new Building(BuildingId::generate(), BuildingType::WAREHOUSE, 1);
+        $planet->getResource(ResourceType::IRON_BAR)->setAmount(1432);
+        $warehouse = Building::createNewBuilding(BuildingType::DEPOT, StorageKind::WAREHOUSE);
         $warehouse->setFinishedAt(new \DateTimeImmutable('-1 minute'));
         $planet->addBuilding($warehouse);
 
         $this->processor->process($planet, new \DateTimeImmutable());
 
-        self::assertSame(3409, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
+        self::assertSame(1435, $planet->getResource(ResourceType::IRON_BAR)->getAmount());
     }
 
     private function makePlanet(int $smelterLevel, int $iron, int $coal, bool $prefillBars = true): Planet

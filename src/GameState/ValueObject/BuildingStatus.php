@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\GameState\ValueObject;
 
 use App\Building\ValueObject\BuildingType;
+use App\Resource\ValueObject\StorageKind;
 use DateTimeImmutable;
 
 readonly class BuildingStatus
@@ -16,6 +17,8 @@ readonly class BuildingStatus
         public bool $ready,
         /** NULL = ohne Bauzeit, sofort fertig. */
         public ?DateTimeImmutable $finishedAt,
+        /** @var list<StorageKind> Lagerart je Stufe, nur beim Depot (T-257). */
+        public array $storageKinds = [],
     ) {
     }
 }

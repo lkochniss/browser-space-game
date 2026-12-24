@@ -6,6 +6,7 @@ namespace App\Tests\Building\ValueObject;
 
 use App\Building\ValueObject\BuildingType;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use PHPUnit\Framework\TestCase;
 
 final class BuildingTypeTest extends TestCase
@@ -41,28 +42,32 @@ final class BuildingTypeTest extends TestCase
 
     public function test_shipyard_exists_and_contributes_neither_pop_cap_nor_volume(): void
     {
-        // T-177: getStorageContribution(R) entfernt — neue API getVolumeContribution()
         self::assertSame('shipyard', BuildingType::SHIPYARD->value);
         self::assertSame(0, BuildingType::SHIPYARD->getPopulationCapBonusPerLevel());
-        self::assertSame(0, BuildingType::SHIPYARD->getVolumeContribution());
+        self::assertSame([0, 0, 0, 0, 0], $this->storageContributions(BuildingType::SHIPYARD));
     }
 
     public function test_probe_lab_exists_and_contributes_neither_pop_cap_nor_volume(): void
     {
         self::assertSame('probe_lab', BuildingType::PROBE_LAB->value);
         self::assertSame(0, BuildingType::PROBE_LAB->getPopulationCapBonusPerLevel());
-        self::assertSame(0, BuildingType::PROBE_LAB->getVolumeContribution());
+        self::assertSame([0, 0, 0, 0, 0], $this->storageContributions(BuildingType::PROBE_LAB));
     }
 
-    public function test_warehouse_volume_contribution(): void
+    public function test_buildings_contribute_only_to_the_storage_kind_they_fill(): void
     {
-        // T-177: WAREHOUSE +500 m³/Lvl (Hauptquelle Generic-Volume-Storage)
-        self::assertSame(500, BuildingType::WAREHOUSE->getVolumeContribution());
+        // Reihenfolge: Wassertank, Gasbehälter, Kühllager, Schüttgutlager, Lagerhaus
+        self::assertSame([0, 0, 0, 25, 0], $this->storageContributions(BuildingType::HQ));
+        self::assertSame([0, 0, 0, 50, 0], $this->storageContributions(BuildingType::IRON_MINE));
+        self::assertSame([0, 0, 0, 100, 0], $this->storageContributions(BuildingType::RECYCLING_PLANT));
+        self::assertSame([0, 0, 0, 0, 50], $this->storageContributions(BuildingType::IRON_SMELTER));
+        // Das Depot zählt über die gewählte Lagerart je Stufe
+        self::assertSame([0, 0, 0, 0, 0], $this->storageContributions(BuildingType::DEPOT));
     }
 
-    public function test_hq_volume_contribution(): void
+    /** @return list<int> */
+    private function storageContributions(BuildingType $type): array
     {
-        // T-177: HQ +25 m³/Lvl (Verwaltungs-Buffer)
-        self::assertSame(25, BuildingType::HQ->getVolumeContribution());
+        return array_map($type->getStorageContribution(...), StorageKind::cases());
     }
 }

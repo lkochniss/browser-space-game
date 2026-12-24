@@ -18,6 +18,7 @@ use App\Player\Exception\PlayerNotFoundException;
 use App\Player\ValueObject\PlayerId;
 use App\Research\Model\PlayerResearch;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use App\Tests\Integration\IntegrationTestCase;
 use DateTimeImmutable;
 
@@ -35,7 +36,7 @@ final class PlayerStatusServiceTest extends IntegrationTestCase
         $shipyard->setFinishedAt($now);
         $home->addBuilding($shipyard, $now);
         $finishedAt = $now->modify('+1 hour');
-        $warehouse = new Building($this->newBuildingId(), BuildingType::WAREHOUSE, 2);
+        $warehouse = new Building($this->newBuildingId(), BuildingType::DEPOT, 2);
         $warehouse->setFinishedAt($finishedAt);
         $home->addBuilding($warehouse, $now);
         $home->getPopulation()->assign(12);
@@ -56,7 +57,6 @@ final class PlayerStatusServiceTest extends IntegrationTestCase
         // logistics_1 L2: Queue-Cap 3 -> 5, Planeten-Cap 5 -> 7.
         $this->em->persist(PlayerResearch::generate($player, 'logistics_1', 2));
         $this->em->flush();
-        $expectedStorageUsed = $home->getStorageVolumeUsed();
         $expectedSystem = $home->getSolarSystem()?->getName();
 
         $status = self::getContainer()->get(PlayerStatusService::class)->getStatus($player->getId());
@@ -89,28 +89,36 @@ final class PlayerStatusServiceTest extends IntegrationTestCase
             $buildings[$b->type->value] = $b;
         }
         self::assertCount(5, $first->buildings);
-        self::assertSame((string) $warehouse->getId(), $buildings['warehouse']->id);
-        self::assertSame(2, $buildings['warehouse']->level);
-        self::assertFalse($buildings['warehouse']->ready);
-        self::assertEquals($finishedAt, $buildings['warehouse']->finishedAt);
+        self::assertSame((string) $warehouse->getId(), $buildings['depot']->id);
+        self::assertSame(2, $buildings['depot']->level);
+        self::assertFalse($buildings['depot']->ready);
+        self::assertEquals($finishedAt, $buildings['depot']->finishedAt);
         self::assertSame(5, $buildings['shipyard']->level);
         self::assertTrue($buildings['shipyard']->ready);
         self::assertEquals($now, $buildings['shipyard']->finishedAt);
 
         self::assertSame(1, $first->buildQueueUsed);
         self::assertSame(5, $first->buildQueueCap);
-        // HQ 3 + Mine 1 + Hub 1 + Werft 3 + Lager 1
-        self::assertSame(9, $first->buildingSlotsUsed);
+        // HQ 3 + Mine 1 + Hub 1 + Werft 3 + Depot 2
+        self::assertSame(10, $first->buildingSlotsUsed);
         self::assertSame(18, $first->buildingSlotCap);
         // Hub 75; Verbrauch HQ 1 + Mine 3 + Hub 1 + Werft 75 (Lager im Bau zählt nicht)
         self::assertSame(75, $first->powerProduced);
         self::assertSame(80, $first->powerConsumed);
         self::assertEqualsWithDelta(0.9375, $first->powerRatio, 0.0001);
         self::assertTrue($first->isPowerLow());
-        self::assertGreaterThan(0, $expectedStorageUsed);
-        self::assertSame($expectedStorageUsed, $first->storageUsed);
-        // Basis 5000 + HQ 25 + Mine 50 + Lager im Ausbau mit alter Stufe 1 x 500
-        self::assertSame(5575, $first->storageCapacity);
+        $storages = [];
+        foreach ($first->storages as $storage) {
+            $storages[$storage->kind->value] = [$storage->used, $storage->capacity];
+        }
+        self::assertSame([
+            StorageKind::WATER_TANK->value => [300, 2000],
+            StorageKind::GAS_TANK->value => [90, 1000],
+            StorageKind::COLD_STORAGE->value => [360, 2000],
+            // Basis 5000 + HQ 25 + Mine 50 + Depot im Ausbau mit alter Stufe 1 x 1000
+            StorageKind::BULK->value => [3100, 6075],
+            StorageKind::WAREHOUSE->value => [150, 2000],
+        ], $storages);
 
         $second = $planets[(string) $other->getId()];
         self::assertSame(['coal' => 11], $second->resources);

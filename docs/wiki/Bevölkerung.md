@@ -10,4 +10,4 @@ Das Limit steigt erst, wenn ein neuer [[Hub]], ein Ausbau oder ein Krankenhaus f
 
 Die Besatzung eines [[Raumschiff]]s gehört zu dem [[Planet]]en, auf dem es gebaut wurde. Geht das Schiff verloren, weil Wasser, Nahrung oder Sauerstoff fehlen, fehlen die Menschen dort, egal wo das Schiff lag.
 
-Auch Passagiere zählen bis zum Aussteigen zu ihrem Heimatplaneten. Steigen sie dort wieder aus, sind sie einfach wieder frei. Steigen sie anderswo aus, ziehen sie um. Hat das Ziel keinen Platz mehr, weil das Limit erreicht oder das Lager voll ist, bleiben die Übrigen an Bord.
+Auch Passagiere zählen bis zum Aussteigen zu ihrem Heimatplaneten. Steigen sie dort wieder aus, sind sie einfach wieder frei. Steigen sie anderswo aus, ziehen sie um. Hat das Ziel keinen Platz mehr, weil das Limit erreicht ist, bleiben die Übrigen an Bord. Menschen brauchen auf einem Planeten nur Wohnraum, keinen Platz im [[Lager]].

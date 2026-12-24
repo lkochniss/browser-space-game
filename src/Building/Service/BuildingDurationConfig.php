@@ -42,8 +42,8 @@ class BuildingDurationConfig
         // T-025: Research-Lab (45min)
         BuildingType::RESEARCH_LAB->value => 2700,
 
-        // T-177: WAREHOUSE konsolidiert T-061 (6 Storage-Buildings gelöscht; 15min)
-        BuildingType::WAREHOUSE->value => 900,
+        // T-257: Depot, vorher Lagerhaus (15min)
+        BuildingType::DEPOT->value => 900,
 
         // T-097a: Renewable-Producer (15min — analog Storage)
         BuildingType::WATER_RECLAIMER->value => 900,

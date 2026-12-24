@@ -22,6 +22,7 @@ use App\Player\Model\Player;
 use App\Research\Repository\PlayerResearchRepository;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use DateInterval;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -64,7 +65,7 @@ readonly class BuildBuildingCommandService
         return $level >= $req['level'];
     }
 
-    public function __invoke(PlanetId $planetId, BuildingType $type): Building
+    public function __invoke(PlanetId $planetId, BuildingType $type, ?StorageKind $storageKind = null): Building
     {
         $planet = $this->planetRepository->find($planetId);
         if ($planet === null) {
@@ -72,6 +73,7 @@ readonly class BuildBuildingCommandService
         }
 
         $this->checkUnlock($planet, $type);
+        $type->assertStorageKind($storageKind);
 
         // T-171 Uniqueness-Check
         if ($type->isUnique() && $planet->hasBuildingOfType($type)) {
@@ -111,7 +113,7 @@ readonly class BuildBuildingCommandService
         $speedMulti *= $planet->getConstructionYardSpeedMultiplier($now);
         $duration = (int) max(1, round($rawDuration / $speedMulti));
 
-        $building = Building::createNewBuilding($type);
+        $building = Building::createNewBuilding($type, $storageKind);
         $building->setFinishedAt($now->add(new DateInterval(sprintf('PT%dS', $duration))));
         // T-068: Defense-Buildings starten mit voller HP (Stub für non-Defense).
         $building->restoreFullHp();

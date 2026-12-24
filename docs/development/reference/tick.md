@@ -54,7 +54,7 @@ Folgen:
 
 - Was in diesem Tick produziert wird, kann im selben Tick verbraucht werden (Wasser, Nahrung) bzw. verarbeitet
   werden (Erze). Erzeugnisse aus diesem Tick bleiben für die nächste Stufe gesperrt (Snapshot, T-067).
-- Die Produktion bucht vor dem Verbrauch. Bei vollem Lager pausiert sie (Vorkommen und Zutaten bleiben),
+- Die Produktion bucht vor dem Verbrauch. Ist das Lager ihrer Art voll, pausiert sie (Vorkommen und Zutaten bleiben),
   der Bestand liegt nach dem Tick um den Verbrauch unter voll. Nur beim Recycling verfällt Überschuss, ihn
   liefert `StockLedger::pullOverflow()` ([resources.md](resources.md#bestandsänderungen-t-213)).
 - Recycling läuft zuletzt: seine Erträge sind erst im nächsten Tick nutzbar.

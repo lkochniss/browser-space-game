@@ -27,7 +27,7 @@ final class BuildingDurationConfigTest extends TestCase
             'shipyard'       => [BuildingType::SHIPYARD,        3600],
             'probe_lab'      => [BuildingType::PROBE_LAB,       1800],
             // T-177: 6 T-061 Storage-Buildings konsolidiert zu WAREHOUSE
-            'warehouse'      => [BuildingType::WAREHOUSE,       900],
+            'warehouse'      => [BuildingType::DEPOT,       900],
         ];
     }
 

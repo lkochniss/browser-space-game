@@ -31,9 +31,8 @@ readonly class PlanetStatus
         public int $powerConsumed,
         /** Unter 1.0 läuft die Produktion gedrosselt. */
         public float $powerRatio,
-        /** Lager in m³. */
-        public int $storageUsed,
-        public int $storageCapacity,
+        /** @var list<StorageStatus> je Lagerart */
+        public array $storages,
     ) {
     }
 

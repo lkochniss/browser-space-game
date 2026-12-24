@@ -57,4 +57,39 @@ enum ResourceType: string
             default => ResourceCategory::FINITE,
         };
     }
+
+    /**
+     * T-257: Lagerart auf Planeten. Bewusst ohne `default`: ein neuer Rohstoff muss
+     * zugeordnet werden. PLASTIC_RESIN ist verpackt und liegt beim Schüttgut, sonst
+     * könnte seine Mine dem Trinkwasser den Platz nehmen.
+     */
+    public function getStorageKind(): StorageKind
+    {
+        return match ($this) {
+            self::WATER => StorageKind::WATER_TANK,
+            self::OXYGEN => StorageKind::GAS_TANK,
+            self::FOOD => StorageKind::COLD_STORAGE,
+            self::IRON_ORE,
+            self::COAL,
+            self::COPPER_ORE,
+            self::SILICON,
+            self::ALUMINUM_ORE,
+            self::TITANIUM_ORE,
+            self::URANIUM_ORE,
+            self::PLASTIC_RESIN,
+            self::TRITIUM_ORE,
+            self::DEBRIS_LOW,
+            self::DEBRIS_MEDIUM,
+            self::DEBRIS_HIGH => StorageKind::BULK,
+            self::IRON_BAR,
+            self::ALUMINUM_BAR,
+            self::COPPER_BAR,
+            self::TITANIUM_BAR,
+            self::STEEL,
+            self::CHIP,
+            self::COMPOSITE,
+            self::HULL_PLATE,
+            self::SHIELD_MODULE => StorageKind::WAREHOUSE,
+        };
+    }
 }

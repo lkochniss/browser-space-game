@@ -313,7 +313,7 @@ final class TradeRouteTest extends IntegrationTestCase
     }
 
     /**
-     * T-236. Ziel: 2480 Eisenerz = 4960 m³, frei 40 m³ = 20 Stück. Ein Lager (+500 m³) fasst alle 50.
+     * T-236. Ziel: 2480 Eisenerz = 4960 m³, frei 40 m³ = 20 Stück. Ein Depot (+1000 m³) fasst alle 50.
      *
      * @return iterable<string, array{string, int, int}>
      */
@@ -389,7 +389,7 @@ final class TradeRouteTest extends IntegrationTestCase
 
     private function addWarehouse(Planet $planet, string $finishedIn): void
     {
-        $warehouse = Building::createNewBuilding(BuildingType::WAREHOUSE);
+        $warehouse = Building::createNewBuilding(BuildingType::DEPOT);
         $warehouse->setFinishedAt($this->clock->now()->modify($finishedIn));
         $planet->addBuilding($warehouse, $this->clock->now());
         $this->em->flush();

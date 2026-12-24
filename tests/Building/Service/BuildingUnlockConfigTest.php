@@ -18,7 +18,7 @@ final class BuildingUnlockConfigTest extends TestCase
         self::assertNull($config->requiredResearch(BuildingType::IRON_MINE));
         self::assertNull($config->requiredResearch(BuildingType::HUB));
         self::assertNull($config->requiredResearch(BuildingType::RESEARCH_LAB));
-        self::assertNull($config->requiredResearch(BuildingType::WAREHOUSE));
+        self::assertNull($config->requiredResearch(BuildingType::DEPOT));
         self::assertNull($config->requiredResearch(BuildingType::WATER_RECLAIMER));
     }
 

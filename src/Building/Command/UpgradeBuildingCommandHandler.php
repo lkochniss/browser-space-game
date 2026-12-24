@@ -16,6 +16,6 @@ class UpgradeBuildingCommandHandler implements CommandHandlerInterface
 
     public function __invoke(UpgradeBuildingCommand $command): Building
     {
-        return $this->service->__invoke($command->planetId, $command->buildingId);
+        return $this->service->__invoke($command->planetId, $command->buildingId, $command->storageKind);
     }
 }

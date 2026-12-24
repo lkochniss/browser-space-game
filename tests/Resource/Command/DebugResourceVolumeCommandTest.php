@@ -23,7 +23,8 @@ final class DebugResourceVolumeCommandTest extends KernelTestCase
 
         // Header
         self::assertStringContainsString('Resource-Volume-Multi', $output);
-        self::assertStringContainsString('Pop-Multi', $output);
+        self::assertStringContainsString('10.0 m³/Person', $output);
+        self::assertStringContainsString('Lagerart', $output);
         // Mindestens 1 Resource in Tabelle
         self::assertStringContainsString('iron_ore', $output);
         self::assertStringContainsString('water', $output);

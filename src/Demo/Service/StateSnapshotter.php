@@ -10,6 +10,7 @@ use App\Fleet\Repository\FleetRepository;
 use App\Player\Model\Player;
 use App\Research\Repository\ActiveResearchRepository;
 use App\Research\Repository\PlayerResearchRepository;
+use App\Resource\ValueObject\StorageKind;
 use App\Ship\Repository\ShipRepository;
 
 /**
@@ -52,6 +53,15 @@ readonly class StateSnapshotter
                     'level' => $b->getLevel(),
                     'finished_at' => $b->getFinishedAt()?->format(\DateTimeInterface::ATOM),
                     'ready' => $b->isReady($now),
+                    'storage_kinds' => array_column($b->getStorageKinds(), 'value'),
+                ];
+            }
+
+            $storage = [];
+            foreach (StorageKind::cases() as $kind) {
+                $storage[$kind->value] = [
+                    'used' => $planet->getStorageVolumeUsed($kind),
+                    'capacity' => $planet->getStorageVolumeCapacity($kind, $now),
                 ];
             }
 
@@ -71,6 +81,7 @@ readonly class StateSnapshotter
                 'system' => $planet->getSolarSystem()?->getName(),
                 'system_id' => (string) ($planet->getSolarSystem()?->getId() ?? ''),
                 'resources' => $resources,
+                'storage' => $storage,
                 'pop' => [
                     'total' => $pop->getTotal(),
                     'assigned' => $pop->getAssigned(),

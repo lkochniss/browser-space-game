@@ -12,6 +12,7 @@ use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -30,30 +31,30 @@ final class UnfinishedBuildingEffectTest extends TestCase
 
     public function test_warehouse_under_construction_adds_no_capacity(): void
     {
-        $planet = $this->planetWith(BuildingType::WAREHOUSE, 1, '+1 hour');
+        $planet = $this->planetWith(BuildingType::DEPOT, 1, '+1 hour');
 
-        self::assertSame(5000, $planet->getStorageVolumeCapacity($this->now));
+        self::assertSame(5000, $planet->getStorageVolumeCapacity(StorageKind::BULK, $this->now));
     }
 
     public function test_finished_warehouse_adds_capacity(): void
     {
-        $planet = $this->planetWith(BuildingType::WAREHOUSE, 1, '-1 second');
+        $planet = $this->planetWith(BuildingType::DEPOT, 1, '-1 second');
 
-        self::assertSame(5500, $planet->getStorageVolumeCapacity($this->now));
+        self::assertSame(6000, $planet->getStorageVolumeCapacity(StorageKind::BULK, $this->now));
     }
 
     public function test_warehouse_being_upgraded_keeps_old_capacity(): void
     {
-        $planet = $this->planetWith(BuildingType::WAREHOUSE, 3, '+1 hour');
+        $planet = $this->planetWith(BuildingType::DEPOT, 3, '+1 hour');
 
-        self::assertSame(6000, $planet->getStorageVolumeCapacity($this->now));
+        self::assertSame(7000, $planet->getStorageVolumeCapacity(StorageKind::BULK, $this->now));
     }
 
     public function test_warehouse_finishing_exactly_now_adds_capacity(): void
     {
-        $planet = $this->planetWith(BuildingType::WAREHOUSE, 1, '+0 seconds');
+        $planet = $this->planetWith(BuildingType::DEPOT, 1, '+0 seconds');
 
-        self::assertSame(5500, $planet->getStorageVolumeCapacity($this->now));
+        self::assertSame(6000, $planet->getStorageVolumeCapacity(StorageKind::BULK, $this->now));
     }
 
     /**

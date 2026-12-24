@@ -39,6 +39,11 @@ readonly class DemoSession
         'cargo_pop_origins' => 'CLOB',
     ];
 
+    /** T-257: Spalten von `buildings`, die Spielständen von vorher fehlen dürfen. */
+    private const ADDED_BUILDING_COLUMNS = [
+        'storage_kinds' => 'CLOB',
+    ];
+
     public function __construct(
         private EntityManagerInterface $em,
         private PlayerRepository $playerRepository,
@@ -87,6 +92,7 @@ readonly class DemoSession
         $this->assertSchemaIsCurrent();
         $this->addMissingWorldClock();
         $this->addMissingShipColumns();
+        $this->addMissingBuildingColumns();
 
         return $this->playerRepository->findAll()[0] ?? null;
     }
@@ -180,11 +186,7 @@ readonly class DemoSession
         }
 
         $connection = $this->em->getConnection();
-        $existing = array_map(
-            static fn ($column): string => strtolower($column->getName()),
-            $connection->createSchemaManager()->listTableColumns('ships'),
-        );
-        $missing = array_diff_key(self::ADDED_SHIP_COLUMNS, array_flip($existing));
+        $missing = $this->missingColumns('ships', self::ADDED_SHIP_COLUMNS);
         if ($missing === []) {
             return;
         }
@@ -210,8 +212,46 @@ readonly class DemoSession
     }
 
     /**
+     * T-257: Aus dem Lagerhaus wird das Depot. Seine Stufen haben keine gewählte Lagerart und
+     * zählen als Schüttgutlager. Bestände bleiben, auch wenn eine Lagerart damit überfüllt ist.
+     */
+    private function addMissingBuildingColumns(): void
+    {
+        if (!$this->mayChangeSchema()) {
+            return;
+        }
+        $missing = $this->missingColumns('buildings', self::ADDED_BUILDING_COLUMNS);
+        if ($missing === []) {
+            return;
+        }
+
+        $connection = $this->em->getConnection();
+        $connection->transactional(static function () use ($connection, $missing): void {
+            foreach ($missing as $column => $type) {
+                $connection->executeStatement(sprintf('ALTER TABLE buildings ADD COLUMN %s %s DEFAULT NULL', $column, $type));
+            }
+            $connection->executeStatement("UPDATE buildings SET type = 'depot' WHERE type = 'warehouse'");
+        });
+    }
+
+    /**
+     * @param array<string, string> $added Spaltenname => SQL-Typ
+     *
+     * @return array<string, string> die davon fehlenden Spalten
+     */
+    private function missingColumns(string $table, array $added): array
+    {
+        $existing = array_map(
+            static fn ($column): string => strtolower($column->getName()),
+            $this->em->getConnection()->createSchemaManager()->listTableColumns($table),
+        );
+
+        return array_diff_key($added, array_flip($existing));
+    }
+
+    /**
      * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
-     * werden die Weltuhr-Tabelle und die Schiffs-Spalten aus T-213.
+     * werden die Weltuhr-Tabelle und die Spalten aus T-213 (Schiffe) und T-257 (Gebäude).
      *
      * @throws OutdatedSaveException
      */
@@ -221,6 +261,9 @@ readonly class DemoSession
         $existing = array_map(strtolower(...), $schemaManager->listTableNames());
         $expected = (new SchemaTool($this->em))
             ->getSchemaFromMetadata($this->em->getMetadataFactory()->getAllMetadata());
+        $addableColumns = $this->mayChangeSchema()
+            ? ['ships' => self::ADDED_SHIP_COLUMNS, 'buildings' => self::ADDED_BUILDING_COLUMNS]
+            : [];
         $optional = $this->em->getClassMetadata(WorldClock::class)->getTableName();
 
         $missing = [];
@@ -238,7 +281,7 @@ readonly class DemoSession
                 $columns[] = strtolower($column->getName());
             }
             foreach ($table->getColumns() as $column) {
-                $addable = $name === 'ships' && isset(self::ADDED_SHIP_COLUMNS[$column->getName()]) && $this->mayChangeSchema();
+                $addable = isset($addableColumns[$name][$column->getName()]);
                 if (!$addable && !in_array(strtolower($column->getName()), $columns, true)) {
                     $missing[] = $name . '.' . $column->getName();
                 }
@@ -265,8 +308,9 @@ readonly class DemoSession
             return;
         }
 
-        // Das Guthaben muss ins Lager passen (T-213) und Platz für die Förderung lassen:
-        // rund 4.000 m³, dazu 500 m³ Bevölkerung bei 5.075 m³ Lager.
+        // Das Guthaben muss je Lagerart ins Grundlager passen (T-213, T-257) und Platz für die
+        // Förderung lassen: 3.100 von 5.000 m³ Schüttgut, 150 von 2.000 m³ Lagerhaus,
+        // Wasser 300 und Nahrung 360 von je 2.000 m³, Sauerstoff 90 von 1.000 m³.
         //   IRON_ORE    900 — drei Versorger, Labor und HQ L2
         //   COAL        300 — HQ L2 + HUB
         //   COPPER_ORE  200, SILICON 200, IRON_BAR 100 — Labor L2 und Raumschiffbau

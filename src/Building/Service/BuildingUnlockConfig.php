@@ -9,11 +9,8 @@ use App\Building\ValueObject\BuildingType;
 /**
  * T-170 Mapping BuildingType → required Research-Level zum Bauen.
  *
- * Tier-0 (frei): IRON_MINE, HUB, RESEARCH_LAB, WAREHOUSE, Renewable-Producer.
+ * Tier-0 (frei): IRON_MINE, HUB, RESEARCH_LAB, DEPOT, Renewable-Producer.
  * Alle anderen Buildings sind hinter Forschung versteckt.
- *
- * T-177: WAREHOUSE (konsolidierte Storage-Foundation) ist Tier-0; alle alten
- * 6 T-061-Storage-Buildings gelöscht.
  *
  * `null` aus `requiredResearch()` = no lock (Tier-0 oder noch ungated).
  */

@@ -112,9 +112,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $building = self::getContainer()->get(CommandBusInterface::class)
             ->dispatch(new BuildBuildingCommand($planetId, BuildingType::WATER_RECLAIMER));
         // Randvolles Lager: jede Erstattung verfällt ganz.
-        $planet->getResource(ResourceType::WATER)->setAmount(
-            $planet->getResource(ResourceType::WATER)->getAmount() + $planet->getStorageVolumeFree(new DateTimeImmutable('2030-01-01 12:00:00')),
-        );
+        $planet->getResource(ResourceType::IRON_ORE)->setAmount(5000);
         $this->em->flush();
         $label = sprintf('%s Build (id=%s)', BuildingType::WATER_RECLAIMER->value, $building->getId());
         $logger = new DemoActionLogger($this->tmpDir);

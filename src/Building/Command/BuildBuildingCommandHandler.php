@@ -16,6 +16,6 @@ class BuildBuildingCommandHandler implements CommandHandlerInterface
 
     public function __invoke(BuildBuildingCommand $command): Building
     {
-        return $this->service->__invoke($command->planetId, $command->type);
+        return $this->service->__invoke($command->planetId, $command->type, $command->storageKind);
     }
 }

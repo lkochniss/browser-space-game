@@ -340,9 +340,6 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         }
         $this->research($player, 'basic_mining');
         $this->build($player, BuildingType::COAL_MINE);
-        // Ohne Lagerhaus ist das Lager voll und Wasser und Nahrung finden keinen Platz
-        $this->build($player, BuildingType::WAREHOUSE);
-        $this->build($player, BuildingType::WAREHOUSE);
         $this->upgrade($player, BuildingType::IRON_MINE);
         $this->research($player, 'metallurgy');
         $this->build($player, BuildingType::IRON_SMELTER);

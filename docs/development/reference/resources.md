@@ -125,8 +125,8 @@ Die tatsächliche Reihenfolge steht in [tick.md](tick.md#tick-reihenfolge-ist-st
 
 ## Storage
 
-Ein gemeinsames Volumen in m³ je Planet (T-177), siehe [buildings.md](buildings.md#storage-t-177-generic-volume--supersedes-t-061).
-Die Base-Cap-Spalte je Kategorie oben ist seit T-177 ohne Wirkung.
+Fünf Lagerarten je Planet mit eigener Grenze in m³ (T-257), siehe [buildings.md](buildings.md#lager-je-art-t-257).
+Die Base-Cap-Spalte je Kategorie oben ist seit T-177 ohne Wirkung. `app:debug:resource-volume` zeigt die Lagerart je Rohstoff.
 
 ## Volume-System (T-180 Foundation)
 
@@ -160,11 +160,11 @@ Auszug Multiplier-Tabelle (m³/Unit):
 | SHIELD_MODULE (T-067) | 0.8 |
 | DEBRIS_* | 1.0 |
 
-Pop-Multi: **10.0 m³** pro Person.
+Pop-Multi: **10.0 m³** pro Person, nur als Fracht auf Schiffen. Auf Planeten belegt Bevölkerung kein Lager (T-257).
 
 Fail-fast bei neuen ResourceTypes ohne Multi via `UnknownResourceVolumeException`.
 
-T-177/T-178/T-179 nutzen diese Werte für generic Volume-Buckets pro Planet/Station.
+Die Werte gelten für die Lagerarten der Planeten (T-257) und die Fracht der Schiffe (T-178).
 
 ## Bestandsänderungen (T-213)
 
@@ -175,7 +175,7 @@ mit Namespace oder Alias) und Schreibzugriffe über SQL, DBAL, DQL und QueryBuil
 
 | Methode | Wirkung |
 |---------|---------|
-| `credit(planet, type, amount, now)` | Gutschrift bis zum Lagervolumen, Rest verfällt. Liefert die gutgeschriebene Menge |
+| `credit(planet, type, amount, now)` | Gutschrift bis zum Volumen der Lagerart (T-257), Rest verfällt. Liefert die gutgeschriebene Menge |
 | `debit(planet, type, amount)` | Bucht genau die Menge ab oder wirft `InsufficientStockException`, ohne etwas zu ändern |
 | `consume(planet, type, amount)` | Bucht höchstens die Menge ab, liefert die verbrauchte |
 | `debitPlayer(player, type, amount)` | Über alle Planeten des Spielers, ganz oder gar nicht |
@@ -187,14 +187,14 @@ mit Namespace oder Alias) und Schreibzugriffe über SQL, DBAL, DQL und QueryBuil
 | `…Population…` | Bevölkerung, siehe [population.md](population.md#gebundene-bevölkerung-t-213) |
 | `pullOverflow()` | Verfallener Überschuss seit dem letzten Aufruf, je Planet und Rohstoff summiert |
 
-- `$now` ist immer die Spielzeit, sonst zählen gerade fertige Lagerhäuser nicht mit.
+- `$now` ist immer die Spielzeit, sonst zählen gerade fertige Depots nicht mit.
 - **Überschuss verfällt** mit Hinweis bei Recycling, Abbruch-Erstattung und Entladen.
 - **Produktion pausiert** bei vollem Lager, ohne Hinweis: Minen, Hütten und Versorger erzeugen nur, was passt.
   Vorkommen und Zutaten sinken nur um den genutzten Teil.
-- Bei der Verhüttung zählt der Platz mit, den die Zutaten freigeben. Ein gerade volles Lager blockiert sie
-  deshalb nicht, solange das Erzeugnis kleiner ist als sein Einsatz.
+- Bei der Verhüttung zählt der Platz mit, den Zutaten derselben Lagerart freigeben (z. B. Eisenbarren → Stahl).
+  Verbrauchtes Erz schafft keinen Platz für Barren: ist das Lagerhaus voll, pausiert die Hütte.
 - Ein Bestand, der schon über der Grenze liegt (alte Spielstände), bleibt erhalten. Bis er darunter fällt,
-  pausiert die Produktion und jede andere Gutschrift verfällt.
+  pausiert die Produktion dieser Lagerart und jede andere Gutschrift verfällt.
 - Trade-Routes entladen nur, was passt, der Rest bleibt an Bord ([trade.md](trade.md)).
 - Stationen lehnen das Entladen ab, wenn der Platz nicht reicht.
 - Hinweis: Der Aufrufer holt `pullOverflow()` nach der Aktion ab. Die Konsole zeigt „Lager voll, Überschuss
@@ -204,8 +204,9 @@ mit Namespace oder Alias) und Schreibzugriffe über SQL, DBAL, DQL und QueryBuil
 
 - `src/Resource/Service/StockLedger.php`, `src/Resource/ValueObject/StockOverflow.php` (T-213)
 
-- `src/Resource/ValueObject/ResourceType.php` (Enum + getCategory)
+- `src/Resource/ValueObject/ResourceType.php` (Enum + getCategory + getStorageKind)
 - `src/Resource/ValueObject/ResourceCategory.php` (Enum)
+- `src/Resource/ValueObject/StorageKind.php` (Lagerarten, Grundlager, T-257)
 - `src/Resource/ValueObject/RefinementRecipe.php` (VO)
 - `src/Resource/Service/ResourceProductionConfig.php` (Mining-Werte)
 - `src/Resource/Service/RefinementConfig.php` (Recipes)

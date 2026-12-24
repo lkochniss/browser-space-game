@@ -101,13 +101,13 @@ Alle Änderungen laufen über `StockLedger` ([resources.md](resources.md#bestand
 |---------|---------|
 | Aussteigen am Heimatplaneten | wird frei, die Gesamtzahl bleibt gleich |
 | Aussteigen anderswo (Planet, Station) | dort +n, am Heimatplaneten −n gebunden und gesamt |
-| Ziel voll | aufgenommen wird bis Bevölkerungslimit und Lagervolumen (10 m³ je Person), der Rest bleibt an Bord |
+| Ziel voll | aufgenommen wird bis zum Bevölkerungslimit, der Rest bleibt an Bord. Lagerplatz spielt keine Rolle (T-257) |
 | Schiff verhungert | Besatzung und Passagiere sterben, abgezogen am Heimatplaneten |
 | Kolonisation | Besatzung und Passagiere ziehen vom Heimatplaneten ans Ziel |
 
 Hat der Heimatplanet durch Hunger schon weniger Gebundene, wird nur so viel freigegeben, wie noch da ist.
 
-Das natürliche Wachstum begrenzt nur `cap`, nicht das Lagervolumen (offen in T-179). Schiffe, die im Kampf
+Auch das natürliche Wachstum begrenzt nur `cap`. Schiffe, die im Kampf
 zerstört werden, geben ihre Bevölkerung noch nicht frei (T-239).
 
 ## Geplant

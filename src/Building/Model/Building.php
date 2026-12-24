@@ -9,6 +9,7 @@ use App\Building\ValueObject\BuildingId;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Doctrine\Type\BuildingIdType;
 use App\Planet\Model\Planet;
+use App\Resource\ValueObject\StorageKind;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -41,6 +42,15 @@ class Building
     #[ORM\Column(name: 'last_repair_at', type: 'datetime_immutable', nullable: true)]
     private ?DateTimeImmutable $lastRepairAt = null;
 
+    /**
+     * T-257: Gewählte Lagerart je Depot-Stufe, in Baureihenfolge. NULL bei anderen Gebäuden
+     * und bei Lagerhäusern aus alten Spielständen.
+     *
+     * @var list<string>|null
+     */
+    #[ORM\Column(name: 'storage_kinds', type: 'json', nullable: true)]
+    private ?array $storageKinds = null;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\Column(type: BuildingIdType::NAME)]
@@ -54,13 +64,20 @@ class Building
     ) {
     }
 
-    public static function createNewBuilding(BuildingType $type): self
+    /** Ohne $storageKind zählt die erste Stufe eines Depots als Schüttgutlager. */
+    public static function createNewBuilding(BuildingType $type, ?StorageKind $storageKind = null): self
     {
-        return new self(
+        $building = new self(
             BuildingId::generate(),
             $type,
             1
         );
+        if ($storageKind !== null) {
+            $type->assertStorageKind($storageKind);
+            $building->storageKinds = [$storageKind->value];
+        }
+
+        return $building;
     }
 
     public function getId(): BuildingId
@@ -86,6 +103,53 @@ class Building
     public function setLevel(int $level): void
     {
         $this->level = $level;
+        // Eine zurückgenommene Stufe nimmt ihre Lagerart mit.
+        if ($this->storageKinds !== null) {
+            $this->storageKinds = array_slice($this->storageKinds, 0, $level);
+        }
+    }
+
+    /**
+     * T-257: Lagerart jeder Depot-Stufe, leer bei anderen Gebäuden. Stufen ohne Wahl (alte
+     * Lagerhäuser) zählen als Schüttgutlager.
+     *
+     * @return list<StorageKind>
+     */
+    public function getStorageKinds(): array
+    {
+        if ($this->type !== BuildingType::DEPOT) {
+            return [];
+        }
+        $kinds = array_map(StorageKind::from(...), array_slice($this->storageKinds ?? [], 0, $this->level));
+
+        return array_pad($kinds, $this->level, StorageKind::BULK);
+    }
+
+    /**
+     * T-257: Nächste Stufe, beim Depot mit der Lagerart, die sie vergrößert.
+     */
+    public function raiseLevel(?StorageKind $storageKind = null): void
+    {
+        $this->type->assertStorageKind($storageKind);
+        if ($storageKind !== null) {
+            $kinds = [...$this->getStorageKinds(), $storageKind];
+            $this->storageKinds = array_map(static fn (StorageKind $kind): string => $kind->value, $kinds);
+        }
+        ++$this->level;
+    }
+
+    /**
+     * T-257: Lagervolumen in m³, das dieses Gebäude gerade zur Lagerart beiträgt.
+     */
+    public function getStorageVolume(StorageKind $kind, ?DateTimeImmutable $now = null): int
+    {
+        $level = $this->getEffectiveLevel($now);
+        $volume = $this->type->getStorageContribution($kind) * $level;
+        foreach (array_slice($this->getStorageKinds(), 0, $level) as $chosen) {
+            $volume += $chosen === $kind ? BuildingType::DEPOT_VOLUME_PER_LEVEL : 0;
+        }
+
+        return $volume;
     }
 
     public function getPlanet(): ?Planet

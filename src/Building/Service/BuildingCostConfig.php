@@ -126,9 +126,8 @@ class BuildingCostConfig
                 populationCost: 15,
             ),
 
-            // T-177: WAREHOUSE konsolidiert T-061 (6 Storage-Buildings gelöscht).
-            // Hauptquelle Volume-Storage; non-unique, 1 Slot, +500 m³/Lvl.
-            BuildingType::WAREHOUSE->value => new BuildingCost(
+            // T-257: Depot, vorher Lagerhaus. Kosten unverändert.
+            BuildingType::DEPOT->value => new BuildingCost(
                 resources: [
                     ResourceType::IRON_ORE->value => 100,
                     ResourceType::COAL->value => 50,

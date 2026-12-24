@@ -14,7 +14,9 @@ use App\Planet\ValueObject\PlanetType;
 use App\Player\Model\Player;
 use App\Resource\Model\Resource;
 use App\Resource\Model\ResourceDeposit;
+use App\Resource\Service\ResourceVolumeConfig;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use App\SolarSystem\Model\SolarSystem;
 use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -476,106 +478,56 @@ class Planet
     }
 
     /**
-     * T-177 Base-Volume ohne Buildings. Ergänzt durch HQ + WAREHOUSE + andere
-     * Buildings via `BuildingType::getVolumeContribution()`. Decision Q2=(c).
-     *
-     * Foundation-Vorschlag aus T-177 sah 50 m³ vor; pragmatisch erhöht auf
-     * 5000 m³ damit Onboarding ohne Wand vorm 1. Mine-Tick beginnt. HQ + Warehouse
-     * skalieren von dort weiter — Tuning-Knob für späteres Balancing.
+     * T-257: Lagervolumen einer Art in m³: Grundlager plus Beiträge der Gebäude mit ihrer
+     * wirksamen Stufe (T-236).
      */
-    public const BASE_VOLUME_CAPACITY = 5000;
-
-    /**
-     * T-177 Generic Volume-Storage. Ersetzt T-061 per-Resource-Cap.
-     *
-     * `cap = BASE_VOLUME_CAPACITY + Σ(building.type.getVolumeContribution × building.getEffectiveLevel($now))`
-     *
-     * Beispiel: Frischer Planet (HQ L1, WAREHOUSE L1) →
-     *   50 (base) + 25 (HQ) + 500 (Warehouse) = 575 m³.
-     */
-    public function getStorageVolumeCapacity(?DateTimeImmutable $now = null): int
+    public function getStorageVolumeCapacity(StorageKind $kind, ?DateTimeImmutable $now = null): int
     {
-        $cap = self::BASE_VOLUME_CAPACITY;
+        $capacity = $kind->getBaseVolume();
         foreach ($this->buildings as $building) {
-            $cap += $building->getType()->getVolumeContribution() * $building->getEffectiveLevel($now);
+            $capacity += $building->getStorageVolume($kind, $now);
         }
 
-        return $cap;
+        return $capacity;
     }
 
     /**
-     * T-177 Live-Sum aller Items × m³-Multi (via `ResourceVolumeConfig`).
-     * Pop wird ebenfalls als Volume-Belegung gewertet (T-179-Vorbereitung;
-     * Pop wandert in T-179 final in den Storage-Bucket).
+     * T-257: Belegtes Volumen einer Lagerart in m³ (`ResourceVolumeConfig`). Bevölkerung
+     * braucht nur Wohnraum und belegt kein Lager.
      */
-    public function getStorageVolumeUsed(): int
+    public function getStorageVolumeUsed(StorageKind $kind): int
     {
         $volume = 0.0;
         foreach ($this->resources as $resource) {
-            if ($resource->getAmount() <= 0) {
-                continue;
+            if ($resource->getAmount() > 0 && $resource->getType()->getStorageKind() === $kind) {
+                $volume += $resource->getAmount() * ResourceVolumeConfig::getMultiForResource($resource->getType());
             }
-            $volume += $resource->getAmount() * \App\Resource\Service\ResourceVolumeConfig::getMultiForResource($resource->getType());
         }
-        $volume += $this->population->getTotal() * \App\Resource\Service\ResourceVolumeConfig::getPopMulti();
 
         return (int) ceil($volume);
     }
 
-    /**
-     * T-177 freier Volume-Platz (clamp ≥ 0).
-     */
-    public function getStorageVolumeFree(?DateTimeImmutable $now = null): int
+    public function getStorageVolumeFree(StorageKind $kind, ?DateTimeImmutable $now = null): int
     {
-        return max(0, $this->getStorageVolumeCapacity($now) - $this->getStorageVolumeUsed());
+        return max(0, $this->getStorageVolumeCapacity($kind, $now) - $this->getStorageVolumeUsed($kind));
     }
 
     /**
-     * T-177 prüft ob `quantity` weitere Einheiten einer Resource ins Lager passen.
-     * Returns max einlegbare Quantity (kann < `quantity` sein bei knappem Platz).
+     * Wie viele von `quantity` Einheiten noch in das Lager ihrer Art passen.
      */
     public function maxAddableQuantity(ResourceType $type, int $quantity, ?DateTimeImmutable $now = null): int
     {
         if ($quantity <= 0) {
             return 0;
         }
-        $multi = \App\Resource\Service\ResourceVolumeConfig::getMultiForResource($type);
-        if ($multi <= 0) {
-            return $quantity; // 0-Volume-Items (theoretisch) immer einlegbar
-        }
-        $free = $this->getStorageVolumeFree($now);
-        $maxByVolume = (int) floor($free / $multi);
+        $free = $this->getStorageVolumeFree($type->getStorageKind(), $now);
 
-        return min($quantity, max(0, $maxByVolume));
+        return min($quantity, (int) floor($free / ResourceVolumeConfig::getMultiForResource($type)));
     }
 
     public function canAddItem(ResourceType $type, int $quantity, ?DateTimeImmutable $now = null): bool
     {
         return $this->maxAddableQuantity($type, $quantity, $now) >= $quantity;
-    }
-
-    /**
-     * T-177 deprecated: alte per-Resource-Cap-API für Production-Processors.
-     * Liefert die maximale Anzahl der Ressource die der Planet noch fassen
-     * könnte gegeben alle anderen Items bereits im Storage sind:
-     * `current + floor(volumeFree / multi)`.
-     */
-    public function getStorageCapacity(ResourceType $resource, ?DateTimeImmutable $now = null): int
-    {
-        $multi = \App\Resource\Service\ResourceVolumeConfig::getMultiForResource($resource);
-        if ($multi <= 0) {
-            return PHP_INT_MAX;
-        }
-        $current = 0;
-        foreach ($this->resources as $r) {
-            if ($r->getType() === $resource) {
-                $current = $r->getAmount();
-                break;
-            }
-        }
-        $maxAddable = (int) floor($this->getStorageVolumeFree($now) / $multi);
-
-        return $current + $maxAddable;
     }
 
     /**
