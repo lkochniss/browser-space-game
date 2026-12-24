@@ -40,6 +40,79 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
 {
     private const TICK_SECONDS = 900;
 
+    /**
+     * T-266: Der echte Start (ohne Demo-Guthaben) bringt eine fertige Eisenmine auf Stufe 5.
+     */
+    public function test_claimed_start_planet_has_one_finished_iron_mine_on_level_five(): void
+    {
+        $id = $this->claimFreshPlayer()->getId();
+        $this->em->clear();
+
+        $planet = $this->planet(self::getContainer()->get(PlayerRepository::class)->find($id));
+        $mines = $this->buildingsOfType($planet, BuildingType::IRON_MINE);
+
+        self::assertCount(1, $mines);
+        self::assertSame(5, $mines[0]->getLevel());
+        self::assertTrue($mines[0]->isReady(self::getContainer()->get(ClockInterface::class)->now()));
+    }
+
+    /**
+     * T-266: Mit der Mine auf Stufe 1 (10 Eisen je Tick) reicht das Eisen nicht.
+     */
+    public function test_three_supply_buildings_and_lab_stand_within_8_ticks_of_a_real_start(): void
+    {
+        $player = $this->claimFreshPlayer();
+        $clock = self::getContainer()->get(ClockInterface::class);
+        $start = $clock->now();
+        $types = [
+            BuildingType::WATER_RECLAIMER,
+            BuildingType::AGRI_DOME,
+            BuildingType::ATMOSPHERIC_PROCESSOR,
+            BuildingType::RESEARCH_LAB,
+        ];
+
+        foreach ($types as $type) {
+            $this->build($player, $type);
+        }
+        $lab = fn (): Building => $this->buildingsOfType($this->planet($this->reload($player)), BuildingType::RESEARCH_LAB)[0];
+        for ($i = 0; $i < 100 && !$lab()->isReady($clock->now()); $i++) {
+            $this->tick($player, 1);
+        }
+
+        $ticks = intdiv($clock->now()->getTimestamp() - $start->getTimestamp(), self::TICK_SECONDS);
+        self::assertLessThanOrEqual(8, $ticks);
+        $planet = $this->planet($this->reload($player));
+        foreach ($types as $type) {
+            $buildings = $this->buildingsOfType($planet, $type);
+            self::assertCount(1, $buildings, $type->value);
+            self::assertTrue($buildings[0]->isReady($clock->now()), $type->value);
+        }
+    }
+
+    /**
+     * T-266: Spielstände mit der alten Start-Mine werden beim Laden nicht angehoben.
+     */
+    public function test_save_with_level_one_iron_mine_stays_on_level_one_after_reload(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $planet = $this->planet($session->getOrCreatePlayer());
+        $this->buildingsOfType($planet, BuildingType::IRON_MINE)[0]->setLevel(1);
+        $this->em->flush();
+        $this->em->clear();
+
+        $loaded = $session->findPlayer();
+        $mines = $this->buildingsOfType($this->planet($loaded), BuildingType::IRON_MINE);
+        self::assertCount(1, $mines);
+        self::assertSame(1, $mines[0]->getLevel());
+
+        $this->tick($loaded, 1);
+        $this->em->clear();
+
+        $mines = $this->buildingsOfType($this->planet($session->findPlayer()), BuildingType::IRON_MINE);
+        self::assertCount(1, $mines);
+        self::assertSame(1, $mines[0]->getLevel());
+    }
+
     public function test_iron_is_not_zero_100_ticks_after_claim(): void
     {
         $player = $this->claimFreshPlayer();
