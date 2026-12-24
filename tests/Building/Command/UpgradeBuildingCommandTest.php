@@ -51,9 +51,9 @@ final class UpgradeBuildingCommandTest extends IntegrationTestCase
         self::assertSame(15, $reloaded->getPopulation()->getAssigned()); // 5 (build) + 10 (upgrade)
     }
 
-    public function test_upgrade_hub_drops_cap_during_construction(): void
+    public function test_upgrade_hub_keeps_old_cap_during_construction(): void
     {
-        // T-062: Während Upgrade-Phase ist Hub "not ready" → kein Cap-Bonus.
+        // T-236: Während des Ausbaus wirkt der Hub mit der alten Stufe weiter.
         // T-172: HUB +100/Level. L1-Cap=200, Upgrade-Cost(L1→L2) = 50×2=100 IRON + 25×2=50 COAL + 5×2=10 pop.
         [$planet, $building] = $this->seedPlanetWithBuilding(
             type: BuildingType::HUB,
@@ -71,8 +71,8 @@ final class UpgradeBuildingCommandTest extends IntegrationTestCase
         $this->em->clear();
         $reloaded = $this->em->find(Planet::class, $planet->getId());
 
-        // Cap = base 100, da L2-HUB jetzt not-ready
-        self::assertSame(100, $reloaded->getPopulation()->getCap());
+        // Cap bleibt auf dem L1-Stand, bis L2 fertig ist
+        self::assertSame(200, $reloaded->getPopulation()->getCap());
         self::assertSame(2, $reloaded->getBuildings()->first()->getLevel());
         self::assertGreaterThan(new \DateTimeImmutable(), $reloaded->getBuildings()->first()->getFinishedAt());
         self::assertSame(400, $reloaded->getResource(ResourceType::IRON_ORE)->getAmount()); // 500 - 100
@@ -98,7 +98,7 @@ final class UpgradeBuildingCommandTest extends IntegrationTestCase
         $this->em->clear();
         $reloaded = $this->em->find(Planet::class, $planet->getId());
 
-        self::assertSame(100, $reloaded->getPopulation()->getCap());
+        self::assertSame(200, $reloaded->getPopulation()->getCap());
         self::assertSame(200, $reloaded->getPopulation()->getTotal());
         self::assertSame(15, $reloaded->getPopulation()->getAssigned());
     }

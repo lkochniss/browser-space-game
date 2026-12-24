@@ -43,7 +43,7 @@ readonly class ResourceProductionProcessor implements TickProcessorInterface
 
             $desired = 0.0;
             $buildings = $this->resourceProductionHelper->getBuildingsForResourceOnPlanet($planet, $resourceType);
-            $typeMulti = $planet->getEffectiveMiningMultiplier($resourceType); // T-063
+            $typeMulti = $planet->getEffectiveMiningMultiplier($resourceType, $now); // T-063
             $resource = $planet->getResource($resourceType);
             // T-151: Stockpile-Soft-Cap drosselt Mining bei großen Lagerbeständen
             $stockpileMulti = $this->softCap->miningMultiplier($resource->getAmount());
@@ -66,7 +66,7 @@ readonly class ResourceProductionProcessor implements TickProcessorInterface
             }
 
             // Storage-cap stop (T-061): production pauses when storage full.
-            $cap = $planet->getStorageCapacity($resourceType);
+            $cap = $planet->getStorageCapacity($resourceType, $now);
             $capRoom = max(0, $cap - $resource->getAmount());
 
             // (Resource was already fetched above for stockpile-multiplier; reuse it)

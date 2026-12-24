@@ -1,4 +1,6 @@
-Ein Gebäude wird auf einem [[Planet]]en gebaut und braucht dafür Zeit. Erst wenn es fertig ist, wirkt es.
+Ein Gebäude wird auf einem [[Planet]]en gebaut und braucht dafür Zeit. Erst wenn es fertig ist, wirkt es. Ein Neubau bringt bis dahin weder Lagerplatz noch Boni.
+
+Beim Ausbau bleiben Lagerplatz und Boni (zum Beispiel das [[Bevölkerung]]slimit) auf der alten Stufe erhalten, die neue gilt erst nach Fertigstellung. Die eigentliche Arbeit des Gebäudes ruht dagegen: Es produziert nichts, liefert keinen Strom und kann nicht genutzt werden.
 
 Ausbauen lässt sich nur ein fertiges Gebäude. Solange es noch gebaut oder ausgebaut wird, muss man warten.
 

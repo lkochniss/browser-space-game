@@ -130,6 +130,15 @@ class Building
     }
 
     /**
+     * T-236: Level, mit dem Lager- und Bonus-Wirkungen rechnen. Ein Neubau wirkt noch nicht (0),
+     * ein Ausbau wirkt mit der alten Stufe weiter (`level` ist beim Ausbau schon das Ziel-Level).
+     */
+    public function getEffectiveLevel(?DateTimeImmutable $now = null): int
+    {
+        return $this->isReady($now) ? $this->level : max(0, $this->level - 1);
+    }
+
+    /**
      * T-068: Max-HP basiert auf BuildingType × Level. Defense-Buildings haben
      * Werte > 0 (Stats-Tabelle); andere returnen 0.
      */

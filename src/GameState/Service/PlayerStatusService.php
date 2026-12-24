@@ -89,7 +89,7 @@ readonly class PlayerStatusService
             powerConsumed: $planet->getPowerConsumed($now),
             powerRatio: $planet->getPowerThrottleRatio($now),
             storageUsed: $planet->getStorageVolumeUsed(),
-            storageCapacity: $planet->getStorageVolumeCapacity(),
+            storageCapacity: $planet->getStorageVolumeCapacity($now),
         );
     }
 }

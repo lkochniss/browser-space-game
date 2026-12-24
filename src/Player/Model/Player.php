@@ -165,10 +165,7 @@ class Player
                 if ($building->getType() !== \App\Building\ValueObject\BuildingType::OFFICER_QUARTERS) {
                     continue;
                 }
-                if ($now !== null && !$building->isReady($now)) {
-                    continue;
-                }
-                $cap += $building->getLevel() * 5;
+                $cap += $building->getEffectiveLevel($now) * 5;
             }
         }
 

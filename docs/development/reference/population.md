@@ -81,7 +81,7 @@ Implementiert via `PopulationConsumptionProcessor` (`src/Tick/Processor/Populati
 | `HOSPITAL` | +20 |
 | alle anderen | 0 |
 
-Während Bau oder Ausbau zählt ein Gebäude nicht, der Cap sinkt also z. B. beim HUB- oder HQ-Ausbau. Die vorhandene Bevölkerung bleibt erhalten, sie wächst nur nicht weiter, bis wieder `total < cap` gilt. Verbrauch und Mangel-Tote laufen unverändert.
+Gerechnet wird mit `Building::getEffectiveLevel($now)` (T-236): Ein Neubau zählt nicht, ein Gebäude im Ausbau zählt mit der alten Stufe, der Cap sinkt also beim Ausbau nicht. Liegt `total` trotzdem über `cap` (Spielstände von vor T-236), bleibt die Bevölkerung erhalten und wächst erst wieder, wenn `total < cap` gilt. Verbrauch und Mangel-Tote laufen unverändert.
 
 Grenzfall: Wird Fracht-Bevölkerung auf einem vollen oder übervollen Planeten entladen (`UnloadCargoCommandService`), nimmt `grow` nur den Platz bis `cap` auf, der Rest geht verloren.
 

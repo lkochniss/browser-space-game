@@ -64,7 +64,7 @@ readonly class RefinementProductionProcessor implements TickProcessorInterface
             $maxByInputs = $this->maxOutputByAvailableInputs($planet, $recipe, $refinedSnapshot);
 
             // Storage-cap stop (T-061): refinement pauses when output storage full.
-            $cap = $planet->getStorageCapacity($recipe->output);
+            $cap = $planet->getStorageCapacity($recipe->output, $now);
             $currentOutput = $this->getAmount($planet, $recipe->output);
             $capRoom = max(0, $cap - $currentOutput);
 

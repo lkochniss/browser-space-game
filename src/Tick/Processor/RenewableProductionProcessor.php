@@ -59,7 +59,7 @@ readonly class RenewableProductionProcessor implements TickProcessorInterface
                 continue;
             }
             $resource = $planet->ensureResource($entry['resource']);
-            $cap = $planet->getStorageCapacity($entry['resource']);
+            $cap = $planet->getStorageCapacity($entry['resource'], $now);
             $room = max(0, $cap - $resource->getAmount());
             $actual = min($produced, $room);
             if ($actual <= 0) {

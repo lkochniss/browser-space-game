@@ -60,14 +60,15 @@ final class PlanetBuildQueueCapTest extends TestCase
         self::assertSame(8, $planet->getEffectiveBuildQueueCap(new DateTimeImmutable()));
     }
 
-    public function test_unfinished_hq_no_bonus(): void
+    public function test_hq_being_upgraded_keeps_old_bonus(): void
     {
         $planet = Planet::generatePlanet(PlanetId::generate());
         $hq = new Building(BuildingId::generate(), BuildingType::HQ, 10);
         $hq->setFinishedAt(new DateTimeImmutable('+1 hour'));
         $planet->addBuilding($hq);
 
-        self::assertSame(3, $planet->getEffectiveBuildQueueCap(new DateTimeImmutable()));
+        // Ausbau L9 → L10: es gilt noch L9 → 3 + 9/5 = 4
+        self::assertSame(4, $planet->getEffectiveBuildQueueCap(new DateTimeImmutable()));
     }
 
     private function makeReadyBuilding(BuildingType $type, int $level): Building

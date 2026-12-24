@@ -35,7 +35,7 @@ TRAINING → IDLE → ASSIGNED → IDLE → DEAD
 ## Cap-Mechanik
 
 - `OFFICER_QUARTERS` Building: **5 Crew-Slots / Level** (multi-instance, Slot-2)
-- `Player::getCrewCap($now)` summiert über alle ready Officer-Quarters auf
+- `Player::getCrewCap($now)` summiert über alle Officer-Quarters mit `getEffectiveLevel($now)` (T-236: Neubau 0, Ausbau alte Stufe) auf
   allen Planeten
 - Cap deckt ALLE Crew-Types (Captain heute, T-194 Engineer/Diplomat shared)
 

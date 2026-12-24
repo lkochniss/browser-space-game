@@ -63,7 +63,7 @@ Planet (Entity)
 `recalculatePopulationCap(?$now)`:
 - Auto-getriggert in `addBuilding(building, ?$now)`
 - Explizit von `UpgradeBuildingCommandService` nach `setLevel++`
-- T-062: Cap zählt nur ready Buildings (`isReady($now)`)
+- T-062/T-236: Cap zählt pro Gebäude `getEffectiveLevel($now)` (Neubau nichts, Ausbau die alte Stufe)
 - Ein sinkender Cap kürzt die Bevölkerung nicht, siehe [population.md](population.md#operationen)
 
 ## Boni-System (T-063)
@@ -158,7 +158,7 @@ cap = min(HARD_CAP=10, BASE_CAP=5 + logistics_1.level)
 ## Strategic-Building-Helper
 
 Pro Strategic-Building bietet Planet einen Level-Helper, der nur fertige
-Buildings zählt (`isReady($now)`):
+Buildings zählt (`isReady($now)`, auch im Ausbau nicht; Lager und Boni folgen dagegen [buildings.md](buildings.md#bauprozess-t-009--t-062)):
 
 | Method | Building | Konsument |
 |--------|----------|-----------|

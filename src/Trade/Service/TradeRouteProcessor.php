@@ -128,6 +128,7 @@ readonly class TradeRouteProcessor
                     $route->getTargetPlanet(),
                     $ship,
                     $route->getOutboundResource(),
+                    $now,
                 );
                 $route->recordCompletedLeg($now);
 
@@ -163,6 +164,7 @@ readonly class TradeRouteProcessor
                             $route->getSourcePlanet(),
                             $ship,
                             $route->getReturnResource(),
+                            $now,
                         );
                     }
                     $route->recordCompletedLeg($now);
@@ -193,13 +195,13 @@ readonly class TradeRouteProcessor
         return $loadable;
     }
 
-    private function unloadInto(Planet $planet, Ship $ship, ResourceType $type): int
+    private function unloadInto(Planet $planet, Ship $ship, ResourceType $type, \DateTimeImmutable $now): int
     {
         $loaded = $ship->getCargo()->getResource($type);
         if ($loaded <= 0) {
             return 0;
         }
-        $room = $planet->maxAddableQuantity($type, $loaded);
+        $room = $planet->maxAddableQuantity($type, $loaded, $now);
         if ($room <= 0) {
             return 0;
         }

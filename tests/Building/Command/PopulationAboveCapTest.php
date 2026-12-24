@@ -10,6 +10,7 @@ use App\Building\Command\UpgradeBuildingCommand;
 use App\Building\Exception\BuildingUnderConstructionException;
 use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingType;
+use App\Common\Interface\ClockInterface;
 use App\Common\Interface\CommandBusInterface;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
@@ -21,8 +22,9 @@ use App\Tests\Integration\IntegrationTestCase;
 use App\Tick\Service\TimeAdvanceService;
 
 /**
- * T-231: Sinkt die Obergrenze durch einen Ausbau, bleibt die Bevölkerung erhalten.
- * Der Zustand "Bevölkerung über der Obergrenze" entsteht hier immer durch echte Ausbauten.
+ * T-231: Ausbau und Bau verringern die Bevölkerung nicht. Seit T-236 senkt ein Ausbau auch die
+ * Obergrenze nicht mehr. "Bevölkerung über der Obergrenze" kann nur noch aus alten Spielständen
+ * stammen und wird dafür direkt geseedet.
  */
 final class PopulationAboveCapTest extends IntegrationTestCase
 {
@@ -41,19 +43,19 @@ final class PopulationAboveCapTest extends IntegrationTestCase
 
         $this->bus->dispatch(new UpgradeBuildingCommand($planetId, $buildings['hq']->getId()));
 
-        self::assertPopulation(total: 125, assigned: 40, cap: 100, planet: $this->reload($planetId));
+        self::assertPopulation(total: 125, assigned: 40, cap: 125, planet: $this->reload($planetId));
     }
 
-    public function test_new_builds_while_above_cap_keep_total(): void
+    public function test_new_builds_during_upgrade_keep_total(): void
     {
         [, $planetId, $buildings] = $this->seedFullPlanet(BuildingType::HUB);
         $this->bus->dispatch(new UpgradeBuildingCommand($planetId, $buildings['hub']->getId()));
 
         $this->bus->dispatch(new BuildBuildingCommand($planetId, BuildingType::HUB));
-        self::assertPopulation(total: 200, assigned: 15, cap: 100, planet: $this->reload($planetId));
+        self::assertPopulation(total: 200, assigned: 15, cap: 200, planet: $this->reload($planetId));
 
         $this->bus->dispatch(new BuildBuildingCommand($planetId, BuildingType::IRON_MINE));
-        self::assertPopulation(total: 200, assigned: 20, cap: 100, planet: $this->reload($planetId));
+        self::assertPopulation(total: 200, assigned: 20, cap: 200, planet: $this->reload($planetId));
     }
 
     public function test_second_upgrade_and_cancels_during_upgrade_keep_total(): void
@@ -64,13 +66,13 @@ final class PopulationAboveCapTest extends IntegrationTestCase
         $hqId = $buildings['hq']->getId();
 
         $this->bus->dispatch(new UpgradeBuildingCommand($planetId, $hubId));
-        self::assertPopulation(total: 225, assigned: 10, cap: 125, planet: $this->reload($planetId));
+        self::assertPopulation(total: 225, assigned: 10, cap: 225, planet: $this->reload($planetId));
 
         $this->bus->dispatch(new UpgradeBuildingCommand($planetId, $hqId));
-        self::assertPopulation(total: 225, assigned: 50, cap: 100, planet: $this->reload($planetId));
+        self::assertPopulation(total: 225, assigned: 50, cap: 225, planet: $this->reload($planetId));
 
         $this->bus->dispatch(new CancelBuildCommand($planetId, $hqId));
-        self::assertPopulation(total: 225, assigned: 10, cap: 125, planet: $this->reload($planetId));
+        self::assertPopulation(total: 225, assigned: 10, cap: 225, planet: $this->reload($planetId));
 
         $this->bus->dispatch(new CancelBuildCommand($planetId, $hubId));
         self::assertPopulation(total: 225, assigned: 0, cap: 225, planet: $this->reload($planetId));
@@ -87,13 +89,13 @@ final class PopulationAboveCapTest extends IntegrationTestCase
             self::fail('Upgrade of an unfinished building must be rejected.');
         } catch (BuildingUnderConstructionException) {
         }
-        self::assertPopulation(total: 200, assigned: 10, cap: 100, planet: $this->reload($planetId));
+        self::assertPopulation(total: 200, assigned: 10, cap: 200, planet: $this->reload($planetId));
 
         $this->bus->dispatch(new CancelBuildCommand($planetId, $hubId));
         self::assertPopulation(total: 200, assigned: 0, cap: 200, planet: $this->reload($planetId));
     }
 
-    public function test_cancelling_a_new_build_while_above_cap_keeps_total(): void
+    public function test_cancelling_a_new_build_during_upgrade_keeps_total(): void
     {
         [, $planetId, $buildings] = $this->seedFullPlanet(BuildingType::HUB);
         $this->bus->dispatch(new UpgradeBuildingCommand($planetId, $buildings['hub']->getId()));
@@ -101,12 +103,12 @@ final class PopulationAboveCapTest extends IntegrationTestCase
 
         $this->bus->dispatch(new CancelBuildCommand($planetId, $mine->getId()));
 
-        self::assertPopulation(total: 200, assigned: 10, cap: 100, planet: $this->reload($planetId));
+        self::assertPopulation(total: 200, assigned: 10, cap: 200, planet: $this->reload($planetId));
     }
 
     public function test_stocked_tick_above_cap_neither_grows_nor_kills(): void
     {
-        [$playerId, $planetId] = $this->seedHubUpgradeInProgress(water: 100, food: 100);
+        [$playerId, $planetId] = $this->seedAboveCapPlanet(water: 100, food: 100);
 
         $this->tick($playerId, 1);
 
@@ -120,37 +122,46 @@ final class PopulationAboveCapTest extends IntegrationTestCase
     public function test_shortage_above_cap_kills_only_the_unsupplied(): void
     {
         // Bedarf 20 Wasser, vorhanden 15: 50 Tote. 150 liegt bewusst noch über der Obergrenze 100.
-        [$playerId, $planetId] = $this->seedHubUpgradeInProgress(water: 15, food: 100);
+        [$playerId, $planetId] = $this->seedAboveCapPlanet(water: 15, food: 100);
 
         $this->tick($playerId, 1);
 
         self::assertPopulation(total: 150, assigned: 10, cap: 100, planet: $this->reload($planetId));
     }
 
-    public function test_population_above_cap_grows_again_once_hub_is_finished(): void
+    public function test_population_above_cap_grows_again_once_hubs_are_finished(): void
     {
-        [$playerId, $planetId] = $this->seedHubUpgradeInProgress(water: 100, food: 100);
+        [$playerId, $planetId] = $this->seedAboveCapPlanet(water: 100, food: 100);
         $this->tick($playerId, 1);
         self::assertSame(200, $this->reload($planetId)->getPopulation()->getTotal());
 
         $this->tick($playerId, 86_400);
 
-        // HUB L2: Obergrenze 300, Wachstum 0.1 * 1.2 (Terran) * 200 * (1 - 200/300) = 8
+        // Zwei HUB L1: Obergrenze 300, Wachstum 0.1 * 1.2 (Terran) * 200 * (1 - 200/300) = 8
         self::assertPopulation(total: 208, assigned: 10, cap: 300, planet: $this->reload($planetId));
     }
 
     /**
+     * 200 Personen bei Obergrenze 100: zwei noch nicht fertige HUBs, 10 Personen gebunden.
+     *
      * @return array{PlayerId, PlanetId}
      */
-    private function seedHubUpgradeInProgress(int $water, int $food): array
+    private function seedAboveCapPlanet(int $water, int $food): array
     {
         [$playerId, $planetId, $buildings] = $this->seedFullPlanet(BuildingType::HUB);
         $planet = $this->reload($planetId);
         $planet->addResource(Resource::generateWithAmount(ResourceType::WATER, $water));
         $planet->addResource(Resource::generateWithAmount(ResourceType::FOOD, $food));
-        $this->em->flush();
 
-        $this->bus->dispatch(new UpgradeBuildingCommand($planetId, $buildings['hub']->getId()));
+        $now = self::getContainer()->get(ClockInterface::class)->now();
+        $finishedAt = $now->modify('+1 hour');
+        $this->em->find(Building::class, $buildings['hub']->getId())?->setFinishedAt($finishedAt);
+        $second = Building::createNewBuilding(BuildingType::HUB);
+        $second->setFinishedAt($finishedAt);
+        $planet->addBuilding($second, $now);
+        $planet->recalculatePopulationCap($now);
+        $planet->getPopulation()->assign(10);
+        $this->em->flush();
         self::assertPopulation(total: 200, assigned: 10, cap: 100, planet: $this->reload($planetId));
 
         return [$playerId, $planetId];

@@ -109,8 +109,8 @@ final class PlayerStatusServiceTest extends IntegrationTestCase
         self::assertTrue($first->isPowerLow());
         self::assertGreaterThan(0, $expectedStorageUsed);
         self::assertSame($expectedStorageUsed, $first->storageUsed);
-        // Basis 5000 + HQ 25 + Mine 50 + Lager 2 x 500
-        self::assertSame(6075, $first->storageCapacity);
+        // Basis 5000 + HQ 25 + Mine 50 + Lager im Ausbau mit alter Stufe 1 x 500
+        self::assertSame(5575, $first->storageCapacity);
 
         $second = $planets[(string) $other->getId()];
         self::assertSame(['coal' => 11], $second->resources);

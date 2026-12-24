@@ -131,18 +131,14 @@ class Planet
     }
 
     /**
-     * T-062: Counts only `isReady($now)` buildings. With $now=null, behaviour ist legacy:
-     * Buildings ohne `finishedAt` zählen, Buildings mit `finishedAt` werden konservativ
-     * ausgeschlossen.
+     * Zählt pro Gebäude `getEffectiveLevel($now)` (T-236). Mit $now=null gelten Buildings mit
+     * `finishedAt` konservativ als noch in Arbeit.
      */
     public function recalculatePopulationCap(?DateTimeImmutable $now = null): void
     {
         $bonus = 0;
         foreach ($this->buildings as $building) {
-            if (!$building->isReady($now)) {
-                continue;
-            }
-            $bonus += $building->getType()->getPopulationCapBonusPerLevel() * $building->getLevel();
+            $bonus += $building->getType()->getPopulationCapBonusPerLevel() * $building->getEffectiveLevel($now);
         }
         $this->population->setCap(self::BASE_POPULATION_CAP + $bonus);
     }
@@ -321,10 +317,7 @@ class Planet
             if ($building->getType() !== BuildingType::CONSTRUCTION_YARD) {
                 continue;
             }
-            if (!$building->isReady($now)) {
-                continue;
-            }
-            return pow(1.10, $building->getLevel());
+            return pow(1.10, $building->getEffectiveLevel($now));
         }
 
         return 1.0;
@@ -341,10 +334,7 @@ class Planet
             if ($building->getType() !== BuildingType::HQ) {
                 continue;
             }
-            if (!$building->isReady($now)) {
-                continue;
-            }
-            return $building->getLevel();
+            return $building->getEffectiveLevel($now);
         }
 
         return 0;
@@ -499,16 +489,16 @@ class Planet
     /**
      * T-177 Generic Volume-Storage. Ersetzt T-061 per-Resource-Cap.
      *
-     * `cap = BASE_VOLUME_CAPACITY + Σ(building.type.getVolumeContribution × building.level)`
+     * `cap = BASE_VOLUME_CAPACITY + Σ(building.type.getVolumeContribution × building.getEffectiveLevel($now))`
      *
      * Beispiel: Frischer Planet (HQ L1, WAREHOUSE L1) →
      *   50 (base) + 25 (HQ) + 500 (Warehouse) = 575 m³.
      */
-    public function getStorageVolumeCapacity(): int
+    public function getStorageVolumeCapacity(?DateTimeImmutable $now = null): int
     {
         $cap = self::BASE_VOLUME_CAPACITY;
         foreach ($this->buildings as $building) {
-            $cap += $building->getType()->getVolumeContribution() * $building->getLevel();
+            $cap += $building->getType()->getVolumeContribution() * $building->getEffectiveLevel($now);
         }
 
         return $cap;
@@ -536,16 +526,16 @@ class Planet
     /**
      * T-177 freier Volume-Platz (clamp ≥ 0).
      */
-    public function getStorageVolumeFree(): int
+    public function getStorageVolumeFree(?DateTimeImmutable $now = null): int
     {
-        return max(0, $this->getStorageVolumeCapacity() - $this->getStorageVolumeUsed());
+        return max(0, $this->getStorageVolumeCapacity($now) - $this->getStorageVolumeUsed());
     }
 
     /**
      * T-177 prüft ob `quantity` weitere Einheiten einer Resource ins Lager passen.
      * Returns max einlegbare Quantity (kann < `quantity` sein bei knappem Platz).
      */
-    public function maxAddableQuantity(ResourceType $type, int $quantity): int
+    public function maxAddableQuantity(ResourceType $type, int $quantity, ?DateTimeImmutable $now = null): int
     {
         if ($quantity <= 0) {
             return 0;
@@ -554,15 +544,15 @@ class Planet
         if ($multi <= 0) {
             return $quantity; // 0-Volume-Items (theoretisch) immer einlegbar
         }
-        $free = $this->getStorageVolumeFree();
+        $free = $this->getStorageVolumeFree($now);
         $maxByVolume = (int) floor($free / $multi);
 
         return min($quantity, max(0, $maxByVolume));
     }
 
-    public function canAddItem(ResourceType $type, int $quantity): bool
+    public function canAddItem(ResourceType $type, int $quantity, ?DateTimeImmutable $now = null): bool
     {
-        return $this->maxAddableQuantity($type, $quantity) >= $quantity;
+        return $this->maxAddableQuantity($type, $quantity, $now) >= $quantity;
     }
 
     /**
@@ -571,7 +561,7 @@ class Planet
      * könnte gegeben alle anderen Items bereits im Storage sind:
      * `current + floor(volumeFree / multi)`.
      */
-    public function getStorageCapacity(ResourceType $resource): int
+    public function getStorageCapacity(ResourceType $resource, ?DateTimeImmutable $now = null): int
     {
         $multi = \App\Resource\Service\ResourceVolumeConfig::getMultiForResource($resource);
         if ($multi <= 0) {
@@ -584,7 +574,7 @@ class Planet
                 break;
             }
         }
-        $maxAddable = (int) floor($this->getStorageVolumeFree() / $multi);
+        $maxAddable = (int) floor($this->getStorageVolumeFree($now) / $multi);
 
         return $current + $maxAddable;
     }
@@ -691,22 +681,21 @@ class Planet
      *
      * T-070: Stack mit `CULTURAL_CENTER`-Bonus (+2%/Level, capped +20%).
      */
-    public function getEffectiveMiningMultiplier(ResourceType $resource): float
+    public function getEffectiveMiningMultiplier(ResourceType $resource, ?DateTimeImmutable $now = null): float
     {
-        return $this->effectiveBonus($this->type->getMiningBonus($resource)) * $this->getCulturalCenterMultiplier();
+        return $this->effectiveBonus($this->type->getMiningBonus($resource)) * $this->getCulturalCenterMultiplier($now);
     }
 
-    public function getEffectiveRefinementMultiplier(ResourceType $resource): float
+    public function getEffectiveRefinementMultiplier(ResourceType $resource, ?DateTimeImmutable $now = null): float
     {
-        return $this->effectiveBonus($this->type->getRefinementBonus($resource)) * $this->getCulturalCenterMultiplier();
+        return $this->effectiveBonus($this->type->getRefinementBonus($resource)) * $this->getCulturalCenterMultiplier($now);
     }
 
     /**
      * T-070: Cultural-Center boostet Mining + Refinement um +2%/Level (capped
      * +20%). Idle-Wert ist 1.0 (kein Cultural-Center oder Level 0).
      *
-     * Nur fertige Buildings (`finishedAt` null = test-stub) zählen — Pattern
-     * analog Pop-Cap-Berechnung.
+     * Rechnet mit `getEffectiveLevel($now)` wie die Pop-Cap-Berechnung (T-236).
      */
     public function getCulturalCenterMultiplier(?DateTimeImmutable $now = null): float
     {
@@ -715,10 +704,7 @@ class Planet
             if ($building->getType() !== \App\Building\ValueObject\BuildingType::CULTURAL_CENTER) {
                 continue;
             }
-            if ($now !== null && !$building->isReady($now)) {
-                continue;
-            }
-            $level = $building->getLevel();
+            $level = $building->getEffectiveLevel($now);
             break; // CULTURAL_CENTER ist strikt-unique pro Planet (T-070)
         }
         if ($level <= 0) {

@@ -67,7 +67,9 @@ Upgrades skalieren von einer eigenen Basis (200 IRON_ORE, 100 SILICON, 50 COPPER
 - Service prüft Resources + freie Pop, zieht Cost ab, assigniert Pop, fügt Building hinzu, persistiert
 - Pop bleibt assigned solange Building existiert
 - T-062: Service injiziert `ClockInterface` + `BuildingDurationConfig`; setzt `finishedAt = now + duration`
-- Building wirkt erst, wenn `isReady($now)` true → Production/Cap-Bonus pausieren während Bauphase
+- Ein Neubau wirkt erst, wenn `isReady($now)` true: keine Produktion, kein Lagervolumen, kein Bonus während der Bauzeit
+- T-236: Lager- und Bonus-Wirkungen rechnen mit `Building::getEffectiveLevel(?$now)`: `level`, wenn ready, sonst `level - 1` (min. 0). Ein Neubau zählt damit 0, ein Ausbau wirkt mit der alten Stufe weiter. Betrifft Lagervolumen, Pop-Cap, `CULTURAL_CENTER`, `CONSTRUCTION_YARD`, HQ-Slot- und Queue-Bonus und den Crew-Cap (`OFFICER_QUARTERS`)
+- Produktion, Strom (auch die Erzeugung des `HUB`), Verteidigung und die Freischaltungen (`SHIPYARD`, `PROBE_LAB`, `TELESCOPE`, `RESEARCH_LAB`, `ACADEMY`) nutzen weiter `isReady($now)` und pausieren auch während eines Ausbaus
 
 `Building::isReady(?DateTimeImmutable $now)`:
 - `finishedAt === null` → ready (Legacy/Tests)
@@ -80,7 +82,7 @@ Upgrades skalieren von einer eigenen Basis (200 IRON_ORE, 100 SILICON, 50 COPPER
 - T-232: Nur ein fertiges Gebäude (`isReady($now)`) kann ausgebaut werden, sonst `BuildingUnderConstructionException` (geprüft vor Bauschlange, Rohstoffen und Pop). Sonst würde `CancelBuildCommand` die vorherige Stufe eines unfertigen Gebäudes sofort fertigstellen
 - Cost skaliert exponentiell: `base × 2^currentLevel` für Resources UND Pop-Cost
 - Bauzeit auch exponentiell (gleiche Formel)
-- Während Upgrade-Phase: Building level-inkrementiert, aber `finishedAt` in Zukunft → not ready → kein Cap-Bonus, keine Production. Effekt: Hub-Upgrade L1→L2 lässt Cap auf base fallen, bis Upgrade fertig. Die Bevölkerung bleibt erhalten und wächst nur nicht ([population.md](population.md#cap-berechnung-t-006)).
+- Während Upgrade-Phase: Building level-inkrementiert, aber `finishedAt` in Zukunft → not ready → keine Production und kein Strom. Lager und Boni bleiben auf der alten Stufe (`getEffectiveLevel`, siehe [Bauprozess](#bauprozess-t-009--t-062)): Hub-Upgrade L1→L2 lässt den Cap auf dem L1-Stand, bis das Upgrade fertig ist.
 - Failing Validation → kein State-Change
 
 ## Domain-Exceptions
@@ -97,7 +99,7 @@ Alle extenden `\DomainException`. Failing Validation → kein State-Change (Pre-
 
 ## Cap-Recalc
 
-- **Pop-Cap** (T-006/T-062): `Planet::addBuilding(building, ?now)` triggert auto `recalculatePopulationCap(?now)`. `UpgradeBuildingCommandService` ruft expliziten Recalc mit `now`. **Cap zählt nur ready Buildings** (T-062).
+- **Pop-Cap** (T-006/T-062): `Planet::addBuilding(building, ?now)` triggert auto `recalculatePopulationCap(?now)`. `UpgradeBuildingCommandService` ruft expliziten Recalc mit `now`. **Cap zählt pro Gebäude `getEffectiveLevel($now)`** (T-062/T-236).
 - **`ConstructionCompletionProcessor`** (T-062): TickProcessor läuft als ERSTER pro Tick und ruft `recalculatePopulationCap($now)` — sobald ein Hub fertig wird, fließt der Cap-Bonus im selben Tick ein. Idempotent.
 - **Lager** (T-177): ein gemeinsames Volumen je Planet, live berechnet, siehe [Storage](#storage-t-177-generic-volume--supersedes-t-061).
 
@@ -148,8 +150,12 @@ sich einen Pool.
 
 ```
 cap = Planet::BASE_VOLUME_CAPACITY (5000)
-    + Σ (building.type.getVolumeContribution × building.level)
+    + Σ (building.type.getVolumeContribution × building.getEffectiveLevel($now))
 ```
+
+Ein Lager im Neubau erhöht die Kapazität nicht, ein Lager im Ausbau zählt mit der alten Stufe (T-236). Alle
+Volumen-Methoden unten nehmen `?DateTimeImmutable $now`; Aufrufer mit Spielzeit müssen ihn übergeben, ohne
+`$now` gilt jedes Gebäude mit `finishedAt` als noch in Arbeit.
 
 | Building | m³/Lvl | Rolle |
 |----------|--------|-------|
@@ -164,17 +170,17 @@ cap = Planet::BASE_VOLUME_CAPACITY (5000)
 
 | Methode | Zweck |
 |---------|-------|
-| `getStorageVolumeCapacity(): int` | Gesamt-Cap in m³ |
+| `getStorageVolumeCapacity(?now): int` | Gesamt-Cap in m³ |
 | `getStorageVolumeUsed(): int` | Σ items × multi + pop × 10 |
-| `getStorageVolumeFree(): int` | clamp(cap - used, ≥ 0) |
-| `canAddItem(R, qty): bool` | Volume-Check für `qty × multi(R)` |
-| `maxAddableQuantity(R, qty): int` | min(qty, floor(free / multi(R))) |
-| `getStorageCapacity(R): int` *(legacy shim)* | `current(R) + maxAddable(R)` — Production-Processors |
+| `getStorageVolumeFree(?now): int` | clamp(cap - used, ≥ 0) |
+| `canAddItem(R, qty, ?now): bool` | Volume-Check für `qty × multi(R)` |
+| `maxAddableQuantity(R, qty, ?now): int` | min(qty, floor(free / multi(R))) |
+| `getStorageCapacity(R, ?now): int` *(legacy shim)* | `current(R) + maxAddable(R)` — Production-Processors |
 
 ### Cap-Stop-Verhalten (Q3 = a)
 
 Volume-Cap-Stop für ALLE Production. Mines/Refineries/Renewables clampen
-Output gegen `getStorageCapacity(R)`. Volles Lager → Produktion pausiert (kein
+Output gegen `getStorageCapacity(R, $now)`. Volles Lager → Produktion pausiert (kein
 Verfall). Inputs nur anteilig zur tatsächlich addierten Output-Menge debitiert.
 
 ### T-061-Migration (Q1 = a)

@@ -4,4 +4,4 @@ Der Planet verbraucht pro [[Tick]] abhängig der Bevölkerung und des Planetenty
 
 Sollten in einer [[Raumschlacht]] Schiffe zerstört werden, so stirbt dies für das [[Raumschiff]] benötigte Bevölkerung und kann somit auf dem entsprechenden Planeten wieder produziert werden.
 
-Sinkt das Limit, weil ein [[Hub]], das Hauptquartier oder ein Krankenhaus gerade ausgebaut wird, geht niemand verloren. Die Bevölkerung darf dann über dem Limit liegen und wächst erst wieder, wenn sie darunter ist.
+Das Limit steigt erst, wenn ein neuer [[Hub]], ein Ausbau oder ein Krankenhaus fertig ist. Während eines Ausbaus gilt die alte Stufe weiter. Liegt die Bevölkerung einmal über dem Limit, geht niemand verloren, sie wächst nur erst wieder, wenn sie darunter ist.
