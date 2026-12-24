@@ -38,10 +38,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Der Startplanet hat eine fertige Eisenmine auf Stufe 5 (Test)
-- [ ] Vom echten Start stehen die drei Versorger und das Forschungslabor nach höchstens 8 Ticks (Test, schlägt ohne Fix fehl)
-- [ ] Bestehende Spielstände bleiben unverändert (Test)
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben die neuen Werte
+- [x] Der Startplanet hat eine fertige Eisenmine auf Stufe 5 (Test)
+- [x] Vom echten Start stehen die drei Versorger und das Forschungslabor nach höchstens 8 Ticks (Test, schlägt ohne Fix fehl)
+- [x] Bestehende Spielstände bleiben unverändert (Test)
+- [x] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben die neuen Werte
 
 ## Manual Verification
 
@@ -63,13 +63,14 @@ Frischer Claim ohne Demo-Buff.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-24 · dev · pitfall · Höhere Start-Stufe erhöht auch Lagerkapazität und Stromverbrauch; rund ein Dutzend Tests haben die Werte fest.
 - 2026-12-24 · dev · fit · right: eine Zeile plus Folgen
 - 2026-12-24 · tester · fit · right: drei Tests
+- 2026-12-24 · qa · fit · right: eine Zeile
 
 ## Progress Log
 
@@ -79,3 +80,5 @@ Frischer Claim ohne Demo-Buff.
 - 2026-12-24 14:30 · Ready → In Progress · delivery started
 - 2026-12-24 14:33 · dev done: START_IRON_MINE_LEVEL 5, lab ready at tick 7
 - 2026-12-24 14:35 · In Progress → In QA
+- 2026-12-24 14:36 · In QA → In Acceptance · QA pass: 1104 tests
+- 2026-12-24 14:36 · In Acceptance → Done
