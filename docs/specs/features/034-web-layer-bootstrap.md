@@ -38,14 +38,14 @@ None
 
 ## Acceptance Criteria
 
-- [ ] `/` antwortet mit 200 und zeigt ein Layout mit Titel und Platz für Meldungen (WebTestCase)
-- [ ] Ein dokumentierter Befehl im Handbuch startet die Web-Demo auf der Demo-Datenbank, ohne MySQL
-- [ ] Konsole und Web sehen denselben Spielstand
+- [x] `/` antwortet mit 200 und zeigt ein Layout mit Titel und Platz für Meldungen (WebTestCase)
+- [x] Ein dokumentierter Befehl im Handbuch startet die Web-Demo auf der Demo-Datenbank, ohne MySQL
+- [x] Konsole und Web sehen denselben Spielstand
 - [ ] [manual] Seite im Browser öffnen
 
 ## Status
 
-`In QA`
+`Awaiting Manual Check`
 
 ## Learnings
 
@@ -54,6 +54,7 @@ None
 - 2026-12-24 · dev · fit · right: kleines Gerüst
 - 2026-12-24 · tester · aha · Web/Konsole prüfen ohne var/demo.db anzufassen: -v <scratch>:/var/www/html/var beim docker compose run.
 - 2026-12-24 · tester · fit · right: ein Controller
+- 2026-12-24 · qa · fit · right: Controller und Vorlagen
 
 ## Progress Log
 
@@ -63,3 +64,5 @@ None
 - 2026-12-24 11:05 · Ready → In Progress · delivery started
 - 2026-12-24 11:06 · dev done: HomeController, German layout with message area, handbook command
 - 2026-12-24 11:08 · In Progress → In QA
+- 2026-12-24 11:09 · In QA → In Acceptance · QA pass: 761 tests
+- 2026-12-24 11:09 · In Acceptance → Awaiting Manual Check

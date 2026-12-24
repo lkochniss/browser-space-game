@@ -26,3 +26,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 034 | sonnet | dev | fit | User | right: kleines Gerüst |
 | 2026-12-24 | 034 | sonnet | tester | aha | User | Web/Konsole prüfen ohne var/demo.db anzufassen: -v <scratch>:/var/www/html/var beim docker compose run. |
 | 2026-12-24 | 034 | sonnet | tester | fit | User | right: ein Controller |
+| 2026-12-24 | 034 | sonnet | qa | fit | User | right: Controller und Vorlagen |
