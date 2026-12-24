@@ -8,6 +8,7 @@ use App\Planet\Model\Planet;
 use App\Resource\Service\RenewableProductionConfig;
 use App\Tick\Interface\TickProcessorInterface;
 use DateTimeImmutable;
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
 /**
  * T-097a: Renewable-Production (W/F/O).
@@ -17,10 +18,11 @@ use DateTimeImmutable;
  *  - Output = Σlevel × baseRate
  *  - Storage-Cap-Stop (T-061): clamp am Planet-Storage-Cap der Resource
  *
- * Reihenfolge: läuft VOR PopulationConsumptionProcessor damit frische W/F sofort
- * konsumiert werden. Wiring via TickEngine `_instanceof` tagged_iterator —
- * Reihenfolge wird durch Service-Order in services.yaml bestimmt.
+ * Reihenfolge: läuft vor PopulationConsumptionProcessor, damit frische W/F sofort konsumiert
+ * werden. Die Reihenfolge aller Processors steht als AsTaggedItem-Priorität an den Klassen
+ * (höher läuft früher, siehe docs/development/reference/tick.md).
  */
+#[AsTaggedItem(priority: 60)]
 readonly class RenewableProductionProcessor implements TickProcessorInterface
 {
     public function __construct(

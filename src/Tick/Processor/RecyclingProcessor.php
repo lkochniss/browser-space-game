@@ -11,6 +11,7 @@ use App\Planet\Model\Planet;
 use App\Resource\ValueObject\ResourceType;
 use App\Tick\Interface\TickProcessorInterface;
 use DateTimeImmutable;
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
 /**
  * T-021 RecyclingProcessor: konsumiert pro Tick `level × UNITS_PER_LEVEL` DEBRIS-Items
@@ -23,6 +24,7 @@ use DateTimeImmutable;
  *
  * Zufall ist via Randomizer-Service injizierbar (Tests nutzen Stub).
  */
+#[AsTaggedItem(priority: 10)]
 readonly class RecyclingProcessor implements TickProcessorInterface
 {
     public const UNITS_PER_LEVEL = 2;

@@ -55,7 +55,7 @@ Implementiert via `PopulationConsumptionProcessor` (`src/Tick/Processor/Populati
 | Sauerstoff | NICHT in T-005 — kommt mit T-008 (Planet-Typen) |
 | Type-Multiplier (T-008) | `effPerCap = baseCap × planet.type.getConsumptionMultiplier(resource)` |
 
-`PopulationConsumptionConfig` als injizierbarer Service. Reihenfolge im TickEngine: Production VOR Consumption.
+`PopulationConsumptionConfig` als injizierbarer Service. Reihenfolge im TickEngine: Produktion vor Verbrauch, siehe [tick.md](tick.md#tick-reihenfolge-ist-stand).
 
 ### Planet-Type Consumption-Multiplier (T-008)
 

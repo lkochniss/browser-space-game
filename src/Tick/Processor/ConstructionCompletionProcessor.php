@@ -7,6 +7,7 @@ namespace App\Tick\Processor;
 use App\Planet\Model\Planet;
 use App\Tick\Interface\TickProcessorInterface;
 use DateTimeImmutable;
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
 /**
  * T-062: Re-evaluates Population-Cap each tick using the current game-clock.
@@ -18,6 +19,7 @@ use DateTimeImmutable;
  * Reihenfolge in TickEngine: ZUERST (vor Production/Refinement/Consumption), damit
  * neu fertige Buildings im selben Tick wirken.
  */
+#[AsTaggedItem(priority: 70)]
 readonly class ConstructionCompletionProcessor implements TickProcessorInterface
 {
     public function process(Planet $planet, ?DateTimeImmutable $now = null): void

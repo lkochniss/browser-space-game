@@ -11,6 +11,7 @@ use App\Resource\ValueObject\ResourceCategory;
 use App\Resource\ValueObject\ResourceType;
 use App\Tick\Interface\TickProcessorInterface;
 use DateTimeImmutable;
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
 /**
  * T-003: Refinement-Tick — verarbeitet alle Refineries auf dem Planet.
@@ -24,6 +25,7 @@ use DateTimeImmutable;
  * weil Mining-Output dieses Ticks bereits VOR Refinement im
  * `ResourceProductionProcessor` produziert wurde und damit verfügbar sein soll.
  */
+#[AsTaggedItem(priority: 40)]
 readonly class RefinementProductionProcessor implements TickProcessorInterface
 {
     public function __construct(private RefinementConfig $config)

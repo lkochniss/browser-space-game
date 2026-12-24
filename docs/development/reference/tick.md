@@ -37,19 +37,31 @@ Spielzeit = echte Zeit + gespeicherter Offset. Sie läuft weiter, während das S
 
 ## Tick-Reihenfolge (Ist-Stand)
 
-Die Processors haben keine Priorität. `tagged_iterator` liefert sie alphabetisch nach Klassenname
-(prüfbar mit `bin/console debug:container --tag=app.tick_processor`):
+Die Reihenfolge ist explizit gesetzt: jeder Processor trägt `#[AsTaggedItem(priority: N)]`, die höhere
+Priorität läuft früher. Die Engine arbeitet alle Processors für einen Planeten ab, dann den nächsten.
 
-1. `ConstructionCompletionProcessor`: Pop-Cap neu berechnen
-2. `PopulationConsumptionProcessor`: Verbrauch Wasser und Nahrung, Wachstum
-3. `RecyclingProcessor`: DEBRIS zu Rohstoffen
-4. `RefinementProductionProcessor`: alle Refinery-Rezepte
-5. `RenewableProductionProcessor`: Wasser, Nahrung, Sauerstoff
-6. `ResourceProductionProcessor`: Mining
-7. `ShipSupplyProcessor`: Versorgung der Schiffe
+| Priorität | Processor | Aufgabe |
+|-----------|-----------|---------|
+| 70 | `ConstructionCompletionProcessor` | Pop-Cap neu berechnen, fertige Gebäude wirken im selben Tick |
+| 60 | `RenewableProductionProcessor` | Wasser, Nahrung, Sauerstoff |
+| 50 | `ResourceProductionProcessor` | Mining |
+| 40 | `RefinementProductionProcessor` | alle Refinery-Rezepte |
+| 30 | `PopulationConsumptionProcessor` | Verbrauch Wasser und Nahrung, Wachstum |
+| 20 | `ShipSupplyProcessor` | Versorgung der Schiffe |
+| 10 | `RecyclingProcessor` | DEBRIS zu Rohstoffen |
 
-Die Tickets gingen von Produktion vor Verbrauch aus. Der Code verbraucht zuerst
-(offen, siehe [Bug-Tickets](../../specs/bugs/index.md)).
+Folgen:
+
+- Was in diesem Tick produziert wird, kann im selben Tick verbraucht werden (Wasser, Nahrung) bzw. verarbeitet
+  werden (Erze). Erzeugnisse aus diesem Tick bleiben für die nächste Stufe gesperrt (Snapshot, T-067).
+- Die Produktion prüft das Lager vor dem Verbrauch. Bei vollem Lager verfällt der Ertrag, der Bestand liegt
+  nach dem Tick um den Verbrauch unter voll.
+- Recycling läuft zuletzt: seine Erträge sind erst im nächsten Tick nutzbar.
+- Ein neuer Processor braucht eine Priorität, sonst läuft er mit Priorität 0 nach Recycling.
+  `tests/Tick/Engine/TickProcessorOrderTest.php` prüft die Liste aus dem echten Container.
+
+`PlayerStartUpScenario` (Simulation) baut eine eigene `TickEngine` mit nur vier Processors in derselben
+relativen Reihenfolge.
 
 **Ein Lauf ist ein Tick**, unabhängig davon, wie viel Zeit vergangen ist. In der Demo liefert `+1d` genauso viel
 Produktion wie `+15min`. Bauzeiten, Flüge, Salvage und Forschung rechnen dagegen mit der Uhr.
@@ -98,7 +110,7 @@ Alle Services laufen im `TimeAdvanceService`, nicht im Command:
 - `src/Tick/ValueObject/TimeAdvanceResult.php` (Ergebnis eines Aufrufs)
 - `src/Tick/Engine/TickEngine.php` (atomic, `tagged_iterator`)
 - `src/Tick/Interface/TickProcessorInterface.php`
-- `src/Tick/Processor/*Processor.php` (7 Processors)
+- `src/Tick/Processor/*Processor.php` (7 Processors, Priorität als Attribut)
 - `src/Tick/Policy/BasicResourceExtractionPolicy.php` (Mining-Hook für T-151)
 - `src/Common/Service/{SoftCapConfig,Randomizer,StoredClock,AdjustableClock,SystemClock}.php`
 - `src/Common/Interface/{ClockInterface,AdvanceableClockInterface}.php`

@@ -11,7 +11,9 @@ use App\Resource\Service\PopulationConsumptionConfig;
 use App\Resource\ValueObject\ResourceType;
 use App\Tick\Interface\TickProcessorInterface;
 use DateTimeImmutable;
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
+#[AsTaggedItem(priority: 30)]
 readonly class PopulationConsumptionProcessor implements TickProcessorInterface
 {
     public function __construct(

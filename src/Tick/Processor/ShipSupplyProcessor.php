@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tick\Processor;
 
+use App\Planet\Model\Planet;
 use App\POI\Model\DebrisField;
 use App\POI\ValueObject\PoiId;
-use App\Planet\Model\Planet;
 use App\Resource\Model\Resource;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
@@ -14,6 +14,7 @@ use App\Ship\Repository\ShipRepository;
 use App\Tick\Interface\TickProcessorInterface;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
 /**
  * T-012 Schiff-Life-Support pro Tick.
@@ -30,6 +31,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * Hinweis: Undocked-Schiffe haben in T-012 noch keine Quelle (kein Movement). Der Code
  * behandelt den Fall trotzdem konsistent — T-017 wird Movement aktivieren.
  */
+#[AsTaggedItem(priority: 20)]
 readonly class ShipSupplyProcessor implements TickProcessorInterface
 {
     public const CONSUMPTION_PER_TICK = 1;

@@ -12,7 +12,9 @@ use App\Resource\Service\ResourceProductionConfig;
 use App\Tick\Interface\TickProcessorInterface;
 use App\Tick\Policy\BasicResourceExtractionPolicy;
 use DateTimeImmutable;
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
+#[AsTaggedItem(priority: 50)]
 readonly class ResourceProductionProcessor implements TickProcessorInterface
 {
     public function __construct(
