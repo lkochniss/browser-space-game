@@ -65,9 +65,14 @@ Kolonie mit 200 Einwohnern und leerem Vorrat.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-24 · dev · fit · right: eine Formel
+
 ## Progress Log
 
 - 2026-12-24 13:31 · created as Draft
 - 2026-12-24 13:31 · Draft → Ready · user: all three from demo runs
 - 2026-12-24 14:25 · base edf87b4
 - 2026-12-24 14:25 · Ready → In Progress · delivery started
+- 2026-12-24 14:27 · dev done: max 1% deaths per tick by missing share; 50 pop empty stock lasts 50 ticks

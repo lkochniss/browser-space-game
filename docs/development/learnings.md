@@ -124,3 +124,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 264 | sonnet | tester | aha | - | Bevölkerung schwankt um das Versorgungslimit: Mittelwert über ~100 Ticks prüfen, nicht einen Tick. |
 | 2026-12-24 | 264 | sonnet | tester | fit | - | right: Kapazität simuliert |
 | 2026-12-24 | 264 | sonnet | qa | fit | - | right: ein Wert |
+| 2026-12-24 | 265 | sonnet | dev | fit | - | right: eine Formel |
