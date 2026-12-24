@@ -1,0 +1,66 @@
+---
+title: "Kolonie bekommt genug Eisen für den Anfang"
+date: 2026-12-24
+description: "Nach HUB, Wasseraufbereiter und Farm hat eine Kolonie 0 Eisen; ohne Eisenvorkommen ist sie eine Sackgasse."
+---
+
+# 284 — Kolonie bekommt genug Eisen für den Anfang
+
+## Type, Epic, Domain
+
+- **Type**: Feature
+- **Epic**: None
+- **Domain**: None
+- **Blocked By**: None
+- **Dev Model**: sonnet
+
+## Summary
+
+Nach HUB, Wasseraufbereiter und Farm hat eine Kolonie 0 Eisen; ohne Eisenvorkommen ist sie eine Sackgasse.
+
+## Context
+
+Befunde: `docs/development/playthroughs.md`.
+
+## Decisions
+
+### 2026-12-24 · Festlegung
+
+Zusatzeisen von der Heimat, alles oder nichts wie bisher. (PO)
+
+## Open Questions
+
+Keine
+
+## Acceptance Criteria
+
+- [ ] Beim Kolonisieren wandern zusätzlich 50 Eisen mit; bei Eis und Ozean weitere 100, Gasriese 200, Wüste 400 (Test)
+- [ ] Die Farm vor der Eisenmine zu bauen führt nicht in eine Sackgasse (Test)
+- [ ] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+
+## Fixtures Needed
+
+None
+
+## Status
+
+`Ready`
+
+## Progress Log
+
+- 2026-12-24 17:58 · created as Draft
+- 2026-12-24 17:58 · Draft → Ready · from playthroughs
