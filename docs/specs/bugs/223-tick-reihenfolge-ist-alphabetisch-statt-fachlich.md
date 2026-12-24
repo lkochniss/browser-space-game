@@ -60,12 +60,14 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-24 · dev · gap · PlayerStartUpScenario verdrahtet eigene Prozessorliste (ohne Renewables, ShipSupply, Recycling).
 - 2026-12-24 · dev · fit · easy: sieben Attribute
+- 2026-12-24 · tester · aha · Randomizer im Test-Container vor dem ersten TickEngine-get ersetzen macht Recycling deterministisch; Planet::getResource() wirft ohne Zeile, Ausgaberohstoffe mit 0 anlegen.
+- 2026-12-24 · tester · fit · easy: drei Engine-Szenarien
 
 ## Progress Log
 
@@ -74,3 +76,4 @@ Werden im Refinement festgelegt.
 - 2026-12-24 11:15 · base 5db42e2, dev in worktree
 - 2026-12-24 11:15 · Ready → In Progress · delivery started
 - 2026-12-24 11:16 · dev done: explicit priorities, order test from real container
+- 2026-12-24 11:18 · In Progress → In QA

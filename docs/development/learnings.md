@@ -39,3 +39,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 223 | sonnet | dev | gap | Tick | PlayerStartUpScenario verdrahtet eigene Prozessorliste (ohne Renewables, ShipSupply, Recycling). |
 | 2026-12-24 | 223 | sonnet | dev | fit | Tick | easy: sieben Attribute |
 | 2026-12-24 | 250 | sonnet | tester | fit | - | right: Fixtures wählen |
+| 2026-12-24 | 223 | sonnet | tester | aha | Tick | Randomizer im Test-Container vor dem ersten TickEngine-get ersetzen macht Recycling deterministisch; Planet::getResource() wirft ohne Zeile, Ausgaberohstoffe mit 0 anlegen. |
+| 2026-12-24 | 223 | sonnet | tester | fit | Tick | easy: drei Engine-Szenarien |
