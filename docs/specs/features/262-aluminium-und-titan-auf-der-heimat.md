@@ -42,10 +42,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Der Startplanet hat Aluminium- und Titan-Vorkommen (Basisförderung × 35.040) samt Bestandszeile (Test)
-- [ ] Vom Start ohne Demo-Guthaben lassen sich mit Spielaktionen Werft und Kolonieschiff bauen und ein zweiter Planet besiedeln (Test, schlägt ohne Fix fehl)
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das Verhalten
-- [ ] Laufen alle sechs Minen der Heimat lange durch, bekommt jeder Rohstoff mit Vorgabe-Grenzen Lagerplatz (Test)
+- [x] Der Startplanet hat Aluminium- und Titan-Vorkommen (Basisförderung × 35.040) samt Bestandszeile (Test)
+- [x] Vom Start ohne Demo-Guthaben lassen sich mit Spielaktionen Werft und Kolonieschiff bauen und ein zweiter Planet besiedeln (Test, schlägt ohne Fix fehl)
+- [x] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das Verhalten
+- [x] Laufen alle sechs Minen der Heimat lange durch, bekommt jeder Rohstoff mit Vorgabe-Grenzen Lagerplatz (Test)
 
 ## Manual Verification
 
@@ -67,7 +67,7 @@ Frischer Claim ohne Demo-Buff.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -76,6 +76,7 @@ Frischer Claim ohne Demo-Buff.
 - 2026-12-24 · dev · fit · hard: Bevölkerung, Nahrung, Bauplätze, Schiffsversorgung
 - 2026-12-24 · tester · fit · right: gezielte Tests
 - 2026-12-24 · tester · gap · Werft braucht mehr Eisen als die 16-%-Grenze: Spieler muss die Grenze anheben, das Wiki muss es sagen.
+- 2026-12-24 · qa · fit · hard: Kette Start bis Kolonie
 
 ## Progress Log
 
@@ -86,3 +87,5 @@ Frischer Claim ohne Demo-Buff.
 - 2026-12-24 13:27 · Ready → In Progress · delivery started
 - 2026-12-24 13:35 · dev done: home aluminium/titanium, bulk default splits among deposits
 - 2026-12-24 13:37 · In Progress → In QA
+- 2026-12-24 13:39 · In QA → In Acceptance · QA pass: 1038 tests
+- 2026-12-24 13:39 · In Acceptance → Done
