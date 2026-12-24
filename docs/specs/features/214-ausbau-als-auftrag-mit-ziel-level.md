@@ -42,13 +42,13 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Während eines Ausbaus produzieren Minen, Versorger und Hütten mit der alten Stufe (Test, schlägt ohne Fix fehl)
-- [ ] Strom (Erzeugung und Verbrauch), Verteidigung und Freischaltungen (Werft, Labor, Teleskop, Akademie) wirken während eines Ausbaus auf der alten Stufe (Test)
-- [ ] Nach Fälligkeit gilt die neue Stufe (Test)
-- [ ] Ein Neubau wirkt bis zur Fertigstellung nirgends (Test)
-- [ ] Ein Ausbau des einzigen Versorgungsgebäudes unterbricht die Versorgung nicht (Test)
-- [ ] Abbruch eines Ausbaus belässt die alte Stufe, erstattet die Hälfte und kann nie eine höhere Stufe oder sofortige Fertigstellung ergeben (Test)
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
+- [x] Während eines Ausbaus produzieren Minen, Versorger und Hütten mit der alten Stufe (Test, schlägt ohne Fix fehl)
+- [x] Strom (Erzeugung und Verbrauch), Verteidigung und Freischaltungen (Werft, Labor, Teleskop, Akademie) wirken während eines Ausbaus auf der alten Stufe (Test)
+- [x] Nach Fälligkeit gilt die neue Stufe (Test)
+- [x] Ein Neubau wirkt bis zur Fertigstellung nirgends (Test)
+- [x] Ein Ausbau des einzigen Versorgungsgebäudes unterbricht die Versorgung nicht (Test)
+- [x] Abbruch eines Ausbaus belässt die alte Stufe, erstattet die Hälfte und kann nie eine höhere Stufe oder sofortige Fertigstellung ergeben (Test)
+- [x] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
 
 ## Manual Verification
 
@@ -71,7 +71,7 @@ Planet mit je einem Gebäude im Ausbau (Stufe 3 auf 4, damit alte, neue und kein
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -79,6 +79,8 @@ Planet mit je einem Gebäude im Ausbau (Stufe 3 auf 4, damit alte, neue und kein
 - 2026-12-24 · dev · pitfall · Die Expansions-Kettenprüfung lebte davon, dass Hungertote gebundene Arbeiter freigaben; 'Ship not found' heißt Schiff verhungert.
 - 2026-12-24 · dev · fit · right: mechanisch, Kettenprüfung neu
 - 2026-12-24 · tester · fit · right: Datenprovider über Phasen
+- 2026-12-24 · qa · aha · Ändert sich Verhalten von 'fertig' auf 'wirksam', auch Meldungstexte nach 'fertig' durchsuchen; Absätze nach Doku-Edits lesen.
+- 2026-12-24 · qa · fit · right: mechanisch
 
 ## Progress Log
 
@@ -88,3 +90,5 @@ Planet mit je einem Gebäude im Ausbau (Stufe 3 auf 4, damit alte, neue und kein
 - 2026-12-24 14:04 · Ready → In Progress · delivery started
 - 2026-12-24 14:15 · dev done: effective level everywhere, HUB chain test
 - 2026-12-24 14:17 · In Progress → In QA
+- 2026-12-24 14:19 · In QA → In Acceptance · QA pass: 1091 tests
+- 2026-12-24 14:19 · In Acceptance → Done
