@@ -26,6 +26,8 @@ Jeder Service rechnet selbst. Daraus folgen E2, E6 und B4. Siehe [Architektur-Re
 
 ### 2026-12-24 · Lager voll
 
+Für die Förderung und Produktion ersetzt durch "Minen bei vollem Lager": dort pausiert sie. Verfallen nur noch Entladen, Recycling und Erstattungen.
+
 Überschuss verfällt, mit Hinweis. Die Grenze gilt überall, auch beim Entladen, Recycling und bei Erstattungen. Verworfen: Produktion pausiert; Überlaufen erlaubt. (User)
 
 ### 2026-12-24 · Minen bei vollem Lager
@@ -69,7 +71,7 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -78,6 +80,8 @@ Werden im Refinement festgelegt.
 - 2026-12-24 · dev · fit · right: 20 Aufrufstellen und Schema-Änderung
 - 2026-12-24 · tester · pitfall · Demo-Guthaben liegt weit über dem Lagerlimit: vor Lagerplatz-Tests erst verbrauchen.
 - 2026-12-24 · tester · fit · right: Flotten und Lager aufbauen
+- 2026-12-24 · dev · pitfall · Planet::getStorageVolumeFree(null) ignoriert Gebäude mit Fertigstellungszeit: in Tests die Spielzeit übergeben.
+- 2026-12-24 · po · gap · Die Regel 'Lager voll' unterschied nicht zwischen Förderung und Gutschrift: vor Ready klären, was mit endlichen Vorkommen passiert.
 
 ## Progress Log
 
@@ -86,3 +90,4 @@ Werden im Refinement festgelegt.
 - 2026-12-24 12:15 · base 3fe9d35
 - 2026-12-24 12:15 · Ready → In Progress · delivery started
 - 2026-12-24 12:26 · dev done: StockLedger, home planet columns, 892 tests
+- 2026-12-24 12:38 · In Progress → In QA
