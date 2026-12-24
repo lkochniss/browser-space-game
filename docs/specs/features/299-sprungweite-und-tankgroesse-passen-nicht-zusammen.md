@@ -54,7 +54,12 @@ description: "Mit Sprungantrieb sind 10 Schritte erlaubt, der Tank reicht beim K
 
 <!-- fill: "None" or the data that makes the tests prove something -->
 
+## Status
+
+`Done`
+
 ## Progress Log
 
 - 2026-12-24 18:55 · created as Draft
 - 2026-12-24 20:48 · covered by 301: tank grows with the interstellar drive
+- 2026-12-24 20:48 · Draft → Done
