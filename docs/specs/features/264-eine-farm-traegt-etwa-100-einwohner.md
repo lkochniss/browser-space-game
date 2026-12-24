@@ -67,6 +67,7 @@ Frischer Claim mit je einem Versorger.
 ## Learnings
 
 - 2026-12-24 · po · gap · Versorger-Raten stehen in RenewableProductionConfig; die WATER/FOOD-Werte in ResourceProductionConfig sind tot. Vor Balance-Tickets den wirksamen Wert messen.
+- 2026-12-24 · dev · fit · right: klein, Wert war zu klären
 
 ## Progress Log
 
@@ -74,3 +75,4 @@ Frischer Claim mit je einem Versorger.
 - 2026-12-24 13:31 · Draft → Ready · user: all three from demo runs
 - 2026-12-24 14:19 · base 0940474
 - 2026-12-24 14:19 · Ready → In Progress · delivery started
+- 2026-12-24 14:22 · dev done: AGRI_DOME 6 -> 12

@@ -120,3 +120,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 214 | sonnet | qa | aha | Building | Ändert sich Verhalten von 'fertig' auf 'wirksam', auch Meldungstexte nach 'fertig' durchsuchen; Absätze nach Doku-Edits lesen. |
 | 2026-12-24 | 214 | sonnet | qa | fit | Building | right: mechanisch |
 | 2026-12-24 | 264 | sonnet | po | gap | - | Versorger-Raten stehen in RenewableProductionConfig; die WATER/FOOD-Werte in ResourceProductionConfig sind tot. Vor Balance-Tickets den wirksamen Wert messen. |
+| 2026-12-24 | 264 | sonnet | dev | fit | - | right: klein, Wert war zu klären |
