@@ -12,6 +12,6 @@ Die Versorgungsgebäude für [[Wasser]], [[Nahrung]] und [[Sauerstoff]] baut jed
 
 Die Vorkommen an Kohle und Kupfer lassen sich nutzen, sobald die Grundlagen des Bergbaus erforscht sind. Dafür reicht ein Forschungslabor aus Eisen, siehe [[Forschung]]. Silizium braucht den Tier-2-Bergbau.
 
-Alle [[Rohstoffvorkommen]] sind endlich, halten aber Jahre. Die Minen fördern, solange Platz im Lager ist: ein volles Lager verdrängt Wasser und Nahrung.
+Alle [[Rohstoffvorkommen]] sind endlich, halten aber Jahre. Die Minen fördern, solange Platz im Lager ist.
 
 Erze, Kohle und Silizium teilen sich ein [[Lager]]. Jede Mine füllt davon anfangs höchstens ein Viertel und pausiert dann, bis etwas verbraucht wird. Diese Grenze lässt sich einstellen. Wasser und Nahrung haben eigene Lager und laufen weiter. Mehr Platz schafft ein Depot.
