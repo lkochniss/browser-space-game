@@ -207,3 +207,69 @@ Sprungantrieb) ohne neues Ziel. Damit täglich etwas Neues passiert (Ticket 279)
 ### Nicht geprüft
 
 Andere Planetengrößen, Läufe über 42 Tage, gezielt gewählte Kolonietypen (Ticket 277).
+
+## 2026-12-24, Vergleichslauf nach Ticket 301
+
+Gleiches Skript wie im vierten Lauf, unverändert, einmal auf dem Stand davor (5ed9eee) und einmal danach (84f5ae5).
+Dritte Spalte: Stand danach, das Skript forscht zusätzlich Fördertechnik (Stufe 1 bis 4 gleich nach Metallurgie,
+5 und 6 nach den übrigen Forschungen, Lagergrenzen dafür angehoben). Angegeben ist der mittlere Tick (Median); „x von
+y“ zählt die Läufe, die das Ziel erreicht haben. Jeder Lauf hat eine zufällige Galaxie.
+
+| Spielweise, Ziel | vor 301 | nach 301 | nach 301 mit Fördertechnik |
+|---|---|---|---|
+| **Jeder Tick, ohne Effizienz** (8 Läufe) | | | |
+| Hyperantrieb | 263 | 263 | 251 |
+| Heimatkolonien 1 / 2 / 3 | 318 / 384 / 441 | 318 / 380 / 435 | 313 / 366 / 432 |
+| Zwischenstopp | 556 | 562 | 548 |
+| Kolonie dahinter | 787 (730–953) | 791 (713–988) | 775 (709–831) |
+| **Jeder Tick, Effizienz nebenher** (4 Läufe) | | | |
+| Heimatkolonien 1 / 2 / 3 | 384 / 443 / 497 | 384 / 467 / 510 | 410 / 464 / 503 |
+| Zwischenstopp / Kolonie dahinter | 594 / 791 | 602 / 792 | 606 / 756 |
+| **Jeder Tick, Effizienz zuerst** (2 Läufe) | | | |
+| Heimatkolonien 1 / 2 / 3 | 574 / 642 / 703 | 574 / 642 / 697 | nicht gespielt |
+| Zwischenstopp / Kolonie dahinter | 800 / 985 | 766 / 979 | nicht gespielt |
+| **Alle 8 Stunden** (4 Läufe) | | | |
+| Hyperantrieb | 738 | 738 | 866 (früh) / 738 (spät) |
+| Heimatkolonien 1 / 2 / 3 | 707 / 978 / 1058 | 707 / 1026 / 1090 | früh 1155 / 1251 / 1330, spät 707 / 1059 / 1122 |
+| Zwischenstopp | 0 von 4 | 1198 (3 von 4) | früh 1419, spät 1239 (je 4 von 4) |
+| Kolonie dahinter | 0 von 4 | 1646 (3 von 4) | früh 1694, spät 1570 (je 4 von 4) |
+| **Einmal am Tag** (3 Läufe) | | | |
+| Hyperantrieb | 1922 | 1922 | 2402 (früh) / 1922 (spät) |
+| Heimatkolonien 1 / 2 / 3 | 2786 / 2978 / 3266 | 2786 / 2978 / 3170 | früh 3171 / 3363 / 3555, spät 2978 / 3074 / 3170 |
+| Zwischenstopp bis Tick 4000 | 3515 (3 von 3) | 3405 (3 von 3) | früh 3779 (3 von 3), spät 0 von 3 |
+
+„Früh“ und „spät“: Fördertechnik vor dem Schiffbau oder erst nach dem Hyperantrieb.
+
+| Erreichte Stufen | vor 301 | nach 301 | mit Fördertechnik |
+|---|---|---|---|
+| Effizienz System / FTL, nebenher | 5 / 4–5, später 5 / 5 | gleich | 4 / 3 an Tag 7 |
+| Effizienz zuerst | 7 / 6, später 7 / 7 | gleich | – |
+| Fördertechnik | – | – | 4 bis Tick 51, 6 bis Tick 277 (jeder Tick); 7 nie |
+
+### Was 301 ändert
+
+- **Fördertechnik hilft dem aktiven Spieler wenig, außer mit größerer Hütte.** Hyperantrieb 12 Ticks früher (3 Stunden),
+  Kolonien fast gleich. Mit Hütte Stufe 3 statt 2: Hyperantrieb 222 statt 243 (ohne Fördertechnik vor und nach 301:
+  243), erste Kolonie 260 statt 293, Kolonie dahinter 719. Die Hütte (3 Barren je Stufe und Tick) begrenzt das Tempo,
+  nicht die Mine: Die Erzlager laufen ohnehin voll.
+- **Das neue Antriebstempo ist in den Zielen nicht messbar.** Stufe 5 bringt +56 % statt +18 % (2 Sprünge etwa 44 statt
+  59 Ticks), aber gewartet wird auf die Barren für das Schiff, nicht auf den Flug.
+
+### Was 301 nicht ändert oder nicht geprüft ist
+
+- Start, Wassermangel ab Tick 29, gesperrte Heimat und hungernde Kolonien beim Tages-Spieler: unverändert
+  (Befunde 1 bis 4 oben).
+- Der größere Tank gilt erst mit Warp oder Sprungantrieb. Kein Lauf kam so weit: **ungeprüft**.
+- Die 8-Stunden-Zeilen streuen stark. Vor 301 blieben vier Läufe beim HQ-Ausbau hängen (im vierten Lauf einer von
+  zwei), das hängt nicht sichtbar an 301; der Unterschied ist kein belegter Gewinn.
+
+### Neue Befunde
+
+1. **Fördertechnik früh bremst seltene Spieler** (mittel). Es gibt nur eine laufende Forschung und keine Warteschlange.
+   Vier Stufen von je 1 bis 3 Ticks kosten vier Besuche: Hyperantrieb bei 8 Stunden Abstand 866 statt 738, bei einem Tag
+   2402 statt 1922. Vorschlag: Forschungs-Warteschlange mit 3 Plätzen wie beim Bauen.
+2. **Stufe 7 passt nicht ins Heimatlager** (mittel). Sie braucht gleichzeitig 1678 Eisenerz und 839 Kohle; das sind 96 %
+   des gemeinsamen Schüttgutlagers, für ein Depot ist kein Platz frei. In den Läufen blieb die Kohle bei 522 stehen.
+   Vorschlag: Kosten in Barren statt Erz ab Stufe 5, oder Grundlager 8.000 m³.
+3. **Ein spürbarer Sprung am Start** braucht die Verarbeitung: Vorschlag: Fördertechnik wirkt auch auf die
+   Eisenhütte (mit mehr Erzverbrauch), oder die Hütte liefert 4 statt 3 Barren je Stufe und Tick.
