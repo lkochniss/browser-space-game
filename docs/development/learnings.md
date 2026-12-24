@@ -163,3 +163,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 200 | sonnet | qa | fit | Building | right: Sicherheit sauber |
 | 2026-12-24 | 201 | sonnet | dev | fit | Tick | right: dünner Controller |
 | 2026-12-24 | 201 | sonnet | qa | fit | Tick | right: dünner Controller |
+| 2026-12-24 | 209 | opus | dev | pitfall | Tick | Tick-Dienste nie selbst die Uhr lesen lassen; Tickzeit ist Sekundenende (.999999), da die DB keine Mikrosekunden hält. |
+| 2026-12-24 | 209 | opus | dev | pitfall | Tick | Nach langem advance() hungern geparkte Testschiffe: nur bis arrivedAt vorspulen. |
+| 2026-12-24 | 209 | opus | dev | fit | Tick | right: opus angemessen |

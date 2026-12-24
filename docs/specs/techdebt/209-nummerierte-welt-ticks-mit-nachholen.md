@@ -63,7 +63,13 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2026-12-24 · dev · pitfall · Tick-Dienste nie selbst die Uhr lesen lassen; Tickzeit ist Sekundenende (.999999), da die DB keine Mikrosekunden hält.
+- 2026-12-24 · dev · pitfall · Nach langem advance() hungern geparkte Testschiffe: nur bis arrivedAt vorspulen.
+- 2026-12-24 · dev · fit · right: opus angemessen
 
 ## Progress Log
 
@@ -71,3 +77,4 @@ Werden im Refinement festgelegt.
 - 2026-12-24 17:00 · Draft → Ready · needed for playthroughs over several days
 - 2026-12-24 17:00 · base e9b0467
 - 2026-12-24 17:00 · Ready → In Progress · delivery started, lean mode
+- 2026-12-24 17:10 · In Progress → In QA · dev done, 1213 green
