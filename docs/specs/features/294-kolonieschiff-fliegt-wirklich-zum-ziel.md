@@ -62,7 +62,11 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2026-12-24 · dev · fit · hard: Flotte, Schiff, Bestand, Planetenlimit, Routen, Konsole, alte Stände
 
 ## Progress Log
 
@@ -70,3 +74,4 @@ None
 - 2026-12-24 18:24 · Draft → Ready · user agreed concept 2026-12-24
 - 2026-12-24 18:24 · base 7f2b2ad
 - 2026-12-24 18:24 · Ready → In Progress · delivery started, lean mode
+- 2026-12-24 18:40 · In Progress → In QA · dev done, 1267 green

@@ -174,3 +174,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 287 | sonnet | dev | fit | - | hard: Bewegung, Bergung, Routen, Vorschau, Konsole, alte Stände greifen ineinander |
 | 2026-12-24 | 287 | sonnet | dev | pitfall | - | Rückflugreserve mit dem Tempo des langsamsten Schiffs der Flotte rechnen; Routen vor dem Laden prüfen. |
 | 2026-12-24 | 287 | sonnet | qa | pitfall | - | TradeRouteProcessor hängt nicht im Welt-Tick; Routen laufen im Spiel nie. |
+| 2026-12-24 | 292 | sonnet | dev | pitfall | - | Jedes weitere Schüttgut-Vorkommen senkt die Standard-Lagergrenze aller Erze (getStorageLimitPercent) und kann Ausbauten blockieren. |
+| 2026-12-24 | 294 | sonnet | dev | fit | - | hard: Flotte, Schiff, Bestand, Planetenlimit, Routen, Konsole, alte Stände |
