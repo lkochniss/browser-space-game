@@ -89,6 +89,8 @@ final class PlayerStatsCountersTest extends IntegrationTestCase
         // T-227: Vorräte für die Siedler
         (new StockLedger())->credit($home, ResourceType::WATER, 2000, null);
         (new StockLedger())->credit($home, ResourceType::FOOD, 1600, null);
+        (new StockLedger())->credit($home, ResourceType::IRON_ORE, 250, null);
+        (new StockLedger())->credit($home, ResourceType::COAL, 25, null);
 
         $target = Planet::generatePlanet(PlanetId::generate());
 

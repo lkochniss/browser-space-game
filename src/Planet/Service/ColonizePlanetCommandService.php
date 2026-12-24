@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Planet\Service;
 
+use App\Building\Service\BuildingCostConfig;
+use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\ClockInterface;
 use App\Planet\Exception\ColonyShipNotDockedException;
 use App\Planet\Exception\InsufficientColonyProvisionsException;
@@ -32,7 +34,8 @@ use Doctrine\ORM\EntityManagerInterface;
  * - Schiff liegt an einem Planeten mit Player
  * - Target-Planet existiert + ist NICHT geclaimt
  * - T-101: Player hat Planet-Cap nicht erreicht
- * - T-227: der Heimatplanet des Schiffs gibt Wasser und Nahrung für PROVISION_TICKS Ticks ab
+ * - T-227: der Heimatplanet des Schiffs gibt Wasser und Nahrung für PROVISION_TICKS Ticks
+ *   und das Baumaterial der SUPPLY_BUILDINGS ab
  * - Pop-Transfer: der Heimatplanet (ship.homePlanet) verliert die gebundene Pop, Target erhält sie (T-213)
  * - Player claimt Target-Planet
  * - Schiff wird gelöscht
@@ -45,6 +48,9 @@ readonly class ColonizePlanetCommandService
     /** T-227: So lange reichen die mitgebrachten Vorräte mindestens. */
     private const PROVISION_TICKS = 96;
 
+    /** T-227: Was eine Kolonie zur eigenen Versorgung baut: Strom, Wasser, Nahrung. */
+    private const SUPPLY_BUILDINGS = [BuildingType::HUB, BuildingType::WATER_RECLAIMER, BuildingType::AGRI_DOME];
+
     public function __construct(
         private EntityManagerInterface $em,
         private PlanetRepository $planetRepository,
@@ -53,6 +59,7 @@ readonly class ColonizePlanetCommandService
         private PlayerPlanetCapCalculator $planetCapCalculator,
         private StockLedger $stock,
         private PopulationConsumptionConfig $consumption,
+        private BuildingCostConfig $buildingCosts,
     ) {
     }
 
@@ -99,7 +106,7 @@ readonly class ColonizePlanetCommandService
             throw new PlanetCapReachedException($current, $cap);
         }
 
-        // T-227: Vorräte vom Heimatplaneten, nicht erzeugt, sonst gäbe es Gratis-Bestand.
+        // T-227: Vorräte und Baumaterial vom Heimatplaneten, nicht erzeugt, sonst gäbe es Gratis-Bestand.
         // Geprüft vor jeder Änderung.
         $source = $ship->getHomePlanet() ?? $dockedPlanet;
         $provisions = $this->provisionsFor($targetPlanet);
@@ -131,7 +138,7 @@ readonly class ColonizePlanetCommandService
     }
 
     /**
-     * Bemessen am Bevölkerungslimit des Ziels: die Kolonie wächst vom ersten Tick an.
+     * Vorräte: bemessen am Bevölkerungslimit des Ziels: die Kolonie wächst vom ersten Tick an.
      * Gerechnet wie in `PopulationConsumptionProcessor`.
      *
      * @return array<string, int> ResourceType-Wert => Menge
@@ -144,6 +151,11 @@ readonly class ColonizePlanetCommandService
                 * $target->getType()->getConsumptionMultiplier($type);
             $provisions[$type->value] = (int) ceil($target->getPopulation()->getCap() * $perCapita)
                 * self::PROVISION_TICKS;
+        }
+        foreach (self::SUPPLY_BUILDINGS as $building) {
+            foreach ($this->buildingCosts->getCost($building)->resources as $resource => $amount) {
+                $provisions[$resource] = ($provisions[$resource] ?? 0) + $amount;
+            }
         }
 
         return $provisions;

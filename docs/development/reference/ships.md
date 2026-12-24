@@ -203,6 +203,11 @@ Aktiv-Salvage Polymorph (T-021):
   `ceil(Bevölkerungslimit des Ziels × 0.1 × Verbrauchsfaktor des Planetentyps) × 96`, bei Limit 100 also
   960 bis 1536. Fehlt etwas, wirft die Aktion `InsufficientColonyProvisionsException`, ohne etwas zu ändern
   (das Schiff bleibt). Die Fracht an Bord zählt nicht als Vorrat
+- **Baumaterial** (T-227): in derselben Umbuchung, alles oder nichts, die Neubaukosten von HUB,
+  Wasseraufbereiter und Agrarkuppel aus `BuildingCostConfig` (heute 250 Eisenerz, 25 Kohle). Die drei sind
+  ohne Forschung baubar, belegen 3 Bauplätze und 3 Plätze der Bauschleife und binden 15 Einwohner; der HUB
+  liefert den Strom. Eine Stufe 1 trägt das Wachstum bis zum neuen Limit (200) nicht: die Bevölkerung
+  schrumpft auf das, was die Agrarkuppel ernährt (6 je Tick, also 60, bei Verbrauchsfaktor 1.5 40)
 
 ## Domain-Exceptions
 
@@ -215,7 +220,7 @@ Aktiv-Salvage Polymorph (T-021):
 | `SalvageTargetNotInSystemException` | Ship ist nicht im POI-System |
 | `CargoCapacityExceededException` | Station-Storage Load > free units (T-015b/Station-Pfad) |
 | `ShipCargoOverflowException` | Ship-Volume-Cap überschritten (T-178) |
-| `InsufficientColonyProvisionsException` | Kolonisation: Heimatplanet hat zu wenig Wasser oder Nahrung (T-227) |
+| `InsufficientColonyProvisionsException` | Kolonisation: Heimatplanet hat zu wenig Wasser, Nahrung oder Baumaterial (T-227) |
 | `ShipNotFoundException` / `ShipNotReadyException` / `ShipNotDockedException` | Ship-State |
 | `PropulsionResearchNotMetException` | Build mit Antriebs-Typ, dessen Required-Research dem Player fehlt (T-026c) |
 | `MissingShipyardLevelException` | Combat-Schiff-Build unter dem nötigen Shipyard-Level (T-102) |

@@ -224,8 +224,8 @@ final class StockBookingE2ETest extends IntegrationTestCase
         $this->moveShip($shipId, $berthId);
         $this->dispatch(new LoadCargoCommand($shipId, popCount: 4));
         $targetId = $this->unownedPlanet();
-        // T-227: Vorräte für die Siedler vom Heimatplaneten
-        foreach ([ResourceType::WATER, ResourceType::FOOD] as $resource) {
+        // T-227: Vorräte und Baumaterial für die Siedler vom Heimatplaneten
+        foreach ([ResourceType::WATER, ResourceType::FOOD, ResourceType::IRON_ORE, ResourceType::COAL] as $resource) {
             $this->ledger()->credit($this->planet($this->homeId), $resource, 1500, $this->now());
         }
         $this->em->flush();

@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace App\Tests\Planet\Command;
 
+use App\Building\Command\BuildBuildingCommand;
+use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandBusInterface;
+use App\Planet\Exception\InsufficientColonyProvisionsException;
+use App\Planet\ValueObject\PlanetSize;
+use App\Planet\ValueObject\PlanetType;
+use App\Tick\Service\TimeAdvanceService;
 use App\Planet\Command\ColonizePlanetCommand;
 use App\Planet\Exception\ColonyShipNotDockedException;
 use App\Planet\Exception\NotAColonyShipException;
@@ -64,6 +70,79 @@ final class ColonizePlanetCommandTest extends IntegrationTestCase
         // Ship: gelöscht
         $repo = self::getContainer()->get(ShipRepository::class);
         self::assertNull($repo->find($ship->getId()));
+    }
+
+    /** T-227: Regression, ohne Bestandszeilen brach der erste Tick ab. */
+    public function test_colonize_then_one_tick_runs(): void
+    {
+        [$player, , $target, $ship] = $this->seed(
+            popHomeTotal: 100,
+            popHomeAssigned: 50,
+            shipType: ShipType::COLONY_SHIP,
+            shipReady: true,
+        );
+        $this->bus->dispatch(new ColonizePlanetCommand($ship->getId(), $target->getId()));
+
+        self::getContainer()->get(TimeAdvanceService::class)->advance($player->getId(), 900);
+        $this->em->clear();
+
+        self::assertGreaterThan(0, $this->em->find(Planet::class, $target->getId())->getPopulation()->getTotal());
+    }
+
+    /** T-227: Ungünstigster Fall (wenig Bauplätze, höchster Verbrauch), nur mit dem Mitgebrachten. */
+    public function test_colony_builds_supply_from_what_it_brought_and_is_inhabited_after_1000_ticks(): void
+    {
+        [$player, , $target, $ship] = $this->seed(
+            popHomeTotal: 100,
+            popHomeAssigned: 50,
+            shipType: ShipType::COLONY_SHIP,
+            shipReady: true,
+            target: Planet::generatePlanet(PlanetId::generate(), PlanetType::DESERT, PlanetSize::TINY),
+        );
+        $this->bus->dispatch(new ColonizePlanetCommand($ship->getId(), $target->getId()));
+
+        foreach ([BuildingType::HUB, BuildingType::WATER_RECLAIMER, BuildingType::AGRI_DOME] as $type) {
+            $this->bus->dispatch(new BuildBuildingCommand($target->getId(), $type));
+        }
+        $time = self::getContainer()->get(TimeAdvanceService::class);
+        for ($i = 0; $i < 1000; $i++) {
+            $time->advance($player->getId(), 900);
+            if (self::getContainer()->has('doctrine.debug_data_holder')) {
+                self::getContainer()->get('doctrine.debug_data_holder')->reset();
+            }
+        }
+        $this->em->clear();
+
+        $colony = $this->em->find(Planet::class, $target->getId());
+        self::assertCount(3, $colony->getBuildings());
+        self::assertGreaterThan(0, $colony->getPopulation()->getTotal());
+    }
+
+    public function test_missing_building_material_rejects_without_state_change(): void
+    {
+        [, $home, $target, $ship] = $this->seed(
+            popHomeTotal: 100,
+            popHomeAssigned: 50,
+            shipType: ShipType::COLONY_SHIP,
+            shipReady: true,
+        );
+        (new StockLedger())->consume($home, ResourceType::COAL, 100);
+        $this->em->flush();
+
+        try {
+            $this->bus->dispatch(new ColonizePlanetCommand($ship->getId(), $target->getId()));
+            self::fail('Ohne Kohle keine Kolonisation');
+        } catch (InsufficientColonyProvisionsException $e) {
+            self::assertSame(ResourceType::COAL, $e->resource);
+        }
+        $this->em->clear();
+
+        $home = $this->em->find(Planet::class, $home->getId());
+        self::assertSame(2000, $home->getResourceAmount(ResourceType::WATER));
+        self::assertSame(250, $home->getResourceAmount(ResourceType::IRON_ORE));
+        self::assertSame(100, $home->getPopulation()->getTotal());
+        self::assertNull($this->em->find(Planet::class, $target->getId())->getPlayer());
+        self::assertNotNull(self::getContainer()->get(ShipRepository::class)->find($ship->getId()));
     }
 
     public function test_throws_when_ship_not_found(): void
@@ -222,6 +301,7 @@ final class ColonizePlanetCommandTest extends IntegrationTestCase
         int $popHomeAssigned,
         ShipType $shipType,
         bool $shipReady,
+        ?Planet $target = null,
     ): array {
         $player = new Player(PlayerId::generate());
         $home = Planet::generatePlanet(PlanetId::generate());
@@ -230,13 +310,16 @@ final class ColonizePlanetCommandTest extends IntegrationTestCase
         // T-227: Vorräte für die Siedler
         (new StockLedger())->credit($home, ResourceType::WATER, 2000, null);
         (new StockLedger())->credit($home, ResourceType::FOOD, 1600, null);
+        // ... und das Baumaterial ihrer Versorger
+        (new StockLedger())->credit($home, ResourceType::IRON_ORE, 250, null);
+        (new StockLedger())->credit($home, ResourceType::COAL, 25, null);
         $home->getPopulation()->grow($popHomeTotal);
         if ($popHomeAssigned > 0) {
             $home->getPopulation()->assign($popHomeAssigned);
         }
 
         // Target ist ein un-claimed Planet, in keinem Player
-        $target = Planet::generatePlanet(PlanetId::generate());
+        $target ??= Planet::generatePlanet(PlanetId::generate());
 
         $ship = new Ship(
             id: ShipId::generate(),
