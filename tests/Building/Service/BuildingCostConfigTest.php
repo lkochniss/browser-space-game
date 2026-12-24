@@ -6,6 +6,7 @@ namespace App\Tests\Building\Service;
 
 use App\Building\Service\BuildingCostConfig;
 use App\Building\ValueObject\BuildingType;
+use App\Common\Service\SoftCapConfig;
 use App\Resource\ValueObject\ResourceType;
 use LogicException;
 use PHPUnit\Framework\TestCase;
@@ -112,5 +113,24 @@ final class BuildingCostConfigTest extends TestCase
             ResourceType::COPPER_ORE->value => 100,
         ], $cost->resources);
         self::assertSame(30, $cost->populationCost);
+    }
+
+    public function test_research_lab_upgrade_costs_are_unchanged_for_all_levels(): void
+    {
+        $config = new BuildingCostConfig();
+        $softCap = new SoftCapConfig();
+
+        // Vor T-251 galt für jede Stufe: 200/100/50 (Pop 15) × 2^Level × Soft-Cap
+        for ($level = 1; $level <= 30; $level++) {
+            $factor = (2 ** $level) * $softCap->buildingCostMultiplier($level);
+            $cost = $config->getCost(BuildingType::RESEARCH_LAB, $level);
+
+            self::assertSame([
+                ResourceType::IRON_ORE->value => (int) ceil(200 * $factor),
+                ResourceType::SILICON->value => (int) ceil(100 * $factor),
+                ResourceType::COPPER_ORE->value => (int) ceil(50 * $factor),
+            ], $cost->resources, 'Level ' . $level);
+            self::assertSame((int) ceil(15 * $factor), $cost->populationCost, 'Level ' . $level);
+        }
     }
 }
