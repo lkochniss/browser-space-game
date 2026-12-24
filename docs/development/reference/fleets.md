@@ -20,7 +20,7 @@ DOCKED ──Disband────▶ (deleted, ships docked at originPlanet)
 | Command | Service | Effekt |
 |---------|---------|--------|
 | `CreateFleetCommand(playerId, shipIds)` | `CreateFleetCommandService` | Fleet aggregiert ≥1 Ships am selben Planet (alle DOCKED, isReady), Status=DOCKED, originPlanet gesetzt |
-| `MoveFleetCommand(fleetId, targetPlanetId)` | `MoveFleetCommandService` | Status→IN_TRANSIT; `arrivedAt = now + travelDuration` (slowest-ship-speed via `FleetMovementConfig`); Ships werden vom origin entkoppelt |
+| `MoveFleetCommand(fleetId, targetPlanetId)` | `MoveFleetCommandService` | Status→IN_TRANSIT; `arrivedAt = now + travelDuration` (slowest-ship-speed via `FleetMovementConfig`); Tanks werden gefüllt oder der Flug abgelehnt, zu nicht eigenen Planeten zählt der Heimweg mit ([ships.md](ships.md#tank-und-reichweite-t-287)); laufende Bergungen enden; Ships werden vom origin entkoppelt |
 | `DisbandFleetCommand(fleetId)` | `DisbandFleetCommandService` | Fleet=DOCKED, sonst reject. Schiffe bleiben am originPlanet zurück, Fleet entfernt |
 
 ## FleetArrivalService (Tick-Loop)
@@ -29,7 +29,7 @@ Globaler Service (kein TickProcessor). `WorldTickService` ruft `resolveArrivedFl
 am Ende des Sprungs auf ([tick.md](tick.md#welt-ticks-t-209)):
 
 - Sucht alle Fleets mit `IN_TRANSIT && arrivedAt <= $now`
-- Pro Fleet: setzt Status=DOCKED, dockt alle Ships an `targetPlanet`, originPlanet = targetPlanet
+- Pro Fleet: setzt Status=DOCKED, dockt alle Ships an `targetPlanet`, bucht die Ticks des Flugs vom Tank ab (T-287), originPlanet = targetPlanet
 - Returns Anzahl resolved
 
 ## Travel-Duration
@@ -45,7 +45,7 @@ Wormhole-Pair zwischen Origin- und Target-System existiert (Wormhole im Origin,
 Twin im Target).
 
 Wenn gefunden + Player hat `wormhole.requiredTechSlug` (z.B. `ftl_warp`) auf
-Level 1+: Travel-Time × **0.2** (= 5× schneller). MoveFleetCommandService
+Level 1+: Travel-Time × **0.2** (= 5× schneller). `FlightPlanner`
 multipliziert die Base-Duration nach den anderen Modifikatoren.
 
 Ohne Tech: Fallback auf normale Inter-System-Reise (Wormhole-Pair existiert
@@ -59,6 +59,7 @@ Treibstoff-Multiplier ×5 (T-066), Nebel-Detection-Hook (T-074).
 - `src/Fleet/Model/Fleet.php` (Entity, ManyToMany Ships via Ship.fleet_id, originPlanet, arrivedAt, status)
 - `src/Fleet/ValueObject/{FleetId,FleetStatus}.php`
 - `src/Fleet/Command/{CreateFleet,MoveFleet,DisbandFleet}Command.php` + Handler
+- `src/Fleet/Service/FlightPlanner.php` (Flugdauer mit FTL und Wormhole, Weg zum nächsten eigenen Planeten)
 - `src/Fleet/Service/FleetMovementConfig.php` (Speed pro ShipType, Distance-Stub)
 - `src/Fleet/Service/FleetArrivalService.php` (Tick-Resolver, public, vom Demo-CLI/T-044 gerufen)
 

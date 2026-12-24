@@ -53,6 +53,19 @@ enum ShipType: string
     }
 
     /**
+     * T-287: Reichweite in Ticks. So viele Ticks reicht ein voller Tank, zugleich die Tankgröße
+     * je Wasser, Nahrung und Sauerstoff.
+     */
+    public function getRangeTicks(): int
+    {
+        return match ($this) {
+            self::TRANSPORT_SMALL => 48,
+            self::TRANSPORT_LARGE => 192,
+            default => 96,
+        };
+    }
+
+    /**
      * T-016 Salvage-Rate (Resource-Units pro Minute) bei aktivem Salvage-Action.
      * Nur SALVAGE-Schiffe können salvagen — andere returnen 0.
      *

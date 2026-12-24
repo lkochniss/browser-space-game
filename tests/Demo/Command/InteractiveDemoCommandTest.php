@@ -14,8 +14,13 @@ use App\Demo\Command\InteractiveDemoCommand;
 use App\Demo\Exception\OutdatedSaveException;
 use App\Demo\Service\DemoActionLogger;
 use App\Demo\Service\DemoSession;
+use App\Fleet\Command\CreateFleetCommand;
+use App\Fleet\Command\MoveFleetCommand;
 use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StorageKind;
+use App\Ship\Model\Ship;
+use App\Ship\ValueObject\ShipId;
+use App\Ship\ValueObject\ShipType;
 use App\Tests\Integration\IntegrationTestCase;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -335,6 +340,43 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         yield 'negativ' => ['-1'];
         yield 'keine Zahl' => ['viel'];
         yield 'Kommazahl' => ['40.5'];
+    }
+
+    /** T-287: auch unterwegs, dort zählt der Tank mit der Flugzeit herunter. */
+    public function test_status_shows_tank_and_range_of_every_ship(): void
+    {
+        $player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
+        $home = $player->getPlanets()->first();
+        foreach (Ship::TANK_RESOURCES as $resource) {
+            $home->ensureResource($resource)->setAmount(500);
+        }
+        $target = $home->getSolarSystem()->getPlanets()->filter(static fn (Planet $p): bool => $p !== $home)->first();
+        $docked = new Ship(ShipId::generate(), ShipType::TRANSPORT_LARGE, 0);
+        $flying = new Ship(ShipId::generate(), ShipType::TRANSPORT_SMALL, 0);
+        foreach ([$docked, $flying] as $ship) {
+            $ship->setPlanet($home);
+            $this->em->persist($ship);
+        }
+        $this->em->flush();
+        $bus = self::getContainer()->get(CommandBusInterface::class);
+        $fleet = $bus->dispatch(new CreateFleetCommand($player->getId(), [$flying->getId()]));
+        $bus->dispatch(new MoveFleetCommand($fleet->getId(), $target->getId()));
+
+        $output = $this->play(
+            new DemoActionLogger($this->tmpDir),
+            ['Status', 'Tick Forward (advance time)', '+15min', 'Status', 'Tick Forward (advance time)', '+15min', 'Status', 'Quit'],
+        );
+
+        self::assertStringNotContainsString('Log-write failed', $output);
+        self::assertStringContainsString(sprintf('transport_large %s (cargo 0/0 m³, tank 0 ticks, range 192 ticks)', $docked->getId()), $output);
+        self::assertStringContainsString('[no refuelling here, 2 ticks kept for the way home]', $output);
+        // Start, nach einem Tick, nach der Ankunft am freien Planeten (weiter gelistet)
+        foreach ([48, 47, 46] as $ticks) {
+            self::assertStringContainsString(
+                sprintf('transport_small %s (cargo 0/0 m³, tank %d ticks, range 48 ticks)', $flying->getId(), $ticks),
+                $output,
+            );
+        }
     }
 
     /**

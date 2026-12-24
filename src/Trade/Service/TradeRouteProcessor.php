@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Trade\Service;
 
 use App\Common\Interface\ClockInterface;
-use App\Fleet\Command\MoveFleetCommand;
+use App\Fleet\Model\Fleet;
 use App\Fleet\Service\MoveFleetCommandService;
 use App\Fleet\ValueObject\FleetStatus;
 use App\Planet\Model\Planet;
 use App\Resource\Model\Resource;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
+use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Model\Ship;
 use App\Trade\Model\TradeRoute;
 use App\Trade\Repository\TradeRouteRepository;
@@ -31,6 +32,9 @@ use Doctrine\ORM\EntityManagerInterface;
  *                        Fixed mit return → load return + Move → GOING_TO_SOURCE.
  *                        Fixed ohne return → Move empty zurück → GOING_TO_SOURCE.
  *   - GOING_TO_SOURCE  → wait for arrival → unload return → AT_SOURCE → Loop.
+ *
+ * T-287: Decken Tank und Bestand den Flug nicht, wartet die Route, ohne zu laden. Ein zu weiter
+ * Flug pausiert sie.
  *
  * Stops gracefully wenn Source-Resource leer ist (bleibt in AT_SOURCE) oder
  * Target-Volume voll ist (bleibt in AT_TARGET nach Unload).
@@ -102,6 +106,9 @@ readonly class TradeRouteProcessor
                 if ($ship->getPlanet()?->getId()->equals($route->getSourcePlanet()->getId()) !== true) {
                     return;
                 }
+                if (!$this->canDepart($fleet, $route->getTargetPlanet())) {
+                    return;
+                }
                 $loaded = $this->loadOnto(
                     $route->getSourcePlanet(),
                     $ship,
@@ -140,6 +147,9 @@ readonly class TradeRouteProcessor
                     return;
                 }
 
+                if (!$this->canDepart($fleet, $route->getSourcePlanet())) {
+                    return;
+                }
                 if ($route->hasReturn()) {
                     $loaded = $this->loadOnto(
                         $route->getTargetPlanet(),
@@ -177,13 +187,26 @@ readonly class TradeRouteProcessor
         }
     }
 
+    private function canDepart(Fleet $fleet, Planet $target): bool
+    {
+        try {
+            $this->moveFleet->assertCanDepart($fleet->getId(), $target->getId());
+        } catch (InsufficientShipSuppliesException) {
+            return false;
+        }
+
+        return true;
+    }
+
     private function loadOnto(Planet $planet, Ship $ship, ResourceType $type, int $qty): int
     {
         $resource = $this->findResource($planet, $type);
         if ($resource === null) {
             return 0;
         }
-        $available = $resource->getAmount();
+        // Der Tank geht vor: sonst nähme die Fracht dem Schiff den Vorrat für den Flug.
+        $forTank = in_array($type, Ship::TANK_RESOURCES, true) ? $ship->getRangeTicks() - $ship->getSupply($type) : 0;
+        $available = $resource->getAmount() - $forTank;
         if ($available <= 0) {
             return 0;
         }

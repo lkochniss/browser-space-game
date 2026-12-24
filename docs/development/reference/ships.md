@@ -117,12 +117,53 @@ Systeme weit jumpen) folgt mit T-026d.
 
 **Out-of-Scope:** Fuel-Verbrauch (T-066), Refit auf bestehenden Schiffen.
 
-## Life-Support (T-012)
+## Tank und Reichweite (T-287)
 
-`ShipSupplyProcessor` (Tick): jedes ready Schiff verbraucht 1 W/F/O pro Tick:
-- Docked → drain Planet-Storage; Fallback Schiff-Eigen-Storage
-- Bei Mangel beider → `killShip()`: Besatzung und Passagiere verloren (abgezogen am Heimatplaneten, T-213) + Schiff entfernt
-- T-021: killShip spawnt **kleines DebrisField** (2 DEBRIS_LOW) im Heim-System
+Jedes Schiff hat einen Tank für Wasser, Nahrung und Sauerstoff, getrennt von der Fracht. Er fasst von jedem so viel,
+wie die Reichweite Ticks hat (`ShipType::getRangeTicks()`):
+
+| Schiff | Reichweite (Ticks) |
+|--------|--------------------|
+| `TRANSPORT_SMALL` | 48 |
+| `TRANSPORT_LARGE` | 192 |
+| alle anderen, auch Kampfschiffe | 96 |
+
+- **Verbrauch:** je Tick im Flug und beim Bergen 1 von jedem. Im Hafen nichts, auch nicht an fremden Planeten.
+  Kein Schiff stirbt an fehlender Versorgung
+- **Füllen:** nur beim Aufbruch (`MoveFleet`, `StartSalvage`) und nur aus dem Bestand eines Planeten des Besitzers,
+  bis zur Reichweite, soweit der Bestand reicht. Fremde und freie Planeten geben nichts ab. In einer Flotte bekommt
+  zuerst jedes Schiff, was der Flug braucht, dann wird der Reihe nach aufgefüllt (`ShipTankService`, gebucht über
+  `StockLedger::fillTank()`)
+- **Ablehnung** vor jeder Änderung: `FlightOutOfRangeException` (Flug länger als die Reichweite eines Schiffs) oder
+  `InsufficientShipSuppliesException` (Tank plus Bestand decken den Flug nicht, nennt die fehlende Menge je Rohstoff).
+  Bergen braucht mindestens 1 Tick im Tank
+- **Abbuchung:** ein Flug kostet `ceil(Dauer / 900 s)` Ticks, gebucht bei der Ankunft (`FleetArrivalService`), unabhängig
+  davon, wie viele Welt-Ticks in die Flugzeit fallen. Ein Flug zwischen zwei Ticks kostet also 1. Die Konsole zieht die schon
+  geflogenen Ticks in der Anzeige ab
+- **Bergen:** siehe [Salvage](#salvage-t-016). Ein Abflug beendet eine laufende Bergung
+- **Kolonisieren** hat keinen Flug und braucht keinen Tank. Der Rest im Tank geht mit dem Schiff verloren
+- Aus dem Tank lässt sich nichts entladen
+- Heute dauert kein Flug länger als 27 Ticks (System zu System, großer Transporter): die Reichweite begrenzt also
+  Hin- und Rückflug zu freien Planeten (kleiner Transporter zusammen mit einem großen) und mehrere Flüge ohne Nachfüllen
+- **Alte Spielstände** brauchen keine Anpassung: Schiffe im Flug mit leerem Tank kommen an, eine Bergung mit
+  leerem Tank endet. Die Spalte `supply_capacity` wird nicht mehr gelesen
+
+### Heimweg
+
+Damit sich kein Schiff selbst festsetzt, zählt überall, wo es nicht tanken kann, der Heimweg mit (`FlightPlanner::ticksHome()`:
+kürzester Flug zu einem eigenen Planeten, mit dem Tempo der Flotte):
+
+- **Flug** zu einem fremden oder freien Planeten: Tank plus Bestand müssen Hinflug und Heimweg decken, beides zusammen
+  muss in die Reichweite jedes Schiffs passen. Gilt auch für Routen und für den Weiterflug von dort
+- **Bergen** dort: Start nur mit Heimweg plus 1 Tick, die Arbeit endet, wenn nur noch der Heimweg im Tank ist
+- Ein Flug zu einem eigenen Planeten braucht nur den Hinflug. Fehlt dort etwas, kann ein anderes Schiff es bringen
+- Die Meldung nennt die Ticks für den Heimweg, der Status die Reserve je Schiff
+- **Ziel geht im Flug verloren** (heute im Spiel nicht möglich, Planeten wechseln den Besitzer nicht): Das Schiff kommt an,
+  niemand stirbt, der Rest bleibt im Tank. Weil beim Abflug bis zur Reichweite getankt wird, reicht er meist für den Heimweg.
+  War der Bestand beim Abflug knapp, liegt es fest, bis ein eigener Planet nahe genug ist oder der Planet wieder dem Spieler gehört
+
+**Bekannte Lücken:** Wird eine Flotte an einem fremden oder freien Planeten aufgelöst, lässt sich dort keine neue bilden. Schiffe
+aus alten Spielständen, die schon mit leerem Tank an so einem Planeten liegen oder dorthin fliegen, kommen nicht weg.
 
 ## Cargo (T-178 — Universal Volume-Cargo)
 
@@ -178,7 +219,7 @@ Mk II = Base × 1.5, Mk III = Base × 2.25 (analog T-102 Stats-Scaling).
 
 **Initial-Cargo bei Build (T-178):**
 - `BuildShipCommand` setzt Ship-Cargo immer leer
-- Auto-Refuel (T-066) / Auto-Provisioning (T-105) sind Folge-Tickets
+- Der Tank ist nach dem Bau leer, gefüllt wird er beim ersten Aufbruch (T-287). Treibstoff (T-066) ist ein Folge-Ticket
 
 ## Salvage (T-016)
 
@@ -188,7 +229,8 @@ Aktiv-Salvage Polymorph (T-021):
   Ship in selbem System
 - `SalvageProcessor` (global, kein TickProcessor, läuft nur im Welt-Tick): pro Tick `extractable = floor(deltaMinutes × 50)`
   vs. Field-Bestand vs. Cargo-Frei
-- Stop-Conditions: Field empty, Cargo voll, oder explizit via `StopSalvageCommand` (Bergung seit dem letzten Tick
+- Tank (T-287): Start füllt ihn am eigenen Planeten, jeder Tick Arbeit kostet 1 Wasser, Nahrung und Sauerstoff
+- Stop-Conditions: Field empty, Cargo voll, Tank leer (an nicht eigenen Planeten: nur noch der [Heimweg](#heimweg) übrig), Abflug, oder explizit via `StopSalvageCommand` (Bergung seit dem letzten Tick
   wird dabei nicht gutgeschrieben)
 - Field-Cleanup bei `isEmpty()` (`em->remove`)
 
@@ -227,6 +269,8 @@ Aktiv-Salvage Polymorph (T-021):
 | `CargoCapacityExceededException` | Station-Storage Load > free units (T-015b/Station-Pfad) |
 | `ShipCargoOverflowException` | Ship-Volume-Cap überschritten (T-178) |
 | `InsufficientColonyProvisionsException` | Kolonisation: Heimatplanet hat zu wenig Wasser, Nahrung oder Baumaterial (T-227) |
+| `FlightOutOfRangeException` | Flug länger als die Reichweite eines Schiffs (T-287) |
+| `InsufficientShipSuppliesException` | Tank und Bestand des eigenen Planeten decken Flug oder Bergung nicht (T-287) |
 | `ShipNotFoundException` / `ShipNotReadyException` / `ShipNotDockedException` | Ship-State |
 | `PropulsionResearchNotMetException` | Build mit Antriebs-Typ, dessen Required-Research dem Player fehlt (T-026c) |
 | `MissingShipyardLevelException` | Combat-Schiff-Build unter dem nötigen Shipyard-Level (T-102) |
@@ -243,7 +287,8 @@ Aktiv-Salvage Polymorph (T-021):
 - `src/Ship/Service/ShipBlueprintRegistry.php` (T-102 Combat-Class Stats)
 - `src/Ship/Service/{Build,LoadCargo,UnloadCargo,StartSalvage,StopSalvage}CommandService.php`
 - `src/Ship/Service/SalvageProcessor.php` (global, vom Tick-Loop gerufen)
-- `src/Tick/Processor/ShipSupplyProcessor.php` (T-012 Life-Support)
+- `src/Ship/Service/ShipTankService.php` (T-287 Tank prüfen und füllen)
+- `src/Fleet/Service/FlightPlanner.php` (Flugdauer, Heimweg)
 - `src/Ship/Repository/{ShipRepository,SalvagingShipRepository}.php`
 - `src/Ship/Exception/*.php`
 

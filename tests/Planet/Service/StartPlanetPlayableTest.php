@@ -13,6 +13,8 @@ use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\ClockInterface;
 use App\Common\Interface\CommandBusInterface;
 use App\Demo\Service\DemoSession;
+use App\Fleet\Command\CreateFleetCommand;
+use App\Fleet\Command\MoveFleetCommand;
 use App\Planet\Command\ClaimStartPlanetCommand;
 use App\Planet\Command\ColonizePlanetCommand;
 use App\Planet\Command\SetStorageLimitCommand;
@@ -28,6 +30,8 @@ use App\Research\Repository\PlayerResearchRepository;
 use App\Resource\Model\ResourceDeposit;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Command\BuildShipCommand;
+use App\Ship\Command\LoadCargoCommand;
+use App\Ship\Command\UnloadCargoCommand;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipType;
 use App\Tests\Integration\IntegrationTestCase;
@@ -552,7 +556,7 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $this->setStorageLimit($player, ResourceType::IRON_ORE, 25);
         $this->build($player, BuildingType::SHIPYARD);
         // Versorgung über den Verbrauch am Bevölkerungslimit heben: sonst sind keine 50 Leute frei
-        // und das Schiff verhungert mit der Fertigstellung am Planeten
+        // für die Besatzung
         $this->upgrade($player, BuildingType::AGRI_DOME);
         $this->upgrade($player, BuildingType::WATER_RECLAIMER);
         $this->upgrade($player, BuildingType::AGRI_DOME);
@@ -588,6 +592,41 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         }
 
         $this->tick($this->reload($player), 100);
+        $this->assertTransportReachesTheColonyAndReturns($player, $targetId);
+    }
+
+    /** T-287: Vom echten Start aus, die Kolonie hat keinen Sauerstoff zum Nachfüllen. */
+    private function assertTransportReachesTheColonyAndReturns(Player $player, PlanetId $colonyId): void
+    {
+        $bus = self::getContainer()->get(CommandBusInterface::class);
+        $homeId = $this->planet($player)->getId();
+        $shipId = null;
+        $this->retry($player, 'build transport', function () use ($bus, $homeId, &$shipId): void {
+            $shipId = $bus->dispatch(new BuildShipCommand($homeId, ShipType::TRANSPORT_SMALL))->getId();
+        });
+        $fleetId = null;
+        $this->retry($player, 'create fleet', function () use ($bus, $player, &$shipId, &$fleetId): void {
+            $fleetId = $bus->dispatch(new CreateFleetCommand($player->getId(), [$shipId]))->getId();
+        });
+        $bus->dispatch(new LoadCargoCommand($shipId, [ResourceType::COAL->value => 10]));
+        $bus->dispatch(new MoveFleetCommand($fleetId, $colonyId));
+        $this->tick($player, 2);
+
+        self::assertSame(0, $this->em->find(Planet::class, $colonyId)->getResourceAmount(ResourceType::OXYGEN));
+        $ship = $this->em->find(Ship::class, $shipId);
+        self::assertSame((string) $colonyId, (string) $ship->getPlanet()?->getId());
+        self::assertSame(46, $ship->getTankTicks());
+        $coal = $this->em->find(Planet::class, $colonyId)->getResourceAmount(ResourceType::COAL);
+        $bus->dispatch(new UnloadCargoCommand($shipId, [ResourceType::COAL->value => 10]));
+        self::assertSame($coal + 10, $this->em->find(Planet::class, $colonyId)->getResourceAmount(ResourceType::COAL));
+
+        // Einen Tag in der Kolonie warten, dann zurück.
+        $this->tick($player, 96);
+        $bus->dispatch(new MoveFleetCommand($fleetId, $homeId));
+        $this->tick($player, 2);
+        $ship = $this->em->find(Ship::class, $shipId);
+        self::assertSame((string) $homeId, (string) $ship->getPlanet()?->getId());
+        self::assertSame(44, $ship->getTankTicks());
     }
 
     /**

@@ -126,6 +126,11 @@ class Planet
         return $this->player;
     }
 
+    public function isOwnedBy(Player $player): bool
+    {
+        return $this->player?->getId()->equals($player->getId()) === true;
+    }
+
     public function setPlayer(?Player $player): void
     {
         $this->player = $player;

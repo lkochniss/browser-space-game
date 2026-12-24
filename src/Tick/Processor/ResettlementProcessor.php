@@ -17,7 +17,7 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
  * T-260: Steht der Heimatplanet bei 0 Einwohnern, treffen nach der Wartezeit neue Siedler ein.
  * Für Wasser und Nahrung ohne Vorrat und ohne Ertrag bringen sie einen Notvorrat mit.
  *
- * Läuft nach Verbrauch und Schiffsversorgung: die Angekommenen essen erst ab dem nächsten Tick.
+ * Läuft nach dem Verbrauch: die Angekommenen essen erst ab dem nächsten Tick.
  */
 #[AsTaggedItem(priority: 15)]
 readonly class ResettlementProcessor implements TickProcessorInterface

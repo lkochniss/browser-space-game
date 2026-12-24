@@ -29,7 +29,9 @@ use App\Research\Service\ResearchTree;
 use App\Fleet\Command\CreateFleetCommand;
 use App\Fleet\Command\DisbandFleetCommand;
 use App\Fleet\Command\MoveFleetCommand;
+use App\Fleet\Exception\InterSystemTravelLockedException;
 use App\Fleet\Repository\FleetRepository;
+use App\Fleet\Service\FlightPlanner;
 use App\Fleet\ValueObject\FleetStatus;
 use App\GameState\Service\PlayerStatusService;
 use App\GameState\Service\StorageShortfallService;
@@ -147,6 +149,7 @@ class InteractiveDemoCommand extends Command
         private readonly string $projectDir,
         private readonly StorageShortfallService $storageShortfalls,
         private readonly DiscardChanges $discardChanges,
+        private readonly FlightPlanner $flightPlanner,
     ) {
         parent::__construct();
     }
@@ -444,19 +447,50 @@ class InteractiveDemoCommand extends Command
             $this->showSupplyWarnings($io, $planet);
         }
 
-        // Ships across all planets
-        $shipLines = [];
-        foreach ($player->getPlanets() as $planet) {
-            foreach ($this->shipRepository->findByPlanet($planet) as $ship) {
-                $extra = '';
-                if ($ship->isSalvaging()) {
-                    $extra = sprintf(' [salvaging %s]', $ship->getSalvageResourceType()?->value ?? '?');
-                }
-                if ($ship->getFleet() !== null) {
-                    $extra .= sprintf(' [fleet %s]', $ship->getFleet()->getId());
-                }
-                $shipLines[] = sprintf('  %s %s (cargo %d/%d m³)%s', $ship->getType()->value, $ship->getId(), $ship->getCargoVolumeUsed(), $ship->getCargoVolumeCapacity(), $extra);
+        $playerFleets = array_filter(
+            $this->fleetRepository->findAll(),
+            fn ($f) => $f->getPlayer()->getId()->equals($player->getId()),
+        );
+
+        // Ships: auf eigenen Planeten und in Flotten (unterwegs oder an fremden Planeten)
+        $ships = [];
+        foreach ($this->collectPlayerShips($player) as $ship) {
+            $ships[(string) $ship->getId()] = $ship;
+        }
+        foreach ($playerFleets as $f) {
+            foreach ($f->getShips() as $ship) {
+                $ships[(string) $ship->getId()] = $ship;
             }
+        }
+        $now = $this->clock->now();
+        $shipLines = [];
+        foreach ($ships as $ship) {
+            $fleet = $ship->getFleet();
+            $extra = '';
+            if ($ship->isSalvaging()) {
+                $extra = sprintf(' [salvaging %s]', $ship->getSalvageResourceType()?->value ?? '?');
+            }
+            if ($fleet !== null) {
+                $extra .= sprintf(' [fleet %s]', $fleet->getId());
+            }
+            try {
+                $reserve = $this->flightPlanner->reserveOf($ship);
+                $extra .= $reserve > 0 ? sprintf(' [no refuelling here, %d ticks kept for the way home]', $reserve) : '';
+            } catch (InterSystemTravelLockedException) {
+                $extra .= ' [no way home without ftl_hyperdrive]';
+            }
+            // Abgebucht wird bei der Ankunft, angezeigt wird der Stand von jetzt.
+            $flown = $fleet?->isInTransit() === true ? $fleet->getFlownTicks($now) : 0;
+            $shipLines[] = sprintf(
+                '  %s %s (cargo %d/%d m³, tank %d ticks, range %d ticks)%s',
+                $ship->getType()->value,
+                $ship->getId(),
+                $ship->getCargoVolumeUsed(),
+                $ship->getCargoVolumeCapacity(),
+                max(0, $ship->getTankTicks() - $flown),
+                $ship->getRangeTicks(),
+                $extra,
+            );
         }
         if ($shipLines !== []) {
             $io->text('Ships:');
@@ -466,8 +500,6 @@ class InteractiveDemoCommand extends Command
         }
 
         // Fleets
-        $fleets = $this->fleetRepository->findAll();
-        $playerFleets = array_filter($fleets, fn ($f) => $f->getPlayer()->getId()->equals($player->getId()));
         if ($playerFleets !== []) {
             $io->text('Fleets:');
             foreach ($playerFleets as $f) {

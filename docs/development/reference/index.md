@@ -16,7 +16,7 @@ Vision. Vision-Konzepte liegen unter `/docs/*.md` (Obsidian-Notes, DE).
 | [population.md](population.md) | Planet | Population-VO (total/assigned/cap), Operations, Invarianten, Hydration-Caveat |
 | [planets.md](planets.md) | Planet | Aggregat, PlanetType (7), PlanetSize (5), Generierung, Pop-Cap |
 | [buildings.md](buildings.md) | Building | 39 BuildingTypes, Cost/Duration-Config, Bauprozess, Storage-Cap, Tick-Reihenfolge |
-| [ships.md](ships.md) | Ship | 6 ShipTypes + 15 Combat-Klassen, Bau (Shipyard-Gate), Life-Support, Cargo, Salvage (polymorph), Colonize |
+| [ships.md](ships.md) | Ship | 6 ShipTypes + 15 Combat-Klassen, Bau (Shipyard-Gate), Tank und Reichweite, Cargo, Salvage (polymorph), Colonize |
 | [crew.md](crew.md) | Crew | T-104a Foundation: Captain, Akademie/Officer-Quarters, Wallclock-Training, XP-Level-Up, Assign, Permadeath |
 | [combat.md](combat.md) | Battle | T-103 Foundation Battle-Resolver — Round-Engine, Captain-Stats + Permadeath, Planet-Defense-Konsum |
 | [trade.md](trade.md) | Trade | T-110 Foundation Auto-Transport-Routes — Fixed-Route + Single-Trip + State-Machine |

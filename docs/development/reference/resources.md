@@ -187,6 +187,7 @@ mit Namespace oder Alias) und Schreibzugriffe über SQL, DBAL, DQL und QueryBuil
 | `refine(planet, recipe, units, now)` | Zutaten → Erzeugnis, höchstens was danach passt. Liefert die erzeugten Einheiten |
 | `createDeposit(planet, type, amount)` | Legt ein neues Vorkommen an, samt leerer Bestandszeile (T-262) |
 | `transfer(from, to, amounts, now)` | Planet → Planet, alles oder nichts (Vorräte bei der Kolonisation, T-227) |
+| `fillTank`, `drainTank` | Schiffstank füllen (Planet) und verbrauchen (T-287) |
 | `loadFrom…`, `unloadTo…`, `salvage` | Umladen zwischen Planet, Station, Feld und Schiff |
 | `…Population…` | Bevölkerung, siehe [population.md](population.md#gebundene-bevölkerung-t-213) |
 | `pullOverflow()` | Verfallener Überschuss seit dem letzten Aufruf, je Planet und Rohstoff summiert |

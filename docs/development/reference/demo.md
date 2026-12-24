@@ -154,7 +154,7 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
 | Upgrade Building | `UpgradeBuildingCommand`, beim Depot mit Frage nach der Lagerart (T-257) |
 | Build Ship | `BuildShipCommand` mit Shipyard-Pre-Check |
 | Build Probe | `BuildProbeCommand` mit Probe-Lab-Pre-Check |
-| Create/Move/Disband Fleet | `Create/Move/DisbandFleetCommand` |
+| Create/Move/Disband Fleet | `Create/Move/DisbandFleetCommand`. Status zeigt je Schiff, auch unterwegs, Tank und Reichweite in Ticks |
 | Load/Unload Cargo | `Load/UnloadCargoCommand` |
 | Start/Stop Salvage | `Start/StopSalvageCommand` (polymorph: Asteroid + Debris) |
 | Colonize Planet | `ColonizePlanetCommand` |

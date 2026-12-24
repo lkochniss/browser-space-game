@@ -1,5 +1,21 @@
 Raumschiffe werden in einer [[Raumwerft]] gebaut. Sie brauchen verschiedene [[Erzeugnis]]se sowie freie [[Bevölkerung]] für den Bau. Sobald ein Schiff fertiggestellt ist, legt es an dem [[Planet]]en vor Hochanker an.
 
-Raumschiffe verbrauchen durchgehend [[Wasser]], [[Nahrung]] und [[Sauerstoff]]. Solange sie an einem Planeten oder einer [[Raumstation]] andocken, werden sie automatisch versorgt. Sollten sie stattdessen als [[Flotte]] unterwegs sein, müssen sie diese Vorräte sowie Treibstoff mitnehmen. 
+Jedes Raumschiff hat einen Tank für [[Wasser]], [[Nahrung]] und [[Sauerstoff]], getrennt von der Fracht. Im Hafen verbraucht es nichts. Im Flug und beim Bergen verbraucht es von jedem 1 je [[Tick]].
 
-Jedes Schiff hat für die Versorgung dedizierten Lagerraum. Sollte dieser für eine Überfahrt jedoch nicht reichen, müssen [[Transportschiff]]e zur Versorgung mitgenommen werden. Wenn trotz allem der Treibstoff ausgeht, können sich die Schiffe nicht mehr bewegen, bis neuer Treibstoff da ist. Geht ihnen dagegen Nahrung, Wasser oder Sauerstoff aus stirbt das Raumschiff und ein Trümmerfeld entsteht.
+Der volle Tank bestimmt die Reichweite:
+
+| Schiff | Reichweite |
+|--------|------------|
+| Kleiner Transporter | 48 Ticks |
+| Großer Transporter | 192 Ticks |
+| Alle anderen | 96 Ticks |
+
+Beim Abflug wird der Tank aus dem Lager des Planeten gefüllt, aber nur auf deinen eigenen Planeten. Ist zu wenig da, wird er nur zum Teil gefüllt. Reicht das nicht für den Flug, startet das Schiff nicht, und du erfährst, was fehlt. Angebrochene Ticks zählen voll. Ein Flug im eigenen [[Sonnensystem]] kostet 2 bis 4 Ticks, der Tank reicht also auch für den Rückweg von einer Kolonie ohne Vorräte.
+
+Weiter entfernte Ziele erreichst du mit Zwischenstopps auf eigenen Planeten. Auf fremden und freien Planeten kannst du nicht tanken. Ein Flug dorthin startet deshalb nur, wenn der Tank auch für den Heimweg zu deinem nächsten Planeten reicht.
+
+Verlierst du das Ziel während des Flugs, kommt das Schiff trotzdem an. Reicht der Rest im Tank nicht für den Heimweg, liegt es dort fest.
+
+Mit leerem Tank bleibt ein Schiff liegen. Niemand stirbt.
+
+**Geplant:** Kälteschlaf für weite Flüge. Treibstoff als eigener Vorrat.

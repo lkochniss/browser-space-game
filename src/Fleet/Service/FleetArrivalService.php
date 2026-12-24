@@ -7,6 +7,7 @@ namespace App\Fleet\Service;
 use App\Common\Interface\ClockInterface;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FleetStatus;
+use App\Resource\Service\StockLedger;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -18,7 +19,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * T-044 Tick-Scheduler ruft das via Cron.
  *
  * Pro angekommener Fleet:
- * - Schiffe: planet = targetPlanet
+ * - Schiffe: planet = targetPlanet, der Tank verliert die Ticks des Flugs (T-287)
  * - Fleet: status = DOCKED, originPlanet = targetPlanet, targetPlanet = null,
  *   departedAt/arrivedAt bleiben für History
  */
@@ -28,6 +29,7 @@ readonly class FleetArrivalService
         private EntityManagerInterface $em,
         private FleetRepository $fleetRepository,
         private ClockInterface $clock,
+        private StockLedger $stock,
     ) {
     }
 
@@ -45,7 +47,9 @@ readonly class FleetArrivalService
                 continue;
             }
 
+            $flownTicks = $fleet->getFlownTicks($now);
             foreach ($fleet->getShips() as $ship) {
+                $this->stock->drainTank($ship, $flownTicks);
                 $ship->setPlanet($target);
             }
 

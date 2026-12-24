@@ -194,6 +194,7 @@ final class SalvageCommandTest extends IntegrationTestCase
             cargoVolumeCapacity: 3000,
         );
         $ship->setPlanet($planet);
+        $ship->setSupplies(96, 96, 96);
         $ship->setFinishedAt(new DateTimeImmutable('-1 hour'));
 
         $this->em->persist($player);

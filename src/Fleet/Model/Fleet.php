@@ -11,6 +11,7 @@ use App\Fleet\ValueObject\FleetStatus;
 use App\Planet\Model\Planet;
 use App\Player\Model\Player;
 use App\Ship\Model\Ship;
+use App\Tick\ValueObject\TickLength;
 use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -122,6 +123,23 @@ class Fleet
     public function setArrivedAt(?DateTimeImmutable $at): void
     {
         $this->arrivedAt = $at;
+    }
+
+    /**
+     * T-287: Ticks, die der Flug bis zu dieser Zeit gekostet hat. Angebrochene zählen voll, sonst wären
+     * kurze Flüge zwischen zwei Ticks gratis.
+     */
+    public function getFlownTicks(DateTimeImmutable $until): int
+    {
+        if ($this->departedAt === null) {
+            return 0;
+        }
+        $end = $until->getTimestamp();
+        if ($this->arrivedAt !== null) {
+            $end = min($end, $this->arrivedAt->getTimestamp());
+        }
+
+        return TickLength::ticksFor($end - $this->departedAt->getTimestamp());
     }
 
     /**

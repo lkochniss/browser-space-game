@@ -7,6 +7,7 @@ namespace App\Tick\Engine;
 use App\GameState\Model\GameState;
 use App\Player\Model\Player;
 use App\Tick\Interface\TickProcessorInterface;
+use App\Tick\ValueObject\TickLength;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -18,7 +19,7 @@ class TickEngine
     public function __construct(
         private iterable $processors,
         private EntityManagerInterface $em,
-        private int $intervalSeconds = 900,
+        private int $intervalSeconds = TickLength::SECONDS,
     ) {
     }
 
@@ -39,8 +40,8 @@ class TickEngine
     /**
      * Alle Processors für alle Planeten des Spielers. Transaktion und Flush macht der Aufrufer.
      *
-     * Ein Processor läuft für alle Planeten, dann der nächste: stirbt ein Schiff auf der Kolonie, verliert
-     * die Heimat Bevölkerung. So hängt das Ergebnis nicht davon ab, welcher Planet zuerst dran ist.
+     * Ein Processor läuft für alle Planeten, dann der nächste. So hängt das Ergebnis nicht davon ab,
+     * welcher Planet zuerst dran ist, auch wenn ein Processor auf einen anderen Planeten wirkt.
      */
     public function process(Player $player, DateTimeImmutable $now): void
     {

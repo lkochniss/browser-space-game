@@ -12,7 +12,6 @@ use App\Tick\Processor\RefinementProductionProcessor;
 use App\Tick\Processor\RenewableProductionProcessor;
 use App\Tick\Processor\ResettlementProcessor;
 use App\Tick\Processor\ResourceProductionProcessor;
-use App\Tick\Processor\ShipSupplyProcessor;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
@@ -37,7 +36,6 @@ final class TickProcessorOrderTest extends KernelTestCase
             ResourceProductionProcessor::class,
             RefinementProductionProcessor::class,
             PopulationConsumptionProcessor::class,
-            ShipSupplyProcessor::class,
             ResettlementProcessor::class,
             RecyclingProcessor::class,
         ], $classes);

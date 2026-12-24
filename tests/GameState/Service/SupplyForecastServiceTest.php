@@ -151,29 +151,15 @@ final class SupplyForecastServiceTest extends IntegrationTestCase
         self::assertSame(['water' => [0, false]], $this->warnings($planet));
     }
 
-    /**
-     * 990 Vorrat reichen 99 Ticks ohne Schiff, mit einem Schiff (Verbrauch 11) nur 90.
-     */
-    public function test_only_finished_docked_ships_consume_supplies(): void
-    {
-        $planet = $this->planet(100, water: 990, food: 990);
-        $this->addShip($planet, $this->now->modify('+1 hour'));
-        self::assertSame(['water' => [null, true], 'food' => [null, true]], $this->warnings($planet));
-
-        $this->addShip($planet, $this->now);
-        self::assertSame(['water' => [90, true], 'food' => [90, true]], $this->warnings($planet));
-    }
-
-    public function test_a_docked_ship_counts_at_the_hub_cap(): void
+    /** T-287: im Hafen verbrauchen Schiffe nichts. */
+    public function test_docked_ships_do_not_count(): void
     {
         $planet = $this->planet(50, water: 1500, food: 1500, buildings: [
             [BuildingType::HUB, 1], [BuildingType::WATER_RECLAIMER, 2], [BuildingType::AGRI_DOME, 2],
         ]);
-        self::assertSame([], $this->warnings($planet));
-
         $this->addShip($planet, $this->now);
 
-        self::assertSame(['water' => [null, true]], $this->warnings($planet));
+        self::assertSame([], $this->warnings($planet));
     }
 
     public function test_planet_without_population_does_not_warn(): void
@@ -218,7 +204,7 @@ final class SupplyForecastServiceTest extends IntegrationTestCase
         self::assertSame(300, $planet->getResourceAmount(ResourceType::WATER));
         self::assertCount(1, $planet->getResources());
         self::assertSame(100, $planet->getPopulation()->getTotal());
-        self::assertSame(0, $ship->getSupplyWater());
+        self::assertSame(0, $ship->getTankTicks());
         $unitOfWork = $this->em->getUnitOfWork();
         $unitOfWork->computeChangeSets();
         self::assertSame([], $unitOfWork->getScheduledEntityInsertions());
@@ -229,10 +215,10 @@ final class SupplyForecastServiceTest extends IntegrationTestCase
     /** @return iterable<string, array{string, int, int, bool, int}> */
     public static function realTickCases(): iterable
     {
-        // Bedarf 23, Wasser L1 liefert 10: netto -13 je Tick, mit Schiff -14.
+        // Bedarf 23, Wasser L1 liefert 10: netto -13 je Tick, mit und ohne Schiff im Hafen (T-287).
         yield 'water with production' => ['water', 300, 1500, false, 23];
         yield 'food from stock only' => ['food', 1500, 300, false, 13];
-        yield 'water with docked ship' => ['water', 300, 1500, true, 21];
+        yield 'water with docked ship' => ['water', 300, 1500, true, 23];
         // Grenze 40: erst zehrt der Vorrat ohne Förderung, dann wird sie an der Grenze gekappt.
         yield 'water with storage limit' => ['water', 300, 1500, false, 13, 2];
     }

@@ -435,7 +435,7 @@ final class WorldTickServiceTest extends IntegrationTestCase
         $this->em->persist($field);
 
         $traveller = $this->ship($home, ShipType::TRANSPORT_SMALL);
-        $this->ship($home, ShipType::TRANSPORT_SMALL, cargo: 3000)
+        $this->ship($home, ShipType::SALVAGE, cargo: 3000)
             ->startSalvage((string) $field->getId(), ResourceType::IRON_ORE, $now);
         $this->em->flush();
 

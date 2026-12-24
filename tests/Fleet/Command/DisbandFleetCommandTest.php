@@ -102,6 +102,7 @@ final class DisbandFleetCommandTest extends IntegrationTestCase
             cargoVolumeCapacity: 0,
         );
         $ship->setPlanet($planet);
+        $ship->setSupplies(96, 96, 96);
         $ship->setFinishedAt(new DateTimeImmutable('-1 hour'));
 
         return $ship;

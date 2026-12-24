@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Ship\Service;
 
 use App\Common\Interface\ClockInterface;
+use App\Fleet\Service\FlightPlanner;
 use App\Fleet\ValueObject\FleetStatus;
 use App\POI\Model\SalvageableField;
 use App\POI\Repository\PoiRepository;
@@ -14,6 +15,7 @@ use App\Ship\Exception\InvalidSalvageTargetException;
 use App\Ship\Exception\NotASalvageShipException;
 use App\Ship\Exception\PoiNotFoundException;
 use App\Ship\Exception\SalvageTargetNotInSystemException;
+use App\Ship\Exception\ShipNotDockedException;
 use App\Ship\Exception\ShipNotFoundException;
 use App\Ship\Exception\ShipNotReadyException;
 use App\Ship\Model\Ship;
@@ -34,6 +36,9 @@ use Doctrine\ORM\EntityManagerInterface;
  *   - Ship in Fleet IN_TRANSIT → reject
  *   - Ship undocked + ohne Fleet → reject
  *
+ * T-287: Der Tank wird am eigenen Planeten gefüllt und muss für mindestens einen Tick reichen, an
+ * anderen Planeten zusätzlich für den Heimweg.
+ *
  * Effekt: Schiff bekommt salvageTargetPoiId + salvageResourceType +
  * salvageLastTickAt = now. SalvageProcessor (Tick) macht den eigentlichen
  * Extract.
@@ -47,6 +52,8 @@ readonly class StartSalvageCommandService
         private ShipRepository $shipRepository,
         private PoiRepository $poiRepository,
         private ClockInterface $clock,
+        private ShipTankService $tanks,
+        private FlightPlanner $planner,
     ) {
     }
 
@@ -95,6 +102,12 @@ readonly class StartSalvageCommandService
         if (!$shipSystemId->equals($poiSystemId)) {
             throw new SalvageTargetNotInSystemException($shipId);
         }
+
+        $owner = $ship->getOwner();
+        if ($owner === null) {
+            throw new ShipNotDockedException($shipId);
+        }
+        $this->tanks->fillForDeparture([$ship], $ship->getPlanet(), $owner, 1, $this->planner->reserveOf($ship));
 
         $ship->startSalvage($poiId->__toString(), $resourceType, $now);
         $this->em->flush();

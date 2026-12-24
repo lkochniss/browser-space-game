@@ -32,6 +32,10 @@ Jedes Schiff hat einen eigenen Tank, getrennt von der Fracht, gefüllt beim Abfl
 
 Reichweite in Ticks: kleiner Transporter 48, großer Transporter 192, alle anderen 96. Geht unterwegs oder beim Bergen der Tank leer, stoppt die Arbeit, niemand stirbt. (PO)
 
+### 2026-12-24 · Kein Schiff strandet sich selbst
+
+Ein Flug zu einem Planeten, der nicht dem Spieler gehört, startet nur, wenn Tank plus Bestand Hin- und Rückweg decken. Bergen endet dort, solange die Reserve für den Heimweg noch im Tank ist. Die Meldung nennt den Grund. Gilt auch für Flotten und Routen. Auflösen einer Flotte an einem solchen Planeten ist ein eigenes Ticket. (PO)
+
 ## Open Questions
 
 Keine
@@ -42,6 +46,7 @@ Keine
 - [ ] Beim Abflug wird der Tank aus dem Bestand des Abflugplaneten bis zur Reichweite gefüllt, alles über StockLedger; verbraucht wird nur im Flug (Test)
 - [ ] Ein Flug, den Tank und Bestand nicht decken, wird vor dem Start ohne Zustandsänderung abgelehnt und die Meldung nennt fehlende Menge oder Reichweite (Test)
 - [ ] Kein Schiff stirbt mehr an fehlender Versorgung, auch nicht in bestehenden Spielständen (Test)
+- [ ] Kein Schiff strandet sich selbst: Flug zu einem nicht eigenen Planeten nur mit gedecktem Rückweg, Bergen endet vor der Reserve für den Heimweg, die Meldung nennt den Grund, auch für Flotten und Routen (Test)
 - [ ] Ein Transport vom Start zur Kolonie und zurück gelingt vom echten Start aus (Test)
 - [ ] Konsole zeigt je Schiff Tank und Reichweite (Test)
 - [ ] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
@@ -67,6 +72,10 @@ None
 ## Status
 
 `In Progress`
+
+## Learnings
+
+- 2026-12-24 · dev · fit · hard: Bewegung, Bergung, Routen, Vorschau, Konsole, alte Stände greifen ineinander
 
 ## Progress Log
 

@@ -9,13 +9,11 @@ use App\Planet\Model\Planet;
 use App\Resource\Service\PopulationConsumptionConfig;
 use App\Resource\Service\RenewableProductionConfig;
 use App\Resource\ValueObject\ResourceType;
-use App\Ship\Repository\ShipRepository;
-use App\Tick\Processor\ShipSupplyProcessor;
 use DateTimeImmutable;
 
 /**
  * T-259: Versorgungswarnung für Wasser und Nahrung beim heutigen Stand (Bevölkerung, fertige
- * Gebäude und angedockte Schiffe bleiben gleich). Nur lesend.
+ * Gebäude bleiben gleich). Schiffe zählen nicht, im Hafen verbrauchen sie nichts (T-287). Nur lesend.
  */
 readonly class SupplyForecastService
 {
@@ -25,7 +23,6 @@ readonly class SupplyForecastService
     public function __construct(
         private PopulationConsumptionConfig $consumption,
         private RenewableProductionConfig $production,
-        private ShipRepository $shipRepository,
     ) {
     }
 
@@ -37,21 +34,14 @@ readonly class SupplyForecastService
             return [];
         }
 
-        $shipDemand = 0;
-        foreach ($this->shipRepository->findByPlanet($planet) as $ship) {
-            if ($ship->isReady($now)) {
-                $shipDemand += ShipSupplyProcessor::CONSUMPTION_PER_TICK;
-            }
-        }
-
         $warnings = [];
         foreach ([ResourceType::WATER, ResourceType::FOOD] as $resource) {
             $output = $this->production->getOutputPerTick($planet, $resource, $now);
             $demand = $this->consumption->getDemandPerTick($resource, $planet->getType(), $population->getTotal());
             $capDemand = $this->consumption->getDemandPerTick($resource, $planet->getType(), $population->getCap());
 
-            $ticksLeft = $this->ticksLeft($planet, $resource, $output, $demand, $shipDemand, $now);
-            $capNotCovered = $output < $capDemand + $shipDemand;
+            $ticksLeft = $this->ticksLeft($planet, $resource, $output, $demand, $now);
+            $capNotCovered = $output < $capDemand;
 
             if ($ticksLeft !== null || $capNotCovered) {
                 $warnings[] = new SupplyWarning($resource, $ticksLeft, $capNotCovered);
@@ -63,7 +53,7 @@ readonly class SupplyForecastService
 
     /**
      * Spielt die nächsten Ticks in der Reihenfolge der TickEngine nach: Produktion bis zur
-     * Lager-Obergrenze, dann Bevölkerung, dann Schiffe.
+     * Lager-Obergrenze, dann Bevölkerung.
      *
      * @return int|null Ticks, in denen die Bevölkerung noch voll versorgt ist, `null` ab WARNING_TICKS
      */
@@ -72,7 +62,6 @@ readonly class SupplyForecastService
         ResourceType $resource,
         int $output,
         int $demand,
-        int $shipDemand,
         DateTimeImmutable $now,
     ): ?int {
         $initial = $planet->getResourceAmount($resource);
@@ -87,7 +76,7 @@ readonly class SupplyForecastService
             if ($stock < $demand) {
                 return $tick;
             }
-            $stock = max(0, $stock - $demand - $shipDemand);
+            $stock -= $demand;
         }
 
         return null;

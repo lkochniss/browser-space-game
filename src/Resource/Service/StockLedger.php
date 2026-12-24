@@ -236,6 +236,31 @@ class StockLedger implements ResetInterface
     }
 
     /**
+     * T-287: Füllt den Tank bis zu dieser Menge je Wasser, Nahrung und Sauerstoff, soweit der
+     * Bestand des Planeten reicht.
+     */
+    public function fillTank(Planet $planet, Ship $ship, int $level): void
+    {
+        $supplies = [];
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $current = $ship->getSupply($type);
+            $room = max(0, min($level, $ship->getRangeTicks()) - $current);
+            $supplies[] = $current + $this->consume($planet, $type, $room);
+        }
+        $ship->setSupplies(...$supplies);
+    }
+
+    /** T-287: Verbrauch für so viele Ticks. Reicht der Tank nicht, ist er danach leer. */
+    public function drainTank(Ship $ship, int $ticks): void
+    {
+        $this->requireNonNegative($ticks);
+        $ship->setSupplies(...array_map(
+            static fn (ResourceType $type): int => max(0, $ship->getSupply($type) - $ticks),
+            Ship::TANK_RESOURCES,
+        ));
+    }
+
+    /**
      * T-227: Planet → Planet (Vorräte der Siedler). Bucht alles oder wirft, ohne etwas zu
      * ändern. Was am Ziel nicht ins Lager passt, verfällt.
      *

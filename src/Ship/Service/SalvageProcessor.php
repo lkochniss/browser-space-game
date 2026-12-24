@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Ship\Service;
 
 use App\Common\Interface\ClockInterface;
+use App\Fleet\Exception\InterSystemTravelLockedException;
+use App\Fleet\Service\FlightPlanner;
 use App\POI\Model\SalvageableField;
 use App\POI\Repository\PoiRepository;
 use App\POI\ValueObject\PoiId;
@@ -12,6 +14,7 @@ use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\SalvagingShipRepository;
+use App\Tick\ValueObject\TickLength;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -24,7 +27,8 @@ use Doctrine\ORM\EntityManagerInterface;
  * - Limitiere durch verfügbares Field-Amount + Schiff-Cargo-Free
  * - StockLedger::salvage (Field → Schiff)
  * - Update salvageLastTickAt = now
- * - Stop-Conditions: Field empty ODER Cargo voll → ship.stopSalvage()
+ * - T-287: je Tick 1 Wasser, Nahrung und Sauerstoff aus dem Tank, er begrenzt auch die Zeit
+ * - Stop-Conditions: Field empty ODER Cargo voll ODER Tank leer bzw. nur noch der Heimweg übrig → ship.stopSalvage()
  * - Field-Cleanup: wenn AsteroidField.isEmpty() → em->remove(field)
  */
 readonly class SalvageProcessor
@@ -35,6 +39,7 @@ readonly class SalvageProcessor
         private PoiRepository $poiRepository,
         private ClockInterface $clock,
         private StockLedger $stock,
+        private FlightPlanner $planner,
     ) {
     }
 
@@ -78,7 +83,18 @@ readonly class SalvageProcessor
             return false;
         }
 
-        $deltaSeconds = max(0, $now->getTimestamp() - $lastTick->getTimestamp());
+        // Kein Vorrat zum Arbeiten oder im Flug (Spielstände von vor T-287): die Arbeit endet, das Schiff bleibt.
+        $workTicks = $this->workTicks($ship);
+        if ($workTicks === 0 || !$ship->isDocked()) {
+            $ship->stopSalvage();
+
+            return false;
+        }
+
+        $deltaSeconds = min(
+            max(0, $now->getTimestamp() - $lastTick->getTimestamp()),
+            $workTicks * TickLength::SECONDS,
+        );
         if ($deltaSeconds === 0) {
             return false;
         }
@@ -100,11 +116,12 @@ readonly class SalvageProcessor
             $this->stock->salvage($field, $ship, $resource, $taken);
         }
 
+        $this->stock->drainTank($ship, TickLength::ticksFor($deltaSeconds));
         $ship->updateSalvageTick($now);
 
         // Stop-Conditions
         $newFieldAmount = $field->getAmount($resource);
-        if ($newFieldAmount === 0 || $ship->maxAddableResource($resource, 1) === 0) {
+        if ($newFieldAmount === 0 || $ship->maxAddableResource($resource, 1) === 0 || $this->workTicks($ship) === 0) {
             $ship->stopSalvage();
         }
 
@@ -114,5 +131,15 @@ readonly class SalvageProcessor
         }
 
         return true;
+    }
+
+    /** T-287: Ticks, die der Tank über den Heimweg hinaus hergibt. */
+    private function workTicks(Ship $ship): int
+    {
+        try {
+            return max(0, $ship->getTankTicks() - $this->planner->reserveOf($ship));
+        } catch (InterSystemTravelLockedException) {
+            return 0;
+        }
     }
 }

@@ -122,8 +122,7 @@ Aluminium- und Titanmine (`advanced_mining`) liefern die Erze für die Werft. Na
 
 - Die Werft kostet 500 IRON_ORE, mehr als die Vorgabe-Grenze (16 %) zulässt: Grenze erhöhen oder Depot bauen.
 - Die 18 Bauplätze reichen für eine Minimalbelegung. Eine zweite Farm braucht HQ L2.
-- Ein Schiff am Planeten verbraucht ab der Fertigstellung Wasser, Nahrung und Sauerstoff. Ist die Nahrung
-  auf 0, stirbt es im selben Tick. Die Versorger müssen mehr erzeugen als die Bevölkerung am Limit verbraucht.
+- Für die Besatzung braucht es freie Bevölkerung. Die Versorger müssen mehr erzeugen als die Bevölkerung am Limit verbraucht.
 
 ## Files
 

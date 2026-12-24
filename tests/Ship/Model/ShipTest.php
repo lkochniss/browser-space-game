@@ -6,6 +6,7 @@ namespace App\Tests\Ship\Model;
 
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
+use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
@@ -24,14 +25,41 @@ final class ShipTest extends TestCase
 
         self::assertSame(ShipType::GENERIC, $ship->getType());
         self::assertSame(20, $ship->getPopulationAssigned());
-        self::assertSame(0, $ship->getSupplyWater());
-        self::assertSame(0, $ship->getSupplyFood());
-        self::assertSame(0, $ship->getSupplyOxygen());
-        self::assertSame(Ship::DEFAULT_SUPPLY_CAPACITY, $ship->getSupplyCapacity());
+        self::assertSame(0, $ship->getSupply(ResourceType::WATER));
+        self::assertSame(0, $ship->getSupply(ResourceType::FOOD));
+        self::assertSame(0, $ship->getSupply(ResourceType::OXYGEN));
+        self::assertSame(0, $ship->getTankTicks());
+        self::assertSame(96, $ship->getRangeTicks());
         self::assertNull($ship->getPlanet());
         self::assertFalse($ship->isDocked());
         self::assertNull($ship->getFinishedAt());
         self::assertTrue($ship->isReady());
+    }
+
+    /** T-287 */
+    public function test_range_per_type(): void
+    {
+        $ranges = [];
+        foreach (ShipType::cases() as $type) {
+            $ranges[$type->value] = (new Ship(ShipId::generate(), $type, 1))->getRangeTicks();
+        }
+
+        self::assertSame([
+            'generic' => 96,
+            'colony_ship' => 96,
+            'transport_small' => 48,
+            'transport_medium' => 96,
+            'transport_large' => 192,
+            'salvage' => 96,
+        ], $ranges);
+    }
+
+    public function test_tank_lasts_as_long_as_the_scarcest_supply(): void
+    {
+        $ship = new Ship(ShipId::generate(), ShipType::GENERIC, 20);
+        $ship->setSupplies(30, 7, 12);
+
+        self::assertSame(7, $ship->getTankTicks());
     }
 
     public function test_dock_attaches_planet(): void
@@ -49,9 +77,9 @@ final class ShipTest extends TestCase
         $ship = new Ship(ShipId::generate(), ShipType::GENERIC, 20);
         $ship->setSupplies(100, 100, 100);
 
-        self::assertSame(Ship::DEFAULT_SUPPLY_CAPACITY, $ship->getSupplyWater());
-        self::assertSame(Ship::DEFAULT_SUPPLY_CAPACITY, $ship->getSupplyFood());
-        self::assertSame(Ship::DEFAULT_SUPPLY_CAPACITY, $ship->getSupplyOxygen());
+        self::assertSame(96, $ship->getSupply(ResourceType::WATER));
+        self::assertSame(96, $ship->getSupply(ResourceType::FOOD));
+        self::assertSame(96, $ship->getSupply(ResourceType::OXYGEN));
     }
 
     public function test_set_supplies_clamps_to_zero(): void
@@ -59,9 +87,9 @@ final class ShipTest extends TestCase
         $ship = new Ship(ShipId::generate(), ShipType::GENERIC, 20);
         $ship->setSupplies(-10, -10, -10);
 
-        self::assertSame(0, $ship->getSupplyWater());
-        self::assertSame(0, $ship->getSupplyFood());
-        self::assertSame(0, $ship->getSupplyOxygen());
+        self::assertSame(0, $ship->getSupply(ResourceType::WATER));
+        self::assertSame(0, $ship->getSupply(ResourceType::FOOD));
+        self::assertSame(0, $ship->getSupply(ResourceType::OXYGEN));
     }
 
     public function test_isReady_with_finishedAt_in_past(): void

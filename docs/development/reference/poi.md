@@ -49,7 +49,7 @@ nicht mehr nur `AsteroidField`.
 
 - Map `debris_contents: array<DEBRIS_*-value, int>` als JSON
 - Nur **DEBRIS-ResourceCategory** erlaubt (DEBRIS_LOW/MEDIUM/HIGH)
-- Spawn-Quellen: ShipSupplyProcessor.killShip (Mini-2-LOW), WorldFixture (Sol-Gamma 8/4/1),
+- Spawn-Quellen: WorldFixture (Sol-Gamma 8/4/1),
   Demo-Galaxy-Garantie. T-103 Battle-Spawn folgt.
 
 ## Nebula (T-022)

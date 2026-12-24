@@ -412,6 +412,9 @@ final class TradeRouteTest extends IntegrationTestCase
         $player->claimPlanet($target);
 
         $source->addResource(Resource::generateWithAmount(ResourceType::IRON_ORE, 1000));
+        foreach (Ship::TANK_RESOURCES as $supply) {
+            $source->addResource(Resource::generateWithAmount($supply, 300));
+        }
 
         $ship = new Ship(
             id: ShipId::generate(),

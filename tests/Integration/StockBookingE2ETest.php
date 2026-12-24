@@ -21,7 +21,6 @@ use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
 use App\Planet\ValueObject\PlanetSize;
 use App\Planet\ValueObject\PlanetType;
-use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\Service\StockLedger;
@@ -34,10 +33,8 @@ use App\Ship\Command\UnloadCargoCommand;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
-use App\Tick\Engine\TickEngine;
 use App\Tick\Service\TimeAdvanceService;
 use DateTimeImmutable;
-use Doctrine\Common\Collections\ArrayCollection;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
@@ -192,60 +189,26 @@ final class StockBookingE2ETest extends IntegrationTestCase
         self::assertLessThanOrEqual($capacity, $this->planet($colonyId)->getStorageVolumeUsed(StorageKind::BULK));
     }
 
-    public function test_a_ship_starving_away_from_home_costs_crew_and_passengers_at_their_homes(): void
+    /** T-287: Am Liegeplatz fehlt alles, trotzdem lebt das Schiff weiter und verbraucht nichts. */
+    public function test_a_ship_in_a_port_without_supplies_loses_nobody(): void
     {
         $shipId = $this->buildShip(ShipType::TRANSPORT_SMALL);
-        $crew = $this->ship($shipId)->getPopulationAssigned();
         $this->dispatch(new LoadCargoCommand($shipId, popCount: 5));
-        // Drei weitere Passagiere von einem dritten Planeten, der weder Heimat noch Sterbeort ist.
-        $originId = $this->colony(100);
-        $berthId = $this->colony(100, oxygen: 0);
-        $this->moveShip($shipId, $originId);
-        $this->dispatch(new LoadCargoCommand($shipId, popCount: 3));
+        $berthId = $this->colony(0, oxygen: 0);
         $this->moveShip($shipId, $berthId);
-        $this->growToCap($this->homeId);
-        [$total, $assigned] = $this->population($this->homeId);
-        self::assertSame([100, 3], $this->population($originId));
-
-        $this->advance(900);
-        $this->em->clear();
-
-        self::assertNull($this->em->find(Ship::class, $shipId), 'Ohne Sauerstoff und Vorrat stirbt das Schiff.');
-        self::assertSame([$total - $crew - 5, $assigned - $crew - 5], $this->population($this->homeId));
-        self::assertSame([97, 0], $this->population($originId));
-        self::assertSame([100, 0], $this->population($berthId));
-
-        // Danach laufen weitere Ticks.
-        $this->advance(900);
-    }
-
-    /** @return iterable<string, array{bool}> */
-    public static function planetOrders(): iterable
-    {
-        yield 'home first' => [false];
-        yield 'home last' => [true];
-    }
-
-    /** T-209: Die Heimat wächst vor dem Verlust, egal welcher Planet zuerst dran ist. */
-    #[DataProvider('planetOrders')]
-    public function test_a_ship_loss_does_not_depend_on_the_planet_order(bool $reverse): void
-    {
-        $shipId = $this->buildShip(ShipType::TRANSPORT_SMALL);
-        $crew = $this->ship($shipId)->getPopulationAssigned();
-        $berthId = $this->colony(100, oxygen: 0);
-        $this->moveShip($shipId, $berthId);
-        $this->growToCap($this->homeId);
-        $total = $this->population($this->homeId)[0];
-
-        $planets = [$this->planet($this->homeId), $this->planet($berthId)];
-        $player = $this->createStub(Player::class);
-        $player->method('getPlanets')->willReturn(new ArrayCollection($reverse ? array_reverse($planets) : $planets));
-        self::getContainer()->get(TickEngine::class)->process($player, $this->now());
+        foreach ([ResourceType::WATER, ResourceType::FOOD] as $resource) {
+            $this->ledger()->debit($this->planet($berthId), $resource, $this->amount($berthId, $resource));
+        }
+        $this->ledger()->drainTank($this->ship($shipId), 48);
         $this->em->flush();
+        $assigned = $this->population($this->homeId)[1];
+
+        $this->advance(86_400);
         $this->em->clear();
 
-        self::assertNull($this->em->find(Ship::class, $shipId));
-        self::assertSame($total - $crew, $this->population($this->homeId)[0]);
+        self::assertSame((string) $berthId, (string) $this->ship($shipId)->getPlanet()?->getId());
+        self::assertSame(5, $this->ship($shipId)->getCargo()->getPopCount());
+        self::assertSame($assigned, $this->population($this->homeId)[1]);
     }
 
     public function test_colonizing_from_a_berth_away_from_home_moves_people_out_of_their_own_planets(): void
@@ -418,7 +381,7 @@ final class StockBookingE2ETest extends IntegrationTestCase
             ?? $this->dispatch(new CreateFleetCommand($this->playerId, [$shipId]))->getId();
         self::assertInstanceOf(FleetId::class, $fleetId);
         $this->dispatch(new MoveFleetCommand($fleetId, $target));
-        // Genau bis zur Ankunft: danach äße das Schiff am Liegeplatz mit (T-209).
+        // Genau bis zur Ankunft, sonst wachsen die Planeten weiter.
         $arrivesAt = $this->ship($shipId)->getFleet()?->getArrivedAt() ?? self::fail('Flotte fliegt nicht');
         $this->advance($arrivesAt->getTimestamp() - $this->now()->getTimestamp() + 1);
         $this->em->clear();

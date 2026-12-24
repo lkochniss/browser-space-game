@@ -97,8 +97,9 @@ In Tick 784 fehlte Wasser (843 von 960), in Tick 881 starb das wartende Kolonies
 | 3, 4 | 50 Zusatzeisen je Kolonie, Eis und Ozean +100, Gasriese +200, Wüste +400 (284) |
 | 5, 6 | HUB bindet keine Bevölkerung, unter dem Limit mindestens 1 Wachstum je Tick (285) |
 | 7 | 3 Eisenbarren je Stufe und Tick (286) |
+| 1, 8 | Schiffe verbrauchen im Hafen nichts, sie tanken beim Abflug, keines stirbt mehr (287) |
 
-Befund 1 (Schiffsvorräte) ist in Klärung. Kein neuer Spiellauf nach diesen Änderungen.
+Kein neuer Spiellauf nach diesen Änderungen.
 
 Neu: Für Gasriese (500) und Wüste (700 Eisen) reicht die Vorgabe-Grenze von 400 Eisenerz am Heimatplaneten
 nicht; der Spieler muss sie anheben.

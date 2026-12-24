@@ -97,6 +97,7 @@ final class FleetArrivalServiceTest extends IntegrationTestCase
             cargoVolumeCapacity: 0,
         );
         $ship->setPlanet($origin);
+        $ship->setSupplies(96, 96, 96);
         $ship->setFinishedAt(new DateTimeImmutable('-1 hour'));
 
         $this->em->persist($player);

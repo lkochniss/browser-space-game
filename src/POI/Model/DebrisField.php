@@ -16,7 +16,6 @@ use InvalidArgumentException;
  *
  * Hält Trümmer als Map<DEBRIS_*-ResourceType-value, count> in `debris_contents`
  * JSON-Spalte. Spawn-Quellen:
- *  - ShipSupplyProcessor.killShip(): kleines Mini-DebrisField bei Schiff-Tod
  *  - WorldFixture / Demo-Galaxy: deterministischer Spawn für Tests/Demo
  *  - T-103 Battle-Resolution (Folge): aus Verlusten
  *

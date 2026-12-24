@@ -10,4 +10,4 @@ Baue die drei Gebäude gleich nach der Ankunft. Der Hub liefert den Strom. Mit n
 
 Rohstoffe an Bord gehen beim Besiedeln verloren. Lade sie vorher aus.
 
-Ein fertiges Schiff am Planeten braucht [[Wasser]], [[Nahrung]] und [[Sauerstoff]]. Ist eines davon aufgebraucht, geht es sofort verloren. Sorge vor dem Bau für einen Überschuss.
+Ein fertiges Schiff kann beliebig lange am Planeten warten, im Hafen verbraucht es nichts. Was noch im Tank ist, geht beim Besiedeln mit dem Schiff verloren.

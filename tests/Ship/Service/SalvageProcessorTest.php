@@ -127,6 +127,7 @@ final class SalvageProcessorTest extends IntegrationTestCase
         int $freeVolumeM3,
         float $tickAgoMinutes,
         int $cargoVolumeCapacity = 3000,
+        int $tank = 96,
     ): array {
         $player = new Player(PlayerId::generate());
         $system = new SolarSystem(SolarSystemId::generate(), 'Sol-Test');
@@ -147,6 +148,7 @@ final class SalvageProcessorTest extends IntegrationTestCase
             cargoVolumeCapacity: $cargoVolumeCapacity,
         );
         $ship->setPlanet($planet);
+        $ship->setSupplies($tank, $tank, $tank);
         $ship->setFinishedAt(new DateTimeImmutable('-1 hour'));
 
         // Pre-Load mit WATER (1 m³/Unit) bis $freeVolumeM3 erreicht

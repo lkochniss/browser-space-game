@@ -72,8 +72,7 @@ Versorger (Terran):
 | Demo-Start (50, Vorrat 300 W/F) | 213 |
 
 Bei teilweisem Mangel sinkt die Bevölkerung nur bis zu dem Stand, dessen Bedarf die Versorgung deckt.
-Die Schiffsversorgung ist davon nicht betroffen: ein Schiff ohne Vorrat stirbt sofort
-([ships.md](ships.md)).
+Schiffe essen hier nicht mit: sie haben einen eigenen [Tank](ships.md#tank-und-reichweite-t-287).
 
 `PopulationConsumptionConfig` als injizierbarer Service. Reihenfolge im TickEngine: Produktion vor Verbrauch, siehe [tick.md](tick.md#tick-reihenfolge-ist-stand).
 
@@ -125,9 +124,9 @@ höchstens ein Eintrag je Gut:
 | Vorrat (`ticksLeft` gesetzt) | Vorrat plus Produktion versorgen die heutige Bevölkerung weniger als 96 Ticks (`WARNING_TICKS`) voll. `ticksLeft` = Ticks ohne Mangel, auch 0 |
 | HUB-Grenze (`capNotCovered`) | Ertrag der fertigen Versorger je Tick < Bedarf bei `population.cap` |
 
-- „Heutiger Stand“: Bevölkerung, Gebäude (wirksame Stufe, Strom-Drosselung) und Schiffe bleiben gleich.
+- „Heutiger Stand“: Bevölkerung, Gebäude (wirksame Stufe, Strom-Drosselung) bleiben gleich.
   Laufende Bauten zählen nicht.
-- Fertige angedockte Schiffe zählen in beiden Auslösern mit (1 Wasser, 1 Nahrung je Tick).
+- Schiffe zählen nicht mit: im Hafen verbrauchen sie nichts (T-287).
 - Die Vorschau rechnet Tick für Tick wie die TickEngine, mit Grenze je Rohstoff und Lagerplatz.
 - Planeten ohne Bevölkerung warnen nicht. Sauerstoff wird nicht gewarnt.
 - Bedarf und Ertrag kommen aus denselben Methoden wie im Tick
@@ -169,7 +168,6 @@ Alle Änderungen laufen über `StockLedger` ([resources.md](resources.md#bestand
 | Aussteigen am Heimatplaneten | wird frei, die Gesamtzahl bleibt gleich |
 | Aussteigen anderswo (Planet, Station) | dort +n, am Heimatplaneten −n gebunden und gesamt |
 | Ziel voll | aufgenommen wird bis zum Bevölkerungslimit, der Rest bleibt an Bord. Lagerplatz spielt keine Rolle (T-257) |
-| Schiff verhungert | Besatzung und Passagiere sterben, abgezogen am Heimatplaneten |
 | Kolonisation | Besatzung und Passagiere ziehen vom Heimatplaneten ans Ziel, samt Vorräten und Baumaterial ([ships.md](ships.md#kolonisation-t-014)) |
 
 Hat der Heimatplanet durch Hunger schon weniger Gebundene, wird nur so viel freigegeben, wie noch da ist.
@@ -181,7 +179,7 @@ zerstört werden, geben ihre Bevölkerung noch nicht frei (T-239).
 
 - T-179 Pop als Storage-Item
 - Pop-Cap-Basis abhängig von der Planetengröße (heute fix 100)
-- Sauerstoff-Verbrauch der Bevölkerung (heute keiner; Schiffe verbrauchen Sauerstoff)
+- Sauerstoff-Verbrauch der Bevölkerung (heute keiner; Schiffe verbrauchen ihn im Flug)
 
 ## Hydration-Caveat
 

@@ -59,6 +59,8 @@ Transitions chainen wenn alle Bedingungen erfüllt sind.
 Graceful stops (kein State-Change, kein Throw):
 
 - Source-Resource leer → Route bleibt in AT_SOURCE
+- Tank und Bestand decken den Flug nicht (T-287) → Route wartet in AT_SOURCE bzw. AT_TARGET, ohne zu laden. Ist die
+  Fracht Wasser, Nahrung oder Sauerstoff, geht der Tank vor
 - Target-Volume voll → Outbound partial unload, Route bleibt in AT_TARGET
 - Return-Resource am Target leer → Route bleibt in AT_TARGET
 
@@ -66,7 +68,7 @@ Graceful stops (kein State-Change, kein Throw):
 
 Beim Route-Create wird das Schiff in eine **dedizierte Solo-Fleet** gewrappt
 (direkt im Service ohne `CreateFleetCommand`-Validation-Stack). Cancel-Route
-detached das Ship aus dieser Fleet — wenn die Fleet danach leer ist, wird
+detached das Ship aus dieser Fleet (im Flug bleibt die Fleet, damit es ankommt; danach auflösen) — wenn die Fleet danach leer ist, wird
 sie removed.
 
 Ship-Lock-Validation:

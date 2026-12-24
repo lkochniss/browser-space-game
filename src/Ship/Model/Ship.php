@@ -9,6 +9,7 @@ use App\Fleet\Model\Fleet;
 use App\POI\Model\SpaceStation;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
+use App\Player\Model\Player;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Exception\ShipCargoOverflowException;
 use App\Ship\Repository\ShipRepository;
@@ -24,6 +25,16 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'ships')]
 class Ship
 {
+    /** T-287: Was der Tank fasst, je Tick unterwegs wird von jedem 1 verbraucht. */
+    public const TANK_RESOURCES = [ResourceType::WATER, ResourceType::FOOD, ResourceType::OXYGEN];
+
+    /**
+     * Nur geschrieben: die Tankgröße kommt aus `getRangeTicks()`. Die Spalte bleibt, weil sie in
+     * alten Spielständen (dort 30) NOT NULL ist.
+     */
+    #[ORM\Column(name: 'supply_capacity', type: 'integer')]
+    private int $supplyCapacity;
+
     /**
      * Wo das Schiff aktuell ist. NULL = unterwegs (T-017 Flotte-Movement).
      * In T-012 ist der Wert nach Build immer der Build-Planet (= Heimat).
@@ -116,9 +127,6 @@ class Ship
         #[ORM\Column(name: 'supply_oxygen', type: 'integer')]
         private int $supplyOxygen = 0,
 
-        #[ORM\Column(name: 'supply_capacity', type: 'integer')]
-        private int $supplyCapacity = self::DEFAULT_SUPPLY_CAPACITY,
-
         /**
          * T-178 Cargo-Volume-Cap (m³). Wird beim Build via
          * `ShipCargoVolumeConfig::getCargoVolume` gesetzt — jedes Schiff hat
@@ -136,6 +144,7 @@ class Ship
         private PropulsionType $propulsion = PropulsionType::HYDROGEN,
     ) {
         $this->cargo = ShipCargo::empty();
+        $this->supplyCapacity = $type->getRangeTicks();
     }
 
     public function getPropulsion(): PropulsionType
@@ -151,8 +160,6 @@ class Ship
     {
         return $this->type->getSpeed() * $this->propulsion->getSpeedMultiplier();
     }
-
-    public const DEFAULT_SUPPLY_CAPACITY = 30;
 
     public function getId(): ShipId
     {
@@ -183,6 +190,12 @@ class Ship
         return $this->homePlanet;
     }
 
+    /** Der Spieler der Flotte, sonst der des Heimatplaneten. */
+    public function getOwner(): ?Player
+    {
+        return $this->fleet?->getPlayer() ?? $this->homePlanet?->getPlayer();
+    }
+
     public function isDocked(): bool
     {
         return $this->planet !== null || $this->station !== null;
@@ -210,31 +223,36 @@ class Ship
         return $this->populationAssigned;
     }
 
-    public function getSupplyWater(): int
+    /** T-287: Bestand im Tank, getrennt von der Fracht. */
+    public function getSupply(ResourceType $type): int
     {
-        return $this->supplyWater;
+        return match ($type) {
+            ResourceType::WATER => $this->supplyWater,
+            ResourceType::FOOD => $this->supplyFood,
+            ResourceType::OXYGEN => $this->supplyOxygen,
+            default => 0,
+        };
     }
 
-    public function getSupplyFood(): int
+    /** T-287: So viele Ticks hält das Schiff mit dem jetzigen Tank durch. */
+    public function getTankTicks(): int
     {
-        return $this->supplyFood;
+        return min($this->supplyWater, $this->supplyFood, $this->supplyOxygen);
     }
 
-    public function getSupplyOxygen(): int
+    /** T-287: So viele Ticks reicht ein voller Tank. */
+    public function getRangeTicks(): int
     {
-        return $this->supplyOxygen;
+        return $this->type->getRangeTicks();
     }
 
-    public function getSupplyCapacity(): int
-    {
-        return $this->supplyCapacity;
-    }
-
+    /** Nur für den StockLedger. */
     public function setSupplies(int $water, int $food, int $oxygen): void
     {
-        $this->supplyWater = max(0, min($this->supplyCapacity, $water));
-        $this->supplyFood = max(0, min($this->supplyCapacity, $food));
-        $this->supplyOxygen = max(0, min($this->supplyCapacity, $oxygen));
+        $capacity = $this->getRangeTicks();
+        $this->supplyWater = max(0, min($capacity, $water));
+        $this->supplyFood = max(0, min($capacity, $food));
+        $this->supplyOxygen = max(0, min($capacity, $oxygen));
     }
 
     public function getFinishedAt(): ?DateTimeImmutable

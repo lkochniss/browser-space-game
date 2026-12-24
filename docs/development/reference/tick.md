@@ -78,8 +78,8 @@ Vorher geholte Entities sind nach dem Aufruf nicht mehr verwaltet: neu laden, Un
 
 Die Reihenfolge ist explizit gesetzt: jeder Processor trägt `#[AsTaggedItem(priority: N)]`, die höhere
 Priorität läuft früher. Die Engine lässt einen Processor für alle Planeten laufen, dann
-den nächsten. Das Ergebnis hängt deshalb nicht von der Reihenfolge der Planeten ab, auch wenn ein Schiffsverlust auf
-der Kolonie die Bevölkerung der Heimat senkt. Reicht Vorrat nicht für alle Schiffe, kommt das ältere zuerst.
+den nächsten. Das Ergebnis hängt deshalb nicht von der Reihenfolge der Planeten ab. Schiffe im Hafen verbrauchen
+nichts, Flüge und Bergungen zahlen aus dem [Tank](ships.md#tank-und-reichweite-t-287) (T-287).
 
 | Priorität | Processor | Aufgabe |
 |-----------|-----------|---------|
@@ -88,7 +88,6 @@ der Kolonie die Bevölkerung der Heimat senkt. Reicht Vorrat nicht für alle Sch
 | 50 | `ResourceProductionProcessor` | Mining |
 | 40 | `RefinementProductionProcessor` | alle Refinery-Rezepte |
 | 30 | `PopulationConsumptionProcessor` | Verbrauch Wasser und Nahrung, Wachstum |
-| 20 | `ShipSupplyProcessor` | Versorgung der Schiffe |
 | 15 | `ResettlementProcessor` | Neue Siedler auf der Heimat mit 0 Einwohnern ([population.md](population.md#neue-siedler-auf-der-heimat-t-260)) |
 | 10 | `RecyclingProcessor` | DEBRIS zu Rohstoffen |
 
@@ -150,10 +149,11 @@ Alle Services laufen im `WorldTickService`, nicht im Command, und bekommen die S
 - `src/Tick/Service/TimeAdvanceService.php` (Einstieg)
 - `src/Tick/Service/WorldTickService.php` (Nachholen, Reihenfolge), `WorldTickStore.php` (Tabelle `world_ticks`)
 - `src/Tick/Model/WorldTicks.php` (nur Schema), `src/Tick/ValueObject/WorldTickState.php`
+- `src/Tick/ValueObject/TickLength.php` (Länge eines Ticks, Dauer in Ticks)
 - `src/Tick/ValueObject/TimeAdvanceResult.php` (Ergebnis eines Aufrufs)
 - `src/Tick/Engine/TickEngine.php` (`tagged_iterator`)
 - `src/Tick/Interface/TickProcessorInterface.php`
-- `src/Tick/Processor/*Processor.php` (8 Processors, Priorität als Attribut)
+- `src/Tick/Processor/*Processor.php` (7 Processors, Priorität als Attribut)
 - `src/Tick/Policy/BasicResourceExtractionPolicy.php` (Mining-Hook für T-151)
 - `src/Common/Service/{SoftCapConfig,Randomizer,StoredClock,AdjustableClock,SystemClock}.php`
 - `src/Common/Interface/{ClockInterface,AdvanceableClockInterface}.php`
