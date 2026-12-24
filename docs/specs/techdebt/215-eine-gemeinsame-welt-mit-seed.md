@@ -24,11 +24,13 @@ Jeder Start-Claim erzeugt eigene fünf Systeme (`ClaimStartPlanetCommandService`
 
 ## Decisions
 
-Noch keine, wird im Refinement entschieden.
+### 2026-12-24 · Eine gemeinsame Welt
+
+Alle Spieler teilen eine Welt, erzeugt aus einem Welt-Seed. Verworfen: eine eigene Galaxie je Spieler. (User)
 
 ## Open Questions
 
-- Eine gemeinsame Welt für alle Spieler? Empfehlung: ja, mit Welt-Seed.
+Keine.
 
 ## Acceptance Criteria
 

@@ -24,11 +24,13 @@ Heute ist ein Aufruf ein Tick. Zielmodell im [Architektur-Review](../../developm
 
 ## Decisions
 
-Noch keine, wird im Refinement entschieden.
+### 2026-12-24 · Keine Teil-Ticks
+
+Ein vor der Tick-Grenze fertiges Gebäude liefert den vollen Ertrag dieses Ticks. Verworfen: anteiliger Ertrag, weil er schwer vorhersehbar ist. (User)
 
 ## Open Questions
 
-- Zählt ein vor der Tick-Grenze fertiges Gebäude für den ganzen Tick? Empfehlung: ja, keine Teil-Ticks.
+Keine.
 
 ## Acceptance Criteria
 

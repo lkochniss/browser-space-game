@@ -23,9 +23,9 @@ neue Zeit-Mechaniken noch nicht.
    `CommandBus`. `Ship` und `Probe` bekommen einen Besitzer.
 3. Ein einziger Weg für Abbuchen, Gutschreiben und Umladen: nie negativ, Lager-Obergrenze gilt. Gebundene
    Bevölkerung merkt sich ihren Heimatplaneten.
-4. Ausbau als Auftrag mit Ziel-Level, das alte Level arbeitet weiter (**Entscheidung offen**, ändert T-062).
+4. Ausbau als Auftrag mit Ziel-Level, das alte Level arbeitet weiter (entschieden 2026-12-24: ja, ändert T-062).
 5. Eine gemeinsame Welt: Galaxie-Erzeugung raus aus dem Start-Claim
-   (`ClaimStartPlanetCommandService`, Zeilen 97–122), Welt-Seed (**Entscheidung offen**).
+   (`ClaimStartPlanetCommandService`, Zeilen 97–122), Welt-Seed (entschieden 2026-12-24: ja).
 6. Leitplanken: erlaubte Abhängigkeiten als Test (bestehende Zyklen eingefroren), Vollständigkeit aller
    Gebäude-, Schiffs- und Rohstoff-Configs, Erreichbarkeit vom echten Start ohne Demo-Guthaben,
    Zufalls-Durchlauf mit Seed (nichts negativ, nichts aus dem Nichts, Tick bricht nie ab).
@@ -44,7 +44,7 @@ Ressourcen laufen in Ticks, Bau, Flug, Forschung und Erkundung in Echtzeit.
 | Ticks | Nummeriert, bei `Start + n × 900 s`, jeder genau einmal |
 | Aufträge | Jede Echtzeit-Dauer ist ein Auftrag mit Fälligkeit, wirkt ab Fälligkeit, wird genau einmal verarbeitet |
 | `advanceTo(now)` | Streng chronologisch. Bei gleicher Zeit Auftrag vor Tick |
-| Teil-Ticks | Keine. Vor der Tick-Grenze fertig = voller Ertrag (**Entscheidung offen**) |
+| Teil-Ticks | Keine. Vor der Tick-Grenze fertig = voller Ertrag (entschieden 2026-12-24: ja) |
 | Nachholen | Verpasste Ticks einzeln, jeder in eigener Transaktion |
 | Spieleraktion | Vorher `advanceTo` unter derselben Sperre (zunächst eine Welt-Sperre) |
 | Scheduler | Nur ein Wecker. Seitenaufrufe schreiben nichts |

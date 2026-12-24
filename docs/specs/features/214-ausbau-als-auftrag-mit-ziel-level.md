@@ -24,11 +24,13 @@ Heute wird das Level sofort erhöht und das Gebäude ist bis zur Fertigstellung 
 
 ## Decisions
 
-Noch keine, wird im Refinement entschieden.
+### 2026-12-24 · Altes Level arbeitet weiter
+
+Während des Ausbaus arbeitet das Gebäude auf der alten Stufe weiter. Ändert T-062. Verworfen: Stillstand beim Ausbau. (User)
 
 ## Open Questions
 
-- Ändert T-062: soll das alte Level beim Ausbau weiterarbeiten? Empfehlung: ja.
+Keine.
 
 ## Acceptance Criteria
 
