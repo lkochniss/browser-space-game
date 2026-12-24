@@ -60,13 +60,15 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-24 · dev · aha · total > cap ist jetzt ein gültiger Zustand: cap - total immer mit max(0, …).
 - 2026-12-24 · dev · pitfall · UnloadCargoCommandService entlädt alle Personen, auch wenn grow() nur einen Teil nimmt: sie gehen verloren.
 - 2026-12-24 · dev · fit · right: grow neben setCap
+- 2026-12-24 · tester · pitfall · Terran-Planeten haben +0,2 Wachstumsbonus; Mangel-Fixtures so wählen, dass die Überlebenden über dem Cap bleiben.
+- 2026-12-24 · tester · fit · right: eine Testdatei
 
 ## Progress Log
 
@@ -75,3 +77,4 @@ Werden im Refinement festgelegt.
 - 2026-12-24 11:17 · base 56b805a, dev in worktree
 - 2026-12-24 11:17 · Ready → In Progress · delivery started
 - 2026-12-24 11:21 · dev done: setCap keeps population, grow never shrinks
+- 2026-12-24 11:23 · In Progress → In QA
