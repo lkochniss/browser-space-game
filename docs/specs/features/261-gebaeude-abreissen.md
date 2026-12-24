@@ -72,7 +72,12 @@ Planet mit mehreren Gebäudestufen und zwei HUBs.
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2026-12-24 · dev · pitfall · Start-Gebäude sind gratis: Erstattungen über bezahlte Stufen, nie über level.
+- 2026-12-24 · dev · fit · right: Sparmodus
 
 ## Progress Log
 
@@ -80,3 +85,5 @@ Planet mit mehreren Gebäudestufen und zwei HUBs.
 - 2026-12-24 13:06 · Draft → Ready · refined with user: dead ends
 - 2026-12-24 16:22 · base 20ea6e2
 - 2026-12-24 16:22 · Ready → In Progress · delivery started, lean mode
+- 2026-12-24 16:28 · dev done with tests (lean mode), 1154 green
+- 2026-12-24 16:28 · In Progress → In QA

@@ -221,7 +221,7 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [258-spielphasen-und-gestufte-delegation.md](258-spielphasen-und-gestufte-delegation.md) | Feature | None | None | Draft | None | Konzept für später: vom Siedler zum Lenker, mit Bauvorlage, Verwalter und Gouverneur. |
 | [259-versorgungswarnung-vor-hunger.md](259-versorgungswarnung-vor-hunger.md) | Feature | None | None | Done | None | Die Bevölkerung wächst wie bisher; der Spieler wird rechtzeitig vor Mangel gewarnt. |
 | [260-neue-siedler-auf-dem-heimatplaneten.md](260-neue-siedler-auf-dem-heimatplaneten.md) | Feature | None | None | Done | None | Fällt die Heimat auf 0 Einwohner, treffen nach einer Wartezeit neue Siedler ein. |
-| [261-gebaeude-abreissen.md](261-gebaeude-abreissen.md) | Feature | None | None | In Progress | None | Gebäude lassen sich mit halber Erstattung abreißen, außer HQ und letzter HUB. |
+| [261-gebaeude-abreissen.md](261-gebaeude-abreissen.md) | Feature | None | None | In QA | None | Gebäude lassen sich mit halber Erstattung abreißen, außer HQ und letzter HUB. |
 | [262-aluminium-und-titan-auf-der-heimat.md](262-aluminium-und-titan-auf-der-heimat.md) | Feature | None | None | Done | 255 | Kleine Vorkommen am Start, damit Werft und Kolonieschiff erreichbar sind. |
 | [263-baumenue-nennt-fehlenden-lagerplatz.md](263-baumenue-nennt-fehlenden-lagerplatz.md) | Feature | None | None | Ready | None | Liegen Kosten über der Lagergrenze eines Rohstoffs, sagt das Spiel, was zu tun ist. |
 | [264-eine-farm-traegt-etwa-100-einwohner.md](264-eine-farm-traegt-etwa-100-einwohner.md) | Feature | None | None | Done | None | Die Nahrungsproduktion wird verdoppelt. |

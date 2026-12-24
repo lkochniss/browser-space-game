@@ -140,3 +140,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 260 | sonnet | dev | fit | - | right: Widerspruch im Ticket |
 | 2026-12-24 | 260 | sonnet | tester | fit | - | right: Kanten bei Bau und Förderung |
 | 2026-12-24 | 260 | sonnet | qa | fit | - | right: Prozessor und Spalte |
+| 2026-12-24 | 261 | sonnet | dev | pitfall | - | Start-Gebäude sind gratis: Erstattungen über bezahlte Stufen, nie über level. |
+| 2026-12-24 | 261 | sonnet | dev | fit | - | right: Sparmodus |
