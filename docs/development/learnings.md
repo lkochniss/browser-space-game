@@ -131,3 +131,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 266 | sonnet | dev | fit | - | right: eine Zeile plus Folgen |
 | 2026-12-24 | 266 | sonnet | tester | fit | - | right: drei Tests |
 | 2026-12-24 | 266 | sonnet | qa | fit | - | right: eine Zeile |
+| 2026-12-24 | 259 | sonnet | dev | aha | - | getOutputPerTick() und getDemandPerTick() sind die gemeinsame Quelle für Versorgungs-Prüfungen. |
+| 2026-12-24 | 259 | sonnet | dev | fit | - | right: lesende Prognose |

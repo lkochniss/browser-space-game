@@ -66,9 +66,15 @@ Planet mit je einem Versorger und wachsender Bevölkerung.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-24 · dev · aha · getOutputPerTick() und getDemandPerTick() sind die gemeinsame Quelle für Versorgungs-Prüfungen.
+- 2026-12-24 · dev · fit · right: lesende Prognose
+
 ## Progress Log
 
 - 2026-12-24 13:06 · created as Draft
 - 2026-12-24 13:06 · Draft → Ready · refined with user: dead ends
 - 2026-12-24 14:38 · base aab287e
 - 2026-12-24 14:38 · Ready → In Progress · delivery started
+- 2026-12-24 14:41 · dev done: forecast 96 ticks and HUB cap check, console and home page
