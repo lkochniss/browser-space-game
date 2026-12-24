@@ -24,7 +24,17 @@ description: "Die Lager stehen an der Grenze und die Barren-Forschung dauert run
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### 2026-12-24 · Ausbreiten als Antrieb
+
+Nach den ersten Tagen treibt das Ausbreiten: Kolonien, neue Systeme, Rohstoffe, die es nur draußen gibt. Verworfen: Bedrohung oder Forschungsketten als Kern. (User)
+
+### 2026-12-24 · Eigene Rohstoffe je Planetentyp
+
+Fortgeschrittene Bauten brauchen Stoffe, die nur auf bestimmten Planetentypen vorkommen. Verworfen: nur in fremden Systemen; nur mehr vom Gleichen. (User)
+
+### 2026-12-24 · Takt
+
+Bei normalem Spiel mindestens ein spürbarer Schritt pro Tag (Bau, Forschung, Schiff oder Kolonie). (User)
 
 ## Open Questions
 
