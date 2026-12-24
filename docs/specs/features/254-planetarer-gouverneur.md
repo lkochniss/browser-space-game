@@ -32,6 +32,12 @@ Verwandt: [Crew](../../development/reference/crew.md) (Captain als begrenzter Sp
 - Er bekommt je Planet einen Auftrag und handelt automatisch.
 - Er hat eine Effizienz, die zunächst verborgen ist. (User)
 
+### 2026-12-24 · Sicht und Eingriff
+
+- Die Effizienz erscheint nie als Zahl, sondern zeigt sich in Berichten und Ergebnissen. Ein Gouverneur kann seine Zahlen schönen.
+- Der Spieler sieht auf einem verwalteten Planeten weiterhin die Gebäude und den Stand, aber keine Bauaufträge, und kann sie nicht beeinflussen.
+- Der Gouverneur nutzt dieselben Spielaktionen wie der Spieler, für ihn gelten alle Regeln. (User)
+
 ## Open Questions
 
 - Welche Aufträge gibt es zum Start, und was tut ein Gouverneur je Auftrag genau?
@@ -43,6 +49,7 @@ Verwandt: [Crew](../../development/reference/crew.md) (Captain als begrenzter Sp
 - Kosten: Gehalt, Ausbildung, Grenze durch Offiziersquartiere?
 - Ebene darüber (Sektor-Verwalter) für sehr große Reiche?
 - Grenze: Ein Gouverneur darf keine Sackgasse bauen (siehe 219).
+- Kann der Spieler den Gouverneur jederzeit abberufen, und was passiert dann mit seinen laufenden Aufträgen?
 
 ## Acceptance Criteria
 
