@@ -298,30 +298,30 @@ class InteractiveDemoCommand extends Command
     private function setupSession(SymfonyStyle $io, bool $reset): Player
     {
         $schemaExists = $this->demoSession->schemaExists();
-        $player = $this->demoSession->findPlayer();
+        // Mit --reset nicht lesen: ein veralteter Spielstand soll sich verwerfen lassen.
+        $player = $reset ? null : $this->demoSession->findPlayer();
 
-        if ($reset || $player === null) {
-            $io->section('Setup');
-            if (!$schemaExists) {
-                $io->text('Schema does not exist, creating...');
-            } elseif ($player !== null) {
-                $io->text('Resetting demo state...');
-            } else {
-                $io->text('First-time setup, creating fresh demo state...');
-            }
-            // T-082d: existierendes Action-Log nach .bak verschieben damit Vorgeschichte erhalten bleibt
-            $backup = $this->logger->backupOnReset();
-            if ($backup !== null) {
-                $io->text(sprintf('Previous demo-log backed up to %s', basename($backup)));
-            }
+        if ($player !== null) {
+            $io->note(sprintf('Resuming with existing player %s. Use --reset for fresh state.', $player->getId()));
 
-            return $this->demoSession->reset();
+            return $player;
         }
 
-        // Resume existing
-        $io->note(sprintf('Resuming with existing player %s. Use --reset for fresh state.', $player->getId()));
+        $io->section('Setup');
+        if (!$schemaExists) {
+            $io->text('Schema does not exist, creating...');
+        } elseif ($reset) {
+            $io->text('Resetting demo state...');
+        } else {
+            $io->text('First-time setup, creating fresh demo state...');
+        }
+        // T-082d: existierendes Action-Log nach .bak verschieben damit Vorgeschichte erhalten bleibt
+        $backup = $this->logger->backupOnReset();
+        if ($backup !== null) {
+            $io->text(sprintf('Previous demo-log backed up to %s', basename($backup)));
+        }
 
-        return $player;
+        return $reset ? $this->demoSession->reset() : $this->demoSession->getOrCreatePlayer();
     }
 
     private function showStatus(SymfonyStyle $io, Player $player): bool

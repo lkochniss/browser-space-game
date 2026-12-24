@@ -17,6 +17,7 @@ use App\Tests\Integration\IntegrationTestCase;
 use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
 
 final class DemoSessionTest extends IntegrationTestCase
 {
@@ -70,6 +71,52 @@ final class DemoSessionTest extends IntegrationTestCase
         self::assertSame($id, (string) $second->getId());
         self::assertSame(7, $second->getPlanets()->first()->getResource(ResourceType::IRON_ORE)->getAmount());
         self::assertCount(1, self::getContainer()->get(PlayerRepository::class)->findAll());
+    }
+
+    public function test_a_temporary_read_error_is_reported_and_keeps_the_save(): void
+    {
+        $container = self::getContainer();
+        $stored = $container->get(DemoSession::class)->getOrCreatePlayer();
+        $id = (string) $stored->getId();
+        $stored->getPlanets()->first()->getResource(ResourceType::IRON_ORE)->setAmount(7);
+        $this->em->flush();
+        $this->em->clear();
+
+        // Nur der erste Zugriff scheitert, danach liest das Repository wieder.
+        $real = $container->get(PlayerRepository::class);
+        $failed = false;
+        $players = $this->createMock(PlayerRepository::class);
+        $players->method('findAll')->willReturnCallback(static function () use ($real, &$failed): array {
+            if (!$failed) {
+                $failed = true;
+                throw new RuntimeException('database is locked');
+            }
+
+            return $real->findAll();
+        });
+        $session = new DemoSession(
+            $this->em,
+            $players,
+            $container->get(SolarSystemRepository::class),
+            $container->get(PoiRepository::class),
+            $container->get(FactionSeedService::class),
+            $container->get(CommandBusInterface::class),
+            $container->get(ClockInterface::class),
+            'test',
+        );
+
+        try {
+            $session->getOrCreatePlayer();
+            self::fail('Der Lesefehler muss durchgereicht werden.');
+        } catch (RuntimeException $e) {
+            self::assertSame('database is locked', $e->getMessage());
+        }
+
+        $this->em->clear();
+        $all = $real->findAll();
+        self::assertCount(1, $all);
+        self::assertSame($id, (string) $all[0]->getId());
+        self::assertSame(7, $all[0]->getPlanets()->first()->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
     #[DataProvider('forbiddenEnvironments')]

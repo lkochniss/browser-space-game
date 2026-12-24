@@ -28,10 +28,25 @@ Vorspulen überlebt das Beenden, die Zeit läuft auch bei geschlossener Demo wei
 Spielständen von vor T-199 fehlt die Tabelle `world_clock`. `DemoSession::findPlayer()` legt sie an, der
 Spielstand bleibt erhalten.
 
-Auto-Setup: erkennt fehlendes Schema, erstellt es, seedet Faction + Player +
-Galaxy via `ClaimStartPlanetCommand`. Mit `--reset` zusätzlich Schema-Drop.
-Der Einstieg dafür ist `DemoSession` (T-198): nur sie kennt den Demo-Spieler,
+Der Einstieg für das Setup ist `DemoSession` (T-198): nur sie kennt den Demo-Spieler,
 alle anderen Services bekommen die Spieler-ID.
+
+## Aufbau und Schutz des Spielstands (T-250)
+
+Automatisch wird nie etwas verworfen:
+
+| Datenbank | Verhalten |
+|-----------|-----------|
+| keine Tabelle | Schema anlegen, Faction + Player + Galaxy (`ClaimStartPlanetCommand`) |
+| Tabellen passen, kein Spieler | Player + Galaxy in das vorhandene Schema, kein Drop |
+| Tabellen passen, Spieler da | fortsetzen |
+| Tabelle oder Spalte fehlt (außer `world_clock`) | `OutdatedSaveException`, nichts wird geändert |
+| Lesefehler (z. B. "database is locked") | Fehler wird durchgereicht, nichts wird geändert |
+
+Verworfen wird nur mit `--reset` oder der Menü-Aktion `Reset Demo` (`DemoSession::reset()`: Schema-Drop und
+Neuaufbau). `--reset` liest den alten Spielstand nicht und funktioniert deshalb auch bei veraltetem Schema.
+Die Meldung nennt die fehlenden Tabellen bzw. Spalten und den `--reset`-Befehl, im Web erscheint sie als
+Fehlerseite. Geprüft wird nur, ob gemappte Tabellen und Spalten vorhanden sind, nicht Typen oder Indizes.
 
 ## Web-Startseite (T-034)
 
@@ -42,17 +57,17 @@ alle anderen Services bekommen die Spieler-ID.
 - Start mit dem eingebauten PHP-Server: `APP_ENV=demo php -S 127.0.0.1:8000 -t public`
   (im Container siehe [HANDBOOK](../HANDBOOK.md#befehle)).
 - `APP_ENV=demo` ist Pflicht. Der Web-Einstieg kennt kein `--env`. In `dev` oder `prod` legt die
-  Startseite keinen Spielstand an und bricht mit einer `LogicException` ab (`reset()` ist nur in
+  Startseite keinen Spielstand an und bricht mit einem Fehler ab (Anlegen und `reset()` sind nur in
   `demo` und `test` erlaubt).
 - Die Startseite ruft `DemoSession::getOrCreatePlayer()` auf: fehlt der Spielstand, wird er wie bei der
-  Konsole angelegt (Demo-Buff inklusive).
+  Konsole angelegt (Demo-Buff inklusive). Es gilt der [Schutz des Spielstands](#aufbau-und-schutz-des-spielstands-t-250).
 - Die Uhr ist die gespeicherte Weltuhr (echte Zeit plus Offset, T-199), dieselbe wie in der Konsole.
 - Weitere Aktionen (Bauen, Forschung, Zeit vorspulen) sind im Web noch nicht gebaut. Die Regeln für
   den Aufbau der Seiten stehen in der [Frontend-Guideline](../frontend-guideline.md).
 
 ## Demo-Buff (T-082b + T-082e)
 
-`DemoSession::applyDemoBuff()` nach Bootstrap (`reset()`):
+`DemoSession::applyDemoBuff()` nach jedem Neuanlegen des Spielers:
 - Zusätzlich zu HQ und Eisenmine (aus dem Claim) ein Hub L1, ohne den es keinen Strom gibt
 - Resource-Buff für Day-1-Komfort:
   - 3000 IRON_ORE, 800 COAL, 400 COPPER_ORE, 300 SILICON, 200 IRON_BAR
@@ -146,6 +161,7 @@ globale Tick-Services in einem Schritt ausführt.
 
 - `src/Demo/Command/InteractiveDemoCommand.php` (zentraler Command, Choice-Loop, nur Menü und Ausgabe)
 - `src/Demo/Service/DemoSession.php` (T-198: Demo-Spieler, Reset, Demo-Buff, Galaxy-Content)
+- `src/Demo/Exception/OutdatedSaveException.php` (T-250)
 - `src/Controller/HomeController.php` (T-034: Startseite `/`, nutzt `DemoSession`)
 - `templates/home/index.html.twig`, `templates/base.html.twig` (Layout)
 - `src/Tick/Service/TimeAdvanceService.php` (T-198: Zeit vorspulen, einziger Einstieg für Konsole und Web)

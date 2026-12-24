@@ -10,6 +10,7 @@ use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\ClockInterface;
 use App\Common\Interface\CommandBusInterface;
 use App\Common\Model\WorldClock;
+use App\Demo\Exception\OutdatedSaveException;
 use App\Faction\Service\FactionSeedService;
 use App\Planet\Command\ClaimStartPlanetCommand;
 use App\Planet\ValueObject\PlanetId;
@@ -28,7 +29,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use LogicException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Throwable;
 
 /**
  * T-198: Demo-Einstieg für Konsole und Web. Nur hier steht, welcher Spieler
@@ -49,27 +49,43 @@ readonly class DemoSession
     ) {
     }
 
+    /**
+     * T-250: Legt den Spieler an, wenn es nachweislich keinen gibt. Verworfen wird
+     * dabei nie etwas: ohne Tabellen wird aufgebaut, mit Tabellen nur befüllt.
+     */
     public function getOrCreatePlayer(): Player
     {
-        return $this->findPlayer() ?? $this->reset();
+        $player = $this->findPlayer();
+        if ($player !== null) {
+            return $player;
+        }
+
+        return $this->schemaExists() ? $this->populate() : $this->reset();
     }
 
     /**
-     * Der Demo-Spieler, oder NULL ohne Schema bzw. ohne Spieler.
+     * Der Demo-Spieler, oder NULL ohne Tabellen bzw. ohne Spieler.
+     * Lesefehler werden durchgereicht.
+     *
+     * @throws OutdatedSaveException
      */
     public function findPlayer(): ?Player
     {
-        $player = $this->loadPlayers()[0] ?? null;
-        if ($player !== null) {
-            $this->addMissingWorldClock();
+        if (!$this->schemaExists()) {
+            return null;
         }
+        $this->assertSchemaIsCurrent();
+        $this->addMissingWorldClock();
 
-        return $player;
+        return $this->playerRepository->findAll()[0] ?? null;
     }
 
+    /**
+     * FALSE nur, wenn die Datenbank nachweislich keine Tabelle hat.
+     */
     public function schemaExists(): bool
     {
-        return $this->loadPlayers() !== null;
+        return $this->em->getConnection()->createSchemaManager()->listTableNames() !== [];
     }
 
     /**
@@ -79,9 +95,7 @@ readonly class DemoSession
     public function reset(): Player
     {
         // reset() löscht alle Tabellen: nie auf einer dev- oder prod-Datenbank.
-        if (!$this->mayChangeSchema()) {
-            throw new LogicException(sprintf('Demo session must not run in env "%s".', $this->kernelEnv));
-        }
+        $this->assertMayChangeSchema();
 
         $tool = new SchemaTool($this->em);
         $metadata = $this->em->getMetadataFactory()->getAllMetadata();
@@ -89,6 +103,13 @@ readonly class DemoSession
             $tool->dropSchema($metadata);
         }
         $tool->createSchema($metadata);
+
+        return $this->populate();
+    }
+
+    private function populate(): Player
+    {
+        $this->assertMayChangeSchema();
         $this->factionSeed->seed();
 
         $playerId = PlayerId::generate();
@@ -100,6 +121,13 @@ readonly class DemoSession
         $this->ensureDemoGalaxyContent();
 
         return $player;
+    }
+
+    private function assertMayChangeSchema(): void
+    {
+        if (!$this->mayChangeSchema()) {
+            throw new LogicException(sprintf('Demo session must not run in env "%s".', $this->kernelEnv));
+        }
     }
 
     private function mayChangeSchema(): bool
@@ -125,14 +153,42 @@ readonly class DemoSession
     }
 
     /**
-     * @return list<Player>|null NULL = Schema fehlt
+     * T-250: Jede gemappte Tabelle und Spalte muss da sein. Die Weltuhr-Tabelle
+     * darf fehlen, sie wird nachgerüstet.
+     *
+     * @throws OutdatedSaveException
      */
-    private function loadPlayers(): ?array
+    private function assertSchemaIsCurrent(): void
     {
-        try {
-            return $this->playerRepository->findAll();
-        } catch (Throwable) {
-            return null;
+        $schemaManager = $this->em->getConnection()->createSchemaManager();
+        $existing = array_map(strtolower(...), $schemaManager->listTableNames());
+        $expected = (new SchemaTool($this->em))
+            ->getSchemaFromMetadata($this->em->getMetadataFactory()->getAllMetadata());
+        $optional = $this->em->getClassMetadata(WorldClock::class)->getTableName();
+
+        $missing = [];
+        foreach ($expected->getTables() as $table) {
+            $name = $table->getName();
+            if (!in_array(strtolower($name), $existing, true)) {
+                if ($name !== $optional) {
+                    $missing[] = $name;
+                }
+                continue;
+            }
+
+            $columns = [];
+            foreach ($schemaManager->listTableColumns($name) as $column) {
+                $columns[] = strtolower($column->getName());
+            }
+            foreach ($table->getColumns() as $column) {
+                if (!in_array(strtolower($column->getName()), $columns, true)) {
+                    $missing[] = $name . '.' . $column->getName();
+                }
+            }
+        }
+
+        if ($missing !== []) {
+            throw new OutdatedSaveException($missing);
         }
     }
 
