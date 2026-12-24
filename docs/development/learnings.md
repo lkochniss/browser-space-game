@@ -17,3 +17,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 198 | opus | dev | pitfall | Demo | DemoSession::schemaExists() wertet jeden Fehler als 'kein Schema': veraltete demo.db kann --reset scheitern lassen. |
 | 2026-12-24 | 198 | opus | dev | aha | Demo | Konsolen-Refactoring beweisen: Kopie ohne var/, gemeinsame demo.db, Menüeingaben per stdin, Zeitstempel normalisieren, diff. |
 | 2026-12-24 | 198 | opus | dev | fit | Demo | right: Reset-Schutz und Uhr brauchten Urteil |
+| 2026-12-24 | 198 | opus | tester | aha | Demo | InteractiveDemoCommand in-process testen: per Reflection aus dem Test-Container bauen, kernelEnv/projectDir/logger ersetzen, CommandTester::setInputs. |
+| 2026-12-24 | 198 | opus | tester | pitfall | Demo | Bevölkerungs-Cap des Startplaneten ist 225 (Basis 100 + HQ 25 + HUB 100). |
+| 2026-12-24 | 198 | opus | tester | fit | Demo | right: kleine Services, Konsolentest |

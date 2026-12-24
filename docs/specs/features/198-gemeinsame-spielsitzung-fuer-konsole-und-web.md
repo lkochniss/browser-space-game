@@ -69,7 +69,7 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -78,6 +78,9 @@ Werden im Refinement festgelegt.
 - 2026-12-24 · dev · pitfall · DemoSession::schemaExists() wertet jeden Fehler als 'kein Schema': veraltete demo.db kann --reset scheitern lassen.
 - 2026-12-24 · dev · aha · Konsolen-Refactoring beweisen: Kopie ohne var/, gemeinsame demo.db, Menüeingaben per stdin, Zeitstempel normalisieren, diff.
 - 2026-12-24 · dev · fit · right: Reset-Schutz und Uhr brauchten Urteil
+- 2026-12-24 · tester · aha · InteractiveDemoCommand in-process testen: per Reflection aus dem Test-Container bauen, kernelEnv/projectDir/logger ersetzen, CommandTester::setInputs.
+- 2026-12-24 · tester · pitfall · Bevölkerungs-Cap des Startplaneten ist 225 (Basis 100 + HQ 25 + HUB 100).
+- 2026-12-24 · tester · fit · right: kleine Services, Konsolentest
 
 ## Progress Log
 
@@ -86,3 +89,5 @@ Werden im Refinement festgelegt.
 - 2026-12-24 10:57 · base e5f74a6
 - 2026-12-24 10:57 · Ready → In Progress · delivery started
 - 2026-12-24 11:01 · dev done: DemoSession, TimeAdvanceService, PlayerStatusService; console output identical
+- 2026-12-24 11:03 · tests: 757 green, AC5 for QA review
+- 2026-12-24 11:03 · In Progress → In QA
