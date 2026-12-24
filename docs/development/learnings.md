@@ -121,3 +121,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 214 | sonnet | qa | fit | Building | right: mechanisch |
 | 2026-12-24 | 264 | sonnet | po | gap | - | Versorger-Raten stehen in RenewableProductionConfig; die WATER/FOOD-Werte in ResourceProductionConfig sind tot. Vor Balance-Tickets den wirksamen Wert messen. |
 | 2026-12-24 | 264 | sonnet | dev | fit | - | right: klein, Wert war zu klären |
+| 2026-12-24 | 264 | sonnet | tester | aha | - | Bevölkerung schwankt um das Versorgungslimit: Mittelwert über ~100 Ticks prüfen, nicht einen Tick. |
+| 2026-12-24 | 264 | sonnet | tester | fit | - | right: Kapazität simuliert |
