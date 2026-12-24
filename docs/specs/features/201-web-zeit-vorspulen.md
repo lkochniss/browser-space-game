@@ -39,7 +39,7 @@ None
 
 ## Manual Verification
 
-None
+In den gesammelten Testlauf 275 verschoben (Entscheidung Nutzer 2026-12-24); vorher prüft der PO per Screenshot.
 
 ## Not In This Ticket
 

@@ -41,7 +41,6 @@ None
 - [ ] Je Planet: Rohstoffe, Bevölkerung, Gebäude mit Level und Fertigstellung, Strom, Lager, Bauschlange, Slots
 - [ ] Die Werte stammen aus dem Status-Service der Spielsitzung (Test vergleicht Zahlen)
 - [ ] Ohne Spielstand wird der Demo-Spieler angelegt (Test)
-- [ ] [manual] Seite zeigt denselben Stand wie die Konsole
 
 ## Status
 

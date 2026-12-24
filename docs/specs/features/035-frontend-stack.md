@@ -37,14 +37,15 @@ None
 - [ ] Die Startseite lädt ein gebautes Stylesheet (Test)
 - [ ] Ein Befehl im Handbuch baut die Assets; die Tests laufen auf frischem Klon ohne Handarbeit
 - [ ] Eine leere `assets/controllers/`-Struktur ist eingebunden
-- [ ] [manual] Layout ist dunkel und bei 360 px Breite läuft nichts seitlich heraus
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · für die erste Web-Demo überarbeitet
 - 2026-12-24 10:57 · Draft → Blocked
 - 2026-12-24 16:35 · Blocked → Ready · blockers done
+- 2026-12-24 16:37 · base abdcd97
+- 2026-12-24 16:37 · Ready → In Progress · delivery started, lean mode

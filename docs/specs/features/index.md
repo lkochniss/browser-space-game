@@ -44,7 +44,7 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [026c-propulsion-type-field.md](026c-propulsion-type-field.md) | Feature | Ships & Fleet | Ship | Done | T-026 | Ship.propulsion (7 types) + research-gate beim Build + Speed-Multiplier-Stack mit ShipType |
 | [027-planetologie-research.md](027-planetologie-research.md) | Feature | Research & Tech-Tree | Research | Draft | T-013, T-025 | Planetologie-Forschung (Sondendetails + Terraform-Gate) |
 | [034-web-layer-bootstrap.md](034-web-layer-bootstrap.md) | Feature | Web Layer & Auth | User | Done | None | Web-Grundgerüst: Controller, Layout, Startseite in der Demo-Umgebung |
-| [035-frontend-stack.md](035-frontend-stack.md) | Feature | Web Layer & Auth | User | Ready | 034 | Frontend-Stack: AssetMapper und Tailwind, Stimulus vorbereitet |
+| [035-frontend-stack.md](035-frontend-stack.md) | Feature | Web Layer & Auth | User | In Progress | 034 | Frontend-Stack: AssetMapper und Tailwind, Stimulus vorbereitet |
 | [036-user-entity-registration.md](036-user-entity-registration.md) | Feature | Web Layer & Auth | User | Draft | None | User-Entity + Registrierung |
 | [037-login-logout-security.md](037-login-logout-security.md) | Feature | Web Layer & Auth | User | Draft | T-036 | Login/Logout via Symfony Security |
 | [038-email-verification.md](038-email-verification.md) | Feature | Web Layer & Auth | User | Draft | T-036, T-040 | E-Mail-Verifizierung nach Registrierung |
@@ -227,3 +227,4 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [264-eine-farm-traegt-etwa-100-einwohner.md](264-eine-farm-traegt-etwa-100-einwohner.md) | Feature | None | None | Done | None | Die Nahrungsproduktion wird verdoppelt. |
 | [265-hunger-wirkt-langsam.md](265-hunger-wirkt-langsam.md) | Feature | None | None | Done | None | Eine unversorgte Kolonie hält ein bis zwei Tage durch, bevor sie ausstirbt. |
 | [266-start-eisenmine-auf-stufe-5.md](266-start-eisenmine-auf-stufe-5.md) | Feature | None | None | Done | None | Die ersten Bauschritte dauern Minuten statt Stunden. |
+| [275-manueller-testlauf-web-demo.md](275-manueller-testlauf-web-demo.md) | Feature | None | None | Draft | None | Gesammelte Browser-Prüfungen der Web-Demo durch den Nutzer. |

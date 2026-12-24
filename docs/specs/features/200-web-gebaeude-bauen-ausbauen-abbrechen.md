@@ -36,11 +36,10 @@ None
 - [ ] Bauen, Ausbauen und Abbrechen dispatchen dieselben Commands wie die Konsole (WebTestCase prüft den Zustand im Repository)
 - [ ] Domain-Exceptions erscheinen als Meldung, der Zustand bleibt unverändert (Test je: zu wenig Rohstoffe, Queue voll, gesperrt)
 - [ ] Jede Aktion ist POST mit CSRF-Token, fremde Planeten-ID wird abgelehnt (Test)
-- [ ] [manual] Im Browser ein Gebäude bauen und in der Liste sehen
 
 ## Manual Verification
 
-Die `[manual]`-ACs.
+In den gesammelten Testlauf 275 verschoben (Entscheidung Nutzer 2026-12-24); vorher prüft der PO per Screenshot.
 
 ## Not In This Ticket
 
