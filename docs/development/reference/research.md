@@ -186,7 +186,7 @@ Frei baubar ist alles, was unten nicht steht (siehe [buildings.md](buildings.md#
 | Forschung | Building-Prereq | Forschungs-Prereq | Unlocks Buildings |
 |-----------|-----------------|-------------------|-------------------|
 | `basic_mining` | IRON_MINE L1 | — | COAL_MINE, COPPER_MINE |
-| `metallurgy` | IRON_MINE L2 | basic_mining L1 | IRON_SMELTER, CONSTRUCTION_YARD |
+| `metallurgy` | IRON_MINE L2 (am Start erfüllt: Start-Mine L5) | basic_mining L1 | IRON_SMELTER, CONSTRUCTION_YARD |
 | `astronomy` | HQ L2 | basic_mining L1 | TELESCOPE, PROBE_LAB |
 | `shipbuilding` | IRON_SMELTER L1 | metallurgy L1 | SHIPYARD |
 | `advanced_mining` | IRON_SMELTER L1 | metallurgy L1 | SILICON_MINE, ALUMINUM_MINE, TITANIUM_MINE, URANIUM_MINE |

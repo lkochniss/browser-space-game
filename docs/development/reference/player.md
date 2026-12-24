@@ -88,14 +88,20 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
 
 | Was | Wert |
 |-----|------|
-| Gebäude, sofort fertig | HQ L1, HUB L1, IRON_MINE L1 |
+| Gebäude, sofort fertig | HQ L1, HUB L1, IRON_MINE L5 (T-266) |
 | Bevölkerung | 50 (Obergrenze 225) |
 | Bestand | 300 IRON_ORE, 100 WATER / FOOD / OXYGEN, COAL / COPPER_ORE / SILICON / ALUMINUM_ORE / TITANIUM_ORE 0 |
 | Vorkommen | 3.504.000 IRON_ORE, 5.256.000 COAL, 2.803.200 COPPER_ORE, 2.102.400 SILICON, klein: 280.320 ALUMINUM_ORE, 140.160 TITANIUM_ORE (siehe [planets.md](planets.md#laufzeit-der-vorkommen-t-255)) |
 
 - Die 300 IRON_ORE reichen für `water_reclaimer`, `agri_dome` und `atmospheric_processor` (je 100). Diese
   baut der Spieler selbst. Ohne sie ist der Startvorrat nach etwa 12 Ticks verbraucht.
-- Der HUB liefert den Strom (75), ohne ihn fördert die Eisenmine nichts.
+- Der HUB liefert den Strom (75), ohne ihn fördert die Eisenmine nichts. Sie verbraucht auf Stufe 5 15 davon.
+- Die Start-Mine fördert 50 IRON_ORE je Tick (100 Eisen in 30 Minuten), bis zur Lagergrenze von 422
+  (16 % von 5.275 m³, Eisenerz 2 m³). Vom Start aus sind die drei Versorger und das `RESEARCH_LAB` nach
+  7 Ticks fertig. Ihr Vorkommen reicht bei Stufe 5 zwei Jahre.
+- Ihr Ausbau auf L6 kostet 1.600 IRON_ORE und 160 freie Bevölkerung. Dafür müssen Wohnraum, Bevölkerung
+  und Lagergrenze bzw. Depot erst wachsen; bis dahin bringt eine zweite Eisenmine mehr Förderung.
+  Die Voraussetzung `IRON_MINE` L2 für `metallurgy` erfüllt die Start-Mine ohne Ausbau.
 - Zu jedem Vorkommen gehört eine Bestandszeile, sonst bricht der Tick mit der passenden Mine ab.
   `StockLedger::createDeposit()` legt sie an (T-262).
 - Die Kupfermine braucht `basic_mining`, die Siliziummine `advanced_mining`. Damit ist `RESEARCH_LAB` L2

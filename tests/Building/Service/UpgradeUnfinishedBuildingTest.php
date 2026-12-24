@@ -78,7 +78,7 @@ final class UpgradeUnfinishedBuildingTest extends IntegrationTestCase
     public function test_upgrade_with_full_queue_is_rejected_without_change(): void
     {
         [$bus, $planetId] = $this->startPlanet();
-        $mine = $this->startBuilding($planetId, BuildingType::IRON_MINE);
+        $mine = $this->levelOneMine($planetId);
         $this->giveIron($planetId, 1000);
         foreach ([BuildingType::WATER_RECLAIMER, BuildingType::AGRI_DOME, BuildingType::ATMOSPHERIC_PROCESSOR] as $type) {
             $bus->dispatch(new BuildBuildingCommand($planetId, $type));
@@ -100,7 +100,7 @@ final class UpgradeUnfinishedBuildingTest extends IntegrationTestCase
     public function test_upgrade_without_free_population_is_rejected_without_debiting_resources(): void
     {
         [$bus, $planetId] = $this->startPlanet();
-        $mine = $this->startBuilding($planetId, BuildingType::IRON_MINE);
+        $mine = $this->levelOneMine($planetId);
         $population = self::getContainer()->get(PlanetRepository::class)->find($planetId)->getPopulation();
         $population->assign($population->getFree() - 9); // L1->L2 needs 10
         $this->em->flush();
@@ -137,7 +137,7 @@ final class UpgradeUnfinishedBuildingTest extends IntegrationTestCase
     {
         [$bus, $planetId] = $this->startPlanet();
         $clock = self::getContainer()->get(AdjustableClock::class);
-        $mine = $this->startBuilding($planetId, BuildingType::IRON_MINE);
+        $mine = $this->levelOneMine($planetId);
         $other = $bus->dispatch(new BuildBuildingCommand($planetId, BuildingType::AGRI_DOME))->getId();
         $bus->dispatch(new UpgradeBuildingCommand($planetId, $mine));
         $otherBefore = $this->state($planetId)[(string) $other];
@@ -175,6 +175,20 @@ final class UpgradeUnfinishedBuildingTest extends IntegrationTestCase
             $clock->advanceSeconds(1);
             self::assertSame($level, $bus->dispatch(new UpgradeBuildingCommand($planetId, $id))->getLevel());
         }
+    }
+
+    /** Die Start-Mine auf Stufe 1 gesenkt: ihr Ausbau ist bezahlbar. */
+    private function levelOneMine(PlanetId $planetId): BuildingId
+    {
+        $id = $this->startBuilding($planetId, BuildingType::IRON_MINE);
+        foreach (self::getContainer()->get(PlanetRepository::class)->find($planetId)->getBuildings() as $b) {
+            if ($b->getId()->equals($id)) {
+                $b->setLevel(1);
+            }
+        }
+        $this->em->flush();
+
+        return $id;
     }
 
     private function giveIron(PlanetId $planetId, int $amount): void

@@ -232,6 +232,12 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
                 default => 0,
             });
         }
+        // Start-Mine vor T-266
+        foreach ($planet->getBuildings() as $building) {
+            if ($building->getType() === BuildingType::IRON_MINE) {
+                $building->setLevel(1);
+            }
+        }
         $this->em->flush();
         $this->em->clear();
 
@@ -462,7 +468,6 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         // Die Kolonie braucht mehr Nahrung: das Hauptquartier schafft den Platz für eine zweite Farm
         $this->upgrade($player, BuildingType::HQ);
         $this->build($player, BuildingType::AGRI_DOME);
-        $this->upgrade($player, BuildingType::IRON_MINE);
         $this->research($player, 'metallurgy');
         $this->build($player, BuildingType::IRON_SMELTER);
         $this->build($player, BuildingType::COPPER_MINE);
@@ -598,7 +603,6 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         }
         $this->research($player, 'basic_mining');
         $this->build($player, BuildingType::COAL_MINE);
-        $this->upgrade($player, BuildingType::IRON_MINE);
         $this->research($player, 'metallurgy');
         $this->build($player, BuildingType::IRON_SMELTER);
         $this->tick($player, $idleTicksAfterSmelter);

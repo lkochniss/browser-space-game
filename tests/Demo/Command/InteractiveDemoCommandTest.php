@@ -66,7 +66,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         self::assertStringContainsString('hq L1 (ready)', $output);
         self::assertStringContainsString('Build-Queue: 0/3', $output);
         self::assertStringContainsString('Building-Slots: 5/18', $output);
-        self::assertStringContainsString('Power: 75/5 (ratio 1.00)', $output);
+        self::assertStringContainsString('Power: 75/17 (ratio 1.00)', $output);
         self::assertStringContainsString('Tick advanced by 900s — Clock: 2030-01-01 12:15:00', $output);
         self::assertStringContainsString('Fleets arrived: 0', $output);
         self::assertStringNotContainsString('[ERROR]', $output);
@@ -183,7 +183,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $output = $this->play($logger, ['Status', 'Build Building', 'depot', 'water_tank', 'Status', 'Quit']);
 
         self::assertStringContainsString(
-            'Lager: Wassertank 300/2000 m³, Gasbehälter 90/1000 m³, Kühllager 360/2000 m³, Schüttgutlager 3100/5075 m³, Lagerhaus 150/2000 m³',
+            'Lager: Wassertank 300/2000 m³, Gasbehälter 90/1000 m³, Kühllager 360/2000 m³, Schüttgutlager 3100/5275 m³, Lagerhaus 150/2000 m³',
             $output,
         );
         self::assertStringContainsString('Lagerart (+1000 m³)', $output);
@@ -225,10 +225,10 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
             ['Status', 'Lagergrenzen', 'iron_ore', '40', 'Status', 'Quit'],
         );
 
-        // Vorgabe bei sechs Vorkommen 16 % von 5.075 m³ / 2 m³ = 406, danach 40 % = 1015
-        self::assertStringContainsString('iron_ore 16 % (900/406)', $output);
+        // Vorgabe bei sechs Vorkommen 16 % von 5.275 m³ / 2 m³ = 422, danach 40 % = 1055
+        self::assertStringContainsString('iron_ore 16 % (900/422)', $output);
         self::assertStringContainsString('Grenze in % von Schüttgutlager (0-100)', $output);
-        self::assertStringContainsString('iron_ore 40 % (900/1015)', $output);
+        self::assertStringContainsString('iron_ore 40 % (900/1055)', $output);
         self::assertStringNotContainsString('[ERROR]', $output);
         $this->em->clear();
         self::assertSame(40, $this->em->find(Planet::class, $planetId)->getStorageLimitPercent(ResourceType::IRON_ORE));

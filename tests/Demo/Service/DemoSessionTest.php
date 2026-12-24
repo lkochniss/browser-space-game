@@ -56,7 +56,7 @@ final class DemoSessionTest extends IntegrationTestCase
         }
         sort($buildings);
         self::assertSame(
-            [BuildingType::HQ->value . ':1', BuildingType::HUB->value . ':1', BuildingType::IRON_MINE->value . ':1'],
+            [BuildingType::HQ->value . ':1', BuildingType::HUB->value . ':1', BuildingType::IRON_MINE->value . ':5'],
             $buildings,
         );
 
@@ -396,8 +396,8 @@ final class DemoSessionTest extends IntegrationTestCase
         self::assertSame(3, $loaded->getLevel());
         self::assertSame([StorageKind::BULK, StorageKind::BULK, StorageKind::BULK], $loaded->getStorageKinds());
         $planet = $this->em->find(Planet::class, $planetId);
-        // 5.000 Grundlager + 3 Stufen + HQ 25 + Eisenmine 50
-        self::assertSame(8075, $planet->getStorageVolumeCapacity(StorageKind::BULK, new DateTimeImmutable()));
+        // 5.000 Grundlager + 3 Stufen + HQ 25 + Eisenmine 250
+        self::assertSame(8275, $planet->getStorageVolumeCapacity(StorageKind::BULK, new DateTimeImmutable()));
         self::assertSame(2000, $planet->getStorageVolumeCapacity(StorageKind::WATER_TANK));
         // Vorgabe bei sechs Vorkommen (T-262)
         self::assertSame(16, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));

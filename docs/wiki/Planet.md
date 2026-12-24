@@ -6,7 +6,7 @@
 
 ## Spielstart
 
-Der Heimatplanet hat ein fertiges Hauptquartier, einen fertigen [[Hub]] und eine fertige Eisenmine. Dazu gehören 50 [[Bevölkerung]], Vorkommen an [[Eisenerz]], [[Kohle]], Kupfer und [[Silizium]], kleine Vorkommen an Aluminium und Titan und genug Eisenerz im Lager für die drei Versorgungsgebäude.
+Der Heimatplanet hat ein fertiges Hauptquartier, einen fertigen [[Hub]] und eine fertige Eisenmine auf Stufe 5. Sie fördert 50 [[Eisenerz]] je [[Tick]], also 100 in einer halben Stunde, solange Platz im [[Lager]] ist. Die drei Versorgungsgebäude und ein Forschungslabor stehen so nach weniger als zwei Stunden. Ein weiterer Ausbau dieser Mine ist teuer (1.600 Eisenerz und 160 freie Einwohner), eine zweite Eisenmine lohnt sich früher. Dazu gehören 50 [[Bevölkerung]], Vorkommen an [[Eisenerz]], [[Kohle]], Kupfer und [[Silizium]], kleine Vorkommen an Aluminium und Titan und genug Eisenerz im Lager für die drei Versorgungsgebäude.
 
 Die Versorgungsgebäude für [[Wasser]], [[Nahrung]] und [[Sauerstoff]] baut jeder Spieler selbst. Das sollte als Erstes passieren, denn der Startvorrat hält nur etwa 12 [[Tick]]s. Wächst die Bevölkerung, braucht sie mehr davon.
 

@@ -31,6 +31,8 @@ class ClaimStartPlanetCommandService
     private const RENEWABLE_START_AMOUNT = 100;
     private const START_POPULATION = 50;
     private const START_GALAXY_SYSTEM_COUNT = 5;
+    // T-266: Stufe 5 (50 Eisen je Tick), damit die ersten Bauschritte Minuten statt Stunden dauern
+    private const START_IRON_MINE_LEVEL = 5;
     // T-255: Menge je Vorkommen aus ResourceProductionConfig::getDepositAmount()
     private const START_DEPOSITS = [
         ResourceType::IRON_ORE,
@@ -251,6 +253,7 @@ class ClaimStartPlanetCommandService
 
         // T-062: Start-Mine ist instant ready (finishedAt = jetzt) → kein Bauzeit-Wait beim Onboarding
         $startMine = Building::createNewBuilding(BuildingType::IRON_MINE);
+        $startMine->setLevel(self::START_IRON_MINE_LEVEL);
         $startMine->setFinishedAt($now);
         $planet->addBuilding($startMine, $now);
 

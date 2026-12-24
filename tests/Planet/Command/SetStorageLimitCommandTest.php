@@ -52,8 +52,8 @@ final class SetStorageLimitCommandTest extends IntegrationTestCase
     public static function validPercents(): iterable
     {
         yield '0 %' => [0, 0];
-        // 5.075 m³ Schüttgut / 2 m³
-        yield '100 %' => [100, 2537];
+        // 5.275 m³ Schüttgut / 2 m³
+        yield '100 %' => [100, 2637];
     }
 
     #[DataProvider('invalidPercents')]
@@ -128,7 +128,7 @@ final class SetStorageLimitCommandTest extends IntegrationTestCase
         self::assertSame(40, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
         self::assertSame(25, $planet->getStorageLimitPercent(ResourceType::COAL));
         self::assertSame(16, $planet->getStorageLimitPercent(ResourceType::SILICON));
-        // Die Start-Mine füllt bis zur eigenen Grenze, weit über die Vorgabe (406) hinaus
+        // Die Start-Mine füllt bis zur eigenen Grenze, weit über die Vorgabe (422) hinaus
         $limit = $planet->getStorageLimitQuantity(ResourceType::IRON_ORE, new DateTimeImmutable('+30 days'));
         self::assertGreaterThan(1000, $limit);
         self::assertSame($limit, $planet->getResource(ResourceType::IRON_ORE)->getAmount());

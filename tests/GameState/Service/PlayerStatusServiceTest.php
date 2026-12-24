@@ -102,10 +102,10 @@ final class PlayerStatusServiceTest extends IntegrationTestCase
         // HQ 3 + Mine 1 + Hub 1 + Werft 3 + Depot 2
         self::assertSame(10, $first->buildingSlotsUsed);
         self::assertSame(18, $first->buildingSlotCap);
-        // Hub 75; Verbrauch HQ 1 + Mine 3 + Hub 1 + Werft 75 + Depot im Ausbau mit alter Stufe 1
+        // Hub 75; Verbrauch HQ 1 + Mine 15 + Hub 1 + Werft 75 + Depot im Ausbau mit alter Stufe 1
         self::assertSame(75, $first->powerProduced);
-        self::assertSame(81, $first->powerConsumed);
-        self::assertEqualsWithDelta(75 / 81, $first->powerRatio, 0.0001);
+        self::assertSame(93, $first->powerConsumed);
+        self::assertEqualsWithDelta(75 / 93, $first->powerRatio, 0.0001);
         self::assertTrue($first->isPowerLow());
         $storages = [];
         foreach ($first->storages as $storage) {
@@ -115,8 +115,8 @@ final class PlayerStatusServiceTest extends IntegrationTestCase
             StorageKind::WATER_TANK->value => [300, 2000],
             StorageKind::GAS_TANK->value => [90, 1000],
             StorageKind::COLD_STORAGE->value => [360, 2000],
-            // Basis 5000 + HQ 25 + Mine 50 + Depot im Ausbau mit alter Stufe 1 x 1000
-            StorageKind::BULK->value => [3100, 6075],
+            // Basis 5000 + HQ 25 + Mine 250 + Depot im Ausbau mit alter Stufe 1 x 1000
+            StorageKind::BULK->value => [3100, 6275],
             StorageKind::WAREHOUSE->value => [150, 2000],
         ], $storages);
 

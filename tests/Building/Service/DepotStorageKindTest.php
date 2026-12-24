@@ -28,8 +28,8 @@ use DateTimeImmutable;
  */
 final class DepotStorageKindTest extends IntegrationTestCase
 {
-    /** Startplanet: HQ (25) und Eisenmine (50) zählen zum Schüttgut. */
-    private const START = [2000, 1000, 2000, 5075, 2000];
+    /** Startplanet: HQ (25) und Eisenmine (250) zählen zum Schüttgut. */
+    private const START = [2000, 1000, 2000, 5275, 2000];
 
     private PlanetId $planetId;
 
@@ -52,13 +52,13 @@ final class DepotStorageKindTest extends IntegrationTestCase
         $depot = $this->bus()->dispatch(new BuildBuildingCommand($this->planetId, BuildingType::DEPOT, StorageKind::WATER_TANK));
         self::assertSame(self::START, $this->capacities(), 'im Bau wirkt das Depot nicht');
         $this->finishBuilds();
-        self::assertSame([3000, 1000, 2000, 5075, 2000], $this->capacities());
+        self::assertSame([3000, 1000, 2000, 5275, 2000], $this->capacities());
 
         $this->bus()->dispatch(new UpgradeBuildingCommand($this->planetId, $depot->getId(), StorageKind::GAS_TANK));
-        self::assertSame([3000, 1000, 2000, 5075, 2000], $this->capacities(), 'der Ausbau wirkt auf alter Stufe');
+        self::assertSame([3000, 1000, 2000, 5275, 2000], $this->capacities(), 'der Ausbau wirkt auf alter Stufe');
         $this->finishBuilds();
 
-        self::assertSame([3000, 2000, 2000, 5075, 2000], $this->capacities());
+        self::assertSame([3000, 2000, 2000, 5275, 2000], $this->capacities());
         self::assertSame([StorageKind::WATER_TANK, StorageKind::GAS_TANK], $this->depot()->getStorageKinds());
     }
 
@@ -70,14 +70,14 @@ final class DepotStorageKindTest extends IntegrationTestCase
         $this->bus()->dispatch(new UpgradeBuildingCommand($this->planetId, $depot->getId(), StorageKind::COLD_STORAGE));
         $this->bus()->dispatch(new CancelBuildCommand($this->planetId, $depot->getId()));
 
-        self::assertSame([3000, 1000, 2000, 5075, 2000], $this->capacities());
+        self::assertSame([3000, 1000, 2000, 5275, 2000], $this->capacities());
         self::assertSame(1, $this->depot()->getLevel());
         self::assertSame([StorageKind::WATER_TANK], $this->depot()->getStorageKinds());
 
         // Die abgebrochene Wahl taucht beim nächsten Ausbau nicht wieder auf
         $this->bus()->dispatch(new UpgradeBuildingCommand($this->planetId, $depot->getId(), StorageKind::WAREHOUSE));
         $this->finishBuilds();
-        self::assertSame([3000, 1000, 2000, 5075, 3000], $this->capacities());
+        self::assertSame([3000, 1000, 2000, 5275, 3000], $this->capacities());
         self::assertSame([StorageKind::WATER_TANK, StorageKind::WAREHOUSE], $this->depot()->getStorageKinds());
     }
 
