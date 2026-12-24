@@ -216,3 +216,4 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [248-wiki-nachholen-galaxie-kolonisation-spieler.md](248-wiki-nachholen-galaxie-kolonisation-spieler.md) | Feature | Wiki | Docs | Draft | None | Erkundung, POIs, Planeten, Fraktionen, Spielereigenschaften |
 | [254-planetarer-gouverneur.md](254-planetarer-gouverneur.md) | Feature | None | None | Draft | None | Konzept für später: Spezialisten aus dem Kader führen Planeten nach einem Auftrag selbstständig. |
 | [255-planeten-vorkommen-halten-jahre.md](255-planeten-vorkommen-halten-jahre.md) | Feature | None | None | Ready | None | Vorkommen auf Planeten so groß, dass eine Mine auf Stufe 5 zwei Spieljahre fördert. |
+| [256-konzeptsammlung-ein-grosses-reich-koordinieren.md](256-konzeptsammlung-ein-grosses-reich-koordinieren.md) | Feature | None | None | Draft | None | Konzepte für später rund um Entfernung, Unruhe und Personen; Ergänzung zum Gouverneur (254). |
