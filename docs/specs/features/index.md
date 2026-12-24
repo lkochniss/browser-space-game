@@ -54,7 +54,7 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [042-account-deletion-gdpr.md](042-account-deletion-gdpr.md) | Feature | Web Layer & Auth | User | Draft | T-041, T-043 | Account-Löschung + Datenexport (DSGVO) |
 | [043-user-vs-player-separation.md](043-user-vs-player-separation.md) | Feature | Web Layer & Auth | User | Draft | T-036 | User (Account) ≠ Player (Spielfigur) Trennung |
 | [044-tick-scheduler.md](044-tick-scheduler.md) | Feature | Web Layer & Auth | Tick | Draft | 210 | Tick-Scheduler als Wecker für advanceTo |
-| [045-game-dashboard.md](045-game-dashboard.md) | Feature | Game UI | UI | In QA | 035, 198 | Statusseite der Demo: Planet, Rohstoffe, Bevölkerung, Gebäude |
+| [045-game-dashboard.md](045-game-dashboard.md) | Feature | Game UI | UI | Done | 035, 198 | Statusseite der Demo: Planet, Rohstoffe, Bevölkerung, Gebäude |
 | [046-onboarding-flow.md](046-onboarding-flow.md) | Feature | Web Layer & Auth | User | Draft | T-037, T-043 | Erstanmeldung → Spielername + Start-Planet |
 | [047-in-game-notifications.md](047-in-game-notifications.md) | Feature | Game UI | UI | Draft | T-043, T-045 | In-Game Benachrichtigungen (Glocken-Icon) |
 | [048-security-hardening.md](048-security-hardening.md) | Feature | Web Layer & Auth | Common | Draft | None | Health-Check + Security-Headers + Rate-Limit |

@@ -38,18 +38,20 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Je Planet: Rohstoffe, Bevölkerung, Gebäude mit Level und Fertigstellung, Strom, Lager, Bauschlange, Slots
-- [ ] Die Werte stammen aus dem Status-Service der Spielsitzung (Test vergleicht Zahlen)
-- [ ] Ohne Spielstand wird der Demo-Spieler angelegt (Test)
+- [x] Je Planet: Rohstoffe, Bevölkerung, Gebäude mit Level und Fertigstellung, Strom, Lager, Bauschlange, Slots
+- [x] Die Werte stammen aus dem Status-Service der Spielsitzung (Test vergleicht Zahlen)
+- [x] Ohne Spielstand wird der Demo-Spieler angelegt (Test)
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-24 · dev · pitfall · Keine eigene Testmethode status(): kollidiert mit TestCase::status() und bricht paratest ab.
 - 2026-12-24 · dev · fit · right: Anzeige
+- 2026-12-24 · po · aha · 360-px-Prüfung per Windows-Chrome headless mit iframe-Rahmen. Warnungen auf der Planetenkarte wiederholen die lange Planeten-ID.
+- 2026-12-24 · qa · fit · right: Anzeige
 
 ## Progress Log
 
@@ -59,3 +61,5 @@ None
 - 2026-12-24 16:44 · base e7792be
 - 2026-12-24 16:44 · Ready → In Progress · delivery started, lean mode
 - 2026-12-24 16:46 · In Progress → In QA · dev done, 1169 green
+- 2026-12-24 16:49 · In QA → In Acceptance · QA pass: 1169; PO screenshot 360px ok
+- 2026-12-24 16:49 · In Acceptance → Done

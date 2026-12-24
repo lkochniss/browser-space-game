@@ -155,3 +155,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 035 | sonnet | qa | fit | User | right: Standard-Stack |
 | 2026-12-24 | 045 | sonnet | dev | pitfall | UI | Keine eigene Testmethode status(): kollidiert mit TestCase::status() und bricht paratest ab. |
 | 2026-12-24 | 045 | sonnet | dev | fit | UI | right: Anzeige |
+| 2026-12-24 | 045 | sonnet | po | aha | UI | 360-px-Prüfung per Windows-Chrome headless mit iframe-Rahmen. Warnungen auf der Planetenkarte wiederholen die lange Planeten-ID. |
+| 2026-12-24 | 045 | sonnet | qa | fit | UI | right: Anzeige |
