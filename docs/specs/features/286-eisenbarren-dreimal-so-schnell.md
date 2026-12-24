@@ -57,9 +57,11 @@ None
 
 ## Status
 
-`Ready`
+`In QA`
 
 ## Progress Log
 
 - 2026-12-24 17:58 · created as Draft
 - 2026-12-24 17:58 · Draft → Ready · from playthroughs
+- 2026-12-24 18:04 · Ready → In Progress
+- 2026-12-24 18:04 · In Progress → In QA · dev done, 1224 green
