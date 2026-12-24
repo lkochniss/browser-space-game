@@ -104,3 +104,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 262 | sonnet | dev | pitfall | - | ShipSupplyProcessor entfernt ein fertiges Schiff im ersten Tick, wenn Nahrung 0 ist; der Test sieht nur 'Ship not found'. |
 | 2026-12-24 | 262 | sonnet | dev | gap | - | Kolonisieren legt den Tick lahm (227): in der Kettenprüfung nach dem Ziel immer noch einen Tick laufen lassen. |
 | 2026-12-24 | 262 | sonnet | dev | fit | - | hard: Bevölkerung, Nahrung, Bauplätze, Schiffsversorgung |
+| 2026-12-24 | 262 | sonnet | tester | fit | - | right: gezielte Tests |
+| 2026-12-24 | 262 | sonnet | tester | gap | - | Werft braucht mehr Eisen als die 16-%-Grenze: Spieler muss die Grenze anheben, das Wiki muss es sagen. |
