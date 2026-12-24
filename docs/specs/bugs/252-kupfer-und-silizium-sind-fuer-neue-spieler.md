@@ -1,0 +1,76 @@
+---
+title: "Kupfer und Silizium sind für neue Spieler nicht beschaffbar"
+date: 2026-12-24
+description: "Nach dem ersten Labor hängt ein neuer Spieler fest: höhere Labore und advanced_mining brauchen Kupfer und Silizium."
+---
+
+# 252 — Kupfer und Silizium sind für neue Spieler nicht beschaffbar
+
+## Type, Epic, Domain
+
+- **Type**: Bug
+- **Epic**: None
+- **Domain**: None
+- **Blocked By**: None
+- **Dev Model**: sonnet
+
+## Summary
+
+Der Startplanet hat nur Eisen und Kohle. Höhere Labore, `advanced_mining` und damit Silizium, Aluminium und Titan sind unerreichbar.
+
+## Repro Steps
+
+1. Start ohne Demo-Buff, erstes Labor bauen.
+2. Labor ausbauen oder `advanced_mining` forschen: Kupfer fehlt und ist nicht beschaffbar.
+
+## Expected vs Actual
+
+Erwartet: ein Weg zu Kupfer und Silizium. Tatsächlich: keiner.
+
+## Root Cause
+
+Kein Kupfer- und Silizium-Vorkommen am Start; die Kupfermine verlangt `basic_mining`.
+
+## Decisions
+
+### 2026-12-24 · Kleines Vorkommen am Start
+
+Der Startplanet bekommt wenig Kupfer und Silizium; für mehr muss man expandieren. Verworfen: nur durch Expansion; Entscheidung vertagen. (User)
+
+## Open Questions
+
+None
+
+## Acceptance Criteria
+
+- [ ] Der Startplanet hat je ein kleines Kupfer- und Silizium-Vorkommen samt Bestandszeile (Test)
+- [ ] Vom Start ohne Demo-Guthaben aus lässt sich mit Spielaktionen das Labor auf Stufe 2 bringen und `advanced_mining` erforschen (Test, schlägt ohne Fix fehl)
+- [ ] Jede dafür nötige Mine ist über Forschung oder frei baubar und bricht keinen Tick ab (Test)
+- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben die Vorkommen
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+
+## Fixtures Needed
+
+Frischer Claim ohne Demo-Buff.
+
+## Status
+
+`Ready`
+
+## Progress Log
+
+- 2026-12-24 11:24 · created as Draft
+- 2026-12-24 11:24 · Draft → Ready · user: small deposits at start

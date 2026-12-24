@@ -34,10 +34,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Zuerst ein Regressionstest, der ohne Fix fehlschlägt: ein HUB-Ausbau bei voller Bevölkerung verringert die Gesamtzahl
-- [ ] Kein Ausbau oder Bau verringert die Bevölkerung (Test)
-- [ ] Volle Testsuite grün
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
+- [x] Zuerst ein Regressionstest, der ohne Fix fehlschlägt: ein HUB-Ausbau bei voller Bevölkerung verringert die Gesamtzahl
+- [x] Kein Ausbau oder Bau verringert die Bevölkerung (Test)
+- [x] Volle Testsuite grün
+- [x] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
 
 ## Manual Verification
 
@@ -60,7 +60,7 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -69,6 +69,7 @@ Werden im Refinement festgelegt.
 - 2026-12-24 · dev · fit · right: grow neben setCap
 - 2026-12-24 · tester · pitfall · Terran-Planeten haben +0,2 Wachstumsbonus; Mangel-Fixtures so wählen, dass die Überlebenden über dem Cap bleiben.
 - 2026-12-24 · tester · fit · right: eine Testdatei
+- 2026-12-24 · qa · fit · right: Verbraucher prüfen
 
 ## Progress Log
 
@@ -78,3 +79,5 @@ Werden im Refinement festgelegt.
 - 2026-12-24 11:17 · Ready → In Progress · delivery started
 - 2026-12-24 11:21 · dev done: setCap keeps population, grow never shrinks
 - 2026-12-24 11:23 · In Progress → In QA
+- 2026-12-24 11:24 · In QA → In Acceptance · QA pass: 813 tests
+- 2026-12-24 11:24 · In Acceptance → Done
