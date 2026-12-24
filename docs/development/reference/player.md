@@ -118,8 +118,6 @@ Aluminium- und Titanmine (`advanced_mining`) liefern die Erze für die Werft. Na
 - Die 18 Bauplätze reichen für eine Minimalbelegung. Eine zweite Farm braucht HQ L2.
 - Ein Schiff am Planeten verbraucht ab der Fertigstellung Wasser, Nahrung und Sauerstoff. Ist die Nahrung
   auf 0, stirbt es im selben Tick. Die Versorger müssen mehr erzeugen als die Bevölkerung am Limit verbraucht.
-- **Bekannte Lücke:** Eine neue Kolonie hat keine Bestandszeile für Wasser und Nahrung. Der nächste Tick
-  bricht mit `OutOfBoundsException` ab.
 
 ## Files
 

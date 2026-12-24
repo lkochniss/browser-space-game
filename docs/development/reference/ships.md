@@ -201,7 +201,7 @@ Aktiv-Salvage Polymorph (T-021):
 - **Vorräte** (T-227): Wasser und Nahrung für 96 Ticks werden vom Heimatplaneten des Schiffs auf das Ziel
   umgebucht (`StockLedger::transfer`), nicht erzeugt. Je Rohstoff
   `ceil(Bevölkerungslimit des Ziels × 0.1 × Verbrauchsfaktor des Planetentyps) × 96`, bei Limit 100 also
-  960 bis 1536. Fehlt etwas, wirft die Aktion `InsufficientColonyProvisionsException`, ohne etwas zu ändern
+  Wasser 480 bis 1536, Nahrung 960 bis 1536. Fehlt etwas, wirft die Aktion `InsufficientColonyProvisionsException`, ohne etwas zu ändern
   (das Schiff bleibt). Die Fracht an Bord zählt nicht als Vorrat
 - **Baumaterial** (T-227): in derselben Umbuchung, alles oder nichts, die Neubaukosten von HUB,
   Wasseraufbereiter und Agrarkuppel aus `BuildingCostConfig` (heute 250 Eisenerz, 25 Kohle). Die drei sind

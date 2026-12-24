@@ -2,7 +2,7 @@ Das Koloschiff ist ein [[Raumschiff]] und ermöglicht es einen [[Planet]]en zu b
 
 Die Besatzung und alle Passagiere verlassen ihren Heimatplaneten und werden zur ersten [[Bevölkerung]] der Kolonie. Das Schiff wird dabei verbraucht.
 
-Die Siedler nehmen [[Wasser]] und [[Nahrung]] für 96 [[Tick]]s aus dem Lager des Heimatplaneten mit, auf dem das Schiff gebaut wurde. Je nach Art des Zielplaneten sind das 960 bis 1536 von beidem.
+Die Siedler nehmen [[Wasser]] und [[Nahrung]] für 96 [[Tick]]s aus dem Lager des Heimatplaneten mit, auf dem das Schiff gebaut wurde. Je nach Art des Zielplaneten sind das 480 bis 1536 Wasser und 960 bis 1536 Nahrung.
 
 Dazu kommt das Baumaterial für einen [[Hub]], einen Wasseraufbereiter und eine Agrarkuppel: 250 [[Eisenerz]] und 25 [[Kohle]]. Fehlt etwas, startet die Besiedlung nicht und das Schiff bleibt erhalten.
 
