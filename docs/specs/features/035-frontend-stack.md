@@ -40,7 +40,12 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2026-12-24 · dev · pitfall · php -S braucht public/index.php als Router, sonst 404 für /assets; Tailwind scannt nur templates/ und assets/controllers/.
+- 2026-12-24 · dev · fit · right: Sparmodus
 
 ## Progress Log
 
@@ -49,3 +54,4 @@ None
 - 2026-12-24 16:35 · Blocked → Ready · blockers done
 - 2026-12-24 16:37 · base abdcd97
 - 2026-12-24 16:37 · Ready → In Progress · delivery started, lean mode
+- 2026-12-24 16:42 · In Progress → In QA · dev done, 1165 green

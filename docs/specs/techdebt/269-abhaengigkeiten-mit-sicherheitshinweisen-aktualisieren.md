@@ -61,3 +61,5 @@ description: "composer meldet 81 Sicherheitshinweise in 17 Paketen."
 ## Progress Log
 
 - 2026-12-24 14:04 · created as Draft
+
+- 2026-12-24 · 035: Composer blockiert symfony/http-client 7.3 wegen Sicherheitshinweisen (7.4.27 installiert); Symfony auf 7.4 heben.

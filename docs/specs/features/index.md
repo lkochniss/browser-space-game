@@ -44,7 +44,7 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [026c-propulsion-type-field.md](026c-propulsion-type-field.md) | Feature | Ships & Fleet | Ship | Done | T-026 | Ship.propulsion (7 types) + research-gate beim Build + Speed-Multiplier-Stack mit ShipType |
 | [027-planetologie-research.md](027-planetologie-research.md) | Feature | Research & Tech-Tree | Research | Draft | T-013, T-025 | Planetologie-Forschung (Sondendetails + Terraform-Gate) |
 | [034-web-layer-bootstrap.md](034-web-layer-bootstrap.md) | Feature | Web Layer & Auth | User | Done | None | Web-Grundgerüst: Controller, Layout, Startseite in der Demo-Umgebung |
-| [035-frontend-stack.md](035-frontend-stack.md) | Feature | Web Layer & Auth | User | In Progress | 034 | Frontend-Stack: AssetMapper und Tailwind, Stimulus vorbereitet |
+| [035-frontend-stack.md](035-frontend-stack.md) | Feature | Web Layer & Auth | User | In QA | 034 | Frontend-Stack: AssetMapper und Tailwind, Stimulus vorbereitet |
 | [036-user-entity-registration.md](036-user-entity-registration.md) | Feature | Web Layer & Auth | User | Draft | None | User-Entity + Registrierung |
 | [037-login-logout-security.md](037-login-logout-security.md) | Feature | Web Layer & Auth | User | Draft | T-036 | Login/Logout via Symfony Security |
 | [038-email-verification.md](038-email-verification.md) | Feature | Web Layer & Auth | User | Draft | T-036, T-040 | E-Mail-Verifizierung nach Registrierung |
