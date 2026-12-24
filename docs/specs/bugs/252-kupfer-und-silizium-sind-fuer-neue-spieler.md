@@ -47,10 +47,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Der Startplanet hat je ein kleines Kupfer- und Silizium-Vorkommen samt Bestandszeile (Test)
-- [ ] Vom Start ohne Demo-Guthaben aus lässt sich mit Spielaktionen das Labor auf Stufe 2 bringen und `advanced_mining` erforschen (Test, schlägt ohne Fix fehl)
-- [ ] Jede dafür nötige Mine ist über Forschung oder frei baubar und bricht keinen Tick ab (Test)
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben die Vorkommen
+- [x] Der Startplanet hat je ein kleines Kupfer- und Silizium-Vorkommen samt Bestandszeile (Test)
+- [x] Vom Start ohne Demo-Guthaben aus lässt sich mit Spielaktionen das Labor auf Stufe 2 bringen und `advanced_mining` erforschen (Test, schlägt ohne Fix fehl)
+- [x] Jede dafür nötige Mine ist über Forschung oder frei baubar und bricht keinen Tick ab (Test)
+- [x] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben die Vorkommen
 
 ## Manual Verification
 
@@ -72,7 +72,7 @@ Frischer Claim ohne Demo-Buff.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -82,6 +82,7 @@ Frischer Claim ohne Demo-Buff.
 - 2026-12-24 · po · pitfall · Mergekonflikt zwischen parallelen Tickets in StartPlanetPlayableTest: doppelte Helfer und addResource auf nun vorhandene Zeilen.
 - 2026-12-24 · tester · pitfall · Das Demo-Guthaben füllt das Lager, ein Tick fördert dann nichts: Bestände vor Produktionsprüfungen senken.
 - 2026-12-24 · tester · fit · easy: Kettentests lagen vor
+- 2026-12-24 · qa · fit · hard: Balancing über Tick, Lager, Bevölkerung
 
 ## Progress Log
 
@@ -91,3 +92,5 @@ Frischer Claim ohne Demo-Buff.
 - 2026-12-24 11:24 · Ready → In Progress · delivery started
 - 2026-12-24 11:56 · dev done: copper and silicon deposits, iron 2400 and coal 600 (user ok)
 - 2026-12-24 11:58 · In Progress → In QA
+- 2026-12-24 11:59 · In QA → In Acceptance · QA pass: 830 tests
+- 2026-12-24 11:59 · In Acceptance → Done
