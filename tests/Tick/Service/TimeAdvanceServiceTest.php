@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Tick\Service;
 
+use App\Common\Exception\InvalidTimeAdvanceException;
+use App\Common\Interface\AdvanceableClockInterface;
 use App\Common\Service\AdjustableClock;
 use App\Crew\Service\CrewTrainingCompletionService;
 use App\Discovery\Service\TelescopeDiscoveryService;
@@ -18,6 +20,7 @@ use App\Ship\Service\SalvageProcessor;
 use App\Tick\Engine\TickEngine;
 use App\Tick\Service\TimeAdvanceService;
 use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class TimeAdvanceServiceTest extends TestCase
@@ -114,5 +117,47 @@ final class TimeAdvanceServiceTest extends TestCase
         } catch (PlayerNotFoundException) {
             self::assertEquals($start, $clock->now());
         }
+    }
+
+    #[DataProvider('nonPositiveSeconds')]
+    public function test_non_positive_advance_is_rejected_without_a_tick(int $seconds): void
+    {
+        $start = new DateTimeImmutable('2030-01-01 00:00:00');
+        $clock = $this->createMock(AdvanceableClockInterface::class);
+        $clock->method('now')->willReturn($start);
+        $clock->expects(self::never())->method('advanceSeconds');
+        $players = $this->createMock(PlayerRepository::class);
+        // Der Spieler existiert: nur die Sekunden sind der Ablehnungsgrund.
+        $players->method('find')->willReturn(new Player(PlayerId::generate()));
+        $never = function (string $class): object {
+            $mock = $this->createMock($class);
+            $mock->expects(self::never())->method(self::anything());
+
+            return $mock;
+        };
+
+        $service = new TimeAdvanceService(
+            $clock,
+            $players,
+            $never(TickEngine::class),
+            $never(FleetArrivalService::class),
+            $never(SalvageProcessor::class),
+            $never(TelescopeDiscoveryService::class),
+            $never(ResearchCompletionService::class),
+            $never(CrewTrainingCompletionService::class),
+        );
+
+        $this->expectException(InvalidTimeAdvanceException::class);
+        $service->advance(PlayerId::generate(), $seconds);
+    }
+
+    /**
+     * @return iterable<string, array{int}>
+     */
+    public static function nonPositiveSeconds(): iterable
+    {
+        yield 'zero' => [0];
+        yield 'minus one' => [-1];
+        yield 'minus one hour' => [-3600];
     }
 }

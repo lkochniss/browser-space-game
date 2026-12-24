@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Battle\Service;
 
+use App\Battle\Command\StartBattleCommand;
+use App\Battle\Command\StartBattleCommandHandler;
 use App\Battle\Model\Battle;
 use App\Battle\Service\BattleRandomizer;
 use App\Battle\Service\BattleResolver;
@@ -29,6 +31,8 @@ use App\Ship\Service\ShipBlueprintRegistry;
 use App\Ship\ValueObject\ShipClass;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
+use App\SolarSystem\Model\SolarSystem;
+use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
 use DateTimeImmutable;
 
@@ -77,6 +81,30 @@ final class BattleResolverTest extends IntegrationTestCase
         $this->resolver->resolve($battle);
 
         self::assertSame(BattleStatus::ENDED_DEFENDER_WIN, $battle->getStatus());
+    }
+
+    public function test_start_battle_takes_start_and_end_time_from_the_clock(): void
+    {
+        $attacker = $this->seedFleetWithShips(1, ShipClass::BATTLESHIP_MK1);
+        $defender = $this->seedFleetWithShips(1, ShipClass::FRIGATE_MK1);
+        $system = new SolarSystem(SolarSystemId::generate(), 'Sol-Test');
+        $system->addPlanet($attacker->getOriginPlanet());
+        $system->addPlanet($defender->getOriginPlanet());
+        $this->em->persist($system);
+        $this->em->flush();
+        // Weit weg von der echten Zeit: new DateTimeImmutable() fiele sofort auf.
+        $gameNow = new DateTimeImmutable('2041-03-04 05:06:07');
+        self::getContainer()->get(AdjustableClock::class)->reset($gameNow);
+
+        $battle = self::getContainer()->get(StartBattleCommandHandler::class)(
+            new StartBattleCommand($attacker->getId(), $defender->getId()),
+        );
+        $id = $battle->getId();
+        $this->em->clear();
+        $stored = $this->em->find(Battle::class, $id);
+
+        self::assertEquals($gameNow, $stored->getStartedAt());
+        self::assertEquals($gameNow, $stored->getEndedAt());
     }
 
     public function test_planet_defense_shield_absorbs_damage(): void
