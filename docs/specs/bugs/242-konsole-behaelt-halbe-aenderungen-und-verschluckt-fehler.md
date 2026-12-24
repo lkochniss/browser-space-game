@@ -61,7 +61,12 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2026-12-24 · dev · pitfall · clear() reicht nicht: ein Rollback in wrapInTransaction schließt den EntityManager, dann resetManager().
+- 2026-12-24 · dev · fit · right: Sparmodus
 
 ## Progress Log
 
@@ -69,3 +74,4 @@ Werden im Refinement festgelegt.
 - 2026-12-24 13:07 · Draft → Ready · refined: bug batch
 - 2026-12-24 16:34 · base 97b9d50
 - 2026-12-24 16:34 · Ready → In Progress · delivery started, lean mode
+- 2026-12-24 16:36 · In Progress → In QA · dev done, 1163 green
