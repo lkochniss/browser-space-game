@@ -26,6 +26,7 @@ use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Repository\SolarSystemRepository;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tick\Service\TimeAdvanceService;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
@@ -406,6 +407,26 @@ final class DemoSessionTest extends IntegrationTestCase
         // Ein zweites Laden ändert nichts mehr
         self::assertNotNull($session->findPlayer());
         self::assertSame($stocks, $connection->fetchAllAssociative('SELECT * FROM resources ORDER BY id'));
+    }
+
+    public function test_save_from_before_260_gets_the_wait_column_and_the_dead_home_starts_waiting(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $player = $session->getOrCreatePlayer();
+        $planet = $player->getPlanets()->first();
+        $planet->getPopulation()->kill($planet->getPopulation()->getTotal());
+        $this->em->flush();
+        [$playerId, $planetId] = [$player->getId(), $planet->getId()];
+        $this->em->clear();
+        $this->em->getConnection()->executeStatement('ALTER TABLE planets DROP COLUMN resettlement_wait_ticks');
+
+        self::assertNotNull($session->findPlayer());
+        $this->em->clear();
+        self::assertSame(0, $this->em->find(Planet::class, $planetId)->getResettlementWaitTicks());
+
+        self::getContainer()->get(TimeAdvanceService::class)->advance($playerId, 900);
+        $this->em->clear();
+        self::assertSame(1, $this->em->find(Planet::class, $planetId)->getResettlementWaitTicks());
     }
 
     public function test_tables_without_a_player_are_filled_and_keep_their_rows(): void

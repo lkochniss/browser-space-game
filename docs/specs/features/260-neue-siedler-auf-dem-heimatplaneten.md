@@ -36,6 +36,10 @@ Wartezeit 96 Ticks mit Bevölkerung 0 und vorhandenem Wasser und Nahrung (Vorrat
 
 Wasser und Nahrung werden einzeln beurteilt: ein fehlendes Gut ohne Versorger bringt Notvorrat mit; die Wartezeit ruht nur, solange dafür ein Versorger im Bau ist. Verworfen: wörtliche Lesart (eine Heimat mit nur einem der beiden Güter bliebe für immer tot). (PO)
 
+### 2026-12-24 · Heimat leergeräumt
+
+Wer alle Bewohner wegbringt, bekommt ebenfalls nach 96 Ticks neue Siedler. Kein Schlupfloch: 50 je Tag liegt weit unter dem normalen Wachstum. (PO)
+
 ## Open Questions
 
 None
