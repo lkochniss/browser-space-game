@@ -38,10 +38,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Ab leerem Vorrat ohne Versorger erreicht eine Kolonie mit 200 Einwohnern 0 frühestens nach 96 und spätestens nach 250 Ticks (Test, schlägt ohne Fix fehl)
-- [ ] Bei teilweisem Mangel sinkt die Bevölkerung auf den Stand, den die Versorgung trägt, nicht darunter auf 0 (Test)
-- [ ] Bevölkerung wird nie negativ, gebundene Bevölkerung bleibt stimmig (Test)
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben die neuen Werte
+- [x] Ab leerem Vorrat ohne Versorger erreicht eine Kolonie mit 200 Einwohnern 0 frühestens nach 96 und spätestens nach 250 Ticks (Test, schlägt ohne Fix fehl)
+- [x] Bei teilweisem Mangel sinkt die Bevölkerung auf den Stand, den die Versorgung trägt, nicht darunter auf 0 (Test)
+- [x] Bevölkerung wird nie negativ, gebundene Bevölkerung bleibt stimmig (Test)
+- [x] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben die neuen Werte
 
 ## Manual Verification
 
@@ -63,12 +63,13 @@ Kolonie mit 200 Einwohnern und leerem Vorrat.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-24 · dev · fit · right: eine Formel
 - 2026-12-24 · tester · fit · easy: eine Formel
+- 2026-12-24 · qa · fit · right: eine Formel
 
 ## Progress Log
 
@@ -78,3 +79,5 @@ Kolonie mit 200 Einwohnern und leerem Vorrat.
 - 2026-12-24 14:25 · Ready → In Progress · delivery started
 - 2026-12-24 14:27 · dev done: max 1% deaths per tick by missing share; 50 pop empty stock lasts 50 ticks
 - 2026-12-24 14:29 · In Progress → In QA
+- 2026-12-24 14:30 · In QA → In Acceptance · QA pass: 1101 tests
+- 2026-12-24 14:30 · In Acceptance → Done

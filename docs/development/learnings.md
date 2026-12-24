@@ -126,3 +126,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 264 | sonnet | qa | fit | - | right: ein Wert |
 | 2026-12-24 | 265 | sonnet | dev | fit | - | right: eine Formel |
 | 2026-12-24 | 265 | sonnet | tester | fit | - | easy: eine Formel |
+| 2026-12-24 | 265 | sonnet | qa | fit | - | right: eine Formel |
