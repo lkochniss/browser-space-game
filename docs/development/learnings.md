@@ -107,3 +107,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 262 | sonnet | tester | fit | - | right: gezielte Tests |
 | 2026-12-24 | 262 | sonnet | tester | gap | - | Werft braucht mehr Eisen als die 16-%-Grenze: Spieler muss die Grenze anheben, das Wiki muss es sagen. |
 | 2026-12-24 | 262 | sonnet | qa | fit | - | hard: Kette Start bis Kolonie |
+| 2026-12-24 | 227 | sonnet | dev | pitfall | Planet | ColonizePlanetCommand braucht jetzt Wasser und Nahrung am Heimatplaneten; Tests entsprechend bestücken. |
+| 2026-12-24 | 227 | sonnet | dev | fit | Planet | right: Herkunft der Vorräte zu entscheiden |

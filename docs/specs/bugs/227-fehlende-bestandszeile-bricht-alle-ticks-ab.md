@@ -64,9 +64,15 @@ Werden im Refinement festgelegt.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-24 · dev · pitfall · ColonizePlanetCommand braucht jetzt Wasser und Nahrung am Heimatplaneten; Tests entsprechend bestücken.
+- 2026-12-24 · dev · fit · right: Herkunft der Vorräte zu entscheiden
+
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
 - 2026-12-24 13:07 · Draft → Ready · refined: bug batch
 - 2026-12-24 13:39 · base f7d5609
 - 2026-12-24 13:39 · Ready → In Progress · delivery started
+- 2026-12-24 13:43 · dev done: missing row is 0, 96 ticks provisions transferred from home
