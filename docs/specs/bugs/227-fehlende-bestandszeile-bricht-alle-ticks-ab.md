@@ -72,12 +72,14 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-24 · dev · pitfall · ColonizePlanetCommand braucht jetzt Wasser und Nahrung am Heimatplaneten; Tests entsprechend bestücken.
 - 2026-12-24 · dev · fit · right: Herkunft der Vorräte zu entscheiden
+- 2026-12-24 · tester · pitfall · StockLedger::credit schneidet am Lagerlimit ab (Nahrung 1666 ohne Depot): Rückgabewert in Fixtures prüfen. Verbrauch mit Faktor 1.5 rundet durch Float auf 16 statt 15.
+- 2026-12-24 · tester · fit · right: Grenzfälle
 
 ## Progress Log
 
@@ -87,3 +89,4 @@ Werden im Refinement festgelegt.
 - 2026-12-24 13:39 · Ready → In Progress · delivery started
 - 2026-12-24 13:43 · dev done: missing row is 0, 96 ticks provisions transferred from home
 - 2026-12-24 13:57 · dev done: material for HUB, water, farm transferred
+- 2026-12-24 14:00 · In Progress → In QA
