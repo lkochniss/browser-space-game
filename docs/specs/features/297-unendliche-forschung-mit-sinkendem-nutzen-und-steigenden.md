@@ -61,7 +61,11 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2026-12-24 · dev · aha · Bei unendlicher Forschung begrenzt das Lager, nicht die Stufe; seltene Rohstoffe höherer Stufen erst gegen die Lagergrenze prüfen.
 
 ## Progress Log
 
@@ -69,3 +73,4 @@ None
 - 2026-12-24 18:55 · Draft → Ready · user agreed 2026-12-24
 - 2026-12-24 18:55 · base 8af290f
 - 2026-12-24 18:55 · Ready → In Progress · delivery started
+- 2026-12-24 18:59 · In Progress → In QA · dev done, 1285 green
