@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Demo\Command;
 
+use App\Building\Command\BuildBuildingCommand;
+use App\Building\Model\Building;
+use App\Building\ValueObject\BuildingType;
+use App\Common\Interface\CommandBusInterface;
 use App\Common\Service\AdjustableClock;
 use App\Demo\Command\InteractiveDemoCommand;
 use App\Demo\Exception\OutdatedSaveException;
@@ -15,7 +19,7 @@ use ReflectionClass;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
- * Smoke-Test Status, Tick Forward und Start mit veraltetem Spielstand. Der Command wird mit kernelEnv "demo"
+ * Smoke-Test Status, Tick Forward, Upgrade-Ablehnung und Start mit veraltetem Spielstand. Der Command wird mit kernelEnv "demo"
  * gebaut, läuft aber auf der In-Memory-DB und loggt in ein Temp-Verzeichnis.
  */
 final class InteractiveDemoCommandTest extends IntegrationTestCase
@@ -69,6 +73,33 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         self::assertSame(['Status', 'Tick Forward (advance time)'], array_column($entries, 'action'));
         self::assertSame([true, true], array_column($entries, 'success'));
         self::assertSame(900, $entries[1]['params']['advance_seconds']);
+    }
+
+    public function test_upgrading_an_unfinished_building_shows_the_rejection(): void
+    {
+        self::getContainer()->get(AdjustableClock::class)->reset(new DateTimeImmutable('2030-01-01 12:00:00'));
+        $player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
+        $planetId = $player->getPlanets()->first()->getId();
+        $building = self::getContainer()->get(CommandBusInterface::class)
+            ->dispatch(new BuildBuildingCommand($planetId, BuildingType::WATER_RECLAIMER));
+        $label = sprintf('%s L1 (id=%s)', BuildingType::WATER_RECLAIMER->value, $building->getId());
+        $finishedAt = $building->getFinishedAt();
+        $logger = new DemoActionLogger($this->tmpDir);
+
+        $tester = new CommandTester($this->buildCommand($logger));
+        $tester->setInputs(['Upgrade Building', $label, 'Quit']);
+        $exit = $tester->execute([]);
+        $output = preg_replace('/\s+/', ' ', $tester->getDisplay());
+
+        self::assertSame(0, $exit);
+        self::assertStringContainsString('[ERROR]', $output);
+        self::assertStringContainsString('ist noch im Bau', $output);
+        self::assertStringNotContainsString('Upgrade started', $output);
+        self::assertSame([false], array_column($logger->readLast(10), 'success'));
+        $this->em->clear();
+        $reloaded = $this->em->find(Building::class, $building->getId());
+        self::assertSame(1, $reloaded->getLevel());
+        self::assertEquals($finishedAt, $reloaded->getFinishedAt());
     }
 
     public function test_reset_option_discards_an_outdated_save(): void
