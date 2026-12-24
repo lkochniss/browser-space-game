@@ -86,3 +86,4 @@ Werden im Refinement festgelegt.
 - 2026-12-24 13:39 · base f7d5609
 - 2026-12-24 13:39 · Ready → In Progress · delivery started
 - 2026-12-24 13:43 · dev done: missing row is 0, 96 ticks provisions transferred from home
+- 2026-12-24 13:57 · dev done: material for HUB, water, farm transferred
