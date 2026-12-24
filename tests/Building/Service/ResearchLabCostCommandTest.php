@@ -19,7 +19,6 @@ use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\ValueObject\PlayerId;
-use App\Resource\Model\Resource;
 use App\Resource\ValueObject\ResourceType;
 use App\Tests\Integration\IntegrationTestCase;
 use ReflectionMethod;
@@ -51,8 +50,8 @@ final class ResearchLabCostCommandTest extends IntegrationTestCase
     {
         [$planet, $lab] = $this->planetWithLab();
         $planet->getResource(ResourceType::IRON_ORE)->setAmount(1000);
-        $planet->addResource(Resource::generateWithAmount(ResourceType::SILICON, 1000));
-        $planet->addResource(Resource::generateWithAmount(ResourceType::COPPER_ORE, 1000));
+        $planet->getResource(ResourceType::SILICON)->setAmount(1000);
+        $planet->getResource(ResourceType::COPPER_ORE)->setAmount(1000);
         $this->em->flush();
 
         $this->bus()->dispatch(new UpgradeBuildingCommand($planet->getId(), $lab->getId()));

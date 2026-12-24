@@ -90,13 +90,19 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
 |-----|------|
 | Gebäude, sofort fertig | HQ L1, HUB L1, IRON_MINE L1 |
 | Bevölkerung | 50 (Obergrenze 225) |
-| Bestand | 300 IRON_ORE, 100 WATER / FOOD / OXYGEN, COAL 0 |
-| Vorkommen | 1000 IRON_ORE, 300 COAL |
+| Bestand | 300 IRON_ORE, 100 WATER / FOOD / OXYGEN, COAL / COPPER_ORE / SILICON 0 |
+| Vorkommen | 2400 IRON_ORE, 600 COAL, 500 COPPER_ORE, 300 SILICON |
 
 - Die 300 IRON_ORE reichen für `water_reclaimer`, `agri_dome` und `atmospheric_processor` (je 100). Diese
   baut der Spieler selbst. Ohne sie ist der Startvorrat nach etwa 12 Ticks verbraucht.
 - Der HUB liefert den Strom (75), ohne ihn fördert die Eisenmine nichts.
-- Die COAL-Bestandszeile muss vorhanden sein, sonst bricht der Tick mit Kohlemine ab.
+- Zu jedem Vorkommen gehört eine Bestandszeile, sonst bricht der Tick mit der passenden Mine ab.
+- Die Kupfermine braucht `basic_mining`, die Siliziummine `advanced_mining`. Damit ist `RESEARCH_LAB` L2
+  (400 IRON_ORE, 200 SILICON, 100 COPPER_ORE) vom Start aus erreichbar (T-252).
+- Die Eisen- und Kohle-Vorkommen sind so bemessen, dass Eisenhütte und 150 IRON_BAR für `advanced_mining`
+  bezahlbar sind.
+- **Bekannte Lücke:** Der Weg ist eng. Er braucht zwei Wasser- und zwei Nahrungsgebäude und zwei
+  Lagerhäuser. Ein volles Lager stoppt Versorgung und Verhüttung, die Bevölkerung kann auf 0 fallen.
 - Die Kohlemine braucht `basic_mining`. Das `RESEARCH_LAB` L1 (200 IRON_ORE) und die Forschung (100 IRON_ORE)
   sind aus dem Startvorrat bzw. der Eisenförderung bezahlbar (T-251).
 - Spielstände von vorher werden nicht nachgerüstet.
@@ -130,8 +136,10 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
 | `START_GALAXY_SYSTEM_COUNT` | 5 | T-007 |
 | `START_POPULATION` | 50 | T-004 |
 | `RENEWABLE_START_AMOUNT` | 100 W/F/O | T-001 |
-| `START_IRON_DEPOSIT` | 1000 | T-002 |
-| `START_COAL_DEPOSIT` | 300 | T-222 |
+| `START_IRON_DEPOSIT` | 2400 | T-252 |
+| `START_COAL_DEPOSIT` | 600 | T-252 |
+| `START_COPPER_DEPOSIT` | 500 | T-252 |
+| `START_SILICON_DEPOSIT` | 300 | T-252 |
 | `START_IRON_STOCK` | 300 | T-222 |
 | `ASTEROID_FIELD_MAX_PER_SYSTEM` | 2 | T-020 |
 | `NEBULA_SPAWN_CHANCE_PERCENT` | 30 | T-022 |

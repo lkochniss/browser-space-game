@@ -54,7 +54,7 @@ Planet (Entity)
 
 - **Start-Planet:** hard `TERRAN + MEDIUM`. Onboarding-Predictability.
 - **Andere Planeten in Galaxy:** random Type + random Size via `array_rand()`.
-- **Deposit-Generation:** automatisch via `Type::generateDeposits(Size)` für non-Start-Planets. Start-Planet bekommt fix 1000 IRON_ORE und 300 COAL als Deposit.
+- **Deposit-Generation:** automatisch via `Type::generateDeposits(Size)` für non-Start-Planets. Start-Planet bekommt fix 2400 IRON_ORE, 600 COAL, 500 COPPER_ORE und 300 SILICON als Deposit, unabhängig von den TERRAN-Base-Deposits.
 
 ## Pop-Cap
 

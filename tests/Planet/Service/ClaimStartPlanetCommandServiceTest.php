@@ -37,9 +37,11 @@ final class ClaimStartPlanetCommandServiceTest extends IntegrationTestCase
         $planet = $player->getPlanets()->first();
 
         self::assertSame(300, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(1000, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(2400, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
         self::assertSame(0, $planet->getResource(ResourceType::COAL)->getAmount());
-        self::assertSame(300, $planet->getResourceDeposit(ResourceType::COAL)->getAmount());
+        self::assertSame(600, $planet->getResourceDeposit(ResourceType::COAL)->getAmount());
+        self::assertSame(500, $planet->getResourceDeposit(ResourceType::COPPER_ORE)->getAmount());
+        self::assertSame(300, $planet->getResourceDeposit(ResourceType::SILICON)->getAmount());
     }
 
     public function test_start_planet_has_three_renewables_at_100(): void
@@ -61,7 +63,7 @@ final class ClaimStartPlanetCommandServiceTest extends IntegrationTestCase
             fn ($d) => $d->getResourceType() === ResourceType::WATER
         )->first() ?: null);
 
-        self::assertSame(2, $planet->getResourceDeposits()->count());
+        self::assertSame(4, $planet->getResourceDeposits()->count());
     }
 
     public function test_resources_persisted_after_claim(): void
@@ -74,7 +76,7 @@ final class ClaimStartPlanetCommandServiceTest extends IntegrationTestCase
         $reloaded = $this->em->find(Player::class, $playerId);
         $planet = $reloaded->getPlanets()->first();
 
-        self::assertSame(5, $planet->getResources()->count());
+        self::assertSame(7, $planet->getResources()->count());
         self::assertSame(100, $planet->getResource(ResourceType::WATER)->getAmount());
     }
 

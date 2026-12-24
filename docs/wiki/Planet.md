@@ -6,8 +6,12 @@
 
 ## Spielstart
 
-Der Heimatplanet hat ein fertiges Hauptquartier, einen fertigen [[Hub]] und eine fertige Eisenmine. Dazu gehören 50 [[Bevölkerung]], ein großes Vorkommen an [[Eisenerz]], ein kleines Vorkommen an [[Kohle]] und genug Eisenerz im Lager für die drei Versorgungsgebäude.
+Der Heimatplanet hat ein fertiges Hauptquartier, einen fertigen [[Hub]] und eine fertige Eisenmine. Dazu gehören 50 [[Bevölkerung]], ein großes Vorkommen an [[Eisenerz]], kleine Vorkommen an [[Kohle]], Kupfer und [[Silizium]] und genug Eisenerz im Lager für die drei Versorgungsgebäude.
 
 Die Versorgungsgebäude für [[Wasser]], [[Nahrung]] und [[Sauerstoff]] baut jeder Spieler selbst. Das sollte als Erstes passieren, denn der Startvorrat hält nur etwa 12 [[Tick]]s. Wächst die Bevölkerung, braucht sie mehr davon.
 
-Das Kohlevorkommen lässt sich nutzen, sobald die Grundlagen des Bergbaus erforscht sind. Dafür reicht ein Forschungslabor aus Eisen, siehe [[Forschung]].
+Die Vorkommen an Kohle und Kupfer lassen sich nutzen, sobald die Grundlagen des Bergbaus erforscht sind. Dafür reicht ein Forschungslabor aus Eisen, siehe [[Forschung]]. Silizium braucht den Tier-2-Bergbau.
+
+Kupfer und Silizium reichen am Start für den ersten Ausbau des Forschungslabors, aber nicht für viel mehr. Alle Vorkommen sind endlich.
+
+Vorsicht beim Wachsen: Ein volles Lager lässt keinen Platz für neues Wasser und neue Nahrung. Lagerhäuser rechtzeitig bauen.

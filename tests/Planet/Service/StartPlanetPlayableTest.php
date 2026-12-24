@@ -6,6 +6,7 @@ namespace App\Tests\Planet\Service;
 
 use App\Building\Command\BuildBuildingCommand;
 use App\Building\Exception\InsufficientResourcesException;
+use App\Building\Command\UpgradeBuildingCommand;
 use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingId;
 use App\Building\ValueObject\BuildingType;
@@ -56,16 +57,20 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         self::assertGreaterThan(0, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
-    public function test_coal_mine_on_start_deposit_does_not_break_the_tick(): void
+    public function test_mines_on_start_deposits_do_not_break_the_tick(): void
     {
-        // Mine direkt angelegt: der Forschungs-Weg zur Kohlemine ist nicht Teil von T-222
+        // Minen direkt angelegt: der Forschungs-Weg dorthin wird weiter unten geprüft
         $player = $this->claimFreshPlayer();
-        $this->planet($player)->addBuilding(new Building(BuildingId::generate(), BuildingType::COAL_MINE, 1));
+        foreach ([BuildingType::COAL_MINE, BuildingType::COPPER_MINE, BuildingType::SILICON_MINE] as $type) {
+            $this->planet($player)->addBuilding(new Building(BuildingId::generate(), $type, 1));
+        }
         $this->em->flush();
 
         $this->tick($player, 1);
 
-        self::assertGreaterThan(0, $this->planet($player)->getResource(ResourceType::COAL)->getAmount());
+        foreach ([ResourceType::COAL, ResourceType::COPPER_ORE, ResourceType::SILICON] as $resource) {
+            self::assertGreaterThan(0, $this->planet($player)->getResource($resource)->getAmount());
+        }
     }
 
     public function test_demo_reset_starts_with_exactly_one_hub(): void
@@ -144,7 +149,7 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
 
         $planet = $this->planet($session->findPlayer());
         self::assertCount(0, $this->buildingsOfType($planet, BuildingType::HUB));
-        self::assertSame(1, $planet->getResourceDeposits()->count());
+        self::assertSame(3, $planet->getResourceDeposits()->count());
     }
 
     private function assertStartSetup(Planet $planet): void
@@ -153,8 +158,12 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         self::assertCount(1, $hubs);
         self::assertTrue($hubs[0]->isReady(self::getContainer()->get(ClockInterface::class)->now()));
         self::assertNotNull($hubs[0]->getFinishedAt());
-        self::assertSame(300, $planet->getResourceDeposit(ResourceType::COAL)->getAmount());
-        self::assertSame(0, $planet->getResource(ResourceType::COAL)->getAmount());
+        self::assertSame(600, $planet->getResourceDeposit(ResourceType::COAL)->getAmount());
+        self::assertSame(500, $planet->getResourceDeposit(ResourceType::COPPER_ORE)->getAmount());
+        self::assertSame(300, $planet->getResourceDeposit(ResourceType::SILICON)->getAmount());
+        foreach ([ResourceType::COAL, ResourceType::COPPER_ORE, ResourceType::SILICON] as $resource) {
+            self::assertSame(0, $planet->getResource($resource)->getAmount());
+        }
         self::assertSame(300, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
@@ -237,6 +246,111 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         return self::getContainer()->get(PlayerRepository::class)->find($player->getId());
     }
 
+    public function test_fresh_player_reaches_advanced_mining_and_lab_level_two(): void
+    {
+        $this->playToLabLevelTwo(idleTicksAfterSmelter: 0);
+    }
+
+    public function test_waiting_with_a_running_smelter_still_allows_lab_level_two(): void
+    {
+        // Die Hütte lässt sich nicht abschalten und verbraucht Eisenerz und Kohle
+        $this->playToLabLevelTwo(idleTicksAfterSmelter: 150);
+    }
+
+    public function test_demo_reset_does_not_double_deposits(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $session->getOrCreatePlayer();
+        $id = $session->reset()->getId();
+        $this->em->clear();
+
+        $planet = $this->planet(self::getContainer()->get(PlayerRepository::class)->find($id));
+
+        $types = array_map(
+            static fn ($deposit): string => $deposit->getResourceType()->value,
+            $planet->getResourceDeposits()->toArray(),
+        );
+        sort($types);
+        self::assertSame(['coal', 'copper_ore', 'iron_ore', 'silicon'], $types);
+    }
+
+    private function playToLabLevelTwo(int $idleTicksAfterSmelter): void
+    {
+        $player = $this->claimFreshPlayer();
+        foreach ([
+            BuildingType::WATER_RECLAIMER,
+            BuildingType::AGRI_DOME,
+            BuildingType::RESEARCH_LAB,
+            // Je ein zweites Versorgungsgebäude für über 100 Einwohner. Kein Atmosphärenprozessor:
+            // Sauerstoff wird nicht verbraucht und der Bauplatz wird gebraucht
+            BuildingType::AGRI_DOME,
+            BuildingType::WATER_RECLAIMER,
+        ] as $type) {
+            $this->build($player, $type);
+        }
+        $this->research($player, 'basic_mining');
+        $this->build($player, BuildingType::COAL_MINE);
+        // Ohne Lagerhaus ist das Lager voll und Wasser und Nahrung finden keinen Platz
+        $this->build($player, BuildingType::WAREHOUSE);
+        $this->build($player, BuildingType::WAREHOUSE);
+        $this->upgrade($player, BuildingType::IRON_MINE);
+        $this->research($player, 'metallurgy');
+        $this->build($player, BuildingType::IRON_SMELTER);
+        $this->tick($player, $idleTicksAfterSmelter);
+        $this->build($player, BuildingType::COPPER_MINE);
+        $this->research($player, 'advanced_mining');
+        $this->build($player, BuildingType::SILICON_MINE);
+        $this->upgrade($player, BuildingType::RESEARCH_LAB);
+        $this->tick($player, 12);
+
+        $lab = $this->buildingsOfType($this->planet($this->reload($player)), BuildingType::RESEARCH_LAB)[0];
+        self::assertSame(2, $lab->getLevel());
+        self::assertTrue($lab->isReady(self::getContainer()->get(ClockInterface::class)->now()));
+    }
+
+    private function build(Player $player, BuildingType $type): void
+    {
+        $this->retry($player, 'build ' . $type->value, fn () => self::getContainer()->get(CommandBusInterface::class)
+            ->dispatch(new BuildBuildingCommand($this->planet($this->reload($player))->getId(), $type)));
+    }
+
+    private function upgrade(Player $player, BuildingType $type): void
+    {
+        $this->retry($player, 'upgrade ' . $type->value, function () use ($player, $type): void {
+            $planet = $this->planet($this->reload($player));
+            self::getContainer()->get(CommandBusInterface::class)->dispatch(new UpgradeBuildingCommand(
+                $planet->getId(),
+                $this->buildingsOfType($planet, $type)[0]->getId(),
+            ));
+        });
+    }
+
+    private function research(Player $player, string $slug): void
+    {
+        $this->retry($player, 'research ' . $slug, fn () => self::getContainer()->get(CommandBusInterface::class)
+            ->dispatch(new StartResearchCommand($player->getId(), $slug)));
+    }
+
+    /**
+     * Wiederholt eine Spielaktion Tick für Tick, bis das Spiel sie annimmt.
+     */
+    private function retry(Player $player, string $label, \Closure $action): void
+    {
+        $lastError = '';
+        for ($i = 0; $i < 300; $i++) {
+            try {
+                $action();
+
+                return;
+            } catch (\Throwable $e) {
+                $lastError = $e->getMessage();
+            }
+            $this->tick($player, 1);
+        }
+
+        self::fail(sprintf('"%s" not possible: %s', $label, $lastError));
+    }
+
     private function claimFreshPlayer(): Player
     {
         $playerId = PlayerId::generate();
@@ -256,6 +370,10 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $service = self::getContainer()->get(TimeAdvanceService::class);
         for ($i = 0; $i < $ticks; $i++) {
             $service->advance($player->getId(), self::TICK_SECONDS);
+            // Query-Log leeren, sonst läuft der Speicher bei vielen Ticks voll
+            if (self::getContainer()->has('doctrine.debug_data_holder')) {
+                self::getContainer()->get('doctrine.debug_data_holder')->reset();
+            }
         }
     }
 }
