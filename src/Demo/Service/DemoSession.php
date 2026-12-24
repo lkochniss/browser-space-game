@@ -60,7 +60,14 @@ readonly class DemoSession
             return $player;
         }
 
-        return $this->schemaExists() ? $this->populate() : $this->reset();
+        // Nie über reset(): legt gleichzeitig ein anderer Prozess das Schema an, scheitert
+        // createSchema(), statt den neuen Spielstand zu verwerfen.
+        if (!$this->schemaExists()) {
+            $this->assertMayChangeSchema();
+            (new SchemaTool($this->em))->createSchema($this->em->getMetadataFactory()->getAllMetadata());
+        }
+
+        return $this->populate();
     }
 
     /**
