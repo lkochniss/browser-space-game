@@ -28,7 +28,7 @@ Vision. Vision-Konzepte liegen unter `/docs/*.md` (Obsidian-Notes, DE).
 | [research.md](research.md) | Research | T-025 Wallclock-Forschungs-Framework + RESEARCH_LAB + Stub-Nodes; Tree-Erweiterungen via Folge-Tickets |
 | [factions.md](factions.md) | Faction | NPC-Faction-Foundation + Reputation-Service; aktuell nicht aktiv konsumiert |
 | [player.md](player.md) | Player | Player-Aggregat + Galaxy-Bootstrap (ClaimStartPlanet), Init-Konstanten |
-| [demo.md](demo.md) | Demo | Interactive Sandbox-CLI `app:demo:run` + Demo-Goals + Time-Travel |
+| [demo.md](demo.md) | Demo | Interactive Sandbox-CLI `app:demo:run` + Web-Startseite `/` (T-034) + Demo-Goals + Time-Travel |
 | [ADR](../adr/index.md) | (meta) | Architektur-Decisions log |
 | [dependencies.md](dependencies.md) | (meta) | Cross-Domain Dependency-Graph |
 | [glossary.md](glossary.md) | (meta) | Begriffs-Definitionen |
@@ -45,7 +45,7 @@ was implementiert ist.
 | `Battle/` | [combat.md](combat.md) |
 | `Building/` | [buildings.md](buildings.md) |
 | `Common/` | [persistence.md](persistence.md), [tick.md](tick.md) |
-| `Controller/` | leer, noch kein Web-Frontend ([Guideline](../frontend-guideline.md)) |
+| `Controller/` | Web: nur `HomeController` (Startseite `/`, siehe [demo.md](demo.md)); weitere Seiten nach [Guideline](../frontend-guideline.md) |
 | `Crew/` | [crew.md](crew.md) |
 | `DataFixtures/` | [persistence.md](persistence.md) |
 | `Demo/` | [demo.md](demo.md) |

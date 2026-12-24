@@ -9,8 +9,9 @@ description: "Ist-Stand: Demo-Sandbox (Interactive CLI)"
 ## Zweck (T-082 + T-082b + T-082c)
 
 Symfony-Console-Command `app:demo:run --env=demo` als Sandbox zum manuellen
-Üben aller bisher implementierten Game-Actions ohne Web-UI. Eigene SQLite-DB
-unter `var/demo.db`, isoliert von dev/test.
+Üben aller bisher implementierten Game-Actions. Eigene SQLite-DB unter
+`var/demo.db`, isoliert von dev/test. Die Web-Startseite (siehe unten) nutzt
+dieselbe Datei und denselben Spielstand.
 
 ## Aufruf
 
@@ -29,6 +30,23 @@ Auto-Setup: erkennt fehlendes Schema, erstellt es, seedet Faction + Player +
 Galaxy via `ClaimStartPlanetCommand`. Mit `--reset` zusätzlich Schema-Drop.
 Der Einstieg dafür ist `DemoSession` (T-198): nur sie kennt den Demo-Spieler,
 alle anderen Services bekommen die Spieler-ID.
+
+## Web-Startseite (T-034)
+
+| Route | Controller | Inhalt |
+|-------|-----------|--------|
+| `GET /` (Name `home`) | `HomeController::index` | Titel, Hinweis, Spieler-ID des Demo-Spielers |
+
+- Start mit dem eingebauten PHP-Server: `APP_ENV=demo php -S 127.0.0.1:8000 -t public`
+  (im Container siehe [HANDBOOK](../HANDBOOK.md#befehle)).
+- `APP_ENV=demo` ist Pflicht. Der Web-Einstieg kennt kein `--env`. In `dev` oder `prod` legt die
+  Startseite keinen Spielstand an und bricht mit einer `LogicException` ab (`reset()` ist nur in
+  `demo` und `test` erlaubt).
+- Die Startseite ruft `DemoSession::getOrCreatePlayer()` auf: fehlt der Spielstand, wird er wie bei der
+  Konsole angelegt (Demo-Buff inklusive).
+- Die Uhr startet bei jedem Request auf der echten Zeit, wie beim Konsolenstart.
+- Weitere Aktionen (Bauen, Forschung, Zeit vorspulen) sind im Web noch nicht gebaut. Die Regeln für
+  den Aufbau der Seiten stehen in der [Frontend-Guideline](../frontend-guideline.md).
 
 ## Demo-Buff (T-082b + T-082e)
 
@@ -127,6 +145,8 @@ globale Tick-Services in einem Schritt ausführt.
 
 - `src/Demo/Command/InteractiveDemoCommand.php` (zentraler Command, Choice-Loop, nur Menü und Ausgabe)
 - `src/Demo/Service/DemoSession.php` (T-198: Demo-Spieler, Reset, Demo-Buff, Galaxy-Content)
+- `src/Controller/HomeController.php` (T-034: Startseite `/`, nutzt `DemoSession`)
+- `templates/home/index.html.twig`, `templates/base.html.twig` (Layout)
 - `src/Tick/Service/TimeAdvanceService.php` (T-198: Zeit vorspulen, einziger Einstieg für Konsole und Web)
 - `src/GameState/Service/PlayerStatusService.php` (T-198: Status-Daten als View-Objekte)
 - `src/Demo/Service/DemoGoalChecker.php` (T-082c)

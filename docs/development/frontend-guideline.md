@@ -6,9 +6,9 @@ description: "Regeln für das Web-Frontend mit Twig und Stimulus"
 
 # Frontend-Guideline
 
-Regeln für das Web-Frontend, bevor die erste Seite entsteht. Noch nichts davon ist gebaut. Die
-Stack-Wahl (Symfony AssetMapper, Stimulus, Tailwind) ist ein Vorschlag aus den Tickets und wird im
-Refinement entschieden.
+Regeln für das Web-Frontend. Gebaut ist bisher nur die Startseite (`HomeController`, Layout
+`templates/base.html.twig`, Flash-Partial). Die Stack-Wahl (Symfony AssetMapper, Stimulus, Tailwind)
+ist noch nicht eingerichtet. Sie ist ein Vorschlag aus den Tickets und wird im Refinement entschieden.
 
 ## Grundsätze
 
