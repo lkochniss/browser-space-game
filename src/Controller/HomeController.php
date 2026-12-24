@@ -11,7 +11,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * T-034: Startseite der Web-Demo. Nutzt denselben Spielstand wie die Konsole.
+ * T-034, T-045: Startseite der Web-Demo mit dem Status aller Planeten. Nutzt denselben
+ * Spielstand und denselben Status-Service wie die Konsole.
  */
 final class HomeController extends AbstractController
 {
@@ -20,9 +21,6 @@ final class HomeController extends AbstractController
     {
         $status = $statusService->getStatus($demoSession->getOrCreatePlayer()->getId());
 
-        return $this->render('home/index.html.twig', [
-            'playerId' => $status->playerId,
-            'planets' => $status->planets,
-        ]);
+        return $this->render('home/index.html.twig', ['status' => $status]);
     }
 }

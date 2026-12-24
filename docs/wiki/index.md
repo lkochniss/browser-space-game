@@ -19,6 +19,13 @@ In Obsidian diesen Ordner (`docs/wiki`) als Vault öffnen. Die Notizen lagen fr�
 Die Notizen sind zum großen Teil Konzept und beschreiben nicht durchgehend, was implementiert ist.
 Die bekannten Lücken und Widersprüche stehen in den Wiki-Tickets im [Ticket-Index](../specs/index.md).
 
+## Web-Demo
+
+Die Startseite zeigt den Stand aller eigenen Planeten: Rohstoffe und Lager, Bevölkerung, Strom, Gebäude mit
+Stufe und Fertigstellung, Bauschlange und Bauplätze. Sie zeigt denselben Spielstand wie die Konsole.
+Handeln (Bauen, Forschen, Zeit vorspulen) geht im Web noch nicht (**geplant**). Die Seite lädt nicht von
+selbst neu.
+
 ## Einstiege
 
 [[Planet]] · [[Gebäude]] · [[Bevölkerung]] · [[Rohstoff]] · [[Lager]] · [[Erzeugnis]] · [[Raumschiff]] · [[Flotte]] · [[POI]] · [[Erkundung]] · [[Forschung]] · [[Tick]] · [[Spielzeit]]

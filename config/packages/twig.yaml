@@ -1,5 +1,9 @@
 twig:
     file_name_pattern: '*.twig'
+    # T-045: Zeitangaben im Web an einer Stelle.
+    date:
+        format: 'd.m.Y H:i:s T'
+        timezone: 'Europe/Berlin'
 
 when@test:
     twig:

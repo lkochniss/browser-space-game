@@ -55,11 +55,25 @@ Neuaufbau). `--reset` liest den alten Spielstand nicht und funktioniert deshalb 
 Die Meldung nennt die fehlenden Tabellen bzw. Spalten und den `--reset`-Befehl, im Web erscheint sie als
 Fehlerseite. Geprüft wird nur, ob gemappte Tabellen und Spalten vorhanden sind, nicht Typen oder Indizes.
 
-## Web-Startseite (T-034)
+## Web-Startseite (T-034, T-045)
 
 | Route | Controller | Inhalt |
 |-------|-----------|--------|
-| `GET /` (Name `home`) | `HomeController::index` | Titel, Hinweis, Spieler-ID des Demo-Spielers, [Versorgungswarnungen](population.md#versorgungswarnung-t-259) je Planet |
+| `GET /` (Name `home`) | `HomeController::index` | Statusseite: Planetenzahl/-Cap, Spielzeit, Spieler-ID, darunter alle Planeten |
+
+Je Planet eine Karte (`templates/home/_planet.html.twig`): Typ und Größe,
+[Versorgungswarnungen](population.md#versorgungswarnung-t-259), Bevölkerung (gesamt/Cap, gebunden), Strom
+(Hinweis mit Prozent bei Mangel), Bauschlange, Bauplätze, Rohstoffe mit Bestand und Lagergrenze (vorhandene
+oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit Stufe und Fertigstellung
+(`fertig`, `Neubau`/`Ausbau fertig am ...`, `Abriss bis ...`).
+
+- Alle Werte kommen aus `PlayerStatusService` (`PlayerStatus`), das Template rechnet keine Spielregel nach.
+  Werte sind über `data-*`-Attribute auswählbar (`tests/Controller/StatusPageTest.php`).
+- Deutsche Anzeigenamen: `getLabel()` an `ResourceType`, `BuildingType`, `PlanetType`, `PlanetSize`,
+  `StorageKind`. Die Konsole zeigt weiter die Enum-Werte.
+- Zeiten: Format und Zeitzone (`Europe/Berlin`, mit Kürzel) stehen in `config/packages/twig.yaml`. Die
+  Konsole zeigt Zeiten in der PHP-Zeitzone, im Container also UTC.
+- Kein Auto-Refresh: neu laden zeigt den neuen Stand.
 
 - Start mit dem eingebauten PHP-Server: `APP_ENV=demo php -S 127.0.0.1:8000 -t public public/index.php`
   (im Container siehe [HANDBOOK](../HANDBOOK.md#befehle)).

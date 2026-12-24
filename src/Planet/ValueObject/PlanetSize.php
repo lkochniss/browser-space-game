@@ -54,4 +54,16 @@ enum PlanetSize: string
             self::HUGE => 10,
         };
     }
+
+    /** T-045: Anzeigename im Web. Ohne `default`: ein neuer Fall braucht einen Namen. */
+    public function getLabel(): string
+    {
+        return match ($this) {
+            self::TINY   => 'winzig',
+            self::SMALL  => 'klein',
+            self::MEDIUM => 'mittel',
+            self::LARGE  => 'groß',
+            self::HUGE   => 'riesig',
+        };
+    }
 }

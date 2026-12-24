@@ -1,0 +1,113 @@
+{# T-045: Ein Planet aus `PlanetStatus`. Nur Anzeige, keine Spielregel. #}
+<section class="card space-y-4" data-planet="{{ planet.id }}">
+    <div>
+        <h2>{{ planet.systemName ?? 'Unbekanntes System' }}</h2>
+        <p class="text-sm text-muted">{{ planet.type.label }}, {{ planet.size.label }}</p>
+    </div>
+
+    {% for warning in planet.supplyWarnings %}
+        {% set good = warning.resource.label %}
+        {% set where = 'Planet ' ~ planet.id ~ ' in ' ~ (planet.systemName ?? '<no-system>') %}
+        {% if warning.ticksLeft is not null %}
+            <p class="notice notice-warning" data-supply-warning="{{ warning.resource.value }}" data-warning-kind="stock">WARNUNG {{ good }} ({{ where }}): Vorrat und Produktion reichen noch {{ warning.ticksLeft }} Ticks.</p>
+        {% endif %}
+        {% if warning.capNotCovered %}
+            <p class="notice notice-warning" data-supply-warning="{{ warning.resource.value }}" data-warning-kind="cap">WARNUNG {{ good }} ({{ where }}): Die fertigen Versorger reichen nicht für die HUB-Grenze.</p>
+        {% endif %}
+    {% endfor %}
+
+    <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div>
+            <dt class="text-sm text-muted">Bevölkerung</dt>
+            <dd><span data-population-total>{{ planet.populationTotal }}</span>/<span data-population-cap>{{ planet.populationCap }}</span></dd>
+            <dd class="text-sm text-muted">gebunden: <span data-population-assigned>{{ planet.populationAssigned }}</span></dd>
+        </div>
+        <div>
+            <dt class="text-sm text-muted">Strom (erzeugt/Bedarf)</dt>
+            <dd><span data-power-produced>{{ planet.powerProduced }}</span>/<span data-power-consumed>{{ planet.powerConsumed }}</span></dd>
+            {% if planet.powerLow %}
+                <dd class="text-sm text-warning" data-power-low>Strommangel: Produktion bei {{ (planet.powerRatio * 100)|round(0, 'floor') }} %</dd>
+            {% endif %}
+        </div>
+        <div>
+            <dt class="text-sm text-muted">Bauschlange</dt>
+            <dd><span data-queue-used>{{ planet.buildQueueUsed }}</span>/<span data-queue-cap>{{ planet.buildQueueCap }}</span></dd>
+        </div>
+        <div>
+            <dt class="text-sm text-muted">Bauplätze</dt>
+            <dd><span data-slots-used>{{ planet.buildingSlotsUsed }}</span>/<span data-slots-cap>{{ planet.buildingSlotCap }}</span></dd>
+        </div>
+    </dl>
+
+    <div class="overflow-x-auto">
+        <table>
+            <caption class="text-left font-semibold">Rohstoffe</caption>
+            <thead>
+                <tr><th scope="col">Rohstoff</th><th scope="col">Bestand</th><th scope="col">Grenze</th></tr>
+            </thead>
+            <tbody>
+                {# Wie in der Konsole: vorhandene Rohstoffe und selbst gesetzte Grenzen. #}
+                {% for limit in planet.storageLimits %}
+                    {% if limit.custom or planet.resources[limit.resource.value] is defined %}
+                        <tr data-resource="{{ limit.resource.value }}">
+                            <th scope="row">{{ limit.resource.label }}</th>
+                            <td data-amount>{{ limit.amount }}</td>
+                            <td data-limit>{{ limit.limit }}</td>
+                        </tr>
+                    {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table>
+            <caption class="text-left font-semibold">Lager</caption>
+            <thead>
+                <tr><th scope="col">Lagerart</th><th scope="col">Belegt (m³)</th><th scope="col">Platz (m³)</th></tr>
+            </thead>
+            <tbody>
+                {% for storage in planet.storages %}
+                    <tr data-storage="{{ storage.kind.value }}">
+                        <th scope="row">{{ storage.kind.label }}</th>
+                        <td data-used>{{ storage.used }}</td>
+                        <td data-capacity>{{ storage.capacity }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table>
+            <caption class="text-left font-semibold">Gebäude</caption>
+            <thead>
+                <tr><th scope="col">Gebäude</th><th scope="col">Stufe</th><th scope="col">Fertigstellung</th></tr>
+            </thead>
+            <tbody>
+                {% for building in planet.buildings %}
+                    <tr data-building="{{ building.id }}">
+                        <th scope="row">
+                            <span data-name>{{ building.type.label }}</span>
+                            {% for kind in building.storageKinds %}
+                                <span class="block text-muted">{{ kind.label }}</span>
+                            {% endfor %}
+                        </th>
+                        <td data-level>{{ building.level }}</td>
+                        <td data-state>
+                            {% if building.demolishAt is not null %}
+                                Abriss bis {{ building.demolishAt|date }}
+                            {% elseif building.ready %}
+                                fertig
+                            {% else %}
+                                {{ building.level > 1 ? 'Ausbau' : 'Neubau' }} fertig am {{ building.finishedAt|date }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="3">Noch keine Gebäude.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>

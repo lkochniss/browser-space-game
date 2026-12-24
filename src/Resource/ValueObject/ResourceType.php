@@ -92,4 +92,35 @@ enum ResourceType: string
             self::SHIELD_MODULE => StorageKind::WAREHOUSE,
         };
     }
+
+    /** T-045: Anzeigename im Web. Ohne `default`: ein neuer Fall braucht einen Namen. */
+    public function getLabel(): string
+    {
+        return match ($this) {
+            self::IRON_ORE      => 'Eisenerz',
+            self::COAL          => 'Kohle',
+            self::COPPER_ORE    => 'Kupfererz',
+            self::SILICON       => 'Silizium',
+            self::ALUMINUM_ORE  => 'Aluminiumerz',
+            self::TITANIUM_ORE  => 'Titanerz',
+            self::URANIUM_ORE   => 'Uranerz',
+            self::PLASTIC_RESIN => 'Kunstharz',
+            self::TRITIUM_ORE   => 'Tritiumerz',
+            self::WATER         => 'Wasser',
+            self::FOOD          => 'Nahrung',
+            self::OXYGEN        => 'Sauerstoff',
+            self::IRON_BAR      => 'Eisenbarren',
+            self::ALUMINUM_BAR  => 'Aluminiumbarren',
+            self::COPPER_BAR    => 'Kupferbarren',
+            self::TITANIUM_BAR  => 'Titanbarren',
+            self::STEEL         => 'Stahl',
+            self::CHIP          => 'Chip',
+            self::COMPOSITE     => 'Verbundstoff',
+            self::HULL_PLATE    => 'Rumpfplatte',
+            self::SHIELD_MODULE => 'Schildmodul',
+            self::DEBRIS_LOW    => 'Trümmer (gering)',
+            self::DEBRIS_MEDIUM => 'Trümmer (mittel)',
+            self::DEBRIS_HIGH   => 'Trümmer (hoch)',
+        };
+    }
 }

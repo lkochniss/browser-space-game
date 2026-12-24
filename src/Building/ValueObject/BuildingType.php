@@ -311,4 +311,50 @@ enum BuildingType: string
             throw InvalidStorageKindException::notSupported($this);
         }
     }
+
+    /** T-045: Anzeigename im Web. Ohne `default`: ein neuer Fall braucht einen Namen. */
+    public function getLabel(): string
+    {
+        return match ($this) {
+            self::IRON_MINE             => 'Eisenmine',
+            self::COAL_MINE             => 'Kohlemine',
+            self::COPPER_MINE           => 'Kupfermine',
+            self::SILICON_MINE          => 'Siliziummine',
+            self::ALUMINUM_MINE         => 'Aluminiummine',
+            self::TITANIUM_MINE         => 'Titanmine',
+            self::URANIUM_MINE          => 'Uranmine',
+            self::HQ                    => 'Hauptquartier',
+            self::HUB                   => 'Hub',
+            self::IRON_SMELTER          => 'Eisenhütte',
+            self::SHIPYARD              => 'Raumwerft',
+            self::PROBE_LAB             => 'Sondenlabor',
+            self::RECYCLING_PLANT       => 'Recycling-Anlage',
+            self::TELESCOPE             => 'Teleskop',
+            self::RESEARCH_LAB          => 'Forschungslabor',
+            self::DEPOT                 => 'Depot',
+            self::WATER_RECLAIMER       => 'Wasseraufbereitung',
+            self::AGRI_DOME             => 'Agrarkuppel',
+            self::ATMOSPHERIC_PROCESSOR => 'Atmosphärenprozessor',
+            self::CONSTRUCTION_YARD     => 'Bauhof',
+            self::HOSPITAL              => 'Krankenhaus',
+            self::CULTURAL_CENTER       => 'Kulturzentrum',
+            self::TEMPLE                => 'Tempel',
+            self::PLASTIC_RESIN_MINE    => 'Kunstharzmine',
+            self::TRITIUM_MINE          => 'Tritiummine',
+            self::ALUMINUM_REFINERY     => 'Aluminiumraffinerie',
+            self::COPPER_REFINERY       => 'Kupferraffinerie',
+            self::TITANIUM_REFINERY     => 'Titanraffinerie',
+            self::STEEL_SMELTER         => 'Stahlwerk',
+            self::CHIP_FAB              => 'Chipfabrik',
+            self::COMPOSITE_PLANT       => 'Verbundstoffwerk',
+            self::HULL_FOUNDRY          => 'Rumpfgießerei',
+            self::SHIELD_ASSEMBLER      => 'Schildwerk',
+            self::ACADEMY               => 'Akademie',
+            self::OFFICER_QUARTERS      => 'Offiziersquartier',
+            self::PLANETARY_SHIELD      => 'Planetenschild',
+            self::DEFENSE_TURRET        => 'Geschützturm',
+            self::SENSOR_ARRAY          => 'Sensorphalanx',
+            self::AA_BATTERY            => 'Flugabwehrbatterie',
+        };
+    }
 }

@@ -183,4 +183,18 @@ enum PlanetType: string
 
         return 0.0;
     }
+
+    /** T-045: Anzeigename im Web. Ohne `default`: ein neuer Fall braucht einen Namen. */
+    public function getLabel(): string
+    {
+        return match ($this) {
+            self::TERRAN    => 'Erdähnlich',
+            self::BARREN    => 'Karg',
+            self::ICE       => 'Eiswelt',
+            self::GAS_GIANT => 'Gasriese',
+            self::OCEAN     => 'Ozeanwelt',
+            self::VOLCANIC  => 'Vulkanwelt',
+            self::DESERT    => 'Wüstenwelt',
+        };
+    }
 }
