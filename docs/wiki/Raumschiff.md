@@ -10,7 +10,7 @@ Der volle Tank bestimmt die Reichweite:
 | Großer Transporter | 192 Ticks |
 | Alle anderen | 96 Ticks |
 
-Beim Abflug wird der Tank aus dem Lager des Planeten gefüllt, aber nur auf deinen eigenen Planeten. Ist zu wenig da, wird er nur zum Teil gefüllt. Reicht das nicht für den Flug, startet das Schiff nicht, und du erfährst, was fehlt. Angebrochene Ticks zählen voll. Ein Flug im eigenen [[Sonnensystem]] kostet 2 bis 4 Ticks, der Tank reicht also auch für den Rückweg von einer Kolonie ohne Vorräte.
+Beim Abflug wird der Tank aus dem Lager des Planeten gefüllt, aber nur auf deinen eigenen Planeten. Ist zu wenig da, wird er nur zum Teil gefüllt. Reicht das nicht für den Flug, startet das Schiff nicht, und du erfährst, was fehlt. Angebrochene Ticks zählen voll. Ein Flug im eigenen [[Sonnensystem]] kostet 2 bis 4 Ticks, ein gut gefüllter Tank reicht also auch für den Rückweg von einer Kolonie ohne Vorräte.
 
 Weiter entfernte Ziele erreichst du mit Zwischenstopps auf eigenen Planeten. Auf fremden und freien Planeten kannst du nicht tanken. Ein Flug dorthin startet deshalb nur, wenn der Tank auch für den Heimweg zu deinem nächsten Planeten reicht.
 

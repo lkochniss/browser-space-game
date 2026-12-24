@@ -173,3 +173,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 286 | sonnet | qa | pitfall | - | RefinementRecipe.inputs zählen je erzeugter Einheit, nicht je outputAmount. |
 | 2026-12-24 | 287 | sonnet | dev | fit | - | hard: Bewegung, Bergung, Routen, Vorschau, Konsole, alte Stände greifen ineinander |
 | 2026-12-24 | 287 | sonnet | dev | pitfall | - | Rückflugreserve mit dem Tempo des langsamsten Schiffs der Flotte rechnen; Routen vor dem Laden prüfen. |
+| 2026-12-24 | 287 | sonnet | qa | pitfall | - | TradeRouteProcessor hängt nicht im Welt-Tick; Routen laufen im Spiel nie. |
