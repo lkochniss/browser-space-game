@@ -62,6 +62,10 @@ Werden im Refinement festgelegt.
 
 `Ready`
 
+## Learnings
+
+- 2026-12-24 · dev · pitfall · Forschung war ohne Demo-Buff unerreichbar (T-251); ResourceProductionProcessor braucht zu jedem Vorkommen eine Bestandszeile.
+
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft

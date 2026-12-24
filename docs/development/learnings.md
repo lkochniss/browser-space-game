@@ -47,3 +47,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 231 | sonnet | dev | aha | Planet | total > cap ist jetzt ein gültiger Zustand: cap - total immer mit max(0, …). |
 | 2026-12-24 | 231 | sonnet | dev | pitfall | Planet | UnloadCargoCommandService entlädt alle Personen, auch wenn grow() nur einen Teil nimmt: sie gehen verloren. |
 | 2026-12-24 | 231 | sonnet | dev | fit | Planet | right: grow neben setCap |
+| 2026-12-24 | 222 | sonnet | dev | pitfall | Player | Forschung war ohne Demo-Buff unerreichbar (T-251); ResourceProductionProcessor braucht zu jedem Vorkommen eine Bestandszeile. |

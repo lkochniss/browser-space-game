@@ -38,6 +38,7 @@ None
 - [ ] Nicht erreichbare Ziele werden namentlich gemeldet
 - [ ] Geprüfte Sackgassen: Strom null, Bevölkerung null, Rohstoff erschöpft, Lager voll mit dem falschen Gut, Slots voll
 - [ ] Jede Sackgasse hat einen Ausweg oder ein Bug-Ticket
+- [ ] Bei Bevölkerung 0 gibt es einen Ausweg (Test)
 
 ## Manual Verification
 

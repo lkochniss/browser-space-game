@@ -1,0 +1,75 @@
+---
+title: "Forschung ist vom echten Start aus unerreichbar"
+date: 2026-12-24
+description: "Das Forschungslabor braucht Silizium und Kupfer, deren Minen erst durch Forschung freigeschaltet werden."
+---
+
+# 251 — Forschung ist vom echten Start aus unerreichbar
+
+## Type, Epic, Domain
+
+- **Type**: Bug
+- **Epic**: None
+- **Domain**: None
+- **Blocked By**: None
+- **Dev Model**: sonnet
+
+## Summary
+
+Ohne Demo-Guthaben kann man nie forschen: `RESEARCH_LAB` kostet Eisen, Silizium und Kupfer, die Minen für Silizium und Kupfer brauchen Forschung.
+
+## Repro Steps
+
+1. Startplanet ohne Demo-Buff claimen.
+2. Forschungslabor bauen: Silizium und Kupfer fehlen und sind nicht beschaffbar.
+
+## Expected vs Actual
+
+Erwartet: Forschung ist vom Start aus erreichbar. Tatsächlich: unerreichbar.
+
+## Root Cause
+
+Kosten des Labors gegen die Freischaltung der Minen (`basic_mining`, `advanced_mining`).
+
+## Decisions
+
+### 2026-12-24 · Labor nur aus Eisen
+
+Das erste Forschungslabor kostet nur Eisen. Verworfen: Startvorrat an Kupfer und Silizium; Minen ohne Forschung. (User)
+
+## Open Questions
+
+None
+
+## Acceptance Criteria
+
+- [ ] Stufe 1 des Forschungslabors kostet ausschließlich Eisen (Test)
+- [ ] Vom Start ohne Demo-Guthaben aus lässt sich mit Spielaktionen und Ticks das Labor bauen und `basic_mining` erforschen (Test, schlägt ohne Fix fehl)
+- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben die Kosten
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+
+## Fixtures Needed
+
+Frischer Claim ohne Demo-Buff.
+
+## Status
+
+`Ready`
+
+## Progress Log
+
+- 2026-12-24 11:22 · created as Draft
+- 2026-12-24 11:22 · Draft → Ready · user: lab costs only iron
