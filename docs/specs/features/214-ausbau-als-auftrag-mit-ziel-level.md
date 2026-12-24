@@ -73,9 +73,16 @@ Planet mit je einem Gebäude im Ausbau (Stufe 3 auf 4, damit alte, neue und kein
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-24 · dev · pitfall · BuildingType::getPowerProduction(0) liefert beim HUB 50: Stufe 0 in Summen überspringen. getBuildings()->first() ist der HUB.
+- 2026-12-24 · dev · pitfall · Die Expansions-Kettenprüfung lebte davon, dass Hungertote gebundene Arbeiter freigaben; 'Ship not found' heißt Schiff verhungert.
+- 2026-12-24 · dev · fit · right: mechanisch, Kettenprüfung neu
+
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
 - 2026-12-24 13:09 · Draft → Ready · refined with user: cancel refunds half
 - 2026-12-24 14:04 · base 01381f9
 - 2026-12-24 14:04 · Ready → In Progress · delivery started
+- 2026-12-24 14:15 · dev done: effective level everywhere, HUB chain test

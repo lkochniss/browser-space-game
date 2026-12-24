@@ -113,3 +113,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 227 | sonnet | tester | fit | Planet | right: Grenzfälle |
 | 2026-12-24 | 227 | sonnet | qa | gap | Planet | Beim Schließen eines Bugs die Referenz nach dem Symptom durchsuchen ('Bekannte Lücke'). transfer() lässt Überlauf beim Ziel verfallen. |
 | 2026-12-24 | 227 | sonnet | qa | fit | Planet | right: enger Fix |
+| 2026-12-24 | 214 | sonnet | dev | pitfall | Building | BuildingType::getPowerProduction(0) liefert beim HUB 50: Stufe 0 in Summen überspringen. getBuildings()->first() ist der HUB. |
+| 2026-12-24 | 214 | sonnet | dev | pitfall | Building | Die Expansions-Kettenprüfung lebte davon, dass Hungertote gebundene Arbeiter freigaben; 'Ship not found' heißt Schiff verhungert. |
+| 2026-12-24 | 214 | sonnet | dev | fit | Building | right: mechanisch, Kettenprüfung neu |
