@@ -24,11 +24,13 @@ Jeder Service rechnet selbst. Daraus folgen E2, E6 und B4. Siehe [Architektur-Re
 
 ## Decisions
 
-Noch keine, wird im Refinement entschieden.
+### 2026-12-24 · Lager voll
+
+Überschuss verfällt, mit Hinweis. Die Grenze gilt überall, auch beim Entladen, Recycling und bei Erstattungen. Verworfen: Produktion pausiert; Überlaufen erlaubt. (User)
 
 ## Open Questions
 
-- Was passiert mit Überschuss, wenn das Lager voll ist (Erstattung, Recycling)? Empfehlung: verfällt, mit Hinweis.
+None
 
 ## Acceptance Criteria
 
@@ -58,8 +60,9 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`Draft`
+`Ready`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
+- 2026-12-24 10:58 · Draft → Ready · refined with user: integrity rules

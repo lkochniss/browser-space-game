@@ -24,11 +24,13 @@ Der echte Start ist unspielbar (B1). Siehe [Architektur-Review](../../developmen
 
 ## Decisions
 
-Noch keine, wird im Refinement entschieden.
+### 2026-12-24 · Keine Sackgassen
+
+Ein Spieler kann sich nie dauerhaft festfahren, es gibt immer einen Ausweg (Abreißen, Verwerfen). Wird automatisch getestet. Verworfen: Festfahren mit Warnung oder ohne. (User)
 
 ## Open Questions
 
-- Darf man sich selbst festfahren (z. B. Lager falsch füllen)? Empfehlung: nein, es gibt immer einen Ausweg (Abreißen, Verwerfen).
+None
 
 ## Acceptance Criteria
 
@@ -58,8 +60,9 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`Draft`
+`Blocked`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
+- 2026-12-24 10:58 · Draft → Blocked

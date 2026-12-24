@@ -24,11 +24,13 @@ Nachgestellt: Claim ohne Demo-Buff, 50 Ticks später Bevölkerung 0 und Eisen 0.
 
 ## Decisions
 
-Noch keine, wird im Refinement entschieden.
+### 2026-12-24 · Startausstattung
+
+Ein fertiger HUB, ein kleines Kohlevorkommen und Startbestand für die drei Versorgungsgebäude; danach baut der Spieler selbst. Verworfen: fertige Grundbasis; nur Rohstoffe. (User)
 
 ## Open Questions
 
-- Was bekommt ein Startplanet? Empfehlung: ein fertiger HUB, kleines Kohle-Deposit, Startbestand für die drei Versorgungsgebäude.
+None
 
 ## Acceptance Criteria
 
@@ -58,8 +60,9 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`Draft`
+`Ready`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
+- 2026-12-24 10:58 · Draft → Ready · refined with user: integrity rules
