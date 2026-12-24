@@ -66,6 +66,20 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
     }
 
     /**
+     * T-264: Je ein Versorger trägt etwa 100 Einwohner.
+     */
+    public function test_one_water_reclaimer_and_one_farm_carry_90_inhabitants_after_1000_ticks(): void
+    {
+        $player = $this->claimFreshPlayer();
+        $this->build($player, BuildingType::WATER_RECLAIMER);
+        $this->build($player, BuildingType::AGRI_DOME);
+
+        $this->tick($this->reload($player), 1000);
+
+        self::assertGreaterThanOrEqual(90, $this->planet($this->reload($player))->getPopulation()->getTotal());
+    }
+
+    /**
      * T-214: Der Start-HUB ist die einzige Stromquelle. Sein Ausbau darf weder Strom noch
      * Versorgung abstellen, sonst verhungert die Kolonie.
      */

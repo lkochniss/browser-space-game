@@ -12,10 +12,10 @@ use App\Resource\ValueObject\ResourceType;
  *
  * Mapping:
  *   WATER_RECLAIMER       → +10 WATER pro Tick × Level
- *   AGRI_DOME             → +6 FOOD pro Tick × Level
+ *   AGRI_DOME             → +12 FOOD pro Tick × Level
  *   ATMOSPHERIC_PROCESSOR → +6 OXYGEN pro Tick × Level
  *
- * Verbrauch zur Referenz: 50 Pop × 0.1 = 5 W/F per Tick. L1 deckt + kleiner Surplus.
+ * Verbrauch zur Referenz: 100 Pop × 0.1 = 10 W/F per Tick. L1 Wasser deckt das genau, L1 Nahrung mit Surplus (T-264).
  */
 class RenewableProductionConfig
 {
@@ -26,7 +26,7 @@ class RenewableProductionConfig
     {
         return [
             ['building' => BuildingType::WATER_RECLAIMER, 'resource' => ResourceType::WATER, 'baseRate' => 10],
-            ['building' => BuildingType::AGRI_DOME, 'resource' => ResourceType::FOOD, 'baseRate' => 6],
+            ['building' => BuildingType::AGRI_DOME, 'resource' => ResourceType::FOOD, 'baseRate' => 12],
             ['building' => BuildingType::ATMOSPHERIC_PROCESSOR, 'resource' => ResourceType::OXYGEN, 'baseRate' => 6],
         ];
     }

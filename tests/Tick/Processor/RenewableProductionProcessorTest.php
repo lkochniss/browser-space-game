@@ -92,7 +92,19 @@ final class RenewableProductionProcessorTest extends TestCase
         $processor = new RenewableProductionProcessor(new RenewableProductionConfig());
         $processor->process($planet, new DateTimeImmutable('now'));
 
-        // L2 × 6 = 12 FOOD
+        // L2 × 12 = 24 FOOD
+        self::assertSame(24, $planet->getResource(ResourceType::FOOD)->getAmount());
+    }
+
+    /**
+     * T-264: Stufe 1 ohne Boni.
+     */
+    public function test_agri_dome_l1_produces_12_food(): void
+    {
+        $planet = $this->makePlanet(initialFood: 0, agriDomeLevel: 1);
+        $processor = new RenewableProductionProcessor(new RenewableProductionConfig());
+        $processor->process($planet, new DateTimeImmutable('now'));
+
         self::assertSame(12, $planet->getResource(ResourceType::FOOD)->getAmount());
     }
 

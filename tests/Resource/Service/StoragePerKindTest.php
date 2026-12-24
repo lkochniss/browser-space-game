@@ -75,7 +75,7 @@ final class StoragePerKindTest extends TestCase
         (new RenewableProductionProcessor(new RenewableProductionConfig()))->process($planet, $this->now());
 
         self::assertSame(10, $this->amount($planet, ResourceType::WATER));
-        self::assertSame(6, $this->amount($planet, ResourceType::FOOD));
+        self::assertSame(12, $this->amount($planet, ResourceType::FOOD));
         self::assertSame(6, $this->amount($planet, ResourceType::OXYGEN));
         self::assertSame(2500, $this->amount($planet, ResourceType::IRON_ORE));
     }
@@ -148,7 +148,7 @@ final class StoragePerKindTest extends TestCase
 
         self::assertSame(1000, $this->amount($planet, ResourceType::WATER));
         // Die Grenze gilt nur für den einen Rohstoff
-        self::assertSame(6, $this->amount($planet, ResourceType::FOOD));
+        self::assertSame(12, $this->amount($planet, ResourceType::FOOD));
     }
 
     public function test_recycling_credits_above_the_resource_limit(): void

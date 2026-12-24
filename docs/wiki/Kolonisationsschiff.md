@@ -6,7 +6,7 @@ Die Siedler nehmen [[Wasser]] und [[Nahrung]] für 96 [[Tick]]s aus dem Lager de
 
 Dazu kommt das Baumaterial für einen [[Hub]], einen Wasseraufbereiter und eine Agrarkuppel: 250 [[Eisenerz]] und 25 [[Kohle]]. Fehlt etwas, startet die Besiedlung nicht und das Schiff bleibt erhalten.
 
-Baue die drei Gebäude gleich nach der Ankunft. Der Hub liefert den Strom. Mit nur einer Agrarkuppel schrumpft die Kolonie später wieder, auf etwa 60 Einwohner (auf Planeten mit höherem Nahrungsverbrauch auf 40 bis 50). Für mehr braucht sie weitere Farmen.
+Baue die drei Gebäude gleich nach der Ankunft. Der Hub liefert den Strom. Mit nur je einem Versorger trägt die Kolonie etwa 100 Einwohner, je nach Planetentyp etwa 65 bis 120. Wächst sie darüber hinaus, schrumpft sie später wieder. Für mehr braucht sie weitere Versorger.
 
 Rohstoffe an Bord gehen beim Besiedeln verloren. Lade sie vorher aus.
 

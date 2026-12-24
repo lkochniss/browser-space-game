@@ -101,7 +101,7 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
 - Die Kupfermine braucht `basic_mining`, die Siliziummine `advanced_mining`. Damit ist `RESEARCH_LAB` L2
   (400 IRON_ORE, 200 SILICON, 100 COPPER_ORE) vom Start aus erreichbar (T-252).
 - Die Vorkommen reichen für Jahre (T-255) und sind im Einstieg kein Engpass.
-- **Bekannte Lücke:** Der Weg ist eng. Er braucht zwei Wasser- und zwei Nahrungsgebäude. Ein Depot ist
+- **Bekannte Lücke:** Der Weg ist eng. Nachgespielt ist er mit zwei Wasser- und zwei Nahrungsgebäuden. Ein Depot ist
   nicht nötig: Wasser und Nahrung haben eigene Lager (T-257), und jedes Erz füllt höchstens
   16 % des Schüttgutlagers (sechs Vorkommen, T-262) ([Grenze je Rohstoff](buildings.md#grenze-je-rohstoff)). Dort pausiert die Mine,
   das Vorkommen bleibt erhalten (T-213).

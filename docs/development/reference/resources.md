@@ -113,11 +113,13 @@ hergestellt (statt Mining-Deposits). `RenewableProductionProcessor` iteriert:
 | Building | Resource | Base-Rate (per Tick × Level) |
 |----------|----------|------------------------------|
 | `WATER_RECLAIMER` | WATER | +10 |
-| `AGRI_DOME` | FOOD | +6 |
+| `AGRI_DOME` | FOOD | +12 |
 | `ATMOSPHERIC_PROCESSOR` | OXYGEN | +6 |
 
 Bei vollem Lager pausiert die Erzeugung (T-213). Tier-0 (kein Research-Lock —
-sind Lebenserhaltung). Verbrauchs-Referenz: 50 Pop × 0.1 = 5 W/F per Tick.
+sind Lebenserhaltung). Verbrauchs-Referenz: 100 Pop × 0.1 = 10 W/F per Tick.
+Auf einem Terran-Planeten tragen je ein Versorger Stufe 1 rund 100 Einwohner, begrenzt durch das Wasser (T-264).
+`ResourceProductionConfig` führt eigene Werte für WATER und FOOD, die hier nicht wirken.
 
 ## Tick-Reihenfolge
 

@@ -207,7 +207,8 @@ Aktiv-Salvage Polymorph (T-021):
   Wasseraufbereiter und Agrarkuppel aus `BuildingCostConfig` (heute 250 Eisenerz, 25 Kohle). Die drei sind
   ohne Forschung baubar, belegen 3 Bauplätze und 3 Plätze der Bauschleife und binden 15 Einwohner; der HUB
   liefert den Strom. Eine Stufe 1 trägt das Wachstum bis zum neuen Limit (200) nicht: die Bevölkerung
-  schrumpft auf das, was die Agrarkuppel ernährt (6 je Tick, also 60, bei Verbrauchsfaktor 1.5 40)
+  schrumpft auf das, was der knappere Versorger ernährt (Wasser 10, Nahrung 12 je Tick, geteilt durch
+  0.1 × Verbrauchsfaktor: Terran 100, je nach Typ rund 66 bis 120)
 
 ## Domain-Exceptions
 
