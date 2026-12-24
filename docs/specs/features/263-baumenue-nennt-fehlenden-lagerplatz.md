@@ -59,9 +59,11 @@ Planet mit Grundlager; Bau mit 1000 Eisenbarren.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-24 13:13 · created as Draft
 - 2026-12-24 13:13 · Draft → Ready · user asked for the ticket
+- 2026-12-24 16:30 · base 3f90a2b
+- 2026-12-24 16:30 · Ready → In Progress · delivery started, lean mode
