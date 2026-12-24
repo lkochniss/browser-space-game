@@ -115,6 +115,19 @@ Fehlerseite. Geprüft wird nur, ob gemappte Tabellen und Spalten vorhanden sind,
 | **Forschung** (T-025) | Cost+Duration-Preview je Node; ein laufendes Research mit ETA; bei Abschluss Level++ |
 | Reset Demo | Drop+Recreate Schema + Re-Seed (+ Log-Backup `.bak`) |
 
+## Fehler in einer Aktion (T-242)
+
+Wirft eine Menü-Aktion, zeigt die Konsole `Error: <Meldung>`, verwirft alle nicht gespeicherten
+Änderungen und läuft weiter. Verworfen wird mit `EntityManager::clear()`; ist der EntityManager nach
+einem Rollback (`wrapInTransaction`, z. B. im Tick) geschlossen, mit `ManagerRegistry::resetManager()`.
+Wer im Command ein Entity über die Aktion hinaus hält, muss es danach neu laden.
+
+Bereits Gespeichertes bleibt: frühere `flush()`-Aufrufe derselben Aktion und der Uhr-Offset der
+`StoredClock` (sofort per DBAL geschrieben, auch wenn der folgende Tick scheitert).
+
+Fachliche Ablehnungen sind `DomainException` und Klassen unter `App\…\Exception\`. Alles andere gilt
+als unerwartet und zeigt zusätzlich `<Klasse> in <Datei>:<Zeile>`, auch im Feld `error` des Action-Logs.
+
 ## Demo-Goals (T-082c)
 
 6 fixe Mini-Quests, stateless on-demand check:

@@ -79,6 +79,9 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Process\Process;
 use Throwable;
+use Doctrine\Persistence\ManagerRegistry;
+use Doctrine\ORM\EntityManagerInterface;
+use DomainException;
 
 /**
  * T-082 Interactive Demo-CLI.
@@ -144,6 +147,7 @@ class InteractiveDemoCommand extends Command
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
         private readonly StorageShortfallService $storageShortfalls,
+        private readonly ManagerRegistry $doctrine,
     ) {
         parent::__construct();
     }
@@ -245,7 +249,14 @@ class InteractiveDemoCommand extends Command
                 };
             } catch (Throwable $e) {
                 $error = implode(' ', [$e->getMessage(), ...$this->storageHints($e)]);
-                $io->error(sprintf('Error: %s', $error));
+                $message = [sprintf('Error: %s', $error)];
+                $origin = $this->unexpectedOrigin($e);
+                if ($origin !== null) {
+                    $message[] = $origin;
+                    $error .= ' [' . $origin . ']';
+                }
+                $io->error($message);
+                $this->discardChanges();
                 $continue = true;
                 $success = false;
             }
@@ -292,6 +303,36 @@ class InteractiveDemoCommand extends Command
         $io->success('Bye.');
 
         return Command::SUCCESS;
+    }
+
+    /**
+     * T-242: Verwirft alles Ungespeicherte, sonst schriebe der nächste Flush die halbe Aktion mit.
+     * Nach einem Rollback ist der EntityManager geschlossen und muss neu aufgebaut werden.
+     */
+    private function discardChanges(): void
+    {
+        $em = $this->doctrine->getManager();
+        if ($em instanceof EntityManagerInterface && !$em->isOpen()) {
+            $this->doctrine->resetManager();
+
+            return;
+        }
+        $em->clear();
+    }
+
+    /**
+     * T-242: Klasse und Stelle für alles, was keine fachliche Ablehnung ist.
+     */
+    private function unexpectedOrigin(Throwable $e): ?string
+    {
+        $class = $e::class;
+        if ($e instanceof DomainException || (str_starts_with($class, 'App\\') && str_contains($class, '\\Exception\\'))) {
+            return null;
+        }
+        $root = dirname(__DIR__, 3) . '/';
+        $file = str_starts_with($e->getFile(), $root) ? substr($e->getFile(), strlen($root)) : $e->getFile();
+
+        return sprintf('%s in %s:%d', $class, $file, $e->getLine());
     }
 
     /**
