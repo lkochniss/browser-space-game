@@ -6,6 +6,7 @@ namespace App\Tests\Demo\Command;
 
 use App\Common\Service\AdjustableClock;
 use App\Demo\Command\InteractiveDemoCommand;
+use App\Demo\Exception\OutdatedSaveException;
 use App\Demo\Service\DemoActionLogger;
 use App\Demo\Service\DemoSession;
 use App\Tests\Integration\IntegrationTestCase;
@@ -14,7 +15,7 @@ use ReflectionClass;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
- * Smoke-Test Status und Tick Forward. Der Command wird mit kernelEnv "demo"
+ * Smoke-Test Status, Tick Forward und Start mit veraltetem Spielstand. Der Command wird mit kernelEnv "demo"
  * gebaut, läuft aber auf der In-Memory-DB und loggt in ein Temp-Verzeichnis.
  */
 final class InteractiveDemoCommandTest extends IntegrationTestCase
@@ -68,6 +69,45 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         self::assertSame(['Status', 'Tick Forward (advance time)'], array_column($entries, 'action'));
         self::assertSame([true, true], array_column($entries, 'success'));
         self::assertSame(900, $entries[1]['params']['advance_seconds']);
+    }
+
+    public function test_reset_option_discards_an_outdated_save(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $oldId = (string) $session->getOrCreatePlayer()->getId();
+        $this->em->clear();
+        $this->em->getConnection()->executeStatement('ALTER TABLE players DROP COLUMN background');
+
+        $tester = new CommandTester($this->buildCommand(new DemoActionLogger($this->tmpDir)));
+        $tester->setInputs(['Quit']);
+        $exit = $tester->execute(['--reset' => true]);
+        $output = preg_replace('/\s+/', ' ', $tester->getDisplay());
+
+        self::assertSame(0, $exit);
+        self::assertStringContainsString('Resetting demo state', $output);
+        $this->em->clear();
+        $player = $session->findPlayer();
+        self::assertNotNull($player);
+        self::assertNotSame($oldId, (string) $player->getId());
+    }
+
+    public function test_an_outdated_save_stops_the_command_without_reset(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $oldId = (string) $session->getOrCreatePlayer()->getId();
+        $this->em->clear();
+        $connection = $this->em->getConnection();
+        $connection->executeStatement('ALTER TABLE players DROP COLUMN background');
+
+        $tester = new CommandTester($this->buildCommand(new DemoActionLogger($this->tmpDir)));
+        try {
+            $tester->execute([]);
+            self::fail('Der veraltete Spielstand muss gemeldet werden.');
+        } catch (OutdatedSaveException $e) {
+            self::assertStringContainsString('--reset', $e->getMessage());
+        }
+
+        self::assertSame($oldId, $connection->fetchOne('SELECT id FROM players'));
     }
 
     private function buildCommand(DemoActionLogger $logger): InteractiveDemoCommand

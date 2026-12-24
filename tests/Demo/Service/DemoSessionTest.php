@@ -7,6 +7,7 @@ namespace App\Tests\Demo\Service;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\ClockInterface;
 use App\Common\Interface\CommandBusInterface;
+use App\Demo\Exception\OutdatedSaveException;
 use App\Demo\Service\DemoSession;
 use App\Faction\Service\FactionSeedService;
 use App\Player\Repository\PlayerRepository;
@@ -15,6 +16,7 @@ use App\Resource\ValueObject\ResourceType;
 use App\SolarSystem\Repository\SolarSystemRepository;
 use App\Tests\Integration\IntegrationTestCase;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Tools\SchemaTool;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
@@ -119,6 +121,113 @@ final class DemoSessionTest extends IntegrationTestCase
         self::assertSame(7, $all[0]->getPlanets()->first()->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
+    public function test_a_database_without_tables_is_built(): void
+    {
+        $this->dropAllTables();
+        $session = self::getContainer()->get(DemoSession::class);
+
+        // Nur lesen baut nichts auf.
+        self::assertNull($session->findPlayer());
+        self::assertFalse($session->schemaExists());
+
+        $id = (string) $session->getOrCreatePlayer()->getId();
+
+        $this->em->clear();
+        $all = self::getContainer()->get(PlayerRepository::class)->findAll();
+        self::assertCount(1, $all);
+        self::assertSame($id, (string) $all[0]->getId());
+        self::assertSame(3000, $all[0]->getPlanets()->first()->getResource(ResourceType::IRON_ORE)->getAmount());
+    }
+
+    #[DataProvider('outdatedSchemas')]
+    public function test_an_outdated_save_is_reported_and_left_unchanged(string $sql, string $missing, string $read): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $this->createSaveWithChangedStock($session);
+        $this->em->getConnection()->executeStatement($sql);
+        $before = $this->dumpDatabase();
+
+        try {
+            $session->{$read}();
+            self::fail('Der veraltete Spielstand muss gemeldet werden.');
+        } catch (OutdatedSaveException $e) {
+            self::assertStringContainsString('(fehlt: ' . $missing . ')', $e->getMessage());
+            self::assertStringContainsString('--reset', $e->getMessage());
+        }
+
+        // Weder Zeilen noch Tabellen oder Spalten sind angefasst.
+        self::assertSame($before, $this->dumpDatabase());
+    }
+
+    #[DataProvider('schemaChanges')]
+    public function test_reset_rebuilds_an_outdated_save(string $sql): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $oldId = $this->createSaveWithChangedStock($session);
+        $this->em->getConnection()->executeStatement($sql);
+
+        $newId = (string) $session->reset()->getId();
+
+        self::assertNotSame($oldId, $newId);
+        $this->em->clear();
+        // Wirft, falls nach dem Reset noch etwas am Schema fehlt.
+        $player = $session->findPlayer();
+        self::assertNotNull($player);
+        self::assertSame($newId, (string) $player->getId());
+        self::assertSame(3000, $player->getPlanets()->first()->getResource(ResourceType::IRON_ORE)->getAmount());
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function schemaChanges(): iterable
+    {
+        yield 'missing column' => ['ALTER TABLE players DROP COLUMN background', 'players.background'];
+        yield 'missing table' => ['DROP TABLE player_research', 'player_research'];
+    }
+
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function outdatedSchemas(): iterable
+    {
+        foreach (self::schemaChanges() as $name => [$sql, $missing]) {
+            foreach (['findPlayer', 'getOrCreatePlayer'] as $read) {
+                yield $name . ', ' . $read => [$sql, $missing, $read];
+            }
+        }
+    }
+
+    public function test_a_missing_world_clock_is_added_instead_of_reported(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $id = $this->createSaveWithChangedStock($session);
+        $this->em->getConnection()->executeStatement('DROP TABLE world_clock');
+
+        $player = $session->getOrCreatePlayer();
+
+        self::assertSame($id, (string) $player->getId());
+        self::assertSame(7, $player->getPlanets()->first()->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertTrue($this->em->getConnection()->createSchemaManager()->tablesExist(['world_clock']));
+    }
+
+    public function test_tables_without_a_player_are_filled_and_keep_their_rows(): void
+    {
+        // Ein Neuaufbau würde die Uhr-Zeile verwerfen und den Namen neu säen.
+        $connection = $this->em->getConnection();
+        $connection->executeStatement('INSERT INTO world_clock (id, offset_seconds) VALUES (1, 4242)');
+        $connection->executeStatement("UPDATE factions SET name = 'Eigener Name' WHERE slug = 'merchant_guild'");
+
+        self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
+
+        self::assertCount(1, self::getContainer()->get(PlayerRepository::class)->findAll());
+        self::assertSame(4242, (int) $connection->fetchOne('SELECT offset_seconds FROM world_clock'));
+        self::assertSame(
+            'Eigener Name',
+            $connection->fetchOne("SELECT name FROM factions WHERE slug = 'merchant_guild'"),
+        );
+    }
+
     #[DataProvider('forbiddenEnvironments')]
     public function test_reset_outside_demo_and_test_throws_before_touching_the_database(string $env): void
     {
@@ -152,5 +261,46 @@ final class DemoSessionTest extends IntegrationTestCase
     {
         yield 'dev' => ['dev'];
         yield 'prod' => ['prod'];
+    }
+
+    /**
+     * Spielstand mit 7 Eisenerz; ein Neuaufbau hätte wieder 3000 und eine neue ID.
+     */
+    private function createSaveWithChangedStock(DemoSession $session): string
+    {
+        $player = $session->getOrCreatePlayer();
+        $player->getPlanets()->first()->getResource(ResourceType::IRON_ORE)->setAmount(7);
+        $this->em->flush();
+        $id = (string) $player->getId();
+        $this->em->clear();
+
+        return $id;
+    }
+
+    private function dropAllTables(): void
+    {
+        (new SchemaTool($this->em))->dropSchema($this->em->getMetadataFactory()->getAllMetadata());
+        $this->em->clear();
+    }
+
+    /**
+     * @return array<string, array{columns: list<string>, rows: list<array<string, mixed>>}>
+     */
+    private function dumpDatabase(): array
+    {
+        $connection = $this->em->getConnection();
+        $schemaManager = $connection->createSchemaManager();
+        $tables = $schemaManager->listTableNames();
+        sort($tables);
+
+        $dump = [];
+        foreach ($tables as $table) {
+            $dump[$table] = [
+                'columns' => array_keys($schemaManager->listTableColumns($table)),
+                'rows' => $connection->fetchAllAssociative(sprintf('SELECT * FROM %s ORDER BY rowid', $table)),
+            ];
+        }
+
+        return $dump;
     }
 }
