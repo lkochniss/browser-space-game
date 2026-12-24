@@ -73,7 +73,8 @@ run() { docker compose run --rm --no-deps -u "$(id -u):$(id -g)" "$@"; }
 
 | Zweck | Befehl |
 |-------|--------|
-| Alle Tests | `run -e APP_ENV=test php vendor/bin/phpunit` |
+| Alle Tests (parallel, 4 Prozesse, ca. 15 s) | `run -e APP_ENV=test php vendor/bin/paratest --processes=4` |
+| Alle Tests seriell (Reihenfolge-Fehler eingrenzen) | `run -e APP_ENV=test php vendor/bin/phpunit` |
 | Ein Test | `run -e APP_ENV=test php vendor/bin/phpunit --filter <Name>` |
 | Demo fortsetzen | `run php bin/console app:demo:run --env=demo` |
 | Demo neu beginnen | `run php bin/console app:demo:run --env=demo --reset` |
@@ -84,7 +85,7 @@ run() { docker compose run --rm --no-deps -u "$(id -u):$(id -g)" "$@"; }
 - `-e APP_ENV=test` ist nötig, weil Compose `APP_ENV=dev` setzt. Ohne schlagen viele Tests fehl.
 - `--env=demo` ist nötig, sonst ruft sich die Demo endlos selbst auf.
 - Lint- oder Static-Analysis-Werkzeuge sind nicht eingerichtet, eine CI auch nicht. Maßgeblich ist die
-  volle Testsuite (1061 Tests, unter einer Minute). Die Zahl der Assertions schwankt, weil Tests
+  volle Testsuite (1061 Tests, mit paratest ca. 15 s). Die Zahl der Assertions schwankt, weil Tests
   zufällige Galaxien erzeugen.
 - Versionen: `composer.json` / `composer.lock`, Testkonfiguration `phpunit.dist.xml`. Tests nutzen
   SQLite im Speicher (`.env.test`).
