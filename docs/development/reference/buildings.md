@@ -390,10 +390,24 @@ Was von der Erstattung nicht ins Lager passt, verfällt (T-213).
 
 Refund-Rate ist hardcoded 50% — zukünftig via Logistics-Forschung anhebbar (T-094c-Folge).
 
+## Abriss (T-261)
+
+`DemolishBuildingCommand(planetId, buildingId)` startet den Abriss eines fertigen Gebäudes.
+
+| Punkt | Verhalten |
+|-------|-----------|
+| Dauer | halbe Bauzeit der aktuellen Stufe, inklusive der Bauzeit-Boni; belegt einen Platz in der Bauschlange |
+| Wirkung | ab Start keine (`getEffectiveLevel()` = 0: Strom, Lager, Wohnraum, Förderung, Boni); Slot und Bevölkerung bleiben bis zum Ende belegt |
+| Ende | `ConstructionCompletionProcessor` entfernt das Gebäude, gibt die Bevölkerung frei und erstattet je Rohstoff die Hälfte (abgerundet) aller bezahlten Stufen; die Lagergrenze gilt ohne das Gebäude, Überschuss verfällt |
+| Bezahlte Stufen | `Building::paidLevels` zählt Neubau und Ausbau. Gratis-Stufen (Startgebäude) erstatten nichts und binden keine Bevölkerung. Spielstände von vorher gelten als unbezahlt |
+| Abgelehnt | HQ; HUB ohne zweiten wirkenden HUB (`BuildingNotDemolishableException`); Bau oder Ausbau läuft (`BuildingUnderConstructionException`); Abriss läuft (`BuildingBeingDemolishedException`, auch beim Ausbau); volle Bauschlange |
+
+Ein Abriss lässt sich nicht abbrechen. Lagerbestand über der geschrumpften Kapazität bleibt erhalten.
+
 ## Bau-Queue (T-094 Foundation)
 
 Pro Planet **parallele Build/Upgrade-Jobs** mit dynamischem Cap. `Planet::countActiveBuildJobs($now)`
-zählt Buildings mit `!isReady($now)`. `BuildBuildingCommandService` und
+zählt Buildings mit `!isReady($now)` und laufende Abrisse (T-261). `BuildBuildingCommandService` und
 `UpgradeBuildingCommandService` werfen `BuildQueueFullException` bei Überschreitung.
 
 Bau-Queue (parallel) und Slot-Cap (total, je nach PlanetSize) sind komplementär.

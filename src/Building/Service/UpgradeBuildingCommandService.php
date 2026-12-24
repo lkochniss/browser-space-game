@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Building\Service;
 
+use App\Building\Exception\BuildingBeingDemolishedException;
 use App\Building\Exception\BuildingNotFoundException;
 use App\Building\Exception\BuildingUnderConstructionException;
 use App\Building\Exception\BuildQueueFullException;
@@ -52,6 +53,9 @@ readonly class UpgradeBuildingCommandService
         $building->getType()->assertStorageKind($storageKind);
 
         $now = $this->clock->now();
+        if ($building->isBeingDemolished()) {
+            throw new BuildingBeingDemolishedException($building->getType(), $building->getId());
+        }
         if (!$building->isReady($now)) {
             throw new BuildingUnderConstructionException($building->getType(), $building->getId());
         }
@@ -80,6 +84,7 @@ readonly class UpgradeBuildingCommandService
         $this->stock->bindPopulation($planet, $cost->populationCost);
 
         $building->raiseLevel($storageKind);
+        $building->recordPaidLevel();
         $building->setFinishedAt($now->add(new DateInterval(sprintf('PT%dS', $duration))));
         // T-068: bei Defense-Building-Upgrade Max-HP wächst — HP auf neuen Max
         // füllen, damit Player nicht durch Upgrade "geschwächt" wird.

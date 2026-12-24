@@ -32,6 +32,10 @@ Abriss dauert etwas und gibt die Hälfte der Kosten zurück. HQ und der letzte H
 
 Dauer: halbe Bauzeit der aktuellen Stufe, belegt einen Platz in der Bauschlange. Erstattung: die Hälfte aller für die Stufen bezahlten Rohstoffe, Lagergrenzen gelten. Während des Abrisses wirkt das Gebäude nicht; Bauplatz und gebundene Bevölkerung werden am Ende frei. Ein Gebäude im Bau oder Ausbau wird abgebrochen, nicht abgerissen. (PO)
 
+### 2026-12-24 · Keine Sackgasse, kein Gratislager
+
+Die letzte Eisenmine ist wie der letzte HUB geschützt. Was nach dem Abriss nicht mehr ins Lager passt, verfällt mit Hinweis. Freie Start-Stufen erstatten nichts. (PO)
+
 ## Open Questions
 
 None
@@ -45,6 +49,8 @@ None
 - [ ] Bauen und Abreißen in Schleife bringt nie Rohstoffe ein (Test)
 - [ ] Die Konsolen-Demo bietet den Abriss an (Test)
 - [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das Verhalten
+- [ ] Die letzte Eisenmine lässt sich nicht abreißen, ohne Zustandsänderung (Test)
+- [ ] Bestand über der verkleinerten Kapazität verfällt beim Abriss und wird gemeldet (Test)
 
 ## Manual Verification
 

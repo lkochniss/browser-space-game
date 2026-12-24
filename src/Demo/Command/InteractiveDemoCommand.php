@@ -206,6 +206,7 @@ class InteractiveDemoCommand extends Command
                     'Build Building' => $this->buildBuilding($io, $player),
                     'Upgrade Building' => $this->upgradeBuilding($io, $player),
                     'Cancel Build' => $this->cancelBuild($io, $player),
+                    'Demolish Building' => $this->demolishBuilding($io, $player),
                     'Lagergrenzen' => $this->setStorageLimit($io, $player),
                     'Build Ship' => $this->buildShip($io, $player),
                     'Build Probe' => $this->buildProbe($io, $player),
@@ -291,6 +292,7 @@ class InteractiveDemoCommand extends Command
             'Build Building',
             'Upgrade Building',
             'Cancel Build',
+            'Demolish Building',
             'Lagergrenzen',
             'Build Ship',
             'Build Probe',
@@ -386,7 +388,7 @@ class InteractiveDemoCommand extends Command
                         $b->type->value,
                         $b->level,
                         $kinds === [] ? '' : sprintf(' [%s]', implode(', ', $kinds)),
-                        $b->ready ? 'ready' : 'building',
+                        $b->demolishAt !== null ? 'demolishing' : ($b->ready ? 'ready' : 'building'),
                     );
                 }
                 $io->text('  Buildings: ' . implode(', ', $bLines));
@@ -804,6 +806,48 @@ class InteractiveDemoCommand extends Command
         ];
         $this->bus->dispatch(new \App\Building\Command\CancelBuildCommand($planet->getId(), $building->getId()));
         $io->success(sprintf('Cancel: %s — 50%% Refund + Pop frei.', $building->getType()->value));
+
+        return true;
+    }
+
+    private function demolishBuilding(SymfonyStyle $io, Player $player): bool
+    {
+        $planet = $this->choosePlayerPlanet($io, $player);
+        if ($planet === null) {
+            return true;
+        }
+
+        $buildings = $planet->getBuildings()->toArray();
+        if ($buildings === []) {
+            $io->note('No buildings on this planet.');
+
+            return true;
+        }
+
+        $choices = [];
+        foreach ($buildings as $i => $b) {
+            $choices[$i] = sprintf('%s L%d (id=%s)', $b->getType()->value, $b->getLevel(), $b->getId());
+        }
+        $idx = $io->choice('Building to demolish', $choices);
+        $building = $buildings[array_search($idx, $choices, true)] ?? null;
+        if ($building === null) {
+            $io->note('Invalid selection.');
+
+            return true;
+        }
+
+        $this->lastActionParams = [
+            'planet_id' => (string) $planet->getId(),
+            'building_id' => (string) $building->getId(),
+            'building_type' => $building->getType()->value,
+            'level' => $building->getLevel(),
+        ];
+        $this->bus->dispatch(new \App\Building\Command\DemolishBuildingCommand($planet->getId(), $building->getId()));
+        $io->success(sprintf(
+            'Abriss gestartet: %s, fertig %s',
+            $building->getType()->value,
+            $building->getDemolishAt()?->format('H:i:s') ?? '—',
+        ));
 
         return true;
     }

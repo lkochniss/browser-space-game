@@ -53,6 +53,7 @@ readonly class StateSnapshotter
                     'type' => $b->getType()->value,
                     'level' => $b->getLevel(),
                     'finished_at' => $b->getFinishedAt()?->format(\DateTimeInterface::ATOM),
+                    'demolish_at' => $b->getDemolishAt()?->format(\DateTimeInterface::ATOM),
                     'ready' => $b->isReady($now),
                     'storage_kinds' => array_column($b->getStorageKinds(), 'value'),
                 ];

@@ -86,7 +86,7 @@ readonly class ResettlementProcessor implements TickProcessorInterface
                 continue;
             }
             foreach ($planet->getBuildings() as $building) {
-                if ($building->getType() === $entry['building'] && $building->getEffectiveLevel($now) === 0) {
+                if ($building->getType() === $entry['building'] && $building->getEffectiveLevel($now) === 0 && !$building->isBeingDemolished()) {
                     return true;
                 }
             }

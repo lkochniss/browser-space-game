@@ -28,7 +28,8 @@ Vorspulen überlebt das Beenden, die Zeit läuft auch bei geschlossener Demo wei
 Spielständen von vor T-199 fehlt die Tabelle `world_clock`, vor T-213 die Spalten `ships.home_planet_id` und
 `ships.cargo_pop_origins`, vor T-257 `buildings.storage_kinds` und
 `planets.storage_limits` (leer: es gelten die Vorgaben), vor T-260 `planets.resettlement_wait_ticks`
-(leer: die Wartezeit beginnt bei 0). `DemoSession::findPlayer()` ergänzt alles, der
+(leer: die Wartezeit beginnt bei 0), vor T-261 `buildings.demolish_at` und `buildings.paid_levels`
+(leer: kein Abriss, keine Stufe gilt als bezahlt). `DemoSession::findPlayer()` ergänzt alles, der
 Spielstand bleibt erhalten. Lagerhäuser werden zu Depots, deren Stufen als Schüttgutlager zählen. Bestände bleiben,
 auch über der neuen Grenze, ebenso zu viele belegte Bauplätze. Heimat alter
 Schiffe ist der Liegeplatz mit Raumwerft, sonst der Startplanet. Passagiere gelten als dort gebunden, außer der
@@ -97,6 +98,7 @@ Fehlerseite. Geprüft wird nur, ob gemappte Tabellen und Spalten vorhanden sind,
 | **Goals** (T-082c) | `DemoGoalChecker` — 5 Mini-Quests mit ✓/✗ |
 | Galaxy Overview | `SolarSystemRepository` filterd auf entdeckte (T-018) |
 | Cancel Build | `CancelBuildCommand` |
+| Demolish Building | `DemolishBuildingCommand`; fertig beim nächsten Tick nach Ablauf (T-261) |
 | Lagergrenzen | `SetStorageLimitCommand`: Planet, Rohstoff, dann 0 bis 100 % (T-257) |
 | Crew: Train / Assign / Boost | Crew-Commands |
 | Set Background | `SetPlayerBackgroundCommand` |

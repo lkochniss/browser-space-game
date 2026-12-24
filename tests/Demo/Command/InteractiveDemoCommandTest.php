@@ -161,6 +161,25 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         self::assertEquals($finishedAt, $reloaded->getFinishedAt());
     }
 
+    public function test_the_console_demolishes_a_building(): void
+    {
+        self::getContainer()->get(AdjustableClock::class)->reset(new DateTimeImmutable('2030-01-01 12:00:00'));
+        $player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
+        $mine = $player->getPlanets()->first()->getBuildings()
+            ->filter(static fn (Building $b): bool => $b->getType() === BuildingType::IRON_MINE)->first();
+        $label = sprintf('%s L%d (id=%s)', BuildingType::IRON_MINE->value, $mine->getLevel(), $mine->getId());
+
+        $tester = new CommandTester($this->buildCommand(new DemoActionLogger($this->tmpDir)));
+        $tester->setInputs(['Demolish Building', $label, 'Status', 'Quit']);
+        $tester->execute([]);
+        $output = preg_replace('/\s+/', ' ', $tester->getDisplay());
+
+        self::assertStringContainsString('Abriss gestartet: iron_mine', $output);
+        self::assertStringContainsString('(demolishing)', $output);
+        $this->em->clear();
+        self::assertNotNull($this->em->find(Building::class, $mine->getId())->getDemolishAt());
+    }
+
     public function test_the_console_reports_once_what_a_full_storage_lost(): void
     {
         self::getContainer()->get(AdjustableClock::class)->reset(new DateTimeImmutable('2030-01-01 12:00:00'));

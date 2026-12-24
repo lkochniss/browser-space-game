@@ -443,7 +443,7 @@ class Planet
     /**
      * T-094 Bau-Queue: Anzahl gerade laufender Bau-/Upgrade-Jobs.
      * Definition: Building.finishedAt > $now (= !isReady). Ein neu gebautes ODER
-     * gerade upgradetes Building zählt als aktiver Job.
+     * gerade upgradetes Building zählt als aktiver Job, ein laufender Abriss ebenso (T-261).
      */
     public function countActiveBuildJobs(?DateTimeImmutable $now): int
     {
@@ -452,7 +452,7 @@ class Planet
         }
         $count = 0;
         foreach ($this->buildings as $b) {
-            if (!$b->isReady($now)) {
+            if (!$b->isReady($now) || $b->getDemolishAt() > $now) {
                 $count++;
             }
         }

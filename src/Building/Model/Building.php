@@ -51,6 +51,17 @@ class Building
     #[ORM\Column(name: 'storage_kinds', type: 'json', nullable: true)]
     private ?array $storageKinds = null;
 
+    /** T-261: Ende des laufenden Abrisses. NULL = kein Abriss. */
+    #[ORM\Column(name: 'demolish_at', type: 'datetime_immutable', nullable: true)]
+    private ?DateTimeImmutable $demolishAt = null;
+
+    /**
+     * T-261: Wie viele der obersten Stufen bezahlt wurden. Startgebäude waren gratis und
+     * bringen beim Abriss nichts. NULL = 0.
+     */
+    #[ORM\Column(name: 'paid_levels', type: 'integer', nullable: true)]
+    private ?int $paidLevels = null;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\Column(type: BuildingIdType::NAME)]
@@ -102,6 +113,8 @@ class Building
 
     public function setLevel(int $level): void
     {
+        // Eine zurückgenommene Stufe war bezahlt und zählt nicht mehr.
+        $this->paidLevels = max(0, $this->getPaidLevels() - max(0, $this->level - $level));
         $this->level = $level;
         // Eine zurückgenommene Stufe nimmt ihre Lagerart mit.
         if ($this->storageKinds !== null) {
@@ -152,6 +165,32 @@ class Building
         return $volume;
     }
 
+    public function getPaidLevels(): int
+    {
+        return $this->paidLevels ?? 0;
+    }
+
+    /** T-261: Die oberste Stufe wurde mit Rohstoffen und Bevölkerung bezahlt. */
+    public function recordPaidLevel(): void
+    {
+        $this->paidLevels = min($this->level, $this->getPaidLevels() + 1);
+    }
+
+    public function getDemolishAt(): ?DateTimeImmutable
+    {
+        return $this->demolishAt;
+    }
+
+    public function startDemolition(DateTimeImmutable $until): void
+    {
+        $this->demolishAt = $until;
+    }
+
+    public function isBeingDemolished(): bool
+    {
+        return $this->demolishAt !== null;
+    }
+
     public function getPlanet(): ?Planet
     {
         return $this->planet;
@@ -197,9 +236,14 @@ class Building
      * T-236/T-214: Level, mit dem alle Wirkungen rechnen (Produktion, Strom, Verteidigung,
      * Freischaltungen, Lager, Boni). Ein Neubau wirkt noch nicht (0),
      * ein Ausbau wirkt mit der alten Stufe weiter (`level` ist beim Ausbau schon das Ziel-Level).
+     * Während des Abrisses wirkt nichts (T-261).
      */
     public function getEffectiveLevel(?DateTimeImmutable $now = null): int
     {
+        if ($this->isBeingDemolished()) {
+            return 0;
+        }
+
         return $this->isReady($now) ? $this->level : max(0, $this->level - 1);
     }
 

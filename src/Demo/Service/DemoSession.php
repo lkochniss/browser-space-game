@@ -42,6 +42,8 @@ readonly class DemoSession
     /** T-257: Spalten von `buildings`, die Spielständen von vorher fehlen dürfen. */
     private const ADDED_BUILDING_COLUMNS = [
         'storage_kinds' => 'CLOB',
+        'demolish_at' => 'DATETIME',
+        'paid_levels' => 'INTEGER',
     ];
 
     /** T-257, T-260: Spalten von `planets`, die Spielständen von vorher fehlen dürfen. */
@@ -273,7 +275,7 @@ readonly class DemoSession
 
     /**
      * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
-     * werden die Weltuhr-Tabelle und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten) und T-260 (Planeten).
+     * werden die Weltuhr-Tabelle und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten) und T-261 (Gebäude).
      *
      * @throws OutdatedSaveException
      */

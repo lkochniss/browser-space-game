@@ -19,6 +19,8 @@ readonly class BuildingStatus
         public ?DateTimeImmutable $finishedAt,
         /** @var list<StorageKind> Lagerart je Stufe, nur beim Depot (T-257). */
         public array $storageKinds = [],
+        /** Ende des laufenden Abrisses (T-261). */
+        public ?DateTimeImmutable $demolishAt = null,
     ) {
     }
 }

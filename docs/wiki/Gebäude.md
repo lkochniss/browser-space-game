@@ -5,3 +5,5 @@ Während eines Ausbaus arbeitet das Gebäude auf der alten Stufe weiter: Es prod
 Ausbauen lässt sich nur ein fertiges Gebäude. Solange es noch gebaut oder ausgebaut wird, muss man warten.
 
 Einen laufenden Bau oder Ausbau kann man abbrechen. Dabei gibt es die Hälfte der [[Rohstoff]]e zurück (was nicht ins [[Lager]] passt, verfällt) und die gebundenen Arbeitskräfte werden wieder frei. Ein abgebrochener Neubau verschwindet, ein abgebrochener Ausbau bleibt auf der bisherigen Stufe. Schneller fertig wird durch einen Abbruch nichts.
+
+Ein fertiges Gebäude kann man abreißen, um den Bauplatz neu zu belegen. Der Abriss dauert halb so lange wie der Bau der aktuellen Stufe und belegt einen Platz in der Bauschlange. Ab dem Start wirkt das Gebäude nicht mehr. Am Ende werden Bauplatz und Arbeitskräfte frei, und es gibt die Hälfte aller für das Gebäude bezahlten [[Rohstoff]]e zurück (was nicht ins [[Lager]] passt, verfällt). Die geschenkten Startgebäude bringen für ihre Gratis-Stufen nichts. Das HQ und der letzte [[Hub]] lassen sich nicht abreißen. Ein Gebäude im Bau oder Ausbau bricht man stattdessen ab; ein begonnener Abriss lässt sich nicht stoppen.

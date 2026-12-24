@@ -72,6 +72,7 @@ readonly class PlayerStatusService
                 ready: $building->isReady($now),
                 finishedAt: $building->getFinishedAt(),
                 storageKinds: $building->getStorageKinds(),
+                demolishAt: $building->getDemolishAt(),
             );
         }
 

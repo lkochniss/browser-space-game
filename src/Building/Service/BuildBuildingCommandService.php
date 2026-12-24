@@ -114,6 +114,7 @@ readonly class BuildBuildingCommandService
         $duration = (int) max(1, round($rawDuration / $speedMulti));
 
         $building = Building::createNewBuilding($type, $storageKind);
+        $building->recordPaidLevel();
         $building->setFinishedAt($now->add(new DateInterval(sprintf('PT%dS', $duration))));
         // T-068: Defense-Buildings starten mit voller HP (Stub für non-Defense).
         $building->restoreFullHp();
