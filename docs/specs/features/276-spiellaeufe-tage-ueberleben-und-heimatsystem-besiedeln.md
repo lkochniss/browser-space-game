@@ -56,6 +56,13 @@ Spielen, nachjustieren und erneut spielen, bis man mehrere Tage überlebt und Ko
 
 <!-- fill: "None" or the data that makes the tests prove something -->
 
+## Status
+
+`In Progress`
+
 ## Progress Log
 
 - 2026-12-24 16:41 · created as Draft
+- 2026-12-24 17:29 · Draft → Ready · time core done
+- 2026-12-24 17:29 · base 79f1efd
+- 2026-12-24 17:29 · Ready → In Progress · playthroughs on main
