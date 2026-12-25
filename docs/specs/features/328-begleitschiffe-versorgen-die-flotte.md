@@ -1,0 +1,92 @@
+---
+title: "Begleitschiffe versorgen die Flotte"
+date: 2026-12-25
+description: "Transporter in der Flotte versorgen die anderen Schiffe unterwegs aus ihrer Fracht."
+---
+
+# 328 — Begleitschiffe versorgen die Flotte
+
+## Type, Epic, Domain
+
+- **Type**: Feature
+- **Epic**: None
+- **Domain**: fleet
+- **Blocked By**: None
+- **Dev Model**: opus
+
+## Summary
+
+Transporter in einer Flotte versorgen die anderen Schiffe unterwegs aus ihrer Fracht; so reicht die Flotte weiter, auch ohne eigenen Planeten dazwischen.
+
+## Context
+
+Getankt wird nur aus dem Lager eigener Planeten ([Zwischenstopps](../../development/reference/fleets.md#zwischenstopps-t-307)). Ohne solchen Planeten endet die Reichweite am Tank.
+
+## Decisions
+
+### Automatisch (2026-12-25, User)
+
+Die Fracht (Wasser, Nahrung, Sauerstoff) der Begleiter zählt beim Start zur Reichweite und wird unterwegs selbst
+umgetankt. Der Spieler belädt nur. Verworfen: Umtanken von Hand.
+
+### Alle Transporter (2026-12-25, User)
+
+Klein, mittel und groß. Verworfen: neuer Schiffstyp, jedes Schiff mit Fracht.
+
+### Auch für das Kolonieschiff (2026-12-25, PO)
+
+Beim Kolonisieren lassen sich Transporter als Begleiter wählen; sie bleiben an der neuen Kolonie. Ohne das hilft
+die Regel beim Sprung zur nächsten Kolonie nicht.
+
+### Grenzen (2026-12-25, PO)
+
+Die Sprungweite der Antriebe bleibt. Erst werden die Tanks genutzt, dann die Fracht; nur der Verbrauch wird aus
+der Fracht genommen. Für den Rückweg-Schutz zählt die Fracht wie der Tank.
+
+### Dev-Modell (2026-12-25)
+
+opus: Reichweite, Abbruch, Zwischenstopps und Kolonieflug hängen zusammen.
+
+## Open Questions
+
+Keine
+
+## Acceptance Criteria
+
+- [ ] Eine Flotte mit beladenem Transporter erreicht ein Ziel, das für die Tanks allein zu weit ist; die Vorschau nennt, wie viel aus der Fracht kommt (Test).
+- [ ] Unterwegs sinkt nur so viel Fracht, wie die Tanks nicht decken; der Rest bleibt an Bord (Test).
+- [ ] Reicht Tank plus Fracht nicht, lehnt der Start wie bisher ab und ändert nichts (Test).
+- [ ] Außerhalb der Sprungweite hilft Fracht nicht (Test).
+- [ ] Ein Kolonieschiff kann mit Begleitern starten; nach der Gründung liegen diese an der neuen Kolonie (Test, Web und Konsole).
+- [ ] Abbruch und Zwischenstopps verlieren keine Fracht (Test).
+- [ ] Flotten ohne Transporter verhalten sich wie bisher (bestehende Tests).
+- [ ] `fleets.md`, `ships.md` und Wiki beschreiben die Regel.
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+| Umtanken im Hafen, neue Schiffstypen, Handelsrouten | nicht verlangt |
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+| Flotten-, Kolonie- und Web-Tests | ACs oben |
+
+## Fixtures Needed
+
+None
+
+## Status
+
+`Ready`
+
+## Progress Log
+
+- 2026-12-25 11:47 · created as Draft
+- 2026-12-25 11:47 · Draft → Ready · mit User besprochen

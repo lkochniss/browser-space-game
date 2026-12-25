@@ -1,0 +1,70 @@
+---
+title: "Fracht laden und entladen im Web"
+date: 2026-12-25
+description: "Schiffe lassen sich auf der Schiffe-Seite beladen und entladen."
+---
+
+# 327 — Fracht laden und entladen im Web
+
+## Type, Epic, Domain
+
+- **Type**: Feature
+- **Epic**: None
+- **Domain**: frontend
+- **Blocked By**: None
+- **Dev Model**: sonnet
+
+## Summary
+
+Schiffe im Hafen lassen sich auf der Schiffe-Seite beladen und entladen.
+
+## Context
+
+Laden und Entladen gibt es nur in der Konsole ([Schiffe](../../development/reference/ships.md)). Begleitschiffe brauchen beladene Fracht.
+
+## Decisions
+
+### Gleiche Aktionen wie die Konsole (2026-12-25, PO)
+
+Die Web-Seite nutzt `LoadCargoCommand` und `UnloadCargoCommand`; keine neuen Regeln.
+
+## Open Questions
+
+Keine
+
+## Acceptance Criteria
+
+- [ ] Jedes Schiff im Hafen zeigt Fracht und freien Laderaum in m³ (WebTest).
+- [ ] Rohstoffe lassen sich mit Menge laden und entladen; Planetenbestand und Fracht ändern sich wie in der Konsole (WebTest).
+- [ ] Ablehnungen (zu wenig Bestand, Laderaum voll, Lager voll) stehen als deutscher Text da und ändern nichts (WebTest).
+- [ ] Schiffe im Flug haben keine Lade-Aktion (WebTest).
+- [ ] Bei 360 px ist die Aktion ohne seitliches Rollen erreichbar.
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+| Handelsrouten, Bevölkerung laden | nicht verlangt |
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+| Flotten-Seiten-Tests | ACs oben |
+
+## Fixtures Needed
+
+None
+
+## Status
+
+`Ready`
+
+## Progress Log
+
+- 2026-12-25 11:47 · created as Draft
+- 2026-12-25 11:47 · Draft → Ready · mit User besprochen
