@@ -70,7 +70,7 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -78,6 +78,8 @@ None
 - 2026-12-25 · dev · gap · Konsole hat zwei Sichtbarkeiten: Galaxy Overview nur entdeckte Systeme, Colonize Planet alle; Web nimmt entdeckte.
 - 2026-12-25 · dev · fit · right: 315-Muster trug
 - 2026-12-25 · doc · fit · easy: fünf kleine Änderungen
+- 2026-12-25 · tester · fit · right: 315-Muster
+- 2026-12-25 · tester · pitfall · ceil bei 0.1*1.5 in provisionsFor rundet 15 je Tick auf 16 (Wüste 1536 statt 1440).
 
 ## Progress Log
 
@@ -86,3 +88,5 @@ None
 - 2026-12-25 06:15 · base 6856152
 - 2026-12-25 06:15 · Ready → In Progress · delivery started
 - 2026-12-25 06:20 · dev done: /galaxy with preview, start, abort; 1463 green
+- 2026-12-25 06:25 · tests: GalaxyPageTest, 1483 green; docs committed
+- 2026-12-25 06:25 · In Progress → In QA
