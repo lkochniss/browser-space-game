@@ -41,13 +41,13 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Ein neues Spiel zeigt auf `/fleets` als Sperrgrund einen deutschen Satz mit "Raumwerft", ohne UUID (WebTest).
-- [ ] Jede Domain-Exception, die eine Web-Aktion oder -Seite erreichen kann, hat einen deutschen Text; ein Test
+- [x] Ein neues Spiel zeigt auf `/fleets` als Sperrgrund einen deutschen Satz mit "Raumwerft", ohne UUID (WebTest).
+- [x] Jede Domain-Exception, die eine Web-Aktion oder -Seite erreichen kann, hat einen deutschen Text; ein Test
       schlägt fehl, wenn eine neue ohne Text hinzukommt.
-- [ ] Kein Web-Text enthält eine UUID oder einen Enum-Wert wie `iron_bar` (Test über die Sperrgründe und
+- [x] Kein Web-Text enthält eine UUID oder einen Enum-Wert wie `iron_bar` (Test über die Sperrgründe und
       Ablehnungen der Seiten Status, Forschung, Schiffe, Galaxie, auch Wartegründe).
-- [ ] Die Texte nennen dieselben Zahlen wie bisher (fehlende Menge, Grenze, Stufe) (Test).
-- [ ] Konsole und Exception-Meldungen bleiben unverändert.
+- [x] Die Texte nennen dieselben Zahlen wie bisher (fehlende Menge, Grenze, Stufe) (Test).
+- [x] Konsole und Exception-Meldungen bleiben unverändert.
 
 ## Manual Verification
 
@@ -71,7 +71,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -80,6 +80,8 @@ None
 - 2026-12-25 · doc · fit · right: drei Dateien
 - 2026-12-25 · tester · fit · right: vier Seiten
 - 2026-12-25 · tester · pitfall · Kopie des Worktrees ohne var/tailwind liefert auf jeder Web-Seite 500.
+- 2026-12-25 · qa · fit · right: viele Klassen
+- 2026-12-25 · qa · pitfall · RefusalTextTest erkennt neue werfende Dateien, nicht neue Web-Aufrufer: bei neuen Web-Aktionen NOT_IN_THE_WEB von Hand prüfen.
 
 ## Progress Log
 
@@ -90,3 +92,5 @@ None
 - 2026-12-25 07:07 · dev done: RefusalText; 1509 green; PO: player id on status page is out of scope
 - 2026-12-25 07:11 · tests: AC1-5 mapped, 1516 green; docs committed
 - 2026-12-25 07:11 · In Progress → In QA
+- 2026-12-25 07:13 · In QA → In Acceptance · QA pass: 1516 green
+- 2026-12-25 07:13 · In Acceptance → Done · PO accepted
