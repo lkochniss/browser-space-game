@@ -276,3 +276,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 319 | sonnet | doc | fit | planet | right: drei Seiten |
 | 2026-12-25 | 319 | sonnet | tester | fit | planet | right: eine Regel |
 | 2026-12-25 | 319 | sonnet | qa | fit | planet | right: eine Regel |
+| 2026-12-25 | 320 | opus | dev | gap | planet | Vorräte rechnen mit Limit 100, der HUB hebt es auf 200: 192 Ticks Vorrat sind nicht 192 Ticks ohne Mangel. Typen der Heimatplaneten sind zufällig: jeden Typ einmal erzwingen. |
+| 2026-12-25 | 320 | opus | dev | fit | planet | hard: AC im Konflikt mit der Formel, Simulationen |
