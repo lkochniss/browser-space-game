@@ -253,3 +253,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 309 | sonnet | tester | fit | frontend | easy: eine Testdatei |
 | 2026-12-25 | 309 | sonnet | tester | pitfall | frontend | Im WebTest dauert ein Depot 30 s; Lagergrenze des Startplaneten enthält Bonus anderer Gebäude (5275 statt 5000). |
 | 2026-12-25 | 309 | sonnet | qa | fit | frontend | easy: klein |
+| 2026-12-25 | 326 | sonnet | dev | pitfall | frontend | Node 20 importiert ESM-.js nur mit type=module (assets/package.json); AssetMapper schreibt relative Importe nur in .js um. |
+| 2026-12-25 | 326 | sonnet | dev | fit | frontend | right: klein, neues JS |

@@ -73,9 +73,15 @@ None
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-25 · dev · pitfall · Node 20 importiert ESM-.js nur mit type=module (assets/package.json); AssetMapper schreibt relative Importe nur in .js um.
+- 2026-12-25 · dev · fit · right: klein, neues JS
+
 ## Progress Log
 
 - 2026-12-25 07:19 · created as Draft
 - 2026-12-25 07:19 · Draft → Ready · Wunsch des Users
 - 2026-12-25 07:26 · base dce743c
 - 2026-12-25 07:26 · Ready → In Progress · delivery started
+- 2026-12-25 07:28 · dev done: countdown.js + lazy controller + partial; 1520 green
