@@ -2,28 +2,10 @@
 <li class="card space-y-3" id="fleet-{{ fleet.id }}" data-fleet="{{ fleet.id }}" data-state="{{ fleet.inTransit ? 'in_transit' : (fleet.waiting ? 'waiting' : 'docked') }}">
     <h3 class="font-semibold" data-name>{{ fleet.label }}</h3>
 
-    <div class="space-y-1">
-        {% if fleet.inTransit %}
-            <p>Unterwegs nach <span data-destination>{{ fleet.destination }}</span></p>
-            {% if fleet.leg is not null %}
-                <p class="text-sm text-muted">Etappe <span data-leg>{{ fleet.leg }}/{{ fleet.legs }}</span> bis <span data-leg-target>{{ fleet.legTarget }}</span></p>
-            {% endif %}
-            {% if fleet.remainingLabel is same as('') %}
-                <p class="text-sm text-muted" data-arrived>Ankunft beim nächsten Vorspulen</p>
-            {% else %}
-                <p class="text-sm text-muted">Restzeit{{ fleet.leg is not null ? ' der Etappe' }}: <span data-remaining>{{ fleet.remainingLabel }}</span></p>
-            {% endif %}
-        {% else %}
-            <p>Standort: <span data-location>{{ fleet.origin ?? 'unbekannt' }}</span></p>
-            {% if fleet.waiting %}
-                <p class="text-sm text-muted">Zwischenstopp nach Etappe <span data-leg>{{ fleet.leg }}/{{ fleet.legs }}</span>, Ziel <span data-destination>{{ fleet.destination }}</span></p>
-                <p class="text-warning" data-waiting>Wartet: {{ fleet.waitingReason ?? 'fliegt mit dem nächsten Tick weiter' }}</p>
-            {% endif %}
-        {% endif %}
-        {% if fleet.colonyFlight is not null %}
-            <p class="text-sm" data-colony-flight="{{ fleet.colonyFlight.value }}">{{ fleet.colonyFlight.value is same as('outbound') ? 'Kolonieflug: gründet bei Ankunft eine Kolonie.' : 'Kolonieschiff kehrt mit seiner Ladung zurück.' }}</p>
-        {% endif %}
-    </div>
+    {% include 'fleet/_flight_status.html.twig' with {fleet: fleet} only %}
+    {% if fleet.colonyFlight is not null %}
+        <p class="text-sm"><a href="{{ path('galaxy') }}">Kolonieflüge auf der Seite Galaxie</a></p>
+    {% endif %}
 
     <ul class="space-y-2">
         {% for ship in fleet.ships %}

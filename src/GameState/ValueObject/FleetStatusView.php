@@ -45,4 +45,10 @@ final readonly class FleetStatusView
     {
         return $this->leg !== null && $this->colonyFlight === null;
     }
+
+    /** T-316: Wie `Abort Colony Flight` der Konsole. Nach der Ankunft gründet der nächste Tick die Kolonie. */
+    public function isColonyFlightAbortable(): bool
+    {
+        return $this->colonyFlight === ColonyFlight::OUTBOUND && ($this->waiting || ($this->inTransit && $this->remainingLabel !== ''));
+    }
 }

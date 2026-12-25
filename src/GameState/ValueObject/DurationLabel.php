@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\GameState\ValueObject;
 
+use DateTimeImmutable;
+
 /**
  * T-201: Dauer als Text, z. B. "1 h 5 min 30 s". Für Bauzeit und Restzeit.
  */
@@ -19,5 +21,11 @@ final class DurationLabel
         }
 
         return implode(' ', $parts);
+    }
+
+    /** Restzeit, leer wenn das Ende schon vorbei ist. */
+    public static function until(?DateTimeImmutable $end, DateTimeImmutable $now): string
+    {
+        return self::fromSeconds(max(0, ($end?->getTimestamp() ?? 0) - $now->getTimestamp()));
     }
 }

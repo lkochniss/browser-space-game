@@ -16,6 +16,7 @@ use App\GameState\ValueObject\FleetOverview;
 use App\GameState\ValueObject\FleetStatusView;
 use App\GameState\ValueObject\FlightPreview;
 use App\GameState\ValueObject\FlightTargets;
+use App\GameState\ValueObject\HomeDistance;
 use App\GameState\ValueObject\ObjectLabel;
 use App\GameState\ValueObject\PlanetShips;
 use App\GameState\ValueObject\ShipStatus;
@@ -77,6 +78,11 @@ readonly class FleetOverviewService
         return $this->fleet($fleet, $this->drives->drivesOf($fleet->getPlayer()), $this->clock->now());
     }
 
+    public function forShip(Ship $ship, Player $player): ShipStatus
+    {
+        return $this->ship($ship, $this->drives->drivesOf($player), $this->clock->now());
+    }
+
     public function flightPreview(FlightRoute $route): FlightPreview
     {
         return new FlightPreview(
@@ -94,17 +100,14 @@ readonly class FleetOverviewService
      */
     public function targets(Player $player): array
     {
-        $home = null;
-        foreach ($player->getPlanets() as $planet) {
-            $home = $planet->isHomePlanet() ? $planet->getSolarSystem() : $home;
-        }
-
+        $distance = HomeDistance::of($player);
         $groups = [];
         foreach ($this->planets->findAll() as $planet) {
             $system = $planet->getSolarSystem();
             $key = $system === null ? '' : (string) $system->getId();
             $groups[$key] ??= [
-                'steps' => $system === null || $home === null ? null : $home->stepsTo($system),
+                'steps' => $distance->steps($system),
+                'distance' => $distance->label($system),
                 'name' => $system?->getName() ?? 'Unbekanntes System',
                 'planets' => [],
             ];
@@ -119,14 +122,11 @@ readonly class FleetOverviewService
 
         return array_map(static function (array $group): FlightTargets {
             asort($group['planets']);
-            $distance = match ($group['steps']) {
-                null => '',
-                0 => ' (Heimat)',
-                1 => ' (1 Schritt von der Heimat)',
-                default => sprintf(' (%d Schritte von der Heimat)', $group['steps']),
-            };
 
-            return new FlightTargets($group['name'] . $distance, $group['planets']);
+            return new FlightTargets(
+                $group['distance'] === null ? $group['name'] : sprintf('%s (%s)', $group['name'], $group['distance']),
+                $group['planets'],
+            );
         }, $groups);
     }
 
@@ -147,7 +147,7 @@ readonly class FleetOverviewService
             $origin?->isOwnedBy($fleet->getPlayer()) === true,
             $inTransit || $waiting ? self::planetLabel($fleet->getDestination()) : null,
             $inTransit ? self::planetLabel($fleet->getTargetPlanet()) : null,
-            $inTransit ? self::remaining($fleet->getArrivedAt(), $now) : null,
+            $inTransit ? DurationLabel::until($fleet->getArrivedAt(), $now) : null,
             $onRoute ? $fleet->getRouteLeg() : null,
             $onRoute ? $fleet->getRouteLegs() : null,
             $waiting,
@@ -166,7 +166,7 @@ readonly class FleetOverviewService
         return new ShipStatus(
             (string) $ship->getId(),
             ObjectLabel::ship($ship),
-            $ship->isReady($now) ? null : self::remaining($ship->getFinishedAt(), $now),
+            $ship->isReady($now) ? null : DurationLabel::until($ship->getFinishedAt(), $now),
             max(0, $ship->getTankTicks() - $used),
             $drives->tankTicks($ship->getType()),
             $ship->isSalvaging() ? ($ship->getSalvageResourceType()?->getLabel() ?? 'Rohstoffe') : null,
@@ -179,10 +179,5 @@ readonly class FleetOverviewService
     private static function planetLabel(?Planet $planet): ?string
     {
         return $planet === null ? null : ObjectLabel::planet($planet);
-    }
-
-    private static function remaining(?DateTimeImmutable $end, DateTimeImmutable $now): string
-    {
-        return DurationLabel::fromSeconds(max(0, ($end?->getTimestamp() ?? 0) - $now->getTimestamp()));
     }
 }

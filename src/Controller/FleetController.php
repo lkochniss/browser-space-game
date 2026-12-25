@@ -154,7 +154,7 @@ final class FleetController extends AbstractController
                 ObjectLabel::fleet($fleet),
                 ObjectLabel::planet($target),
                 $fleet->isFlyingToStopover() ? 'Erster Zwischenstopp' : 'Ankunft',
-                $this->remaining($fleet),
+                DurationLabel::until($fleet->getArrivedAt(), $this->clock->now()),
             );
         });
     }
@@ -174,7 +174,7 @@ final class FleetController extends AbstractController
                     'Flug abgebrochen, %s fliegt nach %s. Ankunft in %s.',
                     ObjectLabel::fleet($fleet),
                     ObjectLabel::planet($fleet->getTargetPlanet()),
-                    $this->remaining($fleet),
+                    DurationLabel::until($fleet->getArrivedAt(), $this->clock->now()),
                 );
         });
     }
@@ -242,10 +242,5 @@ final class FleetController extends AbstractController
         $planet = Uuid::isValid($planetId) ? $this->planets->find(new PlanetId($planetId)) : null;
 
         return $planet ?? throw $this->createNotFoundException('Planet nicht gefunden.');
-    }
-
-    private function remaining(Fleet $fleet): string
-    {
-        return DurationLabel::fromSeconds(max(0, (int) $fleet->getArrivedAt()?->getTimestamp() - $this->clock->now()->getTimestamp()));
     }
 }

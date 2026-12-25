@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Kolonieflug · Browser Space Game{% endblock %}
+
+{% block body %}
+    <h1>Kolonieflug</h1>
+    <p><a href="{{ path('galaxy') }}">Zurück zur Galaxie</a></p>
+
+    <section class="card space-y-3" data-colony-preview="{{ ship.id }}">
+        <h2>{{ ship.label }}</h2>
+        <p>Von <span data-origin>{{ ship.location ?? 'unterwegs' }}</span> nach <span data-target>{{ target }}</span></p>
+        {% if preview.flight is null %}
+            <p class="notice notice-error" data-refusal><strong>Nicht möglich:</strong> {{ preview.blocker }}</p>
+        {% else %}
+            {% include 'fleet/_flight_preview.html.twig' with {preview: preview.flight} only %}
+        {% endif %}
+        <div>
+            <h3 class="font-medium">Vorräte für die Kolonie</h3>
+            <p class="text-sm text-muted">Kommen beim Start aus dem Lager des Abflugplaneten, der Tank zusätzlich.</p>
+            <ul class="divide-y divide-line" data-provisions>
+                {% for item in preview.provisions %}
+                    <li class="py-1">
+                        <span data-required>{{ item.required }}</span> {{ item.resource }}
+                        <span class="text-sm text-muted">(im Lager {{ item.inStock }}{% if item.onBoard > 0 %}, schon an Bord {{ item.onBoard }}{% endif %})</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% if preview.flight is not null %}
+            <p class="text-sm text-muted">Das Schiff wird bei der Gründung verbraucht.</p>
+            <form method="post" action="{{ path('colony_start') }}" data-confirm>
+                <input type="hidden" name="_token" value="{{ csrfToken }}">
+                <input type="hidden" name="ship" value="{{ ship.id }}">
+                <input type="hidden" name="target" value="{{ targetId }}">
+                <button type="submit" class="btn">Kolonieflug starten</button>
+            </form>
+        {% endif %}
+    </section>
+
+    <section class="card space-y-3">
+        <h2>Andere Auswahl</h2>
+        {% include 'galaxy/_colony_form.html.twig' with {ships: overview.readyShips, targets: overview.targets, selectedShip: ship.id, selectedTarget: targetId} only %}
+    </section>
+{% endblock %}

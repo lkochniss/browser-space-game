@@ -126,9 +126,11 @@ readonly class ColonizePlanetCommandService
         $flight = null;
         $route = null;
         $blocker = null;
+        $provisions = [];
         try {
             $ship = $this->shipRepository->find($shipId) ?? throw new ShipNotFoundException($shipId);
             $target = $this->planetRepository->find($targetPlanetId) ?? throw new PlanetNotFoundException($targetPlanetId);
+            $provisions = $this->provisionsFor($target);
             $owner = $ship->getOwner();
             if ($owner !== null) {
                 $flight = $this->planner->flight($ship->getPlanet(), $target, $owner, $ship->getType()->getSpeed());
@@ -139,11 +141,11 @@ readonly class ColonizePlanetCommandService
         }
 
         if ($route !== null) {
-            return new ColonyFlightPreview($route->seconds(), $route->ticks(), $route->supplies(), null, $route->stops());
+            return new ColonyFlightPreview($route->seconds(), $route->ticks(), $route->supplies(), null, $route->stops(), $provisions);
         }
 
         // Abgelehnt: die Werte des direkten Flugs.
-        return new ColonyFlightPreview($flight?->seconds, $flight?->ticks(), $flight?->supplies(), $blocker);
+        return new ColonyFlightPreview($flight?->seconds, $flight?->ticks(), $flight?->supplies(), $blocker, provisions: $provisions);
     }
 
     /**

@@ -1,0 +1,28 @@
+{# T-316: Kolonieschiff und Ziel wählen, führt zur Vorschau. Ändert nichts, darum GET. #}
+{% if ships is empty %}
+    <p class="text-warning" data-no-ship>Kein Kolonieschiff startbereit. Kolonieschiffe baust du auf der Seite <a href="{{ path('fleets') }}">Schiffe</a>.</p>
+{% elseif targets is empty %}
+    <p class="text-warning" data-no-target>Kein freier Planet in den bekannten Systemen.</p>
+{% else %}
+    <form method="get" action="{{ path('colony_flight') }}" class="space-y-3" data-colony-form>
+        <label class="block">Kolonieschiff
+            <select class="field block w-full" name="ship">
+                {% for ship in ships %}
+                    <option value="{{ ship.id }}"{{ ship.id is same as(selectedShip) ? ' selected' }}>{{ ship.label }}, {{ ship.location }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="block">Ziel
+            <select class="field block w-full" name="target">
+                {% for group in targets %}
+                    <optgroup label="{{ group.system }}">
+                        {% for id, name in group.planets %}
+                            <option value="{{ id }}"{{ id is same as(selectedTarget) ? ' selected' }}>{{ name }}</option>
+                        {% endfor %}
+                    </optgroup>
+                {% endfor %}
+            </select>
+        </label>
+        <button type="submit" class="btn">Vorschau</button>
+    </form>
+{% endif %}

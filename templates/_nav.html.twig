@@ -1,7 +1,7 @@
 {# Gemeinsame Navigation. Nur gebaute Seiten eintragen. #}
 <nav aria-label="Hauptnavigation" data-nav>
     <ul class="flex flex-wrap gap-4">
-        {% for route, label in {home: 'Status', research: 'Forschung', fleets: 'Schiffe'} %}
+        {% for route, label in {home: 'Status', research: 'Forschung', fleets: 'Schiffe', galaxy: 'Galaxie'} %}
             <li><a href="{{ path(route) }}"{% if current is same as(route) %} class="font-semibold underline" aria-current="page"{% endif %}>{{ label }}</a></li>
         {% endfor %}
     </ul>

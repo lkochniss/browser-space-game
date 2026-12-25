@@ -1,0 +1,75 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Galaxie · Browser Space Game{% endblock %}
+
+{% block body %}
+    <h1>Galaxie</h1>
+
+    {% if overview.flights is not empty %}
+        <section class="space-y-3" data-colony-flights>
+            <h2>Kolonieflüge</h2>
+            <ul class="space-y-3">
+                {% for fleet in overview.flights %}
+                    <li class="card space-y-3" data-fleet="{{ fleet.id }}" data-state="{{ fleet.inTransit ? 'in_transit' : (fleet.waiting ? 'waiting' : 'docked') }}">
+                        <h3 class="font-semibold" data-name>{{ fleet.ships is empty ? fleet.label : (fleet.ships|first).label }}</h3>
+                        {% include 'fleet/_flight_status.html.twig' with {fleet: fleet} only %}
+                        {% if fleet.colonyFlightAbortable %}
+                            <form method="post" action="{{ path('colony_abort', {fleetId: fleet.id}) }}" data-abort>
+                                <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                <button type="submit" class="btn">Kolonieflug abbrechen</button>
+                            </form>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
+    <section class="card space-y-3" data-colonize>
+        <h2>Planet kolonisieren</h2>
+        {% include 'galaxy/_colony_form.html.twig' with {ships: overview.readyShips, targets: overview.targets, selectedShip: null, selectedTarget: null} only %}
+        {% if overview.otherShips is not empty %}
+            <div data-other-ships>
+                <h3 class="font-medium">Noch nicht startbereit</h3>
+                <ul class="divide-y divide-line">
+                    {% for ship in overview.otherShips %}
+                        <li class="py-2">
+                            {% include 'fleet/_ship.html.twig' with {ship: ship, showFleet: false} only %}
+                            {% if ship.location is not null %}
+                                <span class="block text-sm text-muted">Standort: {{ ship.location }}</span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    </section>
+
+    {% if overview.unknownSystems > 0 %}
+        <p class="text-sm text-muted">Unbekannte Systeme: <span data-unknown-systems>{{ overview.unknownSystems }}</span>. Ein Teleskop deckt weitere auf.</p>
+    {% endif %}
+
+    {% set owners = {own: 'eigen', free: 'frei', foreign: 'fremd'} %}
+    {% for system in overview.systems %}
+        <section class="card space-y-2" data-system="{{ system.id }}">
+            <h2 data-name>{{ system.name }}</h2>
+            {% if system.distance is not null %}
+                <p class="text-sm text-muted" data-distance>{{ system.distance }}</p>
+            {% endif %}
+            <ul class="divide-y divide-line">
+                {% for planet in system.planets %}
+                    <li class="flex flex-wrap items-baseline justify-between gap-x-4 py-2" data-planet="{{ planet.id }}" data-owner="{{ planet.owner }}">
+                        <span><span data-name>{{ planet.label }}</span> · <span data-owner-label>{{ owners[planet.owner] }}</span></span>
+                        {% if planet.free and overview.readyShips is not empty %}
+                            <a href="{{ path('colony_flight', {ship: (overview.readyShips|first).id, target: planet.id}) }}" aria-label="Kolonisieren: {{ planet.label }}" data-colonize-link>Kolonisieren</a>
+                        {% endif %}
+                    </li>
+                {% else %}
+                    <li class="py-2 text-sm text-muted">Keine Planeten.</li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% else %}
+        <p class="text-sm text-muted" data-no-systems>Noch keine Systeme entdeckt.</p>
+    {% endfor %}
+{% endblock %}

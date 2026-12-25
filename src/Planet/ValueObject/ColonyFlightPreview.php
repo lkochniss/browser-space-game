@@ -16,6 +16,7 @@ final readonly class ColonyFlightPreview
      * @param int|null    $supplies        Verbrauch aus dem Tank je Wasser, Nahrung und Sauerstoff
      * @param string|null $blocker         warum der Flug nicht starten kann, NULL wenn er kann
      * @param list<Planet> $stops          T-307: eigene Planeten, die das Schiff unterwegs anfliegt
+     * @param array<string, int> $provisions T-316: Vorräte und Baumaterial für die Kolonie, ResourceType-Wert => Menge an Bord beim Start
      */
     public function __construct(
         public ?int $durationSeconds,
@@ -23,6 +24,7 @@ final readonly class ColonyFlightPreview
         public ?int $supplies,
         public ?string $blocker,
         public array $stops = [],
+        public array $provisions = [],
     ) {
     }
 }
