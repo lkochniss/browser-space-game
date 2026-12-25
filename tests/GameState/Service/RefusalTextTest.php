@@ -18,6 +18,7 @@ use App\GameState\Service\RefusalText;
 use App\GameState\ValueObject\ObjectLabel;
 use App\Planet\Exception as Planet;
 use App\Planet\ValueObject\PlanetId;
+use App\Planet\ValueObject\StorageTooSmall;
 use App\Player\Exception as Player;
 use App\Player\ValueObject\PlayerId;
 use App\POI\Exception\StationConstructionDeprecatedException;
@@ -309,6 +310,12 @@ final class RefusalTextTest extends IntegrationTestCase
             [new Fleet\FleetNotFoundException($fleet), 'Diese Flotte gibt es nicht.'],
 
             [new Planet\InsufficientColonyProvisionsException(ResourceType::COAL, 25, 4), 'Die Kolonie braucht 25 Kohle vom Abflugplaneten (Tankfüllung mitgezählt), vorhanden sind nur 4.'],
+            [new Planet\InsufficientColonyProvisionsException(ResourceType::WATER, 3075, 1000, [
+                new StorageTooSmall(ResourceType::WATER, 3075, 2000),
+                new StorageTooSmall(ResourceType::FOOD, 3075, 2000),
+            ]), 'Die Kolonie braucht 3075 Wasser vom Abflugplaneten (Tankfüllung mitgezählt), vorhanden sind nur 1000.'
+                . ' Das Lager ist zu klein: Wassertank fasst höchstens 2000 Wasser, nötig sind 3075. Baue dort ein Depot dieser Art oder baue es aus.'
+                . ' Das Lager ist zu klein: Kühllager fasst höchstens 2000 Nahrung, nötig sind 3075. Baue dort ein Depot dieser Art oder baue es aus.'],
             [new Planet\PlanetCapReachedException(5, 6), 'Dein Planeten-Limit ist erreicht (5 von 6). Die Forschung Logistik-Optimierung erhöht es.'],
             [new Planet\PlanetAlreadyClaimedException($planetId), "Der Planet $on gehört schon einem Spieler."],
             [new Planet\ColonyFlightAlreadyUnderwayException($planetId), 'Zu diesem Planeten ist schon ein Kolonieschiff von dir unterwegs.'],

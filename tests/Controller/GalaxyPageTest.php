@@ -218,6 +218,29 @@ final class GalaxyPageTest extends WebTestCase
         $this->assertRefused($message, $before);
     }
 
+    /** T-320 AC4: die Wüste in `near` braucht 3072 + 69 im Tank, das Grundlager fasst 2000. */
+    public function test_a_target_needing_more_than_the_storage_holds_says_so_in_preview_and_on_start(): void
+    {
+        foreach ([ResourceType::WATER, ResourceType::FOOD] as $type) {
+            $this->planet($this->homeId)->ensureResource($type)->setAmount(2000);
+        }
+        $this->em()->flush();
+        $ship = $this->addColonyShip();
+        $message = 'Das Lager ist zu klein: Wassertank fasst höchstens 2000 Wasser, nötig sind 3141.';
+        $token = $this->token();
+        $before = $this->snapshot();
+
+        $refusal = $this->preview($ship, $this->desertId)->filter('[data-refusal]')->text();
+
+        self::assertStringContainsString($message, $refusal);
+        self::assertStringContainsString('Kühllager fasst höchstens 2000 Nahrung, nötig sind 3141.', $refusal);
+        self::assertSame($before, $this->snapshot());
+
+        $this->client->request('POST', '/galaxy/colonize', ['_token' => $token, 'ship' => $ship, 'target' => $this->desertId]);
+
+        $this->assertRefused($message, $before);
+    }
+
     // --- AC3 ---------------------------------------------------------------
 
     public function test_a_running_colony_flight_shows_the_remaining_time_and_a_normal_fleet_is_not_listed(): void

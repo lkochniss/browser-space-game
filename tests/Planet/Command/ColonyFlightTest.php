@@ -24,6 +24,7 @@ use App\Planet\Exception\PlanetCapReachedException;
 use App\Planet\Model\Planet;
 use App\Planet\Service\ColonizePlanetCommandService;
 use App\Planet\ValueObject\PlanetId;
+use App\Planet\ValueObject\PlanetType;
 use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
 use App\Research\Model\PlayerResearch;
@@ -40,6 +41,7 @@ use App\Tick\Service\TimeAdvanceService;
 use App\Trade\Command\CreateFixedRouteCommand;
 use App\Trade\Exception\ShipAlreadyBoundException;
 use DateTimeImmutable;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * T-294: Das Kolonieschiff fliegt. Alle Ziele sind erdähnlich: 1920 Wasser, 1920 Nahrung, 300 Eisen, 25 Kohle.
@@ -299,6 +301,54 @@ final class ColonyFlightTest extends IntegrationTestCase
         $this->colonize($ship, $target);
         self::assertSame(self::LOAD['water'], $ship->getColonySupply(ResourceType::WATER));
         self::assertSame(0, $this->stock($this->home)['water']);
+    }
+
+    /** @return iterable<string, array{int, int, int}> Bestand bei Rückkehr, Bestand danach, noch an Bord */
+    public static function roomAtHome(): iterable
+    {
+        // Grundlager 2000, Wüstenvorrat 3072.
+        yield 'room for 100' => [1900, 2000, 2972];
+        yield 'already over the limit' => [2500, 2500, 3072];
+    }
+
+    /** T-320 AC3 */
+    #[DataProvider('roomAtHome')]
+    public function test_aborting_a_desert_flight_with_little_room_loses_nothing(int $atHome, int $after, int $aboard): void
+    {
+        $target = Planet::generatePlanet(PlanetId::generate(), PlanetType::DESERT);
+        $this->systems[0]->addPlanet($target);
+        $this->em->persist($target);
+        foreach ([ResourceType::WATER, ResourceType::FOOD] as $type) {
+            $this->setStock($this->home, $type, 4000);
+        }
+        $ship = $this->colonyShip($this->home);
+        $fleet = $this->colonize($ship, $target);
+        $this->clock->advanceSeconds(1800);
+        $this->bus->dispatch(new AbortColonyFlightCommand($this->player->getId(), $fleet->getId()));
+        foreach ([ResourceType::WATER, ResourceType::FOOD] as $type) {
+            $this->setStock($this->home, $type, $atHome);
+        }
+        $iron = $this->stock($this->home)['iron_ore'];
+
+        $this->arrive($fleet);
+
+        self::assertSame([], self::getContainer()->get(StockLedger::class)->pullOverflow());
+        foreach ([ResourceType::WATER, ResourceType::FOOD] as $type) {
+            self::assertSame($after, $this->home->getResourceAmount($type), $type->value);
+            self::assertSame($aboard, $ship->getColonySupply($type), $type->value);
+            self::assertSame($atHome + 3072, $this->home->getResourceAmount($type) + $ship->getColonySupply($type));
+        }
+        // Eisen hat Platz und kommt ganz zurück.
+        self::assertSame($iron + 700, $this->stock($this->home)['iron_ore']);
+        self::assertSame(0, $ship->getColonySupply(ResourceType::IRON_ORE));
+
+        // Was an Bord blieb, zählt beim nächsten Start: die Kolonie bekommt den vollen Vorrat.
+        $second = $this->colonize($ship, $target);
+        self::assertSame(3072, $ship->getColonySupply(ResourceType::WATER));
+        self::assertSame(3072, $ship->getColonySupply(ResourceType::FOOD));
+        $this->arrive($second);
+        self::assertSame(3072, $target->getResourceAmount(ResourceType::WATER));
+        self::assertSame(3072, $target->getResourceAmount(ResourceType::FOOD));
     }
 
     /** Die Heimat (0) reicht bis 2, die Kolonie dort bis 4. */

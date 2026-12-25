@@ -15,6 +15,7 @@ use App\Fleet\Model\Fleet;
 use App\Fleet\Service\FleetArrivalService;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
+use App\Planet\ValueObject\PlanetType;
 use App\Player\Model\Player;
 use App\Research\Model\PlayerResearch;
 use App\Resource\ValueObject\ResourceType;
@@ -173,6 +174,31 @@ final class RouteConsoleTest extends IntegrationTestCase
         self::assertNull($colonyShip->getFleet());
         self::assertSame($this->home, $colonyShip->getPlanet());
         self::assertSame(500, $this->home->getResourceAmount(ResourceType::OXYGEN));
+    }
+
+    /** T-320 AC4: 3072 Vorräte und der Tank passen nicht in 2000. */
+    public function test_a_colony_target_needing_more_than_the_storage_holds_says_so(): void
+    {
+        foreach (['water' => 2000, 'food' => 2000, 'oxygen' => 500, 'iron_ore' => 900, 'coal' => 100] as $resource => $amount) {
+            $this->home->ensureResource(ResourceType::from($resource))->setAmount($amount);
+        }
+        $desert = Planet::generatePlanet(PlanetId::generate(), PlanetType::DESERT);
+        $this->home->getSolarSystem()->addPlanet($desert);
+        $this->em->persist($desert);
+        $colonyShip = new Ship(ShipId::generate(), ShipType::COLONY_SHIP, 0);
+        $colonyShip->setPlanet($this->home);
+        $this->em->persist($colonyShip);
+        $this->em->flush();
+
+        $output = $this->play(['Colonize Planet', (string) $colonyShip->getId(), (string) $desert->getId(), 'Quit']);
+
+        self::assertMatchesRegularExpression(
+            sprintf('/%s \([^)]*\) — [^\[]*\[not possible: [^\]]*Storage too small: \S+ holds at most \d+ water/', $desert->getId()),
+            $output,
+        );
+        self::assertMatchesRegularExpression('/\[ERROR\] Error: .*Storage too small: .*water.*Storage too small: .*food/', $output);
+        self::assertNull($colonyShip->getFleet());
+        self::assertSame(2000, $this->home->getResourceAmount(ResourceType::WATER));
     }
 
     private function arriveLeg(): void
