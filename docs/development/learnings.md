@@ -190,3 +190,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 307 | sonnet | dev | fit | - | hard: Zustandsautomat über Ankunft, Kolonieflug, Handel, Spielstand-Upgrade und Konsole; im WIP fehlte mehr als die Hälfte |
 | 2026-12-25 | 307 | sonnet | doc | pitfall | - | Kolonieschiffe routen mit oneWay: true (ohne Rückweg-Reserve), Flotten mit oneWay: false; nicht als allgemeine Regel dokumentieren. |
 | 2026-12-25 | 307 | sonnet | doc | fit | - | right: Fakten standen in Diff und Ticket |
+| 2026-12-25 | 307 | sonnet | tester | pitfall | - | ftl_warp multipliziert die Geschwindigkeit mit 1,3: erwartete Flugdauern ändern sich nach der Forschung. |
+| 2026-12-25 | 307 | sonnet | tester | pitfall | - | Handelsrouten-Tests brauchen ein Schiff mit cargoVolumeCapacity, sonst wirft CreateFixedRouteCommand. |
+| 2026-12-25 | 307 | sonnet | tester | fit | - | right: Breit, aber klare Einstiege |
+| 2026-12-25 | 307 | sonnet | po | gap | - | Abbruch-Ziel im Ticket nicht definiert und Affected Tests leer; 'nächster eigener Planet' = eigenes Ende der laufenden Etappe. |

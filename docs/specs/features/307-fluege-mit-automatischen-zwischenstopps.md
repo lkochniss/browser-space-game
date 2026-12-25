@@ -32,6 +32,10 @@ Bei mehreren Stopps fliegt die Flotte die Planeten selbst an. (User)
 
 Nur eigene Planeten, weil nur dort getankt werden darf; bei fehlendem Vorrat warten statt ablehnen. (PO)
 
+### 2026-12-25 · Abbruch und Handelsrouten
+
+"Nächster eigener Planet" (AC 5) ist das nähere eigene Ende der laufenden Etappe, kein dritter Planet: die Flotte biegt nicht mitten im Sprung ab. Eine Handelsroute, deren Flug abgebrochen wird, pausiert. (PO)
+
 ## Open Questions
 
 Keine
@@ -66,7 +70,7 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -76,6 +80,10 @@ None
 - 2026-12-25 · dev · fit · hard: Zustandsautomat über Ankunft, Kolonieflug, Handel, Spielstand-Upgrade und Konsole; im WIP fehlte mehr als die Hälfte
 - 2026-12-25 · doc · pitfall · Kolonieschiffe routen mit oneWay: true (ohne Rückweg-Reserve), Flotten mit oneWay: false; nicht als allgemeine Regel dokumentieren.
 - 2026-12-25 · doc · fit · right: Fakten standen in Diff und Ticket
+- 2026-12-25 · tester · pitfall · ftl_warp multipliziert die Geschwindigkeit mit 1,3: erwartete Flugdauern ändern sich nach der Forschung.
+- 2026-12-25 · tester · pitfall · Handelsrouten-Tests brauchen ein Schiff mit cargoVolumeCapacity, sonst wirft CreateFixedRouteCommand.
+- 2026-12-25 · tester · fit · right: Breit, aber klare Einstiege
+- 2026-12-25 · po · gap · Abbruch-Ziel im Ticket nicht definiert und Affected Tests leer; 'nächster eigener Planet' = eigenes Ende der laufenden Etappe.
 
 ## Progress Log
 
@@ -85,3 +93,5 @@ None
 - 2026-12-24 21:24 · Ready → In Progress · delivery started
 - 2026-12-25 04:55 · resumed 2026-12-25: wip rebased onto main
 - 2026-12-25 05:09 · dev done: routing, waiting, abort, console preview; 1350 green
+- 2026-12-25 05:13 · tests: AC1-6 mapped in FlightRouteTest and RouteConsoleTest, 1384 green; AC7 docs committed
+- 2026-12-25 05:13 · In Progress → In QA
