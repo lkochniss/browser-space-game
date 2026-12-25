@@ -68,6 +68,13 @@ None
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-25 · dev · pitfall · StockChangesOnlyInLedgerTest schlägt schon bei einer eigenen Methode namens release() an (ColonyFlightService: settleAt()).
+- 2026-12-25 · dev · pitfall · Angedockte Flotte behält departedAt/arrivedAt: getUsedSupplies() bucht beim Abbruch eines wartenden Flugs sonst doppelt ab.
+- 2026-12-25 · dev · gap · Ticket sagte nichts zu Handelsrouten und zur Bedeutung von 'nächster eigener Planet'; Affected Tests war leer.
+- 2026-12-25 · dev · fit · hard: Zustandsautomat über Ankunft, Kolonieflug, Handel, Spielstand-Upgrade und Konsole; im WIP fehlte mehr als die Hälfte
+
 ## Progress Log
 
 - 2026-12-24 21:23 · created as Draft
@@ -75,3 +82,4 @@ None
 - 2026-12-24 21:24 · base 1259ab0
 - 2026-12-24 21:24 · Ready → In Progress · delivery started
 - 2026-12-25 04:55 · resumed 2026-12-25: wip rebased onto main
+- 2026-12-25 05:09 · dev done: routing, waiting, abort, console preview; 1350 green

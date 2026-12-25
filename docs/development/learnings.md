@@ -184,3 +184,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-24 | 302 | sonnet | dev | pitfall | - | Die meisten Rezepte liefern 1 je Stufe: floor(x1,4) wirkt nicht; Bruchteil über die Tick-Nummer verteilen. |
 | 2026-12-24 | 306 | sonnet | dev | fit | - | hard: fünf verzahnte Tickets mit Spielstand-Upgrades |
 | 2026-12-24 | 304 | sonnet | qa | pitfall | - | Neuberechnungen alter Spielstände müssen frühere Geschenkwerte beachten (Start-Eisenmine Stufe 1 vor T-266), nicht nur heutige Konstanten. |
+| 2026-12-25 | 307 | sonnet | dev | pitfall | - | StockChangesOnlyInLedgerTest schlägt schon bei einer eigenen Methode namens release() an (ColonyFlightService: settleAt()). |
+| 2026-12-25 | 307 | sonnet | dev | pitfall | - | Angedockte Flotte behält departedAt/arrivedAt: getUsedSupplies() bucht beim Abbruch eines wartenden Flugs sonst doppelt ab. |
+| 2026-12-25 | 307 | sonnet | dev | gap | - | Ticket sagte nichts zu Handelsrouten und zur Bedeutung von 'nächster eigener Planet'; Affected Tests war leer. |
+| 2026-12-25 | 307 | sonnet | dev | fit | - | hard: Zustandsautomat über Ankunft, Kolonieflug, Handel, Spielstand-Upgrade und Konsole; im WIP fehlte mehr als die Hälfte |
