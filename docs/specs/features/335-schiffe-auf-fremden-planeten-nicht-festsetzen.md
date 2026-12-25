@@ -10,31 +10,74 @@ description: "Aufgelöste Flotten und entladene Vorräte auf fremden Planeten la
 
 - **Type**: Feature
 - **Epic**: None
-- **Domain**: None
+- **Domain**: fleet
 - **Blocked By**: None
-- **Dev Model**: sonnet
+- **Dev Model**: opus
 
 ## Summary
 
-Aufgelöste Flotten und entladene Vorräte auf fremden Planeten lassen Schiffe für immer festsitzen.
+Auf fremden und freien Planeten lässt sich eine Flotte nicht auflösen, damit kein Schiff festsitzt.
 
 ## Context
 
-QA-Befund aus 328: Eine neue Flotte braucht einen eigenen Planeten, und `UnloadCargoCommandService` prüft den
-Besitzer des Planeten nicht (Web und Konsole bieten nur eigene an).
+Eine neue Flotte braucht einen eigenen Planeten. Wird eine Flotte anderswo aufgelöst, starten die Schiffe nie
+wieder (QA-Befund aus 328, [Flotten](../../development/reference/fleets.md)).
 
 ## Decisions
 
-Keine
+### Auflösen verboten (2026-12-25, User)
+
+Verworfen: einzelne Schiffe dürfen allein heimfliegen.
+
+### Gleiche Wege mitgesperrt (2026-12-25, PO)
+
+Dasselbe gilt für das Herausnehmen einzelner Schiffe aus einer Flotte und für jeden anderen Weg, der ein Schiff
+ohne Flotte auf einem nicht eigenen Planeten zurücklässt. Entladen ist im Command nur auf eigenen Planeten (und
+wie bisher an Stationen) erlaubt, so wie es Web und Konsole heute anbieten: Sonst ließe sich der Rückweg-Vorrat
+dort abladen.
+
+### Dev-Modell (2026-12-25)
+
+opus: mehrere Wege, ein übersehener setzt Schiffe fest.
 
 ## Open Questions
 
-- Soll ein Schiff auf einem fremden Planeten allein heimfliegen dürfen, oder soll das Auflösen dort verboten sein?
+Keine
 
 ## Acceptance Criteria
 
-- [ ] Kein Weg im Spiel lässt ein Schiff dauerhaft festsitzen (Test je Weg).
+- [ ] Auflösen einer Flotte auf einem fremden oder freien Planeten wird mit deutschem Text abgelehnt und ändert nichts, in Web und Konsole (Test).
+- [ ] Ein Schiff lässt sich dort nicht aus der Flotte nehmen (Test).
+- [ ] Entladen auf einem nicht eigenen Planeten wird vom Command abgelehnt und ändert nichts (Test).
+- [ ] Auf eigenen Planeten funktionieren Auflösen und Entladen wie bisher (Test).
+- [ ] Jeder weitere Weg zu einem Schiff ohne Flotte auf nicht eigenem Planeten ist geprüft und gesperrt oder im Ticket begründet.
+- [ ] `fleets.md` und Wiki nennen die Regel.
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+| Schiffe befreien, die schon festsitzen | Spielstand der Demo wurde neu angelegt |
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+| Flotten-, Fracht-, Web- und Konsolentests | ACs oben |
+
+## Fixtures Needed
+
+Eine Flotte auf einem freien Planeten
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-25 12:48 · created as Draft
+- 2026-12-25 13:03 · Draft → Ready · User: Auflösen verboten
