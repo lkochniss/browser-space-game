@@ -41,13 +41,13 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] `GET /fleets` zeigt je Planet die Schiffe (Typ, Zustand, Tank) und alle Flotten mit Standort oder Ziel, Restzeit, Etappe und Wartegrund (WebTest).
-- [ ] Ein Schiff lässt sich bauen; gesperrte Typen nennen den Grund als Text (WebTest).
-- [ ] Aus angedockten Schiffen lässt sich eine Flotte bilden und wieder auflösen (WebTest).
-- [ ] Flug: Ziel wählen, Vorschau (Dauer, Ticks, Verbrauch, Zwischenstopps) ohne Zustandsänderung, dann bestätigen (WebTest).
-- [ ] Ein laufender oder wartender Mehrfachflug lässt sich abbrechen (WebTest).
-- [ ] Ablehnungen und fremde IDs (404) ändern nichts; falsches CSRF-Token ergibt 403 (WebTest).
-- [ ] Bei 360 px rollt die Seite nicht seitlich; `demo.md` beschreibt Seite und Routen.
+- [x] `GET /fleets` zeigt je Planet die Schiffe (Typ, Zustand, Tank) und alle Flotten mit Standort oder Ziel, Restzeit, Etappe und Wartegrund (WebTest).
+- [x] Ein Schiff lässt sich bauen; gesperrte Typen nennen den Grund als Text (WebTest).
+- [x] Aus angedockten Schiffen lässt sich eine Flotte bilden und wieder auflösen (WebTest).
+- [x] Flug: Ziel wählen, Vorschau (Dauer, Ticks, Verbrauch, Zwischenstopps) ohne Zustandsänderung, dann bestätigen (WebTest).
+- [x] Ein laufender oder wartender Mehrfachflug lässt sich abbrechen (WebTest).
+- [x] Ablehnungen und fremde IDs (404) ändern nichts; falsches CSRF-Token ergibt 403 (WebTest).
+- [x] Bei 360 px rollt die Seite nicht seitlich; `demo.md` beschreibt Seite und Routen.
 
 ## Manual Verification
 
@@ -71,7 +71,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -81,6 +81,8 @@ None
 - 2026-12-25 · doc · fit · right: Doku-Abgleich
 - 2026-12-25 · tester · fit · right: Muster trugen
 - 2026-12-25 · tester · pitfall · Beim Abflug wird der Tank über den Etappenbedarf hinaus gefüllt, soweit Vorrat und Rückweg es erlauben.
+- 2026-12-25 · qa · fit · right: Muster
+- 2026-12-25 · qa · pitfall · Domain-Exceptions sind englisch mit UUIDs, Web-Seiten geben getMessage() direkt aus.
 
 ## Progress Log
 
@@ -91,3 +93,5 @@ None
 - 2026-12-25 06:09 · dev done: /fleets with build, fleet, preview, abort; 1429 green
 - 2026-12-25 06:13 · tests: FleetPageTest, 1463 green; docs committed
 - 2026-12-25 06:13 · In Progress → In QA
+- 2026-12-25 06:15 · In QA → In Acceptance · QA pass: 1463 green
+- 2026-12-25 06:15 · In Acceptance → Done · PO accepted

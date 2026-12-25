@@ -217,3 +217,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 315 | opus | doc | fit | frontend | right: Doku-Abgleich |
 | 2026-12-25 | 315 | opus | tester | fit | frontend | right: Muster trugen |
 | 2026-12-25 | 315 | opus | tester | pitfall | frontend | Beim Abflug wird der Tank über den Etappenbedarf hinaus gefüllt, soweit Vorrat und Rückweg es erlauben. |
+| 2026-12-25 | 315 | opus | qa | fit | frontend | right: Muster |
+| 2026-12-25 | 315 | opus | qa | pitfall | frontend | Domain-Exceptions sind englisch mit UUIDs, Web-Seiten geben getMessage() direkt aus. |

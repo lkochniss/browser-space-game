@@ -161,7 +161,7 @@ vorbereiten und starten, Flotten auflösen. Alles über dieselben Commands wie d
 | `POST /fleets/{fleetId}/abort` | `fleet_abort` | `AbortFlightCommand` |
 | `POST /fleets/{fleetId}/disband` | `fleet_disband` | `DisbandFleetCommand` |
 
-- Die Seite zeigt Flotten, darunter je Planet die Bauoptionen und die Schiffe außerhalb eigener Planeten.
+- Die Seite zeigt Flotten, dann je eigenem Planeten die Schiffe und Bauoptionen, zuletzt die Schiffe außerhalb eigener Planeten.
   Kolonieflüge stehen als Flotte mit Hinweis auf die Kolonie, bekommen aber dort keinen Abbruch-Knopf (Abbruch
   kommt mit [Ticket 316](../../specs/index.md)).
 - Ein Schiff, das sich gerade nicht bauen lässt, ist `disabled` mit dem Sperrgrund aus
