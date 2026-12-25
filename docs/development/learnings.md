@@ -242,3 +242,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 317 | opus | qa | pitfall | planet | Vorratsprüfung reserviert nichts: parallele Kolonieflüge oder Verbrauch am Stopp lassen ein Schiff trotzdem warten. |
 | 2026-12-25 | 324 | opus | dev | pitfall | frontend | Neue Domain-Exception braucht Text in RefusalText plus Fall in RefusalTextTest oder Eintrag in NOT_IN_THE_WEB; View-Objekte mit fertigem String für die Konsole brauchen ein zweites Feld cause. |
 | 2026-12-25 | 324 | opus | dev | fit | frontend | right: viele Stellen |
+| 2026-12-25 | 324 | opus | doc | fit | frontend | right: drei Dateien |

@@ -77,6 +77,7 @@ None
 
 - 2026-12-25 · dev · pitfall · Neue Domain-Exception braucht Text in RefusalText plus Fall in RefusalTextTest oder Eintrag in NOT_IN_THE_WEB; View-Objekte mit fertigem String für die Konsole brauchen ein zweites Feld cause.
 - 2026-12-25 · dev · fit · right: viele Stellen
+- 2026-12-25 · doc · fit · right: drei Dateien
 
 ## Progress Log
 
