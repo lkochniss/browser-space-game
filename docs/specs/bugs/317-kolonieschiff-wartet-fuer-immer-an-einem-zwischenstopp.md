@@ -49,14 +49,14 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Fehlt an einem Stopp der schnellsten Route Vorrat zum Tanken und gibt es keine andere versorgte
+- [x] Fehlt an einem Stopp der schnellsten Route Vorrat zum Tanken und gibt es keine andere versorgte
       Route, wird der Kolonieflug abgelehnt; Meldung nennt Planet und fehlende Rohstoffe, Bestände,
       Schiff und Tank bleiben unverändert (Test).
-- [ ] Vorschau und Start lehnen mit demselben Grund ab, in Konsole und Web (Test).
-- [ ] Gibt es eine langsamere Route mit genug Vorrat an allen Stopps, wird sie genommen (Test).
-- [ ] Mit genug Vorrat an allen Stopps kommt das Schiff ohne Warten an (Test über mindestens 2 Stopps).
-- [ ] Normale Flotten starten und warten wie bisher (Test).
-- [ ] `fleets.md` und die Wiki-Notizen zu Flotte und Kolonisationsschiff beschreiben die Regel.
+- [x] Vorschau und Start lehnen mit demselben Grund ab, in Konsole und Web (Test).
+- [x] Gibt es eine langsamere Route mit genug Vorrat an allen Stopps, wird sie genommen (Test).
+- [x] Mit genug Vorrat an allen Stopps kommt das Schiff ohne Warten an (Test über mindestens 2 Stopps).
+- [x] Normale Flotten starten und warten wie bisher (Test).
+- [x] `fleets.md` und die Wiki-Notizen zu Flotte und Kolonisationsschiff beschreiben die Regel.
 
 ## Manual Verification
 
@@ -81,7 +81,7 @@ Zwei Routen zum selben Ziel: die schnellere mit einem Stopp ohne Sauerstoff.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -89,6 +89,8 @@ Zwei Routen zum selben Ziel: die schnellere mit einem Stopp ohne Sauerstoff.
 - 2026-12-25 · dev · fit · right: Routensuche, opus gerechtfertigt
 - 2026-12-25 · doc · fit · right: klare Abschnittsliste
 - 2026-12-25 · tester · fit · right: Tankrechnung und Routen
+- 2026-12-25 · qa · fit · right: Routensuche
+- 2026-12-25 · qa · pitfall · Vorratsprüfung reserviert nichts: parallele Kolonieflüge oder Verbrauch am Stopp lassen ein Schiff trotzdem warten.
 
 ## Progress Log
 
@@ -99,3 +101,5 @@ Zwei Routen zum selben Ziel: die schnellere mit einem Stopp ohne Sauerstoff.
 - 2026-12-25 06:50 · dev done: suppliedRoute() at launch and per stop; 1491 green
 - 2026-12-25 06:56 · tests: AC1-5 mapped, 1498 green; docs committed
 - 2026-12-25 06:56 · In Progress → In QA
+- 2026-12-25 06:59 · In QA → In Acceptance · QA pass: 1498 green
+- 2026-12-25 06:59 · In Acceptance → Done · PO accepted

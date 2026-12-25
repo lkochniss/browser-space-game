@@ -238,3 +238,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 317 | opus | dev | fit | planet | right: Routensuche, opus gerechtfertigt |
 | 2026-12-25 | 317 | opus | doc | fit | planet | right: klare Abschnittsliste |
 | 2026-12-25 | 317 | opus | tester | fit | planet | right: Tankrechnung und Routen |
+| 2026-12-25 | 317 | opus | qa | fit | planet | right: Routensuche |
+| 2026-12-25 | 317 | opus | qa | pitfall | planet | Vorratsprüfung reserviert nichts: parallele Kolonieflüge oder Verbrauch am Stopp lassen ein Schiff trotzdem warten. |
