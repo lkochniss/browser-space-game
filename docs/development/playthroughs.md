@@ -273,3 +273,78 @@ y“ zählt die Läufe, die das Ziel erreicht haben. Jeder Lauf hat eine zufäll
    Vorschlag: Kosten in Barren statt Erz ab Stufe 5, oder Grundlager 8.000 m³.
 3. **Ein spürbarer Sprung am Start** braucht die Verarbeitung: Vorschlag: Fördertechnik wirkt auch auf die
    Eisenhütte (mit mehr Erzverbrauch), oder die Hütte liefert 4 statt 3 Barren je Stufe und Tick.
+
+## 2026-12-25, Vergleichslauf nach den Tickets 302 bis 307 und 311
+
+Neues Skript (das des vierten Laufs liegt nicht vor), nur Spielaktionen, echter Start (`ClaimStartPlanetCommand`,
+erdähnlich, ohne Demo-Guthaben), keine Fixtures, keine Vorräte von außen. Drei Stände in Kopien: **vorher** 84f5ae5
+(nach 301), **Mitte** 1259ab0 (302 bis 306), **jetzt** 676a86a (dazu 307, 308, 311). Jeder Lauf hat eine zufällige
+Galaxie, angegeben ist der mittlere Tick (Median). Das Skript spielt nicht gut: Die Werte sind eher Obergrenzen, und
+vergleichbar sind nur Spalten dieses Laufs, nicht die Tabellen der früheren Läufe. Fördertechnik forscht es nicht.
+
+| Spielweise (Läufe je Stand), Ziel | vorher | Mitte | jetzt |
+|---|---|---|---|
+| **Jeder Tick** (8) | | | |
+| Hyperantrieb | nie (bis 1100) | 227 | 225 |
+| Heimat-Mangel | ab Tick 302 | keiner | keiner |
+| Heimat in Tick 672 | 361/375 | 458 bis 475/475 | 475/475 |
+| Heimatkolonien 1 / 2 / 3 | keine | 332 / 396 / 442 | 330 / 395 / 432 |
+| Erste Kolonie in fremdem System | keine | 514 | 512 |
+| **Alle 8 Stunden** (4) | | | |
+| Heimat-Mangel | ab Tick 29 | keiner | keiner |
+| Heimatkolonien 1 / 2 / 3 | keine (bis 2000) | 707 / 771 / 867 | 707 / 771 / 835 |
+| Erste Kolonie in fremdem System | keine | 979 | 995 |
+| **Einmal am Tag** (2) | | | |
+| Heimat-Mangel | ab Tick 29 (1539 Ticks) | ab Tick 665 (11 Ticks) | ab Tick 665 (8 Ticks) |
+| Heimat in Tick 672 | 240/325 | 317/325 | 317/325 |
+| Heimatkolonien 1 / 2 / 3 | keine (bis 4000) | 1827 / 2019 / 2211 | 1827 / 2019 / 2211 |
+
+„Vorher" scheitert dieses Skript daran, dass Versorger-Ausbauten immer mehr Arbeiter banden (frei: 1 bis 2
+Einwohner). Das behebt 304. Das Skript des Vergleichslaufs nach 301 baute sparsamer und kam dort auf Kolonien in
+Tick 318 / 380 / 435 (jeder Tick).
+
+**Erste Kolonie ist viel früher möglich:** Für Flüge im Heimatsystem braucht es keinen Hyperantrieb. Wer das
+Kolonieschiff vor die Antriebsforschung zieht, gründet in Tick 162 bis 167 (Tag 1,7) statt in Tick 330 (2 Läufe).
+
+**Kolonietypen (jetzt):** Alle sieben Typen wurden als Heimatkolonie gespielt (zufällig erzeugt, ohne Fixture).
+Bei Besuch in jedem Tick hatten 2 Tage nach Gründung alle 200 von 200, keine hatte Mangel. Bei Besuch alle 8 Stunden
+ebenso. Beim Tages-Spieler hatte jede Heimatkolonie ab etwa 110 Ticks nach Gründung Mangel (2 Tage nach Gründung 90
+bis 124 Einwohner), alle lebten weiter.
+
+### Die erste Stunde (aufmerksamer Spieler, ein Blick je Minute)
+
+| Minute | Echter Start | Demo-Start (mit Guthaben) |
+|---|---|---|
+| 0 | Wasser, Nahrung, Sauerstoff bauen (Bau-Queue voll, Eisen 0) | dasselbe |
+| 1 bis 5 | nichts, Warten auf Eisen (50 je Tick) | Labor (90 s), ab Minute 3 Forschung Bergbau |
+| 5 bis 15 | nichts | Minute 7 Kohlemine, Minute 15 Metallurgie fertig |
+| 15 bis 60 | nichts; Labor (200 Eisen) erst in Minute 60 | Warten auf Eisen für die Hütte (Minute 45), Schiffbau in Minute 58 |
+| 60 bis 240 | Bergbau 94, Kohlemine 106, Metallurgie 248, Hütte 361 | Warten auf Eisenbarren (Fortgeschrittener Bergbau: 150, in Minute 240 erst 39) und Eisen (Werft 500) |
+
+Vorher (84f5ae5) lagen die Meilensteine beim echten Start ähnlich (Labor 105, Bergbau 109, Metallurgie 308,
+Hütte 390), beim Demo-Start deutlich später (Bergbau 64 statt 7, Hütte 255 statt 46). **311 wirkt, aber beim echten
+Start wartet man jetzt auf den 15-Minuten-Tick statt auf die Bauzeit.**
+
+### Befunde nach Schwere
+
+1. **Kolonieschiff wartet für immer am Zwischenstopp** (hoch, seit 307). Die Stopp-Kolonie hat keinen Sauerstoff,
+   der Atmosphärenprozessor kostet 100 Eisen, ohne Eisenvorkommen ist das Zusatzeisen dann meist verbaut (50 übrig).
+   Jeder Tick, 8 Läufe: 7 Flüge hingen bis Tick 1100. Gegenprobe mit 12 Läufen: 8 warteten, 7 wurden abgebrochen,
+   6 Schiffe kamen heim, 1 saß fest („missing 42 oxygen").
+2. **Beim echten Start 45 Minuten ohne Aktion** (hoch), siehe oben.
+3. **Die Heimat hat zu wenig Plätze für die Werft** (mittel). Mit HQ Stufe 1 sind 17 bis 18 Plätze belegt, die Werft
+   braucht 3. Jeder Lauf musste Minen abreißen (bis zu 6 Abrisse).
+4. **Tages-Spieler: Kolonien hungern nach gut einem Tag** (mittel), siehe Kolonietypen. Wie Befund 3 des vierten Laufs.
+5. **Kolonieschiff wartet lange auf Barren** (niedrig): mit Forschung zuerst im Mittel gut 200 Ticks je Lauf.
+6. **Vorräte für Kolonien sammeln sich langsam** (niedrig): Bei 475 Einwohnern und einem Aufbereiter Stufe 5 bleiben
+   2 Wasser je Tick übrig; Stufe 6 kostet 3200 Eisen. Ausweg: zweiter Aufbereiter, dafür oft ein Abriss nötig.
+
+### Test
+
+`tests/Integration/SevenDaySurvivalE2ETest.php` spielt vom echten Start einen festen Bauplan (ein Blick je Tick, Eisenerz-
+Grenze auf 35 %): Heimat lebt nach 672 Ticks, die Kolonie im Heimatsystem lebt 192 Ticks nach Gründung.
+
+### Nicht geprüft
+
+Kolonien in fremden Systemen bei seltenem Besuch über Zwischenstopps, gezielt gewählte Kolonietypen und -größen
+(Ticket 277), Fördertechnik in diesem Skript, Tanken nach Bedarf (306) einzeln.
