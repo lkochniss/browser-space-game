@@ -41,12 +41,12 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] `GET /galaxy` zeigt die Systeme mit Entfernung vom Heimatsystem und ihre Planeten (Typ, Größe, frei oder eigen), mit derselben Sichtbarkeit wie die Konsole (WebTest).
-- [ ] Mit einem verfügbaren Kolonieschiff lässt sich ein freier Planet wählen; die Vorschau nennt Dauer, Stopps und Vorräte ohne Zustandsänderung, die Bestätigung startet den Flug (WebTest).
-- [ ] Laufende Kolonieflüge zeigen Restzeit bzw. Wartegrund und lassen sich abbrechen (WebTest).
-- [ ] Ohne Kolonieschiff oder bei Ablehnung steht der Grund als Text, nichts ändert sich; falsches CSRF-Token ergibt 403 (WebTest).
-- [ ] Eine gegründete Kolonie erscheint auf der Statusseite (WebTest).
-- [ ] Bei 360 px rollt die Seite nicht seitlich; `demo.md` beschreibt Seite und Routen.
+- [x] `GET /galaxy` zeigt die Systeme mit Entfernung vom Heimatsystem und ihre Planeten (Typ, Größe, frei oder eigen), mit derselben Sichtbarkeit wie die Konsole (WebTest).
+- [x] Mit einem verfügbaren Kolonieschiff lässt sich ein freier Planet wählen; die Vorschau nennt Dauer, Stopps und Vorräte ohne Zustandsänderung, die Bestätigung startet den Flug (WebTest).
+- [x] Laufende Kolonieflüge zeigen Restzeit bzw. Wartegrund und lassen sich abbrechen (WebTest).
+- [x] Ohne Kolonieschiff oder bei Ablehnung steht der Grund als Text, nichts ändert sich; falsches CSRF-Token ergibt 403 (WebTest).
+- [x] Eine gegründete Kolonie erscheint auf der Statusseite (WebTest).
+- [x] Bei 360 px rollt die Seite nicht seitlich; `demo.md` beschreibt Seite und Routen.
 
 ## Manual Verification
 
@@ -70,7 +70,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -80,6 +80,8 @@ None
 - 2026-12-25 · doc · fit · easy: fünf kleine Änderungen
 - 2026-12-25 · tester · fit · right: 315-Muster
 - 2026-12-25 · tester · pitfall · ceil bei 0.1*1.5 in provisionsFor rundet 15 je Tick auf 16 (Wüste 1536 statt 1440).
+- 2026-12-25 · qa · fit · right: Sichtbarkeit und Flugzustände
+- 2026-12-25 · qa · pitfall · ShipRepository::findOwnedBy belegt Besitz am Schiff, nicht am Liegeplatz: Lagerbestände von ship->getPlanet() nur nach isOwnedBy zeigen.
 
 ## Progress Log
 
@@ -90,3 +92,5 @@ None
 - 2026-12-25 06:20 · dev done: /galaxy with preview, start, abort; 1463 green
 - 2026-12-25 06:25 · tests: GalaxyPageTest, 1483 green; docs committed
 - 2026-12-25 06:25 · In Progress → In QA
+- 2026-12-25 06:30 · In QA → In Acceptance · QA pass; should-fix (fremder Lagerbestand) behoben, 1484 green
+- 2026-12-25 06:30 · In Acceptance → Done · PO accepted

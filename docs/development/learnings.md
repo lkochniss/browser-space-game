@@ -225,3 +225,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 316 | opus | doc | fit | frontend | easy: fünf kleine Änderungen |
 | 2026-12-25 | 316 | opus | tester | fit | frontend | right: 315-Muster |
 | 2026-12-25 | 316 | opus | tester | pitfall | frontend | ceil bei 0.1*1.5 in provisionsFor rundet 15 je Tick auf 16 (Wüste 1536 statt 1440). |
+| 2026-12-25 | 316 | opus | qa | fit | frontend | right: Sichtbarkeit und Flugzustände |
+| 2026-12-25 | 316 | opus | qa | pitfall | frontend | ShipRepository::findOwnedBy belegt Besitz am Schiff, nicht am Liegeplatz: Lagerbestände von ship->getPlanet() nur nach isOwnedBy zeigen. |
