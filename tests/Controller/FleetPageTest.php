@@ -886,6 +886,68 @@ final class FleetPageTest extends WebTestCase
         self::assertSame(15, $this->ship($id)->getCargo()->getResource(ResourceType::WATER));
     }
 
+    // --- T-333: Rand eines Systems ------------------------------------------
+
+    public function test_the_preview_names_every_segment_with_duration_and_supplies(): void
+    {
+        // a ganz außen: der letzte Abschnitt ist kürzer als der erste.
+        $this->planet($this->aId)->setOrbit(7);
+        $this->em()->flush();
+
+        $segments = $this->preview($this->addFleet(), $this->aId)->filter('[data-segment]');
+
+        $homeSystem = $this->home()->getSolarSystem()->getName();
+        $system = $this->planet($this->aId)->getSolarSystem()->getName();
+        self::assertSame([
+            sprintf('Zum Rand von %s: 4 h 10 min, je 17 Vorrat', $homeSystem),
+            sprintf('Sprung zum Rand von %s: 20 h, je 80 Vorrat', $system),
+            sprintf('Vom Rand zu %s: 1 h 40 min, je 7 Vorrat', ObjectLabel::planet($this->planet($this->aId))),
+        ], $segments->each(static fn (Crawler $segment): string => $segment->text()));
+    }
+
+    public function test_a_fleet_flies_to_a_rim_waits_there_and_leaves_it_with_the_buttons_of_the_page(): void
+    {
+        $fleetId = $this->addFleet();
+        $system = $this->planet($this->aId)->getSolarSystem();
+        $rim = 'Rand von ' . $system->getName();
+
+        $form = $this->fleetBox($this->page(), $fleetId)->filter('[data-target-form]')->form();
+        $form['target']->select((string) $system->getId());
+        $preview = $this->client->submit($form);
+        self::assertCount(2, $preview->filter('[data-segment]'));
+        $this->client->submit($preview->filter('form[data-confirm]')->form());
+        $crawler = $this->client->followRedirect();
+        self::assertStringContainsString('fliegt zum ' . $rim, $crawler->filter('[data-flash="success"]')->text());
+        $fleet = $this->fleetBox($crawler, $fleetId);
+        self::assertSame($rim, $fleet->filter('[data-destination]')->text());
+        self::assertSame('Flug abbrechen', $fleet->filter('[data-abort] button')->text());
+
+        $this->clock()->reset($this->fleet($fleetId)->getArrivedAt());
+        self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets();
+        $fleet = $this->fleetBox($this->page(), $fleetId);
+        self::assertSame('docked', $fleet->attr('data-state'));
+        self::assertSame($rim, $fleet->filter('[data-location]')->text());
+        self::assertCount(1, $fleet->filter('[data-at-rim]'));
+        self::assertCount(1, $fleet->filter('[data-ship]'));
+        self::assertCount(0, $fleet->filter('[data-disband], [data-disband-warning]'));
+        self::assertCount(0, $fleet->filter(sprintf('[data-target-form] option[value="%s"]', $system->getId())));
+
+        // Von Hand geschickt: auch dann löst sich hier nichts auf, und der eigene Standort ist kein Ziel.
+        $token = $this->token();
+        $before = $this->snapshot();
+        $this->client->request('POST', sprintf('/fleets/%s/disband', $fleetId), ['_token' => $token]);
+        $this->assertRefused('Auflösen geht nur an einem Planeten', $before);
+        $this->client->request('POST', sprintf('/fleets/%s/move', $fleetId), ['_token' => $token, 'target' => (string) $system->getId()]);
+        $this->assertRefused('Start und Ziel sind gleich: ' . $rim, $before);
+
+        $button = $this->fleetBox($this->page(), $fleetId)->filter('[data-abort] button');
+        self::assertSame('Zum nächsten eigenen Planeten', $button->text());
+        $this->client->submit($button->form());
+        $crawler = $this->client->followRedirect();
+        self::assertStringContainsString($this->shortId($this->aId), $crawler->filter('[data-flash="success"]')->text());
+        self::assertSame($this->aId, (string) $this->fleet($fleetId)->getTargetPlanet()?->getId());
+    }
+
     private function page(): Crawler
     {
         $crawler = $this->client->request('GET', '/fleets');

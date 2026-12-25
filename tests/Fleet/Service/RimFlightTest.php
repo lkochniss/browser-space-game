@@ -254,6 +254,57 @@ final class RimFlightTest extends IntegrationTestCase
         self::assertSame($home, $ship->getPlanet());
     }
 
+    /**
+     * Drei Flotten eines alten Spielstands: über einen Zwischenstopp unterwegs, im Heimatsystem unterwegs und auf einem freien Planeten
+     * mit dem Tank für den früheren, kürzeren Heimweg.
+     */
+    public function test_a_save_from_before_keeps_routes_and_refills_ships_waiting_on_free_planets(): void
+    {
+        $near = $this->planet(0);
+        [$free, $stop, $far] = [$this->planet(1), $this->planet(2, $this->player), $this->planet(4, $this->player)];
+        $this->tankStock($stop, 1000);
+        [$onRoute, $inSystem, $resting] = array_map(fn (ShipType $type): Fleet => $this->fleet($this->ship($type)), [ShipType::TRANSPORT_LARGE, ShipType::GENERIC, ShipType::GENERIC]);
+        $this->move($onRoute, $far);
+        self::assertSame([$stop, $far], [$onRoute->getTarget(), $onRoute->getDestination()]);
+        $this->move($inSystem, $near);
+        $this->move($resting, $free);
+        $this->clock->reset($resting->getArrivedAt());
+        $onRoute->setArrivedAt($this->clock->now()->modify('+5 hours'));
+        $inSystem->setArrivedAt($this->clock->now()->modify('+20 minutes'));
+        $this->em->flush();
+        self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets();
+        self::assertSame($free, $resting->getOrigin());
+        // Früher waren es nur die 24 Ticks des Sprungs, der Weg zu den Rändern fehlte.
+        $resting->getShips()->first()->setSupplies(24, 24, 24);
+        $this->em->flush();
+        $arrivals = [$onRoute->getArrivedAt(), $inSystem->getArrivedAt()];
+        $ids = array_map(static fn (Fleet $fleet) => $fleet->getId(), [$onRoute, $inSystem, $resting]);
+        $planetIds = array_map(static fn (Planet $planet): PlanetId => $planet->getId(), [$this->home, $near, $stop, $far]);
+        $this->em->clear();
+        $this->em->getConnection()->executeStatement('PRAGMA foreign_keys = OFF');
+        $this->dropFromTable('fleets', ['origin_rim_id', 'target_rim_id', 'route_rim_id'], 'last_own_planet_id CHAR(36) DEFAULT NULL');
+        $this->dropFromTable('planets', ['orbit']);
+
+        self::assertNotNull(self::getContainer()->get(DemoSession::class)->findPlayer());
+
+        $this->em->clear();
+        [$onRoute, $inSystem, $resting] = array_map(fn ($id): Fleet => $this->em->find(Fleet::class, $id), $ids);
+        [$home, $near, $stop, $far] = array_map(fn (PlanetId $id): Planet => $this->em->find(Planet::class, $id), $planetIds);
+        self::assertEquals($arrivals, [$onRoute->getArrivedAt(), $inSystem->getArrivedAt()]);
+        self::assertSame([$stop, $far, $near], [$onRoute->getTarget(), $onRoute->getDestination(), $inSystem->getTarget()]);
+
+        $this->move($resting, $home);
+        $this->arrive($inSystem);
+        self::assertSame($near, $inSystem->getOrigin());
+        $this->clock->reset($onRoute->getArrivedAt());
+        self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets();
+        self::assertSame($far, $onRoute->getTarget());
+        foreach ([$onRoute, $resting] as $fleet) {
+            $this->arrive($fleet);
+        }
+        self::assertSame([$far, $home], [$onRoute->getOrigin(), $resting->getOrigin()]);
+    }
+
     /** @param list<string> $columns */
     private function dropFromTable(string $table, array $columns, ?string $add = null): void
     {

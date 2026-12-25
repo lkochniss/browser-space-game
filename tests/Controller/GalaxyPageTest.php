@@ -620,6 +620,26 @@ final class GalaxyPageTest extends WebTestCase
         self::assertStringNotContainsString('im Lager ' . $this->planet($foreign)->getResourceAmount(ResourceType::COAL), $stock);
     }
 
+    /** T-333: Kürzeste Kette über ein unentdecktes System. Warp springt 4 Schritte, das Ziel liegt bei 6. */
+    public function test_the_preview_hides_the_name_of_an_undiscovered_system_on_the_way(): void
+    {
+        $hidden = $this->addSystem(996, false);
+        $target = $this->addPlanet($this->addSystem(994, true));
+        foreach (['ftl_warp', 'propulsion_antimatter'] as $slug) {
+            $this->em()->persist(PlayerResearch::generate($this->player(), $slug, 1));
+        }
+        $this->em()->flush();
+
+        $crawler = $this->preview($this->addColonyShip(), $target);
+
+        $labels = $crawler->filter('[data-segment]')->each(static fn (Crawler $segment): string => $segment->text());
+        self::assertCount(4, $labels);
+        self::assertStringStartsWith('Sprung zum Rand eines unentdeckten Systems: ', $labels[1]);
+        self::assertStringStartsWith(sprintf('Sprung zum Rand von %s: ', $this->planet($target)->getSolarSystem()->getName()), $labels[2]);
+        $name = $this->em()->find(SolarSystem::class, new SolarSystemId($hidden))->getName();
+        self::assertStringNotContainsString($name, (string) $this->client->getResponse()->getContent());
+    }
+
     private function page(): Crawler
     {
         $crawler = $this->client->request('GET', '/galaxy');
