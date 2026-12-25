@@ -34,10 +34,10 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Der kleine Transporter kostet 80 Eisenbarren; Web und Konsole zeigen das (Test).
-- [ ] Er fasst 200 m³ (Test: Ladung genau 200 gelingt, 201 nicht).
-- [ ] Seine Reichweite ist 96 Ticks, auch für schon gebaute Schiffe (Test).
-- [ ] `ships.md` und Wiki nennen die neuen Werte.
+- [x] Der kleine Transporter kostet 80 Eisenbarren; Web und Konsole zeigen das (Test).
+- [x] Er fasst 200 m³ (Test: Ladung genau 200 gelingt, 201 nicht).
+- [x] Seine Reichweite ist 96 Ticks, auch für schon gebaute Schiffe (Test).
+- [x] `ships.md` und Wiki nennen die neuen Werte.
 
 ## Manual Verification
 
@@ -61,7 +61,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -70,6 +70,8 @@ None
 - 2026-12-25 · tester · fit · right: Hilfsfunktion korrigiert
 - 2026-12-25 · tester · pitfall · CargoTransferTest::seedReadyTransport setzt cargoVolumeCapacity von Hand: Überlauf-Tests können aus dem falschen Grund grün bleiben.
 - 2026-12-25 · doc · fit · right: Reichweiten nachgerechnet
+- 2026-12-25 · qa · fit · right: Reichweiten geprüft
+- 2026-12-25 · qa · pitfall · Die Tabelle 'Tank und Sprungweite' in ships.md ist von Hand gerechnet: bei Reichweitenänderung jede Zelle der Zeile neu rechnen.
 
 ## Progress Log
 
@@ -80,3 +82,5 @@ None
 - 2026-12-25 11:57 · dev done: 80 bars, 200 m3 (also built ships), range 96; 1612 green
 - 2026-12-25 12:02 · tests: AC1-3 mapped, AC4 docs; 1615 green
 - 2026-12-25 12:02 · In Progress → In QA
+- 2026-12-25 12:04 · In QA → In Acceptance · QA pass: 1615 green
+- 2026-12-25 12:04 · In Acceptance → Done · PO accepted

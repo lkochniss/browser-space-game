@@ -267,4 +267,4 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [326-restzeit-zaehlt-live-herunter.md](326-restzeit-zaehlt-live-herunter.md) | Feature | None | None | Done | None | Restzeiten im Web ticken sekündlich herunter; bei Ablauf lädt die Seite neu. |
 | [327-fracht-laden-und-entladen-im-web.md](327-fracht-laden-und-entladen-im-web.md) | Feature | None | None | Ready | None | Schiffe lassen sich auf der Schiffe-Seite beladen und entladen. |
 | [328-begleitschiffe-versorgen-die-flotte.md](328-begleitschiffe-versorgen-die-flotte.md) | Feature | None | None | Ready | None | Transporter in der Flotte versorgen die anderen Schiffe unterwegs aus ihrer Fracht. |
-| [329-kleiner-transporter-billiger-und-groesser.md](329-kleiner-transporter-billiger-und-groesser.md) | Feature | None | None | In QA | None | Kleiner Transporter: 80 Eisenbarren, 200 m³ Laderaum, Reichweite 96. |
+| [329-kleiner-transporter-billiger-und-groesser.md](329-kleiner-transporter-billiger-und-groesser.md) | Feature | None | None | Done | None | Kleiner Transporter: 80 Eisenbarren, 200 m³ Laderaum, Reichweite 96. |

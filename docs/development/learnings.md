@@ -292,3 +292,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 329 | sonnet | tester | fit | ship | right: Hilfsfunktion korrigiert |
 | 2026-12-25 | 329 | sonnet | tester | pitfall | ship | CargoTransferTest::seedReadyTransport setzt cargoVolumeCapacity von Hand: Überlauf-Tests können aus dem falschen Grund grün bleiben. |
 | 2026-12-25 | 329 | sonnet | doc | fit | ship | right: Reichweiten nachgerechnet |
+| 2026-12-25 | 329 | sonnet | qa | fit | ship | right: Reichweiten geprüft |
+| 2026-12-25 | 329 | sonnet | qa | pitfall | ship | Die Tabelle 'Tank und Sprungweite' in ships.md ist von Hand gerechnet: bei Reichweitenänderung jede Zelle der Zeile neu rechnen. |
