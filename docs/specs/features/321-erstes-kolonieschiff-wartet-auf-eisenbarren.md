@@ -71,6 +71,7 @@ None
 
 - 2026-12-25 · dev · gap · Vor einem Preis-Ticket messen, worauf gewartet wird: die 213 Ticks waren überwiegend Antriebsforschung. Schiffsbau lässt sich nicht abbrechen.
 - 2026-12-25 · dev · fit · right: Messung
+- 2026-12-25 · doc · fit · easy: drei Sätze
 
 ## Progress Log
 
