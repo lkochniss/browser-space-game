@@ -38,11 +38,11 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Jeder Aufklapp-Bereich auf Status, Forschung, Schiffe und Galaxie trägt eine stabile, eindeutige Kennung (WebTest).
-- [ ] Ein geöffneter Bereich ist nach Aktion, Ablehnung und Neuladen wieder offen, ein geschlossener bleibt zu (`node --test`).
-- [ ] Die zuletzt gewählte Ware im Ladeformular ist wieder gewählt (`node --test`).
-- [ ] Ist der Speicher nicht verfügbar, funktioniert die Seite wie heute (`node --test`).
-- [ ] In einem eigenen Testserver bleibt "Laden und entladen" nach dem Laden offen (Browser-Prüfung durch QA).
+- [x] Jeder Aufklapp-Bereich auf Status, Forschung, Schiffe und Galaxie trägt eine stabile, eindeutige Kennung (WebTest).
+- [x] Ein geöffneter Bereich ist nach Aktion, Ablehnung und Neuladen wieder offen, ein geschlossener bleibt zu (`node --test`).
+- [x] Die zuletzt gewählte Ware im Ladeformular ist wieder gewählt (`node --test`).
+- [x] Ist der Speicher nicht verfügbar, funktioniert die Seite wie heute (`node --test`).
+- [x] In einem eigenen Testserver bleibt "Laden und entladen" nach dem Laden offen (Browser-Prüfung durch QA).
 
 ## Manual Verification
 
@@ -66,7 +66,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -75,6 +75,8 @@ None
 - 2026-12-25 · doc · fit · easy: eine Seite
 - 2026-12-25 · tester · fit · right: Fake-DOM für Browserzustand
 - 2026-12-25 · tester · pitfall · WorldTickServiceTest::test_chance_depends_only_on_seed_and_tick schlug einmal im vollen paratest-Lauf fehl und bestand beim Wiederholen: vermutlich flaky.
+- 2026-12-25 · qa · fit · right: echter Browser
+- 2026-12-25 · qa · aha · Browser-Prüfung: Windows-Chrome per DevTools aus PowerShell steuern (Port aus WSL nicht erreichbar); Testserver als eigener php-Container mit Scratch-SQLite auf anderem Port.
 
 ## Progress Log
 
@@ -85,3 +87,5 @@ None
 - 2026-12-25 12:22 · dev done: remember controller; last cargo action is marked and used by Enter
 - 2026-12-25 12:27 · tests: AC1-4 mapped, AC5 (browser) for QA; 1640 PHP + 42 JS green
 - 2026-12-25 12:27 · In Progress → In QA
+- 2026-12-25 12:31 · In QA → In Acceptance · QA pass: 1640 PHP + 42 JS
+- 2026-12-25 12:31 · In Acceptance → Done · PO accepted

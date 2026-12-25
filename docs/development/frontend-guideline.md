@@ -92,7 +92,7 @@ ist Komfort im Browser und kein Spielzustand: der Server kennt es nicht, Speiche
 | Schlüssel | `bsg:<Seitenpfad>:open:<id>`. Zwei Bereiche mit gleicher `id` auf einer Seite teilen sich einen Zustand. |
 | Ladeformular | `form[data-cargo-form]` mit `select[name="resource"]` und den Knöpfen `button[name="action"]`. Gemerkt werden Ware und letzte Aktion. |
 | Wiederhergestellte Ware | Wird mit `defaultSelected` gesetzt, nicht nur mit `value`. Sonst gilt sie als Eingabe des Nutzers, `isFormBusy()` blockt den Countdown-Reload dauerhaft. |
-| Enter im Mengenfeld (`name="amount"`) | Sendet mit dem Knopf der letzten Aktion (`data-last-action`, markiert per `aria-description`). Ohne gemerkte Aktion bleibt das Standardverhalten: erster Knopf, also "Laden". |
+| Enter im Mengenfeld (`name="amount"`) | Sendet mit dem Knopf der letzten Aktion (Knopf mit `data-last-action`; `aria-description` sagt es dem Screenreader). Ohne gemerkte Aktion bleibt das Standardverhalten: erster Knopf, also "Laden". |
 | `toggle` steigt nicht auf | Der Listener hängt in der Capture-Phase. Sonst wird kein Aufklappen gemerkt. |
 | Kein Speicher (gesperrt, voll) | Die Seite verhält sich wie ohne Merken. Der Zugriff auf `window.sessionStorage` kann werfen, deshalb läuft er über `createMemory()` mit try/catch. |
 

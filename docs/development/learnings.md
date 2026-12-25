@@ -305,3 +305,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 334 | sonnet | doc | fit | frontend | easy: eine Seite |
 | 2026-12-25 | 334 | sonnet | tester | fit | frontend | right: Fake-DOM für Browserzustand |
 | 2026-12-25 | 334 | sonnet | tester | pitfall | frontend | WorldTickServiceTest::test_chance_depends_only_on_seed_and_tick schlug einmal im vollen paratest-Lauf fehl und bestand beim Wiederholen: vermutlich flaky. |
+| 2026-12-25 | 334 | sonnet | qa | fit | frontend | right: echter Browser |
+| 2026-12-25 | 334 | sonnet | qa | aha | frontend | Browser-Prüfung: Windows-Chrome per DevTools aus PowerShell steuern (Port aus WSL nicht erreichbar); Testserver als eigener php-Container mit Scratch-SQLite auf anderem Port. |
