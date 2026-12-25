@@ -21,6 +21,7 @@ use App\Planet\ValueObject\PlanetId;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StorageKind;
+use App\Tick\Service\ConstructionCompletionService;
 use DateInterval;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -37,6 +38,7 @@ readonly class UpgradeBuildingCommandService
         private ConstructionSpeedResearchConfig $constructionSpeedResearch,
         private BuildQueueCapCalculator $queueCapCalculator,
         private StockLedger $stock,
+        private ConstructionCompletionService $completion,
     ) {
     }
 
@@ -46,6 +48,7 @@ readonly class UpgradeBuildingCommandService
         if ($planet === null) {
             throw new PlanetNotFoundException($planetId);
         }
+        $this->completion->complete([$planet]);
 
         $building = $this->findBuilding($planet, $buildingId);
         if ($building === null) {

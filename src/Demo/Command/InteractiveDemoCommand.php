@@ -82,6 +82,7 @@ use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\Repository\SolarSystemRepository;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Resource\Model\Resource;
+use App\Tick\Service\ConstructionCompletionService;
 use App\Tick\Service\TimeAdvanceService;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -127,6 +128,7 @@ class InteractiveDemoCommand extends Command
 
     public function __construct(
         private readonly DemoSession $demoSession,
+        private readonly ConstructionCompletionService $construction,
         private readonly TimeAdvanceService $timeAdvance,
         private readonly PlayerStatusService $statusService,
         private readonly ClockInterface $clock,
@@ -235,6 +237,9 @@ class InteractiveDemoCommand extends Command
             $success = true;
 
             try {
+                // T-313: Was seit der letzten Aktion fertig wurde, gilt schon für diese.
+                $this->construction->complete($player->getPlanets());
+                $this->showOverflow($io, $this->stock->pullOverflow());
                 $continue = match ($action) {
                     'Status' => $this->showStatus($io, $player),
                     'Goals' => $this->showGoals($io, $player),

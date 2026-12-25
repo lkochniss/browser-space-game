@@ -36,6 +36,7 @@ use App\Ship\ValueObject\ShipType;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tick\Engine\TickEngine;
 use App\Tick\Exception\TickAlreadyProcessedException;
+use App\Tick\Processor\ConstructionCompletionProcessor;
 use App\Tick\Service\TimeAdvanceService;
 use App\Tick\Service\WorldTickService;
 use App\Tick\Service\WorldTickStore;
@@ -369,6 +370,7 @@ final class WorldTickServiceTest extends IntegrationTestCase
             $container->get(CrewTrainingCompletionService::class),
             $container->get(Randomizer::class),
             $container->get(ResearchQueueService::class),
+            new ConstructionCompletionProcessor(),
         );
     }
 

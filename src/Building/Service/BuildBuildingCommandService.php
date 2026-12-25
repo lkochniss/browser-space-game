@@ -23,6 +23,7 @@ use App\Research\Repository\PlayerResearchRepository;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StorageKind;
+use App\Tick\Service\ConstructionCompletionService;
 use DateInterval;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -47,6 +48,7 @@ readonly class BuildBuildingCommandService
         private ConstructionSpeedResearchConfig $constructionSpeedResearch,
         private BuildQueueCapCalculator $queueCapCalculator,
         private StockLedger $stock,
+        private ConstructionCompletionService $completion,
     ) {
     }
 
@@ -73,6 +75,7 @@ readonly class BuildBuildingCommandService
         if ($planet === null) {
             throw new PlanetNotFoundException($planetId);
         }
+        $this->completion->complete([$planet]);
 
         $this->checkUnlock($planet, $type);
         $type->assertStorageKind($storageKind);

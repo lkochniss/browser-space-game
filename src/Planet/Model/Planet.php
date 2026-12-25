@@ -182,11 +182,18 @@ class Planet
      */
     public function recalculatePopulationCap(?DateTimeImmutable $now = null): void
     {
+        $this->population->setCap($this->computePopulationCap($now));
+    }
+
+    /** Einwohnergrenze aus den Gebäuden, die zu dieser Zeit wirken. */
+    public function computePopulationCap(?DateTimeImmutable $now = null): int
+    {
         $bonus = 0;
         foreach ($this->buildings as $building) {
             $bonus += $building->getType()->getPopulationCapBonusPerLevel() * $building->getEffectiveLevel($now);
         }
-        $this->population->setCap(self::BASE_POPULATION_CAP + $bonus);
+
+        return self::BASE_POPULATION_CAP + $bonus;
     }
 
     /** @return Collection<int, Resource> */

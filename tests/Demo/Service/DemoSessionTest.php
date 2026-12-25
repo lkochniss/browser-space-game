@@ -33,6 +33,7 @@ use App\SolarSystem\Repository\SolarSystemRepository;
 use App\SolarSystem\Service\SystemPlacementService;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tick\Service\TimeAdvanceService;
+use App\Tick\Service\ConstructionCompletionService;
 use App\Tick\Service\WorldTickStore;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -40,6 +41,7 @@ use Doctrine\ORM\Tools\SchemaTool;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 final class DemoSessionTest extends IntegrationTestCase
 {
@@ -174,6 +176,8 @@ final class DemoSessionTest extends IntegrationTestCase
             self::getContainer()->get(FlightPlanner::class),
             self::getContainer()->get(FlatWorkerUpgrade::class),
             'test',
+            self::getContainer()->get(ConstructionCompletionService::class),
+            new RequestStack(),
         );
 
         try {
@@ -519,6 +523,8 @@ final class DemoSessionTest extends IntegrationTestCase
             self::getContainer()->get(FlightPlanner::class),
             self::getContainer()->get(FlatWorkerUpgrade::class),
             $env,
+            self::getContainer()->get(ConstructionCompletionService::class),
+            new RequestStack(),
         );
 
         $this->expectException(LogicException::class);

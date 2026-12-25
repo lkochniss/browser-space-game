@@ -15,11 +15,9 @@ use DateTimeImmutable;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
 /**
- * T-062: Re-evaluates Population-Cap each tick using the current game-clock.
+ * T-062: Berechnet die Einwohnergrenze zur Spielzeit neu, damit ein fertiger HUB zählt. Idempotent.
  *
- * Effekt: Sobald ein in-progress Hub durch Wall-Clock fertig wird, fließt sein Cap-Bonus
- * im nächsten Tick automatisch in `population.cap` ein. Idempotent — ein Recalc pro Tick
- * pro Planet, ohne State-Tracking.
+ * T-313: Läuft im Tick und über `ConstructionCompletionService` auch beim Laden und vor Bauaktionen.
  *
  * T-261: Entfernt außerdem fertig abgerissene Gebäude und erstattet die Hälfte der
  * bezahlten Rohstoffe. Was ohne das Gebäude nicht mehr ins Lager passt, verfällt.
@@ -40,13 +38,30 @@ readonly class ConstructionCompletionProcessor implements TickProcessorInterface
     {
         if ($now !== null) {
             foreach ($planet->getBuildings()->toArray() as $building) {
-                if ($building->getDemolishAt() !== null && $building->getDemolishAt() <= $now) {
+                if ($this->isDemolished($building, $now)) {
                     $this->demolish($planet, $building, $now);
                 }
             }
         }
 
         $planet->recalculatePopulationCap($now);
+    }
+
+    /** T-313: Würde `process()` an diesem Planeten etwas ändern? */
+    public function isDue(Planet $planet, DateTimeImmutable $now): bool
+    {
+        foreach ($planet->getBuildings() as $building) {
+            if ($this->isDemolished($building, $now)) {
+                return true;
+            }
+        }
+
+        return $planet->getPopulation()->getCap() !== $planet->computePopulationCap($now);
+    }
+
+    private function isDemolished(Building $building, DateTimeImmutable $now): bool
+    {
+        return $building->getDemolishAt() !== null && $building->getDemolishAt() <= $now;
     }
 
     private function demolish(Planet $planet, Building $building, DateTimeImmutable $now): void

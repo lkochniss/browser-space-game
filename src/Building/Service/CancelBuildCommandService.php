@@ -14,6 +14,7 @@ use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
 use App\Resource\Service\StockLedger;
+use App\Tick\Service\ConstructionCompletionService;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -38,6 +39,7 @@ readonly class CancelBuildCommandService
         private BuildingCostConfig $costConfig,
         private ClockInterface $clock,
         private StockLedger $stock,
+        private ConstructionCompletionService $completion,
     ) {
     }
 
@@ -47,6 +49,7 @@ readonly class CancelBuildCommandService
         if ($planet === null) {
             throw new PlanetNotFoundException($planetId);
         }
+        $this->completion->complete([$planet]);
 
         $building = $this->findBuilding($planet, $buildingId);
         if ($building === null) {

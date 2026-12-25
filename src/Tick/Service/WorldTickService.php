@@ -16,6 +16,7 @@ use App\Research\Service\ResearchQueueService;
 use App\Ship\Service\SalvageProcessor;
 use App\Tick\Engine\TickEngine;
 use App\Tick\Exception\TickAlreadyProcessedException;
+use App\Tick\Processor\ConstructionCompletionProcessor;
 use App\Tick\ValueObject\TimeAdvanceResult;
 use App\Tick\ValueObject\WorldTickState;
 use DateTimeImmutable;
@@ -24,7 +25,7 @@ use Doctrine\ORM\EntityManagerInterface;
 /**
  * T-209: Verarbeitet jeden fälligen Welt-Tick genau einmal, chronologisch und für alle Spieler.
  *
- * Aufträge in Echtzeit (Flug, Forschung, Training) wirken zu ihrer Fälligkeit: sie laufen vor dem
+ * Aufträge in Echtzeit (Flug, Forschung, Training, Bauabschluss) wirken zu ihrer Fälligkeit: sie laufen vor dem
  * ersten Tick, der nicht früher liegt, und nach dem letzten Tick bis zur Zielzeit. Bergung und
  * Teleskop hängen am Tick. Nur so ist ein langer Sprung gleich vielen kurzen.
  */
@@ -45,6 +46,7 @@ readonly class WorldTickService
         private CrewTrainingCompletionService $crewTrainingCompletion,
         private Randomizer $randomizer,
         private ResearchQueueService $researchQueue,
+        private ConstructionCompletionProcessor $constructionCompletion,
     ) {
     }
 
@@ -79,7 +81,14 @@ readonly class WorldTickService
         if ($pending === 0) {
             $this->em->wrapInTransaction(function () use ($now, $reportFor, &$counts): void {
                 $this->store->lock();
-                $this->completeOrders($now, $this->reloadPlayers(), $reportFor, $counts);
+                $players = $this->reloadPlayers();
+                $this->completeOrders($now, $players, $reportFor, $counts);
+                // T-313: Im Tick macht das die TickEngine.
+                foreach ($players as $player) {
+                    foreach ($player->getPlanets() as $planet) {
+                        $this->constructionCompletion->process($planet, $now);
+                    }
+                }
             });
         }
 

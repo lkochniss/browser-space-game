@@ -17,6 +17,7 @@ use App\Common\Interface\ClockInterface;
 use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
+use App\Tick\Service\ConstructionCompletionService;
 use DateInterval;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -38,6 +39,7 @@ readonly class DemolishBuildingCommandService
         private ClockInterface $clock,
         private ConstructionSpeedResearchConfig $constructionSpeedResearch,
         private BuildQueueCapCalculator $queueCapCalculator,
+        private ConstructionCompletionService $completion,
     ) {
     }
 
@@ -47,6 +49,7 @@ readonly class DemolishBuildingCommandService
         if ($planet === null) {
             throw new PlanetNotFoundException($planetId);
         }
+        $this->completion->complete([$planet]);
 
         $building = $this->findBuilding($planet, $buildingId);
         if ($building === null) {

@@ -33,11 +33,14 @@ use App\Ship\Model\Ship;
 use App\SolarSystem\Repository\SolarSystemRepository;
 use App\SolarSystem\Service\SystemPlacementService;
 use App\Tick\Model\WorldTicks;
+use App\Tick\Service\ConstructionCompletionService;
 use App\Tick\Service\WorldTickStore;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use LogicException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 
 /**
  * T-198: Demo-Einstieg für Konsole und Web. Nur hier steht, welcher Spieler
@@ -97,6 +100,8 @@ readonly class DemoSession
         private FlatWorkerUpgrade $flatWorkers,
         #[Autowire('%kernel.environment%')]
         private string $kernelEnv,
+        private ConstructionCompletionService $construction,
+        private RequestStack $requests,
         private StockLedger $stock = new StockLedger(),
     ) {
     }
@@ -156,7 +161,38 @@ readonly class DemoSession
         }
         $this->addMissingResearchQueue();
 
-        return $this->playerRepository->findAll()[0] ?? null;
+        $player = $this->playerRepository->findAll()[0] ?? null;
+        if ($player !== null) {
+            $this->completeConstruction($player);
+        }
+
+        return $player;
+    }
+
+    /**
+     * T-313: Fertige Bauten wirken beim Laden. Im Web kommt der Hinweis auf verfallene Rohstoffe sofort
+     * in die Meldungen: gebucht ist er auch, wenn die folgende Aktion scheitert. Die Konsole zeigt ihn selbst.
+     */
+    private function completeConstruction(Player $player): void
+    {
+        $this->construction->complete($player->getPlanets());
+
+        $session = $this->requests->getCurrentRequest()?->getSession();
+        if (!$session instanceof FlashBagAwareSessionInterface) {
+            return;
+        }
+        $systems = [];
+        foreach ($player->getPlanets() as $planet) {
+            $systems[(string) $planet->getId()] = $planet->getSolarSystem()?->getName();
+        }
+        foreach ($this->stock->pullOverflow() as $lost) {
+            $session->getFlashBag()->add('info', sprintf(
+                'Lager voll, Überschuss verfallen: %d %s (%s).',
+                $lost->amount,
+                $lost->resource->getLabel(),
+                $systems[(string) $lost->planetId] ?? 'Unbekanntes System',
+            ));
+        }
     }
 
     /**
