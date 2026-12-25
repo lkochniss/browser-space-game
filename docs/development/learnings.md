@@ -287,3 +287,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 321 | sonnet | doc | fit | ship | easy: drei Sätze |
 | 2026-12-25 | 321 | sonnet | tester | fit | ship | right: Mutation geprüft |
 | 2026-12-25 | 321 | sonnet | qa | fit | ship | easy: ein Wert |
+| 2026-12-25 | 329 | sonnet | dev | pitfall | ship | cargoVolumeCapacity ist am Schiff gespeichert, die Reichweite kommt live aus ShipType; Wertänderungen brauchen Nachrüsten in DemoSession plus Migration, neue SQL-Zugriffe in StockChangesOnlyInLedgerTest eintragen. |
+| 2026-12-25 | 329 | sonnet | dev | fit | ship | right: Tests umbauen |

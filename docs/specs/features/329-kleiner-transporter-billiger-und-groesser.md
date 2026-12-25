@@ -63,9 +63,15 @@ None
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-25 · dev · pitfall · cargoVolumeCapacity ist am Schiff gespeichert, die Reichweite kommt live aus ShipType; Wertänderungen brauchen Nachrüsten in DemoSession plus Migration, neue SQL-Zugriffe in StockChangesOnlyInLedgerTest eintragen.
+- 2026-12-25 · dev · fit · right: Tests umbauen
+
 ## Progress Log
 
 - 2026-12-25 11:48 · created as Draft
 - 2026-12-25 11:48 · Draft → Ready · mit User besprochen
 - 2026-12-25 11:48 · base 1e347cb
 - 2026-12-25 11:48 · Ready → In Progress · delivery started
+- 2026-12-25 11:57 · dev done: 80 bars, 200 m3 (also built ships), range 96; 1612 green
