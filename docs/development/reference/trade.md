@@ -34,7 +34,7 @@ zwischen zwei eigenen Planeten.
 | `ACTIVE` (Fixed-Route) | source→target→source-Loop bis Cancel. Return optional |
 | `SINGLE_TRIP` | One-Way source→target. Ship bleibt am Target. Route auto-cancels nach Outbound-Delivery |
 | `PAUSED` | Processor skipped. Ship parkt an aktuellem Planeten oder bleibt in Transit (kein Halt mitten im Flug) |
-| `CANCELLED` | Terminal. Ship aus Fleet entfernt + Solo-Fleet gelöscht |
+| `CANCELLED` | Terminal. Ship aus Fleet entfernt + Solo-Fleet gelöscht, aber nur, wenn die Flotte an einem eigenen Planeten liegt (T-335). Sonst bleibt das Schiff in seiner Flotte |
 
 ## State-Machine (TradeRouteProcessor)
 
@@ -44,7 +44,7 @@ Pro Tick + Route: Loop bis State stabil (max 5 Iterations/Route).
 ```
 AT_SOURCE        → load outbound + MoveFleet → GOING_TO_TARGET
 GOING_TO_TARGET  → wait for Fleet.DOCKED at target
-AT_TARGET        → unload outbound + recordTrip
+AT_TARGET        → unload outbound + recordTrip (nur, wenn die Flotte am eigenen Ziel liegt, T-335)
                    Single-Trip → CANCEL
                    has return → load return + Move → GOING_TO_SOURCE
                    no return → Move empty → GOING_TO_SOURCE
@@ -65,13 +65,14 @@ Graceful stops (kein State-Change, kein Throw):
 - Flotte kommt nicht mehr an, weil ihr Flug abgebrochen oder ein Zwischenstopp verloren wurde (T-307: Flotte DOCKED ohne
   `routeDestination`) → `PAUSED` (`TradeRoute::pause()`), kein Throw. Wieder aufgenommen wird nur durch `ResumeRouteCommand`
 - Return-Resource am Target leer → Route bleibt in AT_TARGET
+- Flotte liegt nicht am Ziel, obwohl die Route dort wartet (T-335: der Spieler hat sie woanders hingeschickt) → kein Entladen. Im Flug
+  bleibt die Route in AT_TARGET, liegt die Flotte woanders ohne Route, `PAUSED`
 
 ## Fleet-Binding
 
 Beim Route-Create wird das Schiff in eine **dedizierte Solo-Fleet** gewrappt
 (direkt im Service ohne `CreateFleetCommand`-Validation-Stack). Cancel-Route
-detached das Ship aus dieser Fleet (im Flug und am [Systemrand](fleets.md#abschnitte-und-systemrand-t-333) bleibt die Fleet, damit das Schiff ankommt; an einem Planeten danach auflösen) — wenn die Fleet danach leer ist, wird
-sie removed.
+detached das Ship aus dieser Fleet, aber nur, wenn die Fleet an einem eigenen Planeten liegt (T-335). Im Flug und am [Systemrand](fleets.md#abschnitte-und-systemrand-t-333) bleibt die Fleet, damit das Schiff ankommt; auf fremdem oder freiem Planeten bleibt sie, damit das Schiff nicht festsitzt. Ist die Fleet danach leer, wird sie removed. An einem eigenen Planeten danach auflösen.
 
 Ship-Lock-Validation:
 

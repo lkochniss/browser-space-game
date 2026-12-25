@@ -4,6 +4,6 @@ Der kleine Transporter kostet 80 [[Eisenbarren]], fasst 200 m³ und hat einen Ta
 
 Lädst du [[Wasser]], [[Nahrung]] und [[Sauerstoff]] als Fracht, versorgt der Transporter damit unterwegs alle Schiffe seiner [[Flotte]], sobald deren Tanks leer sind. So kommt die Flotte weiter als mit den Tanks allein. Das gilt für jede Größe, und auch Ware, die du nur liefern wolltest, kann dabei verbraucht werden. Ein Transporter kann so auch ein [[Kolonisationsschiff]] begleiten.
 
-Beim Entladen auf einem Planeten verfallen Rohstoffe, die nicht mehr ins Lager passen. Vorher also den freien Platz prüfen. Passagiere ohne Platz bleiben dagegen an Bord, siehe [[Bevölkerung]].
+Beim Entladen auf einem Planeten verfallen Rohstoffe, die nicht mehr ins Lager passen. Vorher also den freien Platz prüfen. Entladen geht nur auf deinen eigenen Planeten und an Stationen. Auf fremden oder freien Planeten bleibt die Fracht an Bord, denn sie kann der Vorrat für den Heimweg sein. Passagiere ohne Platz bleiben dagegen an Bord, siehe [[Bevölkerung]].
 
 Im Web lädt und entlädt man Rohstoffe auf der Seite Schiffe unter „Laden und entladen“, bei dem Planeten, auf dem das Schiff steht. Die Seite zeigt den freien Platz in m³. Passt eine Entladung nicht ins Lager, lehnt das Web sie ab, statt Rohstoffe verfallen zu lassen. Während des Flugs lässt sich nichts laden oder entladen. Bevölkerung geht nur in der Konsole.

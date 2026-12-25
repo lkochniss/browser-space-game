@@ -229,8 +229,8 @@ kürzester Flug zu einem eigenen Planeten, mit dem Tempo der Flotte; das gilt au
   niemand stirbt, der Rest bleibt im Tank. Weil beim Abflug der Rückweg mitgetankt wird, reicht er meist für den Heimweg.
   War der Bestand beim Abflug knapp, liegt es fest, bis ein eigener Planet nahe genug ist oder der Planet wieder dem Spieler gehört
 
-**Bekannte Lücken:** Wird eine Flotte an einem fremden oder freien Planeten aufgelöst, lässt sich dort keine neue bilden. Die Schiffe
-haben dann auch die Versorgung durch die Transporter verloren.
+**Festsetzen verhindern (T-335):** Auflösen und Entladen gehen nur auf eigenen Planeten, sonst säße ein Schiff dort fest
+([Regel und Wege](fleets.md#festsetzen-verhindern-t-335)).
 
 ## Cargo (T-178 — Universal Volume-Cargo)
 
@@ -271,6 +271,8 @@ Mk II = Base × 1.5, Mk III = Base × 2.25 (analog T-102 Stats-Scaling).
   (`ShipNotDockedException`), und im Web wird Entladen abgelehnt, bevor etwas verfällt
 
 **Entladen auf einem Planeten (T-213):**
+- Nur auf eigenen Planeten (T-335, `UnloadCargoCommandService`): Auf fremden oder freien Planeten bleibt die Fracht an Bord, sie kann
+  der Vorrat für den Heimweg sein. Stationen sind davon nicht betroffen
 - Rohstoffe: Was nicht ins Lager passt, verfällt ([resources.md](resources.md#bestandsänderungen-t-213))
 - Bevölkerung: Wer keinen Platz findet, bleibt an Bord. Herkunft und Heimatplanet:
   [population.md](population.md#gebundene-bevölkerung-t-213)
@@ -397,7 +399,9 @@ Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorr
 | `ShipAlreadyBoundException` | Kolonisation: Kolonieschiff oder Begleiter ist in einer Handelsroute |
 | `ShipNotFoundException` / `ShipNotReadyException` / `ShipNotDockedException` | Ship-State |
 | `JumpRangeExceededException` | Keine Kette aus Sprüngen in [Sprungweite](#antriebe-t-295) zum Ziel (T-295, T-333) |
-| `FleetAtRimException` | Auflösen einer Flotte am Rand ([Fleets](fleets.md#abschnitte-und-systemrand-t-333), T-333) |
+| `FleetAtRimException` | Auflösen einer Flotte mit Schiffen am Rand ([Fleets](fleets.md#abschnitte-und-systemrand-t-333), T-333) |
+| `FleetNotAtOwnPlanetException` | Auflösen einer Flotte mit Schiffen auf fremdem oder freiem Planeten ([Festsetzen](fleets.md#festsetzen-verhindern-t-335), T-335) |
+| `UnloadNotAtOwnPlanetException` | Entladen auf fremdem oder freiem Planeten, Fracht bleibt an Bord (T-335) |
 | `MissingShipyardLevelException` | Combat-Schiff-Build unter dem nötigen Shipyard-Level (T-102) |
 | `ShipClassResearchNotMetException` | Combat-Mk-II/III-Build ohne `<family>_mk<n>` Research (T-102) |
 | `MissingCaptainException` | Combat-Build ohne IDLE-Captain (T-102 × T-104a) |

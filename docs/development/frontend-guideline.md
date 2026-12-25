@@ -41,7 +41,7 @@ Alle Texte für das Web kommen aus `App\GameState\Service\RefusalText::for()`. D
 
 | Regel | Grund |
 |-------|-------|
-| Nie `getMessage()` ausgeben | Die Meldung ist englisch und zeigt UUIDs oder Enum-Werte. Konsole und Logs behalten sie. |
+| Nie `getMessage()` ausgeben | Die Meldung ist englisch und zeigt UUIDs oder Enum-Werte. Logs behalten sie, die Konsole ebenso, außer bei den zwei Ablehnungen aus T-335 (Auflösen und Entladen auf fremdem Planeten), die `RefusalText` auf Deutsch zeigt. |
 | Unbekannte Exception bekommt `RefusalText::FALLBACK` ("Das geht gerade nicht.") | Die Meldung landet dann im Log, die Seite bleibt lesbar. |
 | Lagerplatz-Hinweise hängt der Controller separat an (`storageHints`), nicht `RefusalText` | Sie brauchen Lagerdaten, die der Text nicht kennt. |
 

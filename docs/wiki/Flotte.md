@@ -11,7 +11,7 @@ Flotten sind [[Raumschiff]]-Verbände, die sich durch ein [[Sonnensystem]] beweg
 - Das langsamste Schiff bestimmt das Tempo. Ein großer Transporter bremst also.
 - Die Fracht darf auch den Rückweg decken. Vor dem Start siehst du, wie viel aus der Fracht kommt.
 - Beim Bergen zählt nur der eigene Tank.
-- Löst du die Flotte an einem fremden Planeten auf, kann dort keines der Schiffe mehr starten: eine neue Flotte braucht einen eigenen Planeten.
+- Auflösen geht nur auf einem deiner Planeten. Anderswo könnte keines der Schiffe mehr starten, denn eine neue Flotte braucht einen eigenen Planeten. Eine leere Flotte löst du überall auf.
 
 ## Entfernungen
 
@@ -48,8 +48,7 @@ Du kannst den Rand eines Systems auch als Ziel wählen. Dort wartet die Flotte, 
 - Am Rand wird nichts verbraucht, aber auch nicht getankt.
 - Ein Flug dorthin startet nur, wenn die Vorräte auch wieder bis zu einem eigenen Planeten reichen.
 - Zurück kommst du immer, auch mit leerem Tank: mit *Zum nächsten eigenen Planeten* im Web oder *Abort Flight* in der Konsole.
-- Auflösen kannst du die Flotte dort nicht, nur an einem Planeten.
-- Ohne [[Hyperraum Antrieb]] erreichst du nur den Rand deines eigenen Systems.
+- Auflösen kannst du die Flotte dort nicht, nur auf einem deiner Planeten.- Ohne [[Hyperraum Antrieb]] erreichst du nur den Rand deines eigenen Systems.
 
 ## Reichweite
 

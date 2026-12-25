@@ -130,7 +130,7 @@ oder selbst begrenzte, wie in der Konsole) und Spalte „je Tick“ (T-310), Bel
   Jedes neue ändernde Formular nutzt ihn.
 - Ein Planet, der nicht dem Demo-Spieler gehört, ergibt 404. Danach Redirect 303 auf `/`.
 - Domain-Exceptions erscheinen als deutsche Fehlermeldung aus `RefusalText` (nicht die englische Exception-Meldung;
-  die bleibt der Konsole und den Logs). Bei fehlenden Rohstoffen kommt der Lagerplatz-Hinweis vom Controller dazu. Nach jedem Fehler verwirft `DiscardChanges` alles Ungespeicherte.
+  die bleibt der Konsole und den Logs, außer bei den zwei Ablehnungen aus T-335, siehe [Fehler in einer Aktion](#fehler-in-einer-aktion-t-242)). Bei fehlenden Rohstoffen kommt der Lagerplatz-Hinweis vom Controller dazu. Nach jedem Fehler verwirft `DiscardChanges` alles Ungespeicherte.
 - Kosten, Bauzeit und Sperrgrund je Planet liefert `BuildOptionService` aus `findBlocker()` und
   `getDurationSeconds()` der Bau- und Ausbau-Services. Gesperrte Knöpfe sind `disabled`.
 - Tests: `tests/Controller/BuildingActionTest.php`.
@@ -191,7 +191,7 @@ vorbereiten und starten, Flotten auflösen. Alles über dieselben Commands wie d
 - Ein Schiff, das sich gerade nicht bauen lässt, ist `disabled` mit dem Sperrgrund aus
   `BuildShipCommandService::findBlocker()`. Bei fehlenden Rohstoffen folgt der Lagerplatz-Hinweis aus `ShipOptionService`.
 - Ziele sind Planeten und je System der "Rand des Systems" (T-333). Eine Flotte am Rand hat statt "Auflösen" einen Hinweis und den
-  Knopf "Zum nächsten eigenen Planeten" (Route `fleet_abort`).
+  Knopf "Zum nächsten eigenen Planeten" (Route `fleet_abort`). Liegt eine Flotte mit Schiffen auf einem fremden oder freien Planeten, zeigt die Seite statt "Auflösen" einen Hinweis (T-335, `data-disband-blocked`).
 - Die Flugvorschau (`GET`) zeigt die Abschnitte mit Dauer und Verbrauch (T-333), Stopps, Dauer, Verbrauch und bei Transportern den
   [Anteil aus der Fracht](fleets.md#versorgung-durch-transporter-t-328) (bis zum Ziel und für den Rückweg) aus `MoveFleetCommandService::preview()`. Wird die
   Route abgelehnt, steht der Grund auf der Seite.
@@ -294,6 +294,10 @@ Wer im Command ein Entity über die Aktion hinaus hält, muss es danach neu lade
 
 Bereits Gespeichertes bleibt: frühere `flush()`-Aufrufe derselben Aktion und der Uhr-Offset der
 `StoredClock` (sofort per DBAL geschrieben, auch wenn der folgende Tick scheitert).
+
+Zwei fachliche Ablehnungen zeigt die Konsole auf Deutsch aus `RefusalText` (T-335): Auflösen einer Flotte mit Schiffen auf einem
+fremden oder freien Planeten (`FleetNotAtOwnPlanetException`) und Entladen dort (`UnloadNotAtOwnPlanetException`). Der Rest bleibt
+englisch wie in den Logs.
 
 Fachliche Ablehnungen sind `DomainException` und Klassen unter `App\…\Exception\`. Alles andere gilt
 als unerwartet und zeigt zusätzlich `<Klasse> in <Datei>:<Zeile>`, auch im Feld `error` des Action-Logs.

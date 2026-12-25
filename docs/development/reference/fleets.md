@@ -12,7 +12,7 @@ description: "Ist-Stand: Fleets"
 
 ```
 DOCKED ──MoveFleet──▶ IN_TRANSIT ──FleetArrival(when arrivedAt ≤ now)──▶ DOCKED (Planet oder Rand)
-DOCKED ──Disband────▶ (deleted, ships docked at originPlanet; nicht am Rand)
+DOCKED ──Disband────▶ (deleted, ships docked at originPlanet; mit Schiffen nur auf eigenem Planeten, T-335)
 ```
 
 Start, Ziel und Endziel sind ein Planet **oder ein Sonnensystem, das dann für seinen Rand steht** (T-333):
@@ -80,7 +80,24 @@ bei Ankunft an einem Stopp oder bei jedem Aufruf des wartenden Zustands. `endRou
 | `MoveFleetCommand(fleetId, targetId, fullTank = false)`, `targetId` = `PlanetId` oder `SolarSystemId` (Rand) | `MoveFleetCommandService` | Route suchen (T-307, siehe [Zwischenstopps](#zwischenstopps-t-307)); Status→IN_TRANSIT; `arrivedAt = now + travelDuration` der ersten Etappe (slowest-ship-speed via `FleetMovementConfig`); Ziele außerhalb der [Sprungweite](ships.md#antriebe-t-295) werden abgelehnt (T-295); Tanks werden für die erste Etappe und den Rückweg gefüllt (T-306) oder der Flug abgelehnt, zu nicht eigenen Planeten zählt der Heimweg mit ([ships.md](ships.md#tank-und-reichweite-t-287)); laufende Bergungen enden; Ships werden vom origin entkoppelt; ein wartendes Kolonieschiff fliegt danach als normale Flotte |
 | `MoveFleetCommandService::preview()` | (kein Command) | Liefert Stopps, Abschnitte (`FlightRoute::segments()`), Dauer, Verbrauch und den [Anteil aus der Fracht](#versorgung-durch-transporter-t-328) der Route, ohne etwas zu ändern. Wirft dieselben Ablehnungen wie der Start. Nutzt die Konsole und die Vorschau der Web-Seite `/fleets/{id}/flight` ([demo](demo.md#web-schiffe-und-flotten-t-315)) |
 | `AbortFlightCommand(playerId, fleetId)` | `FleetRouteService::abort()` | Beendet eine Route mit Zwischenstopps, einen Flug zu oder von einem Rand oder das Warten dort, siehe [Abbruch](#abbruch-t-307). Kolonieschiffe nutzen `AbortColonyFlightCommand` |
-| `DisbandFleetCommand(fleetId)` | `DisbandFleetCommandService` | Fleet=DOCKED, sonst reject. Am Rand mit Schiffen `FleetAtRimException` (dort ließe sich keine neue Flotte bilden). Schiffe bleiben am originPlanet zurück, Fleet entfernt |
+| `DisbandFleetCommand(fleetId)` | `DisbandFleetCommandService` | Fleet=DOCKED, sonst reject. Mit Schiffen nur auf einem eigenen Planeten: am Rand `FleetAtRimException`, auf fremdem oder freiem Planeten `FleetNotAtOwnPlanetException` (T-335, siehe [Festsetzen verhindern](#festsetzen-verhindern-t-335)). Schiffe bleiben am originPlanet zurück, Fleet entfernt. Eine leere Flotte lässt sich überall auflösen |
+
+## Festsetzen verhindern (T-335)
+
+Ein Schiff ohne Flotte fliegt nie wieder: Eine neue Flotte braucht einen eigenen Planeten. Deshalb gehen die Wege, die Schiffe aus
+einer Flotte lösen oder Vorrat abladen, nur dort, wo das Schiff wieder losfliegen kann. `Fleet::isAtOwnPlanet()` ist die eine Regel
+dafür: Flotte DOCKED und ihr `originPlanet` gehört dem Spieler. Ein eigener Befehl zum Herausnehmen einzelner Schiffe gibt es nicht.
+
+| Weg | Auf eigenem Planeten | Auf fremdem oder freiem Planeten, am Rand |
+|-----|----------------------|-------------------------------------------|
+| `DisbandFleetCommand` | Flotte wird aufgelöst | mit Schiffen abgelehnt, nichts ändert sich. Leere Flotte: erlaubt |
+| `CancelRouteCommand` (Handelsroute) | Schiff verlässt seine Solo-Flotte, leere Flotte wird gelöscht | Route endet, das Schiff bleibt in der Flotte, bis sie an einem eigenen Planeten liegt |
+| `UnloadCargoCommand` | wie bisher, Stationen eingeschlossen | abgelehnt (`UnloadNotAtOwnPlanetException`), die Fracht bleibt an Bord |
+| Handelsroute entlädt am Ziel | nur wenn die Flotte dort liegt | kein Entladen, siehe [Trade](trade.md#state-machine-traderouteprocessor) |
+| Kolonieflug endet am Stopp | Schiffe verlassen die Flotte | Flotte bleibt bestehen (`ColonyFlightService::settleAt()`) |
+
+Die Ablehnungen nennt die Konsole auf Deutsch aus `RefusalText` (Auflösen und Entladen), die Web-Seite über dieselbe Stelle.
+Die Flottenseite zeigt statt des Knopfs "Auflösen" einen Hinweis, wenn Schiffe auf einem fremden oder freien Planeten liegen.
 
 ## FleetArrivalService (Tick-Loop)
 
@@ -216,7 +233,8 @@ Treibstoff-Multiplier ×5 (T-066), Nebel-Detection-Hook (T-074).
 - `src/Fleet/Model/Fleet.php` (Entity, ManyToMany Ships via Ship.fleet_id, Planet oder Rand als Start/Ziel/Endziel, arrivedAt, status, consumptionPermille)
 - `src/Fleet/ValueObject/{FlightSegment,FlightSegmentKind}.php` (T-333)
 - `src/SolarSystem/Service/PlanetOrbitService.php` (Umlaufbahnen, T-333)
-- `src/Fleet/Exception/FleetAtRimException.php`
+- `src/Fleet/Exception/FleetAtRimException.php`, `FleetNotAtOwnPlanetException.php` (T-335)
+- `src/Fleet/Model/Fleet.php` (`isAtOwnPlanet()`, T-335)
 - `src/Fleet/ValueObject/{FleetId,FleetStatus}.php`
 - `src/Fleet/Command/{CreateFleet,MoveFleet,DisbandFleet}Command.php` + Handler
 - `src/Fleet/Service/FlightPlanner.php` (Abschnitte, Flugdauer und Verbrauch mit Antrieb und Wormhole, Sprungkette, Weg zum nächsten eigenen Planeten)
