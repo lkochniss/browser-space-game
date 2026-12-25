@@ -22,3 +22,5 @@ Alle Ticks sind durchnummeriert und laufen nacheinander. Ob man einen Tag auf ei
 Wird ein [[Gebäude]] kurz vor einem Tick fertig, bringt es in diesem Tick schon den vollen Ertrag. Anteilige Erträge gibt es nicht. Auch eine [[Flotte]], die vor einem Tick ankommt, wird in diesem Tick am Ziel versorgt.
 
 [[Bergungsschiff]]e laden ihre Beute zu jedem Tick, und das [[Teleskop]] findet neue Systeme je Tick.
+
+Ein fertiger Abriss und die Einwohnergrenze eines fertigen [[Hub]]s greifen schon beim Laden des Spiels oder bei der nächsten Bauaktion, nicht erst beim nächsten Tick. Die Produktion und der Verbrauch warten dagegen auf den Tick. Überfällige Ticks holt das Laden nicht nach.

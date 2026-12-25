@@ -51,7 +51,8 @@ eigene Transaktion:
 3. Bergung (`SalvageProcessor`).
 4. Je Spieler: Processors, dann Teleskop.
 
-Nach dem letzten Tick laufen die Aufträge aus Schritt 2 noch bis `$now`, ebenfalls unter Sperre und neu geladen.
+Nach dem letzten Tick laufen die Aufträge aus Schritt 2 noch bis `$now`, ebenfalls unter Sperre und neu geladen. Danach
+verbucht der Lauf den [Bauabschluss](#bauabschluss-ohne-tick-t-313) jedes Planeten, sofern keine Ticks offen bleiben.
 Vorher geholte Entities sind nach dem Aufruf nicht mehr verwaltet: neu laden, Ungespeichertes geht verloren. Bergung und Teleskop laufen **nur** im Tick.
 
 - **Gleichheit:** `1 × 24 h` ergibt denselben Zustand wie `96 × 15 min` oder ungleiche Schritte. Zweimal dieselbe
@@ -72,7 +73,32 @@ Vorher geholte Entities sind nach dem Aufruf nicht mehr verwaltet: neu laden, Un
 - **Beginn:** beim Anlegen des Spielstands. Ältere Demo-Spielstände bekommen die Tabelle beim ersten Laden, gezählt
   wird ab dann (keine Ticks für die Zeit davor). Sonst beginnt die Zählung beim ersten Vorspulen.
 - **Auslöser** ist zurzeit nur das Vorspulen. Es holt auch die Ticks nach, die durch die echte Zeit fällig wurden.
-  Seitenaufrufe und andere Spielaktionen holen nichts nach.
+  Seitenaufrufe und Spielaktionen holen keine überfälligen Ticks nach. Sie verbuchen nur den
+  [Bauabschluss](#bauabschluss-ohne-tick-t-313).
+
+## Bauabschluss ohne Tick (T-313)
+
+`ConstructionCompletionService::complete(iterable $planets)` verbucht fällige Abrisse (Gebäude weg, Einwohner frei,
+Erstattung, Lagerverlust) und die Einwohnergrenze, ohne dass ein Tick läuft. Aufrufer:
+
+| Auslöser | Aufruf |
+|----------|--------|
+| Laden des Spielstands (Web und Konsole) | `DemoSession::getOrCreatePlayer()` |
+| Vor jeder Bauaktion | Bau, Ausbau, Abbruch, Abriss, Reparatur (`*CommandService`) |
+| Vor jedem Menüpunkt der Konsole | `InteractiveDemoCommand` |
+| Nach dem letzten fälligen Tick | `WorldTickService::advanceTo()`, siehe [Welt-Ticks](#welt-ticks-t-209) |
+
+1. Ohne Sperre prüft `ConstructionCompletionProcessor::isDue()` je Planet, ob etwas fällig ist. Wenn nicht, passiert nichts.
+2. Ist etwas fällig, eigene Transaktion: `WorldTickStore::lock()` (dieselbe Sperre wie der Tick), danach jeden fälligen
+   Planeten neu laden und `process()` rufen. Gebucht bleibt es auch, wenn die folgende Aktion abgelehnt wird.
+3. Produktion, Verbrauch, Strom und Bestände bleiben bis zum nächsten Tick unverändert. Nur der Bauabschluss wird gerechnet.
+
+- **Nicht doppelt:** Nach dem Buchen ist das Gebäude entfernt. Weiteres Laden, eine Aktion oder der Tick erstatten nichts
+  noch einmal. Der Tick läuft weiter über `ConstructionCompletionProcessor` (Priorität 70).
+- **Überfällige Ticks** laufen beim Laden nicht. Das Laden verbucht nur den Bauabschluss.
+- **Verlust-Hinweis:** Verfallene Rohstoffe erscheinen im Web als Meldung auf jeder Seite (`DemoSession`), in der
+  Konsole als Warnung vor dem Menüpunkt.
+- **Zukunft:** Der Bauabschluss ist noch kein Auftrag mit eigener Fälligkeit im Tick-Lauf (siehe [Geplant](#geplant)).
 
 ## Vorschau des nächsten Ticks (T-310)
 
@@ -89,6 +115,8 @@ Die Statusseite zeigt das in der Spalte „je Tick“ ([demo.md](demo.md#web-sta
 
 - **Gleich wie der Tick:** Es laufen dieselben Processors. Mining, Verarbeitung, Verbrauch, Recycling, Bauabschluss
   mit Abriss-Erstattung und Siedler-Versorgung zählen mit. Strommangel und Grenze sind eingerechnet.
+- **Erstattung nur bis zur Buchung:** Eine fällige Abriss-Erstattung zählt die Vorschau nur, solange das Gebäude noch da ist.
+  Nach dem Laden oder einer Bauaktion ist sie gebucht und fließt nicht mehr ein.
 - **Nicht gezählt:** Aufträge in Echtzeit, die vor dem Tick fertig werden (Flug, Forschung, Training). Ebenso der Start einer
   eingereihten Forschung im Tick (mit Kosten) und das Entladen ankommender Flotten. Auch Bergung und Teleskop
   fehlen, weil sie nur im Tick laufen.
@@ -106,7 +134,7 @@ nichts, Flüge und Bergungen zahlen aus dem [Tank](ships.md#tank-und-reichweite-
 
 | Priorität | Processor | Aufgabe |
 |-----------|-----------|---------|
-| 70 | `ConstructionCompletionProcessor` | Pop-Cap neu berechnen, fertige Gebäude wirken im selben Tick |
+| 70 | `ConstructionCompletionProcessor` | Abriss abschließen, Pop-Cap neu berechnen, fertige Gebäude wirken im selben Tick ([Bauabschluss](#bauabschluss-ohne-tick-t-313)) |
 | 60 | `RenewableProductionProcessor` | Wasser, Nahrung, Sauerstoff |
 | 50 | `ResourceProductionProcessor` | Mining |
 | 40 | `RefinementProductionProcessor` | alle Refinery-Rezepte |
@@ -128,7 +156,8 @@ Folgen:
 `PlayerStartUpScenario` (Simulation) baut eine eigene `TickEngine` mit nur vier Processors in derselben
 relativen Reihenfolge und stellt die Uhr vor jedem Tick vor.
 
-Die übrigen Teile des Zielmodells (Bauabschluss als Auftrag, Nachholen vor Spieleraktionen, Scheduler) stehen im
+Offen bleiben aus dem Zielmodell: Bauabschluss als Auftrag mit eigener Fälligkeit (heute beim Laden und vor Bauaktionen,
+siehe [oben](#bauabschluss-ohne-tick-t-313)), Nachholen vor Spieleraktionen und Scheduler. Das Zielmodell steht im
 [Architektur-Review](../architecture-review-2026-12-24.md#zeitmodell-ziel-noch-nicht-gebaut).
 
 ## Einstieg: TimeAdvanceService
@@ -172,6 +201,7 @@ Alle Services laufen im `WorldTickService`, nicht im Command, und bekommen die S
 
 - `src/Tick/Service/TimeAdvanceService.php` (Einstieg)
 - `src/Tick/Service/WorldTickService.php` (Nachholen, Reihenfolge), `WorldTickStore.php` (Tabelle `world_ticks`)
+- `src/Tick/Service/ConstructionCompletionService.php` (T-313: Bauabschluss ohne Tick, Sperre, Neuladen)
 - `src/Tick/Service/TickPreviewService.php` (Vorschau, T-310), `src/Tick/ValueObject/PlanetTickPreview.php`
 - `src/Tick/Model/WorldTicks.php` (nur Schema), `src/Tick/ValueObject/WorldTickState.php`
 - `src/Tick/ValueObject/TickLength.php` (Länge eines Ticks, Dauer in Ticks)

@@ -105,7 +105,7 @@ Alle extenden `\DomainException`. Failing Validation → kein State-Change (Pre-
 ## Cap-Recalc
 
 - **Pop-Cap** (T-006/T-062): `Planet::addBuilding(building, ?now)` triggert auto `recalculatePopulationCap(?now)`. `UpgradeBuildingCommandService` ruft expliziten Recalc mit `now`. **Cap zählt pro Gebäude `getEffectiveLevel($now)`** (T-062/T-236).
-- **`ConstructionCompletionProcessor`** (T-062): TickProcessor läuft als ERSTER pro Tick und ruft `recalculatePopulationCap($now)` — sobald ein Hub fertig wird, fließt der Cap-Bonus im selben Tick ein. Idempotent.
+- **`ConstructionCompletionProcessor`** (T-062): TickProcessor läuft als ERSTER pro Tick und ruft `recalculatePopulationCap($now)` — sobald ein Hub fertig wird, fließt der Cap-Bonus im selben Tick ein. Idempotent. T-313: dieselbe Rechnung läuft außerdem beim Laden und vor Bauaktionen über `ConstructionCompletionService` ([tick.md](tick.md#bauabschluss-ohne-tick-t-313)).
 - **Lager** (T-257): ein Volumen je Lagerart, live berechnet, siehe [Lager je Art](#lager-je-art-t-257).
 
 ## Refinement (T-003)
@@ -419,8 +419,8 @@ Refund-Rate ist hardcoded 50% — zukünftig via Logistics-Forschung anhebbar (T
 |-------|-----------|
 | Dauer | halbe Bauzeit der aktuellen Stufe, inklusive der Bauzeit-Boni; belegt einen Platz in der Bauschlange |
 | Wirkung | ab Start keine (`getEffectiveLevel()` = 0: Strom, Lager, Wohnraum, Förderung, Boni); Slot und Bevölkerung bleiben bis zum Ende belegt |
-| Ende | `ConstructionCompletionProcessor` entfernt das Gebäude, gibt die Bevölkerung frei und erstattet je Rohstoff die Hälfte (abgerundet) aller bezahlten Stufen; die Lagergrenze gilt ohne das Gebäude |
-| Lagerverlust | Was ohne das Gebäude nicht mehr passt, verfällt am Ende (`StockLedger::expireOverCapacity`, höchstens das Volumen dieses Gebäudes, größte Bestände zuerst). Hinweis über `pullOverflow()`, auch für verfallene Erstattung |
+| Ende | Fällig ab der Abriss-Zeit. Verbucht wird es beim nächsten Laden des Spielstands, vor einer Bauaktion, im Tick oder nach dem letzten Tick des Vorspulens (T-313, [Bauabschluss](tick.md#bauabschluss-ohne-tick-t-313)). `ConstructionCompletionProcessor` entfernt das Gebäude, gibt die Bevölkerung frei und erstattet je Rohstoff die Hälfte (abgerundet) aller bezahlten Stufen; die Lagergrenze gilt ohne das Gebäude |
+| Lagerverlust | Was ohne das Gebäude nicht mehr passt, verfällt am Ende (`StockLedger::expireOverCapacity`, höchstens das Volumen dieses Gebäudes, größte Bestände zuerst). Hinweis über `pullOverflow()`, auch für verfallene Erstattung; Web auf jeder Seite, Konsole vor dem Menüpunkt |
 | Bezahlte Stufen | `Building::paidLevels` zählt Neubau und Ausbau. Gratis-Stufen (Startgebäude) erstatten nichts und binden keine Bevölkerung. Spielstände von vorher gelten als unbezahlt |
 | Abgelehnt | HQ; HUB ohne zweiten wirkenden HUB, Eisenmine ohne zweite wirkende Eisenmine (`BuildingNotDemolishableException`); Bau oder Ausbau läuft (`BuildingUnderConstructionException`); Abriss läuft (`BuildingBeingDemolishedException`, auch beim Ausbau); volle Bauschlange |
 
@@ -495,3 +495,4 @@ Siehe [Feature-Tickets](../../specs/features/index.md), Domain `Building`.
 - `src/Building/Exception/*.php`
 - `src/Building/Model/Building.php` (Entity, `isReady`-Methode)
 - `src/Tick/Processor/ConstructionCompletionProcessor.php` (T-062)
+- `src/Tick/Service/ConstructionCompletionService.php` (T-313: Bauabschluss ohne Tick)

@@ -42,6 +42,10 @@ Besatzungen, Passagiere), und gibt den Rest frei. Einmalig, weil die Tabelle dan
 Der Einstieg für das Setup ist `DemoSession` (T-198): nur sie kennt den Demo-Spieler,
 alle anderen Services bekommen die Spieler-ID.
 
+Beim Laden verbucht `DemoSession` fällige Bauabschlüsse (T-313), ohne Tick: Abrisse sind dann entfernt, Einwohner frei und
+die Erstattung da. Überfällige Ticks laufen dabei nicht. Verfallene Rohstoffe erscheinen als Meldung auf jeder Seite
+([Bauabschluss](tick.md#bauabschluss-ohne-tick-t-313)).
+
 ## Aufbau und Schutz des Spielstands (T-250)
 
 Automatisch wird nie etwas verworfen:
@@ -102,6 +106,7 @@ oder selbst begrenzte, wie in der Konsole) und Spalte „je Tick“ (T-310), Bel
   `demo` und `test` erlaubt).
 - Die Startseite ruft `DemoSession::getOrCreatePlayer()` auf: fehlt der Spielstand, wird er wie bei der
   Konsole angelegt (Demo-Buff inklusive). Es gilt der [Schutz des Spielstands](#aufbau-und-schutz-des-spielstands-t-250).
+  Fällige Bauabschlüsse werden dabei verbucht (T-313), Ticks nicht.
 - Die Uhr ist die gespeicherte Weltuhr (echte Zeit plus Offset, T-199), dieselbe wie in der Konsole.
 - Alle Seiten haben eine gemeinsame Navigation (`templates/_nav.html.twig`, eingebunden im Layout). Sie
   nennt nur gebaute Seiten: Status, [Forschung](#web-forschung-t-314) und [Schiffe](#web-schiffe-und-flotten-t-315).
@@ -325,13 +330,14 @@ Session geben.
 ## Time-Travel
 
 `StoredClock::advanceSeconds(int)` erhöht den gespeicherten Offset, 0 und negative
-Werte werden abgelehnt. Die Tick-Forward-Action ruft `TimeAdvanceService::advance()` auf, das Clock, Tick-Engine und
+Werte werden abgelehnt. Vor jedem Menüpunkt verbucht die Konsole fällige Bauabschlüsse (T-313) und zeigt verfallene Rohstoffe als Warnung. Die Tick-Forward-Action ruft `TimeAdvanceService::advance()` auf, das Clock, Tick-Engine und
 globale Tick-Services in einem Schritt ausführt.
 
 ## Files
 
 - `src/Demo/Command/InteractiveDemoCommand.php` (zentraler Command, Choice-Loop, nur Menü und Ausgabe)
-- `src/Demo/Service/DemoSession.php` (T-198: Demo-Spieler, Reset, Demo-Buff, Galaxy-Content)
+- `src/Demo/Service/DemoSession.php` (T-198: Demo-Spieler, Reset, Demo-Buff, Galaxy-Content, Bauabschluss beim Laden)
+- `src/Tick/Service/ConstructionCompletionService.php` (T-313: fällige Bauabschlüsse ohne Tick)
 - `src/Demo/Exception/OutdatedSaveException.php` (T-250)
 - `src/Controller/HomeController.php` (T-034: Startseite `/`, nutzt `DemoSession`)
 - `src/Controller/{BuildingController,TimeController}.php` (T-200, T-201: Web-Aktionen)

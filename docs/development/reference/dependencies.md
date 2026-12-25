@@ -21,7 +21,8 @@ RefinementProductionProcessor → Resource (consumes Erze, produces Erzeugnisse 
 Tick-Order: siehe tick.md (AsTaggedItem-Priorität je Processor)
 GameState → Player + Clock
 Tick → Fleet, Ship, Research, Crew, Discovery (WorldTickService ruft die globalen Services je Tick)
-Demo → Tick (DemoSession beginnt die Zählung)
+Building → Tick (T-313): Bau-, Ausbau-, Abbruch-, Abriss- und Reparatur-Services → ConstructionCompletionService → ConstructionCompletionProcessor
+Demo → Tick (DemoSession beginnt die Zählung und verbucht beim Laden den Bauabschluss über ConstructionCompletionService)
 Simulation → CommandBus, TickEngine, EntityManager
 ClaimStartPlanetCommandService → EntityManager (persist + flush Aggregat)
 BuildBuildingCommandService → PlanetRepository + BuildingCostConfig + EM (debit/assign/persist)
