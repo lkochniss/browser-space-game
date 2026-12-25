@@ -45,6 +45,8 @@ final class FleetPageTest extends WebTestCase
     private const NOW = '2030-01-01 12:00:00';
     private const LEG_SECONDS = 72_000;
 
+    use CountdownAssertion;
+
     private KernelBrowser $client;
     private string $homeId;
     private string $aId;
@@ -97,6 +99,25 @@ final class FleetPageTest extends WebTestCase
         self::assertCount(2, $crawler->filter('input[name="ships[]"]'));
     }
 
+    public function test_a_ship_under_construction_carries_the_rest_not_the_build_time(): void
+    {
+        $building = $this->addShip($this->homeId, ShipType::COLONY_SHIP, 0, 600);
+        $this->clock()->advanceSeconds(100);
+
+        $crawler = $this->page();
+
+        self::assertCountdown($crawler->filter(sprintf('[data-ship="%s"]', $building)), 500, '8 min 20 s');
+        self::assertCount(1, $crawler->filter('[data-remaining]'));
+    }
+
+    public function test_the_flight_preview_shows_a_duration_that_does_not_count_down(): void
+    {
+        $crawler = $this->preview($this->addFleet(), $this->targetId);
+
+        self::assertCount(1, $crawler->filter('[data-duration]'));
+        self::assertCount(0, $crawler->filter('[data-remaining], [data-controller~="countdown"]'));
+    }
+
     public function test_docked_fleet_shows_its_location_and_no_destination_or_time(): void
     {
         $fleetId = $this->addFleet();
@@ -125,7 +146,7 @@ final class FleetPageTest extends WebTestCase
         self::assertSame('1/3', $fleet->filter('[data-leg]')->text());
         self::assertStringContainsString($this->shortId($this->aId), $fleet->filter('[data-leg-target]')->text());
         // 72000 s Etappe minus 10000 s.
-        self::assertSame('17 h 13 min 20 s', $fleet->filter('[data-remaining]')->text());
+        self::assertCountdown($fleet, 62_000, '17 h 13 min 20 s');
         // Ein Tick dauert 900 s, angebrochene zählen: 12 Ticks sind verbraucht, gebucht wird erst bei Ankunft.
         // Die Etappe braucht 80, aufgefüllt wird so weit der Bestand (100) reicht.
         self::assertSame(100, $filled);

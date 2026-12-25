@@ -36,6 +36,8 @@ final class ResearchPageTest extends WebTestCase
 {
     private const NOW = '2030-01-01 12:00:00';
 
+    use CountdownAssertion;
+
     private KernelBrowser $client;
     private string $tmpDir;
 
@@ -140,7 +142,8 @@ final class ResearchPageTest extends WebTestCase
         $row = $this->row($crawler, 'mining_efficiency');
         self::assertSame('running', $row->attr('data-state'));
         self::assertStringContainsString('Läuft: Stufe 2', $row->filter('[data-running]')->text());
-        self::assertSame('11 min 54 s', $row->filter('[data-remaining]')->text());
+        self::assertCountdown($row, 714, '11 min 54 s');
+        self::assertCount(1, $crawler->filter('[data-remaining]'));
         self::assertSame('Vorgemerkt: Stufe 3', $row->filter('[data-queued]')->text());
         self::assertCount(0, $row->filter('[data-start]'));
         // Laufend (L2) und eine Vormerkung (L3): angeboten wird Stufe 4, wie in der Konsole.

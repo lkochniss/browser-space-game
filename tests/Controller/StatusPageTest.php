@@ -26,6 +26,8 @@ use Symfony\Component\DomCrawler\Crawler;
  */
 final class StatusPageTest extends WebTestCase
 {
+    use CountdownAssertion;
+
     private KernelBrowser $client;
 
     protected function setUp(): void
@@ -80,6 +82,46 @@ final class StatusPageTest extends WebTestCase
         }
         self::assertCount(1, $section->filter('[data-resource="iron_ore"] [data-limit]'));
         self::assertSame('3', $section->filter(sprintf('[data-building="%s"] [data-level]', $done))->text());
+    }
+
+    public function test_every_remaining_time_carries_the_seconds_of_the_server(): void
+    {
+        $clock = self::getContainer()->get(AdjustableClock::class);
+        $clock->reset(new \DateTimeImmutable('2030-01-01 12:00:00 UTC'));
+        $player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
+        $planet = $player->getPlanets()->first();
+        // Jede Stelle hat einen eigenen Wert, eine vertauschte Quelle fällt auf.
+        $newBuild = $this->building($planet, BuildingType::AGRI_DOME, 1, '2030-01-01 13:02:05');
+        $upgrade = $this->building($planet, BuildingType::WATER_RECLAIMER, 2, '2030-01-01 12:00:59');
+        $done = $this->building($planet, BuildingType::HUB, 3, '2029-01-01 00:00:00');
+        // Bauende und Abrissende verschieden: beim Abriss zählt das Abrissende.
+        $razed = $this->building($planet, BuildingType::COAL_MINE, 1, '2030-01-01 12:01:40');
+        foreach ($planet->getBuildings() as $building) {
+            if ((string) $building->getId() === $razed) {
+                $building->startDemolition(new \DateTimeImmutable('2030-01-01 13:30:00 UTC'));
+            }
+        }
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
+
+        $crawler = $this->client->request('GET', '/');
+
+        $row = static fn (string $id): Crawler => $crawler->filter(sprintf('[data-building="%s"]', $id));
+        self::assertCountdown($row($newBuild), 3725, '1 h 2 min 5 s');
+        self::assertCountdown($row($upgrade), 59, '59 s');
+        self::assertCountdown($row($razed), 5400, '1 h 30 min');
+        self::assertCount(0, $row($done)->filter('[data-remaining]'));
+    }
+
+    public function test_the_depot_row_carries_the_seconds_of_the_server(): void
+    {
+        $this->buildDepot($this->client->request('GET', '/'), StorageKind::WATER_TANK);
+        $id = $this->depotIds()[0];
+        self::getContainer()->get(AdjustableClock::class)->advanceSeconds(10);
+
+        $crawler = $this->client->request('GET', '/');
+
+        self::assertCountdown($this->job($crawler, StorageKind::WATER_TANK, $id), 20, '20 s');
+        self::assertCountdown($crawler->filter(sprintf('[data-building="%s"]', $id)), 20, '20 s');
     }
 
     public function test_page_shows_every_planet_below_each_other(): void

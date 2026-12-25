@@ -46,4 +46,24 @@ final class FrontendAssetsTest extends WebTestCase
         self::assertArrayHasKey('@symfony/stimulus-bundle', $map['imports']);
         self::assertCount(0, $crawler->filter('script[src^="http"], link[href^="http"]'));
     }
+
+    public function test_the_countdown_controller_and_its_module_are_delivered(): void
+    {
+        $client = static::createClient();
+        $client->disableReboot();
+
+        $map = json_decode($client->request('GET', '/')->filter('script[type="importmap"]')->text(), true, 512, \JSON_THROW_ON_ERROR)['imports'];
+        $load = static function (string $name) use ($client, $map): string {
+            self::assertArrayHasKey($name, $map);
+            $client->request('GET', $map[$name]);
+            self::assertResponseIsSuccessful();
+
+            return (string) $client->getInternalResponse()->getContent();
+        };
+
+        // Lazy: erst eine Seite mit data-controller="countdown" lädt ihn.
+        self::assertStringContainsString('"countdown": () => import(', $load('/assets/@symfony/stimulus-bundle/controllers.js'));
+        self::assertStringContainsString("from '../countdown.js'", $load('/assets/controllers/countdown_controller.js'));
+        self::assertStringContainsString('export function formatDuration', $load('/assets/countdown.js'));
+    }
 }

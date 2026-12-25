@@ -47,6 +47,8 @@ final class GalaxyPageTest extends WebTestCase
     private const NOW = '2030-01-01 12:00:00';
     private const SUPPLIES = ['water' => 2000, 'food' => 2000, 'oxygen' => 500, 'iron_ore' => 700, 'coal' => 100];
 
+    use CountdownAssertion;
+
     private KernelBrowser $client;
     private string $homeId;
     private string $homeSystemId;
@@ -232,9 +234,19 @@ final class GalaxyPageTest extends WebTestCase
         self::assertSame('in_transit', $box->attr('data-state'));
         self::assertStringContainsString($this->shortId($this->desertId), $box->filter('[data-destination]')->text());
         // 61714 s minus 10000 s.
-        self::assertSame('14 h 21 min 54 s', $box->filter('[data-remaining]')->text());
+        self::assertCountdown($box, 51_714, '14 h 21 min 54 s');
         self::assertCount(0, $box->filter('[data-waiting]'));
         self::assertCount(1, $box->filter('[data-abort]'));
+    }
+
+    public function test_a_colony_ship_under_construction_carries_the_seconds_of_the_server(): void
+    {
+        $ship = $this->addColonyShip(600);
+        $this->clock()->advanceSeconds(100);
+
+        $crawler = $this->page();
+
+        self::assertCountdown($crawler->filter(sprintf('[data-other-ships] [data-ship="%s"]', $ship)), 500, '8 min 20 s');
     }
 
     public function test_a_waiting_colony_flight_shows_the_reason_and_can_be_aborted_at_the_stopover(): void
