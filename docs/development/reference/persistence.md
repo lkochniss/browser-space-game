@@ -1,6 +1,6 @@
 ---
 title: "Persistence"
-date: 2026-12-24
+date: 2026-12-25
 description: "Ist-Stand: Persistence"
 ---
 
@@ -56,6 +56,8 @@ Initial-Migration `Version20260618000001` ist handgeschrieben (Schema-API). Folg
 bin/console doctrine:migrations:diff   # braucht laufenden MySQL
 bin/console doctrine:migrations:migrate
 ```
+
+**Jüngste Migration:** `Version20261224000011` (T-307) legt `fleets.route_destination_id` (FK auf `planets`, Index), `route_leg`, `route_legs` und `route_full_tank` an. Ältere Spielstände bekommen die Spalten beim Laden nachgerüstet (siehe [demo.md](demo.md#aufbau-und-schutz-des-spielstands-t-250)).
 
 **Kaputt (Stand 2026-12-24):** `doctrine:migrations:migrate` bricht ab, weil keine Migration die Tabellen
 `active_research` und `player_research` anlegt. Tests und Demo bauen das Schema mit `SchemaTool` und merken es

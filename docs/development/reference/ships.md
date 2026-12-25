@@ -1,6 +1,6 @@
 ---
 title: "Ships"
-date: 2026-12-24
+date: 2026-12-25
 description: "Ist-Stand: Ships"
 ---
 
@@ -165,7 +165,7 @@ Die Forschung füllt nichts auf. Getankt wird nur, was der Flug braucht (T-306),
   davon, wie viele Welt-Ticks in die Flugzeit fallen. Ein Flug zwischen zwei Ticks kostet also 1. Die Konsole zieht den
   bisherigen Verbrauch in der Anzeige ab
 - **Bergen:** siehe [Salvage](#salvage-t-016). Ein Abflug beendet eine laufende Bergung
-- **Kolonisieren** tankt nur den Hinweg, siehe [Kolonisation](#kolonisation-t-014)
+- **Kolonisieren** tankt nur für die erste Etappe, siehe [Kolonisation](#kolonisation-t-014)
 - Aus dem Tank lässt sich nichts entladen
 - **Reichweite in Schritten** (T-293, [Entfernung](fleets.md#travel-duration), Hyperraum-Antrieb ohne Effizienz): Hin- und Rückflug schaffen alle
   Schiffe über 2 Schritte (96 bis 160 Ticks), der kleine Transporter über 1 (40 Ticks). Zu einem eigenen Planeten zählt
@@ -183,6 +183,9 @@ Die Forschung füllt nichts auf. Getankt wird nur, was der Flug braucht (T-306),
 
   In einer gemischten Flotte zählt weiter das Tempo des langsamsten Schiffs: ein kleiner Transporter neben einem großen schafft
   einfach 2 Schritte mit Warp und 5 mit Sprungantrieb
+- **Route über Zwischenstopps** (T-307): Liegt das Ziel außer Reichweite, plant das Spiel eine Route über eigene Planeten. An jedem Stopp
+  wird getankt, was die nächste Etappe braucht. Fehlt dort Vorrat, wartet die Flotte, statt abzulehnen. Details und Abbruch:
+  [Zwischenstopps](fleets.md#zwischenstopps-t-307)
 
 - **Alte Spielstände:** Schiffe im Flug mit leerem Tank kommen an, eine Bergung mit
   leerem Tank endet. Die Spalte `supply_capacity` wird nicht mehr gelesen.
@@ -283,8 +286,9 @@ bei Ankunft.
 - Schiff = COLONY_SHIP, isReady, an einem Planeten seines Spielers angedockt, in keiner Handelsroute. Liegt es in einer
   Flotte, verlässt es sie; eine leere Flotte wird gelöscht
 - Ziel frei und noch nicht Ziel eines eigenen Kolonieflugs. Planeten-Limit: Kolonieschiffe auf dem Hinweg zählen mit
-- Anderes System nur mit `ftl_hyperdrive` und in [Sprungweite](#antriebe-t-295). Keine Prüfung, ob das Ziel erkundet ist (Stand Code)
-- Der Tank muss nur für den Hinweg reichen und wird nur so weit gefüllt (`ShipTankService::fillForFlight()`): der Rest ginge
+- Anderes System nur mit `ftl_hyperdrive`. Liegt das Ziel außer [Sprungweite](#antriebe-t-295), plant das Spiel eine einfache Route
+  über eigene Planeten als Stopps (T-307, `FlightRouter`, ohne Rückweg). Keine Prüfung, ob das Ziel erkundet ist (Stand Code)
+- Der Tank muss nur für die erste Etappe reichen und wird nur so weit gefüllt (`ShipTankService`, Start über `FleetRouteService::launch()`): der Rest ginge
   mit dem Schiff verloren
 - Es entsteht eine Flotte mit `Fleet.colonyFlight = OUTBOUND`
 - `preview()` liefert Flugzeit, Verbrauch und Ablehnungsgrund mit denselben Prüfungen, ohne etwas zu ändern (Konsole)
@@ -317,10 +321,11 @@ derselben Zeit wieder am Abflugplaneten. Dasselbe bewirkt `AbortColonyFlightComm
 dauert dann so lange, wie schon geflogen wurde. Der Rückweg klappt auch mit leerem Tank. Danach liegt das Schiff ohne
 Flotte im Hafen, Vorräte und Material gehen ins Lager zurück. Was nicht passt, bleibt an Bord und zählt beim nächsten Start.
 Verbraucht ist nur der Tank. Kommen zwei Schiffe zum selben Ziel, gewinnt die frühere Ankunft.
+Auf einer Route mit Stopps endet der Abbruch am näheren eigenen Planeten, ein wartendes Kolonieschiff sofort (T-307, [Zwischenstopps](fleets.md#zwischenstopps-t-307)).
 
-**Kolonien als Tankpunkte:** Das Kolonieschiff kommt mit dem Hyperraum-Antrieb 2 Schritte weit. Weiter geht es, indem man es mit
-einer Flotte zu einer eigenen Kolonie bringt und von dort startet. Die Kolonie braucht dann selbst Vorräte, Material und
-Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung).
+**Kolonien als Tankpunkte:** Das Kolonieschiff kommt mit dem Hyperraum-Antrieb 2 Schritte weit. Weiter geht es über eigene Kolonien:
+die Route hält dort an, tankt und fliegt automatisch weiter (T-307). Die Kolonie braucht dann selbst Vorräte, Material und
+Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorrat, wartet das Schiff.
 
 ## Domain-Exceptions
 

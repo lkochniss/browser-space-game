@@ -5,3 +5,17 @@ Flotten sind [[Raumschiff]]-Verbände, die sich durch ein [[Sonnensystem]] beweg
 Im eigenen System dauert ein Flug etwa eine halbe Stunde. Zwischen Systemen zählt die Entfernung in Schritten: Jeder Schritt dauert 6 Stunden, geteilt durch das Tempo des langsamsten Schiffs. Bessere [[Antriebstechnologie]] macht alle Flüge schneller. Das nächste System liegt einen Schritt von der Heimat entfernt, die weiteren zwei, drei und vier. Für jeden Flug in ein anderes System brauchst du den [[Hyperraum Antrieb]]. Er reicht zwei Schritte ab deinem letzten eigenen Planeten, der [[Warp Antrieb]] vier, der [[Sprungantrieb]] zehn.
 
 Mit dem Hyperraum Antrieb schaffen fast alle Schiffe zwei Schritte hin und zurück, der kleine Transporter einen. Zu eigenen Planeten zählt nur der Hinflug, denn dort kannst du tanken, wenn genug Vorräte da sind. So sind deine Kolonien Tankpunkte auf dem Weg zu weiter entfernten Systemen.
+
+## Zwischenstopps
+
+Liegt ein Ziel außer Reichweite, sucht das Spiel selbst eine Route über deine eigenen Planeten. Die Flotte fliegt jede Etappe
+allein weiter, du musst sie nicht von Hand weiterschicken. Das gilt auch für [[Kolonisationsschiff]]e und für Reisen mit mehreren Stopps. Gewählt wird die schnellste machbare Route, bei Gleichstand die mit weniger Stopps.
+
+- **Vor dem Start** zeigt die Konsole die Stopps, die Gesamtdauer und den Verbrauch. Du bestätigst den Flug über die Stopps.
+- **Am Stopp** wird getankt, was die nächste Etappe braucht. Fehlt dort Vorrat, wartet die Flotte und fliegt weiter, sobald er da ist.
+  Niemand stirbt dabei. Die Konsole nennt den Grund des Wartens.
+- **Verlierst du einen Stopp**, fliegt die Flotte zum nächsten eigenen Planeten und bleibt dort.
+- **Keine machbare Route:** Der Befehl wird abgelehnt, nichts ändert sich.
+- **Abbruch** über *Abort Flight* in der Konsole: Wartet die Flotte, endet der Flug sofort am Stopp. Ist sie unterwegs, endet er am
+  nächsten eigenen Planeten, am Start oder am Ziel der laufenden Etappe, je nachdem, was näher ist. Der Rückweg dauert so lange wie der
+  bisherige Flug. Eine [[Handel]]-Route mit dieser Flotte pausiert danach.

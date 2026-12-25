@@ -1,6 +1,6 @@
 ---
 title: "Trade"
-date: 2026-12-24
+date: 2026-12-25
 description: "Ist-Stand: Trade"
 ---
 
@@ -62,6 +62,8 @@ Graceful stops (kein State-Change, kein Throw):
 - Tank und Bestand decken den Flug nicht (T-287) → Route wartet in AT_SOURCE bzw. AT_TARGET, ohne zu laden. Ist die
   Fracht Wasser, Nahrung oder Sauerstoff, geht der [Bedarf](ships.md#tank-und-reichweite-t-287) des Tanks vor
 - Target-Volume voll → Outbound partial unload, Route bleibt in AT_TARGET
+- Flotte kommt nicht mehr an, weil ihr Flug abgebrochen oder ein Zwischenstopp verloren wurde (T-307: Flotte DOCKED ohne
+  `routeDestination`) → `PAUSED` (`TradeRoute::pause()`), kein Throw. Wieder aufgenommen wird nur durch `ResumeRouteCommand`
 - Return-Resource am Target leer → Route bleibt in AT_TARGET
 
 ## Fleet-Binding

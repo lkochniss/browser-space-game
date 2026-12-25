@@ -1,6 +1,6 @@
 ---
 title: "Demo-Sandbox (Interactive CLI)"
-date: 2026-12-24
+date: 2026-12-25
 description: "Ist-Stand: Demo-Sandbox (Interactive CLI)"
 ---
 
@@ -51,6 +51,7 @@ Automatisch wird nie etwas verworfen:
 | keine Tabelle | Schema anlegen, Faction + Player + Galaxy (`ClaimStartPlanetCommand`) |
 | Tabellen passen, kein Spieler | Player + Galaxy in das vorhandene Schema, kein Drop |
 | Tabellen passen, Spieler da | fortsetzen |
+| Spalten `route_destination_id`, `route_leg`, `route_legs`, `route_full_tank` an `fleets` fehlen (T-307) | werden ergänzt und bleiben leer (NULL), keine Flotte fliegt eine Route. Kein Stopp wird nachträglich gesetzt |
 | Tabelle oder Spalte fehlt (außer den oben genannten) | `OutdatedSaveException`, nichts wird geändert |
 | Lesefehler (z. B. "database is locked") | Fehler wird durchgereicht, nichts wird geändert |
 
@@ -160,7 +161,8 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
 | Upgrade Building | `UpgradeBuildingCommand`, beim Depot mit Frage nach der Lagerart (T-257) |
 | Build Ship | `BuildShipCommand` mit Shipyard-Pre-Check |
 | Build Probe | `BuildProbeCommand` mit Probe-Lab-Pre-Check |
-| Create/Move/Disband Fleet | `Create/Move/DisbandFleetCommand`. Status zeigt je Schiff, auch unterwegs, Tank und Reichweite in Ticks. Move fragt, ob der Tank ganz gefüllt werden soll (Vorgabe nein, T-306) |
+| Create/Move/Disband Fleet | `Create/Move/DisbandFleetCommand`. Status zeigt je Schiff, auch unterwegs, Tank und Reichweite in Ticks. Move fragt, ob der Tank ganz gefüllt werden soll (Vorgabe nein, T-306). Liegt das Ziel außer Reichweite, zeigt Move vor dem Start Stopps, Dauer und Verbrauch (`MoveFleetCommandService::preview()`) und fragt, ob der Flug über die Stopps starten soll (T-307). Status zeigt die laufende Etappe bzw. den Grund des Wartens |
+| Abort Flight (T-307) | `AbortFlightCommand`: listet Flotten mit Route, Ziel je Eintrag. Ohne solche Flotte Hinweis auf Abort Colony Flight. Ergebnis: Flotte bleibt am Start, oder erreicht den nächsten eigenen Planeten. Siehe [Zwischenstopps](fleets.md#abbruch-t-307) |
 | Load/Unload Cargo | `Load/UnloadCargoCommand` |
 | Start/Stop Salvage | `Start/StopSalvageCommand` (polymorph: Asteroid + Debris) |
 | Colonize Planet | `ColonizePlanetCommand`; die Zielauswahl zeigt je Planet Flugzeit, Verbrauch und Ablehnungsgrund (T-294, T-295). `Status` zeigt die Antriebe |
