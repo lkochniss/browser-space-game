@@ -257,3 +257,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 326 | sonnet | dev | fit | frontend | right: klein, neues JS |
 | 2026-12-25 | 326 | sonnet | doc | fit | frontend | right: fünf Dateien |
 | 2026-12-25 | 326 | sonnet | tester | fit | frontend | right: JS plus vier Seiten |
+| 2026-12-25 | 326 | sonnet | qa | fit | frontend | right: Browser-Check |
+| 2026-12-25 | 326 | sonnet | qa | pitfall | frontend | Chrome --virtual-time-budget beschleunigt nur den Browser: 'genau ein Reload' nur in Echtzeit prüfen (Server-Log zählen). |

@@ -41,13 +41,13 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Jede Restzeit auf Status, Forschung, Schiffe und Galaxie trägt die Restsekunden des Servers (WebTest je Stelle).
-- [ ] Der Countdown zeigt jede Sekunde den neuen Wert im Format des Servers, z. B. "1 h 5 min 30 s" (`node --test`, gleiche Fälle wie `DurationLabel`).
-- [ ] Er rechnet aus der Endzeit, nicht durch Herunterzählen: nach Pause im Hintergrund stimmt der Wert (`node --test`).
-- [ ] Bei 0 lädt die Seite genau einmal neu; zeigt der Server danach noch dieselbe Restzeit 0, entsteht keine Schleife (`node --test`).
-- [ ] Hat der Nutzer gerade ein Formularfeld im Fokus oder geändert, wird nicht neu geladen (`node --test`).
-- [ ] Ohne JavaScript steht die Restzeit wie heute im HTML (WebTest).
-- [ ] In der laufenden Demo zählt eine Bauzeit sichtbar herunter (Screenshot oder Browser-Prüfung durch QA).
+- [x] Jede Restzeit auf Status, Forschung, Schiffe und Galaxie trägt die Restsekunden des Servers (WebTest je Stelle).
+- [x] Der Countdown zeigt jede Sekunde den neuen Wert im Format des Servers, z. B. "1 h 5 min 30 s" (`node --test`, gleiche Fälle wie `DurationLabel`).
+- [x] Er rechnet aus der Endzeit, nicht durch Herunterzählen: nach Pause im Hintergrund stimmt der Wert (`node --test`).
+- [x] Bei 0 lädt die Seite genau einmal neu; zeigt der Server danach noch dieselbe Restzeit 0, entsteht keine Schleife (`node --test`).
+- [x] Hat der Nutzer gerade ein Formularfeld im Fokus oder geändert, wird nicht neu geladen (`node --test`).
+- [x] Ohne JavaScript steht die Restzeit wie heute im HTML (WebTest).
+- [x] In der laufenden Demo zählt eine Bauzeit sichtbar herunter (Screenshot oder Browser-Prüfung durch QA).
 
 ## Manual Verification
 
@@ -71,7 +71,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -79,6 +79,8 @@ None
 - 2026-12-25 · dev · fit · right: klein, neues JS
 - 2026-12-25 · doc · fit · right: fünf Dateien
 - 2026-12-25 · tester · fit · right: JS plus vier Seiten
+- 2026-12-25 · qa · fit · right: Browser-Check
+- 2026-12-25 · qa · pitfall · Chrome --virtual-time-budget beschleunigt nur den Browser: 'genau ein Reload' nur in Echtzeit prüfen (Server-Log zählen).
 
 ## Progress Log
 
@@ -89,3 +91,5 @@ None
 - 2026-12-25 07:28 · dev done: countdown.js + lazy controller + partial; 1520 green
 - 2026-12-25 07:32 · tests: AC1-6 mapped, AC7 for QA; 1527 PHP + 21 JS green
 - 2026-12-25 07:32 · In Progress → In QA
+- 2026-12-25 07:37 · In QA → In Acceptance · QA pass: 1527 PHP, 21 JS, browser check
+- 2026-12-25 07:37 · In Acceptance → Done · PO accepted
