@@ -7,6 +7,7 @@ namespace App\Tests\Controller;
 use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingId;
 use App\Building\ValueObject\BuildingType;
+use App\Common\Service\AdjustableClock;
 use App\Demo\Service\DemoSession;
 use App\GameState\Service\PlayerStatusService;
 use App\GameState\ValueObject\PlayerStatus;
@@ -14,6 +15,7 @@ use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetSize;
 use App\Planet\ValueObject\PlanetType;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -113,6 +115,220 @@ final class StatusPageTest extends WebTestCase
         foreach ([...ResourceType::cases(), ...BuildingType::cases(), ...PlanetType::cases(), ...PlanetSize::cases()] as $case) {
             self::assertNotSame('', $case->getLabel());
         }
+    }
+
+    public function test_new_depot_is_shown_in_its_storage_row_and_can_be_cancelled(): void
+    {
+        $before = $this->client->request('GET', '/');
+        $otherRows = $this->storageRows($before, StorageKind::WATER_TANK);
+
+        $crawler = $this->buildDepot($before, StorageKind::WATER_TANK);
+        $id = $this->depotIds()[0];
+
+        $this->assertDepotJobs($crawler, StorageKind::WATER_TANK, [$id => [$this->capacity(StorageKind::WATER_TANK, 1), '30 s']]);
+        self::assertStringContainsString('Ausbau läuft', $this->job($crawler, StorageKind::WATER_TANK, $id)->text());
+        self::assertSame(
+            (string) $this->capacity(StorageKind::WATER_TANK, 0),
+            $crawler->filter('[data-storage="water_tank"] [data-capacity]')->text(),
+        );
+        self::assertSame($otherRows, $this->storageRows($crawler, StorageKind::WATER_TANK));
+
+        self::getContainer()->get(AdjustableClock::class)->advanceSeconds(10);
+        $crawler = $this->client->request('GET', '/');
+        $this->assertDepotJobs($crawler, StorageKind::WATER_TANK, [$id => [$this->capacity(StorageKind::WATER_TANK, 1), '20 s']]);
+
+        $crawler = $this->cancelInStorageRow($crawler, StorageKind::WATER_TANK, $id);
+
+        self::assertCount(0, $crawler->filter('[data-depot-job]'));
+        self::assertSame([], $this->depotIds());
+        self::assertSame($otherRows, $this->storageRows($crawler, StorageKind::WATER_TANK));
+    }
+
+    public function test_depot_upgrade_is_shown_at_the_new_kind_and_cancel_keeps_the_earlier_stage(): void
+    {
+        $this->buildDepot($this->client->request('GET', '/'), StorageKind::WATER_TANK);
+        $id = $this->depotIds()[0];
+        self::getContainer()->get(AdjustableClock::class)->advanceSeconds(86400);
+        $before = $this->client->request('GET', '/');
+        self::assertCount(0, $before->filter('[data-depot-job]'), 'finished depot');
+        $otherRows = $this->storageRows($before, StorageKind::BULK);
+
+        $form = $before->filter(sprintf('[data-building="%s"] [data-upgrade] form', $id))->form(['storage_kind' => 'bulk']);
+        $this->client->submit($form);
+        $crawler = $this->client->followRedirect();
+
+        self::assertCount(1, $crawler->filter('[data-depot-job]'));
+        $job = $this->job($crawler, StorageKind::BULK, $id);
+        self::assertStringContainsString('Ausbau läuft', $job->text());
+        self::assertSame((string) $this->capacity(StorageKind::BULK, 1), $job->filter('[data-capacity-after]')->text());
+        self::assertNotSame('', $job->filter('[data-remaining]')->text());
+        self::assertSame($otherRows, $this->storageRows($crawler, StorageKind::BULK));
+
+        $crawler = $this->cancelInStorageRow($crawler, StorageKind::BULK, $id);
+
+        self::assertCount(0, $crawler->filter('[data-depot-job]'));
+        self::assertSame([$id], $this->depotIds());
+        self::assertSame(
+            (string) $this->capacity(StorageKind::WATER_TANK, 1),
+            $crawler->filter('[data-storage="water_tank"] [data-capacity]')->text(),
+        );
+        self::assertSame(
+            (string) $this->capacity(StorageKind::BULK, 0),
+            $crawler->filter('[data-storage="bulk"] [data-capacity]')->text(),
+        );
+    }
+
+    public function test_every_running_depot_job_appears_at_its_storage_kind(): void
+    {
+        $this->client->request('GET', '/');
+        $player = self::getContainer()->get(DemoSession::class)->findPlayer();
+        self::assertNotNull($player);
+        $planet = $player->getPlanets()->first();
+        $planet->getResource(ResourceType::IRON_ORE)->setAmount(1000);
+        $planet->getResource(ResourceType::COAL)->setAmount(1000);
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
+        $clock = self::getContainer()->get(AdjustableClock::class);
+
+        $crawler = $this->buildDepot($this->client->request('GET', '/'), StorageKind::BULK);
+        $first = $this->depotIds()[0];
+        $clock->advanceSeconds(5);
+        $crawler = $this->buildDepot($crawler, StorageKind::WATER_TANK);
+        $water = array_values(array_diff($this->depotIds(), [$first]))[0];
+        $clock->advanceSeconds(5);
+        $crawler = $this->buildDepot($crawler, StorageKind::BULK);
+        $second = array_values(array_diff($this->depotIds(), [$first, $water]))[0];
+
+        self::assertCount(3, $crawler->filter('[data-depot-job]'));
+        $this->assertDepotJobs($crawler, StorageKind::BULK, [
+            $first => [$this->capacity(StorageKind::BULK, 1), '20 s'],
+            $second => [$this->capacity(StorageKind::BULK, 2), '30 s'],
+        ]);
+        $this->assertDepotJobs($crawler, StorageKind::WATER_TANK, [
+            $water => [$this->capacity(StorageKind::WATER_TANK, 1), '25 s'],
+        ]);
+
+        $crawler = $this->cancelInStorageRow($crawler, StorageKind::BULK, $first);
+
+        self::assertCount(2, $crawler->filter('[data-depot-job]'));
+        $this->assertDepotJobs($crawler, StorageKind::BULK, [$second => [$this->capacity(StorageKind::BULK, 1), '30 s']]);
+        $this->assertDepotJobs($crawler, StorageKind::WATER_TANK, [
+            $water => [$this->capacity(StorageKind::WATER_TANK, 1), '25 s'],
+        ]);
+    }
+
+    public function test_finished_and_demolishing_depots_show_no_job(): void
+    {
+        $player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
+        $planet = $player->getPlanets()->first();
+        $this->building($planet, BuildingType::DEPOT, 1, '2000-01-01 00:00:00');
+        // Fertigstellung in der Zukunft, damit allein der Abriss den Hinweis unterdrückt.
+        $razed = $this->building($planet, BuildingType::DEPOT, 1, '2999-05-01 10:00:00');
+        foreach ($planet->getBuildings() as $building) {
+            if ((string) $building->getId() === $razed) {
+                $building->startDemolition(new \DateTimeImmutable('2999-05-03 10:00:00 UTC'));
+            }
+        }
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
+
+        $crawler = $this->client->request('GET', '/');
+
+        self::assertResponseIsSuccessful();
+        self::assertCount(2, $crawler->filter('[data-building] [data-name]')->reduce(
+            static fn (Crawler $name): bool => $name->text() === BuildingType::DEPOT->getLabel(),
+        ));
+        self::assertCount(0, $crawler->filter('[data-depot-job]'));
+    }
+
+    private function buildDepot(Crawler $crawler, StorageKind $kind): Crawler
+    {
+        $this->client->submit($crawler->filter('[data-option="depot"] form')->form(['storage_kind' => $kind->value]));
+        $crawler = $this->client->followRedirect();
+        self::assertCount(1, $crawler->filter('[data-flash="success"]'), $crawler->filter('[data-flash]')->text(''));
+
+        return $crawler;
+    }
+
+    private function cancelInStorageRow(Crawler $crawler, StorageKind $kind, string $id): Crawler
+    {
+        $form = $this->job($crawler, $kind, $id)->filter('[data-cancel]');
+        self::assertSame('Abbrechen', trim($form->filter('button')->text()));
+        // Gleiche Aktion wie in der Gebäudetabelle: dieselbe Route für dieses Gebäude.
+        self::assertStringEndsWith(sprintf('/buildings/%s/cancel', $id), (string) $form->attr('action'));
+        $inBuildingTable = $crawler->filter(sprintf('[data-building="%s"] form[data-cancel]', $id));
+        if ($inBuildingTable->count() > 0) {
+            self::assertSame($inBuildingTable->attr('action'), $form->attr('action'));
+        }
+        $this->client->submit($form->form());
+        self::assertResponseRedirects('/', 303);
+        $crawler = $this->client->followRedirect();
+        self::assertCount(1, $crawler->filter('[data-flash="success"]'));
+
+        return $crawler;
+    }
+
+    private function job(Crawler $crawler, StorageKind $kind, string $id): Crawler
+    {
+        $job = $crawler->filter(sprintf('[data-storage="%s"] [data-depot-job="%s"]', $kind->value, $id));
+        self::assertCount(1, $job, $kind->value);
+
+        return $job;
+    }
+
+    /** @param array<string, array{int, string}> $expected Auftrag => [Platz danach, Restzeit] */
+    private function assertDepotJobs(Crawler $crawler, StorageKind $kind, array $expected): void
+    {
+        $actual = [];
+        $crawler->filter(sprintf('[data-storage="%s"] [data-depot-job]', $kind->value))->each(
+            static function (Crawler $job) use (&$actual): void {
+                $actual[(string) $job->attr('data-depot-job')] = [
+                    (int) $job->filter('[data-capacity-after]')->text(),
+                    $job->filter('[data-remaining]')->text(),
+                ];
+            },
+        );
+        self::assertSame($expected, $actual, $kind->value);
+    }
+
+    /** @return array<string, string> Zeilen aller anderen Lagerarten als HTML, ohne den Bestand (Baukosten ändern ihn) */
+    private function storageRows(Crawler $crawler, StorageKind $without): array
+    {
+        $rows = [];
+        foreach (StorageKind::cases() as $kind) {
+            if ($kind !== $without) {
+                $html = $crawler->filter(sprintf('[data-storage="%s"]', $kind->value))->outerHtml();
+                $rows[$kind->value] = (string) preg_replace('~<td data-used>\d+</td>~', '', $html);
+            }
+        }
+
+        return $rows;
+    }
+
+    /** Grundlager plus Beitrag der anderen Gebäude (z. B. Hub), plus die Depot-Stufen. */
+    private function capacity(StorageKind $kind, int $depotLevels): int
+    {
+        $player = self::getContainer()->get(DemoSession::class)->findPlayer();
+        self::assertNotNull($player);
+        $volume = $kind->getBaseVolume();
+        foreach ($player->getPlanets()->first()->getBuildings() as $building) {
+            if ($building->getType() !== BuildingType::DEPOT) {
+                $volume += $building->getBuiltStorageVolume($kind);
+            }
+        }
+
+        return $volume + $depotLevels * BuildingType::DEPOT_VOLUME_PER_LEVEL;
+    }
+
+    /** @return list<string> */
+    private function depotIds(): array
+    {
+        $ids = [];
+        foreach ($this->currentStatus()->planets[0]->buildings as $building) {
+            if ($building->type === BuildingType::DEPOT) {
+                $ids[] = (string) $building->id;
+            }
+        }
+
+        return $ids;
     }
 
     private function building(Planet $planet, BuildingType $type, int $level, string $finishedAt): string
