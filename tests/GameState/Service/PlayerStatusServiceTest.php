@@ -101,7 +101,7 @@ final class PlayerStatusServiceTest extends IntegrationTestCase
         self::assertSame(5, $first->buildQueueCap);
         // HQ 3 + Mine 1 + Hub 1 + Werft 3 + Depot 2
         self::assertSame(10, $first->buildingSlotsUsed);
-        self::assertSame(18, $first->buildingSlotCap);
+        self::assertSame(22, $first->buildingSlotCap);
         // Hub 75; Verbrauch HQ 1 + Mine 15 + Hub 1 + Werft 75 + Depot im Ausbau mit alter Stufe 1
         self::assertSame(75, $first->powerProduced);
         self::assertSame(93, $first->powerConsumed);

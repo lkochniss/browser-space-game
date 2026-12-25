@@ -65,14 +65,14 @@ final class BuildingUniquenessTest extends IntegrationTestCase
 
     public function test_slot_cap_blocks_when_full(): void
     {
-        // MEDIUM = 18 Slots. ClaimStartPlanet legt HQ (3) + HUB (1) + IRON_MINE (1) = 5 belegt.
+        // MEDIUM-Heimatplanet = 22 Slots. ClaimStartPlanet legt HQ (3) + HUB (1) + IRON_MINE (1) = 5 belegt.
         $planet = $this->bootstrapPlanet();
-        for ($i = 0; $i < 12; $i++) {
+        for ($i = 0; $i < 16; $i++) {
             $b = new Building(BuildingId::generate(), BuildingType::IRON_MINE, 1);
             $planet->addBuilding($b);
         }
         $this->em->flush();
-        // 17 belegt. 1 frei. RESEARCH_LAB braucht 3 Slots → wirft (Tier-0 size-3 ohne Tech-Lock).
+        // 21 belegt. 1 frei. RESEARCH_LAB braucht 3 Slots → wirft (Tier-0 size-3 ohne Tech-Lock).
 
         $this->expectException(PlanetSlotsFullException::class);
         $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::RESEARCH_LAB));
@@ -80,17 +80,17 @@ final class BuildingUniquenessTest extends IntegrationTestCase
 
     public function test_size_aware_specialization_via_direct_fill(): void
     {
-        // MEDIUM Planet hat 18 Slots. HQ(3) + HUB(1) + IRON_MINE(1) = 5 belegt nach ClaimStart.
-        // Fülle bis 18, dann 19. via dispatch muss werfen.
+        // MEDIUM Heimatplanet hat 22 Slots. HQ(3) + HUB(1) + IRON_MINE(1) = 5 belegt nach ClaimStart.
+        // Fülle bis 22, dann muss der Bau via dispatch werfen.
         $planet = $this->bootstrapPlanet();
-        for ($i = 0; $i < 13; $i++) {
+        for ($i = 0; $i < 17; $i++) {
             $b = new Building(BuildingId::generate(), BuildingType::IRON_MINE, 1);
             $planet->addBuilding($b);
         }
         $this->em->flush();
 
-        self::assertSame(18, $planet->getBuildingSlotsUsed());
-        self::assertSame(18, $planet->getBuildingSlotCap());
+        self::assertSame(22, $planet->getBuildingSlotsUsed());
+        self::assertSame(22, $planet->getEffectiveBuildingSlotCap());
 
         $this->expectException(PlanetSlotsFullException::class);
         $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::DEPOT, StorageKind::BULK));

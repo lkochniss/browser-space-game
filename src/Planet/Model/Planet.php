@@ -35,6 +35,9 @@ class Planet
     /** T-292: Im Grundlager genau die 80 Uranerz, die `ftl_hyperdrive` kostet. */
     private const HOME_URANIUM_LIMIT_PERCENT = 4;
 
+    /** T-319: Zusätzliche Bauplätze des Heimatplaneten. */
+    private const HOME_SLOT_BONUS = 4;
+
     /** @var Collection<int, Building> */
     #[ORM\OneToMany(
         targetEntity: Building::class,
@@ -400,10 +403,11 @@ class Planet
     /**
      * T-172: Effektiver Slot-Cap inkl. HQ-Bonus. PlanetSize bleibt der Hauptfaktor;
      * HQ liefert nur einen kleinen Bonus (capped via PlanetSize.getMaxHQSlotBonus).
+     * T-319: Der Heimatplanet hat zusätzlich feste Plätze, damit die Raumwerft ohne Abriss passt.
      */
     public function getEffectiveBuildingSlotCap(?DateTimeImmutable $now = null): int
     {
-        $base = $this->size->getBuildingSlotCap();
+        $base = $this->size->getBuildingSlotCap() + ($this->isHomePlanet ? self::HOME_SLOT_BONUS : 0);
         $hqLevel = $this->getHqLevel($now);
         if ($hqLevel <= 1) {
             return $base;
@@ -434,11 +438,6 @@ class Planet
         }
 
         return $sum;
-    }
-
-    public function getBuildingSlotCap(): int
-    {
-        return $this->size->getBuildingSlotCap();
     }
 
     /**

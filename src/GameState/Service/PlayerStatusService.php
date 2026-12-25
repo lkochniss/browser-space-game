@@ -102,7 +102,7 @@ readonly class PlayerStatusService
             buildQueueUsed: $planet->countActiveBuildJobs($now),
             buildQueueCap: $this->queueCapCalculator->compute($planet, $player, $now),
             buildingSlotsUsed: $planet->getBuildingSlotsUsed(),
-            buildingSlotCap: $planet->getBuildingSlotCap(),
+            buildingSlotCap: $planet->getEffectiveBuildingSlotCap($now),
             powerProduced: $planet->getPowerProduced($now),
             powerConsumed: $planet->getPowerConsumed($now),
             powerRatio: $planet->getPowerThrottleRatio($now),
