@@ -172,6 +172,7 @@ final class GalaxyPageTest extends WebTestCase
     public function test_preview_lists_the_stopover_of_a_far_target(): void
     {
         $stop = $this->addPlanet($this->nearSystemId, $this->player());
+        $this->supply($stop);
         $ship = $this->addColonyShip();
         $before = $this->snapshot();
 
@@ -247,6 +248,7 @@ final class GalaxyPageTest extends WebTestCase
     public function test_a_flight_in_progress_is_aborted_to_the_nearer_own_planet(int $after, bool $toStop): void
     {
         $stop = $this->addPlanet($this->nearSystemId, $this->player());
+        $this->supply($stop);
         $fleetId = $this->launch($this->addColonyShip(), $this->farId);
         $legSeconds = $this->fleet($fleetId)->getArrivedAt()->getTimestamp() - $this->clock()->now()->getTimestamp();
         $this->clock()->advanceSeconds($after);
@@ -548,16 +550,17 @@ final class GalaxyPageTest extends WebTestCase
         self::assertSame($before, $this->snapshot());
     }
 
-    /** Fliegt die erste Etappe und bleibt am Stopp ohne Vorräte liegen. @return array{string, string, string} */
+    /** Fliegt die erste Etappe und bleibt am Stopp liegen, dessen Vorräte inzwischen verbraucht sind (T-317). @return array{string, string, string} */
     private function waitingFlight(): array
     {
         $stop = $this->addPlanet($this->nearSystemId, $this->player());
+        $this->supply($stop);
+        $ship = $this->addColonyShip();
+        $fleetId = $this->launch($ship, $this->farId);
         foreach (Ship::TANK_RESOURCES as $type) {
             $this->planet($stop)->ensureResource($type)->setAmount(0);
         }
         $this->em()->flush();
-        $ship = $this->addColonyShip();
-        $fleetId = $this->launch($ship, $this->farId);
         $this->clock()->reset($this->fleet($fleetId)->getArrivedAt());
         self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets();
         self::assertTrue($this->fleet($fleetId)->isWaitingAtStopover());

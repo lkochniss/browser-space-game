@@ -310,7 +310,8 @@ final class ColonyFlightTest extends IntegrationTestCase
         $second = $this->colonyShip($this->home);
         $this->arrive($this->colonize($this->colonyShip($this->home), $stopover));
         $this->supply($this->home);
-        // T-307: Von zu Hause aus führt der Weg über die Kolonie.
+        // T-307: Von zu Hause aus führt der Weg über die Kolonie, T-317: sobald sie das Schiff betanken kann.
+        $this->supply($stopover);
         $preview = self::getContainer()->get(ColonizePlanetCommandService::class)->preview($second->getId(), $far->getId());
         self::assertNull($preview->blocker);
         self::assertSame([$stopover], $preview->stops);

@@ -8,6 +8,7 @@ use App\Common\Interface\ClockInterface;
 use App\Fleet\Exception\InterSystemTravelLockedException;
 use App\Fleet\Exception\JumpRangeExceededException;
 use App\Fleet\Exception\NoFlightToAbortException;
+use App\Fleet\Exception\StopoverSuppliesMissingException;
 use App\Fleet\Model\Fleet;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\ColonyFlight;
@@ -42,6 +43,9 @@ readonly class FleetRouteService
     }
 
     /**
+     * T-317: Ein Kolonieschiff nimmt auch am Stopp die schnellste versorgte Route. Gibt es keine mehr (Vorrat unterwegs verbraucht),
+     * gilt die schnellste, und es wartet wie jede Flotte.
+     *
      * @throws InterSystemTravelLockedException
      * @throws JumpRangeExceededException
      * @throws FlightOutOfRangeException
@@ -49,6 +53,23 @@ readonly class FleetRouteService
      */
     public function routeFor(Fleet $fleet, Planet $target, ?bool $oneWay = null): FlightRoute
     {
+        $oneWay ??= $fleet->getColonyFlight() !== null;
+        $ship = $fleet->getShips()->first() ?: null;
+        if ($oneWay && $ship !== null) {
+            try {
+                return $this->router->suppliedRoute(
+                    $ship,
+                    $fleet->getOriginPlanet(),
+                    $target,
+                    $fleet->getPlayer(),
+                    $fleet->getMinSpeed(),
+                    $fleet->getLastOwnPlanet(),
+                    underway: true,
+                );
+            } catch (StopoverSuppliesMissingException) {
+            }
+        }
+
         return $this->router->route(
             $fleet->getShips(),
             $fleet->getOriginPlanet(),
@@ -56,7 +77,7 @@ readonly class FleetRouteService
             $fleet->getPlayer(),
             $fleet->getMinSpeed(),
             $fleet->getLastOwnPlanet(),
-            $oneWay ?? $fleet->getColonyFlight() !== null,
+            $oneWay,
         );
     }
 

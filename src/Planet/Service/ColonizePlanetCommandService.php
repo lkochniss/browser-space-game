@@ -53,6 +53,7 @@ use DomainException;
  * - Ziel existiert, ist frei und noch nicht Ziel eines eigenen Kolonieflugs
  * - T-101: Planeten-Limit, Kolonieschiffe auf dem Hinweg zählen mit
  * - anderes System: Forschung `ftl_hyperdrive` und Ziel in Sprungweite (T-295); der Tank muss nur für den Hinweg reichen
+ * - T-317: jeder Zwischenstopp hat beim Start genug zum Nachtanken
  * - T-227, T-284: der Abflugplanet gibt Wasser und Nahrung für PROVISION_TICKS Ticks, das Baumaterial der
  *   SUPPLY_BUILDINGS und Zusatzeisen ab. Was nach einem Abbruch noch an Bord ist, zählt mit
  *
@@ -205,17 +206,22 @@ readonly class ColonizePlanetCommandService
             throw new PlanetCapReachedException($current, $cap);
         }
 
-        // T-307: notfalls über eigene Planeten.
-        $route = $this->router->route([$ship], $port, $target, $player, $ship->getType()->getSpeed(), oneWay: true);
+        $provisions = $this->provisionsFor($target);
+        $toLoad = [];
+        foreach ($provisions as $resource => $amount) {
+            $toLoad[$resource] = max(0, $amount - $ship->getColonySupply(ResourceType::from($resource)));
+        }
+
+        // T-307: notfalls über eigene Planeten. T-317: nur über solche, die das Schiff jetzt betanken können.
+        $route = $this->router->suppliedRoute($ship, $port, $target, $player, $ship->getType()->getSpeed(), reserved: $toLoad);
         $supplies = $route->first()->flight->supplies();
         $this->tanks->assertCovered([$ship], $port, $player, $supplies);
 
-        $provisions = $this->provisionsFor($target);
-        foreach ($provisions as $resource => $amount) {
+        foreach ($toLoad as $resource => $amount) {
             $type = ResourceType::from($resource);
             // Tank und Vorräte kommen aus demselben Bestand.
             $forTank = in_array($type, Ship::TANK_RESOURCES, true) ? max(0, $supplies - $ship->getSupply($type)) : 0;
-            $required = max(0, $amount - $ship->getColonySupply($type)) + $forTank;
+            $required = $amount + $forTank;
             $available = $port->getResourceAmount($type);
             if ($available < $required) {
                 throw new InsufficientColonyProvisionsException($type, $required, $available);

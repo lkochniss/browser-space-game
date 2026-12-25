@@ -12,6 +12,7 @@ use App\Fleet\Command\CreateFleetCommand;
 use App\Fleet\Command\MoveFleetCommand;
 use App\Fleet\Exception\JumpRangeExceededException;
 use App\Fleet\Exception\NoFlightToAbortException;
+use App\Fleet\Exception\StopoverSuppliesMissingException;
 use App\Fleet\Model\Fleet;
 use App\Fleet\Service\FleetArrivalService;
 use App\Fleet\Service\FleetRouteService;
@@ -442,7 +443,7 @@ final class FlightRouteTest extends IntegrationTestCase
 
     public function test_a_colony_ship_cannot_be_aborted_with_the_fleet_command(): void
     {
-        $this->planet(2, $this->player);
+        $this->supply($this->planet(2, $this->player));
         $fleet = $this->colonize($this->ship(ShipType::COLONY_SHIP), $this->planet(4));
         self::assertNotNull($fleet->getRouteDestination());
 
@@ -624,6 +625,66 @@ final class FlightRouteTest extends IntegrationTestCase
         self::assertTrue($this->em->find(Ship::class, $shipId)->getPlanet()?->getId()->equals($targetId));
     }
 
+    // --- T-317: Kolonieschiff nur über versorgte Stopps ---------------------------------------
+
+    public function test_a_colony_flight_over_a_stop_without_supplies_is_refused_and_nothing_changes(): void
+    {
+        $a = $this->planet(2, $this->player);
+        $this->supply($a);
+        $this->set($a, ResourceType::OXYGEN, 0);
+        $target = $this->planet(4);
+        $ship = $this->ship(ShipType::COLONY_SHIP);
+        $state = fn (): array => [$this->stock($this->home), $this->stock($a), $ship->getTankTicks(), $ship->getColonySupplies(),
+            $ship->getPlanet(), $ship->getFleet()];
+        $before = $state();
+
+        $blocker = self::getContainer()->get(ColonizePlanetCommandService::class)->preview($ship->getId(), $target->getId())->blocker;
+        try {
+            $this->colonize($ship, $target);
+            self::fail('Stopp ohne Sauerstoff');
+        } catch (StopoverSuppliesMissingException $e) {
+            self::assertSame($e->getMessage(), $blocker);
+            self::assertStringContainsString((string) $a->getId(), $e->getMessage());
+            // 96 im Tank, 69 je Etappe.
+            self::assertSame(['oxygen' => 42], $e->missing);
+        }
+        $this->em->flush();
+        self::assertSame($before, $state());
+
+        $this->set($a, ResourceType::OXYGEN, 42);
+        $fleet = $this->colonize($ship, $target);
+        $this->arriveLeg($fleet);
+        self::assertTrue($fleet->isInTransit(), 'genau genug: kein Warten');
+    }
+
+    /**
+     * Schnell über (2,0) ohne Sauerstoff: 4 Schritte. Versorgt über (0,2) und (2,3): 6 Schritte. Auch von (0,2) aus wäre
+     * (2,0) schneller, das Schiff darf dort nicht umplanen.
+     */
+    public function test_a_slower_supplied_route_is_taken_and_kept_to_the_end(): void
+    {
+        $dry = $this->planet(2, $this->player);
+        $first = $this->planet(0, $this->player, 2);
+        $second = $this->planet(2, $this->player, 3);
+        foreach ([$dry, $first, $second] as $planet) {
+            $this->supply($planet);
+        }
+        $this->set($dry, ResourceType::OXYGEN, 0);
+        $target = $this->planet(4, null, 1);
+        $ship = $this->ship(ShipType::COLONY_SHIP);
+        self::assertSame([$first, $second],
+            self::getContainer()->get(ColonizePlanetCommandService::class)->preview($ship->getId(), $target->getId())->stops);
+
+        $fleet = $this->colonize($ship, $target);
+
+        foreach ([$first, $second, $target] as $i => $halt) {
+            self::assertSame([$halt, $target, $i + 1, 3], $this->legState($fleet));
+            self::assertTrue($fleet->isInTransit());
+            $this->arriveLeg($fleet);
+        }
+        self::assertSame($this->player, $target->getPlayer());
+    }
+
     // --- Helfer -------------------------------------------------------------------------------
 
     /** @return array{Planet, Planet, Planet} zwei versorgte Stopps und ein eigenes Ziel, je 2 Schritte */
@@ -654,7 +715,7 @@ final class FlightRouteTest extends IntegrationTestCase
     }
 
     /**
-     * Sauerstoff nur für die erste Etappe (69): das Schiff wartet am Stopp.
+     * Sauerstoff nur für die erste Etappe (69), der des Stopps geht während des Flugs verloren (T-317): das Schiff wartet dort.
      *
      * @return array{Ship, Fleet, Planet, Planet}
      */
@@ -662,11 +723,11 @@ final class FlightRouteTest extends IntegrationTestCase
     {
         $a = $this->planet(2, $this->player);
         $this->supply($a);
-        $this->set($a, ResourceType::OXYGEN, 0);
         $this->set($this->home, ResourceType::OXYGEN, 69);
         $target = $this->planet(4);
         $ship = $this->ship(ShipType::COLONY_SHIP);
         $fleet = $this->colonize($ship, $target);
+        $this->set($a, ResourceType::OXYGEN, 0);
         $this->arriveLeg($fleet);
         self::assertTrue($fleet->isWaitingAtStopover());
 
