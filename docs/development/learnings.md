@@ -250,3 +250,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 309 | sonnet | dev | pitfall | frontend | static fn-Closures in PlayerStatusService dürfen $this nicht nutzen; der Fehler zeigt sich erst zur Laufzeit. |
 | 2026-12-25 | 309 | sonnet | dev | fit | frontend | easy: ein Service, ein Template |
 | 2026-12-25 | 309 | sonnet | doc | fit | frontend | easy: ein Abschnitt |
+| 2026-12-25 | 309 | sonnet | tester | fit | frontend | easy: eine Testdatei |
+| 2026-12-25 | 309 | sonnet | tester | pitfall | frontend | Im WebTest dauert ein Depot 30 s; Lagergrenze des Startplaneten enthält Bonus anderer Gebäude (5275 statt 5000). |

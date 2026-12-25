@@ -62,13 +62,15 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-25 · dev · pitfall · static fn-Closures in PlayerStatusService dürfen $this nicht nutzen; der Fehler zeigt sich erst zur Laufzeit.
 - 2026-12-25 · dev · fit · easy: ein Service, ein Template
 - 2026-12-25 · doc · fit · easy: ein Abschnitt
+- 2026-12-25 · tester · fit · easy: eine Testdatei
+- 2026-12-25 · tester · pitfall · Im WebTest dauert ein Depot 30 s; Lagergrenze des Startplaneten enthält Bonus anderer Gebäude (5275 statt 5000).
 
 ## Progress Log
 
@@ -77,3 +79,5 @@ None
 - 2026-12-25 07:18 · base 5d8473e
 - 2026-12-25 07:18 · Ready → In Progress · delivery started
 - 2026-12-25 07:21 · dev done: depot jobs with cancel in storage table; 1516 green
+- 2026-12-25 07:24 · tests: AC1-4 mapped, AC5 checked by dev at 360 px; 1520 green
+- 2026-12-25 07:24 · In Progress → In QA
