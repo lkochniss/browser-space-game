@@ -47,7 +47,7 @@ readonly class FleetRouteService
      * @throws FlightOutOfRangeException
      * @throws InsufficientShipSuppliesException
      */
-    public function routeFor(Fleet $fleet, Planet $target): FlightRoute
+    public function routeFor(Fleet $fleet, Planet $target, ?bool $oneWay = null): FlightRoute
     {
         return $this->router->route(
             $fleet->getShips(),
@@ -56,7 +56,7 @@ readonly class FleetRouteService
             $fleet->getPlayer(),
             $fleet->getMinSpeed(),
             $fleet->getLastOwnPlanet(),
-            $fleet->getColonyFlight() !== null,
+            $oneWay ?? $fleet->getColonyFlight() !== null,
         );
     }
 
@@ -103,6 +103,15 @@ readonly class FleetRouteService
     {
         $destination = $fleet->getRouteDestination();
         if ($destination === null) {
+            return;
+        }
+        // Unterwegs zerstört: niemand fliegt weiter.
+        if ($fleet->getShips()->isEmpty()) {
+            $fleet->endRoute();
+            if ($fleet->getColonyFlight() !== null) {
+                $this->em->remove($fleet);
+            }
+
             return;
         }
 

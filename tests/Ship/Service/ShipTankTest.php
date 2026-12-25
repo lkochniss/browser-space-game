@@ -12,6 +12,7 @@ use App\Fleet\Command\MoveFleetCommand;
 use App\Fleet\Model\Fleet;
 use App\Fleet\Service\FleetArrivalService;
 use App\Fleet\Service\FleetMovementConfig;
+use App\Fleet\Service\MoveFleetCommandService;
 use App\Fleet\ValueObject\FleetId;
 use App\Fleet\ValueObject\FleetStatus;
 use App\Planet\Model\Planet;
@@ -257,8 +258,11 @@ final class ShipTankTest extends IntegrationTestCase
         $message = $this->rejection(fn () => $this->startSalvage($ship), InsufficientShipSuppliesException::class);
         self::assertStringContainsString('4 tick(s) including 3 for the way back', $message);
         self::assertFalse($ship->isSalvaging());
+        // T-307: Weiter geht es nur über einen eigenen Planeten, mit dem Tank für den Heimweg.
         $next = $this->planet(null, 0, 0, 0);
-        $this->rejection(fn () => $this->move($fleet, $next), InsufficientShipSuppliesException::class);
+        $route = self::getContainer()->get(MoveFleetCommandService::class)->preview($fleet->getId(), $next->getId());
+        self::assertCount(1, $route->stops());
+        self::assertTrue($route->stops()[0]->isOwnedBy($this->player));
         self::assertSame([300, 300, 300], $this->stock($port), 'dort wird nie getankt');
 
         $this->move($fleet, $this->home);

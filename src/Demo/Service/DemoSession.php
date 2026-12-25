@@ -61,6 +61,10 @@ readonly class DemoSession
             'colony_flight' => 'VARCHAR(16)',
             self::DRIVES_MARKER => 'INTEGER',
             'last_own_planet_id' => 'CHAR(36)',
+            'route_destination_id' => 'CHAR(36)',
+            'route_leg' => 'INTEGER',
+            'route_legs' => 'INTEGER',
+            'route_full_tank' => 'BOOLEAN',
         ],
         'solar_systems' => ['position_x' => 'INTEGER', 'position_y' => 'INTEGER'],
     ];
@@ -473,7 +477,7 @@ readonly class DemoSession
 
     /**
      * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
-     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209) und Forschungs-Warteschlange (T-303) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten) und T-295 (Flotten).
+     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209) und Forschungs-Warteschlange (T-303) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten) und T-307 (Flotten).
      *
      * @throws OutdatedSaveException
      */

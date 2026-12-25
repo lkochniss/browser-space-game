@@ -31,11 +31,14 @@ use App\Research\Service\ResearchQueueService;
 use App\Research\Service\ResearchTree;
 use App\Fleet\Command\CreateFleetCommand;
 use App\Fleet\Command\DisbandFleetCommand;
+use App\Fleet\Command\AbortFlightCommand;
 use App\Fleet\Command\MoveFleetCommand;
 use App\Fleet\Exception\InterSystemTravelLockedException;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\Service\DriveService;
+use App\Fleet\Service\FleetRouteService;
 use App\Fleet\Service\FlightPlanner;
+use App\Fleet\Service\MoveFleetCommandService;
 use App\Fleet\ValueObject\ColonyFlight;
 use App\Fleet\ValueObject\Drive;
 use App\Fleet\ValueObject\FleetStatus;
@@ -161,6 +164,8 @@ class InteractiveDemoCommand extends Command
         private readonly FlightPlanner $flightPlanner,
         private readonly DriveService $drives,
         private readonly ColonizePlanetCommandService $colonize,
+        private readonly MoveFleetCommandService $movement,
+        private readonly FleetRouteService $routes,
     ) {
         parent::__construct();
     }
@@ -244,6 +249,7 @@ class InteractiveDemoCommand extends Command
                     'Build Probe' => $this->buildProbe($io, $player),
                     'Create Fleet' => $this->createFleet($io, $player),
                     'Move Fleet' => $this->moveFleet($io, $player),
+                    'Abort Flight' => $this->abortFlight($io, $player),
                     'Disband Fleet' => $this->disbandFleet($io, $player),
                     'Load Cargo' => $this->loadCargo($io, $player),
                     'Unload Cargo' => $this->unloadCargo($io, $player),
@@ -355,6 +361,7 @@ class InteractiveDemoCommand extends Command
             'Build Probe',
             'Create Fleet',
             'Move Fleet',
+            'Abort Flight',
             'Disband Fleet',
             'Load Cargo',
             'Unload Cargo',
@@ -544,11 +551,11 @@ class InteractiveDemoCommand extends Command
                     $statusInfo .= sprintf(' (arrives %s)', $f->getArrivedAt()->format('Y-m-d H:i:s'));
                 }
                 $mission = match ($f->getColonyFlight()) {
-                    ColonyFlight::OUTBOUND => sprintf(' — will found a colony on %s', $f->getTargetPlanet()?->getId()),
+                    ColonyFlight::OUTBOUND => sprintf(' — will found a colony on %s', $f->getDestination()?->getId()),
                     ColonyFlight::RETURNING => sprintf(' — colony ship returning to %s, target was not free or flight aborted', $f->getTargetPlanet()?->getId()),
                     null => '',
                 };
-                $io->text(sprintf('  Fleet %s [%s] ships=%d%s', $f->getId(), $statusInfo, $f->getShips()->count(), $mission));
+                $io->text(sprintf('  Fleet %s [%s] ships=%d%s', $f->getId(), $statusInfo, $f->getShips()->count(), $mission . $this->routeLabel($f)));
             }
         }
 
@@ -1194,13 +1201,97 @@ class InteractiveDemoCommand extends Command
             'fleet_id' => (string) $fleet->getId(),
             'target_planet_id' => $targetId,
         ];
+        // T-307: Stopps, Dauer und Verbrauch vor dem Start. Wirft dieselben Ablehnungen wie der Start.
+        $route = $this->movement->preview($fleet->getId(), new \App\Planet\ValueObject\PlanetId($targetId));
+        $stops = $route->stops();
+        $io->text(sprintf(
+            'Flight: %s, %d ticks, uses %d water, food and oxygen each per ship.',
+            $this->durationLabel($route->seconds()),
+            $route->ticks(),
+            $route->supplies(),
+        ));
+        if ($stops !== []) {
+            $io->text(sprintf('Stopovers (%d): %s', count($stops), $this->planetList($stops)));
+        }
         // T-306: sonst nur Flug, Rückweg und Bergung
         $fullTank = $io->confirm('Tanks ganz füllen (für weitere Ziele ohne eigenen Planeten dazwischen)?', false);
         $this->lastActionParams['full_tank'] = $fullTank;
+        if ($stops !== [] && !$io->confirm('Flug über die Zwischenstopps starten?', true)) {
+            return true;
+        }
         $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), new \App\Planet\ValueObject\PlanetId($targetId), $fullTank));
-        $io->success(sprintf('Fleet %s moving — arrives %s', $fleet->getId(), $fleet->getArrivedAt()?->format('Y-m-d H:i:s')));
+        $io->success(sprintf(
+            'Fleet %s moving — %s %s',
+            $fleet->getId(),
+            $stops === [] ? 'arrives' : 'first stopover reached',
+            $fleet->getArrivedAt()?->format('Y-m-d H:i:s'),
+        ));
 
         return true;
+    }
+
+    /** T-307 */
+    private function abortFlight(SymfonyStyle $io, Player $player): bool
+    {
+        $choices = [];
+        foreach ($this->fleetRepository->findAll() as $fleet) {
+            if ($fleet->getPlayer()->getId()->equals($player->getId())
+                && $fleet->getRouteDestination() !== null
+                && $fleet->getColonyFlight() === null
+            ) {
+                $choices[(string) $fleet->getId()] = sprintf('%s (to %s)', $fleet->getId(), $fleet->getRouteDestination()->getId());
+            }
+        }
+        if ($choices === []) {
+            $io->note('No flight with stopovers to abort (colony ships: Abort Colony Flight).');
+
+            return true;
+        }
+
+        $fleetId = $io->choice('Flight', $choices);
+        $this->lastActionParams = ['fleet_id' => $fleetId];
+        $fleet = $this->bus->dispatch(new AbortFlightCommand($player->getId(), new \App\Fleet\ValueObject\FleetId($fleetId)));
+        $io->success($fleet->isDocked()
+            ? sprintf('Flight aborted — fleet stays at %s.', $fleet->getOriginPlanet()?->getId())
+            : sprintf('Flight aborted — fleet reaches %s at %s.', $fleet->getTargetPlanet()?->getId(), $fleet->getArrivedAt()?->format('Y-m-d H:i:s')));
+
+        return true;
+    }
+
+    private function durationLabel(int $seconds): string
+    {
+        return sprintf('%d h %02d min', intdiv($seconds, 3600), intdiv($seconds % 3600, 60));
+    }
+
+    /** @param list<\App\Planet\Model\Planet> $planets */
+    private function planetList(array $planets): string
+    {
+        return implode(', ', array_map(static fn ($planet): string => (string) $planet->getId(), $planets));
+    }
+
+    /** T-307: Laufende Etappe oder Grund des Wartens. */
+    private function routeLabel(\App\Fleet\Model\Fleet $fleet): string
+    {
+        $destination = $fleet->getRouteDestination();
+        if ($destination === null) {
+            return '';
+        }
+        if ($fleet->isWaitingAtStopover()) {
+            return sprintf(
+                ' — waiting at %s on the way to %s: %s',
+                $fleet->getOriginPlanet()?->getId(),
+                $destination->getId(),
+                $this->routes->waitingReason($fleet) ?? 'continues with the next tick',
+            );
+        }
+
+        return sprintf(
+            ' — leg %d/%d to %s, destination %s',
+            $fleet->getRouteLeg(),
+            $fleet->getRouteLegs(),
+            $fleet->getTargetPlanet()?->getId(),
+            $destination->getId(),
+        );
     }
 
     private function disbandFleet(SymfonyStyle $io, Player $player): bool
@@ -1366,13 +1457,14 @@ class InteractiveDemoCommand extends Command
         foreach ($unclaimed as $p) {
             $preview = $this->colonize->preview($shipId, $p->getId());
             $targetChoices[$p->getId()->__toString()] = sprintf(
-                '%s (%s, %s) — %s%s',
+                '%s (%s, %s) — %s%s%s',
                 $p->getId(),
                 $p->getSolarSystem()?->getName() ?? '?',
                 $p->getType()->value,
                 $preview->durationSeconds === null
                     ? 'no flight'
-                    : sprintf('flight %d h %02d min, %d ticks, uses %d water, food and oxygen each', intdiv($preview->durationSeconds, 3600), intdiv($preview->durationSeconds % 3600, 60), $preview->ticks, $preview->supplies),
+                    : sprintf('flight %s, %d ticks, uses %d water, food and oxygen each', $this->durationLabel($preview->durationSeconds), $preview->ticks, $preview->supplies),
+                $preview->stops === [] ? '' : sprintf(' via %s', $this->planetList($preview->stops)),
                 $preview->blocker === null ? '' : sprintf(' [not possible: %s]', $preview->blocker),
             );
         }
@@ -1387,8 +1479,9 @@ class InteractiveDemoCommand extends Command
             targetPlanetId: new \App\Planet\ValueObject\PlanetId($targetIdStr),
         ));
         $io->success(sprintf(
-            'Colony ship on its way to %s — the colony is founded on arrival at %s.',
+            'Colony ship on its way to %s — %s %s.',
             $targetIdStr,
+            $fleet->isFlyingToStopover() ? 'first stopover reached' : 'the colony is founded on arrival at',
             $fleet->getArrivedAt()?->format('Y-m-d H:i:s'),
         ));
 
@@ -1402,8 +1495,8 @@ class InteractiveDemoCommand extends Command
             $choices[(string) $fleet->getId()] = sprintf(
                 '%s (to %s, arrives %s)',
                 $fleet->getId(),
-                $fleet->getTargetPlanet()?->getId(),
-                $fleet->getArrivedAt()?->format('Y-m-d H:i:s'),
+                $fleet->getDestination()?->getId(),
+                $fleet->isWaitingAtStopover() ? 'waiting' : $fleet->getArrivedAt()?->format('Y-m-d H:i:s'),
             );
         }
         if ($choices === []) {
@@ -1415,7 +1508,9 @@ class InteractiveDemoCommand extends Command
         $fleetId = $io->choice('Colony flight', $choices);
         $this->lastActionParams = ['fleet_id' => $fleetId];
         $fleet = $this->bus->dispatch(new AbortColonyFlightCommand($player->getId(), new \App\Fleet\ValueObject\FleetId($fleetId)));
-        $io->success(sprintf('Colony ship returns with its load — back at %s.', $fleet->getArrivedAt()?->format('Y-m-d H:i:s')));
+        $io->success($fleet->getColonyFlight() === null
+            ? 'Colony ship returns with its load — stays at the stopover.'
+            : sprintf('Colony ship returns with its load — back at %s.', $fleet->getArrivedAt()?->format('Y-m-d H:i:s')));
 
         return true;
     }

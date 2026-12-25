@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Planet\ValueObject;
 
+use App\Planet\Model\Planet;
+
 /**
  * T-294: Was ein Kolonieflug vor dem Start zeigt.
  */
@@ -13,12 +15,14 @@ final readonly class ColonyFlightPreview
      * @param int|null    $durationSeconds NULL, wenn es ohne Forschung keinen Weg gibt
      * @param int|null    $supplies        Verbrauch aus dem Tank je Wasser, Nahrung und Sauerstoff
      * @param string|null $blocker         warum der Flug nicht starten kann, NULL wenn er kann
+     * @param list<Planet> $stops          T-307: eigene Planeten, die das Schiff unterwegs anfliegt
      */
     public function __construct(
         public ?int $durationSeconds,
         public ?int $ticks,
         public ?int $supplies,
         public ?string $blocker,
+        public array $stops = [],
     ) {
     }
 }

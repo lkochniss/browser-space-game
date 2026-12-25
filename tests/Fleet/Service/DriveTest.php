@@ -116,8 +116,9 @@ final class DriveTest extends IntegrationTestCase
     public function test_targets_beyond_the_jump_range_are_rejected_before_departure(array $research, int $range): void
     {
         array_map($this->research(...), $research);
-        // Eigene Ziele, sonst zählte der Tank für den Rückweg mit.
-        $reachable = $this->planet($range, $this->player);
+        // T-307: Kein eigener Planet dazwischen, sonst flöge die Flotte über ihn. Das zu weite Ziel ist eigen,
+        // sonst zählte der Tank für den Rückweg mit.
+        $reachable = $this->planet($range);
         $tooFar = $this->planet($range + 1, $this->player);
         $this->planner->assertInJumpRange($this->home, $reachable, $this->player);
 
@@ -160,17 +161,13 @@ final class DriveTest extends IntegrationTestCase
             self::assertSame(3, $e->steps);
         }
 
-        // Eine Kolonie in der Nähe ändert nichts, erst ein Halt dort.
+        // T-307: Mit einer Kolonie dazwischen fliegt die Flotte selbst über sie.
         $colony = $this->planet(2, $this->player);
         $this->supply($colony);
-        try {
-            $this->move($fleet, $three);
-            self::fail('außer Sprungweite');
-        } catch (JumpRangeExceededException) {
-        }
-        $this->move($fleet, $colony);
-        $this->arrive($fleet);
         $this->move($fleet, $three, fullTank: true);
+        self::assertSame([$colony, $three], [$fleet->getTargetPlanet(), $fleet->getDestination()]);
+        $this->clock->reset($fleet->getArrivedAt());
+        self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets();
         self::assertSame($colony, $fleet->getLastOwnPlanet());
         $this->arrive($fleet);
         $this->move($fleet, $two);

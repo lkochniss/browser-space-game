@@ -151,6 +151,7 @@ readonly class StateSnapshotter
                 'status' => $f->getStatus()->value,
                 'origin_planet' => (string) ($f->getOriginPlanet()?->getId() ?? ''),
                 'target_planet' => (string) ($f->getTargetPlanet()?->getId() ?? ''),
+                'route_destination' => (string) ($f->getRouteDestination()?->getId() ?? ''),
                 'colony_flight' => $f->getColonyFlight()?->value,
                 'arrived_at' => $f->getArrivedAt()?->format(\DateTimeInterface::ATOM),
                 'ship_ids' => $shipIds,

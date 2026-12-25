@@ -7,6 +7,7 @@ namespace App\Planet\Service;
 use App\Common\Interface\ClockInterface;
 use App\Fleet\Model\Fleet;
 use App\Fleet\Repository\FleetRepository;
+use App\Fleet\Service\FleetRouteService;
 use App\Fleet\ValueObject\ColonyFlight;
 use App\Fleet\ValueObject\FleetId;
 use App\Fleet\ValueObject\FleetStatus;
@@ -32,6 +33,7 @@ readonly class ColonyFlightService
         private PlayerPlanetCapCalculator $planetCap,
         private StockLedger $stock,
         private ClockInterface $clock,
+        private FleetRouteService $routes,
     ) {
     }
 
@@ -39,6 +41,16 @@ readonly class ColonyFlightService
     {
         $fleet = $this->fleets->find($fleetId);
         $now = $this->clock->now();
+        if ($fleet !== null
+            && $fleet->getPlayer()->getId()->equals($playerId)
+            && $fleet->getColonyFlight() === ColonyFlight::OUTBOUND
+            && $fleet->isWaitingAtStopover()
+        ) {
+            $this->endAtStopover($fleet, $now);
+            $this->em->flush();
+
+            return $fleet;
+        }
         if ($fleet === null
             || !$fleet->getPlayer()->getId()->equals($playerId)
             || !$fleet->isInTransit()
@@ -49,7 +61,12 @@ readonly class ColonyFlightService
             throw new NoColonyFlightException($fleetId);
         }
 
-        $this->turnBack($fleet, $now);
+        // T-307: Mit Zwischenstopps endet der Flug am näheren Ende der Etappe, sonst zurück zum Start.
+        if ($this->routes->endAtNearestOwnPlanet($fleet, $now)) {
+            $fleet->setColonyFlight(ColonyFlight::RETURNING);
+        } else {
+            $this->turnBack($fleet, $now);
+        }
         $this->em->flush();
 
         return $fleet;
@@ -105,14 +122,21 @@ readonly class ColonyFlightService
     /** Der Rückweg dauert so lange wie der Flug bis hierher. */
     private function turnBack(Fleet $fleet, DateTimeImmutable $at): void
     {
-        foreach ($fleet->getShips() as $ship) {
-            $this->stock->drainTank($ship, $fleet->getUsedSupplies($at));
-        }
-        $flown = max(1, $at->getTimestamp() - $fleet->getDepartedAt()->getTimestamp());
+        $fleet->endRoute();
         $fleet->setColonyFlight(ColonyFlight::RETURNING);
-        $fleet->setTargetPlanet($fleet->getOriginPlanet());
-        $fleet->setDepartedAt($at);
-        $fleet->setArrivedAt($at->modify(sprintf('+%d seconds', $flown)));
+        $this->routes->turnBack($fleet, $at);
+    }
+
+    /** T-307: Ein wartendes Kolonieschiff steht schon am Planeten, der Flug dorthin ist abgerechnet. */
+    private function endAtStopover(Fleet $fleet, DateTimeImmutable $now): void
+    {
+        $port = $fleet->getOriginPlanet();
+        $fleet->endRoute();
+        $fleet->setColonyFlight(null);
+        $ship = $fleet->getShips()->first() ?: null;
+        if ($ship !== null && $port !== null) {
+            $this->settleAt($fleet, $ship, $port, $now);
+        }
     }
 
     /** Was nicht mehr ins Lager passt, bleibt an Bord und zählt beim nächsten Start. */
@@ -120,12 +144,20 @@ readonly class ColonyFlightService
     {
         $this->stock->drainTank($ship, $fleet->getUsedSupplies($now));
         $ship->setPlanet($port);
+        $fleet->endRoute();
         $fleet->setColonyFlight(null);
         $fleet->setTargetPlanet(null);
         $fleet->setStatus(FleetStatus::DOCKED);
 
-        // An einem fremden Planeten ließe sich keine neue Flotte bilden, die alte bleibt dann.
-        if ($port?->isOwnedBy($fleet->getPlayer()) === true) {
+        if ($port !== null) {
+            $this->settleAt($fleet, $ship, $port, $now);
+        }
+    }
+
+    /** An einem fremden Planeten ließe sich keine neue Flotte bilden, die alte bleibt dann. */
+    private function settleAt(Fleet $fleet, Ship $ship, Planet $port, DateTimeImmutable $now): void
+    {
+        if ($port->isOwnedBy($fleet->getPlayer())) {
             $this->stock->returnColonySupplies($ship, $port, $now);
             $fleet->detachShip($ship);
             $this->em->remove($fleet);

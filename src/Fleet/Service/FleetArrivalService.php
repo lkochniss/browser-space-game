@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Fleet\Service;
 
 use App\Common\Interface\ClockInterface;
+use App\Fleet\Model\Fleet;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FleetStatus;
+use App\Planet\Model\Planet;
 use App\Planet\Service\ColonyFlightService;
 use App\Resource\Service\StockLedger;
 use DateTimeImmutable;
@@ -24,6 +26,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * - Fleet: status = DOCKED, originPlanet = targetPlanet, targetPlanet = null,
  *   departedAt/arrivedAt bleiben für History
  * - Kolonieflüge (T-294): siehe `ColonyFlightService::arrive()`
+ * - T-307: An einem Zwischenstopp fliegt die Flotte weiter, sonst wartet sie und versucht es bei jedem Aufruf erneut
  */
 readonly class FleetArrivalService
 {
@@ -33,43 +36,63 @@ readonly class FleetArrivalService
         private ClockInterface $clock,
         private StockLedger $stock,
         private ColonyFlightService $colonyFlights,
+        private FleetRouteService $routes,
     ) {
     }
 
-    /** @param DateTimeImmutable|null $now Stichzeit, ohne Angabe die Spielzeit */
+    /**
+     * @param DateTimeImmutable|null $now Stichzeit, ohne Angabe die Spielzeit
+     *
+     * @return int Zahl der Ankünfte, Zwischenstopps (T-307) zählen nicht
+     */
     public function resolveArrivedFleets(?DateTimeImmutable $now = null): int
     {
         $now ??= $this->clock->now();
-        $arrived = $this->fleetRepository->findArrivedFleets($now);
+        $count = 0;
 
-        foreach ($arrived as $fleet) {
-            if ($fleet->getColonyFlight() !== null) {
+        // Einzeln, früheste zuerst: die nächste Etappe kann vor anderen Ankünften enden (T-307).
+        while (($fleet = $this->fleetRepository->findArrivedFleets($now)[0] ?? null) !== null) {
+            if ($fleet->isFlyingToStopover() && !$fleet->getShips()->isEmpty()) {
+                $at = $fleet->getArrivedAt() ?? $now;
+                $this->dock($fleet, $fleet->getTargetPlanet(), $at);
+                // Abflug zur Ankunftszeit: auch ein großer Zeitsprung verliert nichts.
+                $this->routes->continueRoute($fleet, $at);
+            } elseif ($fleet->getColonyFlight() !== null) {
+                $fleet->endRoute();
                 $this->colonyFlights->arrive($fleet, $now);
-                continue;
+                ++$count;
+            } else {
+                $fleet->endRoute();
+                $target = $fleet->getTargetPlanet();
+                if ($target === null) {
+                    // Defensiv: ohne target können wir nicht docken. Reset auf origin.
+                    $fleet->setStatus(FleetStatus::DOCKED);
+                } else {
+                    $this->dock($fleet, $target, $now);
+                }
+                ++$count;
             }
-
-            $target = $fleet->getTargetPlanet();
-            if ($target === null) {
-                // Defensiv: ohne target können wir nicht docken. Reset auf origin.
-                $fleet->setStatus(FleetStatus::DOCKED);
-                continue;
-            }
-
-            $used = $fleet->getUsedSupplies($now);
-            foreach ($fleet->getShips() as $ship) {
-                $this->stock->drainTank($ship, $used);
-                $ship->setPlanet($target);
-            }
-
-            $fleet->setStatus(FleetStatus::DOCKED);
-            $fleet->setOriginPlanet($target);
-            $fleet->setTargetPlanet(null);
-        }
-
-        if ($arrived !== []) {
             $this->em->flush();
         }
 
-        return count($arrived);
+        foreach ($this->fleetRepository->findWaitingFleets() as $fleet) {
+            $this->routes->continueRoute($fleet, $now);
+        }
+        $this->em->flush();
+
+        return $count;
+    }
+
+    private function dock(Fleet $fleet, ?Planet $port, DateTimeImmutable $at): void
+    {
+        $used = $fleet->getUsedSupplies($at);
+        foreach ($fleet->getShips() as $ship) {
+            $this->stock->drainTank($ship, $used);
+            $ship->setPlanet($port);
+        }
+
+        $fleet->setStatus(FleetStatus::DOCKED);
+        $fleet->setOriginPlanet($port);
+        $fleet->setTargetPlanet(null);
     }
 }

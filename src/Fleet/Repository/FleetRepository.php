@@ -42,7 +42,24 @@ class FleetRepository extends ServiceEntityRepository
     }
 
     /**
-     * T-294: Kolonieschiffe des Spielers auf dem Hinweg.
+     * T-307: Flotten, die an einem Zwischenstopp liegen.
+     *
+     * @return list<Fleet>
+     */
+    public function findWaitingFleets(): array
+    {
+        return $this->createQueryBuilder('f')
+            ->where('f.status = :status')
+            ->andWhere('f.routeDestination IS NOT NULL')
+            ->setParameter('status', FleetStatus::DOCKED->value)
+            ->orderBy('f.departedAt', 'ASC')
+            ->addOrderBy('f.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * T-294: Kolonieschiffe des Spielers auf dem Hinweg, T-307: auch wartende an einem Zwischenstopp.
      *
      * @return list<Fleet>
      */
@@ -50,7 +67,6 @@ class FleetRepository extends ServiceEntityRepository
     {
         return $this->findBy([
             'player' => $player,
-            'status' => FleetStatus::IN_TRANSIT,
             'colonyFlight' => ColonyFlight::OUTBOUND,
         ]);
     }

@@ -136,7 +136,7 @@ readonly class FlightRouter
     }
 
     /**
-     * Bei gleicher Dauer und Zahl gewinnt der Planet mit den meisten Tankvorräten, danach entscheidet die ID.
+     * Bei gleicher Dauer und Zahl gewinnt der Planet mit den meisten Tankvorräten, dann der Heimatplanet, dann die ID.
      *
      * @return list<Planet>
      */
@@ -147,7 +147,8 @@ readonly class FlightRouter
             static fn (Planet $planet): bool => $planet !== $origin && $planet !== $target,
         );
         $stock = static fn (Planet $planet): int => min(array_map($planet->getResourceAmount(...), Ship::TANK_RESOURCES));
-        usort($planets, static fn (Planet $a, Planet $b): int => [$stock($b), (string) $a->getId()] <=> [$stock($a), (string) $b->getId()]);
+        usort($planets, static fn (Planet $a, Planet $b): int => [$stock($b), $b->isHomePlanet(), (string) $a->getId()]
+            <=> [$stock($a), $a->isHomePlanet(), (string) $b->getId()]);
 
         return $planets;
     }

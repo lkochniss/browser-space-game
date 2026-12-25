@@ -129,6 +129,8 @@ readonly class TradeRouteProcessor
                     && $ship->getPlanet()?->getId()->equals($route->getTargetPlanet()->getId()) === true
                 ) {
                     $route->setLeg(TradeRouteLeg::AT_TARGET);
+                } elseif ($this->endedElsewhere($fleet)) {
+                    $route->pause();
                 }
 
                 return;
@@ -183,10 +185,18 @@ readonly class TradeRouteProcessor
                     }
                     $route->recordCompletedLeg($now);
                     $route->setLeg(TradeRouteLeg::AT_SOURCE);
+                } elseif ($this->endedElsewhere($fleet)) {
+                    $route->pause();
                 }
 
                 return;
         }
+    }
+
+    /** T-307: Abgebrochen oder vom verlorenen Zwischenstopp zurückgezogen: die Flotte kommt nicht mehr an. */
+    private function endedElsewhere(Fleet $fleet): bool
+    {
+        return $fleet->isDocked() && $fleet->getRouteDestination() === null;
     }
 
     private function canDepart(Fleet $fleet, Planet $target): bool

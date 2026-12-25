@@ -109,6 +109,7 @@ readonly class MoveFleetCommandService
             throw new SameOriginAndTargetException($targetPlanetId);
         }
 
-        return [$fleet, $this->routes->routeFor($fleet, $target)];
+        // T-307: Von Hand geschickt fliegt auch ein wartendes Kolonieschiff als normale Flotte, mit Heimweg.
+        return [$fleet, $this->routes->routeFor($fleet, $target, oneWay: false)];
     }
 }

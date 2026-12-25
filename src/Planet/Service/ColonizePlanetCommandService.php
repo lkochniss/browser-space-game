@@ -9,11 +9,13 @@ use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\ClockInterface;
 use App\Fleet\Model\Fleet;
 use App\Fleet\Repository\FleetRepository;
+use App\Fleet\Service\FleetRouteService;
 use App\Fleet\Service\FlightPlanner;
+use App\Fleet\Service\FlightRouter;
 use App\Fleet\ValueObject\ColonyFlight;
 use App\Fleet\ValueObject\FleetId;
 use App\Fleet\ValueObject\FleetStatus;
-use App\Fleet\ValueObject\FlightPlan;
+use App\Fleet\ValueObject\FlightRoute;
 use App\Planet\Exception\ColonyFlightAlreadyUnderwayException;
 use App\Planet\Exception\ColonyShipNotDockedException;
 use App\Planet\Exception\InsufficientColonyProvisionsException;
@@ -76,6 +78,8 @@ readonly class ColonizePlanetCommandService
         private ClockInterface $clock,
         private PlayerPlanetCapCalculator $planetCapCalculator,
         private FlightPlanner $planner,
+        private FlightRouter $router,
+        private FleetRouteService $routes,
         private ShipTankService $tanks,
         private StockLedger $stock,
         private PopulationConsumptionConfig $consumption,
@@ -85,11 +89,9 @@ readonly class ColonizePlanetCommandService
 
     public function __invoke(ShipId $shipId, PlanetId $targetPlanetId): Fleet
     {
-        [$ship, $port, $player, $target, $flight, $provisions] = $this->plan($shipId, $targetPlanetId);
+        [$ship, $port, $player, $route, $provisions] = $this->plan($shipId, $targetPlanetId);
 
         $this->stock->loadColonySupplies($port, $ship, $provisions);
-        // Nur für den Hinweg: der Rest ginge mit dem Schiff verloren.
-        $this->tanks->fillForFlight([$ship], $port, $player, $flight->supplies());
 
         $previous = $ship->getFleet();
         if ($previous !== null) {
@@ -99,21 +101,16 @@ readonly class ColonizePlanetCommandService
             }
         }
 
-        $now = $this->clock->now();
         $fleet = new Fleet(
             id: FleetId::generate(),
             player: $player,
-            status: FleetStatus::IN_TRANSIT,
+            status: FleetStatus::DOCKED,
             originPlanet: $port,
-            targetPlanet: $target,
-            departedAt: $now,
-            arrivedAt: $now->modify(sprintf('+%d seconds', $flight->seconds)),
         );
         $fleet->setColonyFlight(ColonyFlight::OUTBOUND);
-        $fleet->setConsumptionPermille($flight->permillePerFlownTick());
-        $fleet->setLastOwnPlanet($port);
         $fleet->attachShip($ship);
-        $ship->setPlanet(null);
+        // Getankt wird nur für den Hinweg: der Rest ginge mit dem Schiff verloren.
+        $this->routes->launch($fleet, $route, $this->clock->now());
 
         $this->em->persist($fleet);
         $this->em->flush();
@@ -127,6 +124,7 @@ readonly class ColonizePlanetCommandService
     public function preview(ShipId $shipId, PlanetId $targetPlanetId): ColonyFlightPreview
     {
         $flight = null;
+        $route = null;
         $blocker = null;
         try {
             $ship = $this->shipRepository->find($shipId) ?? throw new ShipNotFoundException($shipId);
@@ -135,18 +133,23 @@ readonly class ColonizePlanetCommandService
             if ($owner !== null) {
                 $flight = $this->planner->flight($ship->getPlanet(), $target, $owner, $ship->getType()->getSpeed());
             }
-            $this->plan($shipId, $targetPlanetId);
+            [, , , $route] = $this->plan($shipId, $targetPlanetId);
         } catch (DomainException $e) {
             $blocker = $e->getMessage();
         }
 
+        if ($route !== null) {
+            return new ColonyFlightPreview($route->seconds(), $route->ticks(), $route->supplies(), null, $route->stops());
+        }
+
+        // Abgelehnt: die Werte des direkten Flugs.
         return new ColonyFlightPreview($flight?->seconds, $flight?->ticks(), $flight?->supplies(), $blocker);
     }
 
     /**
      * Prüft alles vor der ersten Änderung.
      *
-     * @return array{Ship, Planet, Player, Planet, FlightPlan, array<string, int>} Schiff, Abflugplanet, Spieler, Ziel, Flug, Vorräte und Material
+     * @return array{Ship, Planet, Player, FlightRoute, array<string, int>} Schiff, Abflugplanet, Spieler, Route, Vorräte und Material
      */
     private function plan(ShipId $shipId, PlanetId $targetPlanetId): array
     {
@@ -183,9 +186,13 @@ readonly class ColonizePlanetCommandService
             throw new PlanetAlreadyClaimedException($targetPlanetId);
         }
 
-        $flights = $this->fleetRepository->findOutboundColonyFlights($player);
+        // T-307: Das Schiff selbst kann schon an einem Zwischenstopp warten, das zählt nicht.
+        $flights = array_filter(
+            $this->fleetRepository->findOutboundColonyFlights($player),
+            static fn (Fleet $other): bool => !$other->getShips()->contains($ship),
+        );
         foreach ($flights as $flight) {
-            if ($flight->getTargetPlanet()?->getId()->equals($targetPlanetId) === true) {
+            if ($flight->getDestination()?->getId()->equals($targetPlanetId) === true) {
                 throw new ColonyFlightAlreadyUnderwayException($targetPlanetId);
             }
         }
@@ -196,9 +203,9 @@ readonly class ColonizePlanetCommandService
             throw new PlanetCapReachedException($current, $cap);
         }
 
-        $flight = $this->planner->flight($port, $target, $player, $ship->getType()->getSpeed());
-        $this->planner->assertInJumpRange($port, $target, $player);
-        $supplies = $flight->supplies();
+        // T-307: notfalls über eigene Planeten.
+        $route = $this->router->route([$ship], $port, $target, $player, $ship->getType()->getSpeed(), oneWay: true);
+        $supplies = $route->first()->flight->supplies();
         $this->tanks->assertCovered([$ship], $port, $player, $supplies);
 
         $provisions = $this->provisionsFor($target);
@@ -213,7 +220,7 @@ readonly class ColonizePlanetCommandService
             }
         }
 
-        return [$ship, $port, $player, $target, $flight, $provisions];
+        return [$ship, $port, $player, $route, $provisions];
     }
 
     /**

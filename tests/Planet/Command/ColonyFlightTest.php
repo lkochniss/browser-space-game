@@ -310,7 +310,10 @@ final class ColonyFlightTest extends IntegrationTestCase
         $second = $this->colonyShip($this->home);
         $this->arrive($this->colonize($this->colonyShip($this->home), $stopover));
         $this->supply($this->home);
-        $this->assertRejected(JumpRangeExceededException::class, $second, $far);
+        // T-307: Von zu Hause aus führt der Weg über die Kolonie.
+        $preview = self::getContainer()->get(ColonizePlanetCommandService::class)->preview($second->getId(), $far->getId());
+        self::assertNull($preview->blocker);
+        self::assertSame([$stopover], $preview->stops);
 
         $fleet = $this->bus->dispatch(new CreateFleetCommand($this->player->getId(), [$second->getId()]));
         $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), $stopover->getId()));
