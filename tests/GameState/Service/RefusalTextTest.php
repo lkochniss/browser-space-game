@@ -178,6 +178,35 @@ final class RefusalTextTest extends IntegrationTestCase
         self::assertSame(RefusalText::FALLBACK, self::getContainer()->get(RefusalText::class)->for(new DomainException('iron_bar')));
     }
 
+    public function test_exception_messages_stay_as_they_were_for_console_and_log(): void
+    {
+        $id = PlanetId::generate();
+        $lab = Research\InvalidLabSelectionException::class;
+
+        self::assertSame(
+            [
+                "Primary-Lab-Planet $id gehört nicht dem Player.",
+                "Primary-Lab-Planet $id hat kein fertiges RESEARCH_LAB.",
+                "Booster-Lab-Planet $id gehört nicht dem Player.",
+                "Booster-Lab-Planet $id hat kein fertiges RESEARCH_LAB.",
+                "Primary-Planet $id darf nicht gleichzeitig Booster sein.",
+                "Booster-Planet $id ist mehrfach angegeben.",
+                'depot braucht eine Lagerart, die vergrößert wird.',
+                'hub hat keine wählbare Lagerart.',
+            ],
+            array_map(static fn (DomainException $e): string => $e->getMessage(), [
+                $lab::primaryNotOwned($id),
+                $lab::primaryLabNotReady($id),
+                $lab::boosterNotOwned($id),
+                $lab::boosterLabNotReady($id),
+                $lab::primaryInBoosters($id),
+                $lab::duplicateBooster($id),
+                Building\InvalidStorageKindException::missing(BuildingType::DEPOT),
+                Building\InvalidStorageKindException::notSupported(BuildingType::HUB),
+            ]),
+        );
+    }
+
     /** @return iterable<string, array{string}> */
     public static function internalNames(): iterable
     {
