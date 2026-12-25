@@ -27,6 +27,7 @@ use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\ValueObject\ShipId;
@@ -90,6 +91,30 @@ final class ColonizePlanetCommandTest extends IntegrationTestCase
         $this->em->clear();
 
         self::assertGreaterThan(0, $this->em->find(Planet::class, $target->getId())->getPopulation()->getTotal());
+    }
+
+    /** T-318: the raised iron limit belongs to the home, a colony starts on the default. */
+    public function test_colony_keeps_the_default_iron_limit(): void
+    {
+        [, $home, $target, $ship] = $this->seed(
+            popHomeTotal: 100,
+            popHomeAssigned: 50,
+            shipType: ShipType::COLONY_SHIP,
+            shipReady: true,
+        );
+        $home->setStorageLimitPercent(ResourceType::IRON_ORE, 35);
+        $this->em->flush();
+
+        $this->colonize($ship, $target);
+        $this->em->clear();
+
+        $colony = $this->em->find(Planet::class, $target->getId());
+        self::assertNotNull($colony->getPlayer());
+        self::assertFalse($colony->hasCustomStorageLimit(ResourceType::IRON_ORE));
+        self::assertSame(
+            StorageKind::BULK->getDefaultLimitPercent(),
+            $colony->getStorageLimitPercent(ResourceType::IRON_ORE),
+        );
     }
 
     /** T-227: Ungünstigster Fall (wenig Bauplätze, höchster Verbrauch), nur mit dem Mitgebrachten. */

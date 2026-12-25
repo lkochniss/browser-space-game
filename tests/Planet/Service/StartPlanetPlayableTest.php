@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Planet\Service;
 
 use App\Building\Command\BuildBuildingCommand;
+use App\Building\Exception\BuildQueueFullException;
 use App\Building\Exception\InsufficientResourcesException;
 use App\Building\Command\UpgradeBuildingCommand;
 use App\Building\Model\Building;
@@ -486,6 +487,95 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $research = self::getContainer()->get(PlayerResearchRepository::class)
             ->findOneByPlayerAndSlug($this->reload($player), 'basic_mining');
         self::assertSame(1, $research?->getLevel());
+    }
+
+    /**
+     * T-318: supply buildings, lab and basic mining in the first 5 minutes of a real start.
+     */
+    public function test_basic_mining_starts_within_five_minutes_of_a_real_start(): void
+    {
+        $player = $this->claimFreshPlayer();
+        $playerId = $player->getId();
+        $bus = self::getContainer()->get(CommandBusInterface::class);
+        $time = self::getContainer()->get(TimeAdvanceService::class);
+        $clock = self::getContainer()->get(ClockInterface::class);
+        $start = $clock->now()->getTimestamp();
+        $planetId = $this->planet($player)->getId();
+        foreach ([BuildingType::WATER_RECLAIMER, BuildingType::AGRI_DOME, BuildingType::ATMOSPHERIC_PROCESSOR] as $type) {
+            $bus->dispatch(new BuildBuildingCommand($planetId, $type));
+        }
+
+        // The build queue has to run empty before the lab fits, wait in small steps.
+        $labOrdered = false;
+        while (!$labOrdered && $clock->now()->getTimestamp() - $start < 300) {
+            $time->advance($playerId, 10);
+            try {
+                $bus->dispatch(new BuildBuildingCommand($planetId, BuildingType::RESEARCH_LAB));
+                $labOrdered = true;
+            } catch (BuildQueueFullException) {
+            }
+        }
+        self::assertTrue($labOrdered, 'lab not ordered within 5 minutes');
+        $lab = fn (): Building => $this->buildingsOfType($this->planet($this->reload($player)), BuildingType::RESEARCH_LAB)[0];
+        while (!$lab()->isReady($clock->now()) && $clock->now()->getTimestamp() - $start < 300) {
+            $time->advance($playerId, 10);
+        }
+        self::assertTrue($lab()->isReady($clock->now()), 'lab not ready within 5 minutes');
+        $bus->dispatch(new StartResearchCommand($playerId, 'basic_mining'));
+
+        self::assertLessThanOrEqual(300, $clock->now()->getTimestamp() - $start);
+    }
+
+    /**
+     * T-318: 600 + 75 stays below the limit of 923, so the whole tick yield arrives.
+     */
+    public function test_start_mine_yields_75_iron_ore_per_tick(): void
+    {
+        $player = $this->claimFreshPlayer();
+
+        $this->tick($player, 1);
+        $this->em->clear();
+
+        $planet = $this->planet($this->reload($player));
+        self::assertSame(675, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(5_256_000 - 75, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
+    }
+
+    /**
+     * T-318: a save from before the ticket has no own iron limit, 300 iron and the smaller deposit.
+     */
+    public function test_save_from_before_318_keeps_stocks_limits_and_deposit_amounts(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $planet = $this->planet($session->getOrCreatePlayer());
+        $planet->getResource(ResourceType::IRON_ORE)->setAmount(300);
+        $planet->getResourceDeposit(ResourceType::IRON_ORE)->setAmount(3_504_000);
+        $planetId = $planet->getId();
+        $this->em->flush();
+        $connection = $this->em->getConnection();
+        $connection->executeStatement('UPDATE planets SET storage_limits = NULL');
+        $this->em->clear();
+        $dump = static fn (): array => [
+            $connection->fetchAllAssociative('SELECT * FROM resources ORDER BY rowid'),
+            $connection->fetchAllAssociative('SELECT * FROM resource_deposits ORDER BY rowid'),
+            $connection->fetchFirstColumn('SELECT storage_limits FROM planets ORDER BY rowid'),
+        ];
+        $before = $dump();
+
+        $session->getOrCreatePlayer();
+        $this->em->clear();
+        $loaded = $session->findPlayer();
+        self::assertSame($before, $dump());
+
+        // A tick mines at the new rate from the old amounts, nothing is topped up.
+        $this->tick($loaded, 1);
+        $this->em->clear();
+
+        $planet = $this->em->find(Planet::class, $planetId);
+        self::assertSame(375, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(3_504_000 - 75, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(16, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
+        self::assertFalse($planet->hasCustomStorageLimit(ResourceType::IRON_ORE));
     }
 
     private function waitForIron(Player $player, int $amount): void

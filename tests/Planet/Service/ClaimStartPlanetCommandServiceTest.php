@@ -47,6 +47,25 @@ final class ClaimStartPlanetCommandServiceTest extends IntegrationTestCase
         self::assertSame(2_102_400, $planet->getResourceDeposit(ResourceType::SILICON)->getAmount());
     }
 
+    /** T-318: also for players outside the demo. 16 % (422) would pause the mine at once. */
+    public function test_start_planet_has_an_iron_limit_of_923(): void
+    {
+        $player = $this->claimFreshPlayer();
+        $planetId = $player->getPlanets()->first()->getId();
+        $playerId = $player->getId();
+        $this->em->clear();
+
+        $planet = $this->em->find(Planet::class, $planetId);
+        self::assertTrue($planet->hasCustomStorageLimit(ResourceType::IRON_ORE));
+        self::assertSame(923, $planet->getStorageLimitQuantity(ResourceType::IRON_ORE, new \DateTimeImmutable('+1 day')));
+        self::assertFalse($planet->hasCustomStorageLimit(ResourceType::COAL));
+
+        // 600 + 10 ticks of 75 would be 1350: the mine runs up to the limit and stops there
+        self::getContainer()->get(TimeAdvanceService::class)->advance($playerId, 10 * 900);
+        $this->em->clear();
+        self::assertSame(923, $this->em->find(Planet::class, $planetId)->getResourceAmount(ResourceType::IRON_ORE));
+    }
+
     public function test_start_planet_has_provisions_for_the_first_day(): void
     {
         $player = $this->claimFreshPlayer();
