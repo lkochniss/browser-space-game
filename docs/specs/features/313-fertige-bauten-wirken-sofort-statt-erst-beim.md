@@ -38,12 +38,12 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Ein fälliger Abriss ist beim nächsten Laden der Statusseite und in der Konsole ausgeführt (Gebäude weg, Erstattung und Einwohner frei), ohne Tick (Test).
-- [ ] Die Einwohnergrenze eines fertigen HUB, HQ oder Krankenhauses gilt beim nächsten Laden, ohne Tick (Test).
-- [ ] Mehrfaches Laden und ein folgender Tick verbuchen nichts doppelt (Test).
-- [ ] Laden vor Fälligkeit ändert nichts (Test).
-- [ ] Das Laden löst keine Produktion und keinen Verbrauch aus (Test).
-- [ ] `tick.md` und `buildings.md` beschreiben den Zeitpunkt.
+- [x] Ein fälliger Abriss ist beim nächsten Laden der Statusseite und in der Konsole ausgeführt (Gebäude weg, Erstattung und Einwohner frei), ohne Tick (Test).
+- [x] Die Einwohnergrenze eines fertigen HUB, HQ oder Krankenhauses gilt beim nächsten Laden, ohne Tick (Test).
+- [x] Mehrfaches Laden und ein folgender Tick verbuchen nichts doppelt (Test).
+- [x] Laden vor Fälligkeit ändert nichts (Test).
+- [x] Das Laden löst keine Produktion und keinen Verbrauch aus (Test).
+- [x] `tick.md` und `buildings.md` beschreiben den Zeitpunkt.
 
 ## Manual Verification
 
@@ -67,7 +67,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -75,6 +75,8 @@ None
 - 2026-12-25 · dev · fit · right: Locking und veraltete Entities
 - 2026-12-25 · doc · fit · right: vier Seiten plus Wiki
 - 2026-12-25 · tester · fit · right: zwei Eingangswege
+- 2026-12-25 · qa · fit · right: Race- und Mutationsproben
+- 2026-12-25 · qa · pitfall · Code mit eigenem Commit vor einer Aktion muss StockLedger::keepOverflow() rufen, sonst schluckt die Ablehnung die Verlustmeldung. Race-Tests nur mit Lesern beweisen nichts: ein Prozess muss auch ausgeben.
 
 ## Progress Log
 
@@ -85,3 +87,5 @@ None
 - 2026-12-25 07:56 · dev done: ConstructionCompletionService; 1547 green
 - 2026-12-25 07:59 · tests: AC1-5 mapped, AC6 docs; 1562 green
 - 2026-12-25 07:59 · In Progress → In QA
+- 2026-12-25 08:08 · In QA → In Acceptance · QA pass; should-fix done, 1566 green
+- 2026-12-25 08:08 · In Acceptance → Done · PO accepted

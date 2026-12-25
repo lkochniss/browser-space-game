@@ -208,6 +208,8 @@ mit Namespace oder Alias) und Schreibzugriffe über SQL, DBAL, DQL und QueryBuil
 | `loadFrom…`, `unloadTo…`, `salvage` | Umladen zwischen Planet, Station, Feld und Schiff |
 | `…Population…` | Bevölkerung, siehe [population.md](population.md#gebundene-bevölkerung-t-213) |
 | `pullOverflow()` | Verfallener Überschuss seit dem letzten Aufruf, je Planet und Rohstoff summiert |
+| `keepOverflow()` | Bisherigen Überschuss als schon verbucht merken (T-313, nach dem Bauabschluss) |
+| `discardOverflow()` | Bei Ablehnung einer Aktion: verwirft nur nicht verbuchten Überschuss |
 
 - `$now` ist immer die Spielzeit, sonst zählen gerade fertige Depots nicht mit.
 - **Fehlende Bestandszeile** (T-227): zählt als Bestand 0 und wird beim ersten Buchen angelegt. Gelesen wird

@@ -269,3 +269,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 313 | opus | dev | fit | building | right: Locking und veraltete Entities |
 | 2026-12-25 | 313 | opus | doc | fit | building | right: vier Seiten plus Wiki |
 | 2026-12-25 | 313 | opus | tester | fit | building | right: zwei Eingangswege |
+| 2026-12-25 | 313 | opus | qa | fit | building | right: Race- und Mutationsproben |
+| 2026-12-25 | 313 | opus | qa | pitfall | building | Code mit eigenem Commit vor einer Aktion muss StockLedger::keepOverflow() rufen, sonst schluckt die Ablehnung die Verlustmeldung. Race-Tests nur mit Lesern beweisen nichts: ein Prozess muss auch ausgeben. |
