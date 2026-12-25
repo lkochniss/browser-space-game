@@ -28,7 +28,7 @@ final class ShipCostConfigTest extends TestCase
         $config = new ShipCostConfig();
 
         self::assertSame(
-            [ResourceType::IRON_BAR->value => 300],
+            [ResourceType::IRON_BAR->value => 150],
             $config->getResourceCost(ShipType::COLONY_SHIP),
         );
         self::assertSame(50, $config->getPopulationCost(ShipType::COLONY_SHIP));

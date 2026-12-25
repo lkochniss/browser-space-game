@@ -108,8 +108,8 @@ final class BuildShipCommandTest extends IntegrationTestCase
         $this->em->clear();
         $reloaded = $this->em->find(Planet::class, $planetId);
 
-        // 500 - 300 = 200, pop assigned = 50
-        self::assertSame(200, $reloaded->getResource(ResourceType::IRON_BAR)->getAmount());
+        // 500 - 150 = 350, pop assigned = 50
+        self::assertSame(350, $reloaded->getResource(ResourceType::IRON_BAR)->getAmount());
         self::assertSame(50, $reloaded->getPopulation()->getAssigned());
     }
 

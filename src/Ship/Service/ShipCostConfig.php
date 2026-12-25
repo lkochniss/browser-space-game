@@ -33,7 +33,7 @@ class ShipCostConfig
             ],
             ShipType::COLONY_SHIP->value => [
                 'resources' => [
-                    ResourceType::IRON_BAR->value => 300,
+                    ResourceType::IRON_BAR->value => 150,
                 ],
                 'populationCost' => 50,
                 'durationSeconds' => 3600, // 60min — Strategic-Tier
