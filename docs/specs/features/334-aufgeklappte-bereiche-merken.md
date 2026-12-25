@@ -66,13 +66,15 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-25 · dev · pitfall · toggle-Events steigen nicht auf (capture nötig); wiederhergestellte Formularwerte auch als Default setzen, sonst blockiert isFormBusy das Neuladen.
 - 2026-12-25 · dev · fit · right: kleines Frontend
 - 2026-12-25 · doc · fit · easy: eine Seite
+- 2026-12-25 · tester · fit · right: Fake-DOM für Browserzustand
+- 2026-12-25 · tester · pitfall · WorldTickServiceTest::test_chance_depends_only_on_seed_and_tick schlug einmal im vollen paratest-Lauf fehl und bestand beim Wiederholen: vermutlich flaky.
 
 ## Progress Log
 
@@ -81,3 +83,5 @@ None
 - 2026-12-25 12:19 · base 208c009
 - 2026-12-25 12:19 · Ready → In Progress · delivery started
 - 2026-12-25 12:22 · dev done: remember controller; last cargo action is marked and used by Enter
+- 2026-12-25 12:27 · tests: AC1-4 mapped, AC5 (browser) for QA; 1640 PHP + 42 JS green
+- 2026-12-25 12:27 · In Progress → In QA
