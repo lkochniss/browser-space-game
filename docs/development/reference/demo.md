@@ -76,7 +76,7 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
 - Alle Werte kommen aus `PlayerStatusService` (`PlayerStatus`), das Template rechnet keine Spielregel nach.
   Werte sind über `data-*`-Attribute auswählbar (`tests/Controller/StatusPageTest.php`).
 - Deutsche Anzeigenamen: `getLabel()` an `ResourceType`, `BuildingType`, `PlanetType`, `PlanetSize`,
-  `StorageKind`. Die Konsole zeigt weiter die Enum-Werte.
+  `StorageKind`, `ShipType`. Die Konsole zeigt weiter die Enum-Werte.
 - Zeiten: Format und Zeitzone (`Europe/Berlin`, mit Kürzel) stehen in `config/packages/twig.yaml`. Die
   Konsole zeigt Zeiten in der PHP-Zeitzone, im Container also UTC.
 - Kein Auto-Refresh: neu laden zeigt den neuen Stand.
@@ -90,7 +90,7 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
   Konsole angelegt (Demo-Buff inklusive). Es gilt der [Schutz des Spielstands](#aufbau-und-schutz-des-spielstands-t-250).
 - Die Uhr ist die gespeicherte Weltuhr (echte Zeit plus Offset, T-199), dieselbe wie in der Konsole.
 - Alle Seiten haben eine gemeinsame Navigation (`templates/_nav.html.twig`, eingebunden im Layout). Sie
-  nennt nur gebaute Seiten: Status und [Forschung](#web-forschung-t-314).
+  nennt nur gebaute Seiten: Status, [Forschung](#web-forschung-t-314) und [Schiffe](#web-schiffe-und-flotten-t-315).
 - Weitere Aktionen (Abriss, Lagergrenzen) sind im Web noch nicht gebaut. Die Regeln für
   den Aufbau der Seiten stehen in der [Frontend-Guideline](../frontend-guideline.md).
 
@@ -145,6 +145,33 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
   Hauptlabor und Booster wählen.
 - CSRF sonst 403, ohne Spielstand 404, unbekannte Forschung 400. Danach Redirect 303 auf `/research`,
   Ablehnungen als Fehlermeldung (bei fehlenden Rohstoffen mit Lagerplatz-Hinweis).
+
+## Web: Schiffe und Flotten (T-315)
+
+Seite `/fleets` (`FleetController`, Templates `templates/fleet/`). Schiffe bauen, Flotten bilden, Flüge
+vorbereiten und starten, Flotten auflösen. Alles über dieselben Commands wie die Konsole.
+
+| Route | Name | Command bzw. Service |
+|-------|------|----------------------|
+| `GET /fleets` | `fleets` | liest `FleetOverviewService` (`FleetOverview`) |
+| `POST /planets/{planetId}/ships` (`type`) | `ship_build` | `BuildShipCommand` |
+| `POST /fleets` (`ships[]`) | `fleet_create` | `CreateFleetCommand` |
+| `GET /fleets/{fleetId}/flight` (`target`) | `fleet_flight` | Vorschau über `MoveFleetCommandService::preview()`, kein Command |
+| `POST /fleets/{fleetId}/move` (`target`, `full_tank`) | `fleet_move` | `MoveFleetCommand` |
+| `POST /fleets/{fleetId}/abort` | `fleet_abort` | `AbortFlightCommand` |
+| `POST /fleets/{fleetId}/disband` | `fleet_disband` | `DisbandFleetCommand` |
+
+- Die Seite zeigt Flotten, darunter je Planet die Bauoptionen und die Schiffe außerhalb eigener Planeten.
+  Kolonieflüge stehen als Flotte mit Hinweis auf die Kolonie, bekommen aber dort keinen Abbruch-Knopf (Abbruch
+  kommt mit [Ticket 316](../../specs/index.md)).
+- Ein Schiff, das sich gerade nicht bauen lässt, ist `disabled` mit dem Sperrgrund aus
+  `BuildShipCommandService::findBlocker()`. Bei fehlenden Rohstoffen folgt der Lagerplatz-Hinweis aus `ShipOptionService`.
+- Die Flugvorschau (`GET`) zeigt Stopps, Dauer und Verbrauch aus `MoveFleetCommandService::preview()`. Wird die
+  Route abgelehnt, steht der Grund auf der Seite.
+- Eigene Schiffe und Flotten: `ShipRepository::findOwnedBy()` liefert alle Schiffe des Spielers, auch die
+  außerhalb eigener Planeten. Fremde oder unbekannte IDs ergeben 404.
+- CSRF: ändernde Routen mit Feld `_token` (sonst 403), die Vorschau braucht keines. Ohne Spielstand 404.
+  Redirect 303 auf `/fleets`, Ablehnungen als Fehlermeldung, danach verwirft `DiscardChanges` alles Ungespeicherte.
 
 ## Demo-Buff (T-082b + T-082e)
 
@@ -268,7 +295,9 @@ globale Tick-Services in einem Schritt ausführt.
 - `src/Demo/Exception/OutdatedSaveException.php` (T-250)
 - `src/Controller/HomeController.php` (T-034: Startseite `/`, nutzt `DemoSession`)
 - `src/Controller/{BuildingController,TimeController}.php` (T-200, T-201: Web-Aktionen)
-- `templates/home/index.html.twig`, `templates/base.html.twig` (Layout)
+- `src/Controller/ResearchController.php` (T-314: Forschungsseite), `src/GameState/Service/ResearchOptionService.php` (Forschung für die Seite)
+- `src/Controller/FleetController.php` (T-315: Seite Schiffe und Flotten), `templates/fleet/` (Seite und Partials)
+- `templates/home/index.html.twig`, `templates/base.html.twig` (Layout), `templates/_nav.html.twig` (Navigation)
 - `src/Tick/Service/TimeAdvanceService.php` (T-198: Zeit vorspulen, einziger Einstieg für Konsole und Web)
 - `src/GameState/Service/PlayerStatusService.php` (T-198: Status-Daten als View-Objekte)
 - `src/Demo/Service/DemoGoalChecker.php` (T-082c)

@@ -1,13 +1,13 @@
 ---
 title: "Handbuch"
-date: 2026-12-24
+date: 2026-12-25
 description: "Setup, Befehle, Projektregeln, Projektkarte"
 ---
 
 # Handbuch
 
 Browser-Weltraumspiel (Aufbau, Forschung, Flotten). PHP 8.2+ und Symfony 7.3. Spiellogik und eine
-Konsolen-Demo gibt es, das Web-Frontend besteht aus der Statusseite mit Bauen, Ausbauen, Abbrechen und Vorspulen der Zeit sowie der Forschungsseite (Starten, Vormerken).
+Konsolen-Demo gibt es, das Web-Frontend besteht aus der Statusseite mit Bauen, Ausbauen, Abbrechen und Vorspulen der Zeit, der Forschungsseite (Starten, Vormerken) und der Seite Schiffe (Schiffe bauen, Flotten bilden, fliegen, abbrechen und auflösen).
 
 ## Projektregeln
 
@@ -139,7 +139,7 @@ Secrets gehören nicht ins Repo (es ist öffentlich): lokale Werte in `.env.loca
 | `src/GameState/` | Spielstand-Kontext (Player + Uhr) und View-Objekte |
 | `src/Demo/Service/` | `DemoSession`: Demo-Spieler, Reset, Demo-Buff |
 | `src/Demo/` | Konsolen-Demo |
-| `src/Controller/` | Web-Controller, dünn (`HomeController` für `/`, `ResearchController` für `/research`, dazu Bau- und Zeit-Controller) |
+| `src/Controller/` | Web-Controller, dünn (`HomeController` für `/`, `ResearchController` für `/research`, `FleetController` für `/fleets`, dazu Bau- und Zeit-Controller) |
 | `assets/` | `app.js`, `styles/app.css` (Tailwind), Stimulus-Controller in `controllers/`; Pakete in `importmap.php` |
 | `tests/` | PHPUnit, je Domäne |
 | `migrations/` | Doctrine-Migrationen |

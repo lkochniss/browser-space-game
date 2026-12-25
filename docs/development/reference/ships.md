@@ -27,6 +27,10 @@ Bauzeit via `ShipCostConfig`; Cargo-Volume (T-178) via `ShipCargoVolumeConfig`.
 - Resource + Pop-Cost via `ShipCostConfig::getResourceCost/getPopulationCost`
 - `finishedAt = now + duration`; Ship docked auf Planet
 - Schiff isReady analog Building (T-062)
+- Web-Sperrgrund: `BuildShipCommandService::findBlocker(Planet, ShipType): ?DomainException` (T-315) führt dieselben
+  Prüfungen wie der Bau aus, ändert aber nichts. Die Seite [Schiffe](demo.md#web-schiffe-und-flotten-t-315) zeigt den Grund am Knopf.
+- `ShipRepository::findOwnedBy(Player)` (T-315): alle Schiffe eines Spielers, in Flotte, auf einem Planeten oder unterwegs.
+  Schiffe ohne Heimatplanet (alte Spielstände) zählen zum Planeten, an dem sie liegen.
 
 ## Combat-Ship-Klassen (T-102)
 

@@ -34,7 +34,7 @@ bei Ankunft an einem Stopp oder bei jedem Aufruf des wartenden Zustands. `endRou
 |---------|---------|--------|
 | `CreateFleetCommand(playerId, shipIds)` | `CreateFleetCommandService` | Fleet aggregiert ≥1 Ships am selben Planet (alle DOCKED, isReady), Status=DOCKED, originPlanet gesetzt |
 | `MoveFleetCommand(fleetId, targetPlanetId, fullTank = false)` | `MoveFleetCommandService` | Route suchen (T-307, siehe [Zwischenstopps](#zwischenstopps-t-307)); Status→IN_TRANSIT; `arrivedAt = now + travelDuration` der ersten Etappe (slowest-ship-speed via `FleetMovementConfig`); Ziele außerhalb der [Sprungweite](ships.md#antriebe-t-295) werden abgelehnt (T-295); Tanks werden für die erste Etappe und den Rückweg gefüllt (T-306) oder der Flug abgelehnt, zu nicht eigenen Planeten zählt der Heimweg mit ([ships.md](ships.md#tank-und-reichweite-t-287)); laufende Bergungen enden; Ships werden vom origin entkoppelt; ein wartendes Kolonieschiff fliegt danach als normale Flotte |
-| `MoveFleetCommandService::preview()` | (kein Command) | Liefert Stopps, Dauer und Verbrauch der Route, ohne etwas zu ändern. Wirft dieselben Ablehnungen wie der Start (Konsole) |
+| `MoveFleetCommandService::preview()` | (kein Command) | Liefert Stopps, Dauer und Verbrauch der Route, ohne etwas zu ändern. Wirft dieselben Ablehnungen wie der Start. Nutzt die Konsole und die Vorschau der Web-Seite `/fleets/{id}/flight` ([demo](demo.md#web-schiffe-und-flotten-t-315)) |
 | `AbortFlightCommand(playerId, fleetId)` | `FleetRouteService::abort()` | Beendet eine Route mit Zwischenstopps, siehe [Abbruch](#abbruch-t-307). Kolonieschiffe nutzen `AbortColonyFlightCommand` |
 | `DisbandFleetCommand(fleetId)` | `DisbandFleetCommandService` | Fleet=DOCKED, sonst reject. Schiffe bleiben am originPlanet zurück, Fleet entfernt |
 
@@ -127,7 +127,7 @@ Treibstoff-Multiplier ×5 (T-066), Nebel-Detection-Hook (T-074).
 - `src/Fleet/Service/FleetArrivalService.php` (Tick-Resolver, public, vom Demo-CLI/T-044 gerufen)
 - `src/Fleet/Service/FleetRouteService.php` (Tanken, Start, Weiterflug, Warten, Verlust, Abbruch; T-307)
 - `src/Fleet/Service/FlightRouter.php` (Routensuche über eigene Planeten; T-307)
-- `src/Fleet/Service/MoveFleetCommandService.php` (`preview()` für die Konsole)
+- `src/Fleet/Service/MoveFleetCommandService.php` (`preview()` für Konsole und Web-Vorschau)
 - `src/Fleet/Command/AbortFlightCommand{,Handler}.php`
 - `migrations/Version20261224000011.php` (`fleets.route_destination_id`, `route_leg`, `route_legs`, `route_full_tank`)
 
