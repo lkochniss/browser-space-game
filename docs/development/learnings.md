@@ -237,3 +237,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 317 | opus | dev | pitfall | planet | continueRoute() sucht an jedem Stopp neu: die Wahl einer versorgten Route muss auch in routeFor() gelten; Suche muss Zeit, Tank und besuchte Stopps vergleichen. |
 | 2026-12-25 | 317 | opus | dev | fit | planet | right: Routensuche, opus gerechtfertigt |
 | 2026-12-25 | 317 | opus | doc | fit | planet | right: klare Abschnittsliste |
+| 2026-12-25 | 317 | opus | tester | fit | planet | right: Tankrechnung und Routen |
