@@ -81,9 +81,16 @@ None
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-25 · dev · pitfall · BuildQueueTest::test_finished_build_frees_slot: Uhr muss zwischen 10 und 30 s vorgehen; Basisdauern müssen durch 30 teilbar bleiben.
+- 2026-12-25 · po · gap · Ticket übersah, dass Abriss-Abschluss und Einwohnergrenze erst beim Tick wirken.
+- 2026-12-25 · dev · fit · right: eine Formel, zwei Testdateien
+
 ## Progress Log
 
 - 2026-12-25 04:58 · created as Draft
 - 2026-12-25 04:58 · Draft → Ready · Werte vom User gewählt
 - 2026-12-25 05:17 · base 6606bf5
 - 2026-12-25 05:17 · Ready → In Progress · delivery started
+- 2026-12-25 05:20 · dev done: min(base/30*3^n, base*2^n); 1384 green
