@@ -67,3 +67,4 @@ description: "TradeRouteProcessor wird weder vom Welt-Tick noch sonst aufgerufen
 - 2026-12-24 18:21 · created as Draft
 
 Aus QA 295: Beim Anschließen auch ablehnen, was weiter als die Sprungweite liegt (CreateTradeRouteCommandService), und den Pausengrund nennen.
+- 2026-12-25 13:52 · Aus 333-QA: bei vollem Ziellager pendelt die Route weiter, lädt nach und verbraucht Vorräte; sie soll warten.

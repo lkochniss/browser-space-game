@@ -323,3 +323,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 333 | opus | tester | fit | fleet | right: Zufallsläufe gegen Sackgassen |
 | 2026-12-25 | 333 | opus | tester | aha | fleet | Geseedete Zufallsläufe (RimTravelTest::seeds, waysHome) prüfen 'nie festsitzend'; für 335 und neue Flottenmechanik wiederverwendbar. |
 | 2026-12-25 | 333 | opus | dev | pitfall | fleet | Verbrauch hing an der gerundeten Flugzeit in Ticks: Vorräte sind jetzt Basisgröße, Zeit = Vorräte * SECONDS_PER_SUPPLY; Dauer nur einmal am Ende runden. |
+| 2026-12-25 | 333 | opus | qa | fit | fleet | right: Altstände und Zufallsläufe |
+| 2026-12-25 | 333 | opus | qa | gap | fleet | Demo-Spielstand hat keine Schiffe: Altstand-Prüfung mit Basis-Code (git archive) erzeugen. Handelsrouten laufen nicht im Spiel (290); vorher volles Ziel abwarten statt weiterfliegen. |

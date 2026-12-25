@@ -69,13 +69,13 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Ein Flug in ein anderes System besteht aus Planet→Rand, Sprung(en) und Rand→Planet; Vorschau nennt jeden Abschnitt mit Dauer und Verbrauch, in Web und Konsole (Test).
-- [ ] Rand→Planet dauert je nach Lage des Planeten unterschiedlich, immer gleich für denselben Planeten, und wird durch Systemantriebe schneller, nicht durch Sternenantriebe (Test).
-- [ ] Eine Flotte kann an einem Rand halten und von dort weiter springen, auch über die bisherige Sprungweite ab dem letzten eigenen Planeten hinaus (Test).
-- [ ] Ein Start, dessen Vorräte nirgendwo hin reichen, wird abgelehnt (Test).
-- [ ] Flüge im System und laufende Flüge aus alten Spielständen bleiben unverändert (Test).
-- [ ] Jedes Ziel, das ein voller Tank heute erreicht (einfacher Flug), bleibt erreichbar, oder die Abweichung ist gemessen und begründet (Test).
-- [ ] `ships.md`, `fleets.md` und Wiki beschreiben das Reisen.
+- [x] Ein Flug in ein anderes System besteht aus Planet→Rand, Sprung(en) und Rand→Planet; Vorschau nennt jeden Abschnitt mit Dauer und Verbrauch, in Web und Konsole (Test).
+- [x] Rand→Planet dauert je nach Lage des Planeten unterschiedlich, immer gleich für denselben Planeten, und wird durch Systemantriebe schneller, nicht durch Sternenantriebe (Test).
+- [x] Eine Flotte kann an einem Rand halten und von dort weiter springen, auch über die bisherige Sprungweite ab dem letzten eigenen Planeten hinaus (Test).
+- [x] Ein Start, dessen Vorräte nirgendwo hin reichen, wird abgelehnt (Test).
+- [x] Flüge im System und laufende Flüge aus alten Spielständen bleiben unverändert (Test).
+- [x] Jedes Ziel, das ein voller Tank heute erreicht (einfacher Flug), bleibt erreichbar, oder die Abweichung ist gemessen und begründet (Test).
+- [x] `ships.md`, `fleets.md` und Wiki beschreiben das Reisen.
 
 ## Manual Verification
 
@@ -99,7 +99,7 @@ Ein System mit innerem und äußerem Planeten
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -110,6 +110,8 @@ Ein System mit innerem und äußerem Planeten
 - 2026-12-25 · tester · fit · right: Zufallsläufe gegen Sackgassen
 - 2026-12-25 · tester · aha · Geseedete Zufallsläufe (RimTravelTest::seeds, waysHome) prüfen 'nie festsitzend'; für 335 und neue Flottenmechanik wiederverwendbar.
 - 2026-12-25 · dev · pitfall · Verbrauch hing an der gerundeten Flugzeit in Ticks: Vorräte sind jetzt Basisgröße, Zeit = Vorräte * SECONDS_PER_SUPPLY; Dauer nur einmal am Ende runden.
+- 2026-12-25 · qa · fit · right: Altstände und Zufallsläufe
+- 2026-12-25 · qa · gap · Demo-Spielstand hat keine Schiffe: Altstand-Prüfung mit Basis-Code (git archive) erzeugen. Handelsrouten laufen nicht im Spiel (290); vorher volles Ziel abwarten statt weiterfliegen.
 
 ## Progress Log
 
@@ -124,3 +126,5 @@ Ein System mit innerem und äußerem Planeten
 - 2026-12-25 13:35 · 2026-12-25 User: Grundlager 2000 -> 2100, damit ein Kolonieflug über 2 Schritte ohne Ausbau passt.
 - 2026-12-25 13:46 · faster flights: SECONDS_PER_SUPPLY=120, colony 1 step 2:00 h; water/food storage 2100; 1715 green
 - 2026-12-25 13:46 · In Progress → In QA
+- 2026-12-25 13:52 · In QA → In Acceptance · QA pass: 1715 green
+- 2026-12-25 13:52 · In Acceptance → Done · PO accepted
