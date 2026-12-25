@@ -94,7 +94,7 @@ Ein Kolonieschiff fliegt nur los, wenn jeder Stopp der Route Vorrat zum Tanken h
 | Schnellste Route hat an jedem Stopp genug | Diese Route |
 | Sonst: schnellste Route, deren Stopps alle genug haben | Diese Route, auch wenn sie langsamer ist |
 | Beim Start keine versorgte Route | `StopoverSuppliesMissingException` (Planet, fehlende Rohstoffe). Nichts ändert sich |
-| Ein Stopp wird während des Flugs leer, Schiff steht dort | Andere versorgte Route. Gibt es keine, wartet das Schiff dort wie eine normale Flotte |
+| Ein Stopp wird während des Flugs leer, Schiff steht dort | Andere versorgte Route. Gibt es keine, fliegt das Schiff auf der schnellsten Route weiter, soweit der Tank reicht, und wartet am Stopp ohne Vorrat; reicht er nicht einmal für die nächste Etappe, wartet es dort wie eine normale Flotte |
 
 - Bestand zählt so: Vorrat am Stopp zum Zeitpunkt des Starts (bzw. des Weiterflugs) plus der Tankinhalt, den das Schiff
   von Etappe zu Etappe behält. Spätere Produktion zählt nicht
