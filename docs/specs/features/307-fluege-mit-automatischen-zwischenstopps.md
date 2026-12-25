@@ -74,6 +74,8 @@ None
 - 2026-12-25 · dev · pitfall · Angedockte Flotte behält departedAt/arrivedAt: getUsedSupplies() bucht beim Abbruch eines wartenden Flugs sonst doppelt ab.
 - 2026-12-25 · dev · gap · Ticket sagte nichts zu Handelsrouten und zur Bedeutung von 'nächster eigener Planet'; Affected Tests war leer.
 - 2026-12-25 · dev · fit · hard: Zustandsautomat über Ankunft, Kolonieflug, Handel, Spielstand-Upgrade und Konsole; im WIP fehlte mehr als die Hälfte
+- 2026-12-25 · doc · pitfall · Kolonieschiffe routen mit oneWay: true (ohne Rückweg-Reserve), Flotten mit oneWay: false; nicht als allgemeine Regel dokumentieren.
+- 2026-12-25 · doc · fit · right: Fakten standen in Diff und Ticket
 
 ## Progress Log
 
