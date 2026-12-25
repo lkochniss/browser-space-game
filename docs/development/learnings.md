@@ -285,3 +285,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 321 | sonnet | dev | gap | ship | Vor einem Preis-Ticket messen, worauf gewartet wird: die 213 Ticks waren überwiegend Antriebsforschung. Schiffsbau lässt sich nicht abbrechen. |
 | 2026-12-25 | 321 | sonnet | dev | fit | ship | right: Messung |
 | 2026-12-25 | 321 | sonnet | doc | fit | ship | easy: drei Sätze |
+| 2026-12-25 | 321 | sonnet | tester | fit | ship | right: Mutation geprüft |

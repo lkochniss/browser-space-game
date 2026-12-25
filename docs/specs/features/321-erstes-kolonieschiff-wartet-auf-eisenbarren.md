@@ -65,13 +65,14 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-25 · dev · gap · Vor einem Preis-Ticket messen, worauf gewartet wird: die 213 Ticks waren überwiegend Antriebsforschung. Schiffsbau lässt sich nicht abbrechen.
 - 2026-12-25 · dev · fit · right: Messung
 - 2026-12-25 · doc · fit · easy: drei Sätze
+- 2026-12-25 · tester · fit · right: Mutation geprüft
 
 ## Progress Log
 
@@ -80,3 +81,5 @@ None
 - 2026-12-25 11:25 · base 592ab21
 - 2026-12-25 11:25 · Ready → In Progress · delivery started
 - 2026-12-25 11:35 · dev done: 150 bars; wait after shipyard 22->0 (ship first), 178->148 (research first, 130 research)
+- 2026-12-25 11:37 · tests: AC1-3 mapped (AC3 also passes at old price), AC4 docs; 1611 green
+- 2026-12-25 11:37 · In Progress → In QA
