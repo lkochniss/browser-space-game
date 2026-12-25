@@ -250,6 +250,33 @@ final class GalaxyPageTest extends WebTestCase
         self::assertSame((string) $this->onlyFleet()->getId(), (string) $this->ship($escortId)->getFleet()?->getId());
     }
 
+    /** T-328: Auch ein untergeschobener Begleiter eines anderen Spielers ist eine fremde ID. */
+    public function test_a_foreign_or_unknown_escort_id_is_404_and_changes_nothing(): void
+    {
+        $colony = $this->addColonyShip();
+        $own = $this->addTransport();
+        $foreignPort = $this->addPlanet($this->nearSystemId, $this->stranger());
+        $foreign = new Ship(ShipId::generate(), ShipType::TRANSPORT_SMALL, 0, cargoVolumeCapacity: 200);
+        $foreign->setPlanet($this->planet($foreignPort));
+        $this->em()->persist($foreign);
+        $this->em()->flush();
+        $token = $this->token();
+        $before = $this->snapshot();
+
+        foreach (['fremd' => (string) $foreign->getId(), 'unbekannt' => (string) ShipId::generate(), 'kaputt' => 'kein-uuid'] as $case => $bad) {
+            $data = ['ship' => $colony, 'target' => $this->desertId, 'escorts' => [$own, $bad]];
+            $this->client->request('GET', '/galaxy/colonize?' . http_build_query($data));
+            self::assertResponseStatusCodeSame(404, 'GET ' . $case);
+            $this->client->request('POST', '/galaxy/colonize', ['_token' => $token] + $data);
+            self::assertResponseStatusCodeSame(404, 'POST ' . $case);
+            self::assertSame($before, $this->snapshot(), $case);
+        }
+
+        // Gegenprobe: ohne die fremde ID geht die Vorschau.
+        $this->client->request('GET', '/galaxy/colonize?' . http_build_query(['ship' => $colony, 'target' => $this->desertId, 'escorts' => [$own]]));
+        self::assertResponseIsSuccessful();
+    }
+
     /** T-320 AC4: die Wüste in `near` braucht 3072 + 69 im Tank, das Grundlager fasst 2000. */
     public function test_a_target_needing_more_than_the_storage_holds_says_so_in_preview_and_on_start(): void
     {

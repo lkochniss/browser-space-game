@@ -32,6 +32,12 @@ use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Fleet\ValueObject\ColonyFlight;
+use App\Fleet\ValueObject\FleetRefusal;
+use App\GameState\Service\FleetOverviewService;
+use App\Trade\Command\CreateFixedRouteCommand;
+use App\Trade\Exception\ShipAlreadyBoundException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use DateTimeImmutable;
 
 /**
@@ -209,6 +215,305 @@ final class EscortSupplyTest extends IntegrationTestCase
         $this->move($fleet, $target);
         $this->arrive($fleet);
         self::assertSame([0, 0, 0], $this->cargo($transport));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function lostClaims(): iterable
+    {
+        yield 'Ziel inzwischen vergeben' => ['taken'];
+        yield 'Planeten-Limit inzwischen erreicht' => ['cap'];
+    }
+
+    #[DataProvider('lostClaims')]
+    public function test_a_colony_flight_that_may_not_found_brings_everyone_home_and_loses_only_what_was_flown(string $case): void
+    {
+        $free = $this->planet(2, false);
+        $colony = $this->ship(ShipType::COLONY_SHIP);
+        $escort = $this->ship(ShipType::TRANSPORT_LARGE, 200);
+        $before = $this->total($this->home);
+        $fleet = $this->bus->dispatch(new ColonizePlanetCommand($colony->getId(), $free->getId(), [$escort->getId()]));
+        if ($case === 'taken') {
+            $stranger = new Player(PlayerId::generate());
+            $this->em->persist($stranger);
+            $stranger->claimPlanet($free);
+            $this->em->flush();
+        } else {
+            foreach ([5, 6, 7, 8] as $x) {
+                $this->planet($x, true);
+            }
+        }
+
+        $this->arrive($fleet);
+        self::assertSame(ColonyFlight::RETURNING, $fleet->getColonyFlight());
+        $this->arrive($fleet);
+
+        self::assertFalse($free->isOwnedBy($this->player));
+        self::assertSame([$this->home, $this->home], [$colony->getPlanet(), $escort->getPlanet()]);
+        self::assertSame([null, null], [$colony->getFleet(), $escort->getFleet()]);
+        // 80 Ticks hin aus den Tanks, 80 zurück für beide Schiffe aus der Fracht.
+        self::assertSame([40, 40, 40], $this->cargo($escort));
+        self::assertSame($this->minus($before, 320), $this->total($this->home));
+    }
+
+    public function test_escorts_of_a_destroyed_colony_ship_fly_home_from_the_target(): void
+    {
+        $free = $this->planet(2, false);
+        $colony = $this->ship(ShipType::COLONY_SHIP);
+        $escort = $this->ship(ShipType::TRANSPORT_LARGE, 200);
+        $fleet = $this->bus->dispatch(new ColonizePlanetCommand($colony->getId(), $free->getId(), [$escort->getId()]));
+        $this->destroy($fleet, $colony);
+        $before = $this->total($this->home);
+
+        $this->arrive($fleet);
+        self::assertNull($free->getPlayer());
+        $this->arrive($fleet);
+
+        self::assertSame($this->home, $escort->getPlanet());
+        self::assertNull($escort->getFleet());
+        // Nur noch der Transporter fliegt: 80 aus dem Tank hin, 80 aus der Fracht zurück.
+        self::assertSame([120, 120, 120], $this->cargo($escort));
+        self::assertSame($this->minus($before, 160), $this->total($this->home));
+    }
+
+    public function test_escorts_of_a_destroyed_colony_ship_stay_as_a_normal_fleet_at_the_stop(): void
+    {
+        $stop = $this->planet(2, true);
+        $free = $this->planet(4, false);
+        $colony = $this->ship(ShipType::COLONY_SHIP);
+        $escort = $this->ship(ShipType::TRANSPORT_LARGE, 200);
+        $fleet = $this->bus->dispatch(new ColonizePlanetCommand($colony->getId(), $free->getId(), [$escort->getId()]));
+        $this->destroy($fleet, $colony);
+
+        $this->arrive($fleet);
+        $this->resolve();
+
+        self::assertTrue($fleet->isDocked());
+        self::assertNull($fleet->getColonyFlight());
+        self::assertFalse($fleet->isWaitingAtStopover());
+        self::assertSame($stop, $escort->getPlanet());
+        self::assertSame($fleet, $escort->getFleet());
+        self::assertSame([200, 200, 200], $this->cargo($escort));
+    }
+
+    public function test_aborting_at_a_stop_leaves_all_ships_and_cargo_there(): void
+    {
+        [$colony, $escort, $fleet, $stop] = $this->waitingColonyFlight();
+        $before = $this->total($this->home, $stop);
+
+        $this->bus->dispatch(new AbortColonyFlightCommand($this->player->getId(), $fleet->getId()));
+
+        self::assertSame([$stop, $stop], [$colony->getPlanet(), $escort->getPlanet()]);
+        self::assertSame([null, null], [$colony->getFleet(), $escort->getFleet()]);
+        self::assertSame([10, 10, 10], $this->cargo($escort));
+        self::assertSame($before, $this->total($this->home, $stop));
+    }
+
+    public function test_restarting_a_waiting_colony_ship_without_its_escort_leaves_a_normal_fleet(): void
+    {
+        [$colony, $escort, $old, $stop] = $this->waitingColonyFlight();
+        $this->setTankStock($stop, 500);
+        $free = $old->getDestination();
+        $before = $this->total($this->home, $stop);
+
+        $new = $this->bus->dispatch(new ColonizePlanetCommand($colony->getId(), $free->getId()));
+
+        self::assertNotSame($old, $new);
+        self::assertSame([$colony], array_values($new->getShips()->toArray()));
+        self::assertSame($old, $escort->getFleet());
+        self::assertSame([$escort], array_values($old->getShips()->toArray()));
+        self::assertNull($old->getColonyFlight());
+        self::assertFalse($old->isWaitingAtStopover());
+        self::assertSame($stop, $escort->getPlanet());
+        self::assertSame([10, 10, 10], $this->cargo($escort));
+        // Nachtanken bucht nur um.
+        self::assertSame($before, $this->total($this->home, $stop));
+
+        $this->arrive($new);
+        self::assertTrue($free->isOwnedBy($this->player));
+        self::assertTrue($old->isDocked());
+        self::assertSame($stop, $escort->getPlanet());
+    }
+
+    public function test_founding_with_two_escorts_loses_only_what_was_flown(): void
+    {
+        $free = $this->planet(2, false);
+        $colony = $this->ship(ShipType::COLONY_SHIP);
+        $first = $this->ship(ShipType::TRANSPORT_LARGE, 200);
+        $second = $this->ship(ShipType::TRANSPORT_LARGE, 30);
+        $before = $this->total($this->home);
+
+        $fleet = $this->bus->dispatch(new ColonizePlanetCommand($colony->getId(), $free->getId(), [$first->getId(), $second->getId()]));
+        $this->arrive($fleet);
+
+        self::assertSame([$free, $free], [$first->getPlanet(), $second->getPlanet()]);
+        self::assertSame([[200, 200, 200], [30, 30, 30]], [$this->cargo($first), $this->cargo($second)]);
+        $this->em->clear();
+        $home = $this->em->find(Planet::class, $this->home->getId());
+        $colonyPlanet = $this->em->find(Planet::class, $free->getId());
+        // Drei Schiffe, 80 Ticks.
+        self::assertSame($this->minus($before, 240), $this->total($home, $colonyPlanet));
+    }
+
+    public function test_the_cargo_of_several_transports_is_added_up(): void
+    {
+        $free = $this->planet(2, false);
+        $generic = $this->ship(ShipType::GENERIC);
+        $first = $this->ship(ShipType::TRANSPORT_LARGE, 30);
+        $second = $this->ship(ShipType::TRANSPORT_LARGE, 33);
+        $fleet = $this->bus->dispatch(new CreateFleetCommand($this->player->getId(), [$generic->getId(), $first->getId(), $second->getId()]));
+        try {
+            $this->move($fleet, $free);
+            self::fail();
+        } catch (FlightOutOfRangeException $e) {
+            self::assertSame(['water' => 1, 'food' => 1, 'oxygen' => 1], $e->missing);
+        }
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $second->loadResourceCargo($type, 7); // 30 + 40: keiner reicht allein
+        }
+        $this->em->flush();
+        $before = $this->total($this->home);
+
+        $this->move($fleet, $free);
+        $this->arrive($fleet);
+        $this->move($fleet, $this->home);
+        $this->arrive($fleet);
+
+        self::assertSame(
+            [6, 6, 6],
+            array_map(static fn (int $a, int $b): int => $a + $b, $this->cargo($first), $this->cargo($second)),
+        );
+        // Drei Schiffe, 160 Ticks.
+        self::assertSame($this->minus($before, 480), $this->total($this->home));
+    }
+
+    public function test_the_shown_cargo_sinks_during_the_flight_once_the_tank_is_empty(): void
+    {
+        $free = $this->planet(2, false);
+        [$transport, $fleet] = $this->mixedFleet(70);
+        $this->move($fleet, $free);
+        $this->arrive($fleet);
+        $this->move($fleet, $this->home);
+
+        $this->clock->advanceSeconds(9000); // 10 Ticks, das Standardschiff hat noch 6 im Tank
+        self::assertSame([70, 70, 70], $this->shownCargo($transport));
+        $this->clock->advanceSeconds(27000); // 40 Ticks, 24 über dem Tank
+        self::assertSame([46, 46, 46], $this->shownCargo($transport));
+        self::assertSame([70, 70, 70], $this->cargo($transport), 'gebucht wird erst bei der Ankunft');
+        $this->arrive($fleet);
+        self::assertSame([6, 6, 6], $this->shownCargo($transport));
+    }
+
+    /** @return iterable<string, array{string, class-string<\Throwable>, FleetRefusal|null}> */
+    public static function badEscorts(): iterable
+    {
+        yield 'anderswo' => ['elsewhere', InvalidFleetCompositionException::class, FleetRefusal::DIFFERENT_PLANETS];
+        yield 'im Bau' => ['building', InvalidFleetCompositionException::class, FleetRefusal::SHIP_NOT_READY];
+        yield 'im Flug' => ['flying', InvalidFleetCompositionException::class, FleetRefusal::SHIP_NOT_DOCKED];
+        yield 'unbekannt' => ['unknown', InvalidFleetCompositionException::class, FleetRefusal::SHIP_NOT_FOUND];
+        yield 'in Handelsroute' => ['route', ShipAlreadyBoundException::class, null];
+    }
+
+    /** @param class-string<\Throwable> $exception */
+    #[DataProvider('badEscorts')]
+    public function test_a_bad_escort_refuses_the_start_and_changes_nothing(string $case, string $exception, ?FleetRefusal $refusal): void
+    {
+        $other = $this->planet(1, true);
+        $free = $this->planet(2, false);
+        $colony = $this->ship(ShipType::COLONY_SHIP);
+        // Ein guter Begleiter zuerst, in einer Flotte: er darf sie nicht verlassen.
+        [$good, $docked] = $this->mixedFleet(50);
+        $bad = $this->ship(ShipType::TRANSPORT_SMALL, 20);
+        $badId = $bad->getId();
+        match ($case) {
+            'elsewhere' => $bad->setPlanet($other),
+            'building' => $bad->setFinishedAt($this->clock->now()->modify('+1 hour')),
+            'flying' => $this->move($this->bus->dispatch(new CreateFleetCommand($this->player->getId(), [$bad->getId(), $this->ship(ShipType::GENERIC)->getId()])), $other),
+            'unknown' => $badId = ShipId::generate(),
+            'route' => $this->bus->dispatch(new CreateFixedRouteCommand($this->player->getId(), $bad->getId(), $this->home->getId(), $other->getId(), ResourceType::IRON_ORE, 10)),
+        };
+        $this->em->flush();
+        $state = fn (): array => [
+            $this->stock($this->home),
+            $this->home->getResourceAmount(ResourceType::IRON_ORE),
+            $colony->getPlanet(), $colony->getFleet(),
+            $good->getPlanet(), $good->getFleet(), $this->cargo($good),
+            $bad->getPlanet(), $bad->getFleet(), $this->cargo($bad),
+            count($this->em->getRepository(Fleet::class)->findAll()),
+        ];
+        $before = $state();
+
+        try {
+            $this->bus->dispatch(new ColonizePlanetCommand($colony->getId(), $free->getId(), [$good->getId(), $badId]));
+            self::fail('nicht abgelehnt');
+        } catch (\Throwable $e) {
+            self::assertInstanceOf($exception, $e);
+            if ($e instanceof InvalidFleetCompositionException) {
+                self::assertSame($refusal, $e->refusal);
+            }
+        }
+        self::assertSame($before, $state());
+        self::assertSame($docked, $good->getFleet());
+    }
+
+    /** Das Kolonieschiff wartet mit Begleiter (10 Fracht) an einem leeren Stopp. @return array{Ship, Ship, Fleet, Planet} */
+    private function waitingColonyFlight(): array
+    {
+        $stop = $this->planet(2, true);
+        $free = $this->planet(4, false);
+        $colony = $this->ship(ShipType::COLONY_SHIP);
+        $escort = $this->ship(ShipType::TRANSPORT_LARGE, 10);
+        $fleet = $this->bus->dispatch(new ColonizePlanetCommand($colony->getId(), $free->getId(), [$escort->getId()]));
+        $this->setTankStock($stop, 0);
+        $this->arrive($fleet);
+        self::assertTrue($fleet->isWaitingAtStopover());
+
+        return [$colony, $escort, $fleet, $stop];
+    }
+
+    private function destroy(Fleet $fleet, Ship $ship): void
+    {
+        $fleet->detachShip($ship);
+        $this->em->remove($ship);
+        $this->em->flush();
+    }
+
+    /** @return list<int> Wasser, Nahrung, Sauerstoff in diesen Lagern und allen Schiffen */
+    private function total(Planet ...$planets): array
+    {
+        $ships = $this->em->getRepository(Ship::class)->findAll();
+
+        return array_map(static function (ResourceType $type) use ($planets, $ships): int {
+            $sum = 0;
+            foreach ($planets as $planet) {
+                $sum += $planet->getResourceAmount($type);
+            }
+            foreach ($ships as $ship) {
+                $sum += $ship->getSupply($type) + $ship->getCargo()->getResource($type) + $ship->getColonySupply($type);
+            }
+
+            return $sum;
+        }, Ship::TANK_RESOURCES);
+    }
+
+    /**
+     * @param list<int> $amounts
+     *
+     * @return list<int>
+     */
+    private function minus(array $amounts, int $burnt): array
+    {
+        return array_map(static fn (int $amount): int => $amount - $burnt, $amounts);
+    }
+
+    /** @return list<int> */
+    private function shownCargo(Ship $ship): array
+    {
+        $shown = [];
+        foreach (self::getContainer()->get(FleetOverviewService::class)->forShip($ship, $this->player)->cargo as $item) {
+            $shown[$item->resource->value] = $item->onBoard;
+        }
+
+        return array_map(static fn (ResourceType $type): int => $shown[$type->value] ?? 0, Ship::TANK_RESOURCES);
     }
 
     /** @return array{Ship, Fleet} */
