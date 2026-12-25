@@ -19,7 +19,10 @@ use App\Fleet\Command\MoveFleetCommand;
 use App\Planet\Command\ClaimStartPlanetCommand;
 use App\Planet\Command\ColonizePlanetCommand;
 use App\Planet\Command\SetStorageLimitCommand;
+use App\Planet\Exception\InsufficientColonyProvisionsException;
+use App\Planet\Exception\ShipNotReadyException;
 use App\Planet\Model\Planet;
+use App\Planet\Service\ColonizePlanetCommandService;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
@@ -34,6 +37,7 @@ use App\Ship\Command\BuildShipCommand;
 use App\Ship\Command\LoadCargoCommand;
 use App\Ship\Command\UnloadCargoCommand;
 use App\Ship\Model\Ship;
+use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tick\Service\TimeAdvanceService;
@@ -650,6 +654,11 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $this->retry($player, 'build colony ship', fn () => self::getContainer()->get(CommandBusInterface::class)
             ->dispatch(new BuildShipCommand($this->planet($this->reload($player))->getId(), ShipType::COLONY_SHIP)));
 
+        // T-320: Vorräte für zwei Tage, dafür braucht die Heimat Überschuss
+        $this->setStorageLimit($player, ResourceType::IRON_ORE, 35);
+        $this->upgrade($player, BuildingType::WATER_RECLAIMER);
+        $this->upgrade($player, BuildingType::AGRI_DOME);
+
         // T-283: ein Planet mit Eisen im Heimatsystem
         $free = $this->planet($this->reload($player))->getSolarSystem()->getPlanets()->filter(
             static fn (Planet $p): bool => $p->getPlayer() === null
@@ -660,6 +669,7 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $targetId = $target->getId();
         $ship = $this->em->getRepository(Ship::class)->findOneBy(['type' => ShipType::COLONY_SHIP]);
         $shipId = $ship->getId();
+        $this->expandStorageFor($player, $shipId, $targetId);
         $this->retry($player, 'colonize', fn () => self::getContainer()->get(CommandBusInterface::class)
             ->dispatch(new ColonizePlanetCommand($shipId, $targetId)));
 
@@ -670,12 +680,12 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         self::assertCount(2, $this->reload($player)->getPlanets());
         $colony = $this->em->find(Planet::class, $targetId);
         self::assertGreaterThan(0, $colony->getPopulation()->getTotal());
-        // T-227: Vorräte für 96 Ticks, auch wenn die Kolonie bis zum Bevölkerungslimit wächst. Der Tick
+        // T-227, T-320: Vorräte für 192 Ticks, auch wenn die Kolonie bis zum Bevölkerungslimit wächst. Der Tick
         // der Ankunft hat schon verbraucht
         foreach ([ResourceType::WATER, ResourceType::FOOD] as $resource) {
             $perTick = (int) ceil($colony->getPopulation()->getCap() * 0.1
                 * $colony->getType()->getConsumptionMultiplier($resource));
-            self::assertGreaterThanOrEqual(95 * $perTick, $colony->getResource($resource)->getAmount());
+            self::assertGreaterThanOrEqual(191 * $perTick, $colony->getResource($resource)->getAmount());
         }
 
         $this->tick($this->reload($player), 100);
@@ -939,6 +949,31 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $research = self::getContainer()->get(PlayerResearchRepository::class)
             ->findOneByPlayerAndSlug($this->reload($player), 'advanced_mining');
         self::assertSame(1, $research?->getLevel());
+    }
+
+    /** T-320: Depots, bis der Abflugplanet den 2-Tage-Vorrat des Ziels lagern kann. */
+    private function expandStorageFor(Player $player, ShipId $shipId, PlanetId $targetId): void
+    {
+        for ($i = 0; $i < 300; $i++) {
+            $cause = self::getContainer()->get(ColonizePlanetCommandService::class)->preview($shipId, $targetId)->cause;
+            if ($cause instanceof ShipNotReadyException) {
+                $this->tick($player, 1);
+                continue;
+            }
+            $kind = $cause instanceof InsufficientColonyProvisionsException ? ($cause->tooSmall[0] ?? null)?->resource->getStorageKind() : null;
+            if ($kind === null) {
+                return;
+            }
+            $this->retry($player, 'depot ' . $kind->value, function () use ($player, $kind): void {
+                $planet = $this->planet($this->reload($player));
+                $depot = $this->buildingsOfType($planet, BuildingType::DEPOT)[0] ?? null;
+                self::getContainer()->get(CommandBusInterface::class)->dispatch($depot === null
+                    ? new BuildBuildingCommand($planet->getId(), BuildingType::DEPOT, $kind)
+                    : new UpgradeBuildingCommand($planet->getId(), $depot->getId(), $kind));
+            });
+            $this->tick($player, 12);
+        }
+        self::fail('storage never large enough');
     }
 
     private function build(Player $player, BuildingType $type): void

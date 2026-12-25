@@ -629,6 +629,12 @@ class Planet
         return (int) floor($volume / ResourceVolumeConfig::getMultiForResource($type));
     }
 
+    /** T-320: So viel dieses Rohstoffs fasst das leere Lager seiner Art, ohne die Grenze des Spielers. */
+    public function getStorageCapacityQuantity(ResourceType $type, ?DateTimeImmutable $now = null): int
+    {
+        return (int) floor($this->getStorageVolumeCapacity($type->getStorageKind(), $now) / ResourceVolumeConfig::getMultiForResource($type));
+    }
+
     /**
      * T-257: Wie viele von `quantity` Einheiten die Produktion noch einlagern darf: begrenzt
      * durch die Lagerart und die Grenze des Rohstoffs. Gutschriften aus Entladen, Recycling

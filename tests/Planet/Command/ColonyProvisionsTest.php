@@ -20,7 +20,6 @@ use App\Planet\ValueObject\PlanetId;
 use App\Planet\ValueObject\PlanetType;
 use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
-use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Command\LoadCargoCommand;
 use App\Ship\Command\UnloadCargoCommand;
@@ -46,7 +45,7 @@ final class ColonyProvisionsTest extends IntegrationTestCase
     private ?SolarSystem $system = null;
 
     /**
-     * Wasser und Nahrung: 96 Ticks bei 100 Einwohnern, Verbrauch je Tick wie im Tick-Processor
+     * Wasser und Nahrung: 192 Ticks (T-320) bei 100 Einwohnern, Verbrauch je Tick wie im Tick-Processor
      * (bei Faktor 1,5 rundet dieser 15,000000000000002 auf 16).
      *
      * T-284: Eisen mit dem Zusatz je Typ.
@@ -55,20 +54,20 @@ final class ColonyProvisionsTest extends IntegrationTestCase
      */
     public static function amountsPerPlanetType(): iterable
     {
-        yield 'terran' => [PlanetType::TERRAN, 960, 960, 300];
-        yield 'barren' => [PlanetType::BARREN, 960, 1536, 300];
-        yield 'ice' => [PlanetType::ICE, 480, 1152, 400];
-        yield 'gas giant' => [PlanetType::GAS_GIANT, 960, 960, 500];
-        yield 'ocean' => [PlanetType::OCEAN, 480, 960, 400];
-        yield 'volcanic' => [PlanetType::VOLCANIC, 1248, 1152, 300];
-        yield 'desert' => [PlanetType::DESERT, 1536, 1536, 700];
+        yield 'terran' => [PlanetType::TERRAN, 1920, 1920, 300];
+        yield 'barren' => [PlanetType::BARREN, 1920, 3072, 300];
+        yield 'ice' => [PlanetType::ICE, 960, 2304, 400];
+        yield 'gas giant' => [PlanetType::GAS_GIANT, 1920, 1920, 500];
+        yield 'ocean' => [PlanetType::OCEAN, 960, 1920, 400];
+        yield 'volcanic' => [PlanetType::VOLCANIC, 2496, 2304, 300];
+        yield 'desert' => [PlanetType::DESERT, 3072, 3072, 700];
     }
 
     #[DataProvider('amountsPerPlanetType')]
     public function test_moves_exact_amounts_from_home_to_colony(PlanetType $type, int $water, int $food, int $iron): void
     {
         $player = $this->player();
-        $home = $this->ownPlanet($player, $this->stock(1700, 1600, 777, 77) + ['copper_ore' => 40]);
+        $home = $this->ownPlanet($player, $this->stock(3700, 3600, 777, 77) + ['copper_ore' => 40]);
         $target = $this->freePlanet($type);
         $ship = $this->colonyShip($home);
         $this->em->flush();
@@ -76,7 +75,7 @@ final class ColonyProvisionsTest extends IntegrationTestCase
         $this->colonize($ship->getId(), $target->getId());
 
         $this->assertStock(
-            $this->stock(1700 - $water, 1600 - $food, 777 - $iron, 77 - self::COAL) + ['copper_ore' => 40],
+            $this->stock(3700 - $water, 3600 - $food, 777 - $iron, 77 - self::COAL) + ['copper_ore' => 40],
             $home->getId(),
         );
         $this->assertStock($this->stock($water, $food, $iron, self::COAL), $target->getId());
@@ -98,7 +97,7 @@ final class ColonyProvisionsTest extends IntegrationTestCase
     public function test_colony_with_one_supplier_each_levels_off_at_its_capacity(PlanetType $type, int $capacity, int $iron): void
     {
         $player = $this->player();
-        $home = $this->ownPlanet($player, $this->stock(1600, 1600, $iron, self::COAL));
+        $home = $this->ownPlanet($player, $this->stock(3100, 3100, $iron, self::COAL));
         $target = $this->freePlanet($type);
         $ship = $this->colonyShip($home);
         $this->em->flush();
@@ -112,13 +111,13 @@ final class ColonyProvisionsTest extends IntegrationTestCase
 
         $time = self::getContainer()->get(TimeAdvanceService::class);
         $late = [];
-        for ($tick = 1; $tick <= 400; $tick++) {
+        for ($tick = 1; $tick <= 700; $tick++) {
             $time->advance($playerId, 900);
             // Query-Log leeren, sonst läuft der Speicher bei vielen Ticks voll
             if (self::getContainer()->has('doctrine.debug_data_holder')) {
                 self::getContainer()->get('doctrine.debug_data_holder')->reset();
             }
-            if ($tick > 300) {
+            if ($tick > 600) {
                 $late[] = $this->em->find(Planet::class, $targetId)->getPopulation()->getTotal();
             }
         }
@@ -131,7 +130,7 @@ final class ColonyProvisionsTest extends IntegrationTestCase
     public function test_farm_before_iron_mine_is_no_dead_end(): void
     {
         $player = $this->player();
-        $home = $this->ownPlanet($player, $this->stock(1600, 1600, self::IRON, self::COAL));
+        $home = $this->ownPlanet($player, $this->stock(1920, 1920, self::IRON, self::COAL));
         $target = $this->freePlanet(PlanetType::TERRAN);
         $ship = $this->colonyShip($home);
         $this->em->flush();
@@ -152,7 +151,7 @@ final class ColonyProvisionsTest extends IntegrationTestCase
     public function test_exactly_the_required_stock_is_enough(): void
     {
         $player = $this->player();
-        $home = $this->ownPlanet($player, $this->stock(1248, 1152, self::IRON, self::COAL));
+        $home = $this->ownPlanet($player, $this->stock(2496, 2304, self::IRON, self::COAL));
         $target = $this->freePlanet(PlanetType::VOLCANIC);
         $ship = $this->colonyShip($home);
         $this->em->flush();
@@ -160,7 +159,7 @@ final class ColonyProvisionsTest extends IntegrationTestCase
         $this->colonize($ship->getId(), $target->getId());
 
         $this->assertStock($this->stock(0, 0, 0, 0), $home->getId());
-        $this->assertStock($this->stock(1248, 1152, self::IRON, self::COAL), $target->getId());
+        $this->assertStock($this->stock(2496, 2304, self::IRON, self::COAL), $target->getId());
     }
 
     /**
@@ -168,8 +167,8 @@ final class ColonyProvisionsTest extends IntegrationTestCase
      */
     public static function shortResources(): iterable
     {
-        yield 'water' => [ResourceType::WATER, 1248];
-        yield 'food' => [ResourceType::FOOD, 1152];
+        yield 'water' => [ResourceType::WATER, 2496];
+        yield 'food' => [ResourceType::FOOD, 2304];
         yield 'iron' => [ResourceType::IRON_ORE, self::IRON];
         yield 'coal' => [ResourceType::COAL, self::COAL];
     }
@@ -178,7 +177,7 @@ final class ColonyProvisionsTest extends IntegrationTestCase
     public function test_one_unit_short_rejects_and_changes_nothing(ResourceType $short, int $required): void
     {
         $player = $this->player();
-        $stock = $this->stock(1248, 1152, self::IRON, self::COAL);
+        $stock = $this->stock(2496, 2304, self::IRON, self::COAL);
         $stock[$short->value] = $required - 1;
         $home = $this->ownPlanet($player, $stock);
         $target = $this->freePlanet(PlanetType::VOLCANIC);
@@ -217,7 +216,7 @@ final class ColonyProvisionsTest extends IntegrationTestCase
     {
         $player = $this->player();
         $home = $this->ownPlanet($player, $this->stock(1000, 1000, 350, 30));
-        $berth = $this->ownPlanet($player, $this->stock(1500, 1400, 500, 60));
+        $berth = $this->ownPlanet($player, $this->stock(2500, 2400, 500, 60));
         $target = $this->freePlanet(PlanetType::TERRAN);
         $ship = $this->colonyShip($home);
         $ship->setPlanet($berth);
@@ -226,14 +225,14 @@ final class ColonyProvisionsTest extends IntegrationTestCase
         $this->colonize($ship->getId(), $target->getId());
 
         $this->assertStock($this->stock(1000, 1000, 350, 30), $home->getId());
-        $this->assertStock($this->stock(540, 440, 200, 35), $berth->getId());
+        $this->assertStock($this->stock(580, 480, 200, 35), $berth->getId());
     }
 
     public function test_a_rich_home_does_not_make_up_for_a_short_berth(): void
     {
         $player = $this->player();
-        $home = $this->ownPlanet($player, $this->stock(1500, 1400, 500, 60));
-        $berth = $this->ownPlanet($player, $this->stock(1000, 1000, 300, self::COAL - 1));
+        $home = $this->ownPlanet($player, $this->stock(2500, 2400, 500, 60));
+        $berth = $this->ownPlanet($player, $this->stock(1920, 1920, 300, self::COAL - 1));
         $target = $this->freePlanet(PlanetType::TERRAN);
         $ship = $this->colonyShip($home);
         $ship->setPlanet($berth);
@@ -247,15 +246,15 @@ final class ColonyProvisionsTest extends IntegrationTestCase
         }
         $this->em->flush();
 
-        $this->assertStock($this->stock(1500, 1400, 500, 60), $home->getId());
-        $this->assertStock($this->stock(1000, 1000, 300, self::COAL - 1), $berth->getId());
+        $this->assertStock($this->stock(2500, 2400, 500, 60), $home->getId());
+        $this->assertStock($this->stock(1920, 1920, 300, self::COAL - 1), $berth->getId());
         $this->assertStock([], $target->getId());
     }
 
     public function test_repeating_colonize_does_not_move_or_create_stock_again(): void
     {
         $player = $this->player();
-        $home = $this->ownPlanet($player, $this->stock(1600, 1650, 650, 60));
+        $home = $this->ownPlanet($player, $this->stock(2600, 2650, 650, 60));
         $target = $this->freePlanet(PlanetType::TERRAN);
         $ship = $this->colonyShip($home);
         $second = $this->colonyShip($home);
@@ -272,15 +271,15 @@ final class ColonyProvisionsTest extends IntegrationTestCase
         }
         $this->em->flush();
 
-        $this->assertStock($this->stock(640, 690, 350, 35), $home->getId());
-        $this->assertStock($this->stock(960, 960, self::IRON, self::COAL), $target->getId());
+        $this->assertStock($this->stock(680, 730, 350, 35), $home->getId());
+        $this->assertStock($this->stock(1920, 1920, self::IRON, self::COAL), $target->getId());
     }
 
     /** Kolonisieren, alles zurückfahren, mit demselben Material erneut kolonisieren. */
     public function test_colonize_load_and_unload_in_a_loop_never_gains_stock(): void
     {
         $player = $this->player();
-        $start = $this->stock(1000, 1000, 300, 30);
+        $start = $this->stock(2000, 2000, 300, 30);
         $home = $this->ownPlanet($player, $start);
         $freighter = new Ship(
             id: ShipId::generate(),
@@ -290,7 +289,7 @@ final class ColonyProvisionsTest extends IntegrationTestCase
         );
         $freighter->setPlanet($home);
         $this->em->persist($freighter);
-        $cargo = $this->stock(960, 960, self::IRON, self::COAL);
+        $cargo = $this->stock(1920, 1920, self::IRON, self::COAL);
         $targets = [];
         $ships = [];
         for ($i = 0; $i < 3; $i++) {
@@ -377,9 +376,9 @@ final class ColonyProvisionsTest extends IntegrationTestCase
         $this->system()->addPlanet($planet);
         $first = $player->getPlanets()->isEmpty();
         $player->claimPlanet($planet);
-        $ledger = new StockLedger();
+        // T-320: direkt gesetzt, der 2-Tage-Vorrat mancher Ziele ist größer als das Grundlager.
         foreach ($stock as $resource => $amount) {
-            self::assertSame($amount, $ledger->credit($planet, ResourceType::from($resource), $amount, null));
+            $planet->ensureResource(ResourceType::from($resource))->setAmount($amount);
         }
         if ($first) {
             $planet->getPopulation()->grow(100);

@@ -14,7 +14,9 @@ use App\Common\Interface\CommandInterface;
 use App\Common\Service\AdjustableClock;
 use App\Planet\Command\ClaimStartPlanetCommand;
 use App\Planet\Command\ColonizePlanetCommand;
+use App\Planet\Exception\InsufficientColonyProvisionsException;
 use App\Planet\Model\Planet;
+use App\Planet\Service\ColonizePlanetCommandService;
 use App\Planet\ValueObject\PlanetId;
 use App\Planet\ValueObject\PlanetType;
 use App\Player\Model\Player;
@@ -24,6 +26,7 @@ use App\Research\Command\StartResearchCommand;
 use App\Research\Repository\PlayerResearchRepository;
 use App\Ship\Command\BuildShipCommand;
 use App\Ship\Repository\ShipRepository;
+use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\Tick\Service\TimeAdvanceService;
 use DomainException;
@@ -125,9 +128,29 @@ final class SevenDaySurvivalE2ETest extends IntegrationTestCase
 
             return null;
         }
+        // T-320: the colony takes two days of water and food along, home has to produce a surplus.
+        $this->ensure(BuildingType::WATER_RECLAIMER, 4);
+        $this->ensure(BuildingType::AGRI_DOME, 4);
         $target = $this->targetInHomeSystem();
 
+        $this->expandStorageFor($ship->getId(), $target);
+
         return $this->act(new ColonizePlanetCommand($ship->getId(), $target)) ? $target : null;
+    }
+
+    /** T-320: a depot level whenever the home planet cannot store the two-day supplies of the target. */
+    private function expandStorageFor(ShipId $ship, PlanetId $target): void
+    {
+        $cause = self::getContainer()->get(ColonizePlanetCommandService::class)->preview($ship, $target)->cause;
+        $kind = $cause instanceof InsufficientColonyProvisionsException ? ($cause->tooSmall[0] ?? null)?->resource->getStorageKind() : null;
+        if ($kind === null) {
+            return;
+        }
+        $home = $this->home();
+        $depot = $this->buildings($home, BuildingType::DEPOT)[0] ?? null;
+        $this->act($depot === null
+            ? new BuildBuildingCommand($home->getId(), BuildingType::DEPOT, $kind)
+            : new UpgradeBuildingCommand($home->getId(), $depot->getId(), $kind));
     }
 
     private function playColony(PlanetId $colonyId): void

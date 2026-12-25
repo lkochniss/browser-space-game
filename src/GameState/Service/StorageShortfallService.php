@@ -6,7 +6,6 @@ namespace App\GameState\Service;
 
 use App\GameState\ValueObject\StorageShortfall;
 use App\Planet\Model\Planet;
-use App\Resource\Service\ResourceVolumeConfig;
 use App\Resource\ValueObject\ResourceType;
 use DateTimeImmutable;
 
@@ -33,7 +32,7 @@ final class StorageShortfallService
             $stock = 0;
             foreach ($planets as $planet) {
                 $limit += $planet->getStorageLimitQuantity($resource, $now);
-                $full += (int) floor($planet->getStorageVolumeCapacity($kind, $now) / ResourceVolumeConfig::getMultiForResource($resource));
+                $full += $planet->getStorageCapacityQuantity($resource, $now);
                 $stock += $planet->getResourceAmount($resource);
             }
             if ($required <= $limit || ($onlyMissing && $stock >= $required)) {

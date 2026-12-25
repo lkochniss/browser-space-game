@@ -441,7 +441,8 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
     {
         $player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
         $home = $player->getPlanets()->first();
-        foreach (['water' => 2000, 'food' => 2000, 'iron_ore' => 900, 'coal' => 300] as $resource => $amount) {
+        // T-320: genug für jeden Planetentyp, auch über das Grundlager hinaus.
+        foreach (['water' => 3100, 'food' => 3100, 'iron_ore' => 900, 'coal' => 300] as $resource => $amount) {
             $home->ensureResource(ResourceType::from($resource))->setAmount($amount);
         }
         $ship = new Ship(ShipId::generate(), ShipType::COLONY_SHIP, 0);

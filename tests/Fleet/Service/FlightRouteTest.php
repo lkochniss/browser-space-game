@@ -475,7 +475,7 @@ final class FlightRouteTest extends IntegrationTestCase
     {
         [$ship, $fleet, $a, $target] = $this->waitingColonyShip();
         // Platz im Wassertank, damit die Vorräte zurückpassen.
-        $this->set($a, ResourceType::WATER, 100);
+        $this->set($a, ResourceType::WATER, 80);
         $water = $a->getResourceAmount(ResourceType::WATER);
         $aboard = $ship->getColonySupply(ResourceType::WATER);
         self::assertGreaterThan(0, $aboard);
@@ -964,7 +964,7 @@ final class FlightRouteTest extends IntegrationTestCase
 
     private function supply(Planet $planet): void
     {
-        foreach (['water' => 2000, 'food' => 1600, 'oxygen' => 1000, 'iron_ore' => 700, 'coal' => 100] as $resource => $amount) {
+        foreach (['water' => 3000, 'food' => 2600, 'oxygen' => 1000, 'iron_ore' => 700, 'coal' => 100] as $resource => $amount) {
             $planet->ensureResource(ResourceType::from($resource))->setAmount($amount);
         }
         $this->em->flush();

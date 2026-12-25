@@ -131,7 +131,7 @@ final class RouteConsoleTest extends IntegrationTestCase
 
     public function test_the_colony_target_list_names_the_stopovers(): void
     {
-        foreach (['water' => 2000, 'food' => 1600, 'oxygen' => 500, 'iron_ore' => 900, 'coal' => 100] as $resource => $amount) {
+        foreach (['water' => 3000, 'food' => 2600, 'oxygen' => 500, 'iron_ore' => 900, 'coal' => 100] as $resource => $amount) {
             $this->home->ensureResource(ResourceType::from($resource))->setAmount($amount);
         }
         $free = $this->planet(1004, false);
@@ -152,7 +152,7 @@ final class RouteConsoleTest extends IntegrationTestCase
 
     public function test_a_colony_target_behind_a_dry_stop_is_marked_and_refused_with_the_same_reason(): void
     {
-        foreach (['water' => 2000, 'food' => 1600, 'oxygen' => 500, 'iron_ore' => 900, 'coal' => 100] as $resource => $amount) {
+        foreach (['water' => 3000, 'food' => 2600, 'oxygen' => 500, 'iron_ore' => 900, 'coal' => 100] as $resource => $amount) {
             $this->home->ensureResource(ResourceType::from($resource))->setAmount($amount);
         }
         $this->a->ensureResource(ResourceType::OXYGEN)->setAmount(0);

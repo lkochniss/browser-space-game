@@ -15,6 +15,7 @@ use App\GameState\ValueObject\ObjectLabel;
 use App\Planet\Exception as Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
+use App\Planet\ValueObject\StorageTooSmall;
 use App\Player\Exception\PlayerNotFoundException;
 use App\Research\Exception as Research;
 use App\Research\Model\Prerequisite\BuildingLevelPrerequisite;
@@ -212,7 +213,16 @@ readonly class RefusalText
                 $e->required,
                 $e->resource->getLabel(),
                 $e->available,
-            ),
+            ) . implode('', array_map(
+                static fn (StorageTooSmall $storage): string => sprintf(
+                    ' Das Lager ist zu klein: %s fasst höchstens %d %s, nötig sind %d. Baue dort ein Depot dieser Art oder baue es aus.',
+                    $storage->resource->getStorageKind()->getLabel(),
+                    $storage->storable,
+                    $storage->resource->getLabel(),
+                    $storage->required,
+                ),
+                $e->tooSmall,
+            )),
             $e instanceof Planet\PlanetCapReachedException => sprintf(
                 'Dein Planeten-Limit ist erreicht (%d von %d). Die Forschung %s erhöht es.',
                 $e->current,

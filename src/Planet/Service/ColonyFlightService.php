@@ -103,7 +103,7 @@ readonly class ColonyFlightService
         // Besatzung und Passagiere ziehen von ihren Heimatplaneten um.
         $player->claimPlanet($target);
         // Vorräte zuerst: bei vollem Lager verfällt eher die Fracht.
-        $this->stock->unloadColonySupplies($ship, $target, $now);
+        $this->stock->unloadColonySupplies($ship, $target);
         $this->stock->unloadAllToPlanet($ship, $target, $now);
         $this->stock->settleShipPopulation($ship, $target);
 

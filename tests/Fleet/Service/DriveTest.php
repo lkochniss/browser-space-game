@@ -543,7 +543,7 @@ final class DriveTest extends IntegrationTestCase
 
     private function supply(Planet $planet): void
     {
-        foreach (['water' => 2000, 'food' => 1600, 'oxygen' => 1000, 'iron_ore' => 700, 'coal' => 100] as $resource => $amount) {
+        foreach (['water' => 3000, 'food' => 2600, 'oxygen' => 1000, 'iron_ore' => 700, 'coal' => 100] as $resource => $amount) {
             $planet->ensureResource(ResourceType::from($resource))->setAmount($amount);
         }
         $this->em->flush();

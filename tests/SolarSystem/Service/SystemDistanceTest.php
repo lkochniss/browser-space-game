@@ -204,7 +204,7 @@ final class SystemDistanceTest extends IntegrationTestCase
         $system->placeAt(0, 0);
         $system->addPlanet($home);
         foreach ([ResourceType::WATER, ResourceType::FOOD, ResourceType::OXYGEN, ResourceType::IRON_ORE, ResourceType::COAL] as $type) {
-            (new StockLedger())->credit($home, $type, 1000 + ($type === ResourceType::WATER || $type === ResourceType::FOOD ? 900 : 0), null);
+            (new StockLedger())->credit($home, $type, 1000 + ($type === ResourceType::WATER || $type === ResourceType::FOOD ? 1000 : 0), null);
         }
         $this->em->persist($system);
         $this->em->persist($player);

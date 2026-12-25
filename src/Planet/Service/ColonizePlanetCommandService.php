@@ -30,6 +30,7 @@ use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\ColonyFlightPreview;
 use App\Planet\ValueObject\PlanetId;
 use App\Planet\ValueObject\PlanetType;
+use App\Planet\ValueObject\StorageTooSmall;
 use App\Player\Model\Player;
 use App\Resource\Service\PopulationConsumptionConfig;
 use App\Resource\Service\StockLedger;
@@ -54,15 +55,15 @@ use DomainException;
  * - T-101: Planeten-Limit, Kolonieschiffe auf dem Hinweg zählen mit
  * - anderes System: Forschung `ftl_hyperdrive` und Ziel in Sprungweite (T-295); der Tank muss nur für den Hinweg reichen
  * - T-317: jeder Zwischenstopp hat beim Start genug zum Nachtanken
- * - T-227, T-284: der Abflugplanet gibt Wasser und Nahrung für PROVISION_TICKS Ticks, das Baumaterial der
+ * - T-227, T-284, T-320: der Abflugplanet gibt Wasser und Nahrung für PROVISION_TICKS Ticks, das Baumaterial der
  *   SUPPLY_BUILDINGS und Zusatzeisen ab. Was nach einem Abbruch noch an Bord ist, zählt mit
  *
  * Out-of-Scope: Erkundungs-Check (T-087), Planet-Abandon (T-101b Folge).
  */
 readonly class ColonizePlanetCommandService
 {
-    /** T-227: So lange reichen die mitgebrachten Vorräte mindestens. */
-    private const PROVISION_TICKS = 96;
+    /** T-227, T-320: Für so viele Ticks (2 Tage) nimmt das Schiff Wasser und Nahrung mit. */
+    private const PROVISION_TICKS = 192;
 
     /** T-284: Reicht für die erste Eisenmine nach den Versorgern. */
     private const EXTRA_IRON = 50;
@@ -217,15 +218,25 @@ readonly class ColonizePlanetCommandService
         $supplies = $route->first()->flight->supplies();
         $this->tanks->assertCovered([$ship], $port, $player, $supplies);
 
+        $short = null;
+        $tooSmall = [];
         foreach ($toLoad as $resource => $amount) {
             $type = ResourceType::from($resource);
             // Tank und Vorräte kommen aus demselben Bestand.
             $forTank = in_array($type, Ship::TANK_RESOURCES, true) ? max(0, $supplies - $ship->getSupply($type)) : 0;
             $required = $amount + $forTank;
             $available = $port->getResourceAmount($type);
-            if ($available < $required) {
-                throw new InsufficientColonyProvisionsException($type, $required, $available);
+            if ($available >= $required) {
+                continue;
             }
+            $short ??= [$type, $required, $available];
+            $storable = $port->getStorageCapacityQuantity($type, $this->clock->now());
+            if ($storable < $required) {
+                $tooSmall[] = new StorageTooSmall($type, $required, $storable);
+            }
+        }
+        if ($short !== null) {
+            throw new InsufficientColonyProvisionsException(...$short, tooSmall: $tooSmall);
         }
 
         return [$ship, $port, $player, $route, $provisions];

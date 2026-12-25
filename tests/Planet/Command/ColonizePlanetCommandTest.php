@@ -120,13 +120,18 @@ final class ColonizePlanetCommandTest extends IntegrationTestCase
     /** T-227: Ungünstigster Fall (wenig Bauplätze, höchster Verbrauch), nur mit dem Mitgebrachten. */
     public function test_colony_builds_supply_from_what_it_brought_and_is_inhabited_after_1000_ticks(): void
     {
-        [$player, , $target, $ship] = $this->seed(
+        [$player, $home, $target, $ship] = $this->seed(
             popHomeTotal: 100,
             popHomeAssigned: 50,
             shipType: ShipType::COLONY_SHIP,
             shipReady: true,
             target: Planet::generatePlanet(PlanetId::generate(), PlanetType::DESERT, PlanetSize::TINY),
         );
+        // T-320: der 2-Tage-Vorrat einer Wüste ist größer als das Grundlager.
+        foreach ([ResourceType::WATER, ResourceType::FOOD] as $type) {
+            $home->getResource($type)->setAmount(3075);
+        }
+        $this->em->flush();
         $this->colonize($ship, $target);
 
         foreach ([BuildingType::HUB, BuildingType::WATER_RECLAIMER, BuildingType::AGRI_DOME] as $type) {
@@ -343,7 +348,7 @@ final class ColonizePlanetCommandTest extends IntegrationTestCase
 
         // T-227: Vorräte für die Siedler
         (new StockLedger())->credit($home, ResourceType::WATER, 2000, null);
-        (new StockLedger())->credit($home, ResourceType::FOOD, 1600, null);
+        (new StockLedger())->credit($home, ResourceType::FOOD, 2000, null);
         // ... und das Baumaterial ihrer Versorger
         (new StockLedger())->credit($home, ResourceType::IRON_ORE, 700, null);
         (new StockLedger())->credit($home, ResourceType::COAL, 25, null);

@@ -31,6 +31,7 @@ use Symfony\Contracts\Service\ResetInterface;
  * - Kein Bestand wird negativ.
  * - Gutschriften enden am Volumen der Lagerart (T-257), der Überschuss verfällt und steht in
  *   `pullOverflow()` für den Hinweis bereit.
+ *   Ausnahme: der Vorrat einer Gründung kommt ganz an (T-320).
  * - Produktion verliert nichts: Minen, Hütten und Versorger pausieren bei vollem Lager
  *   und an der Grenze, die der Spieler für den Rohstoff setzt (T-257).
  * - Gebundene Bevölkerung (Besatzung, Passagiere) wird an ihrem Heimatplaneten
@@ -318,13 +319,17 @@ class StockLedger implements ResetInterface
         }
     }
 
-    /** T-294: Gründung. Was am Ziel nicht ins Lager passt, verfällt. */
-    public function unloadColonySupplies(Ship $ship, Planet $colony, ?DateTimeImmutable $now): void
+    /**
+     * T-294: Gründung. T-320: Die Vorräte kommen ganz an, auch über die Lagergrenze hinaus: das Grundlager fasst den
+     * 2-Tage-Vorrat vieler Planetentypen nicht. Solange es überfüllt ist, pausiert dort die Produktion.
+     */
+    public function unloadColonySupplies(Ship $ship, Planet $colony): void
     {
         foreach ($ship->getColonySupplies() as $value => $amount) {
             $type = ResourceType::from($value);
             $ship->setColonySupply($type, 0);
-            $this->credit($colony, $type, $amount, $now);
+            $stock = $colony->ensureResource($type);
+            $stock->setAmount($stock->getAmount() + $amount);
         }
     }
 

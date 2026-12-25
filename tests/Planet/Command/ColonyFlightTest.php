@@ -42,11 +42,11 @@ use App\Trade\Exception\ShipAlreadyBoundException;
 use DateTimeImmutable;
 
 /**
- * T-294: Das Kolonieschiff fliegt. Alle Ziele sind erdähnlich: 960 Wasser, 960 Nahrung, 300 Eisen, 25 Kohle.
+ * T-294: Das Kolonieschiff fliegt. Alle Ziele sind erdähnlich: 1920 Wasser, 1920 Nahrung, 300 Eisen, 25 Kohle.
  */
 final class ColonyFlightTest extends IntegrationTestCase
 {
-    private const LOAD = ['water' => 960, 'food' => 960, 'iron_ore' => 300, 'coal' => 25];
+    private const LOAD = ['water' => 1920, 'food' => 1920, 'iron_ore' => 300, 'coal' => 25];
 
     private CommandBusInterface $bus;
     private AdjustableClock $clock;
@@ -82,7 +82,7 @@ final class ColonyFlightTest extends IntegrationTestCase
         self::assertSame(3, $ship->getTankTicks());
         self::assertSame(self::LOAD, $ship->getColonySupplies());
         self::assertSame(
-            ['water' => $before['water'] - 963, 'food' => $before['food'] - 963, 'oxygen' => $before['oxygen'] - 3,
+            ['water' => $before['water'] - 1923, 'food' => $before['food'] - 1923, 'oxygen' => $before['oxygen'] - 3,
                 'iron_ore' => $before['iron_ore'] - 300, 'coal' => $before['coal'] - 25],
             $this->stock($this->home),
         );
@@ -113,8 +113,8 @@ final class ColonyFlightTest extends IntegrationTestCase
     {
         $target = $this->planet(0);
         $ship = $this->colonyShip($this->home);
-        // Wassertank 2000, davon 960 Vorräte: 1100 sind 60 zu viel.
-        $ship->getCargo()->loadResource(ResourceType::WATER, 1100);
+        // Wassertank 2000, davon 1920 Vorräte: 140 sind 60 zu viel.
+        $ship->getCargo()->loadResource(ResourceType::WATER, 140);
         $ship->getCargo()->loadResource(ResourceType::IRON_BAR, 40);
         $ship->getCargo()->loadResource(ResourceType::IRON_ORE, 7);
         $this->em->flush();
@@ -179,11 +179,11 @@ final class ColonyFlightTest extends IntegrationTestCase
     {
         $target = $this->planet(0);
         $ship = $this->colonyShip($this->home);
-        $this->setStock($this->home, ResourceType::WATER, 962);
+        $this->setStock($this->home, ResourceType::WATER, 1922);
         $e = $this->assertRejected(InsufficientColonyProvisionsException::class, $ship, $target);
-        self::assertSame([ResourceType::WATER, 963, 962], [$e->resource, $e->required, $e->available]);
+        self::assertSame([ResourceType::WATER, 1923, 1922], [$e->resource, $e->required, $e->available]);
 
-        $this->setStock($this->home, ResourceType::WATER, 963);
+        $this->setStock($this->home, ResourceType::WATER, 1923);
         $this->setStock($this->home, ResourceType::OXYGEN, 2);
         $this->assertRejected(InsufficientShipSuppliesException::class, $ship, $target);
 
@@ -292,7 +292,7 @@ final class ColonyFlightTest extends IntegrationTestCase
         $this->arrive($fleet);
 
         self::assertSame(2000, $this->stock($this->home)['water']);
-        self::assertSame(['water' => 860], $ship->getColonySupplies());
+        self::assertSame(['water' => 1820], $ship->getColonySupplies());
         self::assertSame([], self::getContainer()->get(StockLedger::class)->pullOverflow(), 'nichts verfällt');
 
         $this->setStock($this->home, ResourceType::WATER, 101);
@@ -468,7 +468,7 @@ final class ColonyFlightTest extends IntegrationTestCase
 
     private function supply(Planet $planet): void
     {
-        foreach (['water' => 2000, 'food' => 1600, 'oxygen' => 500, 'iron_ore' => 700, 'coal' => 100] as $resource => $amount) {
+        foreach (['water' => 2000, 'food' => 2000, 'oxygen' => 500, 'iron_ore' => 700, 'coal' => 100] as $resource => $amount) {
             $this->setStock($planet, ResourceType::from($resource), $amount);
         }
     }
