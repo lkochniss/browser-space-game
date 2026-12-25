@@ -33,6 +33,7 @@ use App\Fleet\Command\CreateFleetCommand;
 use App\Fleet\Command\DisbandFleetCommand;
 use App\Fleet\Command\AbortFlightCommand;
 use App\Fleet\Command\MoveFleetCommand;
+use App\Fleet\Exception\FleetNotAtOwnPlanetException;
 use App\Fleet\Exception\InterSystemTravelLockedException;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\Service\DriveService;
@@ -45,6 +46,7 @@ use App\Fleet\ValueObject\FleetStatus;
 use App\Fleet\ValueObject\FlightSegment;
 use App\Fleet\ValueObject\FlightSegmentKind;
 use App\GameState\Service\PlayerStatusService;
+use App\GameState\Service\RefusalText;
 use App\GameState\Service\StorageShortfallService;
 use App\GameState\ValueObject\StorageShortfall;
 use App\GameState\ValueObject\PlanetStatus;
@@ -77,6 +79,7 @@ use App\Ship\Command\LoadCargoCommand;
 use App\Ship\Command\StartSalvageCommand;
 use App\Ship\Command\StopSalvageCommand;
 use App\Ship\Command\UnloadCargoCommand;
+use App\Ship\Exception\UnloadNotAtOwnPlanetException;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\Service\ShipCostConfig;
 use App\Ship\ValueObject\FleetSupplies;
@@ -172,6 +175,7 @@ class InteractiveDemoCommand extends Command
         private readonly ColonizePlanetCommandService $colonize,
         private readonly MoveFleetCommandService $movement,
         private readonly FleetRouteService $routes,
+        private readonly RefusalText $refusals,
     ) {
         parent::__construct();
     }
@@ -280,7 +284,10 @@ class InteractiveDemoCommand extends Command
                 };
             } catch (Throwable $e) {
                 $error = implode(' ', [$e->getMessage(), ...$this->storageHints($e)]);
-                $message = [sprintf('Error: %s', $error)];
+                // T-335: Diese Ablehnungen stehen auch hier auf Deutsch, das Log behält die Meldung mit der ID.
+                $message = [sprintf('Error: %s', $e instanceof FleetNotAtOwnPlanetException || $e instanceof UnloadNotAtOwnPlanetException
+                    ? $this->refusals->for($e)
+                    : $error)];
                 $origin = $this->unexpectedOrigin($e);
                 if ($origin !== null) {
                     $message[] = $origin;

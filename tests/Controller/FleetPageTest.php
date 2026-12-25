@@ -929,14 +929,14 @@ final class FleetPageTest extends WebTestCase
         self::assertSame($rim, $fleet->filter('[data-location]')->text());
         self::assertCount(1, $fleet->filter('[data-at-rim]'));
         self::assertCount(1, $fleet->filter('[data-ship]'));
-        self::assertCount(0, $fleet->filter('[data-disband], [data-disband-warning]'));
+        self::assertCount(0, $fleet->filter('[data-disband], [data-disband-blocked]'));
         self::assertCount(0, $fleet->filter(sprintf('[data-target-form] option[value="%s"]', $system->getId())));
 
         // Von Hand geschickt: auch dann löst sich hier nichts auf, und der eigene Standort ist kein Ziel.
         $token = $this->token();
         $before = $this->snapshot();
         $this->client->request('POST', sprintf('/fleets/%s/disband', $fleetId), ['_token' => $token]);
-        $this->assertRefused('Auflösen geht nur an einem Planeten', $before);
+        $this->assertRefused('Auflösen geht nur auf einem deiner Planeten', $before);
         $this->client->request('POST', sprintf('/fleets/%s/move', $fleetId), ['_token' => $token, 'target' => (string) $system->getId()]);
         $this->assertRefused('Start und Ziel sind gleich: ' . $rim, $before);
 

@@ -38,7 +38,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * T-324: Einzige Stelle, die Ablehnungen, Sperr- und Wartegründe für das Web in deutsche Sätze übersetzt.
- * Konsole und Logs zeigen weiter die Exception-Meldung.
+ * Die Konsole zeigt nur wenige davon (T-335), sonst wie die Logs die Exception-Meldung.
  *
  * Eine neue Domain-Exception bekommt hier ihren Text, sonst schlägt `RefusalTextTest` fehl.
  */
@@ -186,6 +186,7 @@ readonly class RefusalText
             $e instanceof Ship\ShipNotFoundException => 'Dieses Schiff gibt es nicht.',
             $e instanceof Ship\ShipNotReadyException => sprintf('%s ist noch im Bau.', $this->shipName($e->shipId)),
             $e instanceof Ship\ShipNotDockedException => sprintf('%s liegt an keinem Planeten.', $this->shipName($e->shipId)),
+            $e instanceof Ship\UnloadNotAtOwnPlanetException => sprintf('%s liegt auf keinem deiner Planeten. Entladen geht nur dort.', $this->shipName($e->shipId)),
             $e instanceof Fleet\EmptyFleetException => 'Wähle mindestens ein Schiff für die Flotte.',
             $e instanceof Fleet\InvalidFleetCompositionException => $this->fleetSelection($e),
             default => null,
@@ -229,7 +230,11 @@ readonly class RefusalText
             ),
             $e instanceof Fleet\SameOriginAndTargetException => sprintf('Start und Ziel sind gleich: %s.', $e->placeId instanceof SolarSystemId ? $this->rim($e->placeId) : $this->planet($e->placeId)),
             $e instanceof Fleet\FleetAlreadyInTransitException => sprintf('%s ist gerade unterwegs. Warte, bis sie ankommt.', $this->fleet($e->fleetId)),
-            $e instanceof Fleet\FleetAtRimException => sprintf('%s liegt am Rand eines Systems. Auflösen geht nur an einem Planeten.', $this->fleet($e->fleetId)),
+            $e instanceof Fleet\FleetAtRimException => sprintf('%s liegt am Rand eines Systems. Auflösen geht nur auf einem deiner Planeten.', $this->fleet($e->fleetId)),
+            $e instanceof Fleet\FleetNotAtOwnPlanetException => sprintf(
+                '%s liegt auf keinem deiner Planeten. Auflösen geht nur dort, sonst säßen die Schiffe fest.',
+                $this->fleet($e->fleetId),
+            ),
             $e instanceof SolarSystemNotFoundException => 'Dieses Sonnensystem gibt es nicht.',
             $e instanceof Fleet\NoFlightToAbortException => 'Diese Flotte ist auf keinem Flug, der sich jetzt abbrechen lässt.',
             $e instanceof Fleet\FleetNotFoundException => 'Diese Flotte gibt es nicht.',

@@ -33,6 +33,8 @@ use Doctrine\ORM\EntityManagerInterface;
  *                        Fixed ohne return → Move empty zurück → GOING_TO_SOURCE.
  *   - GOING_TO_SOURCE  → wait for arrival → unload return → AT_SOURCE → Loop.
  *
+ * T-335: Liegt das Schiff bei AT_TARGET nicht am Ziel, wird nichts entladen: im Flug wartet die Route, anderswo pausiert sie.
+ *
  * T-287: Decken Tank und Bestand den Flug nicht, wartet die Route, ohne zu laden. Ein zu weiter
  * Flug pausiert sie.
  *
@@ -125,9 +127,7 @@ readonly class TradeRouteProcessor
                 return;
 
             case TradeRouteLeg::GOING_TO_TARGET:
-                if ($fleet->getStatus() === FleetStatus::DOCKED
-                    && $ship->getPlanet()?->getId()->equals($route->getTargetPlanet()->getId()) === true
-                ) {
+                if ($this->isAt($fleet, $route->getTargetPlanet())) {
                     $route->setLeg(TradeRouteLeg::AT_TARGET);
                 } elseif ($this->endedElsewhere($fleet)) {
                     $route->pause();
@@ -136,6 +136,14 @@ readonly class TradeRouteProcessor
                 return;
 
             case TradeRouteLeg::AT_TARGET:
+                // T-335: Der Spieler kann die Flotte weggeschickt haben, während die Route hier wartete.
+                if (!$this->isAt($fleet, $route->getTargetPlanet())) {
+                    if ($this->endedElsewhere($fleet)) {
+                        $route->pause();
+                    }
+
+                    return;
+                }
                 $this->unloadInto(
                     $route->getTargetPlanet(),
                     $ship,
@@ -172,9 +180,7 @@ readonly class TradeRouteProcessor
                 return;
 
             case TradeRouteLeg::GOING_TO_SOURCE:
-                if ($fleet->getStatus() === FleetStatus::DOCKED
-                    && $ship->getPlanet()?->getId()->equals($route->getSourcePlanet()->getId()) === true
-                ) {
+                if ($this->isAt($fleet, $route->getSourcePlanet())) {
                     if ($route->hasReturn()) {
                         $this->unloadInto(
                             $route->getSourcePlanet(),
@@ -191,6 +197,12 @@ readonly class TradeRouteProcessor
 
                 return;
         }
+    }
+
+    /** T-335: Liegt am Planeten, und er gehört dem Spieler: sonst bliebe der Vorrat für den Heimweg dort. */
+    private function isAt(Fleet $fleet, Planet $planet): bool
+    {
+        return $fleet->isAtOwnPlanet() && $fleet->getOriginPlanet()?->getId()->equals($planet->getId()) === true;
     }
 
     /** T-307: Abgebrochen oder vom verlorenen Zwischenstopp zurückgezogen: die Flotte kommt nicht mehr an. */

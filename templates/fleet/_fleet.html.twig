@@ -25,13 +25,12 @@
         {% include 'fleet/_target_form.html.twig' with {fleet: fleet, targets: targets, selected: null} only %}
     {% endif %}
     {% if fleet.atRim %}
-        <p class="text-sm text-muted" data-at-rim>Am Rand eines Systems wird nichts verbraucht und nicht getankt. Auflösen lässt sich die Flotte nur an einem Planeten.</p>
+        <p class="text-sm text-muted" data-at-rim>Am Rand eines Systems wird nichts verbraucht und nicht getankt. Auflösen lässt sich die Flotte nur auf einem deiner Planeten.</p>
+    {% elseif not fleet.inTransit and not fleet.atOwnPlanet and fleet.ships is not empty %}
+        <p class="text-sm text-muted" data-disband-blocked>Auflösen lässt sich die Flotte nur auf einem deiner Planeten: Hier könnten die Schiffe nicht mehr starten.</p>
     {% elseif not fleet.inTransit %}
         <form method="post" action="{{ path('fleet_disband', {fleetId: fleet.id}) }}" class="space-y-1" data-disband>
             <input type="hidden" name="_token" value="{{ csrfToken }}">
-            {% if not fleet.atOwnPlanet %}
-                <p class="text-sm text-warning" data-disband-warning>Kein eigener Planet: Nach dem Auflösen lässt sich hier keine neue Flotte bilden.</p>
-            {% endif %}
             <button type="submit" class="btn">Auflösen</button>
         </form>
     {% endif %}

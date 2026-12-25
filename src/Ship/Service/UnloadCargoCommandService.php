@@ -11,6 +11,7 @@ use App\Ship\Exception\InsufficientCargoException;
 use App\Ship\Exception\ShipNotDockedException;
 use App\Ship\Exception\ShipNotFoundException;
 use App\Ship\Exception\ShipNotReadyException;
+use App\Ship\Exception\UnloadNotAtOwnPlanetException;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\ValueObject\ShipId;
@@ -22,6 +23,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * Lädt Resources + Pop vom Schiff am dockedAt-Planet aus. Hard-Reject wenn
  * Cargo-Inhalt nicht reicht. Auf einem Planeten verfällt, was nicht ins Lager passt;
  * Passagiere ohne Platz bleiben an Bord (T-213).
+ * T-335: Planeten müssen dem Besitzer des Schiffs gehören, sonst ließe sich der Vorrat für den Heimweg abladen.
  */
 readonly class UnloadCargoCommandService
 {
@@ -52,6 +54,10 @@ readonly class UnloadCargoCommandService
         $station = $ship->getStation();
         if ($planet === null && $station === null) {
             throw new ShipNotDockedException($shipId);
+        }
+        $owner = $ship->getOwner() ?? $planet?->getPlayer();
+        if ($planet !== null && ($owner === null || !$planet->isOwnedBy($owner))) {
+            throw new UnloadNotAtOwnPlanetException($shipId);
         }
 
         // Validierung: genug Cargo vorhanden

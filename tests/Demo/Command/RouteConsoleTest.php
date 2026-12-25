@@ -148,7 +148,7 @@ final class RouteConsoleTest extends IntegrationTestCase
         $output = $this->play(['Status', 'Disband Fleet', $fleetId, 'Abort Flight', $fleetId, 'Quit']);
 
         self::assertStringContainsString(sprintf('at the rim of %s', $system->getName()), $output);
-        self::assertStringContainsString('fly to a planet before disbanding', $output);
+        self::assertStringContainsString('fly to one of your planets before disbanding', $output);
         self::assertStringContainsString(sprintf('fleet reaches %s', $this->a->getId()), $output);
         // Die abgelehnte Auflösung hat den EntityManager geleert.
         $this->fleet = $this->em->find(Fleet::class, $this->fleet->getId());

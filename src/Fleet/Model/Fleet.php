@@ -231,6 +231,12 @@ class Fleet
         return $this->isDocked() && $this->originRim !== null;
     }
 
+    /** T-335: Nur hier dürfen Schiffe die Flotte verlassen, anderswo ließe sich keine neue bilden. */
+    public function isAtOwnPlanet(): bool
+    {
+        return $this->isDocked() && $this->originPlanet?->isOwnedBy($this->player) === true;
+    }
+
     /** @return array{Planet|null, SolarSystem|null} */
     private static function split(Planet|SolarSystem|null $place): array
     {

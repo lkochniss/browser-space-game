@@ -12,8 +12,8 @@ use Doctrine\ORM\EntityManagerInterface;
 
 /**
  * T-110 Cancel: markiert Route als CANCELLED + löst Ship aus der dedizierten
- * Fleet (löscht die Fleet wenn sie nur dieses eine Schiff hatte). Im Flug und am Rand eines
- * Systems (T-333) bleibt die Fleet bestehen: ohne sie käme das Schiff nie an.
+ * Fleet (löscht die Fleet wenn sie nur dieses eine Schiff hatte). Im Flug, am Rand eines Systems
+ * (T-333) und auf nicht eigenen Planeten (T-335) bleibt die Fleet bestehen: ohne sie säße das Schiff fest.
  */
 class CancelRouteCommandHandler implements CommandHandlerInterface
 {
@@ -32,7 +32,7 @@ class CancelRouteCommandHandler implements CommandHandlerInterface
 
         $ship = $route->getBoundShip();
         $fleet = $ship->getFleet();
-        if ($fleet !== null && !$fleet->isInTransit() && !$fleet->isAtRim()) {
+        if ($fleet?->isAtOwnPlanet() === true) {
             $fleet->detachShip($ship);
             // Foundation: solo-Fleet löschen wenn nach Detach leer.
             if ($fleet->getShips()->isEmpty()) {

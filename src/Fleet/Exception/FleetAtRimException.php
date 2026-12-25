@@ -14,6 +14,6 @@ final class FleetAtRimException extends DomainException
 {
     public function __construct(public readonly FleetId $fleetId)
     {
-        parent::__construct(sprintf('Fleet "%s" is at the rim of a system: fly to a planet before disbanding it', $fleetId));
+        parent::__construct(sprintf('Fleet "%s" is at the rim of a system: fly to one of your planets before disbanding it', $fleetId));
     }
 }

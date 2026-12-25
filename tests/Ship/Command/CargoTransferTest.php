@@ -176,8 +176,9 @@ final class CargoTransferTest extends IntegrationTestCase
             resources: [ResourceType::IRON_BAR->value => 50],
         ));
 
-        // Target-Planet (un-claimed)
+        // T-335: Entladen geht nur auf eigenen Planeten.
         $target = Planet::generatePlanet(PlanetId::generate());
+        $ship->getPlanet()->getPlayer()->claimPlanet($target);
         $this->em->persist($target);
         $this->em->flush();
 
