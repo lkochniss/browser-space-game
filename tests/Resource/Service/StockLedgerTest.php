@@ -90,7 +90,7 @@ final class StockLedgerTest extends TestCase
 
     public function test_discarding_drops_only_the_surplus_that_is_not_booked_yet(): void
     {
-        $planet = $this->planet(water: 2000);
+        $planet = $this->planet(water: 2100);
         $this->ledger->credit($planet, ResourceType::WATER, 5, null);
         $this->ledger->keepOverflow();
         $this->ledger->credit($planet, ResourceType::WATER, 3, null);
@@ -105,12 +105,12 @@ final class StockLedgerTest extends TestCase
 
     public function test_credit_stops_at_the_storage_limit_and_reports_the_surplus_once(): void
     {
-        $planet = $this->planet(water: 1990);
+        $planet = $this->planet(water: 2090);
 
         self::assertSame(10, $this->ledger->credit($planet, ResourceType::WATER, 15, null));
         self::assertSame(0, $this->ledger->credit($planet, ResourceType::WATER, 3, null));
 
-        self::assertSame(2000, $planet->getStorageVolumeUsed(StorageKind::WATER_TANK));
+        self::assertSame(2100, $planet->getStorageVolumeUsed(StorageKind::WATER_TANK));
         $overflow = $this->ledger->pullOverflow();
         self::assertCount(1, $overflow);
         self::assertSame(8, $overflow[0]->amount);
@@ -144,11 +144,11 @@ final class StockLedgerTest extends TestCase
 
     public function test_producing_stops_at_the_storage_limit_without_a_notice(): void
     {
-        $planet = $this->planet(water: 1990);
+        $planet = $this->planet(water: 2090);
 
         self::assertSame(10, $this->ledger->produce($planet, ResourceType::WATER, 15, null));
 
-        self::assertSame(2000, $planet->getResource(ResourceType::WATER)->getAmount());
+        self::assertSame(2100, $planet->getResource(ResourceType::WATER)->getAmount());
         self::assertSame([], $this->ledger->pullOverflow());
     }
 

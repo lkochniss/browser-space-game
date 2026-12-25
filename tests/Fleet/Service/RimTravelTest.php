@@ -64,41 +64,41 @@ final class RimTravelTest extends IntegrationTestCase
         $this->research('ftl_hyperdrive');
     }
 
-    /** @return iterable<string, array{int, int}> Umlaufbahn, Ticks zum Rand */
+    /** @return iterable<string, array{int, int}> Umlaufbahn, Vorrat zum Rand */
     public static function orbits(): iterable
     {
-        foreach ([1 => 16, 2 => 14, 3 => 12, 4 => 10, 5 => 8, 6 => 6, 7 => 4] as $orbit => $ticks) {
-            yield 'orbit ' . $orbit => [$orbit, $ticks];
+        foreach ([1 => 16, 2 => 14, 3 => 12, 4 => 10, 5 => 8, 6 => 6, 7 => 4] as $orbit => $supplies) {
+            yield 'orbit ' . $orbit => [$orbit, $supplies];
         }
     }
 
     #[DataProvider('orbits')]
-    public function test_the_way_from_the_rim_depends_on_the_orbit_and_only_the_system_drive_shortens_it(int $orbit, int $ticks): void
+    public function test_the_way_from_the_rim_depends_on_the_orbit_and_only_the_system_drive_shortens_it(int $orbit, int $supplies): void
     {
         $target = $this->planet(1, $orbit);
         $segments = fn (): array => $this->planner->flight($this->home, $target, $this->player, 1.0)->segments;
-        $seconds = $ticks * 900;
+        $seconds = $supplies * 120;
 
         self::assertSame(
             [FlightSegmentKind::TO_RIM, FlightSegmentKind::JUMP, FlightSegmentKind::TO_PLANET],
             array_column($segments(), 'kind'),
         );
-        self::assertSame([9000, 21_600, $seconds], array_column($segments(), 'seconds'));
-        self::assertSame($ticks, $segments()[2]->supplies());
+        self::assertSame([1200, 2880, $seconds], array_column($segments(), 'seconds'));
+        self::assertSame($supplies, $segments()[2]->supplies());
         // Zurück gleich lang.
         self::assertSame($seconds, $this->planner->flight($target, $this->home, $this->player, 1.0)->segments[0]->seconds);
 
         $this->research('ftl_warp');
-        self::assertSame([9000, 16_615, $seconds], array_column($segments(), 'seconds'), 'Sternenantrieb');
+        self::assertSame([1200, 2215, $seconds], array_column($segments(), 'seconds'), 'Sternenantrieb');
         $this->research('propulsion_ion');
-        self::assertSame([7500, 16_615, (int) round($seconds / 1.2)], array_column($segments(), 'seconds'), 'Systemantrieb');
+        self::assertSame([1000, 2215, (int) round($seconds / 1.2)], array_column($segments(), 'seconds'), 'Systemantrieb');
     }
 
     public function test_flights_inside_a_system_do_not_depend_on_the_orbits(): void
     {
         foreach ([1, 7] as $orbit) {
             $flight = $this->planner->flight($this->home, $this->planet(0, $orbit), $this->player, 1.0);
-            self::assertSame([1800, 2], [$flight->seconds, $flight->supplies()]);
+            self::assertSame([240, 2], [$flight->seconds, $flight->supplies()]);
             self::assertSame([FlightSegmentKind::IN_SYSTEM], array_column($flight->segments, 'kind'));
         }
     }
@@ -133,7 +133,7 @@ final class RimTravelTest extends IntegrationTestCase
     }
 
     /**
-     * 4 Schritte in 2 Sprüngen über ein System ohne eigenen Planeten: bei Tempo 0,6 sind es 160 + 2 × 17 = 194 Ticks. Dem Kolonieschiff
+     * 4 Schritte in 2 Sprüngen über ein System ohne eigenen Planeten: bei Tempo 0,6 sind es 160 + 2 × 17 = 194 Vorrat. Dem Kolonieschiff
      * (Tank 120) fehlen 74, dem Transporter (192) 2.
      */
     public function test_a_colony_ship_jumps_over_a_foreign_rim_with_just_enough_escort_cargo(): void
@@ -157,7 +157,7 @@ final class RimTravelTest extends IntegrationTestCase
         $this->load($escort, 1);
         $fleet = $this->bus->dispatch($command);
         self::assertFalse($fleet->isFlyingToStopover());
-        self::assertSame(144_000 + 2 * 15_000, $fleet->getArrivedAt()->getTimestamp() - $fleet->getDepartedAt()->getTimestamp());
+        self::assertSame(19_200 + 2 * 2000, $fleet->getArrivedAt()->getTimestamp() - $fleet->getDepartedAt()->getTimestamp());
         $this->clock->reset($fleet->getArrivedAt());
         self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets();
 
@@ -193,7 +193,7 @@ final class RimTravelTest extends IntegrationTestCase
         self::assertSame([0, 0], [$small->getTankTicks(), $transport->getCargo()->getResource(ResourceType::WATER)]);
     }
 
-    /** Zum Rand bei 3 und zurück bis 2: direkt 137 + 57 = 194 Ticks, der Tank fasst 192. Also über die Kolonie bei 2. */
+    /** Zum Rand bei 3 und zurück bis 2: direkt 137 + 57 = 194 Vorrat, der Tank fasst 192. Also über die Kolonie bei 2. */
     public function test_a_route_over_a_stopover_can_end_at_a_rim_and_wait_or_be_aborted_there(): void
     {
         $stop = $this->planet(2, 4, $this->player);

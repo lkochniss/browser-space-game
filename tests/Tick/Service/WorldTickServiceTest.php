@@ -81,8 +81,8 @@ final class WorldTickServiceTest extends IntegrationTestCase
     {
         self::assertSame(86_400, array_sum($steps));
         $this->seedBusyWorld();
-        // Nicht auf einer Tick-Grenze beginnen
-        $this->advance(437);
+        // Nicht auf einer Tick-Grenze beginnen, und bevor der Flug (200 s) ankommt
+        $this->advance(137);
         $save = $this->dump();
         $start = $this->clock->now();
 

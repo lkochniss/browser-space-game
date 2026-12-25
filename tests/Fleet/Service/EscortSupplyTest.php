@@ -138,9 +138,9 @@ final class EscortSupplyTest extends IntegrationTestCase
         $this->setTankStock($this->home, 0);
         $rim = $this->planet(1, false)->getSolarSystem();
 
-        // T-333: Zum Rand und zurück je 57 Ticks.
+        // T-333: Zum Rand und zurück je 57 Vorrat, in 6800 s.
         $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), $rim->getId()));
-        $this->clock->advanceSeconds(9000); // 10 Ticks
+        $this->clock->advanceSeconds(1190); // 9,97 je Schiff, aufgerundet 10
         $this->bus->dispatch(new AbortFlightCommand($this->player->getId(), $fleet->getId()));
         self::assertSame([220, 220, 220], $this->cargo($transport));
         $this->arrive($fleet);
@@ -167,7 +167,7 @@ final class EscortSupplyTest extends IntegrationTestCase
         self::assertTrue($free->isOwnedBy($this->player));
         self::assertSame($free, $escort->getPlanet());
         self::assertNull($escort->getFleet());
-        // 4 Schritte am Stück sind 194 Ticks: 74 mehr als der Tank des Kolonieschiffs, 2 mehr als der des Transporters.
+        // 4 Schritte am Stück sind 194: 74 mehr als der Tank des Kolonieschiffs, 2 mehr als der des Transporters.
         self::assertSame([124, 124, 124], $this->cargo($escort));
         $this->em->clear();
         self::assertSame([], $this->em->getRepository(Fleet::class)->findAll());
@@ -179,7 +179,7 @@ final class EscortSupplyTest extends IntegrationTestCase
         $colony = $this->ship(ShipType::COLONY_SHIP);
         $escort = $this->ship(ShipType::TRANSPORT_SMALL, 50);
         $fleet = $this->bus->dispatch(new ColonizePlanetCommand($colony->getId(), $free->getId(), [$escort->getId()]));
-        $this->clock->advanceSeconds(900);
+        $this->clock->advanceSeconds(120);
         $this->bus->dispatch(new AbortColonyFlightCommand($this->player->getId(), $fleet->getId()));
         $this->arrive($fleet);
 
@@ -379,7 +379,7 @@ final class EscortSupplyTest extends IntegrationTestCase
             [6, 6, 6],
             array_map(static fn (int $a, int $b): int => $a + $b, $this->cargo($first), $this->cargo($second)),
         );
-        // Drei Schiffe, 148 Ticks.
+        // Drei Schiffe zu je 148.
         self::assertSame($this->minus($before, 444), $this->total($this->home));
     }
 
@@ -391,9 +391,9 @@ final class EscortSupplyTest extends IntegrationTestCase
         $this->arrive($fleet);
         $this->move($fleet, $this->home);
 
-        $this->clock->advanceSeconds(9000); // 10 Ticks, das Standardschiff hat noch 12 im Tank
+        $this->clock->advanceSeconds(1180); // 10 von 74 je Schiff, das Standardschiff hat noch 12 im Tank
         self::assertSame([70, 70, 70], $this->shownCargo($transport));
-        $this->clock->advanceSeconds(27000); // 40 Ticks, 18 über dem Tank
+        $this->clock->advanceSeconds(3570); // 40, das sind 18 über dem Tank
         self::assertSame([52, 52, 52], $this->shownCargo($transport));
         self::assertSame([70, 70, 70], $this->cargo($transport), 'gebucht wird erst bei der Ankunft');
         $this->arrive($fleet);

@@ -18,7 +18,7 @@ final readonly class Drives
     ) {
     }
 
-    /** T-301: Tankgröße in Ticks je Wasser, Nahrung und Sauerstoff, sie wächst mit dem Sternenantrieb. */
+    /** T-301: Tankgröße je Wasser, Nahrung und Sauerstoff (beim Bergen 1 je Tick), sie wächst mit dem Sternenantrieb. */
     public function tankTicks(ShipType $ship): int
     {
         return (int) round($ship->getRangeTicks() * ($this->interstellar?->type->getTankFactor() ?? 1.0));

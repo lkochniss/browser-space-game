@@ -23,8 +23,8 @@ final class StorageCapacityTest extends TestCase
     {
         $planet = Planet::generatePlanet(PlanetId::generate());
 
-        self::assertSame([2000, 1000, 2400, 5000, 2000], array_map($planet->getStorageVolumeCapacity(...), StorageKind::cases()));
-        self::assertSame([2000, 1000, 2400, 5000, 2000], array_map($planet->getStorageVolumeFree(...), StorageKind::cases()));
+        self::assertSame([2100, 1000, 2520, 5000, 2000], array_map($planet->getStorageVolumeCapacity(...), StorageKind::cases()));
+        self::assertSame([2100, 1000, 2520, 5000, 2000], array_map($planet->getStorageVolumeFree(...), StorageKind::cases()));
         self::assertSame([0, 0, 0, 0, 0], array_map($planet->getStorageVolumeUsed(...), StorageKind::cases()));
     }
 

@@ -18,8 +18,8 @@ use App\Ship\ValueObject\FleetSupplies;
 use App\SolarSystem\Model\SolarSystem;
 
 /**
- * T-287: Jedes Schiff verbraucht im Flug und beim Bergen je Tick 1 Wasser, 1 Nahrung und
- * 1 Sauerstoff aus dem eigenen Tank, im Flug mit Effizienzforschung etwas weniger (T-295). Gefüllt wird er nur beim Aufbruch, nur am eigenen Planeten.
+ * T-287: Jedes Schiff verbraucht gleich viel Wasser, Nahrung und Sauerstoff aus dem eigenen Tank: beim Bergen je 1 je Tick, im Flug
+ * nach der Strecke (`FlightPlan::supplies()`), mit Effizienzforschung etwas weniger (T-295). Gefüllt wird er nur beim Aufbruch, nur am eigenen Planeten.
  * T-306: Getankt wird nur, was Flug, Rückweg und Bergung brauchen, was schon im Tank ist, zählt.
  * T-328: Was die Tanks nicht fassen oder der Bestand nicht hergibt, decken Transporter der Flotte aus ihrer Fracht (`FleetSupplies`).
  * Damit kein Schiff strandet, bleibt an anderen Planeten immer der Heimweg im Tank ($reserve).

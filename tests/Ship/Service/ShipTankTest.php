@@ -147,14 +147,18 @@ final class ShipTankTest extends IntegrationTestCase
         self::assertSame([252, 252, 252], $this->stock($this->home));
     }
 
-    public function test_short_flights_between_two_ticks_cost_a_whole_tick(): void
+    public function test_short_flights_between_two_ticks_are_not_free(): void
     {
         $start = $this->clock->now();
         $fleet = new Fleet(FleetId::generate(), $this->player, FleetStatus::IN_TRANSIT, departedAt: $start, arrivedAt: $start->modify('+600 seconds'));
 
-        self::assertSame(0, $fleet->getFlownTicks($start));
-        self::assertSame(1, $fleet->getFlownTicks($start->modify('+600 seconds')));
-        self::assertSame(1, $fleet->getFlownTicks($start->modify('+1 day')), 'nach der Ankunft zählt nichts mehr');
+        self::assertSame(0, $fleet->getUsedSupplies($start));
+        self::assertSame(1, $fleet->getUsedSupplies($start->modify('+600 seconds')));
+        self::assertSame(1, $fleet->getUsedSupplies($start->modify('+1 day')), 'nach der Ankunft zählt nichts mehr');
+
+        // T-333: Ein Flug von vor der Verkürzung hat keinen Satz und zahlt weiter 1 je Tick.
+        $old = new Fleet(FleetId::generate(), $this->player, FleetStatus::IN_TRANSIT, departedAt: $start, arrivedAt: $start->modify('+54000 seconds'));
+        self::assertSame(60, $old->getUsedSupplies($old->getArrivedAt()));
     }
 
     public function test_a_small_stock_fills_the_tank_partly(): void
@@ -185,9 +189,10 @@ final class ShipTankTest extends IntegrationTestCase
 
     public function test_a_flight_beyond_the_range_is_rejected_and_changes_nothing(): void
     {
-        // Kein Flug zwischen den Systemen dauert genau 97 Ticks.
+        // Kein Flug zwischen den Systemen braucht genau 97.
         $config = $this->createStub(FleetMovementConfig::class);
-        $config->method('exactSeconds')->willReturn(96 * 900 + 1.0);
+        $config->method('exactSupplies')->willReturn(96.01);
+        $config->method('exactSeconds')->willReturn(11_520.0);
         self::getContainer()->set(FleetMovementConfig::class, $config);
         $small = $this->ship($this->home, ShipType::TRANSPORT_SMALL);
         $large = $this->ship($this->home, ShipType::TRANSPORT_LARGE);
@@ -195,8 +200,8 @@ final class ShipTankTest extends IntegrationTestCase
 
         $message = $this->rejection(fn () => $this->move($fleet, $this->target), FlightOutOfRangeException::class);
 
-        self::assertStringContainsString('97 ticks', $message);
-        self::assertStringContainsString('transport_small is only 96', $message);
+        self::assertStringContainsString('needs 97 of each supply', $message);
+        self::assertStringContainsString('tank of transport_small holds only 96', $message);
         $this->assertStillDocked($fleet, $small);
         self::assertSame([0, 0, 0], $this->tank($large));
         self::assertSame([300, 300, 300], $this->stock($this->home));
@@ -208,7 +213,7 @@ final class ShipTankTest extends IntegrationTestCase
 
     public function test_every_ship_of_a_fleet_gets_the_flight_before_the_first_one_is_full(): void
     {
-        // Der große Transporter bremst beide auf 3000 s, also 4 Ticks.
+        // Der große Transporter bremst beide auf Tempo 0,6: 2 / 0,6 sind aufgerundet 4.
         $this->setStock($this->home, 10, 7, 300);
         $large = $this->ship($this->home, ShipType::TRANSPORT_LARGE);
         $small = $this->ship($this->home, ShipType::TRANSPORT_SMALL);
@@ -233,7 +238,7 @@ final class ShipTankTest extends IntegrationTestCase
         yield 'planet of another player' => [true];
     }
 
-    /** Hin und zurück sind es je 2250 s, also 3 + 3 Ticks. */
+    /** Hin und zurück sind es je 2 / 0,8, also 3 + 3. */
     #[DataProvider('portsWithoutRefuelling')]
     public function test_a_flight_to_a_planet_that_is_not_own_needs_the_way_back(bool $foreign): void
     {
@@ -243,7 +248,7 @@ final class ShipTankTest extends IntegrationTestCase
         $fleet = $this->fleet($ship);
 
         $message = $this->rejection(fn () => $this->move($fleet, $port), InsufficientShipSuppliesException::class);
-        self::assertStringContainsString('6 tick(s) including 3 for the way back', $message);
+        self::assertStringContainsString('needed are 6 of each including 3 for the way back', $message);
         self::assertStringContainsString('missing 1 water', $message);
         self::assertStringContainsString('only at your own planets', $message);
         $this->assertStillDocked($fleet, $ship);
@@ -256,7 +261,7 @@ final class ShipTankTest extends IntegrationTestCase
 
         // Bergen und Weiterflug würden den Heimweg kosten.
         $message = $this->rejection(fn () => $this->startSalvage($ship), InsufficientShipSuppliesException::class);
-        self::assertStringContainsString('4 tick(s) including 3 for the way back', $message);
+        self::assertStringContainsString('needed are 4 of each including 3 for the way back', $message);
         self::assertFalse($ship->isSalvaging());
         // T-307: Weiter geht es nur über einen eigenen Planeten, mit dem Tank für den Heimweg.
         $next = $this->planet(null, 0, 0, 0);
@@ -294,7 +299,7 @@ final class ShipTankTest extends IntegrationTestCase
         self::assertSame([0, 0, 0], $this->tank($ship));
     }
 
-    /** In einer Flotte zählt das langsamste Schiff: der große Transporter braucht 4 Ticks zurück. */
+    /** In einer Flotte zählt das langsamste Schiff: der große Transporter braucht 4 zurück. */
     public function test_a_salvager_in_a_slower_fleet_keeps_the_way_home_of_the_fleet(): void
     {
         $port = $this->otherPort(false);
@@ -311,7 +316,7 @@ final class ShipTankTest extends IntegrationTestCase
         $this->move($fleet, $this->home);
     }
 
-    /** Mit einem großen Transporter dauert ein Schritt samt den Wegen zu und von den Rändern 74 Ticks, der kleine fasst 96. */
+    /** Mit einem großen Transporter braucht ein Schritt samt den Wegen zu und von den Rändern 74 Vorrat, der kleine fasst 96. */
     public function test_range_of_the_smallest_ship_must_cover_the_way_back_from_another_system(): void
     {
         $this->em->persist(PlayerResearch::generate($this->player, 'ftl_hyperdrive', 1));
@@ -327,7 +332,7 @@ final class ShipTankTest extends IntegrationTestCase
         $fleet = $this->fleet($small, $large);
 
         $message = $this->rejection(fn () => $this->move($fleet, $free), FlightOutOfRangeException::class);
-        self::assertStringContainsString('148 ticks including 74 for the way back', $message);
+        self::assertStringContainsString('needs 148 of each supply including 74 for the way back', $message);
         $this->assertStillDocked($fleet, $small);
 
         // Eine eigene Kolonie dort ist ein Zwischenstopp.

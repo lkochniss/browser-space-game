@@ -35,7 +35,7 @@ use App\Trade\Command\CreateFixedRouteCommand;
 use DateTimeImmutable;
 
 /**
- * T-333: Halt am Rand eines Systems und der Weg von dort weg. Alle Planeten liegen auf der mittleren Umlaufbahn (10 Ticks zum Rand).
+ * T-333: Halt am Rand eines Systems und der Weg von dort weg. Alle Planeten liegen auf der mittleren Umlaufbahn (10 Vorrat zum Rand).
  */
 final class RimFlightTest extends IntegrationTestCase
 {
@@ -64,7 +64,7 @@ final class RimFlightTest extends IntegrationTestCase
     {
         [, , $far] = [$this->planet(2), $this->planet(4), $this->planet(4, $this->player)];
         $ship = $this->ship(ShipType::TRANSPORT_LARGE);
-        // Hin und zurück sind 194 Ticks, 2 mehr als der Tank.
+        // Hin und zurück sind 194, 2 mehr als der Tank.
         $this->load($ship, 10);
         $fleet = $this->fleet($ship);
 
@@ -80,7 +80,7 @@ final class RimFlightTest extends IntegrationTestCase
         self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets();
         self::assertSame(192 - 97, $ship->getTankTicks());
 
-        // Ziel ist 4 Schritte von der Heimat, der Hyperraum-Antrieb springt 2. Es sind 97 Ticks: 80 im Tank und 10 Fracht reichen nicht.
+        // Ziel ist 4 Schritte von der Heimat, der Hyperraum-Antrieb springt 2. Nötig sind 97: 80 im Tank und 10 Fracht reichen nicht.
         $ship->setSupplies(80, 80, 80);
         try {
             $this->move($fleet, $far);
@@ -126,7 +126,7 @@ final class RimFlightTest extends IntegrationTestCase
         $ship = $this->ship(ShipType::TRANSPORT_LARGE);
         $fleet = $this->fleet($ship);
         $this->move($fleet, $this->systems[1]);
-        $this->clock->advanceSeconds(3600);
+        $this->clock->advanceSeconds(480);
         $this->abort($fleet);
         self::assertSame($this->home, $fleet->getTargetPlanet());
         try {
@@ -140,7 +140,7 @@ final class RimFlightTest extends IntegrationTestCase
         $this->move($fleet, $this->systems[1]);
         $this->arrive($fleet);
         $this->move($fleet, $colony);
-        $this->clock->advanceSeconds(3600);
+        $this->clock->advanceSeconds(480);
         $this->abort($fleet);
         $this->arrive($fleet);
         self::assertTrue($fleet->isAtRim());
@@ -151,14 +151,14 @@ final class RimFlightTest extends IntegrationTestCase
     {
         $this->planet(1);
         $this->planet(4);
-        // Hin 34 und zurück 34 Ticks.
+        // Hin 34 und zurück 34.
         $this->tankStock($this->home, 67);
         $fleet = $this->fleet($this->ship(ShipType::GENERIC));
         try {
             $this->move($fleet, $this->systems[1]);
             self::fail('Rückweg nicht gedeckt');
         } catch (InsufficientShipSuppliesException $e) {
-            self::assertSame([68, 34], [$e->ticks, $e->reserve]);
+            self::assertSame([68, 34], [$e->supplies, $e->reserve]);
         }
         self::assertTrue($fleet->isDocked());
         $this->tankStock($this->home, 68);
@@ -177,7 +177,7 @@ final class RimFlightTest extends IntegrationTestCase
         $fleet = $this->fleet($ship);
 
         $this->move($fleet, $this->systems[0]);
-        self::assertSame(9000, $fleet->getArrivedAt()->getTimestamp() - $fleet->getDepartedAt()->getTimestamp());
+        self::assertSame(1200, $fleet->getArrivedAt()->getTimestamp() - $fleet->getDepartedAt()->getTimestamp());
         $this->arrive($fleet);
         self::assertSame(10, $ship->getTankTicks());
 

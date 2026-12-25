@@ -139,7 +139,7 @@ final class RefusalPagesTest extends WebTestCase
         foreach (['/fleets', '/galaxy'] as $url) {
             $crawler = $this->get($url);
             self::assertStringStartsWith(
-                'Wartet: Die Vorräte der Schiffe reichen nicht für',
+                'Wartet: Die Vorräte der Schiffe reichen nicht.',
                 $crawler->filter(sprintf('[data-fleet="%s"] [data-waiting]', $fleet))->text(),
                 $url,
             );

@@ -85,7 +85,7 @@ final class RouteConsoleTest extends IntegrationTestCase
     {
         $output = $this->play(['Move Fleet', (string) $this->fleet->getId(), (string) $this->target->getId(), '', 'no', 'Quit']);
 
-        self::assertStringContainsString('Flight: 85 h 00 min, 342 ticks, uses 342 water, food and oxygen each per ship.', $output);
+        self::assertStringContainsString('Flight: 11 h 20 min, 48 ticks, uses 342 water, food and oxygen each per ship.', $output);
         self::assertStringContainsString(sprintf('Stopovers (2): %s, %s', $this->a->getId(), $this->b->getId()), $output);
         self::assertStringNotContainsString('[ERROR]', $output);
         self::assertTrue($this->fleet->isDocked());
@@ -121,7 +121,7 @@ final class RouteConsoleTest extends IntegrationTestCase
         self::getContainer()->get(CommandBusInterface::class)->dispatch(
             new MoveFleetCommand($this->fleet->getId(), new PlanetId((string) $this->target->getId())),
         );
-        $this->clock->advanceSeconds(10_000);
+        $this->clock->advanceSeconds(1350);
 
         $output = $this->play(['Abort Flight', (string) $this->fleet->getId(), 'Quit']);
 
@@ -140,8 +140,8 @@ final class RouteConsoleTest extends IntegrationTestCase
         $output = $this->play(['Move Fleet', $fleetId, (string) $system->getId(), '', 'Status', 'Quit']);
 
         self::assertStringNotContainsString('[ERROR]', $output);
-        self::assertStringContainsString(sprintf('to the rim of %s: 4 h 10 min, 17 water', $this->home->getSolarSystem()->getName()), $output);
-        self::assertStringContainsString(sprintf('jump to the rim of %s: 20 h 00 min, 80 water', $system->getName()), $output);
+        self::assertStringContainsString(sprintf('to the rim of %s: 0 h 33 min, 17 water', $this->home->getSolarSystem()->getName()), $output);
+        self::assertStringContainsString(sprintf('jump to the rim of %s: 2 h 40 min, 80 water', $system->getName()), $output);
         self::assertStringContainsString(sprintf('to the rim of %s', $system->getName()), $output);
 
         $this->arriveLeg();
@@ -171,7 +171,7 @@ final class RouteConsoleTest extends IntegrationTestCase
 
         self::assertStringNotContainsString('[ERROR]', $output);
         self::assertMatchesRegularExpression(
-            sprintf('/%s \([^)]*\) — flight 48 h 34 min, 196 ticks, [^\[]*? via %s/', $free->getId(), $this->a->getId()),
+            sprintf('/%s \([^)]*\) — flight 6 h 28 min, 26 ticks, [^\[]*? via %s/', $free->getId(), $this->a->getId()),
             $output,
         );
         self::assertStringContainsString('first stopover reached', $output);

@@ -112,13 +112,13 @@ final class SystemDistanceTest extends IntegrationTestCase
         self::assertSame(0, $a->stepsTo($a));
     }
 
-    public function test_a_flight_takes_six_hours_per_step_divided_by_the_speed(): void
+    public function test_a_flight_takes_48_minutes_per_step_divided_by_the_speed(): void
     {
         [$player, $home] = $this->explorer();
         $planner = self::getContainer()->get(FlightPlanner::class);
 
-        // T-333: dazu je 2 h 30 min zum Rand und vom Rand
-        foreach ([0 => 1800, 1 => 39_600, 2 => 61_200, 5 => 126_000] as $steps => $seconds) {
+        // T-333: dazu je 20 min zum Rand und vom Rand
+        foreach ([0 => 240, 1 => 5280, 2 => 8160, 5 => 16_800] as $steps => $seconds) {
             $target = $this->planetAt($steps, $home);
             self::assertSame($seconds, $planner->flight($home, $target, $player, 1.0)->seconds);
             self::assertSame($seconds * 2, $planner->flight($target, $home, $player, 0.5)->seconds);

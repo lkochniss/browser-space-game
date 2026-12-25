@@ -74,21 +74,21 @@ final class DriveTest extends IntegrationTestCase
         $far = $this->planet(1);
         $ship = $this->ship(ShipType::GENERIC);
         $this->research('ftl_hyperdrive');
-        self::assertSame([1800, 39_600], [$this->seconds($near), $this->seconds($far)]);
+        self::assertSame([240, 5280], [$this->seconds($near), $this->seconds($far)]);
 
         $this->research('propulsion_ion');
-        self::assertSame([1500, 36_600], [$this->seconds($near), $this->seconds($far)]);
+        self::assertSame([200, 4880], [$this->seconds($near), $this->seconds($far)]);
         $this->research('propulsion_fusion');
-        self::assertSame([1286, 34_458], [$this->seconds($near), $this->seconds($far)]);
+        self::assertSame([171, 4594], [$this->seconds($near), $this->seconds($far)]);
         $this->research('ftl_warp');
-        self::assertSame([1286, 29_473], [$this->seconds($near), $this->seconds($far)]);
+        self::assertSame([171, 3930], [$this->seconds($near), $this->seconds($far)]);
         $this->research('propulsion_antimatter');
         $this->research('ftl_jumpdrive');
-        self::assertSame([1125, 24_750], [$this->seconds($near), $this->seconds($far)]);
+        self::assertSame([150, 3300], [$this->seconds($near), $this->seconds($far)]);
 
         $fleet = $this->fleet($ship);
         $this->move($fleet, $near);
-        self::assertSame(1125, $fleet->getArrivedAt()->getTimestamp() - $fleet->getDepartedAt()->getTimestamp());
+        self::assertSame(150, $fleet->getArrivedAt()->getTimestamp() - $fleet->getDepartedAt()->getTimestamp());
     }
 
     /** Alte Schiffe haben einen Antrieb gespeichert, er zählt nicht mehr. */
@@ -101,7 +101,7 @@ final class DriveTest extends IntegrationTestCase
 
         $this->move($fleet, $this->planet(0));
 
-        self::assertSame(1800, $fleet->getArrivedAt()->getTimestamp() - $fleet->getDepartedAt()->getTimestamp());
+        self::assertSame(240, $fleet->getArrivedAt()->getTimestamp() - $fleet->getDepartedAt()->getTimestamp());
     }
 
     /** @return iterable<string, array{list<string>, int}> */
@@ -161,7 +161,7 @@ final class DriveTest extends IntegrationTestCase
             array_column($flight->segments, 'kind'),
         );
         self::assertSame([$this->systems[0], $this->systems[1], $this->systems[3], $target], array_column($flight->segments, 'to'));
-        self::assertSame([9000, 21_600, 43_200, 9000], array_column($flight->segments, 'seconds'));
+        self::assertSame([1200, 2880, 5760, 1200], array_column($flight->segments, 'seconds'));
 
         $ship = $this->ship(ShipType::TRANSPORT_LARGE);
         $fleet = $this->fleet($ship);
@@ -199,11 +199,11 @@ final class DriveTest extends IntegrationTestCase
         [$near, $far] = [$this->planet(0), $this->planet(1)];
 
         $this->research(DriveService::SYSTEM_EFFICIENCY, 10);
-        self::assertSame([1050, [800]], $this->flight($near));
-        self::assertSame([10_500 + 21_600, [800, 1000, 800]], $this->flight($far));
+        self::assertSame([140, [800]], $this->flight($near));
+        self::assertSame([1400 + 2880, [800, 1000, 800]], $this->flight($far));
 
         $this->research(DriveService::INTERSTELLAR_EFFICIENCY, 5);
-        self::assertSame([10_500 + 13_886, [800, 920, 800]], $this->flight($far));
+        self::assertSame([1400 + 1851, [800, 920, 800]], $this->flight($far));
     }
 
     public function test_both_efficiency_researches_are_affordable_after_the_hyperdrive(): void
@@ -250,7 +250,7 @@ final class DriveTest extends IntegrationTestCase
         self::assertSame($expected, $fleet->getUsedSupplies($fleet->getArrivedAt()));
     }
 
-    /** Ein Flug von vorher behält seinen Satz je Flugtick: 19 Ticks zu 800 sind 16. */
+    /** Ein Flug von vorher behält seinen Satz: 18,4 Ticks zu 800 sind aufgerundet 15. */
     public function test_a_fleet_already_in_flight_keeps_its_rate(): void
     {
         $departed = $this->clock->now();
@@ -259,10 +259,10 @@ final class DriveTest extends IntegrationTestCase
         $fleet->setArrivedAt($departed->modify('+16577 seconds'));
         $fleet->setConsumptionPermille(800);
 
-        self::assertSame(16, $fleet->getUsedSupplies($fleet->getArrivedAt()));
+        self::assertSame(15, $fleet->getUsedSupplies($fleet->getArrivedAt()));
     }
 
-    /** Zu einem freien Planeten: 24 Ticks ohne Tempobonus, minus 20 % = 20, und je 10 zum und vom Rand: 40 je Richtung. */
+    /** Zu einem freien Planeten: 24 ohne Tempobonus, minus 20 % = 20, und je 10 zum und vom Rand: 40 je Richtung. */
     public function test_tank_way_home_and_arrival_use_the_same_values(): void
     {
         $this->research('ftl_hyperdrive');
@@ -275,7 +275,7 @@ final class DriveTest extends IntegrationTestCase
             $this->move($fleet, $target);
             self::fail('hin und zurück sind 80');
         } catch (InsufficientShipSuppliesException $e) {
-            self::assertSame([80, 40], [$e->ticks, $e->reserve]);
+            self::assertSame([80, 40], [$e->supplies, $e->reserve]);
         }
         $this->setTankStock(80);
         $this->move($fleet, $target);
@@ -290,7 +290,7 @@ final class DriveTest extends IntegrationTestCase
         self::assertSame(0, $ship->getTankTicks());
     }
 
-    /** Kolonieschiff: Sprung 18 000 s, verbraucht 35 (ohne Tempobonus) minus 20 % = 28. Die Wege am Rand je 12 857 s und 15. */
+    /** Kolonieschiff: Sprung 2400 s, verbraucht 35 (ohne Tempobonus) minus 20 % = 28. Die Wege am Rand je 1714 s und 15. */
     public function test_the_colony_preview_matches_the_flight(): void
     {
         $this->research('ftl_hyperdrive');
@@ -299,14 +299,14 @@ final class DriveTest extends IntegrationTestCase
         $ship = $this->ship(ShipType::COLONY_SHIP);
 
         $preview = self::getContainer()->get(ColonizePlanetCommandService::class)->preview($ship->getId(), $target->getId());
-        self::assertSame([43_714, 49, 58, null], [$preview->durationSeconds, $preview->ticks, $preview->supplies, $preview->blocker]);
+        self::assertSame([5829, 7, 58, null], [$preview->durationSeconds, $preview->ticks, $preview->supplies, $preview->blocker]);
 
         $fleet = $this->bus->dispatch(new ColonizePlanetCommand($ship->getId(), $target->getId()));
-        self::assertSame(43_714, $fleet->getArrivedAt()->getTimestamp() - $fleet->getDepartedAt()->getTimestamp());
+        self::assertSame(5829, $fleet->getArrivedAt()->getTimestamp() - $fleet->getDepartedAt()->getTimestamp());
         self::assertSame(58, $ship->getTankTicks());
 
-        // Abbruch nach 5 Ticks: hin und zurück je 5 zu 1,183, aufgerundet 6
-        $this->clock->advanceSeconds(4500);
+        // Abbruch nach 600 s: hin und zurück je 600/5829 von 58, aufgerundet 6
+        $this->clock->advanceSeconds(600);
         $this->bus->dispatch(new AbortColonyFlightCommand($this->player->getId(), $fleet->getId()));
         $this->arrive($fleet);
         self::assertSame(46, $ship->getTankTicks());
@@ -449,7 +449,7 @@ final class DriveTest extends IntegrationTestCase
         self::assertSame($this->home, $ship->getPlanet());
     }
 
-    /** Auch die Ablehnung nennt die neue Größe: klein neben groß, 4 Schritte Warp hin und zurück sind 248 Ticks. */
+    /** Auch die Ablehnung nennt die neue Größe: klein neben groß, 4 Schritte Warp hin und zurück sind 316. */
     public function test_a_flight_beyond_the_grown_tank_names_its_size(): void
     {
         $this->research('ftl_warp');
@@ -463,7 +463,7 @@ final class DriveTest extends IntegrationTestCase
             $this->move($fleet, $target);
             self::fail('Tank zu klein');
         } catch (FlightOutOfRangeException $e) {
-            self::assertStringContainsString('transport_small is only 144', $e->getMessage());
+            self::assertStringContainsString('tank of transport_small holds only 144', $e->getMessage());
         }
         self::assertSame($stock, $this->stock($this->home));
         self::assertSame(0, $small->getTankTicks());

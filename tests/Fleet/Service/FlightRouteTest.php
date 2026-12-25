@@ -49,13 +49,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * T-307: Flüge mit automatischen Zwischenstopps.
  *
- * Mit Hyperantrieb reicht ein Sprung 2 Schritte. Ein großer Transporter braucht für eine Etappe von 2 Schritten 72 000 s und
- * für die Wege zu und von den Rändern (T-333, mittlere Umlaufbahn) je 15 000 s: zusammen 102 000 s und 114 Ticks Vorrat. Sein
+ * Mit Hyperantrieb reicht ein Sprung 2 Schritte. Ein großer Transporter braucht für eine Etappe von 2 Schritten 9600 s und
+ * für die Wege zu und von den Rändern (T-333, mittlere Umlaufbahn) je 2000 s: zusammen 13 600 s und 114 Ticks Vorrat. Sein
  * Tank fasst 192, 4 Schritte am Stück brauchen 194.
  */
 final class FlightRouteTest extends IntegrationTestCase
 {
-    private const LEG = 102_000;
+    private const LEG = 13_600;
 
     private CommandBusInterface $bus;
     private AdjustableClock $clock;
@@ -285,8 +285,8 @@ final class FlightRouteTest extends IntegrationTestCase
         $route = $this->preview($fleet, $target);
 
         self::assertSame([$first, $second], $route->stops());
-        // 12 Schritte zu 6 h, Tempo 0,6, Warp 1,3, dazu sechsmal 15 000 s zu oder von einem Rand
-        self::assertSame(422_308, $route->seconds());
+        // 12 Schritte zu 48 min, Tempo 0,6, Warp 1,3, dazu sechsmal 2000 s zu oder von einem Rand
+        self::assertSame(56_308, $route->seconds());
     }
 
     /** 10 Schritte: über (5) ein Stopp, über (1), (5), (9) bis zu drei. Jeder Stopp kostet die Wege vom und zum Rand. */
@@ -302,7 +302,7 @@ final class FlightRouteTest extends IntegrationTestCase
         self::assertSame([$middle], $this->preview($fleet, $target)->stops());
     }
 
-    /** Tempo 0,7 mit Warp: 4 Schritte sind 94 945 s, die Wege zum und vom Rand je 12 857 s. */
+    /** Tempo 0,7 mit Warp: 4 Schritte sind 12 659 s, die Wege zum und vom Rand je 1714 s. */
     public function test_own_planets_on_the_way_are_no_stops_when_the_tank_reaches_the_target(): void
     {
         $this->research('ftl_warp');
@@ -315,7 +315,7 @@ final class FlightRouteTest extends IntegrationTestCase
         $preview = self::getContainer()->get(ColonizePlanetCommandService::class)->preview($ship->getId(), $target->getId());
 
         self::assertNull($preview->blocker);
-        self::assertSame([[], 120_659], [$preview->stops, $preview->durationSeconds]);
+        self::assertSame([[], 16_088], [$preview->stops, $preview->durationSeconds]);
     }
 
     // --- AC 4 (Vorschau und Wartegrund, Konsole: RouteConsoleTest) ----------------------------
@@ -330,7 +330,7 @@ final class FlightRouteTest extends IntegrationTestCase
         $route = $this->preview($fleet, $target);
 
         self::assertSame([$a, $b], $route->stops());
-        self::assertSame([3 * self::LEG, 342, 342], [$route->seconds(), $route->ticks(), $route->supplies()]);
+        self::assertSame([3 * self::LEG, 48, 342], [$route->seconds(), $route->ticks(), $route->supplies()]);
         self::assertTrue($fleet->isDocked());
         self::assertNull($fleet->getRouteDestination());
         self::assertSame([$stock, 0, $this->home], [$this->stock($this->home), $ship->getTankTicks(), $ship->getPlanet()]);
@@ -352,8 +352,8 @@ final class FlightRouteTest extends IntegrationTestCase
     /** @return iterable<string, array{int, bool}> Sekunden seit dem Start der Etappe, kehrt um */
     public static function abortTimes(): iterable
     {
-        yield 'kurz nach dem Start' => [10_000, true];
-        yield 'kurz vor dem Stopp' => [60_000, false];
+        yield 'kurz nach dem Start' => [1350, true];
+        yield 'kurz vor dem Stopp' => [8000, false];
     }
 
     #[DataProvider('abortTimes')]
@@ -373,7 +373,7 @@ final class FlightRouteTest extends IntegrationTestCase
         self::assertSame($back ? $after : self::LEG - $after, $fleet->getArrivedAt()->getTimestamp() - $this->clock->now()->getTimestamp());
         $this->arriveLeg($fleet);
         self::assertSame($end, $ship->getPlanet());
-        // 192 im Tank; zurück kosten 12 Ticks hin und 12 zurück, weiter die ganze Etappe.
+        // 192 im Tank; umkehren kostet je Weg 12 (1350 von 13 600 s, aufgerundet), weiter die ganze Etappe.
         self::assertSame($back ? 168 : 78, $ship->getTankTicks());
         $this->clock->advanceSeconds(7 * 86_400);
         $this->resolve();
@@ -384,8 +384,8 @@ final class FlightRouteTest extends IntegrationTestCase
     /** @return iterable<string, array{int, bool}> Sekunden, Start der Etappe verloren (sonst ihr Ziel) */
     public static function abortWithOneEnd(): iterable
     {
-        yield 'Ziel der Etappe verloren, spät' => [60_000, false];
-        yield 'Start der Etappe verloren, früh' => [10_000, true];
+        yield 'Ziel der Etappe verloren, spät' => [8000, false];
+        yield 'Start der Etappe verloren, früh' => [1350, true];
     }
 
     #[DataProvider('abortWithOneEnd')]
@@ -407,7 +407,7 @@ final class FlightRouteTest extends IntegrationTestCase
         [$a, , $target] = $this->chain();
         $fleet = $this->fleet($this->ship(ShipType::TRANSPORT_LARGE));
         $this->move($fleet, $target);
-        $this->clock->advanceSeconds(10_000);
+        $this->clock->advanceSeconds(1350);
         $this->lose($this->home);
         $this->lose($a);
 
@@ -592,7 +592,7 @@ final class FlightRouteTest extends IntegrationTestCase
         self::assertSame($a, $fleet->getTargetPlanet());
 
         if ($abort) {
-            $this->clock->advanceSeconds(60_000);
+            $this->clock->advanceSeconds(8000);
             $this->abort($fleet);
         }
         $this->arriveLeg($fleet);

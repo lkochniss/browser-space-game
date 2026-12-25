@@ -15,7 +15,17 @@ Flotten sind [[Raumschiff]]-Verbände, die sich durch ein [[Sonnensystem]] beweg
 
 ## Entfernungen
 
-Im eigenen System dauert ein Flug von Planet zu Planet etwa eine halbe Stunde. Zwischen Systemen zählt die Entfernung in Schritten: Jeder Schritt dauert 6 Stunden, geteilt durch das Tempo des langsamsten Schiffs. Bessere [[Antriebstechnologie]] macht alle Flüge schneller. Das nächste System liegt einen Schritt von der Heimat entfernt, die weiteren zwei, drei und vier.
+Im eigenen System dauert ein Flug von Planet zu Planet nur wenige Minuten. Zwischen Systemen zählt die Entfernung in Schritten: Jeder Schritt dauert 48 Minuten, geteilt durch das Tempo des langsamsten Schiffs. Bessere [[Antriebstechnologie]] macht alle Flüge schneller. Das nächste System liegt einen Schritt von der Heimat entfernt, die weiteren zwei, drei und vier.
+
+So lange dauert es mit den ersten Antrieben von der Heimat zu einem Planeten in der Mitte seines Systems:
+
+| Schiff | ein Schritt | zwei Schritte |
+|--------|-------------|---------------|
+| Kleiner Transporter | 1 h 10 min | 1 h 50 min |
+| Mittlerer Transporter | 1 h 33 min | 2 h 27 min |
+| Bergungsschiff | 1 h 45 min | 2 h 45 min |
+| Kolonieschiff | 2 h | 3 h 9 min |
+| Großer Transporter | 2 h 20 min | 3 h 40 min |
 
 ## Der Rand eines Systems
 
@@ -27,7 +37,7 @@ Der Sternenantrieb schadet Planeten. Er springt deshalb nur von Rand zu Rand. Ei
 
 Das gilt auch für dein Heimatsystem. Die Flotte fliegt alles von selbst durch. Vor dem Start siehst du jeden Abschnitt mit Dauer und Verbrauch.
 
-Wie weit es zum Rand ist, hängt vom Planeten ab: Äußere liegen nah am Rand, innere weit weg. Der Weg dauert 1 bis 4 Stunden, geteilt durch das Tempo der Flotte, vom Heimatplaneten 2 Stunden. Für denselben Planeten ist er immer gleich. Schneller machen ihn nur bessere Systemantriebe.
+Wie weit es zum Rand ist, hängt vom Planeten ab: Äußere liegen nah am Rand, innere weit weg. Der Weg dauert 8 bis 32 Minuten, geteilt durch das Tempo der Flotte, vom Heimatplaneten 16 Minuten. Für denselben Planeten ist er immer gleich. Schneller machen ihn nur bessere Systemantriebe.
 
 Jeder Sprung reicht so weit wie dein Antrieb: [[Hyperraum Antrieb]] zwei Schritte, [[Warp Antrieb]] vier, [[Sprungantrieb]] zehn. Weitere Ziele erreicht die Flotte in mehreren Sprüngen über Systeme dazwischen. Wie weit sie kommt, bestimmen ihre Vorräte.
 

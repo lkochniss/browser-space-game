@@ -15,7 +15,7 @@
         </span>
         {%- if showFleet and ship.fleetLabel is not null %}, in <a href="#fleet-{{ ship.fleetId }}" data-ship-fleet>{{ ship.fleetLabel }}</a>{% endif %}
     </span>
-    <span class="block text-sm text-muted">Tank: <span data-tank>{{ ship.tankTicks }}</span> von <span data-tank-capacity>{{ ship.tankCapacity }}</span> Ticks</span>
+    <span class="block text-sm text-muted">Tank: <span data-tank>{{ ship.tankTicks }}</span> von <span data-tank-capacity>{{ ship.tankCapacity }}</span> je Vorrat</span>
     <span class="block text-sm text-muted">
         Fracht: <span data-ship-cargo>
             {%- if ship.cargo is empty and ship.passengers == 0 -%}

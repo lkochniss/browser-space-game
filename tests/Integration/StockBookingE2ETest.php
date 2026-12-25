@@ -86,8 +86,7 @@ final class StockBookingE2ETest extends IntegrationTestCase
      */
     public static function fullTargets(): iterable
     {
-        // T-285: die Kolonie wächst bis zum Ausladen um 1
-        yield 'population cap' => [95, null, 4];
+        yield 'population cap' => [95, null, 5];
         // T-257: Menschen belegen kein Lager
         yield 'full storage' => [0, 0, 10];
         yield 'nothing fits' => [100, null, 0];

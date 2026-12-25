@@ -478,7 +478,7 @@ final class DemoSessionTest extends IntegrationTestCase
         $planet = $this->em->find(Planet::class, $planetId);
         // 5.000 Grundlager + 3 Stufen + HQ 25 + Eisenmine 250
         self::assertSame(8275, $planet->getStorageVolumeCapacity(StorageKind::BULK, new DateTimeImmutable()));
-        self::assertSame(2000, $planet->getStorageVolumeCapacity(StorageKind::WATER_TANK));
+        self::assertSame(2100, $planet->getStorageVolumeCapacity(StorageKind::WATER_TANK));
         // Vorgabe bei sechs Vorkommen (T-262), Uran nimmt nur 4 % (T-292)
         self::assertSame(16, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
         self::assertFalse($planet->hasCustomStorageLimit(ResourceType::IRON_ORE));

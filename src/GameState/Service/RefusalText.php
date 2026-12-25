@@ -196,8 +196,8 @@ readonly class RefusalText
     {
         return match (true) {
             $e instanceof Ship\InsufficientShipSuppliesException => sprintf(
-                'Die Vorräte der Schiffe reichen nicht für %s%s. Es fehlt: %s.%s',
-                self::ticks($e->ticks),
+                'Die Vorräte der Schiffe reichen nicht. Nötig sind je %d Wasser, Nahrung und Sauerstoff%s. Es fehlt: %s.%s',
+                $e->supplies,
                 $e->reserve > 0 ? sprintf(', davon %d für den Rückweg zu deinem nächsten Planeten', $e->reserve) : '',
                 self::amounts($e->missing),
                 $e->canRefuel && $e->reserve === 0 ? '' : ' Schiffe tanken nur auf deinen eigenen Planeten.',
@@ -208,11 +208,11 @@ readonly class RefusalText
                 self::amounts($e->missing),
             ),
             $e instanceof Ship\FlightOutOfRangeException => sprintf(
-                'Der Flug braucht Vorräte für %s%s, die Reichweite (%s) ist aber nur %s, und keiner deiner Planeten passt als Zwischenstopp.%s',
-                self::ticks($e->ticks),
+                'Der Flug braucht je %d Wasser, Nahrung und Sauerstoff%s, der Tank (%s) fasst aber nur je %d, und keiner deiner Planeten passt als Zwischenstopp.%s',
+                $e->supplies,
                 $e->reserve > 0 ? sprintf(', davon %d für den Rückweg, denn Schiffe tanken nur auf deinen eigenen Planeten', $e->reserve) : '',
                 $e->type->getLabel(),
-                self::ticks($e->range),
+                $e->capacity,
                 $e->missing === [] ? '' : sprintf(' Auch mit der Fracht der Transporter fehlt der Flotte: %s.', self::amounts($e->missing)),
             ),
             $e instanceof Fleet\JumpRangeExceededException => sprintf(
@@ -381,11 +381,6 @@ readonly class RefusalText
     private static function tooFewPeople(int $required, int $free): string
     {
         return sprintf('Zu wenig freie Bevölkerung: %d nötig, %d frei.', $required, $free);
-    }
-
-    private static function ticks(int $ticks): string
-    {
-        return $ticks === 1 ? '1 Tick' : sprintf('%d Ticks', $ticks);
     }
 
     /** @param array<string, int> $missing ResourceType-Wert => Menge */

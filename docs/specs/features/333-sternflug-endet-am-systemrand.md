@@ -120,3 +120,4 @@ Ein System mit innerem und äußerem Planeten
 - 2026-12-25 12:49 · base 451d02c
 - 2026-12-25 12:49 · Ready → In Progress · delivery started
 - 2026-12-25 13:20 · dev done: segments, rim as halt, colony tank 120; 1674 green; open: 2-step colony needs more than basic storage
+- 2026-12-25 13:35 · 2026-12-25 User: Grundlager 2000 -> 2100, damit ein Kolonieflug über 2 Schritte ohne Ausbau passt.

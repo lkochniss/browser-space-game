@@ -112,9 +112,9 @@ final class PlayerStatusServiceTest extends IntegrationTestCase
             $storages[$storage->kind->value] = [$storage->used, $storage->capacity];
         }
         self::assertSame([
-            StorageKind::WATER_TANK->value => [1950, 2000],
+            StorageKind::WATER_TANK->value => [1950, 2100],
             StorageKind::GAS_TANK->value => [90, 1000],
-            StorageKind::COLD_STORAGE->value => [2340, 2400],
+            StorageKind::COLD_STORAGE->value => [2340, 2520],
             // Basis 5000 + HQ 25 + Mine 250 + Depot im Ausbau mit alter Stufe 1 x 1000
             StorageKind::BULK->value => [3100, 6275],
             StorageKind::WAREHOUSE->value => [150, 2000],

@@ -25,7 +25,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'ships')]
 class Ship
 {
-    /** T-287: Was der Tank fasst, je Tick unterwegs wird von jedem 1 verbraucht. */
+    /** T-287: Was der Tank fasst, je Tick Bergung wird von jedem 1 verbraucht, im Flug nach `Fleet::getUsedSupplies()`. */
     public const TANK_RESOURCES = [ResourceType::WATER, ResourceType::FOOD, ResourceType::OXYGEN];
 
     /**
@@ -228,7 +228,7 @@ class Ship
         };
     }
 
-    /** T-287: So viele Ticks hält das Schiff mit dem jetzigen Tank bei vollem Verbrauch durch. */
+    /** T-287: So viel hat das Schiff von Wasser, Nahrung und Sauerstoff mindestens im Tank: Ticks, die es bergen kann. */
     public function getTankTicks(): int
     {
         return min($this->supplyWater, $this->supplyFood, $this->supplyOxygen);

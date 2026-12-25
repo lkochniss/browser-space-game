@@ -22,7 +22,7 @@ Bauzeit via `ShipCostConfig`; Cargo-Volume (T-178) via `ShipCargoVolumeConfig`.
 
 Kolonieschiff (`COLONY_SHIP`, T-321): 150 `IRON_BAR`, 50 Pop, 3600 s (60 min) Bauzeit.
 
-Kleiner Transporter (`TRANSPORT_SMALL`, T-329): 80 `IRON_BAR`, 15 Pop, 1800 s (30 min) Bauzeit, 200 m³ Laderaum, Reichweite 96 Ticks.
+Kleiner Transporter (`TRANSPORT_SMALL`, T-329): 80 `IRON_BAR`, 15 Pop, 1800 s (30 min) Bauzeit, 200 m³ Laderaum, Tank 96.
 Er ist damit günstiger und größer als vorher (150 Barren, 100 m³, 48 Ticks).
 
 ## Bauprozess (T-012)
@@ -113,8 +113,8 @@ Spielers (`DriveService::drivesOf()`), auch für schon gebaute Schiffe. Werte in
 **Effizienz:** je Antriebsart eine Forschung ohne Stufengrenze ([research.md](research.md#antriebs-tree-t-026)), Stufe `L`:
 
 - Tempo × (1 + L / (L + 4)), nie das Doppelte (T-301)
-- Verbrauch minus 40 % × L² / (L² + 100), auf ganze Promille abgerundet, nie 40 %. Gerechnet wird mit den Ticks, die der Flug ohne
-  den Tempobonus der Effizienz bräuchte (T-300), sonst sparte die Forschung doppelt. Antriebsstufen und Wurmloch verkürzen wie bisher
+- Verbrauch minus 40 % × L² / (L² + 100), auf ganze Promille abgerundet, nie 40 %. Gerechnet wird ohne
+  den Tempobonus der Effizienz (T-300), sonst sparte die Forschung doppelt. Antriebsstufen und Wurmloch verkürzen wie bisher
 
 | Stufe | 1 | 5 | 10 | 20 | 50 |
 |-------|---|---|----|----|----|
@@ -124,9 +124,9 @@ Spielers (`DriveService::drivesOf()`), auch für schon gebaute Schiffe. Werte in
 Je Flug auf ganze Einheiten aufgerundet, ein Flug kostet also mindestens 1 (`Drive`). Stufen über 1.000.000 rechnen wie diese.
 
 `FlightPlanner::flight()` liefert Dauer und Verbrauch als `FlightPlan`. Start, Heimweg-Reserve und Vorschau rechnen damit. Der
-Verbrauch je geflogenem Tick wird beim Start in `Fleet.consumptionPermille` festgehalten
-(`FlightPlan::permillePerFlownTick()`, kann über 1000 liegen): Forschung während des Flugs ändert weder Ankunft noch
-Verbrauch, Flüge von vor T-300 behalten ihren Satz. Beim Bergen bleibt es bei 1 je Tick.
+Verbrauch je Tick Flugzeit (900 s) wird beim Start in `Fleet.consumptionPermille` festgehalten
+(`FlightPlan::permillePerFlownTick()`, seit T-333 meist 7000 bis 9000, weil ein Flug weniger Ticks als Vorrat hat): Forschung während des Flugs ändert weder Ankunft noch
+Verbrauch, Flüge aus alten Spielständen behalten ihren Satz. Beim Bergen bleibt es bei 1 je Tick.
 
 **Sprungweite** (`FlightPlanner::assertInJumpRange()`, T-333), geprüft vor dem Tank, Ablehnung mit `JumpRangeExceededException`:
 - Sie gilt **je Sprung** von Rand zu Rand ([Abschnitte](fleets.md#abschnitte-und-systemrand-t-333)), nicht mehr ab einem eigenen Planeten.
@@ -140,8 +140,8 @@ Die Spalte `ships.propulsion` wird nicht mehr gelesen, sie bleibt für alte Spie
 
 ## Tank und Reichweite (T-287)
 
-Jedes Schiff hat einen Tank für Wasser, Nahrung und Sauerstoff, getrennt von der Fracht. Er fasst von jedem so viel,
-wie die Reichweite Ticks hat (`Drives::tankTicks()`): `ShipType::getRangeTicks()` mal Faktor des besten Sternenantriebs
+Jedes Schiff hat einen Tank für Wasser, Nahrung und Sauerstoff, getrennt von der Fracht. Er fasst von jedem so viel
+(`Drives::tankTicks()`, beim Bergen reicht das so viele Ticks): `ShipType::getRangeTicks()` mal Faktor des besten Sternenantriebs
 (`PropulsionType::getTankFactor()`, T-301), auch für schon gebaute Schiffe:
 
 | Schiff | bis Hyperraum-Antrieb | Warp (× 1,5) | Sprungantrieb (× 3) |
@@ -155,7 +155,8 @@ wie die Reichweite Ticks hat (`Drives::tankTicks()`): `ShipType::getRangeTicks()
 Transporter in der Flotte verlängern die Reichweite mit ihrer Fracht, nicht aber die Weite eines Sprungs
 ([Regeln](fleets.md#versorgung-durch-transporter-t-328)). Die Forschung füllt nichts auf. Getankt wird nur, was der Flug braucht (T-306), der größere Tank kostet also nichts extra.
 
-- **Verbrauch:** je Tick im Flug und beim Bergen 1 von jedem, im Flug mit [Effizienzforschung](#antriebe-t-295) weniger. Im Hafen und am Rand nichts, auch nicht an fremden Planeten.
+- **Verbrauch:** beim Bergen je Tick 1 von jedem. Im Flug zählt die Strecke, nicht die Zeit ([Tabelle](fleets.md#abschnitte-und-systemrand-t-333)),
+  mit [Effizienzforschung](#antriebe-t-295) weniger. Im Hafen und am Rand nichts, auch nicht an fremden Planeten.
   Kein Schiff stirbt an fehlender Versorgung
 - **Füllen:** nur beim Aufbruch (`MoveFleet`, `StartSalvage`) und nur aus dem Bestand eines Planeten des Besitzers. Fremde und
   freie Planeten und Ränder geben nichts ab. Aufgefüllt wird bis zum Bedarf (T-306), was schon im Tank ist, zählt:
@@ -173,8 +174,8 @@ Transporter in der Flotte verlängern die Reichweite mit ihrer Fracht, nicht abe
 - **Ablehnung** vor jeder Änderung: `FlightOutOfRangeException` (Flug braucht mehr, als der Tank eines Schiffs fasst und die Fracht
   der Transporter deckt; mit Fracht nennt sie auch die fehlende Menge) oder `InsufficientShipSuppliesException` (Tank, Bestand und
   Fracht decken den Flug nicht, nennt die fehlende Menge je Rohstoff). Bergen braucht mindestens 1 Tick im eigenen Tank
-- **Abbuchung:** ein Flug dauert `ceil(Dauer / 900 s)` Ticks und kostet `FlightPlan::supplies()`; bis zum Abbruch je geflogenem Tick anteilig (aufgerundet, `Fleet::getUsedSupplies()`), gebucht bei Ankunft, Umkehr oder Abbruch (`StockLedger::burnSupplies()`, erst Tank, dann Fracht der Transporter), unabhängig
-  davon, wie viele Welt-Ticks in die Flugzeit fallen. Ein Flug zwischen zwei Ticks kostet also 1. Die Konsole zieht den
+- **Abbuchung:** ein Flug dauert `ceil(Dauer / 900 s)` Ticks und kostet `FlightPlan::supplies()`; bis zum Abbruch anteilig nach geflogenen Sekunden (aufgerundet, `Fleet::getUsedSupplies()`), gebucht bei Ankunft, Umkehr oder Abbruch (`StockLedger::burnSupplies()`, erst Tank, dann Fracht der Transporter), unabhängig
+  davon, wie viele Welt-Ticks in die Flugzeit fallen. Kein Flug ist gratis. Die Konsole zieht den
   bisherigen Verbrauch in der Anzeige ab
 - **Bergen:** zählt nur den eigenen Tank, siehe [Salvage](#salvage-t-016). Ein Abflug beendet eine laufende Bergung
 - **Kolonisieren** tankt nur für die erste Etappe, siehe [Kolonisation](#kolonisation-t-014)
@@ -201,7 +202,7 @@ Transporter in der Flotte verlängern die Reichweite mit ihrer Fracht, nicht abe
   | `COLONY_SHIP` | 2 / 0 | 5 / 2 | 15 / 7 | 19 / 9 |
   | kleiner neben großem Transporter | 1 / 0 | 3 / 1 | 10 / 4 | 13 / 5 |
 
-  Die Sprungweite eines Antriebs erreicht damit jeder volle Tank einfach (Kolonieschiff mit Hyperraum-Antrieb: 115 von 120 Ticks).
+  Die Sprungweite eines Antriebs erreicht damit jeder volle Tank einfach (Kolonieschiff mit Hyperraum-Antrieb: 115 von 120).
   Ausnahme ist die gemischte Flotte, weil das langsamste Schiff (Tempo 0,6) den kleinen Tank des Transporters länger belastet:
   Ohne Fracht schafft sie weniger als vor T-333. Die Fracht der Transporter gleicht das aus
 - **Route über Zwischenstopps** (T-307): Liegt das Ziel außer Reichweite, plant das Spiel eine Route über eigene Planeten. An jedem Stopp
@@ -223,7 +224,7 @@ kürzester Flug zu einem eigenen Planeten, mit dem Tempo der Flotte; das gilt au
   über den Tank eines Schiffs hinausgeht, muss die Fracht tragen. Gilt auch für Routen und für den Weiterflug von dort
 - **Bergen** dort: Start nur mit Heimweg plus 1 Tick, die Arbeit endet, wenn nur noch der Heimweg im Tank ist
 - Ein Flug zu einem eigenen Planeten braucht nur den Hinflug. Fehlt dort etwas, kann ein anderes Schiff es bringen
-- Die Meldung nennt die Ticks für den Heimweg, der Status die Reserve je Schiff
+- Die Meldung nennt den Vorrat für den Heimweg, der Status die Reserve je Schiff
 - **Ziel geht im Flug verloren** (heute im Spiel nicht möglich, Planeten wechseln den Besitzer nicht): Das Schiff kommt an,
   niemand stirbt, der Rest bleibt im Tank. Weil beim Abflug der Rückweg mitgetankt wird, reicht er meist für den Heimweg.
   War der Bestand beim Abflug knapp, liegt es fest, bis ein eigener Planet nahe genug ist oder der Planet wieder dem Spieler gehört
@@ -337,8 +338,9 @@ zählt nicht:
 - **Lager zu klein** (T-320): Liegt die nötige Menge über dem ganzen Lager ihrer Art am Abflugplaneten
   (`Planet::getStorageCapacityQuantity()`, ohne die Grenze des Spielers), lehnt die Aktion ab. Die Ablehnung trägt
   dann `StorageTooSmall` je Rohstoff (Ziel, Bedarf, Fassungsvermögen). Mehr sammeln hilft nicht, es braucht ein Depot (Ausnahme: nach einem Abbruch liegen Vorräte noch an Bord). Das gilt
-  auch für nahe Ziele, weil der Tank aus demselben Bestand kommt: Entfernte Ziele brauchen unter Umständen ein Depot,
-  selbst für erdähnliche Kolonien. Web und Konsole zeigen den Text aus `RefusalText`
+  auch für nahe Ziele, weil der Tank aus demselben Bestand kommt: Ein Flug über 2 Schritte (höchstens 104
+  von der Heimat, 115 zwischen innersten Bahnen) zu einer Kolonie mit 1920 Vorräten passt ins Grundlager von 2100 (T-333). Wüsten, Ödland und
+  Vulkanwelten brauchen ein Depot. Web und Konsole zeigen den Text aus `RefusalText`
 - **Ohne Besuch** (T-320): Ohne Besuch beginnt der Mangel auf Wüsten-, Ödland- und Vulkanplaneten nach 148 bis 160 Ticks
   (37 bis 40 Stunden), auf den anderen Typen erst nach über 2 Tagen. Wer einmal am Tag hineinschaut, kommt rechtzeitig.
   Ursache: Der Vorrat rechnet mit Limit 100, der HUB hebt es auf 200
@@ -389,7 +391,7 @@ Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorr
 | `StopoverSuppliesMissingException` | Kolonieschiff-Start: an einem Stopp der schnellsten Route fehlt Tank oder Bestand, und keine andere versorgte Route existiert (T-317) |
 | `ColonyFlightAlreadyUnderwayException` | Ein eigenes Kolonieschiff fliegt schon zu diesem Planeten (T-294) |
 | `NoColonyFlightException` | Abbruch ohne eigenen Kolonieflug auf dem Hinweg (T-294) |
-| `FlightOutOfRangeException` | Flug länger als die Reichweite eines Schiffs (T-287) |
+| `FlightOutOfRangeException` | Flug braucht mehr, als der Tank eines Schiffs fasst (T-287) |
 | `InsufficientShipSuppliesException` | Tank, Bestand des eigenen Planeten und Fracht der Transporter decken Flug oder Bergung nicht (T-287, T-328) |
 | `InvalidFleetCompositionException` | Kolonisation: Begleiter unbrauchbar (unbekannt, kein Transporter `NOT_A_TRANSPORT`, im Bau, nicht angedockt, fremd, anderer Planet; T-328) |
 | `ShipAlreadyBoundException` | Kolonisation: Kolonieschiff oder Begleiter ist in einer Handelsroute |

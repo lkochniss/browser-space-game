@@ -62,20 +62,20 @@ final class RenewableProductionProcessorTest extends TestCase
 
     public function test_storage_cap_clamps_production(): void
     {
-        // T-257 Wassertank: 2000 m³, WATER_RECLAIMER trägt nichts bei.
-        // WATER multi=1.0. WATER=1995 (m³) → frei 5 m³ → 5 WATER addable.
-        $planet = $this->makePlanet(initialWater: 1995, waterReclaimerLevel: 5);
+        // T-257 Wassertank: 2100 m³, WATER_RECLAIMER trägt nichts bei.
+        // WATER multi=1.0. WATER=2095 (m³) → frei 5 m³ → 5 WATER addable.
+        $planet = $this->makePlanet(initialWater: 2095, waterReclaimerLevel: 5);
         $processor = new RenewableProductionProcessor(new RenewableProductionConfig());
         $processor->process($planet, new DateTimeImmutable('now'));
 
-        // 5 WATER addable bei 5 m³ frei → 1995 + 5 = 2000
-        self::assertSame(2000, $planet->getResource(ResourceType::WATER)->getAmount());
+        // 5 WATER addable bei 5 m³ frei → 2095 + 5 = 2100
+        self::assertSame(2100, $planet->getResource(ResourceType::WATER)->getAmount());
     }
 
     public function test_finished_warehouse_makes_room_for_production(): void
     {
         // T-236: ohne Depot nur 5 m³ frei, mit fertigem Depot passen alle 50 Wasser.
-        $planet = $this->makePlanet(initialWater: 1995, waterReclaimerLevel: 5);
+        $planet = $this->makePlanet(initialWater: 2095, waterReclaimerLevel: 5);
         $warehouse = Building::createNewBuilding(BuildingType::DEPOT, StorageKind::WATER_TANK);
         $warehouse->setFinishedAt(new DateTimeImmutable('-1 minute'));
         $planet->addBuilding($warehouse);
@@ -83,7 +83,7 @@ final class RenewableProductionProcessorTest extends TestCase
         $processor = new RenewableProductionProcessor(new RenewableProductionConfig());
         $processor->process($planet, new DateTimeImmutable('now'));
 
-        self::assertSame(2045, $planet->getResource(ResourceType::WATER)->getAmount());
+        self::assertSame(2145, $planet->getResource(ResourceType::WATER)->getAmount());
     }
 
     public function test_agri_dome_produces_food(): void

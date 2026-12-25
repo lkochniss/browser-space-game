@@ -143,12 +143,12 @@ final class StoragePerKindTest extends TestCase
     {
         $planet = $this->planetWith(BuildingType::WATER_RECLAIMER, BuildingType::AGRI_DOME);
         $planet->setStorageLimitPercent(ResourceType::WATER, 50);
-        $this->stock($planet, ResourceType::WATER, 995);
+        $this->stock($planet, ResourceType::WATER, 1045);
         $this->stock($planet, ResourceType::FOOD, 0);
 
         (new RenewableProductionProcessor(new RenewableProductionConfig()))->process($planet, $this->now());
 
-        self::assertSame(1000, $this->amount($planet, ResourceType::WATER));
+        self::assertSame(1050, $this->amount($planet, ResourceType::WATER));
         // Die Grenze gilt nur für den einen Rohstoff
         self::assertSame(12, $this->amount($planet, ResourceType::FOOD));
     }

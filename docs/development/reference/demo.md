@@ -244,7 +244,7 @@ und Kolonieflüge abbrechen. Dieselben Commands wie die Konsole, die Vorschau li
   - 900 IRON_ORE, 300 COAL, 200 COPPER_ORE, 200 SILICON, 100 IRON_BAR: reicht für die drei Versorger, das Labor und HQ L2
   - 300 Sauerstoff für den Tank der ersten Schiffe. Wasser und Nahrung kommen aus dem Claim (je 1.950, T-305)
 - Es passt je Lagerart ins Grundlager (T-257): 3.100 von 5.000 m³ Schüttgut, 150 von 2.000 m³ Lagerhaus,
-  Wasser 1.950 von 2.000 m³, Nahrung 2.340 von 2.400 m³, Sauerstoff 90 von 1.000 m³. Die Demo füllt nur auf die
+  Wasser 1.950 von 2.100 m³, Nahrung 2.340 von 2.520 m³, Sauerstoff 90 von 1.000 m³. Die Demo füllt nur auf die
   genannten Werte auf, die 600 Eisenerz aus dem Claim zählen in den 900 mit
 - Die Eisen-Grenze von 35 % (923) kommt seit T-318 aus dem Claim (vorher nur Demo, T-308): die 900 passen hinein,
   die Eisenmine füllt bis 923 und pausiert dann. Die Grenzen der Vorkommen summieren sich auf über 100 %
@@ -273,7 +273,7 @@ und Kolonieflüge abbrechen. Dieselben Commands wie die Konsole, die Vorschau li
 | Upgrade Building | `UpgradeBuildingCommand`, beim Depot mit Frage nach der Lagerart (T-257) |
 | Build Ship | `BuildShipCommand` mit Shipyard-Pre-Check |
 | Build Probe | `BuildProbeCommand` mit Probe-Lab-Pre-Check |
-| Create/Move/Disband Fleet | `Create/Move/DisbandFleetCommand`. Status zeigt je Schiff, auch unterwegs, Tank und Reichweite in Ticks. Move fragt, ob der Tank ganz gefüllt werden soll (Vorgabe nein, T-306). Liegt das Ziel außer Reichweite, zeigt Move vor dem Start Stopps, Dauer und Verbrauch (`MoveFleetCommandService::preview()`, samt Anteil aus der Fracht der Transporter, T-328) und fragt, ob der Flug über die Stopps starten soll (T-307). Status zeigt die laufende Etappe bzw. den Grund des Wartens. Ziele sind auch die Ränder ("rim of …"), Move listet vor dem Start alle Abschnitte mit Dauer und Verbrauch (T-333) |
+| Create/Move/Disband Fleet | `Create/Move/DisbandFleetCommand`. Status zeigt je Schiff, auch unterwegs, Inhalt und Größe des Tanks (`tank 62 of 120`). Move fragt, ob der Tank ganz gefüllt werden soll (Vorgabe nein, T-306). Liegt das Ziel außer Reichweite, zeigt Move vor dem Start Stopps, Dauer und Verbrauch (`MoveFleetCommandService::preview()`, samt Anteil aus der Fracht der Transporter, T-328) und fragt, ob der Flug über die Stopps starten soll (T-307). Status zeigt die laufende Etappe bzw. den Grund des Wartens. Ziele sind auch die Ränder ("rim of …"), Move listet vor dem Start alle Abschnitte mit Dauer und Verbrauch (T-333) |
 | Abort Flight (T-307) | `AbortFlightCommand`: listet Flotten mit Route sowie am oder auf dem Weg zum oder vom Rand (T-333), Ziel je Eintrag. Ohne solche Flotte Hinweis auf Abort Colony Flight. Ergebnis: Flotte bleibt am Start, oder erreicht den nächsten eigenen Planeten. Siehe [Zwischenstopps](fleets.md#abbruch-t-307) |
 | Load/Unload Cargo | `Load/UnloadCargoCommand` |
 | Start/Stop Salvage | `Start/StopSalvageCommand` (polymorph: Asteroid + Debris) |

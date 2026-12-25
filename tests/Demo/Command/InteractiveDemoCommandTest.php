@@ -266,7 +266,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $output = $this->play($logger, ['Status', 'Build Building', 'depot', 'water_tank', 'Status', 'Quit']);
 
         self::assertStringContainsString(
-            'Lager: Wassertank 1950/2000 m³, Gasbehälter 90/1000 m³, Kühllager 2340/2400 m³, Schüttgutlager 3100/5275 m³, Lagerhaus 150/2000 m³',
+            'Lager: Wassertank 1950/2100 m³, Gasbehälter 90/1000 m³, Kühllager 2340/2520 m³, Schüttgutlager 3100/5275 m³, Lagerhaus 150/2000 m³',
             $output,
         );
         self::assertStringContainsString('Lagerart (+1000 m³)', $output);
@@ -288,7 +288,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $output = $this->play($logger, ['Upgrade Building', $label, 'gas_tank', 'Status', 'Quit']);
 
         self::assertStringContainsString('Lagerart (+1000 m³)', $output);
-        self::assertStringContainsString('Wassertank 1950/3000 m³', $output);
+        self::assertStringContainsString('Wassertank 1950/3100 m³', $output);
         self::assertStringContainsString('depot L2 [Wassertank, Gasbehälter] (building)', $output);
         self::assertStringNotContainsString('[ERROR]', $output);
         $this->em->clear();
@@ -367,16 +367,16 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
 
         $output = $this->play(
             new DemoActionLogger($this->tmpDir),
-            ['Status', 'Tick Forward (advance time)', '+15min', 'Status', 'Tick Forward (advance time)', '+15min', 'Status', 'Quit'],
+            ['Status', 'Tick Forward (advance time)', 'custom seconds', '100', 'Status', 'Tick Forward (advance time)', '+15min', 'Status', 'Quit'],
         );
 
         self::assertStringNotContainsString('Log-write failed', $output);
-        self::assertStringContainsString(sprintf('transport_large %s (cargo 0/0 m³, tank 0 ticks, range 192 ticks)', $docked->getId()), $output);
-        self::assertStringContainsString('[no refuelling here, 2 ticks kept for the way home]', $output);
-        // Start, nach einem Tick, nach der Ankunft am freien Planeten (weiter gelistet)
+        self::assertStringContainsString(sprintf('transport_large %s (cargo 0/0 m³, tank 0 of 192)', $docked->getId()), $output);
+        self::assertStringContainsString('[no refuelling here, 2 of each supply kept for the way home]', $output);
+        // Start, nach der halben Flugzeit (200 s), nach der Ankunft am freien Planeten (weiter gelistet)
         foreach ([4, 3, 2] as $ticks) {
             self::assertStringContainsString(
-                sprintf('transport_small %s (cargo 0/0 m³, tank %d ticks, range 96 ticks)', $flying->getId(), $ticks),
+                sprintf('transport_small %s (cargo 0/0 m³, tank %d of 96)', $flying->getId(), $ticks),
                 $output,
             );
         }
@@ -478,7 +478,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
 
         self::assertStringContainsString('— home', $output);
         self::assertStringContainsString('No colony ship on its way', $output);
-        self::assertStringContainsString('flight 0 h 42 min, 3 ticks', $output);
+        self::assertStringContainsString('flight 0 h 05 min, 1 tick,', $output);
         self::assertStringContainsString('no flight [not possible: Inter-System-Reise gesperrt', $output);
         self::assertStringContainsString('will found a colony on ' . $targetId, $output);
         self::assertStringContainsString('[colony supplies water=', $output);

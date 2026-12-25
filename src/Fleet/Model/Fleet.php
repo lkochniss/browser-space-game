@@ -46,7 +46,7 @@ class Fleet
 
     /**
      * T-295: Verbrauch des letzten Flugs je geflogenem Tick in Promille, festgelegt beim Start: Forschung während
-     * des Flugs ändert nichts mehr. T-300: Mit Effizienz kann er über 1000 liegen, der Flug hat dann weniger Ticks.
+     * des Flugs ändert nichts mehr. T-300, T-333: Er liegt meist weit über 1000, der Flug hat weniger Ticks als Vorrat.
      * NULL bei Flügen von vorher, dann gilt der volle Verbrauch.
      */
     #[ORM\Column(name: 'consumption_permille', type: 'integer', nullable: true)]
@@ -278,26 +278,18 @@ class Fleet
     }
 
     /**
-     * T-287: Ticks, die der Flug bis zu dieser Zeit gedauert hat. Angebrochene zählen voll, sonst wären
-     * kurze Flüge zwischen zwei Ticks gratis.
+     * T-295: Was der Flug bis zu dieser Zeit aus jedem Tank verbraucht hat, nach geflogenen Sekunden und aufgerundet: so ist kein
+     * Flug gratis, und wer gleich umkehrt, bezahlt nicht einen ganzen Tick (T-333).
      */
-    public function getFlownTicks(DateTimeImmutable $until): int
+    public function getUsedSupplies(DateTimeImmutable $until): int
     {
         if ($this->departedAt === null) {
             return 0;
         }
-        $end = $until->getTimestamp();
-        if ($this->arrivedAt !== null) {
-            $end = min($end, $this->arrivedAt->getTimestamp());
-        }
+        $end = min($until->getTimestamp(), $this->arrivedAt?->getTimestamp() ?? PHP_INT_MAX);
+        $seconds = max(0, $end - $this->departedAt->getTimestamp());
 
-        return TickLength::ticksFor($end - $this->departedAt->getTimestamp());
-    }
-
-    /** T-295: Was der Flug bis zu dieser Zeit aus jedem Tank verbraucht hat. */
-    public function getUsedSupplies(DateTimeImmutable $until): int
-    {
-        return Drive::suppliesFor($this->getFlownTicks($until), $this->consumptionPermille ?? Drive::FULL_CONSUMPTION);
+        return (int) ceil($seconds * ($this->consumptionPermille ?? Drive::FULL_CONSUMPTION) / (TickLength::SECONDS * Drive::FULL_CONSUMPTION));
     }
 
     /**

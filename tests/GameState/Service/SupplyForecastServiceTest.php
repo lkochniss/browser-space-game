@@ -137,7 +137,7 @@ final class SupplyForecastServiceTest extends IntegrationTestCase
     }
 
     /**
-     * Wüste, 170 Einwohner: Bedarf 26, Ertrag 40, aber die Grenze 1 % fasst nur 20.
+     * Wüste, 170 Einwohner: Bedarf 26, Ertrag 40, aber die Grenze 1 % fasst nur 21.
      */
     public function test_storage_limit_below_demand_warns_with_zero_ticks(): void
     {
@@ -146,7 +146,7 @@ final class SupplyForecastServiceTest extends IntegrationTestCase
         ]);
         $planet->setStorageLimitPercent(ResourceType::WATER, 1);
         $this->em->flush();
-        self::assertSame(20, $planet->getStorageLimitQuantity(ResourceType::WATER, $this->now));
+        self::assertSame(21, $planet->getStorageLimitQuantity(ResourceType::WATER, $this->now));
 
         self::assertSame(['water' => [0, false]], $this->warnings($planet));
     }

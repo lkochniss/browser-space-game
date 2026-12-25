@@ -521,7 +521,7 @@ class InteractiveDemoCommand extends Command
             }
             try {
                 $reserve = $this->flightPlanner->reserveOf($ship);
-                $extra .= $reserve > 0 ? sprintf(' [no refuelling here, %d ticks kept for the way home]', $reserve) : '';
+                $extra .= $reserve > 0 ? sprintf(' [no refuelling here, %d of each supply kept for the way home]', $reserve) : '';
             } catch (InterSystemTravelLockedException) {
                 $extra .= ' [no way home without ftl_hyperdrive]';
             }
@@ -535,7 +535,7 @@ class InteractiveDemoCommand extends Command
             // Abgebucht wird bei der Ankunft, angezeigt wird der Stand von jetzt.
             $used = $fleet?->isInTransit() === true ? $fleet->getUsedSupplies($now) : 0;
             $shipLines[] = sprintf(
-                '  %s %s (cargo %d/%d m³, tank %d ticks, range %d ticks)%s',
+                '  %s %s (cargo %d/%d m³, tank %d of %d)%s',
                 $ship->getType()->value,
                 $ship->getId(),
                 FleetSupplies::cargoAt($ship, $now)->usedVolume(),
@@ -1222,9 +1222,9 @@ class InteractiveDemoCommand extends Command
         $route = $this->movement->preview($fleet->getId(), $target);
         $stops = $route->stops();
         $io->text(sprintf(
-            'Flight: %s, %d ticks, uses %d water, food and oxygen each per ship.',
+            'Flight: %s, %s, uses %d water, food and oxygen each per ship.',
             $this->durationLabel($route->seconds()),
-            $route->ticks(),
+            self::ticks($route->ticks()),
             $route->supplies(),
         ) . $this->cargoLabel(' From the cargo of the transports for the whole fleet', $route->cargoUse)
             . $this->cargoLabel(' Cargo kept for the way home', $route->cargoHome));
@@ -1528,7 +1528,7 @@ class InteractiveDemoCommand extends Command
                 $p->getType()->value,
                 $preview->durationSeconds === null
                     ? 'no flight'
-                    : sprintf('flight %s, %d ticks, uses %d water, food and oxygen each', $this->durationLabel($preview->durationSeconds), $preview->ticks, $preview->supplies),
+                    : sprintf('flight %s, %s, uses %d water, food and oxygen each', $this->durationLabel($preview->durationSeconds), self::ticks($preview->ticks), $preview->supplies),
                 $preview->segments === [] ? '' : sprintf(' (%s)', implode('; ', array_map($this->segmentLabel(...), $preview->segments))),
                 $preview->stops === [] ? '' : sprintf(' via %s', $this->planetList($preview->stops)),
                 $this->cargoLabel(', from the cargo of the transports', $preview->cargoUse),
@@ -1626,6 +1626,11 @@ class InteractiveDemoCommand extends Command
         }
 
         return '';
+    }
+
+    private static function ticks(int $ticks): string
+    {
+        return sprintf($ticks === 1 ? '%d tick' : '%d ticks', $ticks);
     }
 
     private function tickForward(SymfonyStyle $io, Player $player): bool

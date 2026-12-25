@@ -1,12 +1,12 @@
 Das Koloschiff ist ein [[Raumschiff]] und ermöglicht es einen [[Planet]]en zu besiedeln.
 
-Das Schiff fliegt wirklich hin. Im eigenen [[Sonnensystem]] dauert das mit dem ersten Antrieb etwa 43 Minuten, in andere Systeme fliegt es erst zum Rand, springt (gut 8,5 Stunden je Schritt) und fliegt dann zum Planeten. Die beiden Wege am Rand dauern je nach Planet etwa 1,5 bis 6 Stunden, siehe [[Flotte]]. Bessere [[Antriebstechnologie]] verkürzt das. Für andere Systeme brauchst du den [[Hyperraum Antrieb]]. Flugzeit und Verbrauch stehen vor dem Start dabei, und falls der Flug nicht geht, auch der Grund. Die Kolonie entsteht bei der Ankunft.
+Das Schiff fliegt wirklich hin. Im eigenen [[Sonnensystem]] dauert das mit dem ersten Antrieb knapp 6 Minuten, in andere Systeme fliegt es erst zum Rand, springt (gut eine Stunde je Schritt) und fliegt dann zum Planeten. Die beiden Wege am Rand dauern je nach Planet zusammen etwa 25 bis 90 Minuten, siehe [[Flotte]]. Ins Nachbarsystem sind es von der Heimat etwa 2 Stunden. Bessere [[Antriebstechnologie]] verkürzt das. Für andere Systeme brauchst du den [[Hyperraum Antrieb]]. Flugzeit und Verbrauch stehen vor dem Start dabei, und falls der Flug nicht geht, auch der Grund. Die Kolonie entsteht bei der Ankunft.
 
 Die Besatzung und alle Passagiere verlassen dann ihren Heimatplaneten und werden zur ersten [[Bevölkerung]] der Kolonie. Das Schiff wird dabei verbraucht.
 
 Der Bau kostet 150 [[Eisenbarren]] und 50 [[Bevölkerung]] und dauert 60 Minuten, also 4 [[Tick]]s.
 
-Die Siedler nehmen [[Wasser]] und [[Nahrung]] für zwei Tage (192 [[Tick]]s) aus dem Lager des Planeten mit, von dem das Schiff abfliegt. Je nach Art des Zielplaneten sind das 960 bis 3072 Wasser und 1920 bis 3072 Nahrung. Passt diese Menge nicht in das Lager der Art auf deinem Abflugplaneten, startet das Schiff nicht. Dann brauchst du ein Depot dieser Art, mehr sammeln reicht nicht. Das gilt auch für nahe Ziele, weil der Tank aus demselben Vorrat kommt.
+Die Siedler nehmen [[Wasser]] und [[Nahrung]] für zwei Tage (192 [[Tick]]s) aus dem Lager des Planeten mit, von dem das Schiff abfliegt. Je nach Art des Zielplaneten sind das 960 bis 3072 Wasser und 1920 bis 3072 Nahrung. Passt diese Menge nicht in das Lager der Art auf deinem Abflugplaneten, startet das Schiff nicht. Dann brauchst du ein Depot dieser Art, mehr sammeln reicht nicht. Das gilt auch für nahe Ziele, weil der Tank aus demselben Vorrat kommt. Für Ziele, die 1920 Wasser und Nahrung brauchen, reicht das Lager ohne Depot bis zwei Schritte weit.
 
 Dazu kommt das Baumaterial für einen [[Hub]], einen Wasseraufbereiter und eine Agrarkuppel: 250 [[Eisenerz]] und 25 [[Kohle]]. Zusätzlich reisen 50 Eisenerz für die erste Eisenmine mit, auf Eis- und Ozeanwelten weitere 100, auf Gasriesen 200, auf Wüstenwelten 400. Insgesamt sind das 300 bis 700 Eisenerz. Für mehr als 400 musst du dort die Lagergrenze für Eisenerz anheben. Fehlt etwas, startet das Schiff nicht.
 

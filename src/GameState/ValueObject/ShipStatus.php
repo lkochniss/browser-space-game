@@ -11,7 +11,7 @@ final readonly class ShipStatus
 {
     /**
      * @param int|null    $remainingSeconds  Restzeit, solange das Schiff gebaut wird
-     * @param int         $tankTicks         Ticks, die der Tank noch reicht, im Flug schon ohne den bisherigen Verbrauch
+     * @param int         $tankTicks         Vorrat im Tank je Wasser, Nahrung und Sauerstoff, im Flug schon ohne den bisherigen Verbrauch
      * @param string|null $salvagingResource Rohstoff, der gerade geborgen wird
      * @param string|null $location          Liegeplatz, NULL im Flug
      * @param string|null $fleetId           Flotte des Schiffs

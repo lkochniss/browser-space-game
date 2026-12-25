@@ -675,7 +675,7 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
 
         // T-294: unterwegs gehört der Planet noch niemandem
         self::assertCount(1, $this->reload($player)->getPlanets());
-        $this->tick($player, 3);
+        $this->tick($player, 1);
 
         self::assertCount(2, $this->reload($player)->getPlanets());
         $colony = $this->em->find(Planet::class, $targetId);

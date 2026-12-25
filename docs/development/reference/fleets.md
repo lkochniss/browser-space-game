@@ -23,24 +23,41 @@ Start, Ziel und Endziel sind ein Planet **oder ein Sonnensystem, das dann für s
 
 Ein Flug ist eine Liste von Abschnitten (`FlightPlan::$segments`, `FlightSegment`), siehe [ADR](../adr/index.md):
 
-| `FlightSegmentKind` | Strecke | Antrieb | Grundzeit |
-|---------------------|---------|---------|-----------|
-| `IN_SYSTEM` | Planet zu Planet im selben System | System | 30 min |
-| `TO_RIM` | Planet zum Rand seines Systems | System | nach Umlaufbahn |
-| `JUMP` | Rand zu Rand, je Sprung in [Sprungweite](ships.md#antriebe-t-295) | Stern | 6 h je Schritt |
-| `TO_PLANET` | Rand zum Planeten | System | nach Umlaufbahn |
+| `FlightSegmentKind` | Strecke | Antrieb | Vorrat | Grundzeit |
+|---------------------|---------|---------|--------|-----------|
+| `IN_SYSTEM` | Planet zu Planet im selben System | System | 2 | 4 min |
+| `TO_RIM` | Planet zum Rand seines Systems | System | 4 bis 16 | 8 bis 32 min, nach Umlaufbahn |
+| `JUMP` | Rand zu Rand, je Sprung in [Sprungweite](ships.md#antriebe-t-295) | Stern | 24 je Schritt | 48 min je Schritt |
+| `TO_PLANET` | Rand zum Planeten | System | 4 bis 16 | 8 bis 32 min, nach Umlaufbahn |
 
 - Planet in ein anderes System: `TO_RIM`, ein oder mehrere `JUMP`, `TO_PLANET`, auch im Heimatsystem. Die Flotte fliegt durch, ohne an
   den Rändern zu halten. Flüge zwischen Planeten desselben Systems bleiben `IN_SYSTEM`
-- Grundzeit zum Rand (`FleetMovementConfig::getRimSeconds()`): `4 + 2 × (7 − Bahn)` Ticks, also 4 (Bahn 7, außen) bis 16 Ticks
-  (Bahn 1, innen), geteilt durch Tempo × Systemantrieb. Sternenantriebe ändern sie nicht. [Umlaufbahn](planets.md#umlaufbahn-t-333)
-- Dauer und Verbrauch werden je Abschnitt gerundet, der Verbrauch je Abschnitt auf ganze Einheiten aufgerundet
+- **Vorrat und Zeit** (`FleetMovementConfig`): Die Länge eines Abschnitts steht als Vorrat bei Tempo 1 da, die Dauer folgt daraus mit
+  einer einzigen Konstante, `SECONDS_PER_SUPPLY = 120`. Wer Flüge schneller oder langsamer machen will, ändert nur sie: Verbrauch,
+  Reichweite und Tanks bleiben gleich. Beides wird durch Tempo × Antrieb geteilt. Ein Flug dauert mindestens 60 s
+- Vorrat zum Rand (`getRimSupplies()`): `4 + 2 × (7 − Bahn)`, also 4 (Bahn 7, außen) bis 16 (Bahn 1, innen). Sternenantriebe ändern sie nicht. [Umlaufbahn](planets.md#umlaufbahn-t-333)
+- Der Verbrauch wird je Abschnitt auf ganze Einheiten aufgerundet, die Dauer erst am Ende auf ganze Sekunden gerundet
 - Ohne Sternenantrieb ist nur der Rand des eigenen Systems erreichbar (Planet zu Rand hat keinen Sprung)
 - **Halt am Rand:** Ist das Ziel ein System, endet der Flug dort (`DOCKED`, Schiffe ohne `planet`, `isAtRim()`). Dort wird nichts
   verbraucht, nicht getankt und nicht versorgt. Von dort geht es mit `MoveFleetCommand` weiter, die Sprungweite zählt neu je Sprung.
   Ein Flug zu einem Rand braucht wie zu jedem nicht eigenen Ziel den [Heimweg](ships.md#heimweg)
 - **Weg vom Rand:** `AbortFlightCommand` führt zum nächsten eigenen Planeten, auch mit leerem Tank ([Abbruch](#abbruch-t-307))
-- **Laufende Flüge** aus alten Spielständen behalten Ziel und Ankunft
+- **Laufende Flüge** aus alten Spielständen behalten Ziel, Ankunft und Verbrauchssatz
+
+**Flugdauer** von der Heimat (Bahn 5) mit Hyperraum- und Wasserstoffantrieb, ohne Effizienz. Zelle: h:min / Vorrat je Schiff:
+
+| Schiff (Tempo) | im System | 1 Schritt, Bahn 7 | Bahn 4 | Bahn 1 | 2 Schritte, Bahn 7 | Bahn 4 | Bahn 1 |
+|----------------|-----------|-------------------|--------|--------|--------------------|--------|--------|
+| `GENERIC` (1,0) | 0:04 / 2 | 1:12 / 36 | 1:24 / 42 | 1:36 / 48 | 2:00 / 60 | 2:12 / 66 | 2:24 / 72 |
+| `COLONY_SHIP` (0,7) | 0:06 / 3 | 1:43 / 53 | **2:00 / 62** | 2:17 / 70 | 2:51 / 87 | 3:09 / 96 | 3:26 / 104 |
+| `TRANSPORT_SMALL` (1,2) | 0:03 / 2 | 1:00 / 31 | 1:10 / 36 | 1:20 / 41 | 1:40 / 51 | 1:50 / 56 | 2:00 / 61 |
+| `TRANSPORT_MEDIUM` (0,9) | 0:04 / 3 | 1:20 / 41 | 1:33 / 48 | 1:47 / 54 | 2:13 / 68 | 2:27 / 75 | 2:40 / 81 |
+| `TRANSPORT_LARGE` (0,6) | 0:07 / 4 | 2:00 / 61 | 2:20 / 71 | 2:40 / 81 | 3:20 / 101 | 3:40 / 111 | 4:00 / 121 |
+| `SALVAGE` (0,8) | 0:05 / 3 | 1:30 / 45 | 1:45 / 53 | 2:00 / 60 | 2:30 / 75 | 2:45 / 83 | 3:00 / 90 |
+
+Verbucht wird die Ankunft im nächsten Welt-Tick, ein Flug im System also nach höchstens einem Tick. Eine Handelsroute
+braucht je Strecke mindestens 2 Ticks (ankommen, dann ausladen und starten). Vorrat je Strecke bleibt gleich, weitere Routen fahren aber öfter
+und verbrauchen damit je Tag mehr als vor T-333.
 
 Eine Route mit Zwischenstopps (T-307) liegt quer dazu als eigene Zustandsachse auf der Flotte: `routeDestination` (Endziel), `routeLeg`,
 `routeLegs`, `routeFullTank`. Sie ist nur gesetzt, solange die Route läuft:

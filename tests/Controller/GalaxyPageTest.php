@@ -150,9 +150,9 @@ final class GalaxyPageTest extends WebTestCase
         self::assertResponseIsSuccessful();
         $preview = $crawler->filter(sprintf('[data-colony-preview="%s"]', $ship));
         self::assertStringContainsString($this->shortId($this->desertId), $preview->filter('[data-target]')->text());
-        // 2 Schritte und die Wege zu und von den Rändern (T-333): 17 h / 0,7.
-        self::assertSame('24 h 17 min 8 s', $preview->filter('[data-duration]')->text());
-        self::assertSame('98', $preview->filter('[data-ticks]')->text());
+        // 2 Schritte und die Wege zu und von den Rändern (T-333): 2 h 16 min / 0,7.
+        self::assertSame('3 h 14 min 17 s', $preview->filter('[data-duration]')->text());
+        self::assertSame('13', $preview->filter('[data-ticks]')->text());
         self::assertSame('99', $preview->filter('[data-supplies]')->text());
         self::assertCount(0, $preview->filter('[data-stops]'));
         // Wüstenwelt: 1,5-facher Verbrauch (je Tick aufgerundet) und 400 Eisen mehr als eine Erdähnliche (1920/1920/300/25).
@@ -163,7 +163,7 @@ final class GalaxyPageTest extends WebTestCase
 
         self::assertResponseRedirects('/galaxy', 303);
         $crawler = $this->client->followRedirect();
-        self::assertStringContainsString('Ankunft und Gründung in 24 h 17 min 8 s.', $crawler->filter('[data-flash="success"]')->text());
+        self::assertStringContainsString('Ankunft und Gründung in 3 h 14 min 17 s.', $crawler->filter('[data-flash="success"]')->text());
         $fleet = $this->onlyFleet();
         self::assertSame(ColonyFlight::OUTBOUND, $fleet->getColonyFlight());
         self::assertSame($this->desertId, (string) $fleet->getTargetPlanet()?->getId());
@@ -184,12 +184,12 @@ final class GalaxyPageTest extends WebTestCase
         $stops = $crawler->filter('[data-stops] li')->each(static fn (Crawler $li): string => $li->text());
         self::assertCount(1, $stops);
         self::assertStringContainsString($this->shortId($stop), $stops[0]);
-        self::assertSame('196', $crawler->filter('[data-ticks]')->text());
+        self::assertSame('26', $crawler->filter('[data-ticks]')->text());
         self::assertSame($before, $this->snapshot());
 
         $this->client->submit($crawler->filter('[data-confirm]')->form());
 
-        self::assertStringContainsString('Erster Zwischenstopp in 24 h 17 min 8 s.', $this->client->followRedirect()->filter('[data-flash="success"]')->text());
+        self::assertStringContainsString('Erster Zwischenstopp in 3 h 14 min 17 s.', $this->client->followRedirect()->filter('[data-flash="success"]')->text());
         self::assertSame($stop, (string) $this->onlyFleet()->getTargetPlanet()?->getId());
         self::assertSame($this->farId, (string) $this->onlyFleet()->getRouteDestination()?->getId());
     }
@@ -278,7 +278,7 @@ final class GalaxyPageTest extends WebTestCase
         self::assertResponseIsSuccessful();
     }
 
-    /** T-320 AC4: die Wüste in `near` braucht 3072 + 99 im Tank, das Grundlager fasst 2000. */
+    /** T-320 AC4: die Wüste in `near` braucht 3072 + 99 im Tank, das Grundlager fasst 2100. */
     public function test_a_target_needing_more_than_the_storage_holds_says_so_in_preview_and_on_start(): void
     {
         foreach ([ResourceType::WATER, ResourceType::FOOD] as $type) {
@@ -286,14 +286,14 @@ final class GalaxyPageTest extends WebTestCase
         }
         $this->em()->flush();
         $ship = $this->addColonyShip();
-        $message = 'Das Lager ist zu klein: Wassertank fasst höchstens 2000 Wasser, nötig sind 3171.';
+        $message = 'Das Lager ist zu klein: Wassertank fasst höchstens 2100 Wasser, nötig sind 3171.';
         $token = $this->token();
         $before = $this->snapshot();
 
         $refusal = $this->preview($ship, $this->desertId)->filter('[data-refusal]')->text();
 
         self::assertStringContainsString($message, $refusal);
-        self::assertStringContainsString('Kühllager fasst höchstens 2000 Nahrung, nötig sind 3171.', $refusal);
+        self::assertStringContainsString('Kühllager fasst höchstens 2100 Nahrung, nötig sind 3171.', $refusal);
         self::assertSame($before, $this->snapshot());
 
         $this->client->request('POST', '/galaxy/colonize', ['_token' => $token, 'ship' => $ship, 'target' => $this->desertId]);
@@ -307,7 +307,7 @@ final class GalaxyPageTest extends WebTestCase
     {
         $fleetId = $this->launch($this->addColonyShip(), $this->desertId);
         $normal = $this->bus()->dispatch(new CreateFleetCommand($this->player()->getId(), [new ShipId($this->addTransport())]));
-        $this->clock()->advanceSeconds(10_000);
+        $this->clock()->advanceSeconds(1350);
 
         $crawler = $this->page();
 
@@ -316,8 +316,8 @@ final class GalaxyPageTest extends WebTestCase
         $box = $this->fleetBox($crawler, $fleetId);
         self::assertSame('in_transit', $box->attr('data-state'));
         self::assertStringContainsString($this->shortId($this->desertId), $box->filter('[data-destination]')->text());
-        // 87428 s minus 10000 s.
-        self::assertCountdown($box, 77_428, '21 h 30 min 28 s');
+        // 11657 s minus 1350 s.
+        self::assertCountdown($box, 10_307, '2 h 51 min 47 s');
         self::assertCount(0, $box->filter('[data-waiting]'));
         self::assertCount(1, $box->filter('[data-abort]'));
     }
@@ -339,7 +339,7 @@ final class GalaxyPageTest extends WebTestCase
         $box = $this->fleetBox($this->page(), $fleetId);
 
         self::assertSame('waiting', $box->attr('data-state'));
-        self::assertStringStartsWith('Wartet: Die Vorräte der Schiffe reichen nicht für', $box->filter('[data-waiting]')->text());
+        self::assertStringStartsWith('Wartet: Die Vorräte der Schiffe reichen nicht.', $box->filter('[data-waiting]')->text());
         self::assertStringContainsString($this->shortId($stop), $box->filter('[data-location]')->text());
         self::assertStringContainsString($this->shortId($this->farId), $box->filter('[data-destination]')->text());
         self::assertCount(0, $box->filter('[data-remaining]'));
@@ -359,9 +359,9 @@ final class GalaxyPageTest extends WebTestCase
     /** @return iterable<string, array{int, bool}> */
     public static function abortMoments(): iterable
     {
-        yield 'nah am Start: umkehren' => [10_000, false];
+        yield 'nah am Start: umkehren' => [1350, false];
         // Ein fester Rückflug zum Abflugplaneten bestünde diesen Fall nicht.
-        yield 'nah am Stopp: weiter dorthin' => [50_000, true];
+        yield 'nah am Stopp: weiter dorthin' => [7000, true];
     }
 
     #[DataProvider('abortMoments')]
@@ -549,7 +549,7 @@ final class GalaxyPageTest extends WebTestCase
         } else {
             $url = sprintf('/galaxy/flights/%s/abort', $this->launch($ship, $this->desertId));
             $data = [];
-            $this->clock()->advanceSeconds(10_000);
+            $this->clock()->advanceSeconds(1350);
         }
         $token = $this->token();
         $before = $this->snapshot();

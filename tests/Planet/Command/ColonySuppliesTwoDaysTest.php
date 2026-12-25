@@ -74,28 +74,25 @@ final class ColonySuppliesTwoDaysTest extends IntegrationTestCase
         }
     }
 
-    /** AC4: Desert braucht 3072 + 3 im Tank, Wassertank und Kühllager fassen je 2000. */
+    /** AC4: Desert braucht 3072 + 3 im Tank, Wassertank und Kühllager fassen je 2100. */
     public function test_refusal_names_too_small_storage_until_a_finished_depot_makes_room(): void
     {
         $this->provisions(1000);
         $target = $this->target(PlanetType::DESERT);
 
-        $this->assertTooSmall($target, [[ResourceType::WATER, 3075, 2000], [ResourceType::FOOD, 3075, 2000]]);
+        $this->assertTooSmall($target, [[ResourceType::WATER, 3075, 2100], [ResourceType::FOOD, 3075, 2100]]);
 
         $this->bus->dispatch(new BuildBuildingCommand($this->homeId, BuildingType::DEPOT, StorageKind::WATER_TANK));
         // Ein Depot im Bau fasst noch nichts.
-        $this->assertTooSmall($target, [[ResourceType::WATER, 3075, 2000], [ResourceType::FOOD, 3075, 2000]]);
+        $this->assertTooSmall($target, [[ResourceType::WATER, 3075, 2100], [ResourceType::FOOD, 3075, 2100]]);
 
         $this->clock->advanceSeconds(86_400);
-        // Eine Stufe (+1000 m³) reicht für die Wüste noch nicht.
-        $this->assertTooSmall($target, [[ResourceType::WATER, 3075, 3000], [ResourceType::FOOD, 3075, 2000]]);
-
-        $this->upgradeDepot(StorageKind::WATER_TANK);
-        $text = $this->assertTooSmall($target, [[ResourceType::FOOD, 3075, 2000]]);
+        // Eine Stufe (+1000 m³) reicht für das Wasser (3100), beim Kühllager (1,2 m³ je Nahrung) noch nicht.
+        $text = $this->assertTooSmall($target, [[ResourceType::FOOD, 3075, 2100]]);
         self::assertStringNotContainsString('Wassertank', $text);
 
         $this->upgradeDepot(StorageKind::COLD_STORAGE);
-        $this->assertTooSmall($target, [[ResourceType::FOOD, 3075, 2833]]);
+        $this->assertTooSmall($target, [[ResourceType::FOOD, 3075, 2933]]);
         $this->upgradeDepot(StorageKind::COLD_STORAGE);
 
         // Lager reicht, nur der Bestand fehlt: Ablehnung ohne Lagersatz.
@@ -115,7 +112,7 @@ final class ColonySuppliesTwoDaysTest extends IntegrationTestCase
         $this->clock->advanceSeconds(86_400);
     }
 
-    /** AC4: 1923 passen ins Grundlager (2000), dann ist nur der Bestand zu klein. */
+    /** AC4: 1923 passen ins Grundlager (2100), dann ist nur der Bestand zu klein. */
     public function test_refusal_has_no_storage_sentence_when_the_amount_fits(): void
     {
         $this->provisions(1000);

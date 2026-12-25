@@ -7,16 +7,17 @@ namespace App\Ship\Exception;
 use DomainException;
 
 /**
- * T-287: Tank und Bestand des eigenen Liegeplatzes decken die Ticks nicht.
+ * T-287: Tank und Bestand des eigenen Liegeplatzes decken Flug oder Bergung nicht.
  */
 final class InsufficientShipSuppliesException extends DomainException
 {
     /**
-     * @param array<string, int> $missing ResourceType-Wert => fehlende Menge
+     * @param array<string, int> $missing  ResourceType-Wert => fehlende Menge
+     * @param int                $supplies nötig je Wasser, Nahrung und Sauerstoff
      */
     public function __construct(
         public readonly array $missing,
-        public readonly int $ticks,
+        public readonly int $supplies,
         public readonly bool $canRefuel,
         public readonly int $reserve = 0,
     ) {
@@ -25,8 +26,8 @@ final class InsufficientShipSuppliesException extends DomainException
             $parts[] = sprintf('%d %s', $amount, $resource);
         }
         parent::__construct(sprintf(
-            'Ship supplies do not last %d tick(s)%s: missing %s%s',
-            $ticks,
+            'Ship supplies do not suffice, needed are %d of each%s: missing %s%s',
+            $supplies,
             $reserve > 0 ? sprintf(' including %d for the way back to your nearest planet', $reserve) : '',
             implode(', ', $parts),
             $canRefuel && $reserve === 0 ? '' : ' (ships refuel only at your own planets)',

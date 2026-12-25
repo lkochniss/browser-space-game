@@ -8,7 +8,7 @@ use App\Tick\ValueObject\TickLength;
 
 /**
  * T-295: Dauer und Verbrauch eines Flugs. Start, Heimweg-Reserve und Vorschau rechnen damit.
- * T-300: Der Verbrauch zählt die Ticks ohne den Tempobonus der Effizienzforschung, sonst sparte sie doppelt.
+ * T-300: Der Verbrauch rechnet ohne den Tempobonus der Effizienzforschung, sonst sparte sie doppelt.
  * T-333: Ein Flug in ein anderes System hat mehrere Abschnitte.
  */
 final readonly class FlightPlan
@@ -21,8 +21,8 @@ final readonly class FlightPlan
     /** @param non-empty-list<FlightSegment> $segments */
     public function __construct(public array $segments)
     {
-        $this->seconds = array_sum(array_column($segments, 'seconds'));
         $this->exactSeconds = array_sum(array_column($segments, 'exactSeconds'));
+        $this->seconds = (int) max(1, round($this->exactSeconds));
     }
 
     public function ticks(): int
@@ -37,11 +37,11 @@ final readonly class FlightPlan
     }
 
     /**
-     * Verbrauch je geflogenem Tick, für `Fleet`: Ankunft und Abbruch zählen Flugticks. Abgerundet, so ergibt
-     * der ganze Flug bis 1000 Ticks genau `supplies()` und nie mehr.
+     * Verbrauch je Tick Flugzeit (900 s), für `Fleet`. Meist weit über 1000, ein Flug hat weniger Ticks als Vorrat (T-333).
+     * Abgerundet, so ergibt der ganze Flug bis 1000 Ticks genau `supplies()` und nie mehr.
      */
     public function permillePerFlownTick(): int
     {
-        return intdiv($this->supplies() * Drive::FULL_CONSUMPTION, max(1, $this->ticks()));
+        return intdiv($this->supplies() * Drive::FULL_CONSUMPTION * TickLength::SECONDS, $this->seconds);
     }
 }

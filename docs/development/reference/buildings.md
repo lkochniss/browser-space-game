@@ -152,9 +152,9 @@ nicht auf. Bevölkerung belegt auf Planeten kein Lager. Fracht von Schiffen und 
 
 | `StorageKind` | Name | Rohstoffe | Grundlager m³ | Gebäude, m³ je Stufe |
 |---------------|------|-----------|---------------|----------------------|
-| `WATER_TANK` | Wassertank | WATER | 2000 | — |
+| `WATER_TANK` | Wassertank | WATER | 2100 | — |
 | `GAS_TANK` | Gasbehälter | OXYGEN | 1000 | — |
-| `COLD_STORAGE` | Kühllager | FOOD | 2400 | — |
+| `COLD_STORAGE` | Kühllager | FOOD | 2520 | — |
 | `BULK` | Schüttgutlager | alle FINITE und DEBRIS | 5000 | HQ 25, Minen 50, `RECYCLING_PLANT` 100 |
 | `WAREHOUSE` | Lagerhaus | alle REFINED | 2000 | Hütten und Fabriken 50 |
 
@@ -164,8 +164,9 @@ Begründung der Werte:
 
 - Schüttgut behält das frühere gemeinsame Grundlager. Alte Spielstände verlieren dort keinen Platz.
 - Lagerhaus: Die teuersten Kosten der ersten Stufe passen ohne Depot hinein (`TRANSPORT_LARGE`, 1000 IRON_BAR = 1500 m³).
-- Wasser und Nahrung: Platz für je 2000 Einheiten (Nahrung braucht 1,2 m³), rund 87 Ticks Verbrauch bei 225 Einwohnern. Der
-  Startvorrat von 1950 passt hinein (T-305).
+- Wasser und Nahrung: Platz für je 2100 Einheiten (Nahrung braucht 1,2 m³), rund 91 Ticks Verbrauch bei 225 Einwohnern. Der
+  Startvorrat von 1950 passt hinein (T-305), ebenso Vorräte (1920) und Tank eines Kolonieschiffs für 2 Schritte (T-333, vorher 2000).
+  Der Wert steht nur im Code, nicht je Planet: Er gilt auch für alte Spielstände, ohne Migration.
 - Depot: 1000 m³ auf 2 Bauplätzen, je Bauplatz so viel wie das frühere Lagerhaus. Die Kosten sind unverändert.
 - `PLASTIC_RESIN` liegt beim Schüttgut (verpackt), damit es dem Trinkwasser keinen Platz nimmt.
 
