@@ -73,9 +73,15 @@ None
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-25 · dev · pitfall · Neue Domain-Exception braucht Text in RefusalText plus Fall in RefusalTextTest oder Eintrag in NOT_IN_THE_WEB; View-Objekte mit fertigem String für die Konsole brauchen ein zweites Feld cause.
+- 2026-12-25 · dev · fit · right: viele Stellen
+
 ## Progress Log
 
 - 2026-12-25 06:15 · created as Draft
 - 2026-12-25 06:59 · Draft → Ready · Ziel klar aus Befund
 - 2026-12-25 06:59 · base bd4960a
 - 2026-12-25 06:59 · Ready → In Progress · delivery started
+- 2026-12-25 07:07 · dev done: RefusalText; 1509 green; PO: player id on status page is out of scope
