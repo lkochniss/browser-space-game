@@ -1,0 +1,808 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Controller;
+
+use App\Building\Model\Building;
+use App\Building\ValueObject\BuildingId;
+use App\Building\ValueObject\BuildingType;
+use App\Common\Interface\CommandBusInterface;
+use App\Common\Service\AdjustableClock;
+use App\Demo\Service\DemoSession;
+use App\Fleet\Command\CreateFleetCommand;
+use App\Fleet\Command\MoveFleetCommand;
+use App\Fleet\Model\Fleet;
+use App\Fleet\Service\FleetArrivalService;
+use App\Fleet\ValueObject\FleetId;
+use App\Planet\Model\Planet;
+use App\Planet\ValueObject\PlanetId;
+use App\Player\Model\Player;
+use App\Player\ValueObject\PlayerId;
+use App\Research\Model\PlayerResearch;
+use App\Resource\ValueObject\ResourceType;
+use App\Ship\Model\Ship;
+use App\Ship\ValueObject\ShipId;
+use App\Ship\ValueObject\ShipType;
+use App\SolarSystem\Model\SolarSystem;
+use App\SolarSystem\ValueObject\SolarSystemId;
+use DateTimeImmutable;
+use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
+
+/**
+ * T-315: Seite Schiffe und Flotten.
+ *
+ * Galaxie wie in RouteConsoleTest: Heimat x=1000, eigene Planeten bei 1002 (a) und 1004 (b, ohne Vorräte),
+ * Ziel bei 1006. Zum Ziel: 60 h, 240 Ticks, 3 Etappen zu je 20 h über a und b.
+ */
+final class FleetPageTest extends WebTestCase
+{
+    private const NOW = '2030-01-01 12:00:00';
+    private const LEG_SECONDS = 72_000;
+
+    private KernelBrowser $client;
+    private string $homeId;
+    private string $aId;
+    private string $bId;
+    private string $targetId;
+
+    protected function setUp(): void
+    {
+        $this->client = static::createClient();
+        $this->client->disableReboot();
+        $this->clock()->reset(new DateTimeImmutable(self::NOW));
+        self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
+
+        $home = $this->home();
+        $home->getSolarSystem()->placeAt(1000, 1000);
+        $this->homeId = (string) $home->getId();
+        $this->aId = $this->addPlanet(1002, $this->player());
+        $this->bId = $this->addPlanet(1004, $this->player());
+        $this->targetId = $this->addPlanet(1006, $this->player());
+        $this->em()->persist(PlayerResearch::generate($this->player(), 'ftl_hyperdrive', 1));
+        foreach ([$this->homeId => 100, $this->aId => 100, $this->bId => 0] as $id => $amount) {
+            $this->stock($id, $amount);
+        }
+        $this->em()->flush();
+    }
+
+    // --- AC1 ---------------------------------------------------------------
+
+    public function test_every_planet_lists_exactly_its_ships_with_type_state_and_tank(): void
+    {
+        $ready = $this->addShip($this->homeId, ShipType::TRANSPORT_SMALL, 7);
+        $building = $this->addShip($this->homeId, ShipType::COLONY_SHIP, 0, 600);
+        $salvaging = $this->addShip($this->aId, ShipType::SALVAGE, 33);
+        $this->ship($salvaging)->startSalvage('00000000-0000-4000-8000-000000000001', ResourceType::IRON_ORE, new DateTimeImmutable(self::NOW));
+        $this->em()->flush();
+
+        $crawler = $this->page();
+
+        self::assertCount(4, $crawler->filter('[data-planet]'));
+        $home = $crawler->filter(sprintf('[data-planet="%s"]', $this->homeId));
+        self::assertEqualsCanonicalizing([$ready, $building], $home->filter('[data-ship]')->each(static fn (Crawler $s): string => $s->attr('data-ship')));
+        $this->assertShip($home, $ready, 'Kleiner Transporter', 'ready', 'bereit', '7', '48');
+        $this->assertShip($home, $building, 'Kolonieschiff', 'building', 'im Bau, Restzeit 10 min', '0', '96');
+        $a = $crawler->filter(sprintf('[data-planet="%s"]', $this->aId));
+        self::assertCount(1, $a->filter('[data-ship]'));
+        $this->assertShip($a, $salvaging, 'Bergungsschiff', 'salvaging', 'birgt Eisenerz', '33', '144');
+        self::assertCount(1, $crawler->filter(sprintf('[data-planet="%s"] [data-no-ships]', $this->bId)));
+        // Nur fertige Schiffe ohne Flotte sind wählbar.
+        self::assertSame([$ready, $salvaging], array_values(array_intersect([$ready, $building, $salvaging], $crawler->filter('input[name="ships[]"]')->each(static fn (Crawler $i): string => $i->attr('value')))));
+        self::assertCount(2, $crawler->filter('input[name="ships[]"]'));
+    }
+
+    public function test_docked_fleet_shows_its_location_and_no_destination_or_time(): void
+    {
+        $fleetId = $this->addFleet();
+
+        $fleet = $this->fleetBox($this->page(), $fleetId);
+
+        self::assertSame('docked', $fleet->attr('data-state'));
+        self::assertStringContainsString($this->shortId($this->homeId), $fleet->filter('[data-location]')->text());
+        self::assertCount(1, $fleet->filter('[data-ship]'));
+        self::assertCount(0, $fleet->filter('[data-destination], [data-remaining], [data-leg], [data-waiting], [data-abort]'));
+        self::assertCount(1, $fleet->filter('[data-target-form]'));
+        self::assertCount(1, $fleet->filter('[data-disband]'));
+    }
+
+    public function test_fleet_in_flight_shows_destination_leg_remaining_time_and_current_tank(): void
+    {
+        $fleetId = $this->addFleet();
+        $this->move($fleetId, $this->targetId);
+        $filled = $this->ship($this->shipIdOf($fleetId))->getTankTicks();
+        $this->clock()->advanceSeconds(10_000);
+
+        $fleet = $this->fleetBox($this->page(), $fleetId);
+
+        self::assertSame('in_transit', $fleet->attr('data-state'));
+        self::assertStringContainsString($this->shortId($this->targetId), $fleet->filter('[data-destination]')->text());
+        self::assertSame('1/3', $fleet->filter('[data-leg]')->text());
+        self::assertStringContainsString($this->shortId($this->aId), $fleet->filter('[data-leg-target]')->text());
+        // 72000 s Etappe minus 10000 s.
+        self::assertSame('17 h 13 min 20 s', $fleet->filter('[data-remaining]')->text());
+        // Ein Tick dauert 900 s, angebrochene zählen: 12 Ticks sind verbraucht, gebucht wird erst bei Ankunft.
+        // Die Etappe braucht 80, aufgefüllt wird so weit der Bestand (100) reicht.
+        self::assertSame(100, $filled);
+        self::assertSame('88', $fleet->filter('[data-tank]')->text());
+        self::assertSame('in_flight', $fleet->filter('[data-ship]')->attr('data-state'));
+        self::assertCount(0, $fleet->filter('[data-target-form], [data-disband], [data-location], [data-waiting]'));
+        self::assertCount(1, $fleet->filter('[data-abort]'));
+    }
+
+    public function test_fleet_past_its_arrival_shows_no_remaining_time(): void
+    {
+        $fleetId = $this->addFleet();
+        $this->move($fleetId, $this->aId);
+        $this->clock()->advanceSeconds(self::LEG_SECONDS + 500);
+
+        $fleet = $this->fleetBox($this->page(), $fleetId);
+
+        self::assertSame('in_transit', $fleet->attr('data-state'));
+        self::assertCount(1, $fleet->filter('[data-arrived]'));
+        self::assertCount(0, $fleet->filter('[data-remaining]'));
+        // Direkter Flug: keine Etappe, nichts abzubrechen.
+        self::assertCount(0, $fleet->filter('[data-leg], [data-abort]'));
+    }
+
+    public function test_waiting_fleet_shows_stopover_leg_destination_and_reason(): void
+    {
+        $fleetId = $this->waitingFleet();
+
+        $fleet = $this->fleetBox($this->page(), $fleetId);
+
+        self::assertSame('waiting', $fleet->attr('data-state'));
+        self::assertStringContainsString($this->shortId($this->bId), $fleet->filter('[data-location]')->text());
+        self::assertStringContainsString($this->shortId($this->targetId), $fleet->filter('[data-destination]')->text());
+        self::assertSame('2/3', $fleet->filter('[data-leg]')->text());
+        self::assertStringStartsWith('Wartet: Ship supplies do not last', $fleet->filter('[data-waiting]')->text());
+        self::assertStringContainsString('water', $fleet->filter('[data-waiting]')->text());
+        self::assertCount(0, $fleet->filter('[data-remaining]'));
+        self::assertCount(1, $fleet->filter('[data-abort]'));
+    }
+
+    // --- AC2 ---------------------------------------------------------------
+
+    public function test_without_a_shipyard_every_type_names_the_reason_and_is_disabled(): void
+    {
+        $home = $this->page()->filter(sprintf('[data-planet="%s"]', $this->homeId));
+
+        self::assertCount(count(ShipType::cases()), $home->filter('[data-option]'));
+        foreach (ShipType::cases() as $type) {
+            $option = $home->filter(sprintf('[data-option="%s"]', $type->value));
+            self::assertSame(
+                sprintf('Gesperrt: Planet "%s" needs a finished SHIPYARD building to construct ships', $this->homeId),
+                $option->filter('[data-blocker]')->text(),
+                $type->value,
+            );
+            self::assertNotNull($option->filter('button')->attr('disabled'), $type->value);
+        }
+    }
+
+    public function test_missing_resources_lock_a_type_with_reason_and_a_storage_limit_adds_a_hint(): void
+    {
+        $this->addShipyard();
+        $this->home()->ensureResource(ResourceType::IRON_BAR)->setAmount(120);
+        $this->home()->setStorageLimitPercent(ResourceType::IRON_BAR, 0);
+        $this->em()->flush();
+
+        $option = $this->page()->filter(sprintf('[data-planet="%s"] [data-option="transport_small"]', $this->homeId));
+
+        self::assertSame('Gesperrt: Insufficient iron_bar for ship build: need 150, have 120', $option->filter('[data-blocker]')->text());
+        self::assertGreaterThan(0, $option->filter('[data-storage-hint]')->count());
+        self::assertNotNull($option->filter('button')->attr('disabled'));
+    }
+
+    public function test_building_a_ship_creates_it_and_pays_its_cost(): void
+    {
+        $this->addShipyard();
+        $this->home()->ensureResource(ResourceType::IRON_BAR)->setAmount(200);
+        $this->em()->flush();
+        $free = $this->home()->getPopulation()->getFree();
+        $option = $this->page()->filter(sprintf('[data-planet="%s"] [data-option="transport_small"]', $this->homeId));
+        self::assertCount(0, $option->filter('[data-blocker]'));
+
+        $this->client->submit($option->filter('form')->form());
+
+        self::assertResponseRedirects('/fleets', 303);
+        $crawler = $this->client->followRedirect();
+        self::assertSame('Erfolg: Bau gestartet: Kleiner Transporter.', $crawler->filter('[data-flash="success"]')->text());
+        $ships = $this->em()->getRepository(Ship::class)->findAll();
+        self::assertCount(1, $ships);
+        self::assertSame(ShipType::TRANSPORT_SMALL, $ships[0]->getType());
+        self::assertSame($this->homeId, (string) $ships[0]->getPlanet()?->getId());
+        self::assertSame(50, $this->home()->getResourceAmount(ResourceType::IRON_BAR));
+        self::assertSame($free - 15, $this->home()->getPopulation()->getFree());
+        $box = $crawler->filter(sprintf('[data-planet="%s"] [data-ship]', $this->homeId));
+        self::assertSame('building', $box->attr('data-state'));
+        self::assertSame('im Bau, Restzeit 30 min', $box->filter('[data-ship-state]')->text());
+    }
+
+    public function test_building_a_locked_type_shows_the_reason_and_changes_nothing(): void
+    {
+        $token = $this->token();
+        $before = $this->snapshot();
+
+        $this->client->request('POST', sprintf('/planets/%s/ships', $this->homeId), ['_token' => $token, 'type' => 'transport_small']);
+
+        $this->assertRefused('needs a finished SHIPYARD', $before);
+    }
+
+    public function test_unknown_ship_type_is_a_bad_request_and_changes_nothing(): void
+    {
+        $this->addShipyard();
+        $token = $this->token();
+        $before = $this->snapshot();
+
+        $this->client->request('POST', sprintf('/planets/%s/ships', $this->homeId), ['_token' => $token, 'type' => 'todesstern']);
+
+        self::assertResponseStatusCodeSame(400);
+        self::assertSame($before, $this->snapshot());
+    }
+
+    // --- AC3 ---------------------------------------------------------------
+
+    public function test_a_fleet_is_formed_from_exactly_the_selected_ships_and_disbanded_again(): void
+    {
+        // Drei Schiffe, zwei gewählt (das erste und das letzte): "alle" oder "das erste" besteht nicht.
+        $ids = [
+            $this->addShip($this->homeId, ShipType::TRANSPORT_SMALL),
+            $this->addShip($this->homeId, ShipType::TRANSPORT_MEDIUM),
+            $this->addShip($this->homeId, ShipType::TRANSPORT_LARGE),
+        ];
+        $form = $this->page()->filter(sprintf('[data-planet="%s"] [data-create-fleet]', $this->homeId))->form();
+        $values = $form->getPhpValues();
+        $values['ships'] = [$ids[0], $ids[2]];
+
+        $this->client->request('POST', $form->getUri(), $values);
+
+        self::assertResponseRedirects('/fleets', 303);
+        $crawler = $this->client->followRedirect();
+        self::assertStringContainsString('gebildet.', $crawler->filter('[data-flash="success"]')->text());
+        $fleets = $this->em()->getRepository(Fleet::class)->findAll();
+        self::assertCount(1, $fleets);
+        self::assertSame($this->homeId, (string) $fleets[0]->getOriginPlanet()?->getId());
+        $fleetId = (string) $fleets[0]->getId();
+        self::assertSame($fleetId, (string) $this->ship($ids[0])->getFleet()?->getId());
+        self::assertNull($this->ship($ids[1])->getFleet());
+        self::assertSame($fleetId, (string) $this->ship($ids[2])->getFleet()?->getId());
+        self::assertCount(2, $this->fleetBox($crawler, $fleetId)->filter('[data-ship]'));
+
+        $this->client->submit($this->fleetBox($crawler, $fleetId)->filter('[data-disband]')->form());
+
+        self::assertResponseRedirects('/fleets', 303);
+        $crawler = $this->client->followRedirect();
+        self::assertStringContainsString('aufgelöst.', $crawler->filter('[data-flash="success"]')->text());
+        self::assertCount(0, $crawler->filter('[data-fleet]'));
+        $this->em()->clear();
+        self::assertCount(0, $this->em()->getRepository(Fleet::class)->findAll());
+        foreach ($ids as $id) {
+            self::assertNull($this->ship($id)->getFleet());
+            self::assertSame($this->homeId, (string) $this->ship($id)->getPlanet()?->getId());
+        }
+    }
+
+    /** @return iterable<string, array{list<string>, string}> */
+    public static function badSelections(): iterable
+    {
+        yield 'nichts gewählt' => [[], 'Cannot create fleet with empty ship list'];
+        yield 'zwei Planeten' => [['home', 'a'], 'All ships must be docked at the same planet'];
+        yield 'im Bau' => [['home', 'building'], 'is not ready'];
+    }
+
+    /** @param list<string> $selection */
+    #[DataProvider('badSelections')]
+    public function test_refused_selection_shows_message_and_forms_no_fleet(array $selection, string $message): void
+    {
+        $ships = [
+            'home' => $this->addShip($this->homeId),
+            'a' => $this->addShip($this->aId),
+            'building' => $this->addShip($this->homeId, ShipType::TRANSPORT_SMALL, 0, 600),
+        ];
+        $token = $this->token();
+        $before = $this->snapshot();
+
+        $this->client->request('POST', '/fleets', ['_token' => $token, 'ships' => array_map(static fn (string $k): string => $ships[$k], $selection)]);
+
+        $this->assertRefused($message, $before);
+    }
+
+    // --- AC4 ---------------------------------------------------------------
+
+    public function test_preview_shows_the_route_changes_nothing_and_confirming_starts_it(): void
+    {
+        $fleetId = $this->addFleet();
+        $form = $this->fleetBox($this->page(), $fleetId)->filter('[data-target-form]')->form();
+        $form['target']->setValue($this->targetId);
+        $before = $this->snapshot();
+
+        $crawler = $this->client->submit($form);
+
+        self::assertResponseIsSuccessful();
+        $flight = $crawler->filter(sprintf('[data-flight="%s"]', $fleetId));
+        self::assertStringContainsString($this->shortId($this->targetId), $flight->filter('[data-target]')->text());
+        self::assertSame('60 h', $flight->filter('[data-duration]')->text());
+        self::assertSame('240', $flight->filter('[data-ticks]')->text());
+        self::assertSame('240', $flight->filter('[data-supplies]')->text());
+        $stops = $flight->filter('[data-stops] li')->each(static fn (Crawler $li): string => $li->text());
+        self::assertCount(2, $stops);
+        self::assertStringContainsString($this->shortId($this->aId), $stops[0]);
+        self::assertStringContainsString($this->shortId($this->bId), $stops[1]);
+        self::assertSame($before, $this->snapshot());
+
+        $this->client->submit($flight->filter('[data-confirm]')->form());
+
+        self::assertResponseRedirects('/fleets', 303);
+        $crawler = $this->client->followRedirect();
+        self::assertStringContainsString('Erster Zwischenstopp in 20 h.', $crawler->filter('[data-flash="success"]')->text());
+        $fleet = $this->fleet($fleetId);
+        self::assertTrue($fleet->isInTransit());
+        self::assertSame($this->aId, (string) $fleet->getTargetPlanet()?->getId());
+        self::assertSame($this->targetId, (string) $fleet->getRouteDestination()?->getId());
+        self::assertFalse($fleet->isRouteFullTank());
+        self::assertSame('in_transit', $this->fleetBox($crawler, $fleetId)->attr('data-state'));
+    }
+
+    /** @return iterable<string, array{bool, int}> */
+    public static function tankChoices(): iterable
+    {
+        yield 'nur nötig' => [false, 160];
+        yield 'ganz voll' => [true, 192];
+    }
+
+    #[DataProvider('tankChoices')]
+    public function test_direct_flight_fills_the_tank_as_chosen(bool $full, int $tank): void
+    {
+        $this->stock($this->homeId, 1000);
+        $this->em()->flush();
+        $fleetId = $this->addFleet();
+        $crawler = $this->preview($fleetId, $this->aId);
+        self::assertSame('20 h', $crawler->filter('[data-duration]')->text());
+        self::assertSame('80', $crawler->filter('[data-ticks]')->text());
+        self::assertCount(1, $crawler->filter('[data-direct]'));
+        self::assertCount(0, $crawler->filter('[data-stops]'));
+        $form = $crawler->filter('[data-confirm]')->form();
+        if ($full) {
+            $form['full_tank']->tick();
+        }
+
+        $this->client->submit($form);
+
+        self::assertStringContainsString('Ankunft in 20 h.', $this->client->followRedirect()->filter('[data-flash="success"]')->text());
+        self::assertSame($tank, $this->ship($this->shipIdOf($fleetId))->getTankTicks());
+        self::assertSame(1000 - $tank, $this->planet($this->homeId)->getResourceAmount(ResourceType::WATER));
+    }
+
+    public function test_full_tank_is_remembered_for_the_last_leg_of_a_route(): void
+    {
+        $fleetId = $this->addFleet();
+        $form = $this->preview($fleetId, $this->targetId)->filter('[data-confirm]')->form();
+        $form['full_tank']->tick();
+
+        $this->client->submit($form);
+
+        self::assertResponseRedirects('/fleets', 303);
+        self::assertTrue($this->fleet($fleetId)->isRouteFullTank());
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function refusedFlights(): iterable
+    {
+        yield 'keine Vorräte' => ['no_supplies', 'Ship supplies do not last'];
+        yield 'ohne FTL' => ['no_ftl', 'ftl_hyperdrive'];
+        yield 'Ziel ist Start' => ['same', 'Fleet target equals origin'];
+    }
+
+    #[DataProvider('refusedFlights')]
+    public function test_refused_flight_shows_the_reason_in_the_preview_and_on_start_and_changes_nothing(string $case, string $message): void
+    {
+        $fleetId = $this->addFleet();
+        $target = $this->targetId;
+        if ($case === 'no_supplies') {
+            $this->stock($this->homeId, 0);
+        } elseif ($case === 'no_ftl') {
+            $this->em()->getConnection()->executeStatement("DELETE FROM player_research WHERE node_slug = 'ftl_hyperdrive'");
+        } else {
+            $target = $this->homeId;
+        }
+        $this->em()->flush();
+        $token = $this->token();
+        $before = $this->snapshot();
+
+        $crawler = $this->preview($fleetId, $target);
+
+        self::assertStringContainsString($message, $crawler->filter('[data-refusal]')->text());
+        self::assertCount(0, $crawler->filter('[data-confirm], [data-duration]'));
+        self::assertSame($before, $this->snapshot());
+
+        $this->client->request('POST', sprintf('/fleets/%s/move', $fleetId), ['_token' => $token, 'target' => $target]);
+
+        $this->assertRefused($message, $before);
+    }
+
+    // --- AC5 ---------------------------------------------------------------
+
+    /** @return iterable<string, array{int, string, int}> */
+    public static function abortMoments(): iterable
+    {
+        // Näher am Start: umkehren, Rückweg so lang wie der Hinweg bisher.
+        yield 'früh' => [10_000, 'home', 10_000];
+        // Näher am Stopp: weiterfliegen.
+        yield 'spät' => [50_000, 'a', 22_000];
+    }
+
+    #[DataProvider('abortMoments')]
+    public function test_a_flight_in_progress_is_aborted_to_the_nearest_own_planet(int $after, string $port, int $remaining): void
+    {
+        $fleetId = $this->addFleet();
+        $this->move($fleetId, $this->targetId);
+        $this->clock()->advanceSeconds($after);
+        $portId = $port === 'home' ? $this->homeId : $this->aId;
+
+        $this->client->submit($this->fleetBox($this->page(), $fleetId)->filter('[data-abort]')->form());
+
+        self::assertResponseRedirects('/fleets', 303);
+        $crawler = $this->client->followRedirect();
+        self::assertStringContainsString('Flug abgebrochen', $crawler->filter('[data-flash="success"]')->text());
+        $fleet = $this->fleet($fleetId);
+        self::assertNull($fleet->getRouteDestination());
+        self::assertSame($portId, (string) $fleet->getTargetPlanet()?->getId());
+        self::assertSame($this->clock()->now()->getTimestamp() + $remaining, $fleet->getArrivedAt()?->getTimestamp());
+        $box = $this->fleetBox($crawler, $fleetId);
+        self::assertStringContainsString($this->shortId($portId), $box->filter('[data-destination]')->text());
+        self::assertCount(0, $box->filter('[data-abort], [data-leg]'));
+    }
+
+    public function test_a_waiting_flight_is_aborted_and_the_fleet_stays(): void
+    {
+        $fleetId = $this->waitingFleet();
+
+        $this->client->submit($this->fleetBox($this->page(), $fleetId)->filter('[data-abort]')->form());
+
+        self::assertResponseRedirects('/fleets', 303);
+        $crawler = $this->client->followRedirect();
+        self::assertStringContainsString('bleibt am Zwischenstopp', $crawler->filter('[data-flash="success"]')->text());
+        $fleet = $this->fleet($fleetId);
+        self::assertTrue($fleet->isDocked());
+        self::assertNull($fleet->getRouteDestination());
+        self::assertSame($this->bId, (string) $fleet->getOriginPlanet()?->getId());
+        self::assertSame('docked', $this->fleetBox($crawler, $fleetId)->attr('data-state'));
+    }
+
+    // --- AC6 ---------------------------------------------------------------
+
+    public function test_abort_of_a_direct_flight_is_refused(): void
+    {
+        $fleetId = $this->addFleet();
+        $this->move($fleetId, $this->aId);
+        $token = $this->token();
+        $before = $this->snapshot();
+
+        $this->client->request('POST', sprintf('/fleets/%s/abort', $fleetId), ['_token' => $token]);
+
+        $this->assertRefused('is not on a flight with stopovers', $before);
+    }
+
+    /** @return iterable<string, array{string, array<string, string>}> */
+    public static function inTransitActions(): iterable
+    {
+        yield 'disband' => ['disband', []];
+        yield 'move' => ['move', ['target' => 'b']];
+    }
+
+    /** @param array<string, string> $data */
+    #[DataProvider('inTransitActions')]
+    public function test_a_fleet_in_flight_cannot_be_moved_or_disbanded(string $action, array $data): void
+    {
+        $fleetId = $this->addFleet();
+        $this->move($fleetId, $this->aId);
+        if ($data !== []) {
+            $data = ['target' => $this->bId];
+        }
+        $token = $this->token();
+        $before = $this->snapshot();
+
+        $this->client->request('POST', sprintf('/fleets/%s/%s', $fleetId, $action), ['_token' => $token] + $data);
+
+        $this->assertRefused('is already IN_TRANSIT', $before);
+    }
+
+    public function test_foreign_and_unknown_ids_are_404_and_change_nothing(): void
+    {
+        $own = $this->addShip($this->homeId);
+        $other = new Player(PlayerId::generate());
+        $this->em()->persist($other);
+        $foreignPlanet = $this->addPlanet(1008, $other);
+        $foreignAway = $this->addPlanet(1010, $other);
+        $this->stock($foreignPlanet, 1000);
+        $this->em()->flush();
+        $foreignShip = $this->addShip($foreignPlanet);
+        $foreignLoose = $this->addShip($foreignPlanet);
+        // Eine wirklich vorhandene fremde Flotte, mit der jede Aktion für ihren Besitzer gelänge.
+        $foreignFleet = (string) $this->bus()->dispatch(
+            new CreateFleetCommand($other->getId(), [new ShipId($foreignShip)]),
+        )->getId();
+        $unknown = (string) FleetId::generate();
+        $token = $this->token();
+        $before = $this->snapshot();
+
+        $crawler = $this->page();
+        self::assertCount(0, $crawler->filter('[data-fleet]'));
+        self::assertSame([$own], $crawler->filter('[data-ship]')->each(static fn (Crawler $s): string => $s->attr('data-ship')));
+
+        $requests = [];
+        foreach ([$foreignFleet, $unknown] as $fleet) {
+            $requests[] = ['GET', sprintf('/fleets/%s/flight?target=%s', $fleet, $foreignAway), []];
+            $requests[] = ['POST', sprintf('/fleets/%s/move', $fleet), ['target' => $foreignAway]];
+            $requests[] = ['POST', sprintf('/fleets/%s/abort', $fleet), []];
+            $requests[] = ['POST', sprintf('/fleets/%s/disband', $fleet), []];
+        }
+        $requests[] = ['POST', '/fleets', ['ships' => [$foreignLoose]]];
+        $requests[] = ['POST', '/fleets', ['ships' => [$own, $foreignLoose]]];
+        $requests[] = ['POST', '/fleets', ['ships' => [(string) ShipId::generate()]]];
+        $requests[] = ['POST', sprintf('/planets/%s/ships', $foreignPlanet), ['type' => 'transport_small']];
+        $requests[] = ['POST', sprintf('/planets/%s/ships', PlanetId::generate()), ['type' => 'transport_small']];
+
+        foreach ($requests as [$method, $url, $data]) {
+            $this->client->request($method, $url, $method === 'POST' ? ['_token' => $token] + $data : []);
+            self::assertResponseStatusCodeSame(404, $method . ' ' . $url . ' ' . json_encode($data));
+            self::assertSame($before, $this->snapshot(), $url);
+        }
+    }
+
+    public function test_an_unknown_target_of_an_own_fleet_is_404(): void
+    {
+        $fleetId = $this->addFleet();
+        $token = $this->token();
+        $before = $this->snapshot();
+
+        foreach ([(string) PlanetId::generate(), 'kein-uuid', ''] as $target) {
+            $this->client->request('GET', sprintf('/fleets/%s/flight?target=%s', $fleetId, $target));
+            self::assertResponseStatusCodeSame(404);
+            $this->client->request('POST', sprintf('/fleets/%s/move', $fleetId), ['_token' => $token, 'target' => $target]);
+            self::assertResponseStatusCodeSame(404);
+        }
+
+        self::assertSame($before, $this->snapshot());
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function actions(): iterable
+    {
+        foreach (['build', 'create', 'move', 'abort', 'disband'] as $action) {
+            yield $action => [$action];
+        }
+    }
+
+    #[DataProvider('actions')]
+    public function test_missing_or_wrong_csrf_token_is_403_and_changes_nothing(string $action): void
+    {
+        // Jede Aktion wäre mit gültigem Token erfolgreich und würde den Zustand ändern.
+        $this->addShipyard();
+        $this->home()->ensureResource(ResourceType::IRON_BAR)->setAmount(200);
+        $this->em()->flush();
+        $data = [];
+        if ($action === 'build') {
+            $url = sprintf('/planets/%s/ships', $this->homeId);
+            $data = ['type' => 'transport_small'];
+        } elseif ($action === 'create') {
+            $url = '/fleets';
+            $data = ['ships' => [$this->addShip($this->homeId)]];
+        } else {
+            $fleetId = $this->addFleet();
+            $url = sprintf('/fleets/%s/%s', $fleetId, $action);
+            if ($action === 'move') {
+                $data = ['target' => $this->aId];
+            } elseif ($action === 'abort') {
+                $this->move($fleetId, $this->targetId);
+                $this->clock()->advanceSeconds(10_000);
+            }
+        }
+        $token = $this->token();
+        $before = $this->snapshot();
+
+        foreach ([[], ['_token' => 'falsch']] as $wrong) {
+            $this->client->request('POST', $url, $wrong + $data);
+            self::assertResponseStatusCodeSame(403);
+            self::assertSame($before, $this->snapshot());
+        }
+
+        // Gegenprobe.
+        $this->client->request('POST', $url, ['_token' => $token] + $data);
+        self::assertResponseRedirects('/fleets', 303);
+        self::assertNotSame($before, $this->snapshot());
+    }
+
+    // --- Helfer ------------------------------------------------------------
+
+    private function page(): Crawler
+    {
+        $crawler = $this->client->request('GET', '/fleets');
+        self::assertResponseIsSuccessful();
+
+        return $crawler;
+    }
+
+    private function preview(string $fleetId, string $targetId): Crawler
+    {
+        $crawler = $this->client->request('GET', sprintf('/fleets/%s/flight?target=%s', $fleetId, $targetId));
+        self::assertResponseIsSuccessful();
+
+        return $crawler;
+    }
+
+    private function fleetBox(Crawler $crawler, string $fleetId): Crawler
+    {
+        $box = $crawler->filter(sprintf('[data-fleet="%s"]', $fleetId));
+        self::assertCount(1, $box);
+
+        return $box;
+    }
+
+    private function assertShip(Crawler $scope, string $id, string $type, string $state, string $stateText, string $tank, string $capacity): void
+    {
+        $ship = $scope->filter(sprintf('[data-ship="%s"]', $id));
+        self::assertCount(1, $ship);
+        self::assertSame($type . ' ' . $this->shortId($id), $ship->filter('[data-name]')->text());
+        self::assertSame($state, $ship->attr('data-state'));
+        self::assertSame($stateText, $ship->filter('[data-ship-state]')->text());
+        self::assertSame($tank, $ship->filter('[data-tank]')->text());
+        self::assertSame($capacity, $ship->filter('[data-tank-capacity]')->text());
+    }
+
+    /** @param array<string, mixed> $before */
+    private function assertRefused(string $message, array $before): void
+    {
+        self::assertResponseRedirects('/fleets', 303);
+        $crawler = $this->client->followRedirect();
+        self::assertStringContainsString($message, $crawler->filter('[data-flash="error"]')->text());
+        self::assertCount(0, $crawler->filter('[data-flash="success"]'));
+        self::assertSame($before, $this->snapshot());
+    }
+
+    private function token(): string
+    {
+        return (string) $this->page()->filter('input[name="_token"]')->first()->attr('value');
+    }
+
+    private function shortId(string $id): string
+    {
+        return '#' . strtoupper(substr($id, 0, 4));
+    }
+
+    private function em(): EntityManagerInterface
+    {
+        return self::getContainer()->get(EntityManagerInterface::class);
+    }
+
+    private function clock(): AdjustableClock
+    {
+        return self::getContainer()->get(AdjustableClock::class);
+    }
+
+    private function bus(): CommandBusInterface
+    {
+        return self::getContainer()->get(CommandBusInterface::class);
+    }
+
+    private function player(): Player
+    {
+        $player = self::getContainer()->get(DemoSession::class)->findPlayer();
+        self::assertNotNull($player);
+
+        return $player;
+    }
+
+    private function home(): Planet
+    {
+        return $this->player()->getPlanets()->first();
+    }
+
+    private function planet(string $id): Planet
+    {
+        return $this->em()->find(Planet::class, new PlanetId($id));
+    }
+
+    private function ship(string $id): Ship
+    {
+        return $this->em()->find(Ship::class, new ShipId($id));
+    }
+
+    private function fleet(string $id): Fleet
+    {
+        return $this->em()->find(Fleet::class, new FleetId($id));
+    }
+
+    private function shipIdOf(string $fleetId): string
+    {
+        return (string) $this->em()->getRepository(Ship::class)->findOneBy(['fleet' => $this->fleet($fleetId)])?->getId();
+    }
+
+    private function addPlanet(int $x, Player $owner): string
+    {
+        $system = SolarSystem::generate(SolarSystemId::generate());
+        $system->placeAt($x, 1000);
+        $planet = Planet::generatePlanet(PlanetId::generate());
+        $system->addPlanet($planet);
+        $owner->claimPlanet($planet);
+        $this->em()->persist($system);
+        $this->em()->persist($planet);
+        $this->em()->flush();
+
+        return (string) $planet->getId();
+    }
+
+    private function stock(string $planetId, int $amount): void
+    {
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $this->planet($planetId)->ensureResource($type)->setAmount($amount);
+        }
+    }
+
+    private function addShipyard(): void
+    {
+        $yard = new Building(BuildingId::generate(), BuildingType::SHIPYARD, 1);
+        $this->home()->addBuilding($yard);
+        $this->em()->persist($yard);
+        $this->em()->flush();
+    }
+
+    private function addShip(string $planetId, ShipType $type = ShipType::TRANSPORT_LARGE, int $tank = 0, int $buildSeconds = 0): string
+    {
+        $ship = new Ship(ShipId::generate(), $type, 0, $tank, $tank, $tank);
+        $ship->setPlanet($this->planet($planetId));
+        if ($buildSeconds > 0) {
+            $ship->setFinishedAt($this->clock()->now()->modify(sprintf('+%d seconds', $buildSeconds)));
+        }
+        $this->em()->persist($ship);
+        $this->em()->flush();
+
+        return (string) $ship->getId();
+    }
+
+    /** Ein großer Transporter in einer Flotte auf der Heimat. */
+    private function addFleet(): string
+    {
+        $ship = $this->addShip($this->homeId);
+
+        return (string) $this->bus()->dispatch(new CreateFleetCommand($this->player()->getId(), [new ShipId($ship)]))->getId();
+    }
+
+    private function move(string $fleetId, string $targetId): void
+    {
+        $this->bus()->dispatch(new MoveFleetCommand(new FleetId($fleetId), new PlanetId($targetId)));
+    }
+
+    /** Fliegt zwei Etappen und bleibt am Stopp b ohne Vorräte liegen. */
+    private function waitingFleet(): string
+    {
+        $fleetId = $this->addFleet();
+        $this->move($fleetId, $this->targetId);
+        foreach ([1, 2] as $leg) {
+            $this->clock()->reset($this->fleet($fleetId)->getArrivedAt());
+            self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets();
+        }
+        self::assertTrue($this->fleet($fleetId)->isWaitingAtStopover());
+
+        return $fleetId;
+    }
+
+    /** @return array<string, mixed> */
+    private function snapshot(): array
+    {
+        $this->em()->clear();
+        $db = $this->em()->getConnection();
+        $snapshot = [];
+        foreach ($db->createSchemaManager()->listTableNames() as $table) {
+            $rows = array_map(serialize(...), $db->fetchAllAssociative(sprintf('SELECT * FROM "%s"', $table)));
+            sort($rows);
+            $snapshot[$table] = $rows;
+        }
+
+        return $snapshot;
+    }
+}
