@@ -20,6 +20,8 @@ use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
+use App\POI\Model\SpaceStation;
+use App\POI\ValueObject\PoiId;
 use App\Research\Model\PlayerResearch;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
@@ -667,6 +669,195 @@ final class FleetPageTest extends WebTestCase
 
     // --- T-327: Fracht ------------------------------------------------------
 
+    public function test_every_docked_ship_shows_its_cargo_and_free_hold_in_cubic_metres(): void
+    {
+        // Verschiedene Ladungen und Laderäume. Erz braucht 2 m³ je Einheit: in Stück gerechnet wären 175 frei.
+        $mixed = $this->addFreighter($this->homeId, ['water' => 20, 'iron_ore' => 5]);
+        $empty = $this->addFreighter($this->aId, [], 500);
+        $inFleet = $this->addFreighter($this->homeId, ['iron_ore' => 40]);
+        $this->bus()->dispatch(new CreateFleetCommand($this->player()->getId(), [new ShipId($inFleet)]));
+
+        $crawler = $this->page();
+
+        foreach ([
+            [$this->homeId, $mixed, '20 Wasser, 5 Eisenerz', '170', '200'],
+            [$this->aId, $empty, 'leer', '500', '500'],
+            [$this->homeId, $inFleet, '40 Eisenerz', '120', '200'],
+        ] as [$planetId, $id, $cargo, $free, $capacity]) {
+            $ship = $crawler->filter(sprintf('[data-planet="%s"] [data-ship="%s"]', $planetId, $id));
+            self::assertCount(1, $ship, $id);
+            self::assertSame($cargo, $ship->filter('[data-ship-cargo]')->text());
+            self::assertSame($free, $ship->filter('[data-cargo-free]')->text());
+            self::assertSame($capacity, $ship->filter('[data-cargo-capacity]')->text());
+            self::assertCount(1, $crawler->filter(sprintf('[data-planet="%s"] [data-cargo-actions] [data-cargo-form="%s"]', $planetId, $id)), $id);
+        }
+        self::assertCount(3, $crawler->filter('[data-cargo-form]'));
+    }
+
+    public function test_loading_and_unloading_moves_exactly_the_amount_between_planet_and_ship(): void
+    {
+        $id = $this->addFreighter($this->homeId);
+        $other = $this->addFreighter($this->homeId, ['iron_ore' => 7]);
+        $this->setStock($this->homeId, ResourceType::IRON_ORE, 50);
+
+        $this->submitCargo($id, ResourceType::IRON_ORE, 30, 'load');
+
+        $crawler = $this->client->followRedirect();
+        self::assertStringContainsString('30 Eisenerz geladen auf', $crawler->filter('[data-flash="success"]')->text());
+        self::assertSame(20, $this->planet($this->homeId)->getResourceAmount(ResourceType::IRON_ORE));
+        self::assertSame(30, $this->ship($id)->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame('140', $crawler->filter(sprintf('[data-ship="%s"] [data-cargo-free]', $id))->text());
+
+        $this->submitCargo($id, ResourceType::IRON_ORE, 10, 'unload');
+
+        $crawler = $this->client->followRedirect();
+        self::assertStringContainsString('10 Eisenerz entladen von', $crawler->filter('[data-flash="success"]')->text());
+        self::assertSame(30, $this->planet($this->homeId)->getResourceAmount(ResourceType::IRON_ORE));
+        self::assertSame(20, $this->ship($id)->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(7, $this->ship($other)->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(100, $this->planet($this->homeId)->getResourceAmount(ResourceType::WATER));
+        self::assertSame(0, $this->ship($id)->getTankTicks());
+    }
+
+    /** @return iterable<string, array{string, int, string, string}> */
+    public static function refusedCargo(): iterable
+    {
+        yield 'zu wenig Bestand' => ['water', 101, 'load', 'Zu wenig Wasser: 101 nötig, 100 vorhanden.'];
+        // 167 Nahrung sind weniger als 200 Stück, aber 201 m³.
+        yield 'Laderaum voll' => ['food', 167, 'load', 'Der Laderaum ist zu klein: 201 m³ nötig, 180 m³ frei.'];
+        yield 'zu wenig an Bord' => ['water', 21, 'unload', 'Zu wenig Wasser an Bord: 21 nötig, 20 vorhanden.'];
+    }
+
+    #[DataProvider('refusedCargo')]
+    public function test_a_refused_cargo_action_shows_a_german_reason_and_changes_nothing(string $resource, int $amount, string $action, string $message): void
+    {
+        $id = $this->addFreighter($this->homeId, ['water' => 20]);
+        $this->setStock($this->homeId, ResourceType::FOOD, 500);
+        $token = $this->token();
+        $before = $this->snapshot();
+
+        $this->client->request('POST', "/ships/$id/cargo", ['_token' => $token, 'resource' => $resource, 'amount' => (string) $amount, 'action' => $action]);
+
+        $this->assertRefused($message, $before);
+    }
+
+    public function test_a_ship_in_flight_has_no_cargo_action_and_a_post_is_refused(): void
+    {
+        $flying = $this->addFreighter($this->homeId, ['water' => 20]);
+        $docked = $this->addFreighter($this->homeId);
+        $this->stock($this->homeId, 1000);
+        $this->em()->flush();
+        $fleetId = (string) $this->bus()->dispatch(new CreateFleetCommand($this->player()->getId(), [new ShipId($flying)]))->getId();
+        $token = $this->token();
+        self::assertCount(1, $this->page()->filter(sprintf('[data-cargo-form="%s"]', $flying)));
+        $this->move($fleetId, $this->aId);
+
+        $crawler = $this->page();
+
+        self::assertCount(1, $crawler->filter(sprintf('[data-ship="%s"]', $flying)));
+        self::assertCount(0, $crawler->filter(sprintf('[data-cargo-form="%s"]', $flying)));
+        self::assertCount(1, $crawler->filter(sprintf('[data-cargo-form="%s"]', $docked)));
+        $before = $this->snapshot();
+        foreach (['load', 'unload'] as $action) {
+            $this->client->request('POST', "/ships/$flying/cargo", ['_token' => $token, 'resource' => 'water', 'amount' => '5', 'action' => $action]);
+            $this->assertRefused('liegt an keinem Planeten.', $before);
+        }
+    }
+
+    public function test_a_ship_under_construction_has_no_cargo_action_and_a_post_is_refused(): void
+    {
+        $id = $this->addShip($this->homeId, ShipType::TRANSPORT_SMALL, 0, 600);
+        $token = $this->token();
+        self::assertCount(0, $this->page()->filter(sprintf('[data-cargo-form="%s"]', $id)));
+        $before = $this->snapshot();
+
+        $this->client->request('POST', "/ships/$id/cargo", ['_token' => $token, 'resource' => 'water', 'amount' => '5', 'action' => 'load']);
+
+        $this->assertRefused('ist noch im Bau.', $before);
+    }
+
+    public function test_cargo_of_foreign_unknown_or_unreachable_ships_is_404_and_changes_nothing(): void
+    {
+        $other = new Player(PlayerId::generate());
+        $this->em()->persist($other);
+        $foreignPlanet = $this->addPlanet(1008, $other);
+        $this->setStock($foreignPlanet, ResourceType::WATER, 100);
+        // Fremdes Schiff am fremden Planeten, und ein fremdes, das am eigenen Planeten liegt.
+        $foreign = $this->addFreighter($foreignPlanet, ['water' => 20]);
+        $visitor = $this->addFreighter($foreignPlanet, ['water' => 20]);
+        $this->ship($visitor)->setPlanet($this->planet($this->homeId));
+        // Eigene Schiffe: am fremden Planeten und an einer Raumstation.
+        $away = $this->addFreighter($this->homeId, ['water' => 20]);
+        $this->ship($away)->setPlanet($this->planet($foreignPlanet));
+        $atStation = $this->addFreighter($this->homeId, ['water' => 20]);
+        $station = new SpaceStation(PoiId::generate(), $this->home()->getSolarSystem(), $this->player());
+        $this->em()->persist($station);
+        $this->ship($atStation)->setStation($station);
+        $this->em()->flush();
+        $token = $this->token();
+        $before = $this->snapshot();
+
+        $crawler = $this->page();
+        foreach ([$foreign, $visitor, $away, $atStation] as $id) {
+            self::assertCount(0, $crawler->filter(sprintf('[data-cargo-form="%s"]', $id)), $id);
+        }
+
+        foreach ([$foreign, $visitor, $away, $atStation, (string) ShipId::generate(), 'kein-uuid'] as $id) {
+            foreach (['load', 'unload'] as $action) {
+                $this->client->request('POST', "/ships/$id/cargo", ['_token' => $token, 'resource' => 'water', 'amount' => '5', 'action' => $action]);
+                self::assertResponseStatusCodeSame(404, "$id $action");
+                self::assertSame($before, $this->snapshot(), "$id $action");
+            }
+        }
+    }
+
+    /** @return iterable<string, array{array<string, string>}> */
+    public static function badCargoInput(): iterable
+    {
+        yield 'unbekannter Rohstoff' => [['resource' => 'gold']];
+        yield 'ohne Rohstoff' => [['resource' => '']];
+        yield 'unbekannte Aktion' => [['action' => 'jettison']];
+        yield 'ohne Aktion' => [['action' => '']];
+        yield 'Menge 0' => [['amount' => '0']];
+        yield 'negative Menge' => [['amount' => '-5']];
+        yield 'Kommazahl' => [['amount' => '1.5']];
+        yield 'Text' => [['amount' => '5 Stück']];
+        yield 'ohne Menge' => [['amount' => '']];
+    }
+
+    /** @param array<string, string> $wrong */
+    #[DataProvider('badCargoInput')]
+    public function test_bad_cargo_input_is_a_bad_request_and_changes_nothing(array $wrong): void
+    {
+        $id = $this->addFreighter($this->homeId, ['water' => 20]);
+        $data = ['_token' => $this->token(), 'resource' => 'water', 'amount' => '5', 'action' => 'load'];
+        $before = $this->snapshot();
+
+        $this->client->request('POST', "/ships/$id/cargo", $wrong + $data);
+
+        self::assertResponseStatusCodeSame(400);
+        self::assertSame($before, $this->snapshot());
+    }
+
+    public function test_cargo_without_or_with_a_wrong_csrf_token_is_403_and_changes_nothing(): void
+    {
+        $id = $this->addFreighter($this->homeId, ['water' => 20]);
+        $token = $this->token();
+        $data = ['resource' => 'water', 'amount' => '5', 'action' => 'load'];
+        $before = $this->snapshot();
+
+        foreach ([[], ['_token' => 'falsch']] as $wrong) {
+            $this->client->request('POST', "/ships/$id/cargo", $wrong + $data);
+            self::assertResponseStatusCodeSame(403);
+            self::assertSame($before, $this->snapshot());
+        }
+
+        // Gegenprobe.
+        $this->client->request('POST', "/ships/$id/cargo", ['_token' => $token] + $data);
+        self::assertResponseRedirects('/fleets', 303);
+        self::assertSame(25, $this->ship($id)->getCargo()->getResource(ResourceType::WATER));
+    }
+
     public function test_unloading_more_than_the_storage_takes_is_refused_and_changes_nothing(): void
     {
         $ship = new Ship(ShipId::generate(), ShipType::TRANSPORT_SMALL, 0, 0, 0, 0, 200);
@@ -836,6 +1027,35 @@ final class FleetPageTest extends WebTestCase
         $this->em()->flush();
 
         return (string) $ship->getId();
+    }
+
+    /** @param array<string, int> $cargo ResourceType-Wert => Menge */
+    private function addFreighter(string $planetId, array $cargo = [], int $capacity = 200): string
+    {
+        $ship = new Ship(ShipId::generate(), ShipType::TRANSPORT_SMALL, 0, 0, 0, 0, $capacity);
+        $ship->setPlanet($this->planet($planetId));
+        foreach ($cargo as $resource => $amount) {
+            $ship->loadResourceCargo(ResourceType::from($resource), $amount);
+        }
+        $this->em()->persist($ship);
+        $this->em()->flush();
+
+        return (string) $ship->getId();
+    }
+
+    private function setStock(string $planetId, ResourceType $type, int $amount): void
+    {
+        $this->planet($planetId)->ensureResource($type)->setAmount($amount);
+        $this->em()->flush();
+    }
+
+    /** Schickt das Formular der Seite ab, mit dem Knopf der Aktion. */
+    private function submitCargo(string $shipId, ResourceType $resource, int $amount, string $action): void
+    {
+        $form = $this->page()->filter(sprintf('[data-cargo-form="%s"] button[value="%s"]', $shipId, $action))
+            ->form(['resource' => $resource->value, 'amount' => (string) $amount]);
+        $this->client->submit($form);
+        self::assertResponseRedirects('/fleets', 303);
     }
 
     /** Ein großer Transporter in einer Flotte auf der Heimat. */
