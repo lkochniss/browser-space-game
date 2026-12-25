@@ -16,9 +16,12 @@ use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\ValueObject\PlayerId;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tick\Processor\ConstructionCompletionProcessor;
 use App\Tick\Service\ConstructionCompletionService;
+use App\Tick\Service\WorldTickStore;
 
 /** T-313: Genau eine Buchung, auch wenn der geladene Stand veraltet ist. */
 final class ConstructionCompletionServiceTest extends IntegrationTestCase
@@ -75,6 +78,34 @@ final class ConstructionCompletionServiceTest extends IntegrationTestCase
 
         self::assertSame(11, $this->planet->getResourceAmount(ResourceType::IRON_ORE));
         self::assertFalse($this->planet->getBuildings()->contains($hub));
+    }
+
+    public function test_a_booking_that_finishes_while_waiting_for_the_lock_is_respected(): void
+    {
+        $hub = $this->demolishedHub();
+        $connection = $this->em->getConnection();
+        // Wer die Sperre bekommt, sieht den Stand, den der andere Prozess vorher gespeichert hat.
+        $otherProcess = function () use ($connection, $hub): void {
+            $connection->executeStatement('DELETE FROM buildings WHERE id = ?', [(string) $hub->getId()]);
+            $connection->executeStatement(
+                "UPDATE resources SET amount = 11 WHERE planet_id = ? AND type = 'iron_ore'",
+                [(string) $this->planet->getId()],
+            );
+        };
+        $store = $this->createMock(WorldTickStore::class);
+        $store->expects(self::once())->method('lock')->willReturnCallback($otherProcess);
+        $container = self::getContainer();
+        $completion = new ConstructionCompletionService(
+            $this->em,
+            $store,
+            $container->get(ConstructionCompletionProcessor::class),
+            $this->clock,
+            $container->get(StockLedger::class),
+        );
+
+        $completion->complete([$this->planet]);
+
+        self::assertSame(11, $this->planet->getResourceAmount(ResourceType::IRON_ORE));
     }
 
     public function test_the_completion_stays_booked_when_the_action_is_refused(): void

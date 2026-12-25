@@ -88,6 +88,21 @@ final class StockLedgerTest extends TestCase
         self::assertSame(1, $second->getResource(ResourceType::WATER)->getAmount());
     }
 
+    public function test_discarding_drops_only_the_surplus_that_is_not_booked_yet(): void
+    {
+        $planet = $this->planet(water: 2000);
+        $this->ledger->credit($planet, ResourceType::WATER, 5, null);
+        $this->ledger->keepOverflow();
+        $this->ledger->credit($planet, ResourceType::WATER, 3, null);
+
+        $this->ledger->discardOverflow();
+
+        $overflow = $this->ledger->pullOverflow();
+        self::assertCount(1, $overflow);
+        self::assertSame(5, $overflow[0]->amount);
+        self::assertSame([], $this->ledger->pullOverflow());
+    }
+
     public function test_credit_stops_at_the_storage_limit_and_reports_the_surplus_once(): void
     {
         $planet = $this->planet(water: 1990);

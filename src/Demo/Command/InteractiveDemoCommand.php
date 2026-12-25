@@ -288,11 +288,12 @@ class InteractiveDemoCommand extends Command
                 $success = false;
             }
 
-            // T-213: Bei einem Fehler ist nichts gebucht, die Hinweise gelten dann nicht.
-            $overflow = $this->stock->pullOverflow();
-            if ($success) {
-                $this->showOverflow($io, $overflow);
+            // T-213, T-313: Eine gescheiterte Aktion hat selbst nichts gebucht. Bauten, die vor ihr
+            // fertig wurden, sind aber verbucht, ihr Verlust wird auch dann gemeldet.
+            if (!$success) {
+                $this->stock->discardOverflow();
             }
+            $this->showOverflow($io, $this->stock->pullOverflow());
 
             // T-169: Wenn Reset-Action neuen Player gebootstrapped hat, schwenken
             // statt den alten (gelöschten) per-ID nachladen — alte ID existiert nicht mehr.

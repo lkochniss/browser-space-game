@@ -106,9 +106,7 @@ final class BuildingController extends AbstractController
         try {
             $this->bus->dispatch($command);
             $this->addFlash('success', $success);
-            foreach ($this->stock->pullOverflow() as $lost) {
-                $this->addFlash('info', sprintf('Lager voll, Überschuss verfallen: %d %s.', $lost->amount, $lost->resource->getLabel()));
-            }
+            $this->flashOverflow();
         } catch (DomainException $e) {
             // Vor dem Verwerfen: die Hinweise brauchen den noch geladenen Planeten.
             $hints = $e instanceof InsufficientResourcesException && $cost !== null
@@ -116,6 +114,7 @@ final class BuildingController extends AbstractController
                 : [];
             $this->discard();
             $this->addFlash('error', implode(' ', [$this->refusals->for($e), ...$hints]));
+            $this->flashOverflow();
         } catch (Throwable $e) {
             $this->discard();
 
@@ -125,10 +124,18 @@ final class BuildingController extends AbstractController
         return $this->redirectToRoute('home', status: Response::HTTP_SEE_OTHER);
     }
 
+    private function flashOverflow(): void
+    {
+        foreach ($this->stock->pullOverflow() as $lost) {
+            $this->addFlash('info', sprintf('Lager voll, Überschuss verfallen: %d %s.', $lost->amount, $lost->resource->getLabel()));
+        }
+    }
+
     private function discard(): void
     {
-        // Bei einem Fehler ist nichts gebucht, gemerkter Überschuss gilt dann nicht.
-        $this->stock->pullOverflow();
+        // Die gescheiterte Aktion hat selbst nichts gebucht. Der Verlust durch vorher fertige Bauten
+        // (T-313) ist gespeichert und bleibt gemerkt.
+        $this->stock->discardOverflow();
         $this->discardChanges->__invoke();
     }
 

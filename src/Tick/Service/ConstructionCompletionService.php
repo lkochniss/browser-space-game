@@ -6,6 +6,7 @@ namespace App\Tick\Service;
 
 use App\Common\Interface\ClockInterface;
 use App\Planet\Model\Planet;
+use App\Resource\Service\StockLedger;
 use App\Tick\Processor\ConstructionCompletionProcessor;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -20,6 +21,7 @@ readonly class ConstructionCompletionService
         private WorldTickStore $store,
         private ConstructionCompletionProcessor $processor,
         private ClockInterface $clock,
+        private StockLedger $stock,
     ) {
     }
 
@@ -51,6 +53,7 @@ readonly class ConstructionCompletionService
                 $this->processor->process($planet, $now);
             }
         });
+        $this->stock->keepOverflow();
     }
 
     /** Lädt an Ort und Stelle neu, damit der Aufrufer seinen Planeten weiter benutzen kann. */

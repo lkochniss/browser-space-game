@@ -6,6 +6,8 @@ namespace App\Tests\Demo\Command;
 
 use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingType;
+use App\Common\Interface\CommandBusInterface;
+use App\Common\Interface\CommandInterface;
 use App\Demo\Command\InteractiveDemoCommand;
 use App\Demo\Service\DemoActionLogger;
 use App\Resource\ValueObject\ResourceType;
@@ -103,6 +105,40 @@ final class CompletionConsoleTest extends IntegrationTestCase
         self::assertSame(1, substr_count($output, 'Lager voll, Überschuss verfallen'), $output);
     }
 
+    public function test_depot_loss_is_shown_when_it_becomes_due_at_the_prompt_of_a_refused_action(): void
+    {
+        $depot = $this->startDemolitionOfNew(BuildingType::DEPOT, StorageKind::BULK);
+        $due = $depot->getDemolishAt();
+        $this->home()->getResource(ResourceType::IRON_ORE)->setAmount(5000);
+        $this->entities()->flush();
+        $this->entities()->clear();
+        $index = null;
+        foreach ($this->home()->getBuildings()->toArray() as $key => $building) {
+            $index = $building->getId()->equals($depot->getId()) ? (string) $key : $index;
+        }
+        self::assertNotNull($index);
+        // Die Zeit vergeht zwischen der Auswahl im Menü und der Ausführung.
+        $bus = new class (self::getContainer()->get(CommandBusInterface::class), fn () => $this->advanceTo($due->modify('+1 second'))) implements CommandBusInterface {
+            public function __construct(private CommandBusInterface $inner, private Closure $before)
+            {
+            }
+
+            public function dispatch(CommandInterface $command): mixed
+            {
+                ($this->before)();
+
+                return $this->inner->dispatch($command);
+            }
+        };
+
+        $output = $this->play(['Demolish Building', $index, 'Status', 'Quit'], bus: $bus);
+
+        self::assertStringContainsString('Error:', $output);
+        self::assertSame(1, substr_count($output, 'Lager voll, Überschuss verfallen'), $output);
+        $this->entities()->clear();
+        self::assertNull($this->entities()->find(Building::class, $depot->getId()));
+    }
+
     /**
      * Zweimal "Status", dazwischen vergeht Zeit (beim Loggen der ersten Aktion).
      *
@@ -119,7 +155,7 @@ final class CompletionConsoleTest extends IntegrationTestCase
     }
 
     /** @param list<string> $inputs */
-    private function play(array $inputs, ?Closure $afterFirstAction = null): string
+    private function play(array $inputs, ?Closure $afterFirstAction = null, ?CommandBusInterface $bus = null): string
     {
         $logger = new class ($this->tmpDir, $afterFirstAction) extends DemoActionLogger {
             public function __construct(string $dir, private ?Closure $afterFirstAction)
@@ -143,6 +179,7 @@ final class CompletionConsoleTest extends IntegrationTestCase
                 'kernelEnv' => 'demo',
                 'projectDir' => $this->tmpDir,
                 'logger' => $logger,
+                'bus' => $bus ?? self::getContainer()->get(CommandBusInterface::class),
                 default => self::getContainer()->get((string) $parameter->getType()),
             };
         }

@@ -45,6 +45,9 @@ class StockLedger implements ResetInterface
     /** @var array<string, StockOverflow> */
     private array $overflow = [];
 
+    /** @var array<string, StockOverflow> T-313: schon gespeichert, `discardOverflow()` lässt es stehen */
+    private array $bookedOverflow = [];
+
     /** @var array<string, array<string, ProductionPause>>|null nur während `trial()` */
     private ?array $pauses = null;
 
@@ -498,10 +501,30 @@ class StockLedger implements ResetInterface
      */
     public function pullOverflow(): array
     {
-        $overflow = array_values($this->overflow);
-        $this->overflow = [];
+        $this->keepOverflow();
+        $overflow = array_values($this->bookedOverflow);
+        $this->bookedOverflow = [];
 
         return $overflow;
+    }
+
+    /**
+     * T-313: Das bisher Verfallene ist gespeichert. Der Hinweis bleibt, auch wenn die folgende Aktion
+     * abgelehnt wird.
+     */
+    public function keepOverflow(): void
+    {
+        foreach ($this->overflow as $key => $lost) {
+            $before = isset($this->bookedOverflow[$key]) ? $this->bookedOverflow[$key]->amount : 0;
+            $this->bookedOverflow[$key] = new StockOverflow($lost->planetId, $lost->resource, $before + $lost->amount);
+        }
+        $this->overflow = [];
+    }
+
+    /** Nach einem Fehler: was die abgebrochene Aktion verfallen ließ, ist nicht gebucht. */
+    public function discardOverflow(): void
+    {
+        $this->overflow = [];
     }
 
     /**
@@ -528,6 +551,7 @@ class StockLedger implements ResetInterface
     public function reset(): void
     {
         $this->overflow = [];
+        $this->bookedOverflow = [];
     }
 
     private function recordPause(Planet $planet, ResourceType $type, ?DateTimeImmutable $now): void
