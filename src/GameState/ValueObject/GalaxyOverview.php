@@ -16,6 +16,7 @@ final readonly class GalaxyOverview
      * @param list<ShipStatus>      $otherShips     Kolonieschiffe, die gerade nicht starten können
      * @param list<FleetStatusView> $flights        Kolonieflüge, auch auf dem Rückweg
      * @param list<FlightTargets>   $targets        freie Planeten der entdeckten Systeme
+     * @param list<ShipStatus>      $escorts        T-328: Transporter, die an den Planeten der $readyShips als Begleiter bereitliegen
      */
     public function __construct(
         public array $systems,
@@ -24,6 +25,7 @@ final readonly class GalaxyOverview
         public array $otherShips,
         public array $flights,
         public array $targets,
+        public array $escorts,
     ) {
     }
 }

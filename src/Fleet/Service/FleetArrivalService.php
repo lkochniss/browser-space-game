@@ -22,7 +22,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * T-044 Tick-Scheduler ruft das via Cron.
  *
  * Pro angekommener Fleet:
- * - Schiffe: planet = targetPlanet, der Tank verliert den Verbrauch des Flugs (T-287, T-295)
+ * - Schiffe: planet = targetPlanet, der Tank verliert den Verbrauch des Flugs (T-287, T-295), T-328: was er nicht deckt, die Fracht der Transporter
  * - Fleet: status = DOCKED, originPlanet = targetPlanet, targetPlanet = null,
  *   departedAt/arrivedAt bleiben für History
  * - Kolonieflüge (T-294): siehe `ColonyFlightService::arrive()`
@@ -85,9 +85,8 @@ readonly class FleetArrivalService
 
     private function dock(Fleet $fleet, ?Planet $port, DateTimeImmutable $at): void
     {
-        $used = $fleet->getUsedSupplies($at);
+        $this->stock->burnSupplies($fleet->getShips(), $fleet->getUsedSupplies($at));
         foreach ($fleet->getShips() as $ship) {
-            $this->stock->drainTank($ship, $used);
             $ship->setPlanet($port);
         }
 

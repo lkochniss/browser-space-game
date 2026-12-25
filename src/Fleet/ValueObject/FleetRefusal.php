@@ -16,4 +16,6 @@ enum FleetRefusal
     case SHIP_NOT_DOCKED;
     case SHIP_NOT_AT_OWN_PLANET;
     case DIFFERENT_PLANETS;
+    /** T-328: Begleiter eines Kolonieschiffs. */
+    case NOT_A_TRANSPORT;
 }

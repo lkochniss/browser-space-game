@@ -77,6 +77,7 @@ use App\Ship\Command\StopSalvageCommand;
 use App\Ship\Command\UnloadCargoCommand;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\Service\ShipCostConfig;
+use App\Ship\ValueObject\FleetSupplies;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\Repository\SolarSystemRepository;
@@ -89,6 +90,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Question\ChoiceQuestion;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Process\Process;
@@ -534,7 +536,7 @@ class InteractiveDemoCommand extends Command
                 '  %s %s (cargo %d/%d m³, tank %d ticks, range %d ticks)%s',
                 $ship->getType()->value,
                 $ship->getId(),
-                $ship->getCargoVolumeUsed(),
+                FleetSupplies::cargoAt($ship, $now)->usedVolume(),
                 $ship->getCargoVolumeCapacity(),
                 max(0, $ship->getTankTicks() - $used),
                 $drives->tankTicks($ship->getType()),
@@ -1215,7 +1217,8 @@ class InteractiveDemoCommand extends Command
             $this->durationLabel($route->seconds()),
             $route->ticks(),
             $route->supplies(),
-        ));
+        ) . $this->cargoLabel(' From the cargo of the transports for the whole fleet', $route->cargoUse)
+            . $this->cargoLabel(' Cargo kept for the way home', $route->cargoHome));
         if ($stops !== []) {
             $io->text(sprintf('Stopovers (%d): %s', count($stops), $this->planetList($stops)));
         }
@@ -1262,6 +1265,21 @@ class InteractiveDemoCommand extends Command
             : sprintf('Flight aborted — fleet reaches %s at %s.', $fleet->getTargetPlanet()?->getId(), $fleet->getArrivedAt()?->format('Y-m-d H:i:s')));
 
         return true;
+    }
+
+    /**
+     * T-328
+     *
+     * @param array<string, int> $amounts ResourceType-Wert => Menge
+     */
+    private function cargoLabel(string $label, array $amounts): string
+    {
+        $parts = [];
+        foreach ($amounts as $resource => $amount) {
+            $parts[] = sprintf('%d %s', $amount, $resource);
+        }
+
+        return $parts === [] ? '' : sprintf('%s: %s.', $label, implode(', ', $parts));
     }
 
     private function durationLabel(int $seconds): string
@@ -1450,6 +1468,8 @@ class InteractiveDemoCommand extends Command
         $shipIdStr = $io->choice('Colony-Ship', $shipChoices);
         $shipId = new \App\Ship\ValueObject\ShipId($shipIdStr);
 
+        $escortIds = $this->chooseEscorts($io, $this->shipRepository->find($shipId));
+
         // Unclaimed Planets
         $allPlanets = $this->planetRepository->findAll();
         $unclaimed = array_filter($allPlanets, fn ($p) => $p->getPlayer() === null);
@@ -1461,9 +1481,9 @@ class InteractiveDemoCommand extends Command
 
         $targetChoices = [];
         foreach ($unclaimed as $p) {
-            $preview = $this->colonize->preview($shipId, $p->getId());
+            $preview = $this->colonize->preview($shipId, $p->getId(), $escortIds);
             $targetChoices[$p->getId()->__toString()] = sprintf(
-                '%s (%s, %s) — %s%s%s',
+                '%s (%s, %s) — %s%s%s%s',
                 $p->getId(),
                 $p->getSolarSystem()?->getName() ?? '?',
                 $p->getType()->value,
@@ -1471,6 +1491,7 @@ class InteractiveDemoCommand extends Command
                     ? 'no flight'
                     : sprintf('flight %s, %d ticks, uses %d water, food and oxygen each', $this->durationLabel($preview->durationSeconds), $preview->ticks, $preview->supplies),
                 $preview->stops === [] ? '' : sprintf(' via %s', $this->planetList($preview->stops)),
+                $this->cargoLabel(', from the cargo of the transports', $preview->cargoUse),
                 $preview->blocker === null ? '' : sprintf(' [not possible: %s]', $preview->blocker),
             );
         }
@@ -1479,10 +1500,12 @@ class InteractiveDemoCommand extends Command
         $this->lastActionParams = [
             'ship_id' => $shipIdStr,
             'target_planet_id' => $targetIdStr,
+            'escort_ids' => array_map(strval(...), $escortIds),
         ];
         $fleet = $this->bus->dispatch(new ColonizePlanetCommand(
             shipId: $shipId,
             targetPlanetId: new \App\Planet\ValueObject\PlanetId($targetIdStr),
+            escortIds: $escortIds,
         ));
         $io->success(sprintf(
             'Colony ship on its way to %s — %s %s.',
@@ -1492,6 +1515,37 @@ class InteractiveDemoCommand extends Command
         ));
 
         return true;
+    }
+
+    /**
+     * T-328: Transporter am Planeten des Kolonieschiffs, mit Komma getrennt, leer für keine. Fragt nur, wenn es welche gibt.
+     *
+     * @return list<\App\Ship\ValueObject\ShipId>
+     */
+    private function chooseEscorts(SymfonyStyle $io, \App\Ship\Model\Ship $colonyShip): array
+    {
+        $choices = ['none' => 'no escort'];
+        foreach ($this->shipRepository->findByPlanet($colonyShip->getPlanet()) as $ship) {
+            if ($ship->isTransport() && $ship->isReady($this->clock->now())) {
+                $cargo = $ship->getCargo();
+                $choices[(string) $ship->getId()] = sprintf(
+                    '%s, cargo water %d, food %d, oxygen %d',
+                    $ship->getType()->value,
+                    ...array_map($cargo->getResource(...), \App\Ship\Model\Ship::TANK_RESOURCES),
+                );
+            }
+        }
+        if (count($choices) === 1) {
+            return [];
+        }
+
+        $question = new ChoiceQuestion('Escorts, they feed the fleet from their cargo and stay at the colony (comma-separate values)', $choices, 'none');
+        $question->setMultiselect(true);
+
+        return array_map(
+            static fn (string $id): \App\Ship\ValueObject\ShipId => new \App\Ship\ValueObject\ShipId($id),
+            array_values(array_diff($io->askQuestion($question), ['none'])),
+        );
     }
 
     private function abortColonyFlight(SymfonyStyle $io, Player $player): bool
@@ -1725,7 +1779,7 @@ class InteractiveDemoCommand extends Command
                 $entry['labLevel'],
             );
             }
-            $question = new \Symfony\Component\Console\Question\ChoiceQuestion(
+            $question = new ChoiceQuestion(
                 'Booster-Labs (Komma-getrennt, leer = keine)',
                 $boosterChoices,
                 '',

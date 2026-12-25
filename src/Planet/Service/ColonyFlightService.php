@@ -15,7 +15,6 @@ use App\Planet\Exception\NoColonyFlightException;
 use App\Planet\Model\Planet;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\Service\StockLedger;
-use App\Ship\Model\Ship;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -75,23 +74,25 @@ readonly class ColonyFlightService
     /** Ankunft am Ziel oder zurück am Abflugplaneten. Speichert nicht selbst. */
     public function arrive(Fleet $fleet, DateTimeImmutable $now): void
     {
-        $ship = $fleet->getShips()->first() ?: null;
-        if ($ship === null) {
+        if ($fleet->getShips()->isEmpty()) {
             // Unterwegs zerstört.
             $this->em->remove($fleet);
 
             return;
         }
 
+        $ship = $fleet->getColonyShip();
         $target = $fleet->getTargetPlanet();
         if ($fleet->getColonyFlight() === ColonyFlight::RETURNING) {
-            $this->dock($fleet, $ship, $target, $now);
+            $this->dock($fleet, $target, $now);
 
             return;
         }
 
         $player = $fleet->getPlayer();
-        if ($target === null
+        // T-328: Ohne Kolonieschiff kehren die Begleiter um.
+        if ($ship === null
+            || $target === null
             || $target->getPlayer() !== null
             || $this->planetCap->currentUsage($player) >= $this->planetCap->compute($player)
         ) {
@@ -100,6 +101,7 @@ readonly class ColonyFlightService
             return;
         }
 
+        $this->stock->burnSupplies($fleet->getShips(), $fleet->getUsedSupplies($now));
         // Besatzung und Passagiere ziehen von ihren Heimatplaneten um.
         $player->claimPlanet($target);
         // Vorräte zuerst: bei vollem Lager verfällt eher die Fracht.
@@ -116,6 +118,11 @@ readonly class ColonyFlightService
 
         $fleet->detachShip($ship);
         $this->em->remove($ship);
+        // T-328: Die Begleiter bleiben mit ihrer restlichen Fracht an der Kolonie.
+        foreach ($fleet->getShips()->toArray() as $escort) {
+            $escort->setPlanet($target);
+            $fleet->detachShip($escort);
+        }
         $this->em->remove($fleet);
     }
 
@@ -133,33 +140,36 @@ readonly class ColonyFlightService
         $port = $fleet->getOriginPlanet();
         $fleet->endRoute();
         $fleet->setColonyFlight(null);
-        $ship = $fleet->getShips()->first() ?: null;
-        if ($ship !== null && $port !== null) {
-            $this->settleAt($fleet, $ship, $port, $now);
+        if ($port !== null) {
+            $this->settleAt($fleet, $port, $now);
         }
     }
 
     /** Was nicht mehr ins Lager passt, bleibt an Bord und zählt beim nächsten Start. */
-    private function dock(Fleet $fleet, Ship $ship, ?Planet $port, DateTimeImmutable $now): void
+    private function dock(Fleet $fleet, ?Planet $port, DateTimeImmutable $now): void
     {
-        $this->stock->drainTank($ship, $fleet->getUsedSupplies($now));
-        $ship->setPlanet($port);
+        $this->stock->burnSupplies($fleet->getShips(), $fleet->getUsedSupplies($now));
+        foreach ($fleet->getShips() as $ship) {
+            $ship->setPlanet($port);
+        }
         $fleet->endRoute();
         $fleet->setColonyFlight(null);
         $fleet->setTargetPlanet(null);
         $fleet->setStatus(FleetStatus::DOCKED);
 
         if ($port !== null) {
-            $this->settleAt($fleet, $ship, $port, $now);
+            $this->settleAt($fleet, $port, $now);
         }
     }
 
     /** An einem fremden Planeten ließe sich keine neue Flotte bilden, die alte bleibt dann. */
-    private function settleAt(Fleet $fleet, Ship $ship, Planet $port, DateTimeImmutable $now): void
+    private function settleAt(Fleet $fleet, Planet $port, DateTimeImmutable $now): void
     {
         if ($port->isOwnedBy($fleet->getPlayer())) {
-            $this->stock->returnColonySupplies($ship, $port, $now);
-            $fleet->detachShip($ship);
+            foreach ($fleet->getShips()->toArray() as $ship) {
+                $this->stock->returnColonySupplies($ship, $port, $now);
+                $fleet->detachShip($ship);
+            }
             $this->em->remove($fleet);
         }
     }

@@ -55,11 +55,10 @@ readonly class FleetRouteService
     public function routeFor(Fleet $fleet, Planet $target, ?bool $oneWay = null): FlightRoute
     {
         $oneWay ??= $fleet->getColonyFlight() !== null;
-        $ship = $fleet->getShips()->first() ?: null;
-        if ($oneWay && $ship !== null) {
+        if ($oneWay && !$fleet->getShips()->isEmpty()) {
             try {
                 return $this->router->suppliedRoute(
-                    $ship,
+                    $fleet->getShips(),
                     $fleet->getOriginPlanet(),
                     $target,
                     $fleet->getPlayer(),
@@ -103,6 +102,7 @@ readonly class FleetRouteService
             $route->firstReserve(),
             $route->firstTopUp(),
             $fullTank && count($route->legs) === 1,
+            $route->laterCargo,
         );
 
         $legs = $leg - 1 + count($route->legs);
@@ -133,6 +133,14 @@ readonly class FleetRouteService
             if ($fleet->getColonyFlight() !== null) {
                 $this->em->remove($fleet);
             }
+
+            return;
+        }
+
+        // T-328: Ohne Kolonieschiff gibt es nichts zu gründen, die Begleiter bleiben als normale Flotte am Stopp.
+        if ($fleet->getColonyFlight() !== null && $fleet->getColonyShip() === null) {
+            $fleet->endRoute();
+            $fleet->setColonyFlight(null);
 
             return;
         }
@@ -168,6 +176,7 @@ readonly class FleetRouteService
                 $fleet->getPlayer(),
                 $route->first()->flight->supplies(),
                 $route->firstReserve(),
+                $route->laterCargo,
             );
         } catch (InterSystemTravelLockedException|JumpRangeExceededException|FlightOutOfRangeException|InsufficientShipSuppliesException $e) {
             return $e;
@@ -226,9 +235,7 @@ readonly class FleetRouteService
     /** Der Rückweg zum Start der Etappe dauert so lange wie der Flug bis hierher und klappt auch mit leerem Tank. */
     public function turnBack(Fleet $fleet, DateTimeImmutable $at): void
     {
-        foreach ($fleet->getShips() as $ship) {
-            $this->stock->drainTank($ship, $fleet->getUsedSupplies($at));
-        }
+        $this->stock->burnSupplies($fleet->getShips(), $fleet->getUsedSupplies($at));
         $flown = max(1, $at->getTimestamp() - $fleet->getDepartedAt()->getTimestamp());
         $fleet->setTargetPlanet($fleet->getOriginPlanet());
         $fleet->setDepartedAt($at);

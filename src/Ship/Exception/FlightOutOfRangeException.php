@@ -12,18 +12,25 @@ use DomainException;
  */
 final class FlightOutOfRangeException extends DomainException
 {
+    /** @param array<string, int> $missing T-328: was trotz der Fracht der Transporter fehlt, ResourceType-Wert => Menge. Leer ohne solche Fracht */
     public function __construct(
         public readonly ShipType $type,
         public readonly int $ticks,
         public readonly int $range,
         public readonly int $reserve = 0,
+        public readonly array $missing = [],
     ) {
+        $parts = [];
+        foreach ($missing as $resource => $amount) {
+            $parts[] = sprintf('%d %s', $amount, $resource);
+        }
         parent::__construct(sprintf(
-            'Flight needs supplies for %d ticks%s, but the range of %s is only %d ticks and there is no stopover on your own planets',
+            'Flight needs supplies for %d ticks%s, but the range of %s is only %d ticks and there is no stopover on your own planets%s',
             $ticks,
             $reserve > 0 ? sprintf(' including %d for the way back, because ships refuel only at your own planets', $reserve) : '',
             $type->value,
             $range,
+            $parts === [] ? '' : sprintf('. Even with the cargo of the transports the fleet lacks %s', implode(', ', $parts)),
         ));
     }
 }

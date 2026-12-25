@@ -12,6 +12,18 @@
         <dt class="text-sm text-muted">Verbrauch je Schiff</dt>
         <dd>je <span data-supplies>{{ preview.supplies }}</span> Wasser, Nahrung und Sauerstoff</dd>
     </div>
+    {% if preview.cargoUse is not empty %}
+        <div class="col-span-2">
+            <dt class="text-sm text-muted">Davon aus der Fracht der Transporter, für alle Schiffe zusammen</dt>
+            <dd data-cargo-use>{% for resource, amount in preview.cargoUse %}{{ loop.first ? '' : ', ' }}{{ amount }} {{ resource }}{% endfor %}</dd>
+        </div>
+    {% endif %}
+    {% if preview.cargoHome is not empty %}
+        <div class="col-span-2">
+            <dt class="text-sm text-muted">Dazu für den Rückweg nötig, bleibt in der Fracht der Transporter</dt>
+            <dd data-cargo-home>{% for resource, amount in preview.cargoHome %}{{ loop.first ? '' : ', ' }}{{ amount }} {{ resource }}{% endfor %}</dd>
+        </div>
+    {% endif %}
 </dl>
 {% if preview.stops is empty %}
     <p data-direct>Direkter Flug ohne Zwischenstopp.</p>

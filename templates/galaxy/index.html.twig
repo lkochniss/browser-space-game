@@ -13,6 +13,9 @@
                     <li class="card space-y-3" data-fleet="{{ fleet.id }}" data-state="{{ fleet.inTransit ? 'in_transit' : (fleet.waiting ? 'waiting' : 'docked') }}">
                         <h3 class="font-semibold" data-name>{{ fleet.ships is empty ? fleet.label : (fleet.ships|first).label }}</h3>
                         {% include 'fleet/_flight_status.html.twig' with {fleet: fleet} only %}
+                        {% if fleet.ships|length > 1 %}
+                            <p class="text-sm" data-escort-list>Begleiter: {% for ship in fleet.ships|slice(1) %}{{ loop.first ? '' : ', ' }}{{ ship.label }}{% endfor %}</p>
+                        {% endif %}
                         {% if fleet.colonyFlightAbortable %}
                             <form method="post" action="{{ path('colony_abort', {fleetId: fleet.id}) }}" data-abort>
                                 <input type="hidden" name="_token" value="{{ csrfToken }}">
@@ -27,7 +30,7 @@
 
     <section class="card space-y-3" data-colonize>
         <h2>Planet kolonisieren</h2>
-        {% include 'galaxy/_colony_form.html.twig' with {ships: overview.readyShips, targets: overview.targets, selectedShip: null, selectedTarget: null} only %}
+        {% include 'galaxy/_colony_form.html.twig' with {ships: overview.readyShips, targets: overview.targets, selectedShip: null, selectedTarget: null, escorts: overview.escorts, selectedEscorts: []} only %}
         {% if overview.otherShips is not empty %}
             <div data-other-ships>
                 <h3 class="font-medium">Noch nicht startbereit</h3>

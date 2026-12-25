@@ -67,9 +67,10 @@ readonly class MoveFleetCommandService
             $fleet->getPlayer(),
             $route->first()->flight->supplies(),
             $route->firstReserve(),
+            $route->laterCargo,
         );
 
-        return $route;
+        return $this->tanks->withCargoUse($fleet->getShips(), $fleet->getOriginPlanet(), $fleet->getPlayer(), $route);
     }
 
     /** T-306: Was der Start dem Abflugplaneten für die Tanks der Flotte nähme, reichte der Bestand. */

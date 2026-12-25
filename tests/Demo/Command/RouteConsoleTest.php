@@ -141,7 +141,7 @@ final class RouteConsoleTest extends IntegrationTestCase
         $this->em->persist($colonyShip);
         $this->em->flush();
 
-        $output = $this->play(['Colonize Planet', (string) $colonyShip->getId(), (string) $free->getId(), 'Quit']);
+        $output = $this->play(['Colonize Planet', (string) $colonyShip->getId(), 'none', (string) $free->getId(), 'Quit']);
 
         self::assertStringNotContainsString('[ERROR]', $output);
         self::assertMatchesRegularExpression(
@@ -163,7 +163,7 @@ final class RouteConsoleTest extends IntegrationTestCase
         $this->em->persist($colonyShip);
         $this->em->flush();
 
-        $output = $this->play(['Colonize Planet', (string) $colonyShip->getId(), (string) $free->getId(), 'Quit']);
+        $output = $this->play(['Colonize Planet', (string) $colonyShip->getId(), 'none', (string) $free->getId(), 'Quit']);
 
         $reason = sprintf('The stopover at planet %s \([^)]*\) cannot refuel the ship: missing 42 oxygen', $this->a->getId());
         self::assertMatchesRegularExpression(
@@ -174,6 +174,31 @@ final class RouteConsoleTest extends IntegrationTestCase
         self::assertNull($colonyShip->getFleet());
         self::assertSame($this->home, $colonyShip->getPlanet());
         self::assertSame(500, $this->home->getResourceAmount(ResourceType::OXYGEN));
+    }
+
+    /** T-328 */
+    public function test_the_console_starts_a_colony_ship_with_an_escort(): void
+    {
+        foreach (['water' => 3000, 'food' => 2600, 'oxygen' => 500, 'iron_ore' => 900, 'coal' => 100] as $resource => $amount) {
+            $this->home->ensureResource(ResourceType::from($resource))->setAmount($amount);
+        }
+        $this->a->ensureResource(ResourceType::OXYGEN)->setAmount(0);
+        $free = $this->planet(1004, false);
+        $colonyShip = new Ship(ShipId::generate(), ShipType::COLONY_SHIP, 0);
+        $escort = new Ship(ShipId::generate(), ShipType::TRANSPORT_SMALL, 0, cargoVolumeCapacity: 200);
+        $escort->loadResourceCargo(ResourceType::OXYGEN, 100);
+        foreach ([$colonyShip, $escort] as $ship) {
+            $ship->setPlanet($this->home);
+            $this->em->persist($ship);
+        }
+        $this->em->flush();
+
+        $output = $this->play(['Colonize Planet', (string) $colonyShip->getId(), (string) $escort->getId(), (string) $free->getId(), 'Status', 'Quit']);
+
+        self::assertStringNotContainsString('[ERROR]', $output);
+        self::assertStringContainsString('from the cargo of the transports: 84 oxygen', $output);
+        self::assertSame($colonyShip->getFleet(), $escort->getFleet());
+        self::assertNotNull($escort->getFleet());
     }
 
     /** T-320 AC4: 3072 Vorräte und der Tank passen nicht in 2000. */
@@ -190,7 +215,7 @@ final class RouteConsoleTest extends IntegrationTestCase
         $this->em->persist($colonyShip);
         $this->em->flush();
 
-        $output = $this->play(['Colonize Planet', (string) $colonyShip->getId(), (string) $desert->getId(), 'Quit']);
+        $output = $this->play(['Colonize Planet', (string) $colonyShip->getId(), 'none', (string) $desert->getId(), 'Quit']);
 
         self::assertMatchesRegularExpression(
             sprintf('/%s \([^)]*\) — [^\[]*\[not possible: [^\]]*Storage too small: \S+ holds at most \d+ water/', $desert->getId()),

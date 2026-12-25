@@ -19,6 +19,7 @@ use App\Resource\ValueObject\StockOverflow;
 use App\Resource\ValueObject\StorageKind;
 use App\Resource\Model\Resource;
 use App\Ship\Model\Ship;
+use App\Ship\ValueObject\FleetSupplies;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use LogicException;
@@ -295,6 +296,24 @@ class StockLedger implements ResetInterface
             static fn (ResourceType $type): int => max(0, $ship->getSupply($type) - $supplies),
             Ship::TANK_RESOURCES,
         ));
+    }
+
+    /**
+     * T-328: Verbrauch eines Flugs, je Schiff gleich viel: erst aus dem eigenen Tank, was fehlt aus der Fracht der Transporter
+     * der Flotte. Reicht beides nicht (Rückweg nach einem Abbruch), ist danach alles leer.
+     *
+     * @param iterable<Ship> $ships alle Schiffe der Flotte
+     */
+    public function burnSupplies(iterable $ships, int $supplies): void
+    {
+        $this->requireNonNegative($supplies);
+        $fromCargo = FleetSupplies::cargoUse($ships, $supplies);
+        foreach ($ships as $ship) {
+            $this->drainTank($ship, $supplies);
+            foreach ($fromCargo[(string) $ship->getId()] ?? [] as $resource => $amount) {
+                $ship->unloadResourceCargo(ResourceType::from($resource), $amount);
+            }
+        }
     }
 
     /**

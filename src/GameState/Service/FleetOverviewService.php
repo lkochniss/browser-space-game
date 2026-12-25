@@ -27,6 +27,8 @@ use App\Player\Model\Player;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
+use App\Ship\ValueObject\FleetSupplies;
+use App\Ship\ValueObject\ShipType;
 use DateTimeImmutable;
 
 /**
@@ -97,7 +99,24 @@ readonly class FleetOverviewService
             $route->ticks(),
             $route->supplies(),
             array_map(ObjectLabel::planet(...), $route->stops()),
+            self::byLabel($route->cargoUse),
+            self::byLabel($route->cargoHome),
         );
+    }
+
+    /**
+     * @param array<string, int> $amounts ResourceType-Wert => Menge
+     *
+     * @return array<string, int> Name => Menge
+     */
+    public static function byLabel(array $amounts): array
+    {
+        $labelled = [];
+        foreach ($amounts as $resource => $amount) {
+            $labelled[ResourceType::from($resource)->getLabel()] = $amount;
+        }
+
+        return $labelled;
     }
 
     /**
@@ -144,11 +163,14 @@ readonly class FleetOverviewService
         $waiting = $fleet->isWaitingAtStopover();
         $onRoute = $fleet->getRouteDestination() !== null;
         $waitingCause = $this->routes->waitingCause($fleet);
+        // Das Kolonieschiff zuerst, dann die Begleiter (T-328).
+        $ships = $fleet->getShips()->toArray();
+        usort($ships, static fn (Ship $a, Ship $b): int => ($b->getType() === ShipType::COLONY_SHIP) <=> ($a->getType() === ShipType::COLONY_SHIP));
 
         return new FleetStatusView(
             (string) $fleet->getId(),
             ObjectLabel::fleet($fleet),
-            array_values(array_map(fn (Ship $ship): ShipStatus => $this->ship($ship, $drives, $now), $fleet->getShips()->toArray())),
+            array_map(fn (Ship $ship): ShipStatus => $this->ship($ship, $drives, $now), $ships),
             $inTransit,
             $origin === null ? null : (string) $origin->getId(),
             self::planetLabel($origin),
@@ -172,7 +194,8 @@ readonly class FleetOverviewService
         $used = $fleet?->isInTransit() === true ? $fleet->getUsedSupplies($now) : 0;
 
         $cargo = [];
-        foreach ($ship->getCargo()->getResources() as $value => $amount) {
+        $hold = FleetSupplies::cargoAt($ship, $now);
+        foreach ($hold->getResources() as $value => $amount) {
             $cargo[] = new CargoItem(ResourceType::from($value), $amount);
         }
 
@@ -187,8 +210,8 @@ readonly class FleetOverviewService
             $fleet === null ? null : (string) $fleet->getId(),
             $fleet === null ? null : ObjectLabel::fleet($fleet),
             $cargo,
-            $ship->getCargo()->getPopCount(),
-            $ship->getCargoVolumeFree(),
+            $hold->getPopCount(),
+            max(0, $ship->getCargoVolumeCapacity() - $hold->usedVolume()),
             $ship->getCargoVolumeCapacity(),
         );
     }

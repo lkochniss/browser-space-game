@@ -23,6 +23,7 @@ use App\Player\Model\Player;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
+use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\Repository\SolarSystemRepository;
@@ -49,16 +50,29 @@ readonly class GalaxyOverviewService
         $systems = $this->discoveredSystems($player);
 
         $ready = [];
+        $ports = [];
+        $transports = [];
         $other = [];
         foreach ($this->ships->findOwnedBy($player) as $ship) {
+            if ($ship->getType()->isTransport() && $ship->isReady($this->clock->now()) && $ship->getPlanet()?->isOwnedBy($player) === true) {
+                $transports[] = $ship;
+            }
             if ($ship->getType() !== ShipType::COLONY_SHIP) {
                 continue;
             }
             // Dieselbe Auswahl wie `Colonize Planet` der Konsole.
             if ($ship->isReady($this->clock->now()) && $ship->getPlanet()?->isOwnedBy($player) === true) {
+                $ports[(string) $ship->getPlanet()->getId()] = true;
                 $ready[] = $this->fleetOverview->forShip($ship, $player);
             } elseif ($ship->getFleet()?->getColonyFlight() === null) {
                 $other[] = $this->fleetOverview->forShip($ship, $player);
+            }
+        }
+
+        $escorts = [];
+        foreach ($transports as $ship) {
+            if (isset($ports[(string) $ship->getPlanet()->getId()])) {
+                $escorts[] = $this->fleetOverview->forShip($ship, $player);
             }
         }
 
@@ -69,7 +83,7 @@ readonly class GalaxyOverviewService
             }
         }
 
-        return new GalaxyOverview($systems, $this->systems->count([]) - count($systems), $ready, $other, $flights, self::freePlanets($systems));
+        return new GalaxyOverview($systems, $this->systems->count([]) - count($systems), $ready, $other, $flights, self::freePlanets($systems), $escorts);
     }
 
     /** Planeten unentdeckter Systeme sind unsichtbar, wie in `Galaxy Overview` der Konsole. */
@@ -80,10 +94,14 @@ readonly class GalaxyOverviewService
         return $system !== null && $this->discoveries->isDiscovered($player, $system);
     }
 
-    /** Ändert nichts. */
-    public function colonyPreview(Ship $ship, Planet $target): ColonyPreview
+    /**
+     * Ändert nichts.
+     *
+     * @param list<ShipId> $escortIds
+     */
+    public function colonyPreview(Ship $ship, Planet $target, array $escortIds = []): ColonyPreview
     {
-        $preview = $this->colonize->preview($ship->getId(), $target->getId());
+        $preview = $this->colonize->preview($ship->getId(), $target->getId(), $escortIds);
 
         // T-316: das Schiff kann auf einem fremden Planeten liegen, dessen Lager geht den Spieler nichts an.
         $origin = $ship->getPlanet();
@@ -106,6 +124,7 @@ readonly class GalaxyOverviewService
                 (int) $preview->ticks,
                 (int) $preview->supplies,
                 array_map(ObjectLabel::planet(...), $preview->stops),
+                FleetOverviewService::byLabel($preview->cargoUse),
             ),
             $preview->cause === null ? null : $this->refusals->for($preview->cause),
             $provisions,

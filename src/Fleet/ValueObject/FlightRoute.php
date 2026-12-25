@@ -15,17 +15,38 @@ final readonly class FlightRoute
      * @param non-empty-list<FlightLeg> $legs
      * @param int                       $reserve Verbrauch vom Ziel zum nächsten eigenen Planeten
      * @param int                       $wayBack Verbrauch vom Ziel zurück zum letzten Halt, falls er eigen ist
+     * @param int                       $laterCargo T-328: Fracht je Rohstoff, die spätere Etappen auch mit vollen Tanks brauchen
+     * @param array<string, int>        $cargoUse   T-328, nur in Vorschauen: was bis zum Ziel aus der Fracht kommt, ResourceType-Wert => Menge
+     * @param array<string, int>        $cargoHome  T-328, nur in Vorschauen: was dazu für den Weg vom Ziel zum nächsten eigenen Planeten an Fracht bleiben muss
      */
     public function __construct(
         public array $legs,
         private int $reserve,
         private int $wayBack,
+        public int $laterCargo = 0,
+        public array $cargoUse = [],
+        public array $cargoHome = [],
     ) {
     }
 
     public function first(): FlightLeg
     {
         return $this->legs[0];
+    }
+
+    /**
+     * @param array<string, int> $cargoUse
+     * @param array<string, int> $cargoHome
+     */
+    public function withCargoUse(array $cargoUse, array $cargoHome): self
+    {
+        return new self($this->legs, $this->reserve, $this->wayBack, $this->laterCargo, $cargoUse, $cargoHome);
+    }
+
+    /** T-328: Der Rest der Route ab dem ersten Halt, NULL nach der letzten Etappe. */
+    public function afterFirst(): ?self
+    {
+        return count($this->legs) === 1 ? null : new self(array_slice($this->legs, 1), $this->reserve, $this->wayBack);
     }
 
     /** @return list<Planet> */

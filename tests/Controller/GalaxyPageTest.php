@@ -218,6 +218,38 @@ final class GalaxyPageTest extends WebTestCase
         $this->assertRefused($message, $before);
     }
 
+    /** T-328: Der leere Stopp wird mit Begleiter erreichbar, die Auswahl reist von der Seite über die Vorschau bis zum Start. */
+    public function test_an_escort_is_chosen_on_the_page_and_feeds_the_colony_ship(): void
+    {
+        $stop = $this->addPlanet($this->nearSystemId, $this->player());
+        $this->supply($stop);
+        $this->planet($stop)->ensureResource(ResourceType::OXYGEN)->setAmount(0);
+        $escort = new Ship(ShipId::generate(), ShipType::TRANSPORT_SMALL, 0, cargoVolumeCapacity: 200);
+        $escort->setPlanet($this->planet($this->homeId));
+        $escort->loadResourceCargo(ResourceType::OXYGEN, 100);
+        $this->em()->persist($escort);
+        $this->em()->flush();
+        $escortId = (string) $escort->getId();
+        $this->addColonyShip();
+
+        $form = $this->page()->filter('[data-colony-form]')->form();
+        $form['target']->select($this->farId);
+        $form['escorts'][0]->tick();
+        $crawler = $this->client->submit($form);
+
+        self::assertCount(0, $crawler->filter('[data-refusal]'));
+        // Je Schiff 138, im Tank höchstens 96: zusammen fehlen 84.
+        self::assertSame('84 Sauerstoff', $crawler->filter('[data-cargo-use]')->text());
+        self::assertStringContainsString('Kleiner Transporter', $crawler->filter('[data-escort-list]')->text());
+
+        $this->client->submit($crawler->filter('[data-confirm]')->form());
+
+        $page = $this->client->followRedirect();
+        self::assertStringContainsString('Kolonieschiff', $page->filter('[data-colony-flights] [data-name]')->text());
+        self::assertStringContainsString('Kleiner Transporter', $page->filter('[data-escort-list]')->text());
+        self::assertSame((string) $this->onlyFleet()->getId(), (string) $this->ship($escortId)->getFleet()?->getId());
+    }
+
     /** T-320 AC4: die Wüste in `near` braucht 3072 + 69 im Tank, das Grundlager fasst 2000. */
     public function test_a_target_needing_more_than_the_storage_holds_says_so_in_preview_and_on_start(): void
     {

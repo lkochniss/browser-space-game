@@ -6,6 +6,7 @@ namespace App\Ship\Service;
 
 use App\Fleet\Service\DriveService;
 use App\Fleet\ValueObject\Drives;
+use App\Fleet\ValueObject\FlightRoute;
 use App\Planet\Model\Planet;
 use App\Player\Model\Player;
 use App\Resource\Service\StockLedger;
@@ -13,11 +14,13 @@ use App\Resource\ValueObject\ResourceType;
 use App\Ship\Exception\FlightOutOfRangeException;
 use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Model\Ship;
+use App\Ship\ValueObject\FleetSupplies;
 
 /**
  * T-287: Jedes Schiff verbraucht im Flug und beim Bergen je Tick 1 Wasser, 1 Nahrung und
  * 1 Sauerstoff aus dem eigenen Tank, im Flug mit Effizienzforschung etwas weniger (T-295). Gefüllt wird er nur beim Aufbruch, nur am eigenen Planeten.
  * T-306: Getankt wird nur, was Flug, Rückweg und Bergung brauchen, was schon im Tank ist, zählt.
+ * T-328: Was die Tanks nicht fassen oder der Bestand nicht hergibt, decken Transporter der Flotte aus ihrer Fracht (`FleetSupplies`).
  * Damit kein Schiff strandet, bleibt an anderen Planeten immer der Heimweg im Tank ($reserve).
  */
 readonly class ShipTankService
@@ -30,39 +33,86 @@ readonly class ShipTankService
     }
 
     /**
-     * Prüft, ohne etwas zu ändern, ob jedes Schiff diesen Verbrauch schafft und danach noch die Reserve im Tank hat.
+     * Prüft, ohne etwas zu ändern, ob die Flotte diesen Verbrauch je Schiff schafft und danach noch die Reserve hat. T-328: Was die
+     * Tanks nicht decken, darf aus der Fracht der Transporter kommen.
      *
      * @param iterable<Ship> $ships
+     * @param int            $laterCargo Fracht je Rohstoff, die spätere Etappen brauchen (`FlightRoute::$laterCargo`)
      *
      * @throws FlightOutOfRangeException
      * @throws InsufficientShipSuppliesException
      */
-    public function assertCovered(iterable $ships, ?Planet $port, Player $owner, int $supplies, int $reserve = 0): void
+    public function assertCovered(iterable $ships, ?Planet $port, Player $owner, int $supplies, int $reserve = 0, int $laterCargo = 0): void
     {
-        $needed = [];
-        $total = $supplies + $reserve;
         $this->assertInRange($ships, $this->drives->drivesOf($owner), $supplies, $reserve);
-        foreach ($ships as $ship) {
-            foreach (Ship::TANK_RESOURCES as $type) {
-                $needed[$type->value] = ($needed[$type->value] ?? 0) + max(0, $total - $ship->getSupply($type));
-            }
-        }
 
-        $source = $this->ownPort($port, $owner);
+        $stock = $this->stockOf($port, $owner);
         $missing = [];
-        foreach (Ship::TANK_RESOURCES as $type) {
-            $short = ($needed[$type->value] ?? 0) - ($source?->getResourceAmount($type) ?? 0);
-            if ($short > 0) {
-                $missing[$type->value] = $short;
+        foreach ($this->stockNeed($ships, $owner, $supplies, $reserve, $laterCargo) as $resource => $amount) {
+            if ($amount > ($stock[$resource] ?? 0)) {
+                $missing[$resource] = $amount - ($stock[$resource] ?? 0);
             }
         }
         if ($missing !== []) {
-            throw new InsufficientShipSuppliesException($missing, $total, $source !== null, $reserve);
+            throw new InsufficientShipSuppliesException($missing, $supplies + $reserve, $this->ownPort($port, $owner) !== null, $reserve);
         }
     }
 
     /**
-     * Ob Verbrauch und Reserve in jeden Tank passen, unabhängig vom Bestand.
+     * T-328: Was mindestens aus dem Bestand des Planeten kommen muss, weil Tanks und Fracht es nicht decken.
+     *
+     * @param iterable<Ship> $ships
+     *
+     * @return array<string, int> ResourceType-Wert => Menge, nur was größer als 0 ist
+     */
+    public function stockNeed(iterable $ships, Player $owner, int $supplies, int $reserve = 0, int $laterCargo = 0): array
+    {
+        return FleetSupplies::of($ships, $this->drives->drivesOf($owner))->withoutCargo($laterCargo)->fly($supplies + $reserve)->missing();
+    }
+
+    /**
+     * T-328: Fracht je Rohstoff, die ein Flug mit vollen Tanks noch braucht.
+     *
+     * @param iterable<Ship> $ships
+     */
+    public function cargoNeed(iterable $ships, Drives $drives, int $supplies): int
+    {
+        $need = 0;
+        foreach ($ships as $ship) {
+            $need += max(0, $supplies - $drives->tankTicks($ship->getType()));
+        }
+
+        return $need;
+    }
+
+    /**
+     * T-328: Die Route für eine Vorschau: was bis zum Ziel voraussichtlich aus der Fracht kommt und was für den Heimweg bleiben muss,
+     * mit den heutigen Beständen am Start und an den Stopps.
+     *
+     * @param iterable<Ship>     $ships
+     * @param array<string, int> $reserved ResourceType-Wert => Menge, die der Start nicht in den Tank füllen darf
+     */
+    public function withCargoUse(iterable $ships, ?Planet $port, Player $owner, FlightRoute $route, array $reserved = []): FlightRoute
+    {
+        $before = $supplies = FleetSupplies::of($ships, $this->drives->drivesOf($owner));
+        $reserve = 0;
+        for ($rest = $route; $rest !== null; $rest = $rest->afterFirst()) {
+            $used = $rest->first()->flight->supplies();
+            $reserve = $rest->firstReserve();
+            $needed = $used + $reserve;
+            $supplies = $supplies
+                ->refuel($this->stockOf($port, $owner, $reserved), $needed, max($needed, $used + $rest->firstTopUp()))
+                ->fly($used);
+            $port = $rest->first()->target;
+            $reserved = [];
+        }
+
+        return $route->withCargoUse($supplies->cargoUsedSince($before), $supplies->fly($reserve)->cargoUsedSince($supplies));
+    }
+
+    /**
+     * Ob Verbrauch und Reserve in die Tanks passen, unabhängig vom Bestand. T-328: Was darüber liegt, darf die Fracht der Transporter
+     * decken.
      *
      * @param iterable<Ship> $ships
      * @param bool           $countContents T-295: Ein überfüllter Tank (alte Spielstände) reicht weiter als seine Größe
@@ -72,10 +122,15 @@ readonly class ShipTankService
     public function assertInRange(iterable $ships, Drives $drives, int $supplies, int $reserve = 0, bool $countContents = true): void
     {
         $total = $supplies + $reserve;
+        $fleet = FleetSupplies::of($ships, $drives);
+        $missing = ($countContents ? $fleet->refuel(null, $total)->fly($total) : $fleet->withoutCargo($this->cargoNeed($ships, $drives, $total)))->missing();
+        if ($missing === []) {
+            return;
+        }
         foreach ($ships as $ship) {
             $capacity = $drives->tankTicks($ship->getType());
             if ($total > ($countContents ? max($capacity, $ship->getTankTicks()) : $capacity)) {
-                throw new FlightOutOfRangeException($ship->getType(), $total, $capacity, $reserve);
+                throw new FlightOutOfRangeException($ship->getType(), $total, $capacity, $reserve, $fleet->hasCargo() ? $missing : []);
             }
         }
     }
@@ -85,6 +140,7 @@ readonly class ShipTankService
      * wird, soweit der Bestand reicht, bis `levelFor()` aufgefüllt oder ganz voll.
      *
      * @param iterable<Ship> $ships
+     * @param int            $laterCargo siehe `assertCovered()`
      * @param int            $wayBack Verbrauch zurück zum Abflugort oder für weitere Etappen (T-307). Ohne ihn startet der Flug trotzdem
      */
     public function fillForDeparture(
@@ -95,8 +151,9 @@ readonly class ShipTankService
         int $reserve = 0,
         int $wayBack = 0,
         bool $full = false,
+        int $laterCargo = 0,
     ): void {
-        $this->fillForFlight($ships, $port, $owner, $supplies, $reserve);
+        $this->fillForFlight($ships, $port, $owner, $supplies, $reserve, $laterCargo);
 
         $source = $this->ownPort($port, $owner);
         if ($source === null) {
@@ -149,17 +206,33 @@ readonly class ShipTankService
      *
      * @param iterable<Ship> $ships
      */
-    public function fillForFlight(iterable $ships, ?Planet $port, Player $owner, int $supplies, int $reserve = 0): void
+    public function fillForFlight(iterable $ships, ?Planet $port, Player $owner, int $supplies, int $reserve = 0, int $laterCargo = 0): void
     {
-        $this->assertCovered($ships, $port, $owner, $supplies, $reserve);
+        $this->assertCovered($ships, $port, $owner, $supplies, $reserve, $laterCargo);
 
         $source = $this->ownPort($port, $owner);
         if ($source === null) {
             return;
         }
+        $drives = $this->drives->drivesOf($owner);
         foreach ($ships as $ship) {
-            $this->stock->fillTank($source, $ship, $supplies + $reserve);
+            $this->stock->fillTank($source, $ship, min($drives->tankTicks($ship->getType()), $supplies + $reserve));
         }
+    }
+
+    /**
+     * @param array<string, int> $reserved
+     *
+     * @return array<string, int> ResourceType-Wert => Menge zum Tanken, leer an fremden und freien Planeten
+     */
+    public function stockOf(?Planet $port, Player $owner, array $reserved = []): array
+    {
+        $stock = [];
+        foreach ($this->ownPort($port, $owner) === null ? [] : Ship::TANK_RESOURCES as $type) {
+            $stock[$type->value] = max(0, $port->getResourceAmount($type) - ($reserved[$type->value] ?? 0));
+        }
+
+        return $stock;
     }
 
     /** Fremde und freie Planeten geben nichts ab. */

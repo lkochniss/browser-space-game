@@ -19,6 +19,7 @@ final readonly class ColonyFlightPreview
      * @param list<Planet> $stops          T-307: eigene Planeten, die das Schiff unterwegs anfliegt
      * @param array<string, int> $provisions T-316: Vorräte und Baumaterial für die Kolonie, ResourceType-Wert => Menge an Bord beim Start
      * @param DomainException|null $cause T-324: der Grund aus $blocker mit seinen Daten
+     * @param array<string, int> $cargoUse T-328: was davon aus der Fracht der Begleiter kommt, ResourceType-Wert => Menge
      */
     public function __construct(
         public ?int $durationSeconds,
@@ -28,6 +29,7 @@ final readonly class ColonyFlightPreview
         public array $stops = [],
         public array $provisions = [],
         public ?DomainException $cause = null,
+        public array $cargoUse = [],
     ) {
     }
 }

@@ -9,6 +9,9 @@
     <section class="card space-y-3" data-colony-preview="{{ ship.id }}">
         <h2>{{ ship.label }}</h2>
         <p>Von <span data-origin>{{ ship.location ?? 'unterwegs' }}</span> nach <span data-target>{{ target }}</span></p>
+        {% if escorts is not empty %}
+            <p data-escort-list>Begleiter: {% for escort in escorts %}{{ loop.first ? '' : ', ' }}{{ escort.label }}{% endfor %}. Sie bleiben an der neuen Kolonie.</p>
+        {% endif %}
         {% if preview.flight is null %}
             <p class="notice notice-error" data-refusal><strong>Nicht möglich:</strong> {{ preview.blocker }}</p>
         {% else %}
@@ -27,11 +30,12 @@
             </ul>
         </div>
         {% if preview.flight is not null %}
-            <p class="text-sm text-muted">Das Schiff wird bei der Gründung verbraucht.</p>
+            <p class="text-sm text-muted">Das Kolonieschiff wird bei der Gründung verbraucht.</p>
             <form method="post" action="{{ path('colony_start') }}" data-confirm>
                 <input type="hidden" name="_token" value="{{ csrfToken }}">
                 <input type="hidden" name="ship" value="{{ ship.id }}">
                 <input type="hidden" name="target" value="{{ targetId }}">
+                {% for escort in escorts %}<input type="hidden" name="escorts[]" value="{{ escort.id }}">{% endfor %}
                 <button type="submit" class="btn">Kolonieflug starten</button>
             </form>
         {% endif %}
@@ -39,6 +43,6 @@
 
     <section class="card space-y-3">
         <h2>Andere Auswahl</h2>
-        {% include 'galaxy/_colony_form.html.twig' with {ships: overview.readyShips, targets: overview.targets, selectedShip: ship.id, selectedTarget: targetId} only %}
+        {% include 'galaxy/_colony_form.html.twig' with {ships: overview.readyShips, targets: overview.targets, selectedShip: ship.id, selectedTarget: targetId, escorts: overview.escorts, selectedEscorts: escorts|map(e => e.id ~ '')} only %}
     </section>
 {% endblock %}

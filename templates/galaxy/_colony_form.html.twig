@@ -23,6 +23,21 @@
                 {% endfor %}
             </select>
         </label>
+        {% if escorts is not empty %}
+            <fieldset class="space-y-2" data-escorts>
+                <legend>Begleiter (freiwillig)</legend>
+                <p class="text-sm text-muted">Transporter am selben Planeten. Mit Wasser, Nahrung und Sauerstoff in der Fracht reicht die Flotte weiter. Sie bleiben an der neuen Kolonie.</p>
+                {% for escort in escorts %}
+                    <label class="flex items-start gap-3">
+                        <input class="mt-1" type="checkbox" name="escorts[]" value="{{ escort.id }}"{{ escort.id in selectedEscorts ? ' checked' }}>
+                        <span>
+                            {% include 'fleet/_ship.html.twig' with {ship: escort, showFleet: false} only %}
+                            <span class="block text-sm text-muted">Standort: {{ escort.location }}</span>
+                        </span>
+                    </label>
+                {% endfor %}
+            </fieldset>
+        {% endif %}
         <button type="submit" class="btn">Vorschau</button>
     </form>
 {% endif %}

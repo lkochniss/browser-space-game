@@ -25,6 +25,7 @@ use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
+use App\Ship\ValueObject\ShipId;
 use Closure;
 use DomainException;
 use Ramsey\Uuid\Uuid;
@@ -74,12 +75,14 @@ final class GalaxyController extends AbstractController
         $player = $this->currentPlayer();
         $ship = $this->ownShip($player, $request->query->getString('ship'));
         $target = $this->visiblePlanet($player, $request->query->getString('target'));
+        $escorts = $this->ownEscorts($player, $request->query->all('escorts'));
 
         return $this->render('galaxy/colonize.html.twig', [
             'ship' => $this->fleetOverview->forShip($ship, $player),
             'targetId' => (string) $target->getId(),
             'target' => ObjectLabel::planet($target),
-            'preview' => $this->overview->colonyPreview($ship, $target),
+            'preview' => $this->overview->colonyPreview($ship, $target, array_column($escorts, 'id')),
+            'escorts' => $escorts,
             'overview' => $this->overview->forPlayer($player),
             'csrfToken' => $this->csrfTokens->get(),
         ]);
@@ -91,9 +94,10 @@ final class GalaxyController extends AbstractController
         $player = $this->player($request);
         $ship = $this->ownShip($player, $request->request->getString('ship'));
         $target = $this->visiblePlanet($player, $request->request->getString('target'));
+        $escorts = $this->ownEscorts($player, $request->request->all('escorts'));
 
-        return $this->run(function () use ($ship, $target): string {
-            $fleet = $this->bus->dispatch(new ColonizePlanetCommand($ship->getId(), $target->getId()));
+        return $this->run(function () use ($ship, $target, $escorts): string {
+            $fleet = $this->bus->dispatch(new ColonizePlanetCommand($ship->getId(), $target->getId(), array_column($escorts, 'id')));
 
             return sprintf(
                 '%s fliegt nach %s. %s in %s.',
@@ -164,6 +168,22 @@ final class GalaxyController extends AbstractController
         }
 
         throw $this->createNotFoundException('Schiff nicht gefunden.');
+    }
+
+    /**
+     * @param array<mixed> $shipIds aus der Anfrage
+     *
+     * @return list<array{id: ShipId, label: string}>
+     */
+    private function ownEscorts(Player $player, array $shipIds): array
+    {
+        $escorts = [];
+        foreach ($shipIds as $id) {
+            $ship = $this->ownShip($player, is_string($id) ? $id : '');
+            $escorts[] = ['id' => $ship->getId(), 'label' => ObjectLabel::ship($ship)];
+        }
+
+        return $escorts;
     }
 
     private function ownFleet(Player $player, string $fleetId): Fleet

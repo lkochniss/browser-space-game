@@ -17,13 +17,17 @@ use App\Ship\Exception\FlightOutOfRangeException;
 use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Model\Ship;
 use App\Ship\Service\ShipTankService;
+use App\Ship\ValueObject\FleetSupplies;
 
 /**
  * T-307: Schnellste Route zum Ziel, bei Gleichstand die mit weniger Stopps. Zwischenstopps sind nur eigene Planeten.
  *
- * Jede Etappe muss in Sprungweite liegen und in die Tanks aller Schiffe passen. Ob die Bestände der Planeten reichen,
+ * Jede Etappe muss in Sprungweite liegen und in die Tanks aller Schiffe passen (T-328: oder in die Fracht). Ob die Bestände der Planeten reichen,
  * zählt nicht: am Abflugort wird dann abgelehnt, an einem Zwischenstopp gewartet. Nur wo nicht getankt werden kann
  * (Start von einem fremden oder freien Planeten), gilt der Inhalt des Tanks.
+ *
+ * T-328: Transporter der Flotte decken mit ihrer Fracht, was die Tanks nicht fassen. Sie wird unterwegs nicht nachgeladen und muss
+ * darum für alle Etappen zusammen reichen.
  *
  * T-317: Für Kolonieschiffe zählen die Bestände der Stopps, siehe `suppliedRoute()`.
  */
@@ -62,18 +66,36 @@ readonly class FlightRouter
         $leg = $this->legPlanner($ships, $origin, $target, $owner, $speed, $lastOwnPlanet, $drives, $home);
 
         $legs = $this->search($origin, $target, $this->stopovers($origin, $target, $owner), $leg);
+        // T-328: Jede Etappe ist mit der ganzen Fracht geprüft, zusammen brauchen sie vielleicht mehr davon.
+        $fleet = FleetSupplies::of($ships, $drives);
+        if ($legs !== null && $fleet->hasCargo()) {
+            $fly = static function (FleetSupplies $supplies, ?Planet $from, Planet $to, int $used) use ($owner, $target, &$home): FleetSupplies {
+                $total = $used + ($to === $target ? $home ?? 0 : 0);
+
+                return $supplies->refuel($from?->isOwnedBy($owner) === true ? null : [], $total)->fly($total);
+            };
+            if ($this->shortageOn($legs, $origin, $fleet, $fly) !== null) {
+                $legs = $this->searchSupplied($origin, $target, $this->stopovers($origin, $target, $owner), $fleet, $leg, $fly);
+            }
+        }
         if ($legs === null) {
             // Wirft den Grund.
             $legs = [new FlightLeg($target, $leg($origin, $target))];
         }
 
-        return new FlightRoute($legs, $home ?? 0, $oneWay ? 0 : $this->wayBack($legs, $origin, $owner, $speed, $drives));
+        return new FlightRoute(
+            $legs,
+            $home ?? 0,
+            $oneWay ? 0 : $this->wayBack($legs, $origin, $owner, $speed, $drives),
+            $this->laterCargo($legs, $ships, $drives, $home ?? 0),
+        );
     }
 
     /**
      * T-317: Schnellste Route ohne Heimweg, auf der jeder Stopp jetzt genug zum Nachtanken hat. Was das Schiff von einem Stopp
      * zum nächsten im Tank behält, zählt mit, spätere Produktion nicht.
      *
+     * @param iterable<Ship>     $ships    T-328: Kolonieschiff und Begleiter
      * @param array<string, int> $reserved ResourceType-Wert => Menge, die beim Start nicht in den Tank darf (Vorräte der Siedler)
      * @param bool               $underway Das Schiff steht schon an einem Stopp: auch dort muss der Bestand reichen. Beim Start prüft
      *                                     den Abflugort der Aufrufer
@@ -85,7 +107,7 @@ readonly class FlightRouter
      * @throws StopoverSuppliesMissingException Nennt den ersten Stopp der schnellsten Route, dem etwas fehlt
      */
     public function suppliedRoute(
-        Ship $ship,
+        iterable $ships,
         ?Planet $origin,
         Planet $target,
         Player $owner,
@@ -94,30 +116,27 @@ readonly class FlightRouter
         array $reserved = [],
         bool $underway = false,
     ): FlightRoute {
-        $fastest = $this->route([$ship], $origin, $target, $owner, $speed, $lastOwnPlanet, oneWay: true);
+        $fastest = $this->route($ships, $origin, $target, $owner, $speed, $lastOwnPlanet, oneWay: true);
 
         $drives = $this->drives->drivesOf($owner);
-        $capacity = $drives->tankTicks($ship->getType());
-        $fly = function (array $tank, ?Planet $from, int $supplies) use ($origin, $owner, $capacity, $reserved, $underway): array {
-            $tank = $this->tankAfterLeg($tank, $from, $owner, $capacity, $supplies, $from === $origin ? $reserved : []);
+        $fly = function (FleetSupplies $supplies, ?Planet $from, Planet $to, int $used) use ($origin, $owner, $reserved, $underway): FleetSupplies {
+            // Der Start tankt höchstens bis zum Ziel (`FlightRoute::firstTopUp()`), das ändert nichts daran, welche Etappen gehen.
+            $after = $supplies->refuel($this->tanks->stockOf($from, $owner, $from === $origin ? $reserved : []), $used)->fly($used);
 
-            return $from === $origin && !$underway ? array_map(static fn (int $level): int => max(0, $level), $tank) : $tank;
+            return $from === $origin && !$underway ? $after->withoutDebt() : $after;
         };
-        $tank = [];
-        foreach (Ship::TANK_RESOURCES as $type) {
-            $tank[$type->value] = $ship->getSupply($type);
-        }
+        $fleet = FleetSupplies::of($ships, $drives);
 
-        $shortage = $this->shortageOn($fastest, $origin, $tank, $fly);
+        $shortage = $this->shortageOn($fastest->legs, $origin, $fleet, $fly);
         if ($shortage === null) {
             return $fastest;
         }
 
         $home = 0;
-        $leg = $this->legPlanner([$ship], $origin, $target, $owner, $speed, $lastOwnPlanet, $drives, $home);
-        $legs = $this->searchSupplied($origin, $target, $this->stopovers($origin, $target, $owner), $tank, $leg, $fly);
+        $leg = $this->legPlanner($ships, $origin, $target, $owner, $speed, $lastOwnPlanet, $drives, $home);
+        $legs = $this->searchSupplied($origin, $target, $this->stopovers($origin, $target, $owner), $fleet, $leg, $fly);
 
-        return $legs === null ? throw $shortage : new FlightRoute($legs, 0, 0);
+        return $legs === null ? throw $shortage : new FlightRoute($legs, 0, 0, $this->laterCargo($legs, $ships, $drives, 0));
     }
 
     /**
@@ -205,20 +224,19 @@ readonly class FlightRouter
      * einen Planeten noch nicht angeflogen hat. Jeder Stopp kommt höchstens einmal vor, sein Bestand zählt nur einmal.
      *
      * @param list<Planet>                                      $stopovers
-     * @param array<string, int>                                $tank
      * @param \Closure(?Planet, Planet): FlightPlan             $leg
-     * @param \Closure(array<string, int>, ?Planet, int): array<string, int> $fly Tank nach der Etappe, negativ was fehlt
+     * @param \Closure(FleetSupplies, ?Planet, Planet, int): FleetSupplies $fly Tanks und Fracht nach der Etappe
      *
      * @return non-empty-list<FlightLeg>|null
      */
-    private function searchSupplied(?Planet $origin, Planet $target, array $stopovers, array $tank, \Closure $leg, \Closure $fly): ?array
+    private function searchSupplied(?Planet $origin, Planet $target, array $stopovers, FleetSupplies $supplies, \Closure $leg, \Closure $fly): ?array
     {
         $planets = [...$stopovers, $target];
         /** @var array<string, FlightPlan|null> $flights */
         $flights = [];
-        /** @var list<array{float, list<FlightLeg>, array<string, int>, array<int, true>}> $open Dauer, Etappen, Tank, besuchte Stopps */
-        $open = [[0.0, [], $tank, []]];
-        /** @var array<int, list<array{array<string, int>, array<int, true>}>> $done Tank und besuchte Stopps je Planet */
+        /** @var list<array{float, list<FlightLeg>, FleetSupplies, array<int, true>}> $open Dauer, Etappen, Tank, besuchte Stopps */
+        $open = [[0.0, [], $supplies, []]];
+        /** @var array<int, list<array{FleetSupplies, array<int, true>}>> $done Tank und besuchte Stopps je Planet */
         $done = [];
 
         while ($open !== []) {
@@ -228,7 +246,7 @@ readonly class FlightRouter
                     $next = $key;
                 }
             }
-            [$seconds, $legs, $tank, $visited] = $open[$next];
+            [$seconds, $legs, $supplies, $visited] = $open[$next];
             unset($open[$next]);
 
             $at = array_key_last($visited) ?? -1;
@@ -236,12 +254,12 @@ readonly class FlightRouter
             if ($from === $target) {
                 return $legs;
             }
-            foreach ($done[$at] ?? [] as [$otherTank, $otherVisited]) {
-                if (array_diff_key($otherVisited, $visited) === [] && self::holdsAtLeast($otherTank, $tank)) {
+            foreach ($done[$at] ?? [] as [$others, $otherVisited]) {
+                if (array_diff_key($otherVisited, $visited) === [] && $others->holdsAtLeast($supplies)) {
                     continue 2;
                 }
             }
-            $done[$at][] = [$tank, $visited];
+            $done[$at][] = [$supplies, $visited];
 
             foreach ($planets as $key => $planet) {
                 if (isset($visited[$key])) {
@@ -259,8 +277,8 @@ readonly class FlightRouter
                 if ($flight === null) {
                     continue;
                 }
-                $after = $fly($tank, $from, $flight->supplies());
-                if (min($after) >= 0) {
+                $after = $fly($supplies, $from, $planet, $flight->supplies());
+                if ($after->missing() === []) {
                     $open[] = [$seconds + $flight->exactSeconds, [...$legs, new FlightLeg($planet, $flight)], $after, $visited + [$key => true]];
                 }
             }
@@ -272,15 +290,15 @@ readonly class FlightRouter
     /**
      * Der erste Halt der Route, an dem der Bestand für die nächste Etappe nicht reicht.
      *
-     * @param array<string, int> $tank
-     * @param \Closure(array<string, int>, ?Planet, int): array<string, int> $fly
+     * @param list<FlightLeg> $legs
+     * @param \Closure(FleetSupplies, ?Planet, Planet, int): FleetSupplies $fly
      */
-    private function shortageOn(FlightRoute $route, ?Planet $origin, array $tank, \Closure $fly): ?StopoverSuppliesMissingException
+    private function shortageOn(array $legs, ?Planet $origin, FleetSupplies $supplies, \Closure $fly): ?StopoverSuppliesMissingException
     {
         $from = $origin;
-        foreach ($route->legs as $leg) {
-            $tank = $fly($tank, $from, $leg->flight->supplies());
-            $missing = array_map(abs(...), array_filter($tank, static fn (int $level): bool => $level < 0));
+        foreach ($legs as $leg) {
+            $supplies = $fly($supplies, $from, $leg->target, $leg->flight->supplies());
+            $missing = $supplies->missing();
             if ($from !== null && $missing !== []) {
                 return new StopoverSuppliesMissingException($from, $missing);
             }
@@ -291,41 +309,20 @@ readonly class FlightRouter
     }
 
     /**
-     * Tankt so viel wie möglich und fliegt. Der Start tankt höchstens bis zum Ziel (`FlightRoute::firstTopUp()`), das ändert nichts
-     * daran, welche Etappen gehen.
+     * T-328: Fracht, die nach der ersten Etappe auch mit vollen Tanks nötig ist. Sonst nähme ein leerer Stopp sie vorher weg und die
+     * Flotte käme später nicht weiter.
      *
-     * @param array<string, int> $tank
-     * @param array<string, int> $reserved
-     *
-     * @return array<string, int> negativ: was für die Etappe fehlt
+     * @param non-empty-list<FlightLeg> $legs
+     * @param iterable<Ship>            $ships
      */
-    private function tankAfterLeg(array $tank, ?Planet $from, Player $owner, int $capacity, int $supplies, array $reserved): array
+    private function laterCargo(array $legs, iterable $ships, Drives $drives, int $reserve): int
     {
-        foreach (Ship::TANK_RESOURCES as $type) {
-            $level = $tank[$type->value];
-            $stock = $from?->isOwnedBy($owner) === true
-                ? max(0, $from->getResourceAmount($type) - ($reserved[$type->value] ?? 0))
-                : 0;
-            // Ein überfüllter Tank (alte Spielstände) bleibt, wie er ist.
-            $tank[$type->value] = max($level, min($capacity, $level + $stock)) - $supplies;
+        $need = 0;
+        foreach (array_slice($legs, 1) as $leg) {
+            $need += $this->tanks->cargoNeed($ships, $drives, $leg->flight->supplies() + ($leg === $legs[count($legs) - 1] ? $reserve : 0));
         }
 
-        return $tank;
-    }
-
-    /**
-     * @param array<string, int> $a
-     * @param array<string, int> $b
-     */
-    private static function holdsAtLeast(array $a, array $b): bool
-    {
-        foreach ($b as $resource => $level) {
-            if ($a[$resource] < $level) {
-                return false;
-            }
-        }
-
-        return true;
+        return $need;
     }
 
     /**

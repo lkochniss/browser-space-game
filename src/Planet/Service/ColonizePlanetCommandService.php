@@ -7,6 +7,7 @@ namespace App\Planet\Service;
 use App\Building\Service\BuildingCostConfig;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\ClockInterface;
+use App\Fleet\Exception\InvalidFleetCompositionException;
 use App\Fleet\Model\Fleet;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\Service\FleetRouteService;
@@ -14,6 +15,7 @@ use App\Fleet\Service\FlightPlanner;
 use App\Fleet\Service\FlightRouter;
 use App\Fleet\ValueObject\ColonyFlight;
 use App\Fleet\ValueObject\FleetId;
+use App\Fleet\ValueObject\FleetRefusal;
 use App\Fleet\ValueObject\FleetStatus;
 use App\Fleet\ValueObject\FlightRoute;
 use App\Planet\Exception\ColonyFlightAlreadyUnderwayException;
@@ -55,6 +57,7 @@ use DomainException;
  * - T-101: Planeten-Limit, Kolonieschiffe auf dem Hinweg zählen mit
  * - anderes System: Forschung `ftl_hyperdrive` und Ziel in Sprungweite (T-295); der Tank muss nur für den Hinweg reichen
  * - T-317: jeder Zwischenstopp hat beim Start genug zum Nachtanken
+ * - T-328: Begleiter sind fertige Transporter am selben Planeten, in keiner Handelsroute
  * - T-227, T-284, T-320: der Abflugplanet gibt Wasser und Nahrung für PROVISION_TICKS Ticks, das Baumaterial der
  *   SUPPLY_BUILDINGS und Zusatzeisen ab. Was nach einem Abbruch noch an Bord ist, zählt mit
  *
@@ -89,18 +92,16 @@ readonly class ColonizePlanetCommandService
     ) {
     }
 
-    public function __invoke(ShipId $shipId, PlanetId $targetPlanetId): Fleet
+    /** @param list<ShipId> $escortIds T-328: Transporter am selben Planeten */
+    public function __invoke(ShipId $shipId, PlanetId $targetPlanetId, array $escortIds = []): Fleet
     {
-        [$ship, $port, $player, $route, $provisions] = $this->plan($shipId, $targetPlanetId);
+        [$ships, $port, $player, $route, $provisions] = $this->plan($shipId, $targetPlanetId, $escortIds);
+        $ship = $ships[0];
 
         $this->stock->loadColonySupplies($port, $ship, $provisions);
 
-        $previous = $ship->getFleet();
-        if ($previous !== null) {
-            $previous->detachShip($ship);
-            if ($previous->getShips()->isEmpty()) {
-                $this->em->remove($previous);
-            }
+        foreach ($ships as $member) {
+            $this->leaveFleet($member);
         }
 
         $fleet = new Fleet(
@@ -110,7 +111,9 @@ readonly class ColonizePlanetCommandService
             originPlanet: $port,
         );
         $fleet->setColonyFlight(ColonyFlight::OUTBOUND);
-        $fleet->attachShip($ship);
+        foreach ($ships as $member) {
+            $fleet->attachShip($member);
+        }
         // Getankt wird nur für den Hinweg: der Rest ginge mit dem Schiff verloren.
         $this->routes->launch($fleet, $route, $this->clock->now());
 
@@ -122,8 +125,10 @@ readonly class ColonizePlanetCommandService
 
     /**
      * T-294: Flugzeit und Grund einer Ablehnung, ohne etwas zu ändern. Prüft dasselbe wie der Start.
+     *
+     * @param list<ShipId> $escortIds
      */
-    public function preview(ShipId $shipId, PlanetId $targetPlanetId): ColonyFlightPreview
+    public function preview(ShipId $shipId, PlanetId $targetPlanetId, array $escortIds = []): ColonyFlightPreview
     {
         $flight = null;
         $route = null;
@@ -135,15 +140,16 @@ readonly class ColonizePlanetCommandService
             $provisions = $this->provisionsFor($target);
             $owner = $ship->getOwner();
             if ($owner !== null) {
-                $flight = $this->planner->flight($ship->getPlanet(), $target, $owner, $ship->getType()->getSpeed());
+                $escorts = array_filter(array_map($this->shipRepository->find(...), $escortIds));
+                $flight = $this->planner->flight($ship->getPlanet(), $target, $owner, $this->speedOf([$ship, ...$escorts]));
             }
-            [, , , $route] = $this->plan($shipId, $targetPlanetId);
+            [, , , $route] = $this->plan($shipId, $targetPlanetId, $escortIds);
         } catch (DomainException $e) {
             $cause = $e;
         }
 
         if ($route !== null) {
-            return new ColonyFlightPreview($route->seconds(), $route->ticks(), $route->supplies(), null, $route->stops(), $provisions);
+            return new ColonyFlightPreview($route->seconds(), $route->ticks(), $route->supplies(), null, $route->stops(), $provisions, cargoUse: $route->cargoUse);
         }
 
         // Abgelehnt: die Werte des direkten Flugs.
@@ -153,9 +159,11 @@ readonly class ColonizePlanetCommandService
     /**
      * Prüft alles vor der ersten Änderung.
      *
-     * @return array{Ship, Planet, Player, FlightRoute, array<string, int>} Schiff, Abflugplanet, Spieler, Route, Vorräte und Material
+     * @param list<ShipId> $escortIds
+     *
+     * @return array{non-empty-list<Ship>, Planet, Player, FlightRoute, array<string, int>} Kolonieschiff und Begleiter, Abflugplanet, Spieler, Route, Vorräte und Material
      */
-    private function plan(ShipId $shipId, PlanetId $targetPlanetId): array
+    private function plan(ShipId $shipId, PlanetId $targetPlanetId, array $escortIds): array
     {
         $ship = $this->shipRepository->find($shipId);
         if ($ship === null) {
@@ -180,6 +188,8 @@ readonly class ColonizePlanetCommandService
         if ($this->tradeRouteRepository->findByShip($ship) !== null) {
             throw new ShipAlreadyBoundException($shipId);
         }
+
+        $ships = [$ship, ...$this->escorts($escortIds, $port, $player)];
 
         $target = $this->planetRepository->find($targetPlanetId);
         if ($target === null) {
@@ -214,17 +224,17 @@ readonly class ColonizePlanetCommandService
         }
 
         // T-307: notfalls über eigene Planeten. T-317: nur über solche, die das Schiff jetzt betanken können.
-        $route = $this->router->suppliedRoute($ship, $port, $target, $player, $ship->getType()->getSpeed(), reserved: $toLoad);
+        $route = $this->router->suppliedRoute($ships, $port, $target, $player, $this->speedOf($ships), reserved: $toLoad);
         $supplies = $route->first()->flight->supplies();
-        $this->tanks->assertCovered([$ship], $port, $player, $supplies);
+        $this->tanks->assertCovered($ships, $port, $player, $supplies, laterCargo: $route->laterCargo);
+        $forTanks = $this->tanks->stockNeed($ships, $player, $supplies, laterCargo: $route->laterCargo);
 
         $short = null;
         $tooSmall = [];
         foreach ($toLoad as $resource => $amount) {
             $type = ResourceType::from($resource);
             // Tank und Vorräte kommen aus demselben Bestand.
-            $forTank = in_array($type, Ship::TANK_RESOURCES, true) ? max(0, $supplies - $ship->getSupply($type)) : 0;
-            $required = $amount + $forTank;
+            $required = $amount + ($forTanks[$resource] ?? 0);
             $available = $port->getResourceAmount($type);
             if ($available >= $required) {
                 continue;
@@ -239,7 +249,64 @@ readonly class ColonizePlanetCommandService
             throw new InsufficientColonyProvisionsException(...$short, tooSmall: $tooSmall);
         }
 
-        return [$ship, $port, $player, $route, $provisions];
+        $route = $this->tanks->withCargoUse($ships, $port, $player, $route, $toLoad);
+
+        return [$ships, $port, $player, $route, $provisions];
+    }
+
+    /**
+     * T-328: Dürfen wie das Kolonieschiff in einer Flotte liegen, die sie dann verlassen.
+     *
+     * @param list<ShipId> $escortIds
+     *
+     * @return list<Ship>
+     */
+    private function escorts(array $escortIds, Planet $port, Player $player): array
+    {
+        $escorts = [];
+        foreach ($escortIds as $id) {
+            $escort = $this->shipRepository->find($id);
+            [$refusal, $reason] = match (true) {
+                $escort === null => [FleetRefusal::SHIP_NOT_FOUND, 'not found'],
+                !$escort->getType()->isTransport() => [FleetRefusal::NOT_A_TRANSPORT, 'is not a transport, only transports escort a colony ship'],
+                !$escort->isReady($this->clock->now()) => [FleetRefusal::SHIP_NOT_READY, 'is not ready (still under construction)'],
+                $escort->getPlanet() === null => [FleetRefusal::SHIP_NOT_DOCKED, 'is not docked at any planet'],
+                ($escort->getOwner() ?? $player) !== $player => [FleetRefusal::SHIP_NOT_AT_OWN_PLANET, 'belongs to another player'],
+                $escort->getPlanet() !== $port => [FleetRefusal::DIFFERENT_PLANETS, 'is not at the planet of the colony ship'],
+                default => [null, ''],
+            };
+            if ($refusal !== null) {
+                throw new InvalidFleetCompositionException(sprintf('Ship "%s" %s', $id, $reason), $refusal, $id);
+            }
+            if ($this->tradeRouteRepository->findByShip($escort) !== null) {
+                throw new ShipAlreadyBoundException($id);
+            }
+            $escorts[(string) $id] = $escort;
+        }
+
+        return array_values($escorts);
+    }
+
+    private function leaveFleet(Ship $ship): void
+    {
+        $fleet = $ship->getFleet();
+        if ($fleet === null) {
+            return;
+        }
+        $fleet->detachShip($ship);
+        if ($fleet->getShips()->isEmpty()) {
+            $this->em->remove($fleet);
+        } elseif ($fleet->getColonyFlight() !== null && $fleet->getColonyShip() === null) {
+            // Ein wartendes Kolonieschiff startet neu, seine alten Begleiter bleiben als normale Flotte am Stopp.
+            $fleet->endRoute();
+            $fleet->setColonyFlight(null);
+        }
+    }
+
+    /** @param non-empty-list<Ship> $ships */
+    private function speedOf(array $ships): float
+    {
+        return min(array_map(static fn (Ship $ship): float => $ship->getType()->getSpeed(), $ships));
     }
 
     /**

@@ -204,11 +204,12 @@ readonly class RefusalText
                 self::amounts($e->missing),
             ),
             $e instanceof Ship\FlightOutOfRangeException => sprintf(
-                'Der Flug braucht Vorräte für %s%s, die Reichweite (%s) ist aber nur %s, und keiner deiner Planeten passt als Zwischenstopp.',
+                'Der Flug braucht Vorräte für %s%s, die Reichweite (%s) ist aber nur %s, und keiner deiner Planeten passt als Zwischenstopp.%s',
                 self::ticks($e->ticks),
                 $e->reserve > 0 ? sprintf(', davon %d für den Rückweg, denn Schiffe tanken nur auf deinen eigenen Planeten', $e->reserve) : '',
                 $e->type->getLabel(),
                 self::ticks($e->range),
+                $e->missing === [] ? '' : sprintf(' Auch mit der Fracht der Transporter fehlt der Flotte: %s.', self::amounts($e->missing)),
             ),
             $e instanceof Fleet\JumpRangeExceededException => sprintf(
                 'Das Ziel ist %d Schritte von deinem letzten eigenen Planeten entfernt, dein %s schafft nur %d, und keiner deiner '
@@ -319,6 +320,7 @@ readonly class RefusalText
             FleetRefusal::SHIP_IN_FLEET => sprintf('%s gehört schon zu einer Flotte.', $ship),
             FleetRefusal::SHIP_NOT_DOCKED => sprintf('%s liegt an keinem Planeten.', $ship),
             FleetRefusal::SHIP_NOT_AT_OWN_PLANET => sprintf('%s liegt nicht auf einem deiner Planeten.', $ship),
+            FleetRefusal::NOT_A_TRANSPORT => sprintf('%s kann kein Kolonieschiff begleiten, das können nur Transporter.', $ship),
             FleetRefusal::DIFFERENT_PLANETS => 'Alle Schiffe einer Flotte müssen auf demselben Planeten liegen.',
         };
     }

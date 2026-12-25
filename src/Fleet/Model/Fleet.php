@@ -13,6 +13,7 @@ use App\Fleet\ValueObject\FleetStatus;
 use App\Planet\Model\Planet;
 use App\Player\Model\Player;
 use App\Ship\Model\Ship;
+use App\Ship\ValueObject\ShipType;
 use App\Tick\ValueObject\TickLength;
 use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -294,6 +295,18 @@ class Fleet
         if ($ship->getFleet() === $this) {
             $ship->setFleet(null);
         }
+    }
+
+    /** T-328: Das Schiff, das bei einem Kolonieflug gründet, die übrigen begleiten es. NULL, wenn es fehlt. */
+    public function getColonyShip(): ?Ship
+    {
+        foreach ($this->ships as $ship) {
+            if ($ship->getType() === ShipType::COLONY_SHIP) {
+                return $ship;
+            }
+        }
+
+        return null;
     }
 
     public function isDocked(): bool
