@@ -267,3 +267,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 310 | sonnet | qa | pitfall | frontend | 360-px-Messung im Chrome-iframe: iframe höher als die Seite machen, sonst täuscht die Scrollleiste Überlauf vor. |
 | 2026-12-25 | 313 | opus | dev | pitfall | building | Wird vor einer Aktion etwas verbucht, Überlauf-Hinweise vorher einsammeln: Controller und Konsole verwerfen pullOverflow() bei Ablehnung. refresh() auf Planet, Gebäude, Rohstoffe lädt unter Lock sicher neu. |
 | 2026-12-25 | 313 | opus | dev | fit | building | right: Locking und veraltete Entities |
+| 2026-12-25 | 313 | opus | doc | fit | building | right: vier Seiten plus Wiki |

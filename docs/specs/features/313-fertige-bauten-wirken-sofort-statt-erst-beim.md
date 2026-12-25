@@ -73,6 +73,7 @@ None
 
 - 2026-12-25 · dev · pitfall · Wird vor einer Aktion etwas verbucht, Überlauf-Hinweise vorher einsammeln: Controller und Konsole verwerfen pullOverflow() bei Ablehnung. refresh() auf Planet, Gebäude, Rohstoffe lädt unter Lock sicher neu.
 - 2026-12-25 · dev · fit · right: Locking und veraltete Entities
+- 2026-12-25 · doc · fit · right: vier Seiten plus Wiki
 
 ## Progress Log
 
