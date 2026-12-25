@@ -74,3 +74,4 @@ Feste Galaxien
 - 2026-12-25 11:50 · created as Draft
 - 2026-12-25 11:50 · Draft → Ready · Wunsch des Users
 - 2026-12-25 11:50 · Ready → Blocked
+- 2026-12-25 12:23 · 2026-12-25: laufender Spiellauf abgebrochen (User): mit dem Systemrand (333) ändern sich die Flugzeiten; Szenarien erst nach 328 und 333 bauen. Unfertiger Entwurf in browser-space-game-dev unter tests/Playthrough (uncommittet, ungeprüft).
