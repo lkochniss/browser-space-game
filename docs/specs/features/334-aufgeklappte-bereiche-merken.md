@@ -1,0 +1,74 @@
+---
+title: "Aufgeklappte Bereiche merken"
+date: 2026-12-25
+description: "Aufklapp-Bereiche bleiben nach Aktionen und Neuladen offen."
+---
+
+# 334 — Aufgeklappte Bereiche merken
+
+## Type, Epic, Domain
+
+- **Type**: Feature
+- **Epic**: None
+- **Domain**: frontend
+- **Blocked By**: None
+- **Dev Model**: sonnet
+
+## Summary
+
+Aufklapp-Bereiche wie "Laden und entladen" oder "Gebäude bauen" bleiben nach einer Aktion und nach dem
+Neuladen offen.
+
+## Context
+
+Nach jeder Aktion und beim Neuladen durch den Countdown sind alle Bereiche wieder zu
+([Frontend-Regeln](../../development/frontend-guideline.md)).
+
+## Decisions
+
+### Zustand im Browser merken (2026-12-25, User)
+
+Ein Stimulus-Controller merkt je Seite und Bereich (stabile Kennung aus Planet, Gebäude oder Schiff) den
+Zustand im `sessionStorage`. Er gilt für alle Aufklapp-Bereiche. Die zuletzt gewählte Ware und die Aktion im
+Ladeformular bleiben ebenfalls gewählt. Verworfen: Speichern im Spielstand.
+
+## Open Questions
+
+Keine
+
+## Acceptance Criteria
+
+- [ ] Jeder Aufklapp-Bereich auf Status, Forschung, Schiffe und Galaxie trägt eine stabile, eindeutige Kennung (WebTest).
+- [ ] Ein geöffneter Bereich ist nach Aktion, Ablehnung und Neuladen wieder offen, ein geschlossener bleibt zu (`node --test`).
+- [ ] Die zuletzt gewählte Ware im Ladeformular ist wieder gewählt (`node --test`).
+- [ ] Ist der Speicher nicht verfügbar, funktioniert die Seite wie heute (`node --test`).
+- [ ] In einem eigenen Testserver bleibt "Laden und entladen" nach dem Laden offen (Browser-Prüfung durch QA).
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+| Scrollposition, Speichern über Geräte | nicht verlangt |
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+| Web-Tests, JS-Tests | ACs oben |
+
+## Fixtures Needed
+
+None
+
+## Status
+
+`Ready`
+
+## Progress Log
+
+- 2026-12-25 12:19 · created as Draft
+- 2026-12-25 12:19 · Draft → Ready · Wunsch des Users

@@ -28,6 +28,10 @@ Laden und Entladen gibt es nur in der Konsole ([Schiffe](../../development/refer
 
 Die Web-Seite nutzt `LoadCargoCommand` und `UnloadCargoCommand`; keine neuen Regeln.
 
+### Volles Lager nur im Web (2026-12-25, PO)
+
+Das Web lehnt ein Entladen ab, das nicht ganz ins Lager passt. Konsole und Command lassen den Rest wie bisher verfallen.
+
 ## Open Questions
 
 Keine

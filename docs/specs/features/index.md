@@ -272,3 +272,4 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [331-raumhafen-und-verlust-beim-entladen.md](331-raumhafen-und-verlust-beim-entladen.md) | Feature | None | None | Ready | None | Ohne Raumhafen lassen sich nur Grundstoffe entladen, 20 % gehen beim Eintritt verloren. |
 | [332-routenvorschlaege-zur-wahl.md](332-routenvorschlaege-zur-wahl.md) | Feature | None | None | Ready | None | Die Flugvorschau zeigt mehrere Routen; der Spieler wählt eine. |
 | [333-sternflug-endet-am-systemrand.md](333-sternflug-endet-am-systemrand.md) | Feature | None | None | Blocked | 328 | Sprünge gehen von Rand zu Rand; vom Rand zum Planeten fliegt man mit dem Systemantrieb. |
+| [334-aufgeklappte-bereiche-merken.md](334-aufgeklappte-bereiche-merken.md) | Feature | None | None | Ready | None | Aufklapp-Bereiche bleiben nach Aktionen und Neuladen offen. |
