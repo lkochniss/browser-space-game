@@ -64,9 +64,15 @@ None
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-25 · dev · gap · Entladen in ein volles Lager verfällt in Command und Konsole; das Web prüft vorher mit Planet::maxAddableQuantity und lehnt ab.
+- 2026-12-25 · dev · fit · right: Commands plus Formular
+
 ## Progress Log
 
 - 2026-12-25 11:47 · created as Draft
 - 2026-12-25 11:47 · Draft → Ready · mit User besprochen
 - 2026-12-25 12:05 · base dbb8808
 - 2026-12-25 12:05 · Ready → In Progress · delivery started
+- 2026-12-25 12:10 · dev done: ship_cargo route; web refuses an unload that would lose cargo; 1616 green
