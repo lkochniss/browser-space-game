@@ -39,8 +39,8 @@ final class ClaimStartPlanetCommandServiceTest extends IntegrationTestCase
         $player = $this->claimFreshPlayer();
         $planet = $player->getPlanets()->first();
 
-        self::assertSame(300, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(3_504_000, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(600, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(5_256_000, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
         self::assertSame(0, $planet->getResource(ResourceType::COAL)->getAmount());
         self::assertSame(5_256_000, $planet->getResourceDeposit(ResourceType::COAL)->getAmount());
         self::assertSame(2_803_200, $planet->getResourceDeposit(ResourceType::COPPER_ORE)->getAmount());

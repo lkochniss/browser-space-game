@@ -45,9 +45,6 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  */
 readonly class DemoSession
 {
-    /** T-308: 35 % vom Schüttgutlager sind zu Beginn 923 Eisenerz, gerade über den 900 Startguthaben. */
-    private const START_IRON_LIMIT_PERCENT = 35;
-
     /** T-213: Spalten von `ships`, die Spielständen von vorher fehlen dürfen. */
     private const ADDED_SHIP_COLUMNS = [
         'home_planet_id' => 'CHAR(36)',
@@ -564,8 +561,6 @@ readonly class DemoSession
             // Ohne Spielzeit zählt nur das Grundlager: das Guthaben passt auch dort hinein.
             $this->stock->credit($startPlanet, $type, $missing, null);
         }
-        // T-308: mit der Vorgabe (16 %) läge das Startguthaben über der Eisen-Grenze.
-        $startPlanet->setStorageLimitPercent(ResourceType::IRON_ORE, self::START_IRON_LIMIT_PERCENT);
 
         $this->em->flush();
     }

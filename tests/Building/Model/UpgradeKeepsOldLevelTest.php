@@ -56,7 +56,7 @@ final class UpgradeKeepsOldLevelTest extends IntegrationTestCase
 
         self::getContainer()->get(ResourceProductionProcessor::class)->process($planet, new DateTimeImmutable($at));
 
-        self::assertSame(10 * $effective, $planet->getResourceAmount(ResourceType::IRON_ORE));
+        self::assertSame(15 * $effective, $planet->getResourceAmount(ResourceType::IRON_ORE));
     }
 
     #[DataProvider('phases')]

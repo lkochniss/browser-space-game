@@ -141,10 +141,10 @@ final class ResearchQueueServiceTest extends IntegrationTestCase
         $this->queue('basic_mining');
         $this->queue('mining_efficiency');
 
-        // Die Mine Stufe 5 bringt 50 Eisen je Tick, der zweite Tick macht die 100 voll.
+        // Die Mine Stufe 5 bringt 75 Eisen je Tick, der zweite Tick macht die 100 voll.
         $this->advance(900);
         self::assertNull($this->active());
-        self::assertSame([50, 50], $this->stock());
+        self::assertSame([75, 50], $this->stock());
         $entries = $this->entries();
         self::assertSame(['mining_efficiency', 1], [$entries[0][0], $entries[0][1]]);
         self::assertStringContainsString('iron_ore', $entries[0][2]);
@@ -152,7 +152,7 @@ final class ResearchQueueServiceTest extends IntegrationTestCase
         $this->advance(3 * 900);
         // Start am zweiten Tick (1800 s), fertig nach 600 s, also vor dem dritten.
         self::assertSame([1, null, []], [$this->level('mining_efficiency'), $this->active(), $this->entries()]);
-        self::assertSame(0 + 70 + 70, $this->stock()[0]);
+        self::assertSame(50 + 105 + 105, $this->stock()[0]);
     }
 
     public function test_only_the_first_entry_may_start_and_a_missing_prerequisite_is_named(): void

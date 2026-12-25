@@ -325,8 +325,8 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $this->tick($loaded, 1);
         $this->em->clear();
 
-        // Die Start-Mine fördert einen Tick (10 Eisen), sonst ändert sich nichts
-        $this->assertOldDeposits($this->planet($session->findPlayer()), ironDeposit: 990);
+        // Die Start-Mine fördert einen Tick (15 Eisen), sonst ändert sich nichts
+        $this->assertOldDeposits($this->planet($session->findPlayer()), ironDeposit: 985);
     }
 
     public function test_save_with_four_deposits_gets_no_aluminium_or_titanium(): void
@@ -425,7 +425,7 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         self::assertCount(1, $hubs);
         self::assertTrue($hubs[0]->isReady(self::getContainer()->get(ClockInterface::class)->now()));
         self::assertNotNull($hubs[0]->getFinishedAt());
-        self::assertSame(3_504_000, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(5_256_000, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
         self::assertSame(5_256_000, $planet->getResourceDeposit(ResourceType::COAL)->getAmount());
         self::assertSame(2_803_200, $planet->getResourceDeposit(ResourceType::COPPER_ORE)->getAmount());
         self::assertSame(2_102_400, $planet->getResourceDeposit(ResourceType::SILICON)->getAmount());
@@ -435,7 +435,7 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         foreach ([ResourceType::COAL, ResourceType::COPPER_ORE, ResourceType::SILICON, ResourceType::ALUMINUM_ORE, ResourceType::TITANIUM_ORE, ResourceType::URANIUM_ORE] as $resource) {
             self::assertSame(0, $planet->getResource($resource)->getAmount());
         }
-        self::assertSame(300, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(600, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
     /**
@@ -463,36 +463,24 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         self::assertSame(1, $research?->getLevel());
     }
 
-    public function test_three_supply_buildings_first_still_leads_to_lab_and_basic_mining_by_waiting(): void
+    public function test_three_supply_buildings_first_leave_iron_for_lab_and_basic_mining(): void
     {
         $player = $this->claimFreshPlayer();
+        $playerId = $player->getId();
         $bus = self::getContainer()->get(CommandBusInterface::class);
+        $time = self::getContainer()->get(TimeAdvanceService::class);
         $planetId = $this->planet($player)->getId();
         foreach ([BuildingType::WATER_RECLAIMER, BuildingType::AGRI_DOME, BuildingType::ATMOSPHERIC_PROCESSOR] as $type) {
             $bus->dispatch(new BuildBuildingCommand($planetId, $type));
         }
 
-        self::assertSame(0, $this->planet($player)->getResource(ResourceType::IRON_ORE)->getAmount());
+        // T-318: Versorger bauen 30 s, dann ist die Bau-Queue frei, noch ohne Tick
+        $time->advance($playerId, 30);
+        $bus->dispatch(new BuildBuildingCommand($planetId, BuildingType::RESEARCH_LAB));
+        self::assertSame(100, $this->planet($this->reload($player))->getResource(ResourceType::IRON_ORE)->getAmount());
 
-        // Versorger fertig (Bau-Queue frei), aber der Startvorrat ist aufgebraucht: ohne Warten kein Labor
-        $this->tick($player, 1);
-        $ironBefore = $this->planet($player)->getResource(ResourceType::IRON_ORE)->getAmount();
-        self::assertLessThan(200, $ironBefore);
-        try {
-            $bus->dispatch(new BuildBuildingCommand($planetId, BuildingType::RESEARCH_LAB));
-            self::fail('Labor ohne Eisen darf nicht gebaut werden');
-        } catch (InsufficientResourcesException) {
-        }
-        self::assertSame($ironBefore, $this->planet($player)->getResource(ResourceType::IRON_ORE)->getAmount());
-        self::assertCount(0, $this->buildingsOfType($this->planet($player), BuildingType::RESEARCH_LAB));
-
-        $this->waitForIron($player, 200);
-
-        $bus->dispatch(new BuildBuildingCommand($this->planet($player)->getId(), BuildingType::RESEARCH_LAB));
-        $this->tick($player, 4);
-        // Die Forschung kostet ebenfalls Eisen: auch hier reicht Warten
-        $this->waitForIron($player, 100);
-        $bus->dispatch(new StartResearchCommand($player->getId(), 'basic_mining'));
+        $time->advance($playerId, 90);
+        $bus->dispatch(new StartResearchCommand($playerId, 'basic_mining'));
         $this->tick($player, 2);
 
         $research = self::getContainer()->get(PlayerResearchRepository::class)
@@ -744,6 +732,9 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
             $this->planet($player)->addBuilding(new Building(BuildingId::generate(), $type, 1));
         }
         $this->planet($player)->getResource(ResourceType::IRON_ORE)->setAmount(0);
+        // T-318: the home starts with iron at 35 %, which adds up to more than 100 % with the other ores.
+        // This test is about the default limits, so iron goes back to its default here.
+        $this->planet($player)->setStorageLimitPercent(ResourceType::IRON_ORE, 16);
         $this->em->flush();
 
         $this->tick($player, 200);

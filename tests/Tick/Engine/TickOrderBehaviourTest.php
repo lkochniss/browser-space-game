@@ -50,9 +50,9 @@ final class TickOrderBehaviourTest extends IntegrationTestCase
 
         $after = $this->tick($this->persist($planet));
 
-        self::assertSame(990, $after->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(985, $after->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
         self::assertSame(3, $after->getResource(ResourceType::IRON_BAR)->getAmount());
-        self::assertSame(4, $after->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(9, $after->getResource(ResourceType::IRON_ORE)->getAmount());
         self::assertSame(7, $after->getResource(ResourceType::COAL)->getAmount());
     }
 

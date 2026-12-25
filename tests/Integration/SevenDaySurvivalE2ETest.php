@@ -14,7 +14,6 @@ use App\Common\Interface\CommandInterface;
 use App\Common\Service\AdjustableClock;
 use App\Planet\Command\ClaimStartPlanetCommand;
 use App\Planet\Command\ColonizePlanetCommand;
-use App\Planet\Command\SetStorageLimitCommand;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
 use App\Planet\ValueObject\PlanetType;
@@ -23,7 +22,6 @@ use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
 use App\Research\Command\StartResearchCommand;
 use App\Research\Repository\PlayerResearchRepository;
-use App\Resource\ValueObject\ResourceType;
 use App\Ship\Command\BuildShipCommand;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\ValueObject\ShipType;
@@ -41,8 +39,6 @@ final class SevenDaySurvivalE2ETest extends IntegrationTestCase
     private const TWO_DAYS = 192;
     /** The script founds the colony well before this; later would mean the early game got much slower. */
     private const LATEST_FOUNDING = self::SEVEN_DAYS - self::TWO_DAYS;
-
-    private const IRON_LIMIT_PERCENT = 35;
 
     private PlayerId $playerId;
 
@@ -113,8 +109,6 @@ final class SevenDaySurvivalE2ETest extends IntegrationTestCase
         // Copper has done its job, the shipyard needs the slot.
         $this->demolish(BuildingType::COPPER_MINE);
         $this->ensure(BuildingType::HQ, 2);
-        // The shipyard costs more iron ore than the default limit lets the planet store.
-        $this->act(new SetStorageLimitCommand($this->playerId, $this->home()->getId(), ResourceType::IRON_ORE, self::IRON_LIMIT_PERCENT));
         $this->ensure(BuildingType::ALUMINUM_MINE, 1);
         $this->ensure(BuildingType::TITANIUM_MINE, 1);
         $this->ensure(BuildingType::SHIPYARD, 1);

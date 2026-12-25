@@ -17,7 +17,7 @@ final class ResourceProductionConfigTest extends TestCase
     public static function baseProductionProvider(): array
     {
         return [
-            'iron'     => [ResourceType::IRON_ORE,     10.0],
+            'iron'     => [ResourceType::IRON_ORE,     15.0],
             'coal'     => [ResourceType::COAL,         15.0],
             'copper'   => [ResourceType::COPPER_ORE,    8.0],
             'silicon'  => [ResourceType::SILICON,       6.0],

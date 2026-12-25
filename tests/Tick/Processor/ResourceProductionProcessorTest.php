@@ -45,8 +45,8 @@ final class ResourceProductionProcessorTest extends TestCase
 
         $this->processor->process($planet);
 
-        self::assertSame(990, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(10, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(985, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(15, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
     public function test_level_3_building_produces_three_times_base(): void
@@ -55,8 +55,8 @@ final class ResourceProductionProcessorTest extends TestCase
 
         $this->processor->process($planet);
 
-        self::assertSame(970, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(30, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(955, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(45, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
     public function test_extraction_clamped_to_deposit_amount(): void
@@ -97,7 +97,7 @@ final class ResourceProductionProcessorTest extends TestCase
     public function test_partially_full_storage_limits_extraction_to_what_fits(): void
     {
         // T-177 Volume: 5050 m³ cap, IRON_ORE multi=2. Pre-fill 2520 → 10 m³ frei
-        // → 5 IRON_ORE addable. Mine L1 will 10, fördert nur 5 (T-213).
+        // → 5 IRON_ORE addable. Mine L1 will 15, fördert nur 5 (T-213).
         $planet = $this->makePlanet(buildingLevel: 1, depositAmount: 10_000);
         $planet->getResource(ResourceType::IRON_ORE)->setAmount(2520);
         $planet->setStorageLimitPercent(ResourceType::IRON_ORE, 100);
@@ -129,13 +129,13 @@ final class ResourceProductionProcessorTest extends TestCase
 
         $this->processor->process($planet, new \DateTimeImmutable());
 
-        self::assertSame(990, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(10, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(985, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(15, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
     public function test_barren_planet_mining_bonus_applies(): void
     {
-        // BARREN MEDIUM Iron-Mining-Multiplier = 1.5 → L1 mine produces 15 instead of 10
+        // BARREN MEDIUM Iron-Mining-Multiplier = 1.5 → L1 mine produces floor(22.5) = 22 instead of 15
         // Cap = base 100 (FINITE) + mine L1 contribution 100 = 200 → 15 fits
         $planet = $this->makePlanetWithType(
             buildingLevel: 1,
@@ -146,8 +146,8 @@ final class ResourceProductionProcessorTest extends TestCase
 
         $this->processor->process($planet);
 
-        self::assertSame(985, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(15, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(978, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(22, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
     public function test_gas_giant_mining_blocked(): void
@@ -168,14 +168,14 @@ final class ResourceProductionProcessorTest extends TestCase
 
     public function test_finished_cultural_center_boosts_extraction(): void
     {
-        // T-236: L5 = ×1.10 → 11. Ohne `now` im Processor gälte L4 (×1.08 → 10).
+        // T-236: L5 = ×1.10 → 16. Ohne `now` im Processor gälte L4 (×1.08 → 16,2 → 16).
         $planet = $this->makePlanet(buildingLevel: 1, depositAmount: 1000);
         $this->addFinished($planet, BuildingType::CULTURAL_CENTER, 5);
 
         $this->processor->process($planet, new \DateTimeImmutable());
 
-        self::assertSame(989, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(11, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(984, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(16, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
     public function test_finished_warehouse_makes_room_for_extraction(): void
@@ -188,7 +188,7 @@ final class ResourceProductionProcessorTest extends TestCase
 
         $this->processor->process($planet, new \DateTimeImmutable());
 
-        self::assertSame(2535, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(2540, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
     private function addFinished(Planet $planet, BuildingType $type, int $level): void

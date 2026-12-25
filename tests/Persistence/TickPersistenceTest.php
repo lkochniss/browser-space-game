@@ -57,8 +57,8 @@ final class TickPersistenceTest extends IntegrationTestCase
         $this->em->clear();
 
         $afterPlanet = $this->em->find(Planet::class, $planetId);
-        self::assertSame(990, $afterPlanet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(10, $afterPlanet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(985, $afterPlanet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(15, $afterPlanet->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
     public function test_tick_run_is_atomic_per_engine_call(): void
@@ -81,7 +81,7 @@ final class TickPersistenceTest extends IntegrationTestCase
         $gameState = new GameState($reloadedPlayer, new SystemClock());
 
         $engine = $this->buildEngine();
-        // 3 ticks → 30 extracted
+        // 3 ticks → 45 extracted
         $engine->run($gameState);
         $engine->run($gameState);
         $engine->run($gameState);
@@ -89,8 +89,8 @@ final class TickPersistenceTest extends IntegrationTestCase
         $this->em->clear();
 
         $afterPlanet = $this->em->find(Planet::class, $planetId);
-        self::assertSame(70, $afterPlanet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(30, $afterPlanet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(55, $afterPlanet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(45, $afterPlanet->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
     public function test_pop_consumption_persists_across_ticks(): void

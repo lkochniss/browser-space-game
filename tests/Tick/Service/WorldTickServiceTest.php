@@ -234,8 +234,8 @@ final class WorldTickServiceTest extends IntegrationTestCase
 
         $this->service()->advanceTo($this->at('12:15:00'), $this->playerId);
 
-        // Die Start-Mine fördert 50 je Tick.
-        self::assertSame(150, $this->em->find(Planet::class, $this->homeId)->getResourceAmount(ResourceType::IRON_ORE));
+        // Die Start-Mine fördert 75 je Tick.
+        self::assertSame(175, $this->em->find(Planet::class, $this->homeId)->getResourceAmount(ResourceType::IRON_ORE));
     }
 
     public function test_every_tick_reads_the_stock_again(): void

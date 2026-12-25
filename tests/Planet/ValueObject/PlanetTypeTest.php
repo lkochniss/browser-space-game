@@ -46,7 +46,7 @@ final class PlanetTypeTest extends TestCase
     {
         $deposits = PlanetType::TERRAN->generateDeposits(PlanetSize::MEDIUM);
 
-        self::assertSame(3_504_000, $deposits[ResourceType::IRON_ORE->value]);
+        self::assertSame(5_256_000, $deposits[ResourceType::IRON_ORE->value]);
         self::assertSame(5_256_000, $deposits[ResourceType::COAL->value]);
     }
 
@@ -54,7 +54,7 @@ final class PlanetTypeTest extends TestCase
     {
         $deposits = PlanetType::TERRAN->generateDeposits(PlanetSize::HUGE);
 
-        self::assertSame(7_008_000, $deposits[ResourceType::IRON_ORE->value]);
+        self::assertSame(10_512_000, $deposits[ResourceType::IRON_ORE->value]);
         self::assertSame(10_512_000, $deposits[ResourceType::COAL->value]);
     }
 
@@ -62,8 +62,8 @@ final class PlanetTypeTest extends TestCase
     {
         $deposits = PlanetType::BARREN->generateDeposits(PlanetSize::TINY);
 
-        // 10 * 350400 * 0.5, 8 * 350400 * 0.5
-        self::assertSame(1_752_000, $deposits[ResourceType::IRON_ORE->value]);
+        // 15 * 350400 * 0.5, 8 * 350400 * 0.5
+        self::assertSame(2_628_000, $deposits[ResourceType::IRON_ORE->value]);
         self::assertSame(1_401_600, $deposits[ResourceType::COPPER_ORE->value]);
     }
 

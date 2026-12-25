@@ -36,12 +36,12 @@ final class DepositLifetimeTest extends TestCase
 
     /** Mittlerer Planet: Basisförderung je Tick × 350.400, bewusst ausgeschrieben */
     private const MEDIUM = [
-        'terran' => ['iron_ore' => 3_504_000, 'coal' => 5_256_000],
-        'barren' => ['iron_ore' => 3_504_000, 'copper_ore' => 2_803_200],
+        'terran' => ['iron_ore' => 5_256_000, 'coal' => 5_256_000],
+        'barren' => ['iron_ore' => 5_256_000, 'copper_ore' => 2_803_200],
         'ice' => ['silicon' => 2_102_400],
         'gas_giant' => [],
         'ocean' => ['aluminum_ore' => 2_803_200],
-        'volcanic' => ['uranium_ore' => 700_800, 'iron_ore' => 3_504_000],
+        'volcanic' => ['uranium_ore' => 700_800, 'iron_ore' => 5_256_000],
         'desert' => ['silicon' => 2_102_400, 'titanium_ore' => 1_401_600],
     ];
 

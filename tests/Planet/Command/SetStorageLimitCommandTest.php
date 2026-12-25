@@ -91,7 +91,8 @@ final class SetStorageLimitCommandTest extends IntegrationTestCase
         } catch (PlanetNotFoundException) {
         }
 
-        self::assertFalse($this->planet($foreignPlanetId)->hasCustomStorageLimit(ResourceType::IRON_ORE));
+        // T-318: the claim already sets 35 % on the home planet, the rejected 0 must not replace it
+        self::assertSame(35, $this->planet($foreignPlanetId)->getStorageLimitPercent(ResourceType::IRON_ORE));
     }
 
     public function test_an_unowned_planet_is_rejected_without_changes(): void

@@ -43,7 +43,7 @@ final class PowerThrottleProductionTest extends TestCase
         // Setup für Half-Power: produced ~ consumed/2.
         // HUB L1 = 75 produced. SHIPYARD L9 = 135 consumed. HUB self 1.
         // → consumed = 136, produced = 75, ratio = 75/136 ≈ 0.551.
-        // IRON_MINE L1 → desired = 10. throttled = 10 × 0.551 = 5.51 → 5 extracted.
+        // IRON_MINE L1 → desired = 15. throttled = 15 × 0.551 = 8.27 → 8 extracted.
         $planet = $this->mineablePlanet(
             mineLevel: 1,
             depositAmount: 1000,
@@ -54,9 +54,9 @@ final class PowerThrottleProductionTest extends TestCase
 
         $this->miningProcessor()->process($planet);
 
-        // 5 extracted bei ratio ≈ 0.551
-        self::assertSame(5, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(995, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
+        // 8 extracted bei ratio ≈ 0.551
+        self::assertSame(8, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(992, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
     }
 
     public function test_mining_zero_power_no_output(): void
@@ -75,8 +75,8 @@ final class PowerThrottleProductionTest extends TestCase
 
         $this->miningProcessor()->process($planet);
 
-        // L1 mine produziert volle 10
-        self::assertSame(10, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        // L1 mine produziert volle 15
+        self::assertSame(15, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
     public function test_refinement_throttled_proportionally(): void

@@ -94,7 +94,7 @@ final class MiningResearchTest extends IntegrationTestCase
     {
         $planet = $this->minePlanet($this->player(), ResourceType::IRON_ORE, 1);
         $level = 0;
-        foreach ([1 => 14, 4 => 20, 6 => 22, 16 => 26, 36 => 28] as $next => $expected) {
+        foreach ([1 => 21, 4 => 30, 6 => 33, 16 => 39, 36 => 42] as $next => $expected) {
             $this->research($planet->getPlayer(), $next, $level);
             $level = $next;
             self::assertSame($expected, $this->dig($planet, ResourceType::IRON_ORE), "Stufe $next");
@@ -108,8 +108,8 @@ final class MiningResearchTest extends IntegrationTestCase
         $empty = $this->minePlanet($mine->getPlayer(), ResourceType::IRON_ORE, 5, 0);
         $this->research($mine->getPlayer(), 4);
 
-        self::assertSame(100, $this->dig($mine, ResourceType::IRON_ORE));
-        self::assertSame(50, $this->dig($other, ResourceType::IRON_ORE));
+        self::assertSame(150, $this->dig($mine, ResourceType::IRON_ORE));
+        self::assertSame(75, $this->dig($other, ResourceType::IRON_ORE));
         self::assertSame(0, $this->dig($empty, ResourceType::IRON_ORE));
     }
 
@@ -132,7 +132,7 @@ final class MiningResearchTest extends IntegrationTestCase
         self::assertSame(0, $rest->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
     }
 
-    /** Die Bremse bei riesigen Beständen halbiert auch den Bonus: 50 × 2 × 0,5. */
+    /** Die Bremse bei riesigen Beständen halbiert auch den Bonus: 75 × 2 × 0,5. */
     public function test_the_stockpile_soft_cap_still_applies(): void
     {
         $planet = $this->minePlanet($this->player(), ResourceType::IRON_ORE);
@@ -141,7 +141,7 @@ final class MiningResearchTest extends IntegrationTestCase
         $planet->ensureResource(ResourceType::IRON_ORE)->setAmount(700_000);
         $this->research($planet->getPlayer(), 4);
 
-        self::assertSame(50, $this->dig($planet, ResourceType::IRON_ORE));
+        self::assertSame(75, $this->dig($planet, ResourceType::IRON_ORE));
     }
 
     /**
@@ -185,7 +185,7 @@ final class MiningResearchTest extends IntegrationTestCase
         $home = $this->em->find(Planet::class, $homeId);
         self::assertSame(1, self::getContainer()->get(PlayerResearchRepository::class)
             ->findOneByPlayerAndSlug($home->getPlayer(), MiningResearch::NODE)?->getLevel());
-        self::assertSame(70, $home->getResourceAmount(ResourceType::IRON_ORE));
+        self::assertSame(105, $home->getResourceAmount(ResourceType::IRON_ORE));
     }
 
     /** @return iterable<string, array{BuildingType}> */

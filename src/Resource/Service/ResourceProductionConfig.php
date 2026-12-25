@@ -14,7 +14,7 @@ class ResourceProductionConfig
     private const SMALL_DEPOSIT_BASE_TICKS = 35_040;
 
     private array $baseProduction = [
-        ResourceType::IRON_ORE->value => 10.0,
+        ResourceType::IRON_ORE->value => 15.0,
         ResourceType::COAL->value => 15.0,
         ResourceType::COPPER_ORE->value => 8.0,
         ResourceType::SILICON->value => 6.0,
