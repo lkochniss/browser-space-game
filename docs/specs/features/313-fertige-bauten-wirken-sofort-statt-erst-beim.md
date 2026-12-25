@@ -67,13 +67,14 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-25 · dev · pitfall · Wird vor einer Aktion etwas verbucht, Überlauf-Hinweise vorher einsammeln: Controller und Konsole verwerfen pullOverflow() bei Ablehnung. refresh() auf Planet, Gebäude, Rohstoffe lädt unter Lock sicher neu.
 - 2026-12-25 · dev · fit · right: Locking und veraltete Entities
 - 2026-12-25 · doc · fit · right: vier Seiten plus Wiki
+- 2026-12-25 · tester · fit · right: zwei Eingangswege
 
 ## Progress Log
 
@@ -82,3 +83,5 @@ None
 - 2026-12-25 07:50 · base 024dd8e
 - 2026-12-25 07:50 · Ready → In Progress · delivery started
 - 2026-12-25 07:56 · dev done: ConstructionCompletionService; 1547 green
+- 2026-12-25 07:59 · tests: AC1-5 mapped, AC6 docs; 1562 green
+- 2026-12-25 07:59 · In Progress → In QA

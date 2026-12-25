@@ -268,3 +268,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 313 | opus | dev | pitfall | building | Wird vor einer Aktion etwas verbucht, Überlauf-Hinweise vorher einsammeln: Controller und Konsole verwerfen pullOverflow() bei Ablehnung. refresh() auf Planet, Gebäude, Rohstoffe lädt unter Lock sicher neu. |
 | 2026-12-25 | 313 | opus | dev | fit | building | right: Locking und veraltete Entities |
 | 2026-12-25 | 313 | opus | doc | fit | building | right: vier Seiten plus Wiki |
+| 2026-12-25 | 313 | opus | tester | fit | building | right: zwei Eingangswege |
