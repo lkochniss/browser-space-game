@@ -62,13 +62,14 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-25 · dev · pitfall · Simulationen auf Kopien müssen StockLedger::trial() nutzen, sonst entstehen falsche Überlauf-Hinweise; der Kürzungsgrund muss beim Buchen erfasst werden, nicht am Endbestand.
 - 2026-12-25 · dev · fit · hard: Kopien, gemeinsamer Ledger, Tickzeit
 - 2026-12-25 · doc · fit · right: drei Seiten
+- 2026-12-25 · tester · fit · right: diskriminierende Fixtures
 
 ## Progress Log
 
@@ -77,3 +78,5 @@ None
 - 2026-12-25 07:37 · base c63ddfd
 - 2026-12-25 07:37 · Ready → In Progress · delivery started
 - 2026-12-25 07:43 · dev done: TickPreviewService runs the tick engine on copies; 1527 green; PO: recycling/refunds count, next tick after now
+- 2026-12-25 07:47 · tests: AC1-4 mapped, AC5 checked by dev at 360 px; 1544 green; PO: research start and fleet unloading are orders, not part of the value
+- 2026-12-25 07:47 · In Progress → In QA

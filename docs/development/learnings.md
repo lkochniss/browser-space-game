@@ -262,3 +262,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 310 | sonnet | dev | pitfall | frontend | Simulationen auf Kopien müssen StockLedger::trial() nutzen, sonst entstehen falsche Überlauf-Hinweise; der Kürzungsgrund muss beim Buchen erfasst werden, nicht am Endbestand. |
 | 2026-12-25 | 310 | sonnet | dev | fit | frontend | hard: Kopien, gemeinsamer Ledger, Tickzeit |
 | 2026-12-25 | 310 | sonnet | doc | fit | frontend | right: drei Seiten |
+| 2026-12-25 | 310 | sonnet | tester | fit | frontend | right: diskriminierende Fixtures |
