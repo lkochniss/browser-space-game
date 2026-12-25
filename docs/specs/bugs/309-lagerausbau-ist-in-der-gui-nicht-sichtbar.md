@@ -10,58 +10,61 @@ description: "Ein laufender Ausbau eines Lagers (Depot) erscheint in der Web-Obe
 
 - **Type**: Bug
 - **Epic**: None
-- **Domain**: None
+- **Domain**: frontend
 - **Blocked By**: None
 - **Dev Model**: sonnet
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Ein laufender Lagerausbau ist in der Tabelle "Lager" nicht zu sehen und lässt sich dort nicht abbrechen.
 
-## Repro Steps
+## Context
 
-<!-- fill: numbered steps -->
-
-## Expected vs Actual
-
-<!-- fill: expected / actual -->
-
-## Root Cause
-
-<!-- fill: known cause, or "Unknown — part of the work" -->
+Web-Statusseite ([Demo](../../development/reference/demo.md#web-startseite-t-034-t-045)).
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Anzeige beim Lager (2026-12-25, User)
+
+Die Zeile der betroffenen Lagerart zeigt den laufenden Neubau oder Ausbau eines Depots mit Restzeit und Abbrechen-Knopf. Verworfen: Fehlersuche in der Gebäudetabelle, Kartenlayout.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+Keine
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Während ein Depot gebaut oder ausgebaut wird, zeigt die Zeile der gewählten Lagerart "Ausbau läuft", den Platz nach Fertigstellung und die Restzeit (WebTest).
+- [ ] Dort lässt sich der Ausbau abbrechen (gleiche Aktion wie in der Gebäudetabelle); danach ist der Hinweis weg (WebTest).
+- [ ] Laufen mehrere Depot-Bauten, erscheint jeder in seiner Lagerart (WebTest).
+- [ ] Lagerarten ohne laufenden Bau bleiben unverändert (WebTest).
+- [ ] Bei 360 px ist der Knopf ohne seitliches Rollen erreichbar.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Abriss von Depots | nicht verlangt |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| `StatusPageTest` | ACs oben |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+None
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-25 04:55 · created as Draft
+- 2026-12-25 07:17 · Draft → Ready · vom User bestätigt

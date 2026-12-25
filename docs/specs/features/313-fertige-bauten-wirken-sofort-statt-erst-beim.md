@@ -10,50 +10,66 @@ description: "Abriss-Abschluss und die Einwohnergrenze eines fertigen HUB greife
 
 - **Type**: Feature
 - **Epic**: None
-- **Domain**: None
+- **Domain**: building
 - **Blocked By**: None
-- **Dev Model**: sonnet
+- **Dev Model**: opus
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Ein fertiger Abriss und die Einwohnergrenze eines fertigen HUB greifen erst beim nächsten Tick, obwohl Bauten in Sekunden fertig sind.
 
 ## Context
 
-<!-- fill: current state, read from docs/development/reference first; link the pages -->
+Web-Statusseite ([Demo](../../development/reference/demo.md#web-startseite-t-034-t-045)).
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Sofort beim nächsten Blick (2026-12-25, PO)
+
+Fällige Fertigstellungen werden verbucht, sobald der Spielstand in Web oder Konsole geladen wird oder eine Bauaktion läuft, ohne Tick. Verworfen: Hintergrundprozess, kürzerer Tick. Produktion bleibt am Tick.
+
+### Dev-Modell (2026-12-25)
+
+opus: Erstattung, Einwohner und Lagerverlust beim Abriss; doppelte Verbuchung wäre ein Exploit.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+Keine
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Ein fälliger Abriss ist beim nächsten Laden der Statusseite und in der Konsole ausgeführt (Gebäude weg, Erstattung und Einwohner frei), ohne Tick (Test).
+- [ ] Die Einwohnergrenze eines fertigen HUB, HQ oder Krankenhauses gilt beim nächsten Laden, ohne Tick (Test).
+- [ ] Mehrfaches Laden und ein folgender Tick verbuchen nichts doppelt (Test).
+- [ ] Laden vor Fälligkeit ändert nichts (Test).
+- [ ] Das Laden löst keine Produktion und keinen Verbrauch aus (Test).
+- [ ] `tick.md` und `buildings.md` beschreiben den Zeitpunkt.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Forschung, Flüge und Schiffsbau | nicht verlangt |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| Tick-, Bau- und Web-Tests | ACs oben |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+None
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-25 05:20 · created as Draft
+- 2026-12-25 07:17 · Draft → Ready · vom User bestätigt

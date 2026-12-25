@@ -10,50 +10,61 @@ description: "Die Web-Oberflaeche zeigt je Rohstoff, wie viel pro Tick dazukommt
 
 - **Type**: Feature
 - **Epic**: None
-- **Domain**: None
+- **Domain**: frontend
 - **Blocked By**: None
 - **Dev Model**: sonnet
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Die Rohstofftabelle zeigt je Rohstoff, wie viel pro Tick dazukommt.
 
 ## Context
 
-<!-- fill: current state, read from docs/development/reference first; link the pages -->
+Web-Statusseite ([Demo](../../development/reference/demo.md#web-startseite-t-034-t-045)).
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Netto je Tick (2026-12-25, PO)
+
+Angezeigt wird die Änderung beim nächsten Tick aus Förderung, Verarbeitung und Verbrauch, so wie der Tick sie rechnen würde (Strommangel, Grenze, volles Lager eingerechnet). Ein Minus ist als Verbrauch erkennbar. Die Werte kommen aus dem Server, keine Rechnung im Template.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+Keine
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Die Tabelle "Rohstoffe" hat eine Spalte "je Tick"; der Wert jedes Rohstoffs entspricht der Bestandsänderung durch einen ausgeführten Tick (Test vergleicht beide, mit Mine, Versorger, Verbrauch und Hütte).
+- [ ] An der Grenze bzw. bei vollem Lager steht 0 mit dem Grund als Text (WebTest).
+- [ ] Strommangel ist eingerechnet (Test).
+- [ ] Die Anzeige ändert keinen Zustand (Test).
+- [ ] Bei 360 px ist die Spalte ohne seitliches Rollen sichtbar.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Verlauf oder Prognose über mehrere Ticks, Konsole | nicht verlangt |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| Status- und Service-Tests | ACs oben |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+None
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-25 04:55 · created as Draft
+- 2026-12-25 07:17 · Draft → Ready · vom User bestätigt
