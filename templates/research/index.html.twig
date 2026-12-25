@@ -73,7 +73,7 @@
                                         {% if option.remainingLabel is same as('') %}
                                             fertig beim nächsten Vorspulen
                                         {% else %}
-                                            Restzeit: <span data-remaining>{{ option.remainingLabel }}</span>
+                                            Restzeit: {% include '_remaining.html.twig' with {seconds: option.remainingSeconds, label: option.remainingLabel} only %}
                                         {% endif %}
                                     </p>
                                 {% endif %}

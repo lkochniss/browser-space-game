@@ -10,7 +10,7 @@ namespace App\GameState\ValueObject;
 final readonly class ShipStatus
 {
     /**
-     * @param string|null $remainingLabel    Restzeit, solange das Schiff gebaut wird
+     * @param int|null    $remainingSeconds  Restzeit, solange das Schiff gebaut wird
      * @param int         $tankTicks         Ticks, die der Tank noch reicht, im Flug schon ohne den bisherigen Verbrauch
      * @param string|null $salvagingResource Rohstoff, der gerade geborgen wird
      * @param string|null $location          Liegeplatz, NULL im Flug
@@ -19,7 +19,7 @@ final readonly class ShipStatus
     public function __construct(
         public string $id,
         public string $label,
-        public ?string $remainingLabel,
+        public ?int $remainingSeconds,
         public int $tankTicks,
         public int $tankCapacity,
         public ?string $salvagingResource,
@@ -29,17 +29,22 @@ final readonly class ShipStatus
     ) {
     }
 
+    public function getRemainingLabel(): ?string
+    {
+        return $this->remainingSeconds === null ? null : DurationLabel::fromSeconds($this->remainingSeconds);
+    }
+
     /** Fertig und in keiner Flotte. */
     public function isFree(): bool
     {
-        return $this->remainingLabel === null && $this->fleetId === null;
+        return $this->remainingSeconds === null && $this->fleetId === null;
     }
 
     /** @return 'building'|'salvaging'|'in_flight'|'ready' */
     public function getState(): string
     {
         return match (true) {
-            $this->remainingLabel !== null => 'building',
+            $this->remainingSeconds !== null => 'building',
             $this->salvagingResource !== null => 'salvaging',
             $this->location === null => 'in_flight',
             default => 'ready',

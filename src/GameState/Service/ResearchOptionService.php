@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\GameState\Service;
 
 use App\Common\Interface\ClockInterface;
-use App\GameState\ValueObject\DurationLabel;
 use App\GameState\ValueObject\ResearchOption;
 use App\GameState\ValueObject\ResearchOverview;
 use App\GameState\ValueObject\ResearchPlan;
@@ -86,7 +85,7 @@ readonly class ResearchOptionService
                 $blocker === null ? null : $this->refusals->for($blocker),
                 $queue === null ? null : $queueBlocker,
                 $running?->getTargetLevel(),
-                $running === null ? null : DurationLabel::fromSeconds(max(0, $running->getFinishedAt()->getTimestamp() - $now->getTimestamp())),
+                $running === null ? null : max(0, $running->getFinishedAt()->getTimestamp() - $now->getTimestamp()),
                 $queuedLevels,
             );
         }

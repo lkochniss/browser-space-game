@@ -149,7 +149,7 @@ readonly class FleetOverviewService
             $origin?->isOwnedBy($fleet->getPlayer()) === true,
             $inTransit || $waiting ? self::planetLabel($fleet->getDestination()) : null,
             $inTransit ? self::planetLabel($fleet->getTargetPlanet()) : null,
-            $inTransit ? DurationLabel::until($fleet->getArrivedAt(), $now) : null,
+            $inTransit ? DurationLabel::secondsUntil($fleet->getArrivedAt(), $now) : null,
             $onRoute ? $fleet->getRouteLeg() : null,
             $onRoute ? $fleet->getRouteLegs() : null,
             $waiting,
@@ -168,7 +168,7 @@ readonly class FleetOverviewService
         return new ShipStatus(
             (string) $ship->getId(),
             ObjectLabel::ship($ship),
-            $ship->isReady($now) ? null : DurationLabel::until($ship->getFinishedAt(), $now),
+            $ship->isReady($now) ? null : DurationLabel::secondsUntil($ship->getFinishedAt(), $now),
             max(0, $ship->getTankTicks() - $used),
             $drives->tankTicks($ship->getType()),
             $ship->isSalvaging() ? ($ship->getSalvageResourceType()?->getLabel() ?? 'Rohstoffe') : null,

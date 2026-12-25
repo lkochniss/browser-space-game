@@ -25,11 +25,17 @@ final readonly class ResearchOption
         public ?string $queueBlocker,
         /** Stufe der laufenden Forschung, `null` wenn sie nicht läuft. */
         public ?int $runningLevel,
-        /** Restzeit, leer wenn fällig und noch nicht verbucht. */
-        public ?string $remainingLabel,
+        /** Restzeit in Sekunden, 0 wenn fällig und noch nicht verbucht, `null` wenn sie nicht läuft. */
+        public ?int $remainingSeconds,
         /** @var list<int> vorgemerkte Stufen */
         public array $queuedLevels,
     ) {
+    }
+
+    /** Leer, wenn die Forschung fällig ist. */
+    public function getRemainingLabel(): ?string
+    {
+        return $this->remainingSeconds === null ? null : DurationLabel::fromSeconds($this->remainingSeconds);
     }
 
     /** `running`, `queued`, `max`, `locked` oder `available`. */

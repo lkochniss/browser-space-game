@@ -26,6 +26,12 @@ final class DurationLabel
     /** Restzeit, leer wenn das Ende schon vorbei ist. */
     public static function until(?DateTimeImmutable $end, DateTimeImmutable $now): string
     {
-        return self::fromSeconds(max(0, ($end?->getTimestamp() ?? 0) - $now->getTimestamp()));
+        return self::fromSeconds(self::secondsUntil($end, $now));
+    }
+
+    /** Sekunden bis zum Ende, 0 wenn es schon vorbei ist. */
+    public static function secondsUntil(?DateTimeImmutable $end, DateTimeImmutable $now): int
+    {
+        return max(0, ($end?->getTimestamp() ?? 0) - $now->getTimestamp());
     }
 }

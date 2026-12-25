@@ -8,7 +8,7 @@
         {% if fleet.remainingLabel is same as('') %}
             <p class="text-sm text-muted" data-arrived>Ankunft beim nächsten Vorspulen</p>
         {% else %}
-            <p class="text-sm text-muted">Restzeit{{ fleet.leg is not null ? ' der Etappe' }}: <span data-remaining>{{ fleet.remainingLabel }}</span></p>
+            <p class="text-sm text-muted">Restzeit{{ fleet.leg is not null ? ' der Etappe' }}: {% include '_remaining.html.twig' with {seconds: fleet.remainingSeconds, label: fleet.remainingLabel} only %}</p>
         {% endif %}
     {% else %}
         <p>Standort: <span data-location>{{ fleet.origin ?? 'unbekannt' }}</span></p>

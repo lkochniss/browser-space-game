@@ -4,7 +4,7 @@
     <span class="block text-sm text-muted">
         <span data-ship-state>
             {%- if ship.state is same as('building') -%}
-                im Bau, Restzeit {{ ship.remainingLabel }}
+                im Bau, Restzeit {% include '_remaining.html.twig' with {seconds: ship.remainingSeconds, label: ship.remainingLabel} only %}
             {%- elseif ship.state is same as('salvaging') -%}
                 birgt {{ ship.salvagingResource }}
             {%- elseif ship.state is same as('in_flight') -%}

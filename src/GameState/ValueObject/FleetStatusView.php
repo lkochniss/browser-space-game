@@ -17,7 +17,7 @@ final readonly class FleetStatusView
      * @param bool              $atOwnPlanet    ob dieser Planet dem Spieler gehört
      * @param string|null       $destination    Ziel des Flugs, auch beim Warten an einem Zwischenstopp
      * @param string|null       $legTarget      Ziel der laufenden Etappe
-     * @param string|null       $remainingLabel Restzeit der laufenden Etappe, leer wenn sie schon vorbei ist, NULL angedockt
+     * @param int|null          $remainingSeconds Restzeit der laufenden Etappe, 0 wenn sie schon vorbei ist, NULL angedockt
      * @param int|null          $leg            Nummer der Etappe, NULL bei direkten Flügen
      * @param string|null       $waitingReason  NULL: sie fliegt mit dem nächsten Tick weiter
      */
@@ -31,13 +31,19 @@ final readonly class FleetStatusView
         public bool $atOwnPlanet,
         public ?string $destination,
         public ?string $legTarget,
-        public ?string $remainingLabel,
+        public ?int $remainingSeconds,
         public ?int $leg,
         public ?int $legs,
         public bool $waiting,
         public ?string $waitingReason,
         public ?ColonyFlight $colonyFlight,
     ) {
+    }
+
+    /** Leer, wenn die Etappe schon vorbei ist. */
+    public function getRemainingLabel(): ?string
+    {
+        return $this->remainingSeconds === null ? null : DurationLabel::fromSeconds($this->remainingSeconds);
     }
 
     /** Wie `Abort Flight` der Konsole: nur Flüge mit Zwischenstopps, Kolonieflüge haben eine eigene Aktion. */
@@ -49,6 +55,6 @@ final readonly class FleetStatusView
     /** T-316: Wie `Abort Colony Flight` der Konsole. Nach der Ankunft gründet der nächste Tick die Kolonie. */
     public function isColonyFlightAbortable(): bool
     {
-        return $this->colonyFlight === ColonyFlight::OUTBOUND && ($this->waiting || ($this->inTransit && $this->remainingLabel !== ''));
+        return $this->colonyFlight === ColonyFlight::OUTBOUND && ($this->waiting || ($this->inTransit && $this->remainingSeconds > 0));
     }
 }

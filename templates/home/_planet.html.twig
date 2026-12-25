@@ -75,7 +75,7 @@
                                 <div class="mt-2 space-y-1 font-normal" data-depot-job="{{ job.buildingId }}">
                                     <p class="text-ink">Ausbau läuft</p>
                                     <p>Platz danach: <span data-capacity-after>{{ job.capacityAfter }}</span> m³</p>
-                                    <p>Restzeit: <span data-remaining>{{ job.remainingLabel }}</span></p>
+                                    <p>Restzeit: {% include '_remaining.html.twig' with {seconds: job.remainingSeconds, label: job.remainingLabel} only %}</p>
                                     <form method="post" action="{{ path('building_cancel', {planetId: planet.id, buildingId: job.buildingId}) }}" data-cancel>
                                         <input type="hidden" name="_token" value="{{ csrfToken }}">
                                         <button type="submit" class="btn">Abbrechen</button>
@@ -118,7 +118,7 @@
                                 {% endif %}
                             </p>
                             {% if building.remainingLabel is not null %}
-                                <p class="text-sm text-muted">Restzeit: <span data-remaining>{{ building.remainingLabel }}</span></p>
+                                <p class="text-sm text-muted">Restzeit: {% include '_remaining.html.twig' with {seconds: building.remainingSeconds, label: building.remainingLabel} only %}</p>
                             {% endif %}
                             {% if options.upgrades[building.id] is defined %}
                                 <details data-upgrade>
