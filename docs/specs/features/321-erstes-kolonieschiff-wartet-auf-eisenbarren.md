@@ -28,6 +28,10 @@ Die Wartezeit auf Barren war im Mittel gut 200 Ticks ([Spielläufe](../../develo
 
 Ziel: höchstens ein halber Tag Wartezeit (48 Ticks). Nur das Kolonieschiff ändert sich. Verworfen: schnellere Hütte, unverändert.
 
+### Kein Abbruch, Wartezeit bei Antriebsforschung (2026-12-25, PO)
+
+Schiffsbau lässt sich nicht abbrechen, der Teil des AC entfällt. AC3 gilt für den Bauplan "Schiff direkt nach der Werft" (0 Ticks, vorher 22). Wer zuerst Antriebe erforscht, wartet 148 Ticks, davon 130 auf die Forschung und 18 auf Barren (vorher 178).
+
 ## Open Questions
 
 Keine
@@ -35,7 +39,7 @@ Keine
 ## Acceptance Criteria
 
 - [ ] Das Kolonieschiff kostet 150 Eisenbarren; Web und Konsole zeigen das (Test).
-- [ ] Bau mit 150 gelingt, mit 149 nicht; Abbruch erstattet nach der bisherigen Regel vom neuen Preis (Test).
+- [ ] Bau mit 150 gelingt, mit 149 nicht und ändert dann nichts (Test).
 - [ ] Ein Spiellauf vom echten Start (ein Blick je Tick) wartet ab fertiger Raumwerft höchstens 48 Ticks bis zum Baubeginn des Kolonieschiffs (Integrationstest; wird das verfehlt, Messwert berichten).
 - [ ] `ships.md` und Wiki nennen den neuen Preis.
 
@@ -63,9 +67,15 @@ None
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-25 · dev · gap · Vor einem Preis-Ticket messen, worauf gewartet wird: die 213 Ticks waren überwiegend Antriebsforschung. Schiffsbau lässt sich nicht abbrechen.
+- 2026-12-25 · dev · fit · right: Messung
+
 ## Progress Log
 
 - 2026-12-25 05:55 · created as Draft
 - 2026-12-25 10:42 · Draft → Ready · vom User entschieden
 - 2026-12-25 11:25 · base 592ab21
 - 2026-12-25 11:25 · Ready → In Progress · delivery started
+- 2026-12-25 11:35 · dev done: 150 bars; wait after shipyard 22->0 (ship first), 178->148 (research first, 130 research)

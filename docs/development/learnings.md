@@ -282,3 +282,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 320 | opus | tester | fit | planet | right: 21 Fälle |
 | 2026-12-25 | 320 | opus | qa | fit | planet | right: Simulationen |
 | 2026-12-25 | 320 | opus | qa | gap | planet | Ticket akzeptiert 'erst größeres Lager', nennt aber keine Wartezeit: Wüste braucht ab Schiffsauftrag rund 2,3 Tage (220 Ticks), Vulkan 105. |
+| 2026-12-25 | 321 | sonnet | dev | gap | ship | Vor einem Preis-Ticket messen, worauf gewartet wird: die 213 Ticks waren überwiegend Antriebsforschung. Schiffsbau lässt sich nicht abbrechen. |
+| 2026-12-25 | 321 | sonnet | dev | fit | ship | right: Messung |
