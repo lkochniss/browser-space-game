@@ -10,50 +10,80 @@ description: "Nach den drei Versorgern wartet man auf Eisen (50 je 15 Minuten); 
 
 - **Type**: Feature
 - **Epic**: None
-- **Domain**: None
+- **Domain**: planet
 - **Blocked By**: None
 - **Dev Model**: sonnet
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Am echten Start passiert rund 45 Minuten nichts. Mehr Startguthaben und etwas mehr Eisenförderung,
+damit man nach wenigen Minuten forschen kann.
 
 ## Context
 
-<!-- fill: current state, read from docs/development/reference first; link the pages -->
+Start: 300 Eisenerz, genau die drei Versorger. Labor 200 und Grundlagen-Bergbau 100 fehlen, die
+Start-Mine (Stufe 5) fördert 50 je Tick (15 min). Befund in
+[Spielläufe](../../development/playthroughs.md).
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Werte (2026-12-25, User: mehr Guthaben, etwas mehr Förderung; Zahlen PO)
+
+- Start-Eisenerz 600 statt 300: Versorger, Labor und Grundlagen-Bergbau gehen sofort.
+- Eisenerz-Basisförderung 15 statt 10 je Stufe (+50 %): Start-Mine 75 je Tick. Gilt für alle Eisenminen.
+- Die Heimat startet mit Eisen-Grenze 35 % (923), für jeden Spieler (bisher nur Demo, T-308). Sonst
+  pausiert die Mine bei 422 und die Raumwerft (500) passt nicht ins Lager.
+- Verworfen: kürzerer Tick (beschleunigt auch das späte Spiel).
+
+### Dev-Modell (2026-12-25)
+
+sonnet: drei Werte und die davon abhängigen Tests.
+
+### Dev-Hinweise
+
+- `ClaimStartPlanetCommandService::START_IRON_STOCK`, `ResourceProductionConfig`, `DemoSession`
+  (T-308 setzt die Grenze, gehört in den Claim). Vorkommensmengen leiten sich aus der Basisförderung ab:
+  bestehende Spielstände behalten ihre Mengen.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+Keine
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Vom echten Start aus sind nach den drei Versorgern und dem Labor ohne Tick noch 100 Eisenerz da,
+      und Grundlagen-Bergbau startet innerhalb von 5 Minuten Spielzeit (Test).
+- [ ] Die Start-Mine fördert 75 Eisenerz je Tick (Test).
+- [ ] Die neue Heimat hat die Eisen-Grenze 923; Kolonien behalten die Vorgabe (Test).
+- [ ] Die Demo startet weiter mit 900 Eisenerz, nicht über der Grenze (Test).
+- [ ] Bestehende Spielstände behalten Bestände, Grenzen und Vorkommensmengen (Test).
+- [ ] `resources.md`, `player.md`, `demo.md` und die Wiki-Notizen nennen die neuen Werte.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Förderung anderer Rohstoffe, Baukosten, Tick-Länge | nicht verlangt |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| Start-, Produktions- und Demo-Tests | neue Werte |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+None
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-25 05:55 · created as Draft
+- 2026-12-25 06:22 · Draft → Ready · Vorgabe User: mehr Startguthaben, mehr Eisen
