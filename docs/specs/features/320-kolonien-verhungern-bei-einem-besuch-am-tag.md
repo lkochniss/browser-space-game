@@ -78,6 +78,7 @@ None
 
 - 2026-12-25 · dev · gap · Vorräte rechnen mit Limit 100, der HUB hebt es auf 200: 192 Ticks Vorrat sind nicht 192 Ticks ohne Mangel. Typen der Heimatplaneten sind zufällig: jeden Typ einmal erzwingen.
 - 2026-12-25 · dev · fit · hard: AC im Konflikt mit der Formel, Simulationen
+- 2026-12-25 · doc · fit · right: drei Seiten
 
 ## Progress Log
 
