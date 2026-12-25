@@ -312,3 +312,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 328 | opus | dev | fit | fleet | right: viele abhängige Stellen |
 | 2026-12-25 | 328 | opus | doc | gap | fleet | Begleiter kommen an der neuen Kolonie nur mit Hinflug-Tank an; in freier/fremder Lage aufgelöste Flotte verliert die Versorgung. |
 | 2026-12-25 | 328 | opus | doc | fit | fleet | right: Regeln an vielen Stellen |
+| 2026-12-25 | 328 | opus | tester | fit | fleet | right: diskriminierende Zahlen über viele Pfade |
+| 2026-12-25 | 328 | opus | tester | aha | fleet | Bilanz-Helfer über Lager, Tanks, Fracht und Kolonievorrat (EscortSupplyTest::total) prüft 'nichts verloren oder verdoppelt'. |

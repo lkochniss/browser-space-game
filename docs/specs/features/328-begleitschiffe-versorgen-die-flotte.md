@@ -89,7 +89,7 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -98,6 +98,8 @@ None
 - 2026-12-25 · dev · fit · right: viele abhängige Stellen
 - 2026-12-25 · doc · gap · Begleiter kommen an der neuen Kolonie nur mit Hinflug-Tank an; in freier/fremder Lage aufgelöste Flotte verliert die Versorgung.
 - 2026-12-25 · doc · fit · right: Regeln an vielen Stellen
+- 2026-12-25 · tester · fit · right: diskriminierende Zahlen über viele Pfade
+- 2026-12-25 · tester · aha · Bilanz-Helfer über Lager, Tanks, Fracht und Kolonievorrat (EscortSupplyTest::total) prüft 'nichts verloren oder verdoppelt'.
 
 ## Progress Log
 
@@ -106,3 +108,5 @@ None
 - 2026-12-25 12:31 · base 188dd91
 - 2026-12-25 12:31 · Ready → In Progress · delivery started
 - 2026-12-25 12:41 · dev done: FleetSupplies as single calculation; colonize with escorts; 1651 green
+- 2026-12-25 12:44 · tests: AC1-7 mapped, AC8 docs; 1666 green
+- 2026-12-25 12:44 · In Progress → In QA
