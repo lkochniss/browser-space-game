@@ -61,7 +61,7 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -69,6 +69,7 @@ None
 - 2026-12-25 · dev · fit · right: Tests umbauen
 - 2026-12-25 · tester · fit · right: Hilfsfunktion korrigiert
 - 2026-12-25 · tester · pitfall · CargoTransferTest::seedReadyTransport setzt cargoVolumeCapacity von Hand: Überlauf-Tests können aus dem falschen Grund grün bleiben.
+- 2026-12-25 · doc · fit · right: Reichweiten nachgerechnet
 
 ## Progress Log
 
@@ -77,3 +78,5 @@ None
 - 2026-12-25 11:48 · base 1e347cb
 - 2026-12-25 11:48 · Ready → In Progress · delivery started
 - 2026-12-25 11:57 · dev done: 80 bars, 200 m3 (also built ships), range 96; 1612 green
+- 2026-12-25 12:02 · tests: AC1-3 mapped, AC4 docs; 1615 green
+- 2026-12-25 12:02 · In Progress → In QA
