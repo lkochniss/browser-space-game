@@ -1,6 +1,6 @@
 ---
 title: "Tick-System"
-date: 2026-12-24
+date: 2026-12-25
 description: "Ist-Stand: Tick-System"
 ---
 
@@ -73,6 +73,28 @@ Vorher geholte Entities sind nach dem Aufruf nicht mehr verwaltet: neu laden, Un
   wird ab dann (keine Ticks für die Zeit davor). Sonst beginnt die Zählung beim ersten Vorspulen.
 - **Auslöser** ist zurzeit nur das Vorspulen. Es holt auch die Ticks nach, die durch die echte Zeit fällig wurden.
   Seitenaufrufe und andere Spielaktionen holen nichts nach.
+
+## Vorschau des nächsten Ticks (T-310)
+
+`TickPreviewService::preview(Player, $now)` liefert je Planet, was der nächste Tick an jedem Rohstoff ändert.
+Die Statusseite zeigt das in der Spalte „je Tick“ ([demo.md](demo.md#web-startseite-t-034-t-045)).
+
+| Schritt | Umsetzung |
+|---------|-----------|
+| Tick wählen | erster Tick nach `$now` (`WorldTickState::lastDueTick() + 1`). Ohne Zählung beginnt sie jetzt |
+| Zeit | `WorldTickState::timeOf()`, Ende der Tick-Sekunde (`.999999`) wie beim echten Tick |
+| Zufall | `Randomizer::useSeed(seedFor($tick))` wie beim echten Tick, danach wieder echter Zufall. Recycling stimmt so mit dem Tick überein |
+| Rechnen | `TickEngine::processPlanets()` auf Kopien (`Planet::detachedCopy()`) unter `StockLedger::trial()` ([resources.md](resources.md#probelauf-t-310)) |
+| Vergleich | Differenz je Rohstoff zwischen Original und Kopie. Ohne Änderung, aber mit Anschlag, steht der Grund dabei |
+
+- **Gleich wie der Tick:** Es laufen dieselben Processors. Mining, Verarbeitung, Verbrauch, Recycling, Bauabschluss
+  mit Abriss-Erstattung und Siedler-Versorgung zählen mit. Strommangel und Grenze sind eingerechnet.
+- **Nicht gezählt:** Aufträge in Echtzeit, die vor dem Tick fertig werden (Flug, Forschung, Training). Auch Bergung
+  und Teleskop fehlen, weil sie nur im Tick laufen.
+- **Ohne Wirkung:** Nichts wird geändert oder gespeichert. Die Kopien sind danach verworfen, die Anzeige ändert
+  keinen Zustand. Ältere offene Ticks (`ticksPending`) rechnet die Vorschau nicht nach, sie zeigt den nächsten
+  Tick nach `$now`.
+- Ergebnis: `PlanetTickPreview` mit `changeOf()` (Änderung, `0` ohne Eintrag) und `pauseOf()` (`ProductionPause` oder `null`).
 
 ## Tick-Reihenfolge (Ist-Stand)
 
@@ -149,6 +171,7 @@ Alle Services laufen im `WorldTickService`, nicht im Command, und bekommen die S
 
 - `src/Tick/Service/TimeAdvanceService.php` (Einstieg)
 - `src/Tick/Service/WorldTickService.php` (Nachholen, Reihenfolge), `WorldTickStore.php` (Tabelle `world_ticks`)
+- `src/Tick/Service/TickPreviewService.php` (Vorschau, T-310), `src/Tick/ValueObject/PlanetTickPreview.php`
 - `src/Tick/Model/WorldTicks.php` (nur Schema), `src/Tick/ValueObject/WorldTickState.php`
 - `src/Tick/ValueObject/TickLength.php` (Länge eines Ticks, Dauer in Ticks)
 - `src/Tick/ValueObject/TimeAdvanceResult.php` (Ergebnis eines Aufrufs)

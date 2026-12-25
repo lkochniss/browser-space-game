@@ -68,8 +68,8 @@ Fehlerseite. Geprüft wird nur, ob gemappte Tabellen und Spalten vorhanden sind,
 
 Je Planet eine Karte (`templates/home/_planet.html.twig`): Typ und Größe,
 [Versorgungswarnungen](population.md#versorgungswarnung-t-259), Bevölkerung (gesamt/Cap, gebunden), Strom
-(Hinweis mit Prozent bei Mangel), Bauschlange, Bauplätze, Rohstoffe mit Bestand und Lagergrenze (vorhandene
-oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit Stufe und Fertigstellung
+(Hinweis mit Prozent bei Mangel), Bauschlange, Bauplätze, Rohstoffe mit Bestand, Lagergrenze (vorhandene
+oder selbst begrenzte, wie in der Konsole) und Spalte „je Tick“ (T-310), Belegung je Lagerart, Gebäude mit Stufe und Fertigstellung
 (`fertig`, `Neubau`/`Ausbau fertig am ...`, `Abriss bis ...`), bei laufendem Bau oder Abriss mit Restzeit
 (`BuildingStatus::getRemainingLabel()`, Format wie die Bauzeit: `DurationLabel`).
 
@@ -80,6 +80,11 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
   Fertige Depots und Abrisse erscheinen hier nicht.
 - Alle Werte kommen aus `PlayerStatusService` (`PlayerStatus`), das Template rechnet keine Spielregel nach.
   Werte sind über `data-*`-Attribute auswählbar (`tests/Controller/StatusPageTest.php`).
+- Spalte „je Tick“ (T-310) zeigt die Änderung durch den nächsten Tick ([Vorschau](tick.md#vorschau-des-nächsten-ticks-t-310)):
+  `+n`, bei Minus zusätzlich „Verbrauch“ (`data-per-tick`). Hält ein Pausengrund („Grenze erreicht“, „Lager voll“) die
+  Produktion auf, steht er als Text darunter (`data-pause`), auch wenn die Änderung 0 ist.
+  Zeilen gibt es für vorhandene oder selbst begrenzte Rohstoffe und für alles, was der Tick bewegt.
+  Die Spalte passt bei 360 px ohne seitliches Rollen.
 - Deutsche Anzeigenamen: `getLabel()` an `ResourceType`, `BuildingType`, `PlanetType`, `PlanetSize`,
   `StorageKind`, `ShipType`. Die Konsole zeigt weiter die Enum-Werte.
 - Zeiten: Format und Zeitzone (`Europe/Berlin`, mit Kürzel) stehen in `config/packages/twig.yaml`. Die

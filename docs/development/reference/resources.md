@@ -225,9 +225,24 @@ mit Namespace oder Alias) und Schreibzugriffe über SQL, DBAL, DQL und QueryBuil
 - Hinweis: Der Aufrufer holt `pullOverflow()` nach der Aktion ab. Die Konsole zeigt „Lager voll, Überschuss
   verfallen" und schreibt es als `storage_overflow` ins Action-Log. Die Liste gilt je Prozess, sie wird nicht gespeichert.
 
+## Probelauf (T-310)
+
+`StockLedger::trial(callable $bookings): array` führt Buchungen aus und liefert die Produktionspausen, die dabei
+entstanden sind: Planet-ID → Rohstoffwert → `ProductionPause`.
+
+| Punkt | Regel |
+|-------|-------|
+| Zurücksetzen | Nur der Überschuss wird nach dem Lauf wiederhergestellt. Die Planeten werden **nicht** zurückgesetzt, deshalb läuft der Probelauf auf Kopien (`Planet::detachedCopy()`) |
+| Grund | Wird beim Buchen festgehalten, nicht aus dem Endbestand abgeleitet |
+| Nutzer | `TickPreviewService` ([tick.md](tick.md#vorschau-des-nächsten-ticks-t-310)) |
+
+`ProductionPause` (`src/Resource/ValueObject/ProductionPause.php`): `LIMIT_REACHED` („Grenze erreicht“) und
+`STORAGE_FULL` („Lager voll“). `getLabel()` liefert den Anzeigetext.
+
 ## Files
 
 - `src/Resource/Service/StockLedger.php`, `src/Resource/ValueObject/StockOverflow.php` (T-213)
+- `src/Resource/ValueObject/ProductionPause.php` (T-310)
 
 - `src/Resource/ValueObject/ResourceType.php` (Enum + getCategory + getStorageKind)
 - `src/Resource/ValueObject/ResourceCategory.php` (Enum)
