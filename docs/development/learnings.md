@@ -208,3 +208,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 314 | sonnet | po | gap | frontend | Ticket sagte nichts zur Labor- und Booster-Wahl; Web nimmt das stärkste Labor ohne Booster. |
 | 2026-12-25 | 314 | sonnet | dev | fit | frontend | right: Muster der Web-Aktionen |
 | 2026-12-25 | 314 | sonnet | doc | fit | frontend | easy: drei Textstellen |
+| 2026-12-25 | 314 | sonnet | tester | fit | frontend | right: Web-Testmuster plus Konsolenvergleich |
+| 2026-12-25 | 314 | sonnet | tester | pitfall | frontend | Start-Eisenmine ist Stufe 5: metallurgy ist nicht gesperrt, für gesperrte Fixture astronomy (HQ L2) nehmen. |

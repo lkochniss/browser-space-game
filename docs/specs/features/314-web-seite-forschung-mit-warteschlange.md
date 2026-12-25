@@ -69,7 +69,7 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -77,6 +77,8 @@ None
 - 2026-12-25 · po · gap · Ticket sagte nichts zur Labor- und Booster-Wahl; Web nimmt das stärkste Labor ohne Booster.
 - 2026-12-25 · dev · fit · right: Muster der Web-Aktionen
 - 2026-12-25 · doc · fit · easy: drei Textstellen
+- 2026-12-25 · tester · fit · right: Web-Testmuster plus Konsolenvergleich
+- 2026-12-25 · tester · pitfall · Start-Eisenmine ist Stufe 5: metallurgy ist nicht gesperrt, für gesperrte Fixture astronomy (HQ L2) nehmen.
 
 ## Progress Log
 
@@ -85,3 +87,5 @@ None
 - 2026-12-25 05:55 · base ca50933
 - 2026-12-25 05:55 · Ready → In Progress · delivery started
 - 2026-12-25 05:58 · dev done: /research with queue and nav; 1404 green
+- 2026-12-25 06:02 · tests: ResearchPageTest, 1429 green; docs committed
+- 2026-12-25 06:02 · In Progress → In QA
