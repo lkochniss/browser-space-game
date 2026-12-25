@@ -72,9 +72,16 @@ None
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-25 · dev · pitfall · Web-Tests für /galaxy brauchen PlayerSystemDiscovery; ColonyFlightPreview::supplies ist der Tankverbrauch, nicht die Vorräte (provisions).
+- 2026-12-25 · dev · gap · Konsole hat zwei Sichtbarkeiten: Galaxy Overview nur entdeckte Systeme, Colonize Planet alle; Web nimmt entdeckte.
+- 2026-12-25 · dev · fit · right: 315-Muster trug
+
 ## Progress Log
 
 - 2026-12-25 05:27 · created as Draft
 - 2026-12-25 05:27 · Draft → Ready · vom User gewünscht
 - 2026-12-25 06:15 · base 6856152
 - 2026-12-25 06:15 · Ready → In Progress · delivery started
+- 2026-12-25 06:20 · dev done: /galaxy with preview, start, abort; 1463 green

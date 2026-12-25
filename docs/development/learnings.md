@@ -219,3 +219,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 315 | opus | tester | pitfall | frontend | Beim Abflug wird der Tank über den Etappenbedarf hinaus gefüllt, soweit Vorrat und Rückweg es erlauben. |
 | 2026-12-25 | 315 | opus | qa | fit | frontend | right: Muster |
 | 2026-12-25 | 315 | opus | qa | pitfall | frontend | Domain-Exceptions sind englisch mit UUIDs, Web-Seiten geben getMessage() direkt aus. |
+| 2026-12-25 | 316 | opus | dev | pitfall | frontend | Web-Tests für /galaxy brauchen PlayerSystemDiscovery; ColonyFlightPreview::supplies ist der Tankverbrauch, nicht die Vorräte (provisions). |
+| 2026-12-25 | 316 | opus | dev | gap | frontend | Konsole hat zwei Sichtbarkeiten: Galaxy Overview nur entdeckte Systeme, Colonize Planet alle; Web nimmt entdeckte. |
+| 2026-12-25 | 316 | opus | dev | fit | frontend | right: 315-Muster trug |
