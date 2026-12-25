@@ -206,9 +206,10 @@ und Kolonieflüge abbrechen. Dieselben Commands wie die Konsole, die Vorschau li
   - 900 IRON_ORE, 300 COAL, 200 COPPER_ORE, 200 SILICON, 100 IRON_BAR: reicht für die drei Versorger, das Labor und HQ L2
   - 300 Sauerstoff für den Tank der ersten Schiffe. Wasser und Nahrung kommen aus dem Claim (je 1.950, T-305)
 - Es passt je Lagerart ins Grundlager (T-257): 3.100 von 5.000 m³ Schüttgut, 150 von 2.000 m³ Lagerhaus,
-  Wasser 1.950 von 2.000 m³, Nahrung 2.340 von 2.400 m³, Sauerstoff 90 von 1.000 m³
-- Die Demo stellt die Grenze für Eisenerz auf 35 % statt der Vorgabe (T-308): 923 Einheiten, die 900 passen hinein.
-  Die Eisenmine füllt bis dahin und pausiert dann. Die Grenzen der Vorkommen summieren sich damit auf über 100 %
+  Wasser 1.950 von 2.000 m³, Nahrung 2.340 von 2.400 m³, Sauerstoff 90 von 1.000 m³. Die Demo füllt nur auf die
+  genannten Werte auf, die 600 Eisenerz aus dem Claim zählen in den 900 mit
+- Die Eisen-Grenze von 35 % (923) kommt seit T-318 aus dem Claim (vorher nur Demo, T-308): die 900 passen hinein,
+  die Eisenmine füllt bis 923 und pausiert dann. Die Grenzen der Vorkommen summieren sich auf über 100 %
   (änderbar über `Lagergrenzen`). Bestehende Spielstände behalten ihre Grenze, erst ein Reset setzt sie
 
 `DemoSession::ensureDemoGalaxyContent()` garantiert:

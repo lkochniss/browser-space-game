@@ -8,7 +8,7 @@
 
 Im [[Sonnensystem]] des Heimatplaneten liegen drei freie Planeten zum Besiedeln, mindestens zwei davon mit [[Eisenerz]].
 
-Der Heimatplanet hat ein fertiges Hauptquartier, einen fertigen [[Hub]] und eine fertige Eisenmine auf Stufe 5. Sie fördert 50 [[Eisenerz]] je [[Tick]], also 100 in einer halben Stunde, solange Platz im [[Lager]] ist. Die drei Versorgungsgebäude stehen je 30 s nach dem Bau, bezahlt aus dem Startvorrat von 300 Eisenerz. Das Forschungslabor braucht danach 200 Eisenerz, also vier Ticks Förderung (etwa eine Stunde), dazu 90 s Bauzeit. Ein weiterer Ausbau dieser Mine ist teuer (1.600 Eisenerz), eine zweite Eisenmine lohnt sich früher. Dazu gehören 50 [[Bevölkerung]], Vorkommen an [[Eisenerz]], [[Kohle]], Kupfer und [[Silizium]], kleine Vorkommen an Aluminium, Titan und Uran und genug Eisenerz im Lager für die drei Versorgungsgebäude.
+Der Heimatplanet hat ein fertiges Hauptquartier, einen fertigen [[Hub]] und eine fertige Eisenmine auf Stufe 5. Sie fördert 75 [[Eisenerz]] je [[Tick]], also 150 in einer halben Stunde, solange Platz im [[Lager]] ist. Die drei Versorgungsgebäude stehen je 30 s nach dem Bau, bezahlt aus dem Startvorrat von 600 Eisenerz. Danach reicht der Rest für das Forschungslabor mit 200 Eisenerz, dazu 90 s Bauzeit, ohne auf die Förderung zu warten. Ein weiterer Ausbau dieser Mine ist teuer (1.600 Eisenerz), eine zweite Eisenmine lohnt sich früher. Dazu gehören 50 [[Bevölkerung]], Vorkommen an [[Eisenerz]], [[Kohle]], Kupfer und [[Silizium]], kleine Vorkommen an Aluminium, Titan und Uran und genug Eisenerz im Lager für die drei Versorgungsgebäude.
 
 Die Versorgungsgebäude für [[Wasser]], [[Nahrung]] und [[Sauerstoff]] baut jeder Spieler selbst. Der Startvorrat an Wasser und Nahrung reicht einen Spieltag (96 [[Tick]]s), auch während die Bevölkerung wächst. Bis dahin sollten Wasser und Nahrung laufen.
 
@@ -22,4 +22,4 @@ Das nächste fremde System liegt einen Schritt entfernt, jedes weitere einen Sch
 
 Alle [[Rohstoffvorkommen]] sind endlich, halten aber Jahre. Die Minen fördern, solange Platz im Lager ist.
 
-Erze, Kohle und Silizium teilen sich ein [[Lager]]. Auf dem Heimatplaneten füllt jede Mine davon anfangs höchstens 16 % und pausiert dann, bis etwas verbraucht wird. Diese Grenze lässt sich einstellen, für die Raumwerft muss man sie beim Eisenerz anheben (oder ein Depot bauen). Wasser und Nahrung haben eigene Lager und laufen weiter. Mehr Platz schafft ein Depot.
+Erze, Kohle und Silizium teilen sich ein [[Lager]]. Auf dem Heimatplaneten füllt jede Mine davon anfangs höchstens 16 %, Eisenerz 35 %, und pausiert dann, bis etwas verbraucht wird. Diese Grenze lässt sich einstellen. Die Raumwerft (500 Eisenerz) passt in die Grenze fürs Eisenerz, für mehr braucht man ein Depot. Wasser und Nahrung haben eigene Lager und laufen weiter. Mehr Platz schafft ein Depot.

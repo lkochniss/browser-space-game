@@ -1,6 +1,6 @@
 ---
 title: "Player + Galaxy-Bootstrap"
-date: 2026-12-24
+date: 2026-12-25
 description: "Ist-Stand: Player + Galaxy-Bootstrap"
 ---
 
@@ -90,15 +90,16 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
 |-----|------|
 | Gebäude, sofort fertig | HQ L1, HUB L1, IRON_MINE L5 (T-266) |
 | Bevölkerung | 50 (Obergrenze 225) |
-| Bestand | 300 IRON_ORE, 1.950 WATER und FOOD (T-305), 100 OXYGEN, COAL / COPPER_ORE / SILICON / ALUMINUM_ORE / TITANIUM_ORE / URANIUM_ORE 0 |
-| Vorkommen | 3.504.000 IRON_ORE, 5.256.000 COAL, 2.803.200 COPPER_ORE, 2.102.400 SILICON, klein: 280.320 ALUMINUM_ORE, 140.160 TITANIUM_ORE, 70.080 URANIUM_ORE (T-292, siehe [planets.md](planets.md#laufzeit-der-vorkommen-t-255)) |
+| Bestand | 600 IRON_ORE (T-318, vorher 300), 1.950 WATER und FOOD (T-305), 100 OXYGEN, COAL / COPPER_ORE / SILICON / ALUMINUM_ORE / TITANIUM_ORE / URANIUM_ORE 0 |
+| Lagergrenze | IRON_ORE 35 % (923 Einheiten), ab dem Claim (T-318). Die übrigen Erze 16 % (Vorgabe der Heimat) |
+| Vorkommen | 5.256.000 IRON_ORE (T-318, vorher 3.504.000), 5.256.000 COAL, 2.803.200 COPPER_ORE, 2.102.400 SILICON, klein: 280.320 ALUMINUM_ORE, 140.160 TITANIUM_ORE, 70.080 URANIUM_ORE (T-292, siehe [planets.md](planets.md#laufzeit-der-vorkommen-t-255)) |
 
-- Die 300 IRON_ORE reichen für `water_reclaimer`, `agri_dome` und `atmospheric_processor` (je 100). Diese
+- Die 600 IRON_ORE reichen für `water_reclaimer`, `agri_dome` und `atmospheric_processor` (je 100). Diese
   baut der Spieler selbst. Ohne sie reicht der Startvorrat 96 Ticks (Bedarf 1.920, die Bevölkerung wächst dabei auf 225, T-305).
 - Der HUB liefert den Strom (75), ohne ihn fördert die Eisenmine nichts. Sie verbraucht auf Stufe 5 15 davon.
-- Die Start-Mine fördert 50 IRON_ORE je Tick (100 Eisen in 30 Minuten), bis zur Lagergrenze von 422
-  (16 % von 5.275 m³, Eisenerz 2 m³). Vom Start aus sind die drei Versorger und das `RESEARCH_LAB` nach
-  7 Ticks fertig. Ihr Vorkommen reicht bei Stufe 5 zwei Jahre.
+- Die Start-Mine (Stufe 5) fördert 75 IRON_ORE je Tick (150 Eisen in 30 Minuten), bis zur Lagergrenze von 923
+  (35 % von 5.275 m³, Eisenerz 2 m³). Vom Start aus sind die drei Versorger und das `RESEARCH_LAB` aus dem Startvorrat
+  bezahlbar (500 von 600 Erz), ohne Förderung. Ihr Vorkommen reicht bei Stufe 5 zwei Jahre.
 - Ihr Ausbau auf L6 kostet 1.600 IRON_ORE und 5 freie Bevölkerung. Dafür muss die
   Lagergrenze bzw. ein Depot erst wachsen; bis dahin bringt eine zweite Eisenmine mehr Förderung.
   Die Voraussetzung `IRON_MINE` L2 für `metallurgy` erfüllt die Start-Mine ohne Ausbau.
@@ -120,7 +121,8 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
 Aluminium- und Titanmine (`advanced_mining`) liefern die Erze für die Werft. Nachgespielt in
 `StartPlanetPlayableTest`. Eng ist dabei:
 
-- Die Werft kostet 500 IRON_ORE, mehr als die Vorgabe-Grenze (16 %) zulässt: Grenze erhöhen oder Depot bauen.
+- Die Werft kostet 500 IRON_ORE. Das passt seit T-318 in die Eisen-Grenze (923). Ihre 200 ALUMINUM_ORE und 50 TITANIUM_ORE
+  liegen unter den 16 %-Grenzen der anderen Erze.
 - Die 18 Bauplätze reichen für eine Minimalbelegung. Eine zweite Farm braucht HQ L2.
 - Für die Besatzung braucht es freie Bevölkerung. Die Versorger müssen mehr erzeugen als die Bevölkerung am Limit verbraucht.
 
@@ -155,7 +157,7 @@ Aluminium- und Titanmine (`advanced_mining`) liefern die Erze für die Werft. Na
 | `START_POPULATION` | 50 | T-004 |
 | `RENEWABLE_START_AMOUNT` | 100 W/F/O | T-001 |
 | `START_DEPOSITS` | IRON_ORE, COAL, COPPER_ORE, SILICON; Menge aus `ResourceProductionConfig::getDepositAmount()` | T-255 |
-| `START_IRON_STOCK` | 300 | T-222 |
+| `START_IRON_STOCK` | 600 | T-222, T-318 |
 | `ASTEROID_FIELD_MAX_PER_SYSTEM` | 2 | T-020 |
 | `NEBULA_SPAWN_CHANCE_PERCENT` | 30 | T-022 |
 | `WORMHOLE_PAIRS_PER_GALAXY` | 1 | T-085 |

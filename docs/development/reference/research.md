@@ -258,7 +258,7 @@ fördern und alle Schmelzen und Raffinerien verarbeiten (T-302) × (1 + 2 × L /
 | COAL | 50 | 80 | 128 | 205 | 328 | 3.436 | 377.790 |
 | Dauer im Labor Stufe 1 | 10 min | 16 min | 26 min | 41 min | 1,1 h | 11,5 h | 52 Tage |
 
-Stufe 1 bis 4 passen in die anfänglichen Lagergrenzen der Heimat (16 %, 422 Eisenerz), ab Stufe 5 muss man sie anheben oder
+Stufe 1 bis 5 passen in die anfängliche Eisen-Grenze der Heimat (35 %, 923 Eisenerz, T-318), ab Stufe 6 muss man sie anheben oder
 Bestände mehrerer Planeten nutzen.
 
 ## Forschung ohne Stufengrenze (T-297)

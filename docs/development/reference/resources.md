@@ -1,6 +1,6 @@
 ---
 title: "Resources"
-date: 2026-12-24
+date: 2026-12-25
 description: "Ist-Stand: Resources"
 ---
 
@@ -21,7 +21,7 @@ description: "Ist-Stand: Resources"
 
 | Enum | Wert | Kategorie | Producer | Base-Rate | Start-Amount | Deposit auf Start-Planet |
 |------|------|-----------|----------|-----------|--------------|---------------------------|
-| `IRON_ORE` | iron_ore | FINITE | `IRON_MINE` | 10.0 | 300 | 3.504.000 |
+| `IRON_ORE` | iron_ore | FINITE | `IRON_MINE` | 15.0 | 600 | 5.256.000 |
 | `COAL` | coal | FINITE | `COAL_MINE` | 15.0 | 0 | 5.256.000 |
 | `COPPER_ORE` | copper_ore | FINITE | `COPPER_MINE` | 8.0 | 0 | 2.803.200 |
 | `SILICON` | silicon | FINITE | `SILICON_MINE` | 6.0 | 0 | 2.102.400 |
@@ -139,6 +139,10 @@ Die tatsächliche Reihenfolge steht in [tick.md](tick.md#tick-reihenfolge-ist-st
 Fünf Lagerarten je Planet mit eigener Grenze in m³ (T-257), siehe [buildings.md](buildings.md#lager-je-art-t-257).
 Dazu eine einstellbare Produktionsgrenze je Rohstoff, siehe [Grenze je Rohstoff](buildings.md#grenze-je-rohstoff).
 Die Base-Cap-Spalte je Kategorie oben ist seit T-177 ohne Wirkung. `app:debug:resource-volume` zeigt die Lagerart je Rohstoff.
+
+**Grenzen auf dem Heimatplaneten (T-318):** Eisenerz ist ab dem Claim auf 35 % gesetzt (923 Einheiten), alle übrigen Erze behalten
+ihre 16 %. Die Summe der Grenzen liegt damit über 100 %: Das Schüttgutlager lässt sich überbuchen, weil jede Mine nur bis zu ihrer
+eigenen Grenze fördert. Die Standard-Grenzen der anderen Erze sind unverändert. Details: [Grenze je Rohstoff](buildings.md#grenze-je-rohstoff).
 
 ## Volume-System (T-180 Foundation)
 
