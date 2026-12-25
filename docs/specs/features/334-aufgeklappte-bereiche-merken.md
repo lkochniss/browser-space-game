@@ -72,6 +72,7 @@ None
 
 - 2026-12-25 · dev · pitfall · toggle-Events steigen nicht auf (capture nötig); wiederhergestellte Formularwerte auch als Default setzen, sonst blockiert isFormBusy das Neuladen.
 - 2026-12-25 · dev · fit · right: kleines Frontend
+- 2026-12-25 · doc · fit · easy: eine Seite
 
 ## Progress Log
 
