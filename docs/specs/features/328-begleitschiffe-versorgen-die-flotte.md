@@ -96,6 +96,8 @@ None
 - 2026-12-25 · dev · pitfall · Fracht muss über alle Etappen reichen (FlightRoute::laterCargo), sonst wartet die Flotte ewig an einem eigenen Halt; wartendes Kolonieschiff aus der Flotte nehmen muss colonyFlight der Begleiter löschen (leaveFleet).
 - 2026-12-25 · dev · aha · Für 332/333: FleetSupplies->refuel(stock, needed, level)->fly(n)->missing(); stock null = unbegrenzt, [] = kein Tanken.
 - 2026-12-25 · dev · fit · right: viele abhängige Stellen
+- 2026-12-25 · doc · gap · Begleiter kommen an der neuen Kolonie nur mit Hinflug-Tank an; in freier/fremder Lage aufgelöste Flotte verliert die Versorgung.
+- 2026-12-25 · doc · fit · right: Regeln an vielen Stellen
 
 ## Progress Log
 
