@@ -132,8 +132,10 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
   - 900 IRON_ORE, 300 COAL, 200 COPPER_ORE, 200 SILICON, 100 IRON_BAR: reicht für die drei Versorger, das Labor und HQ L2
   - 300 Sauerstoff für den Tank der ersten Schiffe. Wasser und Nahrung kommen aus dem Claim (je 1.950, T-305)
 - Es passt je Lagerart ins Grundlager (T-257): 3.100 von 5.000 m³ Schüttgut, 150 von 2.000 m³ Lagerhaus,
-  Wasser 1.950 von 2.000 m³, Nahrung 2.340 von 2.400 m³, Sauerstoff 90 von 1.000 m³. Das Eisenerz liegt über seiner Grenze
-  von 16 %: Die Eisenmine pausiert, bis davon genug verbaut ist
+  Wasser 1.950 von 2.000 m³, Nahrung 2.340 von 2.400 m³, Sauerstoff 90 von 1.000 m³
+- Die Demo stellt die Grenze für Eisenerz auf 35 % statt der Vorgabe (T-308): 923 Einheiten, die 900 passen hinein.
+  Die Eisenmine füllt bis dahin und pausiert dann. Die Grenzen der Vorkommen summieren sich damit auf über 100 %
+  (änderbar über `Lagergrenzen`). Bestehende Spielstände behalten ihre Grenze, erst ein Reset setzt sie
 
 `DemoSession::ensureDemoGalaxyContent()` garantiert:
 - 1 AsteroidField (falls noch keiner) im Heimat-System

@@ -358,8 +358,8 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         self::assertNotContains(ResourceType::ALUMINUM_ORE->value, $rows);
         self::assertNotContains(ResourceType::TITANIUM_ORE->value, $rows);
         // 4 % gehen an das nachgerüstete Uran (T-292)
-        self::assertSame(24, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
-        self::assertFalse($planet->hasCustomStorageLimit(ResourceType::IRON_ORE));
+        self::assertSame(24, $planet->getStorageLimitPercent(ResourceType::COAL));
+        self::assertFalse($planet->hasCustomStorageLimit(ResourceType::COAL));
     }
 
     public function test_old_colony_and_asteroid_amounts_load_unchanged(): void

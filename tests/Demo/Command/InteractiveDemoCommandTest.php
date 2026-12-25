@@ -308,8 +308,8 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
             ['Status', 'Lagergrenzen', 'iron_ore', '40', 'Status', 'Quit'],
         );
 
-        // Vorgabe bei sechs Vorkommen und Uran 16 % von 5.275 m³ / 2 m³ = 422, danach 40 % = 1055
-        self::assertStringContainsString('iron_ore 16 % (900/422)', $output);
+        // T-308: die Demo startet mit 35 % von 5.275 m³ / 2 m³ = 923, danach 40 % = 1055
+        self::assertStringContainsString('iron_ore 35 % (900/923)', $output);
         self::assertStringContainsString('Grenze in % von Schüttgutlager (0-100)', $output);
         self::assertStringContainsString('iron_ore 40 % (900/1055)', $output);
         self::assertStringNotContainsString('[ERROR]', $output);
@@ -330,7 +330,8 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         self::assertStringContainsString('Lagergrenze muss zwischen 0 und 100', $output);
         self::assertSame([false], array_column($logger->readLast(10), 'success'));
         $this->em->clear();
-        self::assertFalse($this->em->find(Planet::class, $planetId)->hasCustomStorageLimit(ResourceType::IRON_ORE));
+        // T-308: die abgelehnte Eingabe lässt die Grenze vom Demo-Start stehen
+        self::assertSame(35, $this->em->find(Planet::class, $planetId)->getStorageLimitPercent(ResourceType::IRON_ORE));
     }
 
     /**

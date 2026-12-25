@@ -83,6 +83,16 @@ final class DemoSessionTest extends IntegrationTestCase
             self::assertGreaterThanOrEqual($free, $planet->getStorageVolumeFree($kind), $kind->value);
         }
         self::assertSame([], self::getContainer()->get(StockLedger::class)->pullOverflow());
+        // T-308: kein Startbestand liegt über seiner Grenze, beim Eisen gerade eben darunter.
+        $now = self::getContainer()->get(ClockInterface::class)->now();
+        self::assertSame(923, $planet->getStorageLimitQuantity(ResourceType::IRON_ORE, $now));
+        foreach ($planet->getResources() as $resource) {
+            self::assertLessThanOrEqual(
+                $planet->getStorageLimitQuantity($resource->getType(), $now),
+                $resource->getAmount(),
+                $resource->getType()->value,
+            );
+        }
     }
 
     public function test_the_start_credit_pays_supply_lab_and_hq_upgrade(): void
