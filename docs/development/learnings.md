@@ -232,3 +232,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 318 | sonnet | po | pitfall | planet | Demo-Buff füllt auf Zielwerte auf, er addiert nicht: Claim-Bestand zählt mit. |
 | 2026-12-25 | 318 | sonnet | doc | fit | planet | right: viele Fundstellen |
 | 2026-12-25 | 318 | sonnet | tester | fit | planet | right: drei Werte |
+| 2026-12-25 | 318 | sonnet | qa | fit | planet | right: Nebenwirkung Lagergrenze |
+| 2026-12-25 | 318 | sonnet | qa | pitfall | planet | Nach Grenzwert-Änderungen auch nach der allgemeinen Regel suchen ('jedes Erz ... 16 %'), nicht nur nach alten Zahlen. |
