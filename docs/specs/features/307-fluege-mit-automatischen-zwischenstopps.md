@@ -70,7 +70,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -98,3 +98,5 @@ None
 - 2026-12-25 05:09 · dev done: routing, waiting, abort, console preview; 1350 green
 - 2026-12-25 05:13 · tests: AC1-6 mapped in FlightRouteTest and RouteConsoleTest, 1384 green; AC7 docs committed
 - 2026-12-25 05:13 · In Progress → In QA
+- 2026-12-25 05:16 · In QA → In Acceptance · QA pass: 1384 green
+- 2026-12-25 05:16 · In Acceptance → Done · PO accepted

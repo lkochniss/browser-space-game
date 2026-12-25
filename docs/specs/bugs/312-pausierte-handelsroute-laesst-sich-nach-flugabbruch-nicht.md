@@ -4,7 +4,7 @@ date: 2026-12-25
 description: "Nach Abbruch oder Rueckzug ihrer Flotte pausiert die Route nach dem Fortsetzen sofort wieder, bis die Flotte von Hand zum Ziel der Etappe geflogen wird (QA 307)."
 ---
 
-# 311 — Pausierte Handelsroute laesst sich nach Flugabbruch nicht fortsetzen
+# 312 — Pausierte Handelsroute laesst sich nach Flugabbruch nicht fortsetzen
 
 ## Type, Epic, Domain
 
