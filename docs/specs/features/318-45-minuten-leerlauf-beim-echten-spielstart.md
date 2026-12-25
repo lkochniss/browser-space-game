@@ -87,6 +87,8 @@ None
 
 - 2026-12-25 · dev · pitfall · Eigene Lagergrenze verkleinert die Vorgabe der anderen nicht: jeder Wert über 16 % überbucht das Schüttlager (T-262). Basisförderung Eisen bestimmt auch Vorkommensmengen.
 - 2026-12-25 · dev · fit · right: Werte einfach, Lagerfrage brauchte Urteil
+- 2026-12-25 · po · pitfall · Demo-Buff füllt auf Zielwerte auf, er addiert nicht: Claim-Bestand zählt mit.
+- 2026-12-25 · doc · fit · right: viele Fundstellen
 
 ## Progress Log
 

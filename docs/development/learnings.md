@@ -229,3 +229,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 316 | opus | qa | pitfall | frontend | ShipRepository::findOwnedBy belegt Besitz am Schiff, nicht am Liegeplatz: Lagerbestände von ship->getPlanet() nur nach isOwnedBy zeigen. |
 | 2026-12-25 | 318 | sonnet | dev | pitfall | planet | Eigene Lagergrenze verkleinert die Vorgabe der anderen nicht: jeder Wert über 16 % überbucht das Schüttlager (T-262). Basisförderung Eisen bestimmt auch Vorkommensmengen. |
 | 2026-12-25 | 318 | sonnet | dev | fit | planet | right: Werte einfach, Lagerfrage brauchte Urteil |
+| 2026-12-25 | 318 | sonnet | po | pitfall | planet | Demo-Buff füllt auf Zielwerte auf, er addiert nicht: Claim-Bestand zählt mit. |
+| 2026-12-25 | 318 | sonnet | doc | fit | planet | right: viele Fundstellen |
