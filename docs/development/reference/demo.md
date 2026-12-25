@@ -73,6 +73,11 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
 (`fertig`, `Neubau`/`Ausbau fertig am ...`, `Abriss bis ...`), bei laufendem Bau oder Abriss mit Restzeit
 (`BuildingStatus::getRemainingLabel()`, Format wie die Bauzeit: `DurationLabel`).
 
+- Die Zeile je Lagerart in der Tabelle "Lager" zeigt laufende Depot-Aufträge (Neubau oder Ausbau, T-309), auch solche
+  ohne fertige Stufe. Zugeordnet wird der Auftrag der Lagerart seiner obersten Stufe. Darunter stehen `Ausbau läuft`,
+  `Platz danach` (Kapazität der Lagerart in m³, sobald der Auftrag fertig ist), `Restzeit` und der Knopf `Abbrechen`.
+  Der Knopf schickt dieselbe Route wie in der Gebäudetabelle (`building_cancel`, siehe [Web-Aktionen](#web-aktionen-t-200)).
+  Fertige Depots und Abrisse erscheinen hier nicht.
 - Alle Werte kommen aus `PlayerStatusService` (`PlayerStatus`), das Template rechnet keine Spielregel nach.
   Werte sind über `data-*`-Attribute auswählbar (`tests/Controller/StatusPageTest.php`).
 - Deutsche Anzeigenamen: `getLabel()` an `ResourceType`, `BuildingType`, `PlanetType`, `PlanetSize`,
