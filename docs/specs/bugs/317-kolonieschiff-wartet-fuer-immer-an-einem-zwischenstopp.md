@@ -83,9 +83,15 @@ Zwei Routen zum selben Ziel: die schnellere mit einem Stopp ohne Sauerstoff.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-25 · dev · pitfall · continueRoute() sucht an jedem Stopp neu: die Wahl einer versorgten Route muss auch in routeFor() gelten; Suche muss Zeit, Tank und besuchte Stopps vergleichen.
+- 2026-12-25 · dev · fit · right: Routensuche, opus gerechtfertigt
+
 ## Progress Log
 
 - 2026-12-25 05:55 · created as Draft
 - 2026-12-25 06:20 · Draft → Ready · User: beim Start ablehnen
 - 2026-12-25 06:43 · base b0953d0
 - 2026-12-25 06:43 · Ready → In Progress · delivery started
+- 2026-12-25 06:50 · dev done: suppliedRoute() at launch and per stop; 1491 green
