@@ -68,6 +68,7 @@ None
 
 - 2026-12-25 · dev · pitfall · static fn-Closures in PlayerStatusService dürfen $this nicht nutzen; der Fehler zeigt sich erst zur Laufzeit.
 - 2026-12-25 · dev · fit · easy: ein Service, ein Template
+- 2026-12-25 · doc · fit · easy: ein Abschnitt
 
 ## Progress Log
 
