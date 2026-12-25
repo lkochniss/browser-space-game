@@ -327,3 +327,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 333 | opus | qa | gap | fleet | Demo-Spielstand hat keine Schiffe: Altstand-Prüfung mit Basis-Code (git archive) erzeugen. Handelsrouten laufen nicht im Spiel (290); vorher volles Ziel abwarten statt weiterfliegen. |
 | 2026-12-25 | 335 | opus | dev | pitfall | fleet | CancelRouteCommandHandler löst Schiffe selbst aus der Flotte (ohne DisbandFleetCommand): neue Regeln dafür über Fleet::isAtOwnPlanet(). |
 | 2026-12-25 | 335 | opus | dev | fit | fleet | right: alle Wege suchen |
+| 2026-12-25 | 335 | opus | doc | fit | fleet | right: Sätze per grep finden |

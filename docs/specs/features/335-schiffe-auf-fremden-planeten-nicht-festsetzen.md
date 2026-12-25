@@ -82,6 +82,7 @@ Eine Flotte auf einem freien Planeten
 
 - 2026-12-25 · dev · pitfall · CancelRouteCommandHandler löst Schiffe selbst aus der Flotte (ohne DisbandFleetCommand): neue Regeln dafür über Fleet::isAtOwnPlanet().
 - 2026-12-25 · dev · fit · right: alle Wege suchen
+- 2026-12-25 · doc · fit · right: Sätze per grep finden
 
 ## Progress Log
 
