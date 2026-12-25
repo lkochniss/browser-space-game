@@ -83,9 +83,15 @@ None
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-25 · dev · pitfall · Eigene Lagergrenze verkleinert die Vorgabe der anderen nicht: jeder Wert über 16 % überbucht das Schüttlager (T-262). Basisförderung Eisen bestimmt auch Vorkommensmengen.
+- 2026-12-25 · dev · fit · right: Werte einfach, Lagerfrage brauchte Urteil
+
 ## Progress Log
 
 - 2026-12-25 05:55 · created as Draft
 - 2026-12-25 06:22 · Draft → Ready · Vorgabe User: mehr Startguthaben, mehr Eisen
 - 2026-12-25 06:30 · base 8fd41a7
 - 2026-12-25 06:30 · Ready → In Progress · delivery started
+- 2026-12-25 06:38 · dev done: 600 start iron, 15 per level, home iron limit 35 %; 1484 green; PO accepts bulk overcommit (T-262)
