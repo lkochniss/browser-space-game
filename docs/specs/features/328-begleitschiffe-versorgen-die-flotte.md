@@ -40,8 +40,13 @@ die Regel beim Sprung zur nächsten Kolonie nicht.
 
 ### Grenzen (2026-12-25, PO)
 
-Die Sprungweite der Antriebe bleibt. Erst werden die Tanks genutzt, dann die Fracht; nur der Verbrauch wird aus
+Die Sprungweite der Antriebe bleibt (ändert sich erst mit Ticket 333). Erst werden die Tanks genutzt, dann die Fracht; nur der Verbrauch wird aus
 der Fracht genommen. Für den Rückweg-Schutz zählt die Fracht wie der Tank.
+
+### Kein Aufteilen im Flug, Abgeben nach der Gründung (2026-12-25, User)
+
+Eine Flotte lässt sich im Flug nicht trennen; das Versorgen unterwegs bleibt. Nach der Gründung liegen die
+Begleiter an der Kolonie und können ihre restliche Fracht dort entladen (Regeln dafür: Ticket 331).
 
 ### Dev-Modell (2026-12-25)
 
