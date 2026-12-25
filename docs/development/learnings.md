@@ -207,3 +207,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 314 | sonnet | dev | pitfall | frontend | StartResearchCommandService::findBlocker() meldet 'forscht bereits' vor Voraussetzungen und Kosten; Konsole nutzt für Liste und Warteschlange verschiedene Zielstufen. |
 | 2026-12-25 | 314 | sonnet | po | gap | frontend | Ticket sagte nichts zur Labor- und Booster-Wahl; Web nimmt das stärkste Labor ohne Booster. |
 | 2026-12-25 | 314 | sonnet | dev | fit | frontend | right: Muster der Web-Aktionen |
+| 2026-12-25 | 314 | sonnet | doc | fit | frontend | easy: drei Textstellen |

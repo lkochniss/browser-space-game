@@ -76,6 +76,7 @@ None
 - 2026-12-25 · dev · pitfall · StartResearchCommandService::findBlocker() meldet 'forscht bereits' vor Voraussetzungen und Kosten; Konsole nutzt für Liste und Warteschlange verschiedene Zielstufen.
 - 2026-12-25 · po · gap · Ticket sagte nichts zur Labor- und Booster-Wahl; Web nimmt das stärkste Labor ohne Booster.
 - 2026-12-25 · dev · fit · right: Muster der Web-Aktionen
+- 2026-12-25 · doc · fit · easy: drei Textstellen
 
 ## Progress Log
 
