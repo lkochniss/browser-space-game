@@ -72,13 +72,14 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-25 · dev · gap · Vorräte rechnen mit Limit 100, der HUB hebt es auf 200: 192 Ticks Vorrat sind nicht 192 Ticks ohne Mangel. Typen der Heimatplaneten sind zufällig: jeden Typ einmal erzwingen.
 - 2026-12-25 · dev · fit · hard: AC im Konflikt mit der Formel, Simulationen
 - 2026-12-25 · doc · fit · right: drei Seiten
+- 2026-12-25 · tester · fit · right: 21 Fälle
 
 ## Progress Log
 
@@ -87,3 +88,5 @@ None
 - 2026-12-25 10:48 · base cbc275f
 - 2026-12-25 10:48 · Ready → In Progress · delivery started
 - 2026-12-25 11:00 · dev done: 192 ticks; 1577 green; AC5 open: barren t156, volcanic t160, desert t148 first shortage; asking user
+- 2026-12-25 11:20 · tests: AC1-6 mapped; 1606 green; desert from home needs 2 depot levels water and 2 cold storage
+- 2026-12-25 11:20 · In Progress → In QA
