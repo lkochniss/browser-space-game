@@ -12,7 +12,7 @@ description: "Ist-Stand: Ships"
 |------|---------|----------|------------|--------------|
 | `GENERIC` | Foundation-Stub (T-012) | 20 | 50 | — |
 | `COLONY_SHIP` | Kolonisation (T-014) | 50 | 300 | — |
-| `TRANSPORT_SMALL` | Cargo (T-015) | 15 | 100 | — |
+| `TRANSPORT_SMALL` | Cargo (T-015, T-329) | 15 | 200 | — |
 | `TRANSPORT_MEDIUM` | Cargo (T-015) | 30 | 500 | — |
 | `TRANSPORT_LARGE` | Cargo (T-015) | 100 | 2000 | — |
 | `SALVAGE` | Bergung (T-016) | 25 | 500 | 50/min |
@@ -21,6 +21,9 @@ description: "Ist-Stand: Ships"
 Bauzeit via `ShipCostConfig`; Cargo-Volume (T-178) via `ShipCargoVolumeConfig`.
 
 Kolonieschiff (`COLONY_SHIP`, T-321): 150 `IRON_BAR`, 50 Pop, 3600 s (60 min) Bauzeit.
+
+Kleiner Transporter (`TRANSPORT_SMALL`, T-329): 80 `IRON_BAR`, 15 Pop, 1800 s (30 min) Bauzeit, 200 m³ Laderaum, Reichweite 96 Ticks.
+Er ist damit günstiger und größer als vorher (150 Barren, 100 m³, 48 Ticks).
 
 ## Bauprozess (T-012)
 
@@ -142,7 +145,7 @@ wie die Reichweite Ticks hat (`Drives::tankTicks()`): `ShipType::getRangeTicks()
 
 | Schiff | bis Hyperraum-Antrieb | Warp (× 1,5) | Sprungantrieb (× 3) |
 |--------|-----------------------|--------------|---------------------|
-| `TRANSPORT_SMALL` | 48 | 72 | 144 |
+| `TRANSPORT_SMALL` | 96 | 144 | 288 |
 | `TRANSPORT_LARGE` | 192 | 288 | 576 |
 | `TRANSPORT_MEDIUM`, `SALVAGE` | 144 (T-293) | 216 | 432 |
 | alle anderen, auch Kampfschiffe | 96 | 144 | 288 |
@@ -174,21 +177,22 @@ Die Forschung füllt nichts auf. Getankt wird nur, was der Flug braucht (T-306),
 - **Kolonisieren** tankt nur für die erste Etappe, siehe [Kolonisation](#kolonisation-t-014)
 - Aus dem Tank lässt sich nichts entladen
 - **Reichweite in Schritten** (T-293, [Entfernung](fleets.md#travel-duration), Hyperraum-Antrieb ohne Effizienz): Hin- und Rückflug schaffen alle
-  Schiffe über 2 Schritte (96 bis 160 Ticks), der kleine Transporter über 1 (40 Ticks). Zu einem eigenen Planeten zählt
-  nur der Hinflug, da schafft auch er 2. Das Kolonieschiff fliegt 2 Schritte hin (69 Ticks). In einer Flotte gilt das Tempo
-  des langsamsten Schiffs: ein kleiner Transporter neben einem großen kommt nur zu eigenen Planeten in 1 Schritt Entfernung
+  Schiffe außer dem Kolonieschiff über 2 Schritte (80 bis 160 Ticks, der kleine Transporter 80). Das Kolonieschiff schafft
+  hin und zurück 1 Schritt (70 Ticks), 2 Schritte hin sind 69 Ticks. Zu einem eigenen Planeten zählt
+  nur der Hinflug, da schaffen auch sie 2. In einer Flotte gilt das Tempo
+  des langsamsten Schiffs: ein kleiner Transporter neben einem großen (Tempo 0,6) schafft zu eigenen Planeten 2 Schritte (80 Ticks), hin und zurück nur 1 Schritt (80 Ticks, 2 Schritte wären 160)
 - **Tank und Sprungweite** (T-301): Einfach reicht jeder volle Tank bis an die [Sprungweite](#antriebe-t-295), hin und zurück nicht
   immer. Einfacher Flug / hin und zurück in Schritten:
 
   | Schiff | Warp | Sprungantrieb | Sprungantrieb, Effizienz 10 |
   |--------|------|---------------|------------------------------|
-  | `TRANSPORT_SMALL` | 4 / 2 | 10 / 5 | 10 / 7 |
+  | `TRANSPORT_SMALL` | 4 / 4 | 10 / 5 | 10 / 10 |
   | `TRANSPORT_MEDIUM`, `TRANSPORT_LARGE`, `SALVAGE` | 4 / 4 | 10 / 10 | 10 / 10 |
   | Kampfschiffe, `GENERIC` | 4 / 3 | 10 / 9 | 10 / 10 |
   | `COLONY_SHIP` | 4 / 2 | 10 / 6 | 10 / 8 |
 
   In einer gemischten Flotte zählt weiter das Tempo des langsamsten Schiffs: ein kleiner Transporter neben einem großen schafft
-  einfach 2 Schritte mit Warp und 5 mit Sprungantrieb
+  einfach 4 Schritte mit Warp und 10 mit Sprungantrieb, hin und zurück 2 mit Warp und 5 mit Sprungantrieb
 - **Route über Zwischenstopps** (T-307): Liegt das Ziel außer Reichweite, plant das Spiel eine Route über eigene Planeten. An jedem Stopp
   wird getankt, was die nächste Etappe braucht. Fehlt dort Vorrat, wartet die Flotte, statt abzulehnen. Kolonieschiffe prüfen das vorher und fliegen nur über versorgte Stopps ([Kolonisation](#kolonisation-t-014)). Details und Abbruch:
   [Zwischenstopps](fleets.md#zwischenstopps-t-307)
@@ -231,7 +235,7 @@ kürzester Flug zu einem eigenen Planeten, mit dem Tempo der Flotte):
 |------------------|------------|--------|
 | GENERIC | 50 | T-178 |
 | COLONY_SHIP | 300 | T-178 |
-| TRANSPORT_SMALL | 100 | T-178 |
+| TRANSPORT_SMALL | 200 | T-178, T-329 |
 | TRANSPORT_MEDIUM | 500 | T-178 |
 | TRANSPORT_LARGE | 2000 | T-178 |
 | SALVAGE | 500 | T-178 |

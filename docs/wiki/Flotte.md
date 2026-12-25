@@ -4,7 +4,7 @@ Flotten sind [[Raumschiff]]-Verbände, die sich durch ein [[Sonnensystem]] beweg
 
 Im eigenen System dauert ein Flug etwa eine halbe Stunde. Zwischen Systemen zählt die Entfernung in Schritten: Jeder Schritt dauert 6 Stunden, geteilt durch das Tempo des langsamsten Schiffs. Bessere [[Antriebstechnologie]] macht alle Flüge schneller. Das nächste System liegt einen Schritt von der Heimat entfernt, die weiteren zwei, drei und vier. Für jeden Flug in ein anderes System brauchst du den [[Hyperraum Antrieb]]. Er reicht zwei Schritte ab deinem letzten eigenen Planeten, der [[Warp Antrieb]] vier, der [[Sprungantrieb]] zehn.
 
-Mit dem Hyperraum Antrieb schaffen fast alle Schiffe zwei Schritte hin und zurück, der kleine Transporter einen. Zu eigenen Planeten zählt nur der Hinflug, denn dort kannst du tanken, wenn genug Vorräte da sind. So sind deine Kolonien Tankpunkte auf dem Weg zu weiter entfernten Systemen.
+Mit dem Hyperraum Antrieb schaffen fast alle Schiffe zwei Schritte hin und zurück, nur das Kolonieschiff einen. Zu eigenen Planeten zählt nur der Hinflug, denn dort kannst du tanken, wenn genug Vorräte da sind. So sind deine Kolonien Tankpunkte auf dem Weg zu weiter entfernten Systemen.
 
 ## Zwischenstopps
 

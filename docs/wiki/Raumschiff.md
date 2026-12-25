@@ -6,7 +6,7 @@ Der volle Tank bestimmt die Reichweite:
 
 | Schiff | Reichweite | mit [[Warp Antrieb]] | mit [[Sprungantrieb]] |
 |--------|------------|------|------|
-| Kleiner Transporter | 48 Ticks | 72 | 144 |
+| Kleiner Transporter | 96 Ticks | 144 | 288 |
 | Mittlerer Transporter, Bergungsschiff | 144 Ticks | 216 | 432 |
 | Großer Transporter | 192 Ticks | 288 | 576 |
 | Alle anderen | 96 Ticks | 144 | 288 |
