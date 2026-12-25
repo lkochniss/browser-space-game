@@ -214,3 +214,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 315 | opus | dev | pitfall | frontend | WebTest mit disableReboot(): EntityManager wird zwischen Requests geleert, Entities neu laden (ORMInvalidArgumentException). |
 | 2026-12-25 | 315 | opus | dev | aha | frontend | ObjectLabel und FleetOverviewService::targets() für Galaxie und Kolonisieren wiederverwenden; jeder neue Navi-Eintrag bricht die Navi-Assertion in ResearchPageTest. |
 | 2026-12-25 | 315 | opus | dev | fit | frontend | right: Services und 314-Muster trugen |
+| 2026-12-25 | 315 | opus | doc | fit | frontend | right: Doku-Abgleich |

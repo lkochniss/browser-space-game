@@ -78,6 +78,7 @@ None
 - 2026-12-25 · dev · pitfall · WebTest mit disableReboot(): EntityManager wird zwischen Requests geleert, Entities neu laden (ORMInvalidArgumentException).
 - 2026-12-25 · dev · aha · ObjectLabel und FleetOverviewService::targets() für Galaxie und Kolonisieren wiederverwenden; jeder neue Navi-Eintrag bricht die Navi-Assertion in ResearchPageTest.
 - 2026-12-25 · dev · fit · right: Services und 314-Muster trugen
+- 2026-12-25 · doc · fit · right: Doku-Abgleich
 
 ## Progress Log
 
