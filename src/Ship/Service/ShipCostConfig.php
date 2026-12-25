@@ -42,7 +42,7 @@ class ShipCostConfig
             // T-015 Transport-Klassen
             ShipType::TRANSPORT_SMALL->value => [
                 'resources' => [
-                    ResourceType::IRON_BAR->value => 150,
+                    ResourceType::IRON_BAR->value => 80,
                 ],
                 'populationCost' => 15,
                 'durationSeconds' => 1800, // 30min

@@ -46,7 +46,7 @@ final class ShipTest extends TestCase
         self::assertSame([
             'generic' => 96,
             'colony_ship' => 96,
-            'transport_small' => 48,
+            'transport_small' => 96,
             'transport_medium' => 144,
             'transport_large' => 192,
             'salvage' => 144,

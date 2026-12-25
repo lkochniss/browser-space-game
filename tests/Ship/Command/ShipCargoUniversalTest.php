@@ -46,7 +46,7 @@ final class ShipCargoUniversalTest extends IntegrationTestCase
         $expected = [
             ShipType::GENERIC->value => 50,
             ShipType::COLONY_SHIP->value => 300,
-            ShipType::TRANSPORT_SMALL->value => 100,
+            ShipType::TRANSPORT_SMALL->value => 200,
             ShipType::TRANSPORT_MEDIUM->value => 500,
             ShipType::TRANSPORT_LARGE->value => 2000,
             ShipType::SALVAGE->value => 500,

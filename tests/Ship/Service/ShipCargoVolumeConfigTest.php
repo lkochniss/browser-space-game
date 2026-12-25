@@ -22,7 +22,7 @@ final class ShipCargoVolumeConfigTest extends TestCase
     {
         self::assertSame(50, $this->config->getCargoVolume(ShipType::GENERIC));
         self::assertSame(300, $this->config->getCargoVolume(ShipType::COLONY_SHIP));
-        self::assertSame(100, $this->config->getCargoVolume(ShipType::TRANSPORT_SMALL));
+        self::assertSame(200, $this->config->getCargoVolume(ShipType::TRANSPORT_SMALL));
         self::assertSame(500, $this->config->getCargoVolume(ShipType::TRANSPORT_MEDIUM));
         self::assertSame(2000, $this->config->getCargoVolume(ShipType::TRANSPORT_LARGE));
         self::assertSame(500, $this->config->getCargoVolume(ShipType::SALVAGE));

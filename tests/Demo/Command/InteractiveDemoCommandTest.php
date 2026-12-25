@@ -376,7 +376,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         // Start, nach einem Tick, nach der Ankunft am freien Planeten (weiter gelistet)
         foreach ([4, 3, 2] as $ticks) {
             self::assertStringContainsString(
-                sprintf('transport_small %s (cargo 0/0 m³, tank %d ticks, range 48 ticks)', $flying->getId(), $ticks),
+                sprintf('transport_small %s (cargo 0/0 m³, tank %d ticks, range 96 ticks)', $flying->getId(), $ticks),
                 $output,
             );
         }
@@ -433,7 +433,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
             $tanks[] = $ship->getTankTicks();
         }
 
-        self::assertSame([4, 48], $tanks);
+        self::assertSame([4, 96], $tanks);
     }
 
     /** T-294 */

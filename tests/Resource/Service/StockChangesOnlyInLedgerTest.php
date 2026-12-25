@@ -39,8 +39,8 @@ final class StockChangesOnlyInLedgerTest extends TestCase
 
     /** SQL an Bestandstabellen, das keinen Bestand ändert. */
     private const ALLOWED = [
-        // Rüstet Heimat und Herkunft in alten Spielständen nach, die Passagierzahl bleibt.
-        'src/Demo/Service/DemoSession.php' => ['SQL ships', 'SQL ships'],
+        // Rüstet Heimat, Herkunft (T-213) und Laderaum (T-329) in alten Spielständen nach, Bestände bleiben.
+        'src/Demo/Service/DemoSession.php' => ['SQL ships', 'SQL ships', 'SQL ships'],
     ];
 
     /** Models, die ihre eigenen Methoden intern aufrufen. */

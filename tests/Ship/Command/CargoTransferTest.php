@@ -46,15 +46,15 @@ final class CargoTransferTest extends IntegrationTestCase
         $ship = $this->bus->dispatch(new BuildShipCommand($planet->getId(), ShipType::TRANSPORT_SMALL));
 
         self::assertSame(ShipType::TRANSPORT_SMALL, $ship->getType());
-        self::assertSame(100, $ship->getCargoVolumeCapacity());
+        self::assertSame(200, $ship->getCargoVolumeCapacity());
         self::assertSame(0, $ship->getCargo()->getTotalUnits());
         self::assertSame(0, $ship->getCargoVolumeUsed());
     }
 
     public function test_load_resources_into_transport(): void
     {
-        // TRANSPORT_SMALL cargoVolume = 100 m³, IRON_BAR multi = 1.5 m³/Unit
-        // → max 66 IRON_BAR ladbar. Wir laden 50.
+        // TRANSPORT_SMALL cargoVolume = 200 m³, IRON_BAR multi = 1.5 m³/Unit
+        // → max 133 IRON_BAR ladbar. Wir laden 50.
         $ship = $this->seedReadyTransport(ironBarOnPlanet: 500);
 
         $loaded = $this->bus->dispatch(new LoadCargoCommand(
@@ -92,13 +92,13 @@ final class CargoTransferTest extends IntegrationTestCase
 
     public function test_load_rejects_when_cargo_volume_exceeded(): void
     {
-        // TRANSPORT_SMALL = 100 m³. IRON_BAR multi = 1.5 → 70 Units = 105 m³ → overflow.
+        // TRANSPORT_SMALL = 200 m³. IRON_BAR multi = 1.5 → 140 Units = 210 m³ → overflow.
         $ship = $this->seedReadyTransport(ironBarOnPlanet: 5000);
 
         $this->expectException(ShipCargoOverflowException::class);
         $this->bus->dispatch(new LoadCargoCommand(
             shipId: $ship->getId(),
-            resources: [ResourceType::IRON_BAR->value => 70],
+            resources: [ResourceType::IRON_BAR->value => 140],
         ));
     }
 

@@ -88,7 +88,7 @@ final class FleetPageTest extends WebTestCase
         self::assertCount(4, $crawler->filter('[data-planet]'));
         $home = $crawler->filter(sprintf('[data-planet="%s"]', $this->homeId));
         self::assertEqualsCanonicalizing([$ready, $building], $home->filter('[data-ship]')->each(static fn (Crawler $s): string => $s->attr('data-ship')));
-        $this->assertShip($home, $ready, 'Kleiner Transporter', 'ready', 'bereit', '7', '48');
+        $this->assertShip($home, $ready, 'Kleiner Transporter', 'ready', 'bereit', '7', '96');
         $this->assertShip($home, $building, 'Kolonieschiff', 'building', 'im Bau, Restzeit 10 min', '0', '96');
         $a = $crawler->filter(sprintf('[data-planet="%s"]', $this->aId));
         self::assertCount(1, $a->filter('[data-ship]'));
@@ -208,13 +208,13 @@ final class FleetPageTest extends WebTestCase
     public function test_missing_resources_lock_a_type_with_reason_and_a_storage_limit_adds_a_hint(): void
     {
         $this->addShipyard();
-        $this->home()->ensureResource(ResourceType::IRON_BAR)->setAmount(120);
+        $this->home()->ensureResource(ResourceType::IRON_BAR)->setAmount(60);
         $this->home()->setStorageLimitPercent(ResourceType::IRON_BAR, 0);
         $this->em()->flush();
 
         $option = $this->page()->filter(sprintf('[data-planet="%s"] [data-option="transport_small"]', $this->homeId));
 
-        self::assertSame('Gesperrt: Zu wenig Eisenbarren: 150 nötig, 120 vorhanden.', $option->filter('[data-blocker]')->text());
+        self::assertSame('Gesperrt: Zu wenig Eisenbarren: 80 nötig, 60 vorhanden.', $option->filter('[data-blocker]')->text());
         self::assertGreaterThan(0, $option->filter('[data-storage-hint]')->count());
         self::assertNotNull($option->filter('button')->attr('disabled'));
     }
@@ -249,7 +249,7 @@ final class FleetPageTest extends WebTestCase
         self::assertCount(1, $ships);
         self::assertSame(ShipType::TRANSPORT_SMALL, $ships[0]->getType());
         self::assertSame($this->homeId, (string) $ships[0]->getPlanet()?->getId());
-        self::assertSame(50, $this->home()->getResourceAmount(ResourceType::IRON_BAR));
+        self::assertSame(120, $this->home()->getResourceAmount(ResourceType::IRON_BAR));
         self::assertSame($free - 15, $this->home()->getPopulation()->getFree());
         $box = $crawler->filter(sprintf('[data-planet="%s"] [data-ship]', $this->homeId));
         self::assertSame('building', $box->attr('data-state'));

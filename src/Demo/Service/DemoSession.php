@@ -142,6 +142,7 @@ readonly class DemoSession
         $this->addMissingWorldClock();
         $this->addMissingWorldTicks();
         $this->addMissingShipColumns();
+        $this->enlargeSmallTransporters();
         $this->addMissingBuildingColumns();
         $this->addMissingPlanetColumns();
         $upgrade = function (): void {
@@ -347,6 +348,23 @@ readonly class DemoSession
                     AND NOT EXISTS (SELECT 1 FROM pois WHERE pois.type = 'station')
                 SQL);
         });
+    }
+
+    /**
+     * T-329: Der Laderaum steht am Schiff, vorher gebaute kleine Transporter haben noch 100 m³.
+     * Schreibt nur, wenn es solche gibt.
+     */
+    private function enlargeSmallTransporters(): void
+    {
+        if (!$this->mayChangeSchema()) {
+            return;
+        }
+
+        $connection = $this->em->getConnection();
+        $old = "type = 'transport_small' AND cargo_volume_capacity = 100";
+        if ($connection->fetchOne('SELECT 1 FROM ships WHERE ' . $old) !== false) {
+            $connection->executeStatement('UPDATE ships SET cargo_volume_capacity = 200 WHERE ' . $old);
+        }
     }
 
     /**

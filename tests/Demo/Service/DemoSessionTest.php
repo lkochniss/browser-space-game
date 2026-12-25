@@ -308,6 +308,29 @@ final class DemoSessionTest extends IntegrationTestCase
         self::assertSame(1, $store->get()->lastTick);
     }
 
+    public function test_small_transporters_built_before_329_get_the_larger_hold(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $home = $session->getOrCreatePlayer()->getPlanets()->first();
+        $small = new Ship(ShipId::generate(), ShipType::TRANSPORT_SMALL, 15, cargoVolumeCapacity: 100);
+        $other = new Ship(ShipId::generate(), ShipType::GENERIC, 20, cargoVolumeCapacity: 100);
+        foreach ([$small, $other] as $ship) {
+            $ship->setPlanet($home);
+            $this->em->persist($ship);
+        }
+        $this->em->flush();
+        [$smallId, $otherId] = [$small->getId(), $other->getId()];
+        $this->em->clear();
+
+        // Ein zweites Laden ändert nichts mehr
+        foreach ([1, 2] as $load) {
+            self::assertNotNull($session->findPlayer());
+            $this->em->clear();
+            self::assertSame(200, $this->em->find(Ship::class, $smallId)->getCargoVolumeCapacity(), "Laden $load");
+            self::assertSame(100, $this->em->find(Ship::class, $otherId)->getCargoVolumeCapacity(), "Laden $load");
+        }
+    }
+
     public function test_missing_ship_columns_from_before_213_are_added_and_filled(): void
     {
         $session = self::getContainer()->get(DemoSession::class);

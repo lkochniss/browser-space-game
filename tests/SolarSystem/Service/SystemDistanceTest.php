@@ -129,7 +129,7 @@ final class SystemDistanceTest extends IntegrationTestCase
     {
         foreach (ShipType::cases() as $type) {
             if ($type !== ShipType::COLONY_SHIP) {
-                yield $type->value => [$type, $type === ShipType::TRANSPORT_SMALL ? 1 : 2];
+                yield $type->value => [$type, 2];
             }
         }
     }

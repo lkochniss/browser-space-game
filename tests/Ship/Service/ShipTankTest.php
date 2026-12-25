@@ -78,7 +78,7 @@ final class ShipTankTest extends IntegrationTestCase
 
         $this->move($fleet, $this->target);
 
-        // 2 Ticks hin, 2 zurück, obwohl der Tank 48 fasst
+        // 2 Ticks hin, 2 zurück, obwohl der Tank 96 fasst
         self::assertSame([4, 4, 4], $this->tank($ship));
         self::assertSame([296, 296, 296], $this->stock($this->home));
         self::assertSame([], $ship->getCargo()->getResources(), 'Tank und Fracht sind getrennt');
@@ -107,8 +107,8 @@ final class ShipTankTest extends IntegrationTestCase
 
         $this->bus->dispatch(new MoveFleetCommand($this->fleet($ship)->getId(), $this->otherPort(false)->getId(), fullTank: true));
 
-        self::assertSame([48, 10, 4], $this->tank($ship));
-        self::assertSame([252, 0, 0], $this->stock($this->home));
+        self::assertSame([96, 10, 4], $this->tank($ship));
+        self::assertSame([204, 0, 0], $this->stock($this->home));
     }
 
     /** T-306: Hin und zurück 6 Ticks, dazwischen 48 Ticks bergen. */
@@ -185,9 +185,9 @@ final class ShipTankTest extends IntegrationTestCase
 
     public function test_a_flight_beyond_the_range_is_rejected_and_changes_nothing(): void
     {
-        // Kein Flug zwischen den Systemen dauert genau 49 Ticks.
+        // Kein Flug zwischen den Systemen dauert genau 97 Ticks.
         $config = $this->createStub(FleetMovementConfig::class);
-        $config->method('computeDurationSeconds')->willReturn(48 * 900 + 1);
+        $config->method('computeDurationSeconds')->willReturn(96 * 900 + 1);
         self::getContainer()->set(FleetMovementConfig::class, $config);
         $small = $this->ship($this->home, ShipType::TRANSPORT_SMALL);
         $large = $this->ship($this->home, ShipType::TRANSPORT_LARGE);
@@ -195,15 +195,15 @@ final class ShipTankTest extends IntegrationTestCase
 
         $message = $this->rejection(fn () => $this->move($fleet, $this->target), FlightOutOfRangeException::class);
 
-        self::assertStringContainsString('49 ticks', $message);
-        self::assertStringContainsString('transport_small is only 48', $message);
+        self::assertStringContainsString('97 ticks', $message);
+        self::assertStringContainsString('transport_small is only 96', $message);
         $this->assertStillDocked($fleet, $small);
         self::assertSame([0, 0, 0], $this->tank($large));
         self::assertSame([300, 300, 300], $this->stock($this->home));
 
         $this->bus->dispatch(new DisbandFleetCommand($fleet->getId()));
         $this->move($this->fleet($large), $this->target);
-        self::assertSame([98, 98, 98], $this->tank($large));
+        self::assertSame([192, 192, 192], $this->tank($large));
     }
 
     public function test_every_ship_of_a_fleet_gets_the_flight_before_the_first_one_is_full(): void
@@ -318,6 +318,8 @@ final class ShipTankTest extends IntegrationTestCase
         $otherSystem = new SolarSystem(SolarSystemId::generate(), 'Fern');
         $free = Planet::generatePlanet(PlanetId::generate());
         $otherSystem->addPlanet($free);
+        $this->system->placeAt(0, 0);
+        $otherSystem->placeAt(2, 0);
         $this->em->persist($otherSystem);
         $this->em->persist($free);
         $small = $this->ship($this->home, ShipType::TRANSPORT_SMALL);
@@ -325,14 +327,14 @@ final class ShipTankTest extends IntegrationTestCase
         $fleet = $this->fleet($small, $large);
 
         $message = $this->rejection(fn () => $this->move($fleet, $free), FlightOutOfRangeException::class);
-        self::assertStringContainsString('80 ticks including 40 for the way back', $message);
+        self::assertStringContainsString('160 ticks including 80 for the way back', $message);
         $this->assertStillDocked($fleet, $small);
 
         // Eine eigene Kolonie dort ist ein Zwischenstopp.
         $this->player->claimPlanet($free);
         $this->move($fleet, $free);
         $this->arrive($fleet);
-        self::assertSame([8, 8, 8], $this->tank($small));
+        self::assertSame([16, 16, 16], $this->tank($small));
     }
 
     /** Das Ziel geht während des Flugs verloren: niemand stirbt, der Resttank entscheidet über den Heimweg. */

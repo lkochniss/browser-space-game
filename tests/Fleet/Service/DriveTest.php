@@ -328,7 +328,7 @@ final class DriveTest extends IntegrationTestCase
         self::assertSame(48 - 24, $ship->getTankTicks());
     }
 
-    /** Auch der kleine Transporter: sein Tank fasst 48, der Heimweg über 4 Schritte braucht 80. */
+    /** Auch der kleine Transporter: sein Tank fasst 96, der Heimweg über 4 Schritte braucht 80. */
     public function test_an_old_save_fills_tanks_away_from_home_once_so_that_all_ships_return(): void
     {
         $session = self::getContainer()->get(DemoSession::class);
@@ -388,7 +388,7 @@ final class DriveTest extends IntegrationTestCase
     {
         yield 'generic' => [ShipType::GENERIC, [96, 144, 288]];
         yield 'colony_ship' => [ShipType::COLONY_SHIP, [96, 144, 288]];
-        yield 'transport_small' => [ShipType::TRANSPORT_SMALL, [48, 72, 144]];
+        yield 'transport_small' => [ShipType::TRANSPORT_SMALL, [96, 144, 288]];
         yield 'transport_medium' => [ShipType::TRANSPORT_MEDIUM, [144, 216, 432]];
         yield 'transport_large' => [ShipType::TRANSPORT_LARGE, [192, 288, 576]];
         yield 'salvage' => [ShipType::SALVAGE, [144, 216, 432]];
@@ -448,21 +448,21 @@ final class DriveTest extends IntegrationTestCase
         self::assertSame($this->home, $ship->getPlanet());
     }
 
-    /** Auch die Ablehnung nennt die neue Größe: klein neben groß, 4 Schritte Warp sind 124 Ticks. */
+    /** Auch die Ablehnung nennt die neue Größe: klein neben groß, 4 Schritte Warp hin und zurück sind 248 Ticks. */
     public function test_a_flight_beyond_the_grown_tank_names_its_size(): void
     {
         $this->research('ftl_warp');
         $small = $this->ship(ShipType::TRANSPORT_SMALL);
         $large = $this->ship(ShipType::TRANSPORT_LARGE);
         $fleet = $this->bus->dispatch(new CreateFleetCommand($this->player->getId(), [$small->getId(), $large->getId()]));
-        $target = $this->planet(4, $this->player);
+        $target = $this->planet(4);
         $stock = $this->stock($this->home);
 
         try {
             $this->move($fleet, $target);
             self::fail('Tank zu klein');
         } catch (FlightOutOfRangeException $e) {
-            self::assertStringContainsString('transport_small is only 72', $e->getMessage());
+            self::assertStringContainsString('transport_small is only 144', $e->getMessage());
         }
         self::assertSame($stock, $this->stock($this->home));
         self::assertSame(0, $small->getTankTicks());
