@@ -210,3 +210,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 314 | sonnet | doc | fit | frontend | easy: drei Textstellen |
 | 2026-12-25 | 314 | sonnet | tester | fit | frontend | right: Web-Testmuster plus Konsolenvergleich |
 | 2026-12-25 | 314 | sonnet | tester | pitfall | frontend | Start-Eisenmine ist Stufe 5: metallurgy ist nicht gesperrt, für gesperrte Fixture astronomy (HQ L2) nehmen. |
+| 2026-12-25 | 314 | sonnet | qa | fit | frontend | right: Web-Muster |

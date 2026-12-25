@@ -41,11 +41,11 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] `GET /research` zeigt je Forschung Name, Stufe, Kosten, Dauer und Zustand (möglich, gesperrt mit Grund als Text, läuft mit Restzeit, vorgemerkt), mit denselben Werten wie die Konsole (WebTest).
-- [ ] "Forschen" startet die Forschung, "Vormerken" reiht sie ein, "Entfernen" nimmt eine Vormerkung heraus, jeweils über die Commands der Konsole (WebTest, Zustand per Repository).
-- [ ] Ablehnungen (fehlende Rohstoffe, Sperre, falsches CSRF-Token) zeigen Meldung bzw. 403 und ändern nichts (WebTest).
-- [ ] Die Navigation führt zwischen Status und Forschung; bei 360 px rollt die Seite nicht seitlich (Tabellen in `overflow-x-auto`).
-- [ ] `demo.md` beschreibt Seite und Routen.
+- [x] `GET /research` zeigt je Forschung Name, Stufe, Kosten, Dauer und Zustand (möglich, gesperrt mit Grund als Text, läuft mit Restzeit, vorgemerkt), mit denselben Werten wie die Konsole (WebTest).
+- [x] "Forschen" startet die Forschung, "Vormerken" reiht sie ein, "Entfernen" nimmt eine Vormerkung heraus, jeweils über die Commands der Konsole (WebTest, Zustand per Repository).
+- [x] Ablehnungen (fehlende Rohstoffe, Sperre, falsches CSRF-Token) zeigen Meldung bzw. 403 und ändern nichts (WebTest).
+- [x] Die Navigation führt zwischen Status und Forschung; bei 360 px rollt die Seite nicht seitlich (Tabellen in `overflow-x-auto`).
+- [x] `demo.md` beschreibt Seite und Routen.
 
 ## Manual Verification
 
@@ -69,7 +69,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -79,6 +79,7 @@ None
 - 2026-12-25 · doc · fit · easy: drei Textstellen
 - 2026-12-25 · tester · fit · right: Web-Testmuster plus Konsolenvergleich
 - 2026-12-25 · tester · pitfall · Start-Eisenmine ist Stufe 5: metallurgy ist nicht gesperrt, für gesperrte Fixture astronomy (HQ L2) nehmen.
+- 2026-12-25 · qa · fit · right: Web-Muster
 
 ## Progress Log
 
@@ -89,3 +90,5 @@ None
 - 2026-12-25 05:58 · dev done: /research with queue and nav; 1404 green
 - 2026-12-25 06:02 · tests: ResearchPageTest, 1429 green; docs committed
 - 2026-12-25 06:02 · In Progress → In QA
+- 2026-12-25 06:03 · In QA → In Acceptance · QA pass: 1429 green
+- 2026-12-25 06:03 · In Acceptance → Done · PO accepted
