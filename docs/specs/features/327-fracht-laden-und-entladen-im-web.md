@@ -68,6 +68,7 @@ None
 
 - 2026-12-25 · dev · gap · Entladen in ein volles Lager verfällt in Command und Konsole; das Web prüft vorher mit Planet::maxAddableQuantity und lehnt ab.
 - 2026-12-25 · dev · fit · right: Commands plus Formular
+- 2026-12-25 · doc · fit · right: drei Seiten
 
 ## Progress Log
 
