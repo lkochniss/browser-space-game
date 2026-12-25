@@ -297,3 +297,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 327 | sonnet | dev | gap | frontend | Entladen in ein volles Lager verfällt in Command und Konsole; das Web prüft vorher mit Planet::maxAddableQuantity und lehnt ab. |
 | 2026-12-25 | 327 | sonnet | dev | fit | frontend | right: Commands plus Formular |
 | 2026-12-25 | 327 | sonnet | doc | fit | frontend | right: drei Seiten |
+| 2026-12-25 | 327 | sonnet | tester | fit | frontend | right: eine Testdatei |
