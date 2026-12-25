@@ -62,13 +62,14 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-25 · dev · pitfall · Die Anzeige nutzte den Basis-Slot-Cap ohne HQ-Bonus, die Bauprüfung den effektiven: Anzeige und Prüfung aus derselben Methode.
 - 2026-12-25 · dev · fit · right: zwei Dateien
 - 2026-12-25 · doc · fit · right: drei Seiten
+- 2026-12-25 · tester · fit · right: eine Regel
 
 ## Progress Log
 
@@ -77,3 +78,5 @@ None
 - 2026-12-25 10:42 · base d670575
 - 2026-12-25 10:42 · Ready → In Progress · delivery started
 - 2026-12-25 10:45 · dev done: +4 on home; display now shows the enforced cap incl. HQ bonus; 1566 green
+- 2026-12-25 10:47 · tests: AC1-4 mapped, AC5 docs; 1577 green
+- 2026-12-25 10:47 · In Progress → In QA
