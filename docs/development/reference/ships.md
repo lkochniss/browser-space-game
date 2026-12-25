@@ -186,7 +186,7 @@ Die Forschung füllt nichts auf. Getankt wird nur, was der Flug braucht (T-306),
 
   | Schiff | Warp | Sprungantrieb | Sprungantrieb, Effizienz 10 |
   |--------|------|---------------|------------------------------|
-  | `TRANSPORT_SMALL` | 4 / 4 | 10 / 5 | 10 / 10 |
+  | `TRANSPORT_SMALL` | 4 / 4 | 10 / 10 | 10 / 10 |
   | `TRANSPORT_MEDIUM`, `TRANSPORT_LARGE`, `SALVAGE` | 4 / 4 | 10 / 10 | 10 / 10 |
   | Kampfschiffe, `GENERIC` | 4 / 3 | 10 / 9 | 10 / 10 |
   | `COLONY_SHIP` | 4 / 2 | 10 / 6 | 10 / 8 |
