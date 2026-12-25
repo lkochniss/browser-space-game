@@ -34,11 +34,11 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Während ein Depot gebaut oder ausgebaut wird, zeigt die Zeile der gewählten Lagerart "Ausbau läuft", den Platz nach Fertigstellung und die Restzeit (WebTest).
-- [ ] Dort lässt sich der Ausbau abbrechen (gleiche Aktion wie in der Gebäudetabelle); danach ist der Hinweis weg (WebTest).
-- [ ] Laufen mehrere Depot-Bauten, erscheint jeder in seiner Lagerart (WebTest).
-- [ ] Lagerarten ohne laufenden Bau bleiben unverändert (WebTest).
-- [ ] Bei 360 px ist der Knopf ohne seitliches Rollen erreichbar.
+- [x] Während ein Depot gebaut oder ausgebaut wird, zeigt die Zeile der gewählten Lagerart "Ausbau läuft", den Platz nach Fertigstellung und die Restzeit (WebTest).
+- [x] Dort lässt sich der Ausbau abbrechen (gleiche Aktion wie in der Gebäudetabelle); danach ist der Hinweis weg (WebTest).
+- [x] Laufen mehrere Depot-Bauten, erscheint jeder in seiner Lagerart (WebTest).
+- [x] Lagerarten ohne laufenden Bau bleiben unverändert (WebTest).
+- [x] Bei 360 px ist der Knopf ohne seitliches Rollen erreichbar.
 
 ## Manual Verification
 
@@ -62,7 +62,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -71,6 +71,7 @@ None
 - 2026-12-25 · doc · fit · easy: ein Abschnitt
 - 2026-12-25 · tester · fit · easy: eine Testdatei
 - 2026-12-25 · tester · pitfall · Im WebTest dauert ein Depot 30 s; Lagergrenze des Startplaneten enthält Bonus anderer Gebäude (5275 statt 5000).
+- 2026-12-25 · qa · fit · easy: klein
 
 ## Progress Log
 
@@ -81,3 +82,5 @@ None
 - 2026-12-25 07:21 · dev done: depot jobs with cancel in storage table; 1516 green
 - 2026-12-25 07:24 · tests: AC1-4 mapped, AC5 checked by dev at 360 px; 1520 green
 - 2026-12-25 07:24 · In Progress → In QA
+- 2026-12-25 07:26 · In QA → In Acceptance · QA pass: 1520 green
+- 2026-12-25 07:26 · In Acceptance → Done · PO accepted
