@@ -34,11 +34,11 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Die Tabelle "Rohstoffe" hat eine Spalte "je Tick"; der Wert jedes Rohstoffs entspricht der Bestandsänderung durch einen ausgeführten Tick (Test vergleicht beide, mit Mine, Versorger, Verbrauch und Hütte).
-- [ ] An der Grenze bzw. bei vollem Lager steht 0 mit dem Grund als Text (WebTest).
-- [ ] Strommangel ist eingerechnet (Test).
-- [ ] Die Anzeige ändert keinen Zustand (Test).
-- [ ] Bei 360 px ist die Spalte ohne seitliches Rollen sichtbar.
+- [x] Die Tabelle "Rohstoffe" hat eine Spalte "je Tick"; der Wert jedes Rohstoffs entspricht der Bestandsänderung durch einen ausgeführten Tick (Test vergleicht beide, mit Mine, Versorger, Verbrauch und Hütte).
+- [x] An der Grenze bzw. bei vollem Lager steht 0 mit dem Grund als Text (WebTest).
+- [x] Strommangel ist eingerechnet (Test).
+- [x] Die Anzeige ändert keinen Zustand (Test).
+- [x] Bei 360 px ist die Spalte ohne seitliches Rollen sichtbar.
 
 ## Manual Verification
 
@@ -62,7 +62,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -70,6 +70,8 @@ None
 - 2026-12-25 · dev · fit · hard: Kopien, gemeinsamer Ledger, Tickzeit
 - 2026-12-25 · doc · fit · right: drei Seiten
 - 2026-12-25 · tester · fit · right: diskriminierende Fixtures
+- 2026-12-25 · qa · fit · hard: Nebenwirkungen prüfen
+- 2026-12-25 · qa · pitfall · 360-px-Messung im Chrome-iframe: iframe höher als die Seite machen, sonst täuscht die Scrollleiste Überlauf vor.
 
 ## Progress Log
 
@@ -80,3 +82,5 @@ None
 - 2026-12-25 07:43 · dev done: TickPreviewService runs the tick engine on copies; 1527 green; PO: recycling/refunds count, next tick after now
 - 2026-12-25 07:47 · tests: AC1-4 mapped, AC5 checked by dev at 360 px; 1544 green; PO: research start and fleet unloading are orders, not part of the value
 - 2026-12-25 07:47 · In Progress → In QA
+- 2026-12-25 07:50 · In QA → In Acceptance · QA pass: 1544 PHP, 21 JS
+- 2026-12-25 07:50 · In Acceptance → Done · PO accepted

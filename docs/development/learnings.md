@@ -263,3 +263,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 310 | sonnet | dev | fit | frontend | hard: Kopien, gemeinsamer Ledger, Tickzeit |
 | 2026-12-25 | 310 | sonnet | doc | fit | frontend | right: drei Seiten |
 | 2026-12-25 | 310 | sonnet | tester | fit | frontend | right: diskriminierende Fixtures |
+| 2026-12-25 | 310 | sonnet | qa | fit | frontend | hard: Nebenwirkungen prüfen |
+| 2026-12-25 | 310 | sonnet | qa | pitfall | frontend | 360-px-Messung im Chrome-iframe: iframe höher als die Seite machen, sonst täuscht die Scrollleiste Überlauf vor. |
