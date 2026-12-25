@@ -12,7 +12,7 @@ Kommt dir am Ziel jemand zuvor, kehrt das Schiff um und bringt alles zurück. Du
 
 ## Weiter hinaus
 
-Mit dem Hyperraum Antrieb kommt das Schiff zwei Schritte weit, mit Warp vier, mit dem Sprungantrieb zehn. Zurück muss es nicht. Für weiter entfernte Systeme fliegt es von selbst über deine eigenen Planeten und tankt dort nach, siehe [[Flotte]]. Fehlt an einem Stopp der Vorrat, wartet es, bis er da ist.
+Mit dem Hyperraum Antrieb kommt das Schiff zwei Schritte weit, mit Warp vier, mit dem Sprungantrieb zehn. Zurück muss es nicht. Für weiter entfernte Systeme fliegt es von selbst über deine eigenen Planeten und tankt dort nach, siehe [[Flotte]]. Fehlt an einem Stopp der Route der Vorrat zum Tanken, startet das Schiff nicht. Die Meldung nennt Planet und fehlende Rohstoffe. Gibt es eine andere Route, deren Stopps genug haben, nimmt das Spiel die schnellste davon. Wird ein Stopp erst während des Flugs leer, sucht das Schiff ebenfalls eine andere Route; es wartet nur, wenn keine mehr da ist. Vorrat, der später entsteht, zählt beim Start nicht.
 
 Kolonieschiffe unterwegs belegen schon einen Platz in deinem Planeten-Limit.
 

@@ -16,6 +16,7 @@ allein weiter, du musst sie nicht von Hand weiterschicken. Das gilt auch für [[
   Niemand stirbt dabei. Die Konsole nennt den Grund des Wartens.
 - **Verlierst du einen Stopp**, fliegt die Flotte zum nächsten eigenen Planeten und bleibt dort.
 - **Keine machbare Route:** Der Befehl wird abgelehnt, nichts ändert sich.
+- **Kolonieschiffe:** Fehlt an einem Stopp schon beim Start Vorrat, wird der Flug abgelehnt; die Meldung nennt Planet und fehlende Rohstoffe. Gibt es eine andere Route mit genug Vorrat, wird die genommen. Später entstehender Vorrat zählt nicht.
 - **Abbruch** über *Abort Flight* in der Konsole: Wartet die Flotte, endet der Flug sofort am Stopp. Ist sie unterwegs, endet er am
   nächsten eigenen Planeten, am Start oder am Ziel der laufenden Etappe, je nachdem, was näher ist. Der Rückweg dauert so lange wie der
   bisherige Flug. Eine [[Handel]]-Route mit dieser Flotte pausiert danach.

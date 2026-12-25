@@ -188,7 +188,7 @@ Die Forschung füllt nichts auf. Getankt wird nur, was der Flug braucht (T-306),
   In einer gemischten Flotte zählt weiter das Tempo des langsamsten Schiffs: ein kleiner Transporter neben einem großen schafft
   einfach 2 Schritte mit Warp und 5 mit Sprungantrieb
 - **Route über Zwischenstopps** (T-307): Liegt das Ziel außer Reichweite, plant das Spiel eine Route über eigene Planeten. An jedem Stopp
-  wird getankt, was die nächste Etappe braucht. Fehlt dort Vorrat, wartet die Flotte, statt abzulehnen. Details und Abbruch:
+  wird getankt, was die nächste Etappe braucht. Fehlt dort Vorrat, wartet die Flotte, statt abzulehnen. Kolonieschiffe prüfen das vorher und fliegen nur über versorgte Stopps ([Kolonisation](#kolonisation-t-014)). Details und Abbruch:
   [Zwischenstopps](fleets.md#zwischenstopps-t-307)
 
 - **Alte Spielstände:** Schiffe im Flug mit leerem Tank kommen an, eine Bergung mit
@@ -293,6 +293,7 @@ bei Ankunft.
 - Anderes System nur mit `ftl_hyperdrive`. Liegt das Ziel außer [Sprungweite](#antriebe-t-295), plant das Spiel eine einfache Route
   über eigene Planeten als Stopps (T-307, `FlightRouter`, ohne Rückweg). Ob das Ziel erkundet ist, prüft der Command nicht: Die
   Web-Seite [Galaxie](demo.md#web-galaxie-t-316) lässt nur sichtbare Planeten zu, die Konsole nicht
+- Route über Stopps nur, wenn jeder Stopp jetzt genug Tank und Bestand hat (T-317, `FlightRouter::suppliedRoute()`, [Regel](fleets.md#kolonieschiffe-versorgte-route-t-317)). Sonst Ablehnung mit `StopoverSuppliesMissingException`; die Meldung nennt Planet und fehlende Rohstoffe. Eine langsamere versorgte Route wird genommen, falls es sie gibt
 - Der Tank muss nur für die erste Etappe reichen und wird nur so weit gefüllt (`ShipTankService`, Start über `FleetRouteService::launch()`): der Rest ginge
   mit dem Schiff verloren
 - Es entsteht eine Flotte mit `Fleet.colonyFlight = OUTBOUND`
@@ -332,7 +333,7 @@ Auf einer Route mit Stopps endet der Abbruch am näheren eigenen Planeten, ein w
 
 **Kolonien als Tankpunkte:** Das Kolonieschiff kommt mit dem Hyperraum-Antrieb 2 Schritte weit. Weiter geht es über eigene Kolonien:
 die Route hält dort an, tankt und fliegt automatisch weiter (T-307). Die Kolonie braucht dann selbst Vorräte, Material und
-Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorrat, wartet das Schiff.
+Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorrat, startet das Schiff nicht (T-317). Wird der Vorrat während des Flugs knapp, sucht es eine andere versorgte Route und wartet nur, wenn keine mehr da ist.
 
 ## Domain-Exceptions
 
@@ -346,6 +347,7 @@ Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorr
 | `CargoCapacityExceededException` | Station-Storage Load > free units (T-015b/Station-Pfad) |
 | `ShipCargoOverflowException` | Ship-Volume-Cap überschritten (T-178) |
 | `InsufficientColonyProvisionsException` | Kolonisation: Abflugplanet hat zu wenig Wasser, Nahrung oder Baumaterial (T-227) |
+| `StopoverSuppliesMissingException` | Kolonieschiff-Start: an einem Stopp der schnellsten Route fehlt Tank oder Bestand, und keine andere versorgte Route existiert (T-317) |
 | `ColonyFlightAlreadyUnderwayException` | Ein eigenes Kolonieschiff fliegt schon zu diesem Planeten (T-294) |
 | `NoColonyFlightException` | Abbruch ohne eigenen Kolonieflug auf dem Hinweg (T-294) |
 | `FlightOutOfRangeException` | Flug länger als die Reichweite eines Schiffs (T-287) |

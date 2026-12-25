@@ -54,11 +54,11 @@ am Ende des Sprungs auf ([tick.md](tick.md#welt-ticks-t-209)):
 ## Zwischenstopps (T-307)
 
 Liegt das Ziel außer Sprungweite oder außer Tankreichweite, sucht `FlightRouter` eine Route über **eigene Planeten** als Stopps.
-Weil nur dort getankt werden darf, ist nur der eigene Planet ein Stopp. Fehlt dort Vorrat, wartet die Flotte, statt abzulehnen.
+Weil nur dort getankt werden darf, ist nur der eigene Planet ein Stopp. Fehlt dort Vorrat, wartet die Flotte, statt abzulehnen. Ausnahme: Kolonieschiffe prüfen den Vorrat schon beim Start, siehe [Kolonieschiffe: versorgte Route](#kolonieschiffe-versorgte-route-t-317).
 
 **Wahl der Route** (`FlightRouter::route()`): Suche über die eigenen Planeten, Ziel eingeschlossen. Schnellste Route nach exakter Dauer,
 bei Gleichstand die mit weniger Etappen. Zwischen gleichwertigen Stopps entscheidet der Tankvorrat, dann der Heimatplanet, dann die ID.
-Die direkte Strecke ist ein Kandidat wie jede andere. Gibt es keine machbare Route, wird mit dem Grund des direkten Flugs abgelehnt, ohne Zustandsänderung.
+Die direkte Strecke ist ein Kandidat wie jede andere. Für Kolonieschiffe gilt eine eigene Suche (`suppliedRoute()`, T-317). Gibt es keine machbare Route, wird mit dem Grund des direkten Flugs abgelehnt, ohne Zustandsänderung.
 
 **Start und Weiterflug** (`FleetRouteService`):
 
@@ -74,7 +74,7 @@ Kolonieschiffe kehren dabei als `RETURNING` zurück.
 
 **Zerstörte Flotte unterwegs:** Hat die Flotte keine Schiffe mehr, endet die Route. Ein Kolonieschiff wird entfernt.
 
-**Kolonieschiffe:** Auch sie fliegen Routen. Wartet ein Kolonieschiff an einem Stopp, ist der Flug dorthin abgerechnet, und Abbruch
+**Kolonieschiffe:** Auch sie fliegen Routen, nach der Regel unten. Wartet ein Kolonieschiff an einem Stopp, ist der Flug dorthin abgerechnet, und Abbruch
 endet den Kolonieflug am Stopp (`ColonyFlightService`). Eine Flotte, die von Hand losgeschickt wird, fliegt mit Heimweg (`oneWay: false`).
 
 **Abbruch** (`FleetRouteService::abort()`): nur für Flotten mit Route, keine Kolonieschiffe (dort `AbortColonyFlightCommand`).
@@ -83,6 +83,23 @@ endet den Kolonieflug am Stopp (`ColonyFlightService`). Eine Flotte, die von Han
 - Im Flug: die Route endet am näheren eigenen Planeten, Start oder Ziel der laufenden Etappe. Der Rückweg dauert so lange, wie
   der Flug bisher gedauert hat (`turnBack()`). Abbruch ohne eigenen Planeten an beiden Enden liefert `NoFlightToAbortException`
   und ändert nichts
+
+## Kolonieschiffe: versorgte Route (T-317)
+
+Ein Kolonieschiff fliegt nur los, wenn jeder Stopp der Route Vorrat zum Tanken hat. Das gilt für Vorschau und Start
+(`ColonizePlanetCommandService` ruft `FlightRouter::suppliedRoute()`) und für den Weiterflug am Stopp (`FleetRouteService::routeFor()`).
+
+| Fall | Ergebnis |
+|------|----------|
+| Schnellste Route hat an jedem Stopp genug | Diese Route |
+| Sonst: schnellste Route, deren Stopps alle genug haben | Diese Route, auch wenn sie langsamer ist |
+| Beim Start keine versorgte Route | `StopoverSuppliesMissingException` (Planet, fehlende Rohstoffe). Nichts ändert sich |
+| Ein Stopp wird während des Flugs leer, Schiff steht dort | Andere versorgte Route. Gibt es keine, wartet das Schiff dort wie eine normale Flotte |
+
+- Bestand zählt so: Vorrat am Stopp zum Zeitpunkt des Starts (bzw. des Weiterflugs) plus der Tankinhalt, den das Schiff
+  von Etappe zu Etappe behält. Spätere Produktion zählt nicht
+- Jeder Stopp kommt auf einer Route höchstens einmal vor. Die Suche vergleicht Dauer, Tankinhalt und besuchte Stopps
+- Normale Flotten sind unverändert: Start über `route()`, Warten am Stopp wie oben
 
 ## Travel-Duration
 
@@ -125,8 +142,9 @@ Treibstoff-Multiplier ×5 (T-066), Nebel-Detection-Hook (T-074).
 - `src/Fleet/ValueObject/ColonyFlight.php` (OUTBOUND, RETURNING)
 - `src/SolarSystem/Service/SystemPlacementService.php` (Positionen der Systeme)
 - `src/Fleet/Service/FleetArrivalService.php` (Tick-Resolver, public, vom Demo-CLI/T-044 gerufen)
-- `src/Fleet/Service/FleetRouteService.php` (Tanken, Start, Weiterflug, Warten, Verlust, Abbruch; T-307)
-- `src/Fleet/Service/FlightRouter.php` (Routensuche über eigene Planeten; T-307)
+- `src/Fleet/Service/FleetRouteService.php` (Tanken, Start, Weiterflug, Warten, Verlust, Abbruch; T-307; `routeFor()` wählt Kolonie-Routen nach T-317)
+- `src/Fleet/Service/FlightRouter.php` (Routensuche über eigene Planeten; T-307; `suppliedRoute()` für Kolonieschiffe, T-317)
+- `src/Fleet/Exception/StopoverSuppliesMissingException.php` (Kolonieschiff-Start ohne versorgte Route, T-317)
 - `src/Fleet/Service/MoveFleetCommandService.php` (`preview()` für Konsole und Web-Vorschau)
 - `src/Fleet/Command/AbortFlightCommand{,Handler}.php`
 - `migrations/Version20261224000011.php` (`fleets.route_destination_id`, `route_leg`, `route_legs`, `route_full_tank`)
