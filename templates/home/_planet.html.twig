@@ -39,19 +39,29 @@
     </dl>
 
     <div class="overflow-x-auto">
-        <table>
+        {# T-310: enger, damit "je Tick" bei 360 px ohne seitliches Rollen sichtbar ist. #}
+        <table class="max-sm:[&_td]:pr-0 max-sm:[&_td]:pl-2 max-sm:[&_th]:pr-0 max-sm:[&_th]:pl-2 max-sm:[&_th:first-child]:pl-0">
             <caption class="text-left font-semibold">Rohstoffe</caption>
             <thead>
-                <tr><th scope="col">Rohstoff</th><th scope="col">Bestand</th><th scope="col">Grenze</th></tr>
+                <tr><th scope="col">Rohstoff</th><th scope="col">Bestand</th><th scope="col">Grenze</th><th scope="col">je Tick</th></tr>
             </thead>
             <tbody>
-                {# Wie in der Konsole: vorhandene Rohstoffe und selbst gesetzte Grenzen. #}
+                {# Wie in der Konsole: vorhandene Rohstoffe und selbst gesetzte Grenzen, dazu was der nächste Tick neu bringt. #}
                 {% for limit in planet.storageLimits %}
-                    {% if limit.custom or planet.resources[limit.resource.value] is defined %}
+                    {% if limit.custom or planet.resources[limit.resource.value] is defined or limit.changePerTick != 0 %}
                         <tr data-resource="{{ limit.resource.value }}">
                             <th scope="row">{{ limit.resource.label }}</th>
                             <td data-amount>{{ limit.amount }}</td>
                             <td data-limit>{{ limit.limit }}</td>
+                            <td>
+                                <span class="whitespace-nowrap" data-per-tick>{{ limit.changePerTick > 0 ? '+' }}{{ limit.changePerTick }}</span>
+                                {% if limit.changePerTick < 0 %}
+                                    <span class="block text-xs text-muted" data-consumption>Verbrauch</span>
+                                {% endif %}
+                                {% if limit.pause is not null %}
+                                    <span class="block text-xs text-warning" data-pause="{{ limit.pause.value }}">{{ limit.pause.label }}</span>
+                                {% endif %}
+                            </td>
                         </tr>
                     {% endif %}
                 {% endfor %}

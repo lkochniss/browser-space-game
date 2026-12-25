@@ -20,6 +20,8 @@ use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StorageKind;
+use App\Tick\Service\TickPreviewService;
+use App\Tick\ValueObject\PlanetTickPreview;
 use DateTimeImmutable;
 
 /**
@@ -34,6 +36,7 @@ readonly class PlayerStatusService
         private BuildQueueCapCalculator $queueCapCalculator,
         private ClockInterface $clock,
         private SupplyForecastService $supplyForecast,
+        private TickPreviewService $tickPreview,
     ) {
     }
 
@@ -43,9 +46,10 @@ readonly class PlayerStatusService
             ?? throw new PlayerNotFoundException($playerId);
         $now = $this->clock->now();
 
+        $previews = $this->tickPreview->preview($player, $now);
         $planets = [];
         foreach ($player->getPlanets() as $planet) {
-            $planets[] = $this->planetStatus($planet, $player, $now);
+            $planets[] = $this->planetStatus($planet, $player, $previews[(string) $planet->getId()], $now);
         }
 
         return new PlayerStatus(
@@ -57,7 +61,12 @@ readonly class PlayerStatusService
         );
     }
 
-    private function planetStatus(Planet $planet, Player $player, DateTimeImmutable $now): PlanetStatus
+    private function planetStatus(
+        Planet $planet,
+        Player $player,
+        PlanetTickPreview $preview,
+        DateTimeImmutable $now,
+    ): PlanetStatus
     {
         $resources = [];
         foreach ($planet->getResources() as $resource) {
@@ -113,6 +122,8 @@ readonly class PlayerStatusService
                     $resources[$type->value] ?? 0,
                     $planet->getStorageLimitQuantity($type, $now),
                     $planet->hasCustomStorageLimit($type),
+                    $preview->changeOf($type),
+                    $preview->pauseOf($type),
                 ),
                 ResourceType::cases(),
             ),

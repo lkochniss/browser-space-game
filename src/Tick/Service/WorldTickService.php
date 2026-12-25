@@ -71,7 +71,7 @@ readonly class WorldTickService
                 if (!$this->store->claim($tick)) {
                     throw new TickAlreadyProcessedException($tick);
                 }
-                $this->runTick($tick, $state, $this->timeOf($tick, $state, $interval, $now), $this->reloadPlayers(), $reportFor, $counts);
+                $this->runTick($tick, $state, $state->timeOf($tick, $interval, $now), $this->reloadPlayers(), $reportFor, $counts);
             });
         }
 
@@ -120,7 +120,7 @@ readonly class WorldTickService
         PlayerId $reportFor,
         array &$counts,
     ): void {
-        $this->randomizer->useSeed($state->seed . ':' . $tick);
+        $this->randomizer->useSeed($state->seedFor($tick));
         try {
             $this->completeOrders($at, $players, $reportFor, $counts);
             $counts['salvages'] += $this->salvageProcessor->runTick($at);
@@ -148,16 +148,5 @@ readonly class WorldTickService
             $counts['research'] += $player->getId()->equals($reportFor) ? $researched : 0;
         }
         $counts['crew'] += $this->crewTrainingCompletion->runTick($at);
-    }
-
-    /**
-     * Ende der Tick-Sekunde: die Datenbank speichert keine Bruchteile, ein im Speicher noch genaues
-     * "fertig um 12:15:00,4" gehört zum Tick um 12:15:00.
-     */
-    private function timeOf(int $tick, WorldTickState $state, int $interval, DateTimeImmutable $now): DateTimeImmutable
-    {
-        return $now
-            ->setTimestamp($state->timestampOf($tick, $interval))
-            ->modify('+999999 microseconds');
     }
 }

@@ -69,7 +69,8 @@ readonly class WorldTickStore
         );
     }
 
-    private function find(): ?WorldTickState
+    /** Der Stand, ohne laufende Zählung `null`. */
+    public function find(): ?WorldTickState
     {
         $row = $this->connection->fetchAssociative(
             'SELECT started_at, last_tick, seed FROM world_ticks WHERE id = ?',

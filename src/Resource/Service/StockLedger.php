@@ -12,6 +12,7 @@ use App\POI\Model\SalvageableField;
 use App\POI\Model\SpaceStation;
 use App\Resource\Exception\InsufficientStockException;
 use App\Resource\Model\ResourceDeposit;
+use App\Resource\ValueObject\ProductionPause;
 use App\Resource\ValueObject\RefinementRecipe;
 use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StockOverflow;
@@ -43,6 +44,9 @@ class StockLedger implements ResetInterface
 {
     /** @var array<string, StockOverflow> */
     private array $overflow = [];
+
+    /** @var array<string, array<string, ProductionPause>>|null nur während `trial()` */
+    private ?array $pauses = null;
 
     public function __construct(private readonly ?PlanetRepository $planets = null)
     {
@@ -152,7 +156,12 @@ class StockLedger implements ResetInterface
     {
         $this->requireNonNegative($amount);
 
-        return $this->credit($planet, $type, $planet->maxProducibleQuantity($type, $amount, $now), $now);
+        $producible = $planet->maxProducibleQuantity($type, $amount, $now);
+        if ($producible < $amount) {
+            $this->recordPause($planet, $type, $now);
+        }
+
+        return $this->credit($planet, $type, $producible, $now);
     }
 
     /**
@@ -184,17 +193,24 @@ class StockLedger implements ResetInterface
             $this->requireAvailable($input->value, $perUnit * $units, $planet->getResourceAmount($input));
         }
 
-        for (; $units > 0; --$units) {
+        for ($wanted = $units; $units > 0; --$units) {
             foreach ($recipe->iterateInputs() as [$input, $perUnit]) {
                 $this->debit($planet, $input, $perUnit * $units);
             }
             if ($planet->maxProducibleQuantity($recipe->output, $units, $now) === $units) {
+                if ($units < $wanted) {
+                    $this->recordPause($planet, $recipe->output, $now);
+                }
+
                 return $this->produce($planet, $recipe->output, $units, $now);
             }
             foreach ($recipe->iterateInputs() as [$input, $perUnit]) {
                 $resource = $planet->getResource($input);
                 $resource->setAmount($resource->getAmount() + $perUnit * $units);
             }
+        }
+        if ($wanted > 0) {
+            $this->recordPause($planet, $recipe->output, $now);
         }
 
         return 0;
@@ -488,9 +504,37 @@ class StockLedger implements ResetInterface
         return $overflow;
     }
 
+    /**
+     * T-310: Bucht zur Probe auf Kopien (`Planet::detachedCopy()`). Verfallenes erscheint danach nicht
+     * in `pullOverflow()`.
+     *
+     * @return array<string, array<string, ProductionPause>> Planet-ID => ResourceType-Wert => Grund, warum
+     *                                                       weniger erzeugt wurde als möglich
+     */
+    public function trial(callable $bookings): array
+    {
+        $overflow = $this->overflow;
+        $this->pauses = [];
+        try {
+            $bookings();
+
+            return $this->pauses;
+        } finally {
+            $this->overflow = $overflow;
+            $this->pauses = null;
+        }
+    }
+
     public function reset(): void
     {
         $this->overflow = [];
+    }
+
+    private function recordPause(Planet $planet, ResourceType $type, ?DateTimeImmutable $now): void
+    {
+        if ($this->pauses !== null) {
+            $this->pauses[(string) $planet->getId()][$type->value] = $planet->getProductionPause($type, $now);
+        }
     }
 
     private function recordOverflow(Planet $planet, ResourceType $type, int $amount): void

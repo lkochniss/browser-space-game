@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tick\Engine;
 
 use App\GameState\Model\GameState;
+use App\Planet\Model\Planet;
 use App\Player\Model\Player;
 use App\Tick\Interface\TickProcessorInterface;
 use App\Tick\ValueObject\TickLength;
@@ -45,7 +46,16 @@ class TickEngine
      */
     public function process(Player $player, DateTimeImmutable $now): void
     {
-        $planets = $player->getPlanets()->toArray();
+        $this->processPlanets($player->getPlanets()->toArray(), $now);
+    }
+
+    /**
+     * T-310: Dieselbe Rechnung für diese Planeten, in der Vorschau sind es Kopien.
+     *
+     * @param array<Planet> $planets
+     */
+    public function processPlanets(array $planets, DateTimeImmutable $now): void
+    {
         foreach ($this->processors as $processor) {
             foreach ($planets as $planet) {
                 $processor->process($planet, $now);

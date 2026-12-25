@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\GameState\ValueObject;
 
+use App\Resource\ValueObject\ProductionPause;
 use App\Resource\ValueObject\ResourceType;
 
 /** T-257: Produktionsgrenze eines Rohstoffs auf einem Planeten. */
@@ -18,6 +19,10 @@ readonly class StorageLimitStatus
         public int $limit,
         /** Vom Spieler gesetzt, nicht die Vorgabe. */
         public bool $custom,
+        /** T-310: Änderung des Bestands beim nächsten Tick, negativ bei mehr Verbrauch als Ertrag. */
+        public int $changePerTick,
+        /** T-310: Warum die Produktion stockt, sonst `null`. */
+        public ?ProductionPause $pause,
     ) {
     }
 }

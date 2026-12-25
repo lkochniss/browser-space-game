@@ -16,6 +16,7 @@ use App\Player\Model\Player;
 use App\Resource\Model\Resource;
 use App\Resource\Model\ResourceDeposit;
 use App\Resource\Service\ResourceVolumeConfig;
+use App\Resource\ValueObject\ProductionPause;
 use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StorageKind;
 use App\SolarSystem\Model\SolarSystem;
@@ -117,6 +118,27 @@ class Planet
         PlanetSize $size = PlanetSize::MEDIUM,
     ): self {
         return new self($id, null, $type, $size);
+    }
+
+    /**
+     * T-310: Kopie zum Durchrechnen. Alles, was ein Tick ändert, ist kopiert; Spieler und System sind die
+     * echten, kennen die Kopie aber nicht. Doctrine verwaltet sie nicht: nicht persistieren.
+     */
+    public function detachedCopy(): self
+    {
+        $copy = clone $this;
+        $copy->population = clone $this->population;
+        $copyOf = static function (Building|Resource|ResourceDeposit $child) use ($copy): Building|Resource|ResourceDeposit {
+            $child = clone $child;
+            $child->setPlanet($copy);
+
+            return $child;
+        };
+        $copy->buildings = new ArrayCollection(array_map($copyOf, $this->buildings->toArray()));
+        $copy->resources = new ArrayCollection(array_map($copyOf, $this->resources->toArray()));
+        $copy->resourceDeposits = new ArrayCollection(array_map($copyOf, $this->resourceDeposits->toArray()));
+
+        return $copy;
     }
 
     public function getId(): PlanetId
@@ -611,6 +633,18 @@ class Planet
         $room = max(0, $this->getStorageLimitQuantity($type, $now) - $this->getResourceAmount($type));
 
         return min($this->maxAddableQuantity($type, $quantity, $now), $room);
+    }
+
+    /**
+     * T-310: Was die Produktion dieses Rohstoffs zuerst aufhält, das volle Lager oder die Grenze.
+     */
+    public function getProductionPause(ResourceType $type, ?DateTimeImmutable $now = null): ProductionPause
+    {
+        $room = max(0, $this->getStorageLimitQuantity($type, $now) - $this->getResourceAmount($type));
+
+        return $this->maxAddableQuantity($type, PHP_INT_MAX, $now) <= $room
+            ? ProductionPause::STORAGE_FULL
+            : ProductionPause::LIMIT_REACHED;
     }
 
     /**
