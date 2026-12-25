@@ -86,6 +86,7 @@ None
 - 2026-12-25 · dev · pitfall · BuildQueueTest::test_finished_build_frees_slot: Uhr muss zwischen 10 und 30 s vorgehen; Basisdauern müssen durch 30 teilbar bleiben.
 - 2026-12-25 · po · gap · Ticket übersah, dass Abriss-Abschluss und Einwohnergrenze erst beim Tick wirken.
 - 2026-12-25 · dev · fit · right: eine Formel, zwei Testdateien
+- 2026-12-25 · doc · fit · easy: Textstellen und Tabellenspalte
 
 ## Progress Log
 

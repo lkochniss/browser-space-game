@@ -200,3 +200,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 311 | sonnet | dev | pitfall | building | BuildQueueTest::test_finished_build_frees_slot: Uhr muss zwischen 10 und 30 s vorgehen; Basisdauern müssen durch 30 teilbar bleiben. |
 | 2026-12-25 | 311 | sonnet | po | gap | building | Ticket übersah, dass Abriss-Abschluss und Einwohnergrenze erst beim Tick wirken. |
 | 2026-12-25 | 311 | sonnet | dev | fit | building | right: eine Formel, zwei Testdateien |
+| 2026-12-25 | 311 | sonnet | doc | fit | building | easy: Textstellen und Tabellenspalte |
