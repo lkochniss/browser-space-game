@@ -307,3 +307,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 334 | sonnet | tester | pitfall | frontend | WorldTickServiceTest::test_chance_depends_only_on_seed_and_tick schlug einmal im vollen paratest-Lauf fehl und bestand beim Wiederholen: vermutlich flaky. |
 | 2026-12-25 | 334 | sonnet | qa | fit | frontend | right: echter Browser |
 | 2026-12-25 | 334 | sonnet | qa | aha | frontend | Browser-Prüfung: Windows-Chrome per DevTools aus PowerShell steuern (Port aus WSL nicht erreichbar); Testserver als eigener php-Container mit Scratch-SQLite auf anderem Port. |
+| 2026-12-25 | 328 | opus | dev | pitfall | fleet | Fracht muss über alle Etappen reichen (FlightRoute::laterCargo), sonst wartet die Flotte ewig an einem eigenen Halt; wartendes Kolonieschiff aus der Flotte nehmen muss colonyFlight der Begleiter löschen (leaveFleet). |
+| 2026-12-25 | 328 | opus | dev | aha | fleet | Für 332/333: FleetSupplies->refuel(stock, needed, level)->fly(n)->missing(); stock null = unbegrenzt, [] = kein Tanken. |
+| 2026-12-25 | 328 | opus | dev | fit | fleet | right: viele abhängige Stellen |

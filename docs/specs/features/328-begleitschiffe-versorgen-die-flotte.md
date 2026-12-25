@@ -91,9 +91,16 @@ None
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-25 · dev · pitfall · Fracht muss über alle Etappen reichen (FlightRoute::laterCargo), sonst wartet die Flotte ewig an einem eigenen Halt; wartendes Kolonieschiff aus der Flotte nehmen muss colonyFlight der Begleiter löschen (leaveFleet).
+- 2026-12-25 · dev · aha · Für 332/333: FleetSupplies->refuel(stock, needed, level)->fly(n)->missing(); stock null = unbegrenzt, [] = kein Tanken.
+- 2026-12-25 · dev · fit · right: viele abhängige Stellen
+
 ## Progress Log
 
 - 2026-12-25 11:47 · created as Draft
 - 2026-12-25 11:47 · Draft → Ready · mit User besprochen
 - 2026-12-25 12:31 · base 188dd91
 - 2026-12-25 12:31 · Ready → In Progress · delivery started
+- 2026-12-25 12:41 · dev done: FleetSupplies as single calculation; colonize with escorts; 1651 green
