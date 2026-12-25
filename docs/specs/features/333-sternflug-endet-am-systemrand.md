@@ -99,7 +99,7 @@ Ein System mit innerem und äußerem Planeten
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -109,6 +109,7 @@ Ein System mit innerem und äußerem Planeten
 - 2026-12-25 · doc · gap · Gemischte Flotte mit großem Transporter erreicht ohne Fracht weniger Weite (AC6-Abweichung im Ticket begründet).
 - 2026-12-25 · tester · fit · right: Zufallsläufe gegen Sackgassen
 - 2026-12-25 · tester · aha · Geseedete Zufallsläufe (RimTravelTest::seeds, waysHome) prüfen 'nie festsitzend'; für 335 und neue Flottenmechanik wiederverwendbar.
+- 2026-12-25 · dev · pitfall · Verbrauch hing an der gerundeten Flugzeit in Ticks: Vorräte sind jetzt Basisgröße, Zeit = Vorräte * SECONDS_PER_SUPPLY; Dauer nur einmal am Ende runden.
 
 ## Progress Log
 
@@ -121,3 +122,5 @@ Ein System mit innerem und äußerem Planeten
 - 2026-12-25 12:49 · Ready → In Progress · delivery started
 - 2026-12-25 13:20 · dev done: segments, rim as halt, colony tank 120; 1674 green; open: 2-step colony needs more than basic storage
 - 2026-12-25 13:35 · 2026-12-25 User: Grundlager 2000 -> 2100, damit ein Kolonieflug über 2 Schritte ohne Ausbau passt.
+- 2026-12-25 13:46 · faster flights: SECONDS_PER_SUPPLY=120, colony 1 step 2:00 h; water/food storage 2100; 1715 green
+- 2026-12-25 13:46 · In Progress → In QA
