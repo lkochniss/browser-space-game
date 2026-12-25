@@ -77,6 +77,7 @@ None
 - 2026-12-25 · dev · pitfall · Web-Tests für /galaxy brauchen PlayerSystemDiscovery; ColonyFlightPreview::supplies ist der Tankverbrauch, nicht die Vorräte (provisions).
 - 2026-12-25 · dev · gap · Konsole hat zwei Sichtbarkeiten: Galaxy Overview nur entdeckte Systeme, Colonize Planet alle; Web nimmt entdeckte.
 - 2026-12-25 · dev · fit · right: 315-Muster trug
+- 2026-12-25 · doc · fit · easy: fünf kleine Änderungen
 
 ## Progress Log
 

@@ -222,3 +222,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 316 | opus | dev | pitfall | frontend | Web-Tests für /galaxy brauchen PlayerSystemDiscovery; ColonyFlightPreview::supplies ist der Tankverbrauch, nicht die Vorräte (provisions). |
 | 2026-12-25 | 316 | opus | dev | gap | frontend | Konsole hat zwei Sichtbarkeiten: Galaxy Overview nur entdeckte Systeme, Colonize Planet alle; Web nimmt entdeckte. |
 | 2026-12-25 | 316 | opus | dev | fit | frontend | right: 315-Muster trug |
+| 2026-12-25 | 316 | opus | doc | fit | frontend | easy: fünf kleine Änderungen |
