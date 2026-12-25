@@ -79,6 +79,15 @@ auch leer bestehen); mit vier Vorkommen sinkt ihre Vorgabe von 25 auf 24 %.
 Mining-Boni und mehrere Minen verkürzen die Laufzeit. Bestehende Spielstände behalten ihre Mengen.
 Asteroidenfelder: [poi.md](poi.md#asteroidfield-t-020).
 
+## Umlaufbahn (T-333)
+
+`Planet.orbit` (nullable), 1 ist die innerste, 7 die äußerste (`PlanetOrbitService::ORBITS`). Sie bestimmt nur den
+[Weg zum Systemrand](fleets.md#abschnitte-und-systemrand-t-333).
+
+- Heimatplanet: immer Bahn 5 (`HOME_ORBIT`), für alle Spieler gleich
+- Andere: zufällige, je System möglichst verschiedene Bahn; wer eine hat, behält sie
+- Vergabe beim Anlegen der Galaxie, für alte Spielstände beim Laden bzw. per Migration. NULL zählt als Bahn 4
+
 ## Pop-Cap
 
 `Planet::BASE_POPULATION_CAP = 100`. Per-Planet-Type-Cap noch nicht implementiert (Folge: TINY=50, HUGE=200 etc.).
@@ -203,3 +212,4 @@ siehe [buildings.md](buildings.md#bauprozess-t-009--t-062)):
 - `src/Planet/Service/ColonyFlightService.php` (T-294 Ankunft, Umkehr, Abbruch)
 - `src/Planet/Service/PlayerPlanetCapCalculator.php` (T-101)
 - `src/Planet/Repository/PlanetRepository.php`
+- `src/SolarSystem/Service/PlanetOrbitService.php` (T-333)

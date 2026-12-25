@@ -7,7 +7,7 @@ Flotten sind [[Raumschiff]]-Verbände, die sich durch ein [[Sonnensystem]] beweg
 - Jedes Schiff verbraucht erst seinen Tank. Nur was dann fehlt, kommt aus der Fracht. Der Rest bleibt an Bord.
 - Nur Transporter geben ab. Auch geladene Handelsware dieser drei Sorten kann dabei verbraucht werden.
 - An Zwischenstopps werden nur die Tanks gefüllt, die Fracht nicht. Sie muss für die ganze Reise reichen.
-- Weiter springen kann die Flotte damit nicht, die Sprungweite bleibt.
+- Weiter je Sprung kommt die Flotte damit nicht, die Sprungweite bleibt.
 - Das langsamste Schiff bestimmt das Tempo. Ein großer Transporter bremst also.
 - Die Fracht darf auch den Rückweg decken. Vor dem Start siehst du, wie viel aus der Fracht kommt.
 - Beim Bergen zählt nur der eigene Tank.
@@ -15,9 +15,35 @@ Flotten sind [[Raumschiff]]-Verbände, die sich durch ein [[Sonnensystem]] beweg
 
 ## Entfernungen
 
-Im eigenen System dauert ein Flug etwa eine halbe Stunde. Zwischen Systemen zählt die Entfernung in Schritten: Jeder Schritt dauert 6 Stunden, geteilt durch das Tempo des langsamsten Schiffs. Bessere [[Antriebstechnologie]] macht alle Flüge schneller. Das nächste System liegt einen Schritt von der Heimat entfernt, die weiteren zwei, drei und vier. Für jeden Flug in ein anderes System brauchst du den [[Hyperraum Antrieb]]. Er reicht zwei Schritte ab deinem letzten eigenen Planeten, der [[Warp Antrieb]] vier, der [[Sprungantrieb]] zehn.
+Im eigenen System dauert ein Flug von Planet zu Planet etwa eine halbe Stunde. Zwischen Systemen zählt die Entfernung in Schritten: Jeder Schritt dauert 6 Stunden, geteilt durch das Tempo des langsamsten Schiffs. Bessere [[Antriebstechnologie]] macht alle Flüge schneller. Das nächste System liegt einen Schritt von der Heimat entfernt, die weiteren zwei, drei und vier.
 
-Mit dem Hyperraum Antrieb schaffen fast alle Schiffe zwei Schritte hin und zurück, nur das Kolonieschiff einen. Zu eigenen Planeten zählt nur der Hinflug, denn dort kannst du tanken, wenn genug Vorräte da sind. So sind deine Kolonien Tankpunkte auf dem Weg zu weiter entfernten Systemen.
+## Der Rand eines Systems
+
+Der Sternenantrieb schadet Planeten. Er springt deshalb nur von Rand zu Rand. Ein Flug in ein anderes System besteht aus Abschnitten:
+
+1. vom Planeten zum Rand deines Systems (Systemantrieb),
+2. ein oder mehrere Sprünge von Rand zu Rand (Sternenantrieb),
+3. vom Rand zum Zielplaneten (Systemantrieb).
+
+Das gilt auch für dein Heimatsystem. Die Flotte fliegt alles von selbst durch. Vor dem Start siehst du jeden Abschnitt mit Dauer und Verbrauch.
+
+Wie weit es zum Rand ist, hängt vom Planeten ab: Äußere liegen nah am Rand, innere weit weg. Der Weg dauert 1 bis 4 Stunden, geteilt durch das Tempo der Flotte, vom Heimatplaneten 2 Stunden. Für denselben Planeten ist er immer gleich. Schneller machen ihn nur bessere Systemantriebe.
+
+Jeder Sprung reicht so weit wie dein Antrieb: [[Hyperraum Antrieb]] zwei Schritte, [[Warp Antrieb]] vier, [[Sprungantrieb]] zehn. Weitere Ziele erreicht die Flotte in mehreren Sprüngen über Systeme dazwischen. Wie weit sie kommt, bestimmen ihre Vorräte.
+
+### Am Rand halten
+
+Du kannst den Rand eines Systems auch als Ziel wählen. Dort wartet die Flotte, so lange du willst, und springt später weiter.
+
+- Am Rand wird nichts verbraucht, aber auch nicht getankt.
+- Ein Flug dorthin startet nur, wenn die Vorräte auch wieder bis zu einem eigenen Planeten reichen.
+- Zurück kommst du immer, auch mit leerem Tank: mit *Zum nächsten eigenen Planeten* im Web oder *Abort Flight* in der Konsole.
+- Auflösen kannst du die Flotte dort nicht, nur an einem Planeten.
+- Ohne [[Hyperraum Antrieb]] erreichst du nur den Rand deines eigenen Systems.
+
+## Reichweite
+
+Mit dem Hyperraum Antrieb schafft jedes Schiff für sich allein zwei Schritte einfach. Hin und zurück geht meist ein Schritt, bei weit innen liegenden Planeten und beim Kolonieschiff nicht immer. Zu eigenen Planeten zählt nur der Hinflug, denn dort kannst du tanken, wenn genug Vorräte da sind. So sind deine Kolonien Tankpunkte auf dem Weg zu weiter entfernten Systemen. Fliegt ein kleiner [[Transportschiff|Transporter]] neben einem großen, reicht sein Tank weniger weit. Dann sollten die Transporter Vorräte als Fracht mitnehmen.
 
 ## Zwischenstopps
 
@@ -30,6 +56,7 @@ allein weiter, du musst sie nicht von Hand weiterschicken. Das gilt auch für [[
 - **Verlierst du einen Stopp**, fliegt die Flotte zum nächsten eigenen Planeten und bleibt dort.
 - **Keine machbare Route:** Der Befehl wird abgelehnt, nichts ändert sich.
 - **Kolonieschiffe:** Fehlt an einem Stopp schon beim Start Vorrat, den die Begleiter nicht ersetzen können, wird der Flug abgelehnt; die Meldung nennt Planet und fehlende Rohstoffe. Gibt es eine andere Route mit genug Vorrat, wird die genommen. Später entstehender Vorrat zählt nicht.
-- **Abbruch** über *Abort Flight* in der Konsole: Wartet die Flotte, endet der Flug sofort am Stopp. Ist sie unterwegs, endet er am
+- **Abbruch** über *Flug abbrechen* im Web oder *Abort Flight* in der Konsole: Wartet die Flotte, endet der Flug sofort am Stopp. Ist sie unterwegs, endet er am
   nächsten eigenen Planeten, am Start oder am Ziel der laufenden Etappe, je nachdem, was näher ist. Der Rückweg dauert so lange wie der
   bisherige Flug. Eine [[Handel]]-Route mit dieser Flotte pausiert danach.
+  Auch ein Flug zu oder von einem Rand lässt sich abbrechen, die Flotte kehrt dann zum Start um. Nur wer von einem fremden oder freien Planeten zum Rand fliegt, kann erst dort umkehren.

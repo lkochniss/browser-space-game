@@ -70,7 +70,7 @@ Graceful stops (kein State-Change, kein Throw):
 
 Beim Route-Create wird das Schiff in eine **dedizierte Solo-Fleet** gewrappt
 (direkt im Service ohne `CreateFleetCommand`-Validation-Stack). Cancel-Route
-detached das Ship aus dieser Fleet (im Flug bleibt die Fleet, damit es ankommt; danach auflösen) — wenn die Fleet danach leer ist, wird
+detached das Ship aus dieser Fleet (im Flug und am [Systemrand](fleets.md#abschnitte-und-systemrand-t-333) bleibt die Fleet, damit das Schiff ankommt; an einem Planeten danach auflösen) — wenn die Fleet danach leer ist, wird
 sie removed.
 
 Ship-Lock-Validation:

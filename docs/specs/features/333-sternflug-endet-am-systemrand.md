@@ -51,6 +51,12 @@ des Planeten im System; die Werte dürfen nach Spielläufen geändert werden. La
 
 opus: Reise, Tank, Zwischenstopps und Kolonieflug.
 
+### Abweichungen bei der Weite (2026-12-25, PO)
+
+Gemessen: Jedes Schiff allein erreicht mit vollem Tank jede Sprungweite einfach; dafür Kolonieschiff-Tank 96 → 120.
+Eine gemischte Flotte aus kleinem und großem Transporter kommt ohne Fracht weniger weit (Hyperraum 1 statt 2,
+Warp 2 bis 3 statt 4, Sprungantrieb 9 bis 10 statt 10). Angenommen: Der große Transporter versorgt aus der Fracht.
+
 ## Open Questions
 
 Keine

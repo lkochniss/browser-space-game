@@ -11,9 +11,36 @@ description: "Ist-Stand: Fleets"
 `FleetStatus::DOCKED` ↔ `IN_TRANSIT`:
 
 ```
-DOCKED ──MoveFleet──▶ IN_TRANSIT ──FleetArrival(when arrivedAt ≤ now)──▶ DOCKED (target)
-DOCKED ──Disband────▶ (deleted, ships docked at originPlanet)
+DOCKED ──MoveFleet──▶ IN_TRANSIT ──FleetArrival(when arrivedAt ≤ now)──▶ DOCKED (Planet oder Rand)
+DOCKED ──Disband────▶ (deleted, ships docked at originPlanet; nicht am Rand)
 ```
+
+Start, Ziel und Endziel sind ein Planet **oder ein Sonnensystem, das dann für seinen Rand steht** (T-333):
+`Fleet::getOrigin()`, `getTarget()`, `getDestination()` liefern `Planet|SolarSystem`. In der Datenbank sind es je zwei Spalten
+(`originPlanet`/`originRim`, `targetPlanet`/`targetRim`, `routeDestination`/`routeRim`), höchstens eine gesetzt.
+
+## Abschnitte und Systemrand (T-333)
+
+Ein Flug ist eine Liste von Abschnitten (`FlightPlan::$segments`, `FlightSegment`), siehe [ADR](../adr/index.md):
+
+| `FlightSegmentKind` | Strecke | Antrieb | Grundzeit |
+|---------------------|---------|---------|-----------|
+| `IN_SYSTEM` | Planet zu Planet im selben System | System | 30 min |
+| `TO_RIM` | Planet zum Rand seines Systems | System | nach Umlaufbahn |
+| `JUMP` | Rand zu Rand, je Sprung in [Sprungweite](ships.md#antriebe-t-295) | Stern | 6 h je Schritt |
+| `TO_PLANET` | Rand zum Planeten | System | nach Umlaufbahn |
+
+- Planet in ein anderes System: `TO_RIM`, ein oder mehrere `JUMP`, `TO_PLANET`, auch im Heimatsystem. Die Flotte fliegt durch, ohne an
+  den Rändern zu halten. Flüge zwischen Planeten desselben Systems bleiben `IN_SYSTEM`
+- Grundzeit zum Rand (`FleetMovementConfig::getRimSeconds()`): `4 + 2 × (7 − Bahn)` Ticks, also 4 (Bahn 7, außen) bis 16 Ticks
+  (Bahn 1, innen), geteilt durch Tempo × Systemantrieb. Sternenantriebe ändern sie nicht. [Umlaufbahn](planets.md#umlaufbahn-t-333)
+- Dauer und Verbrauch werden je Abschnitt gerundet, der Verbrauch je Abschnitt auf ganze Einheiten aufgerundet
+- Ohne Sternenantrieb ist nur der Rand des eigenen Systems erreichbar (Planet zu Rand hat keinen Sprung)
+- **Halt am Rand:** Ist das Ziel ein System, endet der Flug dort (`DOCKED`, Schiffe ohne `planet`, `isAtRim()`). Dort wird nichts
+  verbraucht, nicht getankt und nicht versorgt. Von dort geht es mit `MoveFleetCommand` weiter, die Sprungweite zählt neu je Sprung.
+  Ein Flug zu einem Rand braucht wie zu jedem nicht eigenen Ziel den [Heimweg](ships.md#heimweg)
+- **Weg vom Rand:** `AbortFlightCommand` führt zum nächsten eigenen Planeten, auch mit leerem Tank ([Abbruch](#abbruch-t-307))
+- **Laufende Flüge** aus alten Spielständen behalten Ziel und Ankunft
 
 Eine Route mit Zwischenstopps (T-307) liegt quer dazu als eigene Zustandsachse auf der Flotte: `routeDestination` (Endziel), `routeLeg`,
 `routeLegs`, `routeFullTank`. Sie ist nur gesetzt, solange die Route läuft:
@@ -33,10 +60,10 @@ bei Ankunft an einem Stopp oder bei jedem Aufruf des wartenden Zustands. `endRou
 | Command | Service | Effekt |
 |---------|---------|--------|
 | `CreateFleetCommand(playerId, shipIds)` | `CreateFleetCommandService` | Fleet aggregiert ≥1 Ships am selben Planet (alle DOCKED, isReady), Status=DOCKED, originPlanet gesetzt |
-| `MoveFleetCommand(fleetId, targetPlanetId, fullTank = false)` | `MoveFleetCommandService` | Route suchen (T-307, siehe [Zwischenstopps](#zwischenstopps-t-307)); Status→IN_TRANSIT; `arrivedAt = now + travelDuration` der ersten Etappe (slowest-ship-speed via `FleetMovementConfig`); Ziele außerhalb der [Sprungweite](ships.md#antriebe-t-295) werden abgelehnt (T-295); Tanks werden für die erste Etappe und den Rückweg gefüllt (T-306) oder der Flug abgelehnt, zu nicht eigenen Planeten zählt der Heimweg mit ([ships.md](ships.md#tank-und-reichweite-t-287)); laufende Bergungen enden; Ships werden vom origin entkoppelt; ein wartendes Kolonieschiff fliegt danach als normale Flotte |
-| `MoveFleetCommandService::preview()` | (kein Command) | Liefert Stopps, Dauer, Verbrauch und den [Anteil aus der Fracht](#versorgung-durch-transporter-t-328) der Route, ohne etwas zu ändern. Wirft dieselben Ablehnungen wie der Start. Nutzt die Konsole und die Vorschau der Web-Seite `/fleets/{id}/flight` ([demo](demo.md#web-schiffe-und-flotten-t-315)) |
-| `AbortFlightCommand(playerId, fleetId)` | `FleetRouteService::abort()` | Beendet eine Route mit Zwischenstopps, siehe [Abbruch](#abbruch-t-307). Kolonieschiffe nutzen `AbortColonyFlightCommand` |
-| `DisbandFleetCommand(fleetId)` | `DisbandFleetCommandService` | Fleet=DOCKED, sonst reject. Schiffe bleiben am originPlanet zurück, Fleet entfernt |
+| `MoveFleetCommand(fleetId, targetId, fullTank = false)`, `targetId` = `PlanetId` oder `SolarSystemId` (Rand) | `MoveFleetCommandService` | Route suchen (T-307, siehe [Zwischenstopps](#zwischenstopps-t-307)); Status→IN_TRANSIT; `arrivedAt = now + travelDuration` der ersten Etappe (slowest-ship-speed via `FleetMovementConfig`); Ziele außerhalb der [Sprungweite](ships.md#antriebe-t-295) werden abgelehnt (T-295); Tanks werden für die erste Etappe und den Rückweg gefüllt (T-306) oder der Flug abgelehnt, zu nicht eigenen Planeten zählt der Heimweg mit ([ships.md](ships.md#tank-und-reichweite-t-287)); laufende Bergungen enden; Ships werden vom origin entkoppelt; ein wartendes Kolonieschiff fliegt danach als normale Flotte |
+| `MoveFleetCommandService::preview()` | (kein Command) | Liefert Stopps, Abschnitte (`FlightRoute::segments()`), Dauer, Verbrauch und den [Anteil aus der Fracht](#versorgung-durch-transporter-t-328) der Route, ohne etwas zu ändern. Wirft dieselben Ablehnungen wie der Start. Nutzt die Konsole und die Vorschau der Web-Seite `/fleets/{id}/flight` ([demo](demo.md#web-schiffe-und-flotten-t-315)) |
+| `AbortFlightCommand(playerId, fleetId)` | `FleetRouteService::abort()` | Beendet eine Route mit Zwischenstopps, einen Flug zu oder von einem Rand oder das Warten dort, siehe [Abbruch](#abbruch-t-307). Kolonieschiffe nutzen `AbortColonyFlightCommand` |
+| `DisbandFleetCommand(fleetId)` | `DisbandFleetCommandService` | Fleet=DOCKED, sonst reject. Am Rand mit Schiffen `FleetAtRimException` (dort ließe sich keine neue Flotte bilden). Schiffe bleiben am originPlanet zurück, Fleet entfernt |
 
 ## FleetArrivalService (Tick-Loop)
 
@@ -44,8 +71,8 @@ Globaler Service (kein TickProcessor). `WorldTickService` ruft `resolveArrivedFl
 am Ende des Sprungs auf ([tick.md](tick.md#welt-ticks-t-209)):
 
 - Arbeitet die Ankünfte einzeln ab, früheste zuerst, und flusht nach jeder: die nächste Etappe kann vor anderen Ankünften enden (T-307)
-- Pro Fleet: setzt Status=DOCKED, dockt alle Ships an `targetPlanet`, bucht den Verbrauch des Flugs vom Tank und, was er nicht deckt, aus der
-  [Fracht der Transporter](#versorgung-durch-transporter-t-328) ab (T-287, T-295, T-328), originPlanet = targetPlanet
+- Pro Fleet: setzt Status=DOCKED, dockt alle Ships an `targetPlanet` (am Rand ohne Planet), bucht den Verbrauch des Flugs vom Tank und, was er nicht deckt, aus der
+  [Fracht der Transporter](#versorgung-durch-transporter-t-328) ab (T-287, T-295, T-328), Start wird das Ziel
 - Ist die Ankunft ein Zwischenstopp (`isFlyingToStopover()`) und die Flotte hat Schiffe, dockt sie dort an und startet mit `continueRoute()` zur Ankunftszeit
   weiter oder wartet. Ein großer Zeitsprung verliert so keine Etappe
 - Flotten mit `colonyFlight` gründen bei Ankunft eine Kolonie oder kehren um (T-294, [ships.md](ships.md#kolonisation-t-014))
@@ -64,7 +91,7 @@ schnellsten Route zusammen nicht, wird eine andere gesucht, auf der sie reicht. 
 
 **Start und Weiterflug** (`FleetRouteService`):
 
-- `launch()` tankt für die erste Etappe und startet. Der Heimweg wird nur am letzten Etappenziel mitgetankt (`routeFullTank` wirkt dort)
+- `launch()` tankt für die erste Etappe und startet. Eine Etappe enthält alle ihre Abschnitte; Zwischenstopps sind nur eigene Planeten, nie Ränder. Der Heimweg wird nur am letzten Etappenziel mitgetankt (`routeFullTank` wirkt dort)
 - An jedem Zwischenstopp wird die Route ab dort neu gesucht. Verlorene und neue Planeten und neue Antriebe zählen sofort
 - Fehlt Tank, Bestand und Fracht für die nächste Etappe, wartet die Flotte am Stopp (`DOCKED`, `routeDestination` gesetzt). Bei jedem Aufruf
   von `FleetArrivalService` wird erneut geprüft, sobald der Vorrat da ist, fliegt sie ohne weitere Aktion los
@@ -79,7 +106,18 @@ Kolonieschiffe kehren dabei als `RETURNING` zurück.
 **Kolonieschiffe:** Auch sie fliegen Routen, nach der Regel unten. Wartet ein Kolonieschiff an einem Stopp, ist der Flug dorthin abgerechnet, und Abbruch
 endet den Kolonieflug am Stopp (`ColonyFlightService`). Verliert eine Kolonieflotte unterwegs ihr Kolonieschiff, bleiben die Begleiter am Stopp als normale Flotte. Eine Flotte, die von Hand losgeschickt wird, fliegt mit Heimweg (`oneWay: false`).
 
-**Abbruch** (`FleetRouteService::abort()`): nur für Flotten mit Route, keine Kolonieschiffe (dort `AbortColonyFlightCommand`).
+**Abbruch** (`FleetRouteService::abort()`): für Flotten mit Route oder am bzw. auf dem Weg zum oder vom Rand (`canLeaveRim()`, T-333),
+keine Kolonieschiffe (dort `AbortColonyFlightCommand`).
+
+Ohne Route (T-333):
+
+| Lage | Wirkung |
+|------|---------|
+| Liegt am Rand | Flug zum nächsten eigenen Planeten, auch mit leerem Tank |
+| Im Flug vom Rand, oder von einem eigenen Planeten zu einem Rand | Umkehr zum Start |
+| Im Flug von fremdem oder freiem Planeten zu einem Rand | keine Umkehr, erst nach Ankunft am Rand |
+
+Mit Route:
 
 - Wartend: die Route endet sofort, die Flotte bleibt am Stopp
 - Im Flug: die Route endet am näheren eigenen Planeten, Start oder Ziel der laufenden Etappe. Der Rückweg dauert so lange, wie
@@ -128,12 +166,12 @@ Gerechnet wird für die ganze Flotte aus Kolonieschiff und Begleitern (T-328). D
 
 ## Travel-Duration
 
-`FlightPlanner::flight(origin, target, player, speed)`:
+`FlightPlanner::flight(origin, target, player, speed)` liefert die [Abschnitte](#abschnitte-und-systemrand-t-333):
 - Slowest-Ship-Speed = MIN über alle Ship-Type-Speeds (T-017)
-- Grundzeit: 30 min im selben System, sonst 6 h je Schritt (T-293), geteilt durch Tempo × Faktor des Antriebs
+- Grundzeit je Abschnitt, geteilt durch Tempo × Faktor des Antriebs
   (Systemantrieb bzw. Sternenantrieb samt Effizienz, [ships.md](ships.md#antriebe-t-295))
 - Schritte = `SolarSystem::stepsTo()`: größerer Unterschied von `positionX` und `positionY`, schräg zählt wie gerade,
-  zwischen zwei Systemen mindestens 1 (auch ohne Position)
+  zwischen zwei Systemen mindestens 1 (auch ohne Position). Systeme ohne Position dienen nicht als Zwischensystem eines Sprungs
 
 Die Karte legt `SystemPlacementService` an: Die fremden Systeme einer neuen Galaxie bilden eine Kette, das n-te liegt n Schritte von
 der Heimat und 1 Schritt vom vorigen. Bei 5 Systemen also 1, 2, 3 und 4 Schritte. Jedes ist damit über Kolonien erreichbar, auch
@@ -148,7 +186,7 @@ Twin im Target).
 
 Wenn gefunden + Player hat `wormhole.requiredTechSlug` (z.B. `ftl_warp`) auf
 Level 1+: Travel-Time × **0.2** (= 5× schneller). `FlightPlanner`
-multipliziert die Base-Duration nach den anderen Modifikatoren.
+multipliziert die Dauer des betroffenen Sprungs (nicht die Wege zum und vom Rand), je Sprung geprüft.
 
 Ohne Tech: Fallback auf normale Inter-System-Reise (Wormhole-Pair existiert
 zwar, aber Player kann es nicht nutzen — kein Hard-Block).
@@ -158,12 +196,15 @@ Treibstoff-Multiplier ×5 (T-066), Nebel-Detection-Hook (T-074).
 
 ## Files
 
-- `src/Fleet/Model/Fleet.php` (Entity, ManyToMany Ships via Ship.fleet_id, originPlanet, arrivedAt, status, consumptionPermille, lastOwnPlanet)
+- `src/Fleet/Model/Fleet.php` (Entity, ManyToMany Ships via Ship.fleet_id, Planet oder Rand als Start/Ziel/Endziel, arrivedAt, status, consumptionPermille)
+- `src/Fleet/ValueObject/{FlightSegment,FlightSegmentKind}.php` (T-333)
+- `src/SolarSystem/Service/PlanetOrbitService.php` (Umlaufbahnen, T-333)
+- `src/Fleet/Exception/FleetAtRimException.php`
 - `src/Fleet/ValueObject/{FleetId,FleetStatus}.php`
 - `src/Fleet/Command/{CreateFleet,MoveFleet,DisbandFleet}Command.php` + Handler
-- `src/Fleet/Service/FlightPlanner.php` (Flugdauer und Verbrauch mit Antrieb und Wormhole, Sprungweite, Weg zum nächsten eigenen Planeten)
+- `src/Fleet/Service/FlightPlanner.php` (Abschnitte, Flugdauer und Verbrauch mit Antrieb und Wormhole, Sprungkette, Weg zum nächsten eigenen Planeten)
 - `src/Fleet/Service/DriveService.php`, `src/Fleet/ValueObject/{Drive,Drives,FlightPlan}.php` (T-295)
-- `src/Fleet/Service/FleetMovementConfig.php` (Grundzeit nach Schritten)
+- `src/Fleet/Service/FleetMovementConfig.php` (Grundzeit nach Schritten und Umlaufbahn)
 - `src/Fleet/ValueObject/ColonyFlight.php` (OUTBOUND, RETURNING)
 - `src/SolarSystem/Service/SystemPlacementService.php` (Positionen der Systeme)
 - `src/Ship/ValueObject/FleetSupplies.php` (Tanks und Fracht einer Flotte zusammen, T-328)
@@ -176,11 +217,13 @@ Treibstoff-Multiplier ×5 (T-066), Nebel-Detection-Hook (T-074).
 - `src/Fleet/Service/MoveFleetCommandService.php` (`preview()` für Konsole und Web-Vorschau)
 - `src/Fleet/Command/AbortFlightCommand{,Handler}.php`
 - `migrations/Version20261224000011.php` (`fleets.route_destination_id`, `route_leg`, `route_legs`, `route_full_tank`)
+- `migrations/Version20261225000001.php` bis `…003.php` (Rand-Spalten, `planets.orbit`, `last_own_planet_id` entfällt)
 
 ## Cross-Domain
 
 - **Ship**: 1:N zu Fleet via `Ship.fleet_id`. Ship.isReady-Gate gilt für Create
-- **Planet**: originPlanet (FK), Move-Target ist PlanetId
+- **Planet**: originPlanet (FK), Move-Target ist PlanetId oder SolarSystemId
+- **SolarSystem**: Rand als Start, Ziel oder Endziel (FK)
 - **POI/SpaceStation**: optional Fleet-Origin (T-185 später)
 
 ## Geplant

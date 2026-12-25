@@ -57,7 +57,15 @@ bin/console doctrine:migrations:diff   # braucht laufenden MySQL
 bin/console doctrine:migrations:migrate
 ```
 
-**Jüngste Migration:** `Version20261224000011` (T-307) legt `fleets.route_destination_id` (FK auf `planets`, Index), `route_leg`, `route_legs` und `route_full_tank` an. Ältere Spielstände bekommen die Spalten beim Laden nachgerüstet (siehe [demo.md](demo.md#aufbau-und-schutz-des-spielstands-t-250)).
+**Jüngste Migrationen** (T-333):
+
+| Migration | Inhalt |
+|-----------|--------|
+| `Version20261225000001` | `fleets.origin_rim_id`, `target_rim_id`, `route_rim_id` (FK auf `solar_systems`, Index), `planets.orbit` |
+| `Version20261225000002` | Umlaufbahnen für vorhandene Planeten; Flotten an oder auf dem Weg zu nicht eigenen Planeten bekommen 54 von jedem Vorrat in den Tank |
+| `Version20261225000003` | entfernt `fleets.last_own_planet_id`. Eigene Migration, sonst hielte Doctrine Löschen plus Anlegen für ein Umbenennen |
+
+Ältere Demo-Spielstände bekommen die Spalten beim Laden nachgerüstet (siehe [demo.md](demo.md#aufbau-und-schutz-des-spielstands-t-250)).
 
 **Kaputt (Stand 2026-12-24):** `doctrine:migrations:migrate` bricht ab, weil keine Migration die Tabellen
 `active_research` und `player_research` anlegt. Tests und Demo bauen das Schema mit `SchemaTool` und merken es

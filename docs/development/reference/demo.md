@@ -59,6 +59,7 @@ Automatisch wird nie etwas verworfen:
 | Tabellen passen, kein Spieler | Player + Galaxy in das vorhandene Schema, kein Drop |
 | Tabellen passen, Spieler da | fortsetzen |
 | Spalten `route_destination_id`, `route_leg`, `route_legs`, `route_full_tank` an `fleets` fehlen (T-307) | werden ergänzt und bleiben leer (NULL), keine Flotte fliegt eine Route. Kein Stopp wird nachträglich gesetzt |
+| Spalten `origin_rim_id`, `target_rim_id`, `route_rim_id` an `fleets` und `planets.orbit` fehlen (T-333) | werden ergänzt, Planeten bekommen [Umlaufbahnen](planets.md#umlaufbahn-t-333), Tanks fern der Heimat werden einmalig für den längeren Heimweg gefüllt. Laufende Flüge behalten Ziel und Ankunft |
 | Tabelle oder Spalte fehlt (außer den oben genannten) | `OutdatedSaveException`, nichts wird geändert |
 | Lesefehler (z. B. "database is locked") | Fehler wird durchgereicht, nichts wird geändert |
 
@@ -189,7 +190,9 @@ vorbereiten und starten, Flotten auflösen. Alles über dieselben Commands wie d
   [Galaxie-Seite](#web-galaxie-t-316).
 - Ein Schiff, das sich gerade nicht bauen lässt, ist `disabled` mit dem Sperrgrund aus
   `BuildShipCommandService::findBlocker()`. Bei fehlenden Rohstoffen folgt der Lagerplatz-Hinweis aus `ShipOptionService`.
-- Die Flugvorschau (`GET`) zeigt Stopps, Dauer, Verbrauch und bei Transportern den
+- Ziele sind Planeten und je System der "Rand des Systems" (T-333). Eine Flotte am Rand hat statt "Auflösen" einen Hinweis und den
+  Knopf "Zum nächsten eigenen Planeten" (Route `fleet_abort`).
+- Die Flugvorschau (`GET`) zeigt die Abschnitte mit Dauer und Verbrauch (T-333), Stopps, Dauer, Verbrauch und bei Transportern den
   [Anteil aus der Fracht](fleets.md#versorgung-durch-transporter-t-328) (bis zum Ziel und für den Rückweg) aus `MoveFleetCommandService::preview()`. Wird die
   Route abgelehnt, steht der Grund auf der Seite.
 - Eigene Schiffe und Flotten: `ShipRepository::findOwnedBy()` liefert alle Schiffe des Spielers, auch die
@@ -225,7 +228,7 @@ und Kolonieflüge abbrechen. Dieselben Commands wie die Konsole, die Vorschau li
   haben einen Link "Kolonisieren". Unbekannte Systeme stehen als Zähler da.
 - Planeten sind nur wählbar, wenn ihr System entdeckt ist (`GalaxyOverviewService::isVisible()`). Fremde oder
   unbekannte Schiffs-IDs und Planeten unentdeckter Systeme ergeben 404, fremde Flotten ebenso.
-- Die Vorschau nennt die Begleiter und zeigt Flugzeit, Stopps, Verbrauch und den Anteil aus der Fracht, dazu je Vorrat und Baumaterial den Bedarf, die Menge an Bord
+- Die Vorschau nennt die Begleiter und zeigt Flugzeit, Abschnitte (Namen unentdeckter Systeme verdeckt), Stopps, Verbrauch und den Anteil aus der Fracht, dazu je Vorrat und Baumaterial den Bedarf, die Menge an Bord
   und am Abflugplaneten (`ColonyFlightPreview::provisions`). Ist der Flug nicht möglich, steht der Grund auf der Seite
   und es gibt keinen Start-Knopf.
 - CSRF: `POST` mit Feld `_token`, die Vorschau braucht keines. Redirect 303 auf `/galaxy`, Ablehnungen als
@@ -270,8 +273,8 @@ und Kolonieflüge abbrechen. Dieselben Commands wie die Konsole, die Vorschau li
 | Upgrade Building | `UpgradeBuildingCommand`, beim Depot mit Frage nach der Lagerart (T-257) |
 | Build Ship | `BuildShipCommand` mit Shipyard-Pre-Check |
 | Build Probe | `BuildProbeCommand` mit Probe-Lab-Pre-Check |
-| Create/Move/Disband Fleet | `Create/Move/DisbandFleetCommand`. Status zeigt je Schiff, auch unterwegs, Tank und Reichweite in Ticks. Move fragt, ob der Tank ganz gefüllt werden soll (Vorgabe nein, T-306). Liegt das Ziel außer Reichweite, zeigt Move vor dem Start Stopps, Dauer und Verbrauch (`MoveFleetCommandService::preview()`, samt Anteil aus der Fracht der Transporter, T-328) und fragt, ob der Flug über die Stopps starten soll (T-307). Status zeigt die laufende Etappe bzw. den Grund des Wartens |
-| Abort Flight (T-307) | `AbortFlightCommand`: listet Flotten mit Route, Ziel je Eintrag. Ohne solche Flotte Hinweis auf Abort Colony Flight. Ergebnis: Flotte bleibt am Start, oder erreicht den nächsten eigenen Planeten. Siehe [Zwischenstopps](fleets.md#abbruch-t-307) |
+| Create/Move/Disband Fleet | `Create/Move/DisbandFleetCommand`. Status zeigt je Schiff, auch unterwegs, Tank und Reichweite in Ticks. Move fragt, ob der Tank ganz gefüllt werden soll (Vorgabe nein, T-306). Liegt das Ziel außer Reichweite, zeigt Move vor dem Start Stopps, Dauer und Verbrauch (`MoveFleetCommandService::preview()`, samt Anteil aus der Fracht der Transporter, T-328) und fragt, ob der Flug über die Stopps starten soll (T-307). Status zeigt die laufende Etappe bzw. den Grund des Wartens. Ziele sind auch die Ränder ("rim of …"), Move listet vor dem Start alle Abschnitte mit Dauer und Verbrauch (T-333) |
+| Abort Flight (T-307) | `AbortFlightCommand`: listet Flotten mit Route sowie am oder auf dem Weg zum oder vom Rand (T-333), Ziel je Eintrag. Ohne solche Flotte Hinweis auf Abort Colony Flight. Ergebnis: Flotte bleibt am Start, oder erreicht den nächsten eigenen Planeten. Siehe [Zwischenstopps](fleets.md#abbruch-t-307) |
 | Load/Unload Cargo | `Load/UnloadCargoCommand` |
 | Start/Stop Salvage | `Start/StopSalvageCommand` (polymorph: Asteroid + Debris) |
 | Colonize Planet | `ColonizePlanetCommand`; die Zielauswahl zeigt je Planet Flugzeit, Verbrauch und Ablehnungsgrund (T-294, T-295). Liegen Transporter am Planeten des Kolonieschiffs, fragt sie vorher nach Begleitern (Mehrfachauswahl, Vorgabe keine; T-328). `Status` zeigt die Antriebe |

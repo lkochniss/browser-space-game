@@ -18,6 +18,8 @@ Aluminium und Titan braucht man für die [[Raumwerft]] und damit für das [[Kolo
 
 Uran braucht man für den [[Hyperraum Antrieb]], den Weg in andere Sonnensysteme. Das kleine Vorkommen reicht dafür. Die Uranmine füllt anfangs nur 4 % des Lagers, das sind gerade die 80 Uranerz für diese Forschung. Ist das Lager mit anderem voll, pausiert sie: dann eine Lagergrenze senken oder ein Depot bauen.
 
+Jeder Planet hat seine Lage im System: äußere sind nah am Rand, innere weiter weg. Das bestimmt, wie lange ein Flug von dort in ein anderes System braucht, siehe [[Flotte]]. Dein Heimatplanet liegt im äußeren Teil.
+
 Das nächste fremde System liegt einen Schritt entfernt, jedes weitere einen Schritt mehr, siehe [[Flotte]].
 
 Alle [[Rohstoffvorkommen]] sind endlich, halten aber Jahre. Die Minen fördern, solange Platz im Lager ist.

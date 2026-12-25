@@ -128,12 +128,13 @@ Verbrauch je geflogenem Tick wird beim Start in `Fleet.consumptionPermille` fest
 (`FlightPlan::permillePerFlownTick()`, kann über 1000 liegen): Forschung während des Flugs ändert weder Ankunft noch
 Verbrauch, Flüge von vor T-300 behalten ihren Satz. Beim Bergen bleibt es bei 1 je Tick.
 
-**Sprungweite** (`FlightPlanner::assertInJumpRange()`), geprüft vor dem Tank, Ablehnung mit `JumpRangeExceededException`:
-- Gemessen in Schritten vom letzten eigenen Planeten, von dem die Flotte gestartet ist (`Fleet.lastOwnPlanet`), bis zum Ziel.
-  Fehlt er (alte Spielstände), zählt der nächste eigene
-- Von einem fremden oder freien Planeten zu einem eigenen gibt es keine Grenze, sonst säße ein Schiff fest. Der Tank muss reichen
+**Sprungweite** (`FlightPlanner::assertInJumpRange()`, T-333), geprüft vor dem Tank, Ablehnung mit `JumpRangeExceededException`:
+- Sie gilt **je Sprung** von Rand zu Rand ([Abschnitte](fleets.md#abschnitte-und-systemrand-t-333)), nicht mehr ab einem eigenen Planeten.
+  Weitere Ziele gehen in mehreren Sprüngen über Systeme dazwischen: wenigste Schritte, dann wenigste Sprünge. Ohne solche
+  Kette wird abgelehnt. Wie weit man kommt, begrenzen Vorräte und Begleiter
+- Von einem Rand, fremden oder freien Planeten zu einem eigenen gibt es keine Grenze, sonst säße ein Schiff fest. Der Tank muss reichen
 - Flüge im selben System sind immer in Sprungweite. Ein Wurmloch verlängert die Sprungweite nicht
-- Eine Handelsroute über die Sprungweite hinaus pausiert
+- Eine Handelsroute ohne machbaren Weg pausiert
 
 Die Spalte `ships.propulsion` wird nicht mehr gelesen, sie bleibt für alte Spielstände. Beim Bau wird kein Antrieb mehr gewählt.
 
@@ -148,15 +149,16 @@ wie die Reichweite Ticks hat (`Drives::tankTicks()`): `ShipType::getRangeTicks()
 | `TRANSPORT_SMALL` | 96 | 144 | 288 |
 | `TRANSPORT_LARGE` | 192 | 288 | 576 |
 | `TRANSPORT_MEDIUM`, `SALVAGE` | 144 (T-293) | 216 | 432 |
+| `COLONY_SHIP` | 120 (T-333) | 180 | 360 |
 | alle anderen, auch Kampfschiffe | 96 | 144 | 288 |
 
-Transporter in der Flotte verlängern die Reichweite mit ihrer Fracht, nicht aber die Sprungweite
+Transporter in der Flotte verlängern die Reichweite mit ihrer Fracht, nicht aber die Weite eines Sprungs
 ([Regeln](fleets.md#versorgung-durch-transporter-t-328)). Die Forschung füllt nichts auf. Getankt wird nur, was der Flug braucht (T-306), der größere Tank kostet also nichts extra.
 
-- **Verbrauch:** je Tick im Flug und beim Bergen 1 von jedem, im Flug mit [Effizienzforschung](#antriebe-t-295) weniger. Im Hafen nichts, auch nicht an fremden Planeten.
+- **Verbrauch:** je Tick im Flug und beim Bergen 1 von jedem, im Flug mit [Effizienzforschung](#antriebe-t-295) weniger. Im Hafen und am Rand nichts, auch nicht an fremden Planeten.
   Kein Schiff stirbt an fehlender Versorgung
 - **Füllen:** nur beim Aufbruch (`MoveFleet`, `StartSalvage`) und nur aus dem Bestand eines Planeten des Besitzers. Fremde und
-  freie Planeten geben nichts ab. Aufgefüllt wird bis zum Bedarf (T-306), was schon im Tank ist, zählt:
+  freie Planeten und Ränder geben nichts ab. Aufgefüllt wird bis zum Bedarf (T-306), was schon im Tank ist, zählt:
 
   | Aufbruch | Pflicht, sonst Ablehnung | dazu, soweit der Bestand reicht |
   |----------|--------------------------|---------------------------------|
@@ -177,23 +179,31 @@ Transporter in der Flotte verlängern die Reichweite mit ihrer Fracht, nicht abe
 - **Bergen:** zählt nur den eigenen Tank, siehe [Salvage](#salvage-t-016). Ein Abflug beendet eine laufende Bergung
 - **Kolonisieren** tankt nur für die erste Etappe, siehe [Kolonisation](#kolonisation-t-014)
 - Aus dem Tank lässt sich nichts entladen
-- **Reichweite in Schritten** (T-293, [Entfernung](fleets.md#travel-duration), Hyperraum-Antrieb ohne Effizienz): Hin- und Rückflug schaffen alle
-  Schiffe außer dem Kolonieschiff über 2 Schritte (80 bis 160 Ticks, der kleine Transporter 80). Das Kolonieschiff schafft
-  hin und zurück 1 Schritt (70 Ticks), 2 Schritte hin sind 69 Ticks. Zu einem eigenen Planeten zählt
-  nur der Hinflug, da schaffen auch sie 2. In einer Flotte gilt das Tempo
-  des langsamsten Schiffs: ein kleiner Transporter neben einem großen (Tempo 0,6) schafft zu eigenen Planeten 2 Schritte (80 Ticks), hin und zurück nur 1 Schritt (80 Ticks, 2 Schritte wären 160)
-- **Tank und Sprungweite** (T-301): Einfach reicht jeder volle Tank bis an die [Sprungweite](#antriebe-t-295), hin und zurück nicht
-  immer. Einfacher Flug / hin und zurück in Schritten:
+- **Reichweite in Schritten** (T-333, [Entfernung](fleets.md#travel-duration)): ein voller Tank, ohne Fracht und ohne Wurmloch, samt den
+  Wegen zum und vom [Rand](fleets.md#abschnitte-und-systemrand-t-333). Zelle: einfacher Flug / hin und zurück. Weiten über der
+  Sprungweite setzen Systeme dazwischen voraus. Beide Planeten auf der innersten Bahn (ungünstigster Fall):
 
-  | Schiff | Warp | Sprungantrieb | Sprungantrieb, Effizienz 10 |
-  |--------|------|---------------|------------------------------|
-  | `TRANSPORT_SMALL` | 4 / 4 | 10 / 10 | 10 / 10 |
-  | `TRANSPORT_MEDIUM`, `TRANSPORT_LARGE`, `SALVAGE` | 4 / 4 | 10 / 10 | 10 / 10 |
-  | Kampfschiffe, `GENERIC` | 4 / 3 | 10 / 9 | 10 / 10 |
-  | `COLONY_SHIP` | 4 / 2 | 10 / 6 | 10 / 8 |
+  | Schiff | Hyperraum | Warp | Sprungantrieb | Sprungantrieb, beide Effizienzen 10 |
+  |--------|-----------|------|---------------|-------------------------------------|
+  | `TRANSPORT_SMALL`, `TRANSPORT_LARGE`, `SALVAGE` | 3 / 1 | 7 / 2 | 20 / 9 | 26 / 12 |
+  | `TRANSPORT_MEDIUM` | 4 / 1 | 8 / 3 | 23 / 10 | 30 / 13 |
+  | Kampfschiffe, `GENERIC` | 2 / 0 | 6 / 2 | 17 / 7 | 21 / 9 |
+  | `COLONY_SHIP` | 2 / 0 | 5 / 1 | 14 / 6 | 18 / 8 |
+  | kleiner neben großem Transporter | 1 / 0 | 2 / 0 | 9 / 3 | 12 / 5 |
 
-  In einer gemischten Flotte zählt weiter das Tempo des langsamsten Schiffs: ein kleiner Transporter neben einem großen schafft
-  einfach 4 Schritte mit Warp und 10 mit Sprungantrieb, hin und zurück 2 mit Warp und 5 mit Sprungantrieb
+  Von der Heimat (Bahn 5) zu Bahn 4:
+
+  | Schiff | Hyperraum | Warp | Sprungantrieb | Sprungantrieb, beide Effizienzen 10 |
+  |--------|-----------|------|---------------|-------------------------------------|
+  | `TRANSPORT_SMALL`, `TRANSPORT_LARGE`, `SALVAGE` | 4 / 1 | 8 / 3 | 21 / 10 | 27 / 12 bis 13 |
+  | `TRANSPORT_MEDIUM` | 4 / 1 | 9 / 4 | 24 / 11 | 30 / 14 |
+  | Kampfschiffe, `GENERIC` | 3 / 1 | 6 / 2 | 18 / 8 | 22 / 10 |
+  | `COLONY_SHIP` | 2 / 0 | 5 / 2 | 15 / 7 | 19 / 9 |
+  | kleiner neben großem Transporter | 1 / 0 | 3 / 1 | 10 / 4 | 13 / 5 |
+
+  Die Sprungweite eines Antriebs erreicht damit jeder volle Tank einfach (Kolonieschiff mit Hyperraum-Antrieb: 115 von 120 Ticks).
+  Ausnahme ist die gemischte Flotte, weil das langsamste Schiff (Tempo 0,6) den kleinen Tank des Transporters länger belastet:
+  Ohne Fracht schafft sie weniger als vor T-333. Die Fracht der Transporter gleicht das aus
 - **Route über Zwischenstopps** (T-307): Liegt das Ziel außer Reichweite, plant das Spiel eine Route über eigene Planeten. An jedem Stopp
   wird getankt, was die nächste Etappe braucht. Fehlt dort Vorrat und deckt die Fracht ihn nicht, wartet die Flotte, statt abzulehnen. Kolonieschiffe prüfen das vorher und fliegen nur über versorgte Stopps ([Kolonisation](#kolonisation-t-014)). Details und Abbruch:
   [Zwischenstopps](fleets.md#zwischenstopps-t-307)
@@ -201,14 +211,15 @@ Transporter in der Flotte verlängern die Reichweite mit ihrer Fracht, nicht abe
 - **Alte Spielstände:** Schiffe im Flug mit leerem Tank kommen an, eine Bergung mit
   leerem Tank endet. Die Spalte `supply_capacity` wird nicht mehr gelesen.
   Beim ersten Laden seit T-295 bekommen Schiffe an fremden und freien Planeten und auf dem Flug dorthin einmalig so viel in den Tank,
-  dass sie heimkommen, notfalls über seine Größe hinaus (`DemoSession`, `StockLedger::grantTank()`)
+  dass sie heimkommen, notfalls über seine Größe hinaus (`DemoSession`, `StockLedger::grantTank()`). T-333 wiederholt
+  das einmal für die längeren Wege zum Rand
 
 ### Heimweg
 
 Damit sich kein Schiff selbst festsetzt, zählt überall, wo es nicht tanken kann, der Heimweg mit (`FlightPlanner::suppliesHome()`:
-kürzester Flug zu einem eigenen Planeten, mit dem Tempo der Flotte):
+kürzester Flug zu einem eigenen Planeten, mit dem Tempo der Flotte; das gilt auch am [Rand](fleets.md#abschnitte-und-systemrand-t-333)):
 
-- **Flug** zu einem fremden oder freien Planeten: Tank, Bestand und Fracht der Transporter müssen Hinflug und Heimweg decken. Was
+- **Flug** zu einem fremden oder freien Planeten oder zu einem Rand: Tank, Bestand und Fracht der Transporter müssen Hinflug und Heimweg decken. Was
   über den Tank eines Schiffs hinausgeht, muss die Fracht tragen. Gilt auch für Routen und für den Weiterflug von dort
 - **Bergen** dort: Start nur mit Heimweg plus 1 Tick, die Arbeit endet, wenn nur noch der Heimweg im Tank ist
 - Ein Flug zu einem eigenen Planeten braucht nur den Hinflug. Fehlt dort etwas, kann ein anderes Schiff es bringen
@@ -305,14 +316,14 @@ bei Ankunft.
   ([Regeln](fleets.md#versorgung-durch-transporter-t-328)), zählt aber nicht als Vorrat oder Baumaterial der Kolonie. Das Tempo
   richtet sich nach dem langsamsten Schiff: Kolonieschiff 0,7, klein 1,2, mittel 0,9, groß 0,6 (bremst die Flotte)
 - Ziel frei und noch nicht Ziel eines eigenen Kolonieflugs. Planeten-Limit: Kolonieschiffe auf dem Hinweg zählen mit
-- Anderes System nur mit `ftl_hyperdrive`. Liegt das Ziel außer [Sprungweite](#antriebe-t-295), plant das Spiel eine einfache Route
+- Anderes System nur mit `ftl_hyperdrive`. Liegt das Ziel außer Reichweite oder ohne [Sprungkette](#antriebe-t-295), plant das Spiel eine einfache Route
   über eigene Planeten als Stopps (T-307, `FlightRouter`, ohne Rückweg). Ob das Ziel erkundet ist, prüft der Command nicht: Die
   Web-Seite [Galaxie](demo.md#web-galaxie-t-316) lässt nur sichtbare Planeten zu, die Konsole nicht
 - Route über Stopps nur, wenn an jedem Stopp Tank, Bestand und Fracht der Begleiter jetzt reichen (T-317, T-328, `FlightRouter::suppliedRoute()`, [Regel](fleets.md#kolonieschiffe-versorgte-route-t-317)). Sonst Ablehnung mit `StopoverSuppliesMissingException`; die Meldung nennt Planet und fehlende Rohstoffe. Eine langsamere versorgte Route wird genommen, falls es sie gibt
 - Der Tank muss nur für die erste Etappe reichen (notfalls samt Fracht) und wird nur so weit gefüllt (`ShipTankService`, Start über
   `FleetRouteService::launch()`): der Rest ginge mit dem Schiff verloren. Getankt wird für alle Schiffe der Flotte
 - Es entsteht eine Flotte mit `Fleet.colonyFlight = OUTBOUND`
-- `preview()` liefert `ColonyFlightPreview` mit Flugzeit, Verbrauch, Stopps, Ablehnungsgrund und `provisions` (Vorräte und
+- `preview()` liefert `ColonyFlightPreview` mit Flugzeit, Verbrauch, `segments` (Abschnitte), Stopps, Ablehnungsgrund und `provisions` (Vorräte und
   Baumaterial je ResourceType-Wert, Menge an Bord beim Start) mit denselben Prüfungen, ohne etwas zu ändern, samt `cargoUse`
   (Anteil aus der Fracht). Konsole und Web-Galaxie-Seite zeigen es an
 
@@ -357,8 +368,8 @@ Flotte im Hafen (die Begleiter kehren mit um, ihre alte Flotte entsteht nicht ne
 Verbraucht ist nur, was Tanks und Fracht für den Flug hergaben. Kommen zwei Schiffe zum selben Ziel, gewinnt die frühere Ankunft.
 Auf einer Route mit Stopps endet der Abbruch am näheren eigenen Planeten, ein wartendes Kolonieschiff sofort (T-307, [Zwischenstopps](fleets.md#zwischenstopps-t-307)).
 
-**Kolonien als Tankpunkte:** Das Kolonieschiff kommt mit dem Hyperraum-Antrieb 2 Schritte weit. Weiter geht es über eigene Kolonien:
-die Route hält dort an, tankt und fliegt automatisch weiter (T-307). Begleiter verlängern nur die Reichweite des Tanks, nicht die 2 Schritte Sprungweite. Die Kolonie braucht dann selbst Vorräte, Material und
+**Kolonien als Tankpunkte:** Mit vollem Tank schafft das Kolonieschiff einfach mindestens 2 Schritte (Hyperraum-Antrieb). Weiter geht es über eigene Kolonien:
+die Route hält dort an, tankt und fliegt automatisch weiter (T-307). Begleiter verlängern die Reichweite mit ihrer Fracht, nicht die Weite eines Sprungs. Die Kolonie braucht dann selbst Vorräte, Material und
 Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorrat, startet das Schiff nicht (T-317). Wird der Vorrat während des Flugs knapp, sucht es eine andere versorgte Route und wartet nur, wenn keine mehr da ist.
 
 ## Domain-Exceptions
@@ -383,7 +394,8 @@ Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorr
 | `InvalidFleetCompositionException` | Kolonisation: Begleiter unbrauchbar (unbekannt, kein Transporter `NOT_A_TRANSPORT`, im Bau, nicht angedockt, fremd, anderer Planet; T-328) |
 | `ShipAlreadyBoundException` | Kolonisation: Kolonieschiff oder Begleiter ist in einer Handelsroute |
 | `ShipNotFoundException` / `ShipNotReadyException` / `ShipNotDockedException` | Ship-State |
-| `JumpRangeExceededException` | Ziel außerhalb der [Sprungweite](#antriebe-t-295) (T-295) |
+| `JumpRangeExceededException` | Keine Kette aus Sprüngen in [Sprungweite](#antriebe-t-295) zum Ziel (T-295, T-333) |
+| `FleetAtRimException` | Auflösen einer Flotte am Rand ([Fleets](fleets.md#abschnitte-und-systemrand-t-333), T-333) |
 | `MissingShipyardLevelException` | Combat-Schiff-Build unter dem nötigen Shipyard-Level (T-102) |
 | `ShipClassResearchNotMetException` | Combat-Mk-II/III-Build ohne `<family>_mk<n>` Research (T-102) |
 | `MissingCaptainException` | Combat-Build ohne IDLE-Captain (T-102 × T-104a) |

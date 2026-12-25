@@ -1,6 +1,6 @@
 Das Koloschiff ist ein [[Raumschiff]] und ermöglicht es einen [[Planet]]en zu besiedeln.
 
-Das Schiff fliegt wirklich hin. Im eigenen [[Sonnensystem]] dauert das mit dem ersten Antrieb etwa 43 Minuten, in andere Systeme gut 8,5 Stunden je Schritt. Bessere [[Antriebstechnologie]] verkürzt das. Für andere Systeme brauchst du den [[Hyperraum Antrieb]]. Flugzeit und Verbrauch stehen vor dem Start dabei, und falls der Flug nicht geht, auch der Grund. Die Kolonie entsteht bei der Ankunft.
+Das Schiff fliegt wirklich hin. Im eigenen [[Sonnensystem]] dauert das mit dem ersten Antrieb etwa 43 Minuten, in andere Systeme fliegt es erst zum Rand, springt (gut 8,5 Stunden je Schritt) und fliegt dann zum Planeten. Die beiden Wege am Rand dauern je nach Planet etwa 1,5 bis 6 Stunden, siehe [[Flotte]]. Bessere [[Antriebstechnologie]] verkürzt das. Für andere Systeme brauchst du den [[Hyperraum Antrieb]]. Flugzeit und Verbrauch stehen vor dem Start dabei, und falls der Flug nicht geht, auch der Grund. Die Kolonie entsteht bei der Ankunft.
 
 Die Besatzung und alle Passagiere verlassen dann ihren Heimatplaneten und werden zur ersten [[Bevölkerung]] der Kolonie. Das Schiff wird dabei verbraucht.
 
@@ -20,7 +20,7 @@ Nach der Gründung liegen die Begleiter mit ihrer restlichen Fracht an der neuen
 
 ## Weiter hinaus
 
-Mit dem Hyperraum Antrieb kommt das Schiff zwei Schritte weit, mit Warp vier, mit dem Sprungantrieb zehn. Zurück muss es nicht. Für weiter entfernte Systeme fliegt es von selbst über deine eigenen Planeten und tankt dort nach, siehe [[Flotte]]. Fehlt an einem Stopp der Route der Vorrat zum Tanken und reicht die Fracht der Begleiter nicht, startet das Schiff nicht. Begleiter helfen nur beim Vorrat, weiter springen kann das Schiff mit ihnen nicht. Die Meldung nennt Planet und fehlende Rohstoffe. Gibt es eine andere Route, deren Stopps genug haben, nimmt das Spiel die schnellste davon. Wird ein Stopp erst während des Flugs leer, sucht das Schiff ebenfalls eine andere Route; es wartet nur, wenn keine mehr da ist. Vorrat, der später entsteht, zählt beim Start nicht.
+Mit vollem Tank kommt das Schiff mit dem Hyperraum Antrieb mindestens zwei Schritte weit, mit Warp fünf, mit dem Sprungantrieb vierzehn. Zurück muss es nicht. Für weiter entfernte Systeme fliegt es von selbst über deine eigenen Planeten und tankt dort nach, siehe [[Flotte]]. Fehlt an einem Stopp der Route der Vorrat zum Tanken und reicht die Fracht der Begleiter nicht, startet das Schiff nicht. Begleiter helfen nur beim Vorrat, weiter je Sprung kommt das Schiff mit ihnen nicht. Die Meldung nennt Planet und fehlende Rohstoffe. Gibt es eine andere Route, deren Stopps genug haben, nimmt das Spiel die schnellste davon. Wird ein Stopp erst während des Flugs leer, sucht das Schiff ebenfalls eine andere Route; es wartet nur, wenn keine mehr da ist. Vorrat, der später entsteht, zählt beim Start nicht.
 
 Kolonieschiffe unterwegs belegen schon einen Platz in deinem Planeten-Limit.
 

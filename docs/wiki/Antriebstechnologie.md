@@ -1,4 +1,4 @@
-Jedes [[Raumschiff]] hat zwei Antriebe: einen für den Flug in einem [[Sonnensystem]] und einen für den Sprung zwischen Systemen. Es nutzt immer die besten, die du erforscht hast. Auch schon gebaute Schiffe werden sofort schneller.
+Jedes [[Raumschiff]] hat zwei Antriebe: einen für den Flug in einem [[Sonnensystem]] (auch zum und vom Rand) und einen für den Sprung von Rand zu Rand, siehe [[Flotte]]. Es nutzt immer die besten, die du erforscht hast. Auch schon gebaute Schiffe werden sofort schneller.
 
 ### Standardantriebe
 - [[Wasserstoff Antrieb]]: Grundtempo, ohne Forschung
@@ -15,7 +15,7 @@ Der Hyperraum Antrieb ist mit den Rohstoffen des Startplaneten erforschbar und �
 
 ## Sprungweite
 
-Die Schritte zählen ab dem letzten eigenen [[Planet]]en, von dem das Schiff gestartet ist. Weiter weg geht es mit einem Halt auf einer eigenen Kolonie. Nach Hause darfst du immer, egal wie weit es ist. Mit Warp und Sprungantrieb wächst auch der Tank jedes Schiffs, er reicht für den einfachen Weg bis an die Sprungweite. Hin und zurück ist er manchmal die engere Grenze, siehe [[Raumschiff]].
+Die Weite gilt je Sprung. Weiter entfernte Systeme erreicht eine Flotte in mehreren Sprüngen, solange die Vorräte reichen. Nach Hause darfst du immer, egal wie weit es ist. Mit Warp und Sprungantrieb wächst auch der Tank jedes Schiffs. Hin und zurück ist er oft die engere Grenze, siehe [[Raumschiff]].
 
 ## Effizienz
 
