@@ -273,4 +273,4 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [332-routenvorschlaege-zur-wahl.md](332-routenvorschlaege-zur-wahl.md) | Feature | None | None | Ready | None | Die Flugvorschau zeigt mehrere Routen; der Spieler wählt eine. |
 | [333-sternflug-endet-am-systemrand.md](333-sternflug-endet-am-systemrand.md) | Feature | None | None | Done | 328 | Sprünge gehen von Rand zu Rand; vom Rand zum Planeten fliegt man mit dem Systemantrieb. |
 | [334-aufgeklappte-bereiche-merken.md](334-aufgeklappte-bereiche-merken.md) | Feature | None | None | Done | None | Aufklapp-Bereiche bleiben nach Aktionen und Neuladen offen. |
-| [335-schiffe-auf-fremden-planeten-nicht-festsetzen.md](335-schiffe-auf-fremden-planeten-nicht-festsetzen.md) | Feature | None | None | Ready | None | Aufgelöste Flotten und entladene Vorräte auf fremden Planeten lassen Schiffe für immer festsitzen. |
+| [335-schiffe-auf-fremden-planeten-nicht-festsetzen.md](335-schiffe-auf-fremden-planeten-nicht-festsetzen.md) | Feature | None | None | In Progress | None | Aufgelöste Flotten und entladene Vorräte auf fremden Planeten lassen Schiffe für immer festsitzen. |
