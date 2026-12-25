@@ -268,3 +268,4 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [327-fracht-laden-und-entladen-im-web.md](327-fracht-laden-und-entladen-im-web.md) | Feature | None | None | Ready | None | Schiffe lassen sich auf der Schiffe-Seite beladen und entladen. |
 | [328-begleitschiffe-versorgen-die-flotte.md](328-begleitschiffe-versorgen-die-flotte.md) | Feature | None | None | Ready | None | Transporter in der Flotte versorgen die anderen Schiffe unterwegs aus ihrer Fracht. |
 | [329-kleiner-transporter-billiger-und-groesser.md](329-kleiner-transporter-billiger-und-groesser.md) | Feature | None | None | Ready | None | Kleiner Transporter: 80 Eisenbarren, 200 m³ Laderaum, Reichweite 96. |
+| [330-feste-spielszenarien-fuers-kolonie-huepfen.md](330-feste-spielszenarien-fuers-kolonie-huepfen.md) | Feature | None | None | Blocked | 328 | Wiederholbare Szenarien: Hüpfen mit Zwischenstopps, mit Transporter-Begleitung, manuell mit Nachtanken. |
