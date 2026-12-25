@@ -1,0 +1,77 @@
+---
+title: "Web-Seite Forschung mit Warteschlange"
+date: 2026-12-25
+description: "Forschen und vormerken geht im Browser wie in der Konsole."
+---
+
+# 314 — Web-Seite Forschung mit Warteschlange
+
+## Type, Epic, Domain
+
+- **Type**: Feature
+- **Epic**: None
+- **Domain**: frontend
+- **Blocked By**: None
+- **Dev Model**: sonnet
+
+## Summary
+
+Forschen und vormerken geht im Browser wie in der Konsole.
+
+## Context
+
+Im Web gibt es bisher Planetenansicht, Bauen, Ausbauen, Abbrechen und Vorspulen
+([Demo](../../development/reference/demo.md#web-startseite-t-034-t-045)). Vom User am 2026-12-25 gewünscht.
+
+## Decisions
+
+### Aufbau (2026-12-25, PO)
+
+Eigene Seite mit gemeinsamer Navigation (Status, Forschung, Schiffe, Galaxie; ein Partial im Layout, Einträge
+nur für gebaute Seiten). Regeln der [Frontend-Guideline](../../development/frontend-guideline.md): Formulare
+mit POST, CSRF und Redirect 303, dieselben Commands wie die Konsole, keine Spielregel im Template.
+
+### Dev-Modell (2026-12-25)
+
+sonnet: Muster der vorhandenen Web-Aktionen.
+
+## Open Questions
+
+Keine
+
+## Acceptance Criteria
+
+- [ ] `GET /research` zeigt je Forschung Name, Stufe, Kosten, Dauer und Zustand (möglich, gesperrt mit Grund als Text, läuft mit Restzeit, vorgemerkt), mit denselben Werten wie die Konsole (WebTest).
+- [ ] "Forschen" startet die Forschung, "Vormerken" reiht sie ein, "Entfernen" nimmt eine Vormerkung heraus, jeweils über die Commands der Konsole (WebTest, Zustand per Repository).
+- [ ] Ablehnungen (fehlende Rohstoffe, Sperre, falsches CSRF-Token) zeigen Meldung bzw. 403 und ändern nichts (WebTest).
+- [ ] Die Navigation führt zwischen Status und Forschung; bei 360 px rollt die Seite nicht seitlich (Tabellen in `overflow-x-auto`).
+- [ ] `demo.md` beschreibt Seite und Routen.
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+| Forschungs-Abbruch, neue Forschungen | spätere Tickets |
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+| neuer `WebTestCase` je Seite | ACs oben |
+
+## Fixtures Needed
+
+None
+
+## Status
+
+`Ready`
+
+## Progress Log
+
+- 2026-12-25 05:27 · created as Draft
+- 2026-12-25 05:27 · Draft → Ready · vom User gewünscht

@@ -1,0 +1,78 @@
+---
+title: "Web-Seite Galaxie mit Kolonisieren"
+date: 2026-12-25
+description: "Systeme ansehen und Planeten kolonisieren geht im Browser."
+---
+
+# 316 — Web-Seite Galaxie mit Kolonisieren
+
+## Type, Epic, Domain
+
+- **Type**: Feature
+- **Epic**: None
+- **Domain**: frontend
+- **Blocked By**: None
+- **Dev Model**: opus
+
+## Summary
+
+Systeme ansehen und Planeten kolonisieren geht im Browser.
+
+## Context
+
+Im Web gibt es bisher Planetenansicht, Bauen, Ausbauen, Abbrechen und Vorspulen
+([Demo](../../development/reference/demo.md#web-startseite-t-034-t-045)). Vom User am 2026-12-25 gewünscht.
+
+## Decisions
+
+### Aufbau (2026-12-25, PO)
+
+Eigene Seite mit gemeinsamer Navigation (Status, Forschung, Schiffe, Galaxie; ein Partial im Layout, Einträge
+nur für gebaute Seiten). Regeln der [Frontend-Guideline](../../development/frontend-guideline.md): Formulare
+mit POST, CSRF und Redirect 303, dieselben Commands wie die Konsole, keine Spielregel im Template.
+
+### Dev-Modell (2026-12-25)
+
+opus: Zustände über Flug, Stopps und Kolonisation, viele Randfälle.
+
+## Open Questions
+
+Keine
+
+## Acceptance Criteria
+
+- [ ] `GET /galaxy` zeigt die Systeme mit Entfernung vom Heimatsystem und ihre Planeten (Typ, Größe, frei oder eigen), mit derselben Sichtbarkeit wie die Konsole (WebTest).
+- [ ] Mit einem verfügbaren Kolonieschiff lässt sich ein freier Planet wählen; die Vorschau nennt Dauer, Stopps und Vorräte ohne Zustandsänderung, die Bestätigung startet den Flug (WebTest).
+- [ ] Laufende Kolonieflüge zeigen Restzeit bzw. Wartegrund und lassen sich abbrechen (WebTest).
+- [ ] Ohne Kolonieschiff oder bei Ablehnung steht der Grund als Text, nichts ändert sich; falsches CSRF-Token ergibt 403 (WebTest).
+- [ ] Eine gegründete Kolonie erscheint auf der Statusseite (WebTest).
+- [ ] Bei 360 px rollt die Seite nicht seitlich; `demo.md` beschreibt Seite und Routen.
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+| grafische Karte, Sonden und Erkundung | spätere Tickets |
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+| neuer `WebTestCase` je Seite | ACs oben |
+
+## Fixtures Needed
+
+None
+
+## Status
+
+`Ready`
+
+## Progress Log
+
+- 2026-12-25 05:27 · created as Draft
+- 2026-12-25 05:27 · Draft → Ready · vom User gewünscht
