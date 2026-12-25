@@ -79,7 +79,7 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -87,6 +87,7 @@ None
 - 2026-12-25 · po · gap · Ticket übersah, dass Abriss-Abschluss und Einwohnergrenze erst beim Tick wirken.
 - 2026-12-25 · dev · fit · right: eine Formel, zwei Testdateien
 - 2026-12-25 · doc · fit · easy: Textstellen und Tabellenspalte
+- 2026-12-25 · tester · fit · right: eine Formel, Fixtures für AC4/AC5
 
 ## Progress Log
 
@@ -95,3 +96,5 @@ None
 - 2026-12-25 05:17 · base 6606bf5
 - 2026-12-25 05:17 · Ready → In Progress · delivery started
 - 2026-12-25 05:20 · dev done: min(base/30*3^n, base*2^n); 1384 green
+- 2026-12-25 05:22 · tests: AC1-5 in ShortEarlyBuildDurationTest, 1403 green; AC6 docs committed
+- 2026-12-25 05:22 · In Progress → In QA
