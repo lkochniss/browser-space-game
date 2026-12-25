@@ -51,6 +51,7 @@ Keine
 - [ ] Entladen auf einem nicht eigenen Planeten wird vom Command abgelehnt und ändert nichts (Test).
 - [ ] Auf eigenen Planeten funktionieren Auflösen und Entladen wie bisher (Test).
 - [ ] Jeder weitere Weg zu einem Schiff ohne Flotte auf nicht eigenem Planeten ist geprüft und gesperrt oder im Ticket begründet.
+- [ ] Eine Handelsroute entlädt nur, wenn das Schiff wirklich am Ziel liegt, auch nachdem der Spieler die Flotte woandershin geschickt hat (Test).
 - [ ] `fleets.md` und Wiki nennen die Regel.
 
 ## Manual Verification

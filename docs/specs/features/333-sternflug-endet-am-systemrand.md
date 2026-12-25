@@ -57,6 +57,12 @@ Gemessen: Jedes Schiff allein erreicht mit vollem Tank jede Sprungweite einfach;
 Eine gemischte Flotte aus kleinem und großem Transporter kommt ohne Fracht weniger weit (Hyperraum 1 statt 2,
 Warp 2 bis 3 statt 4, Sprungantrieb 9 bis 10 statt 10). Angenommen: Der große Transporter versorgt aus der Fracht.
 
+### Flüge etwa sechsmal schneller (2026-12-25, User)
+
+"So nicht spielbar". Das Kolonieschiff braucht mit dem Start-Antrieb ins Nachbarsystem etwa 2 Stunden (8 Ticks,
+Heimat zu Bahn 4), alle anderen Flüge entsprechend weniger, auch innerhalb eines Systems. Vorräte je Strecke und
+damit Reichweite und Tanks bleiben gleich. Ersetzt die Dauer "4 bis 16 Ticks" und "Flüge im System unverändert".
+
 ## Open Questions
 
 Keine
@@ -101,6 +107,8 @@ Ein System mit innerem und äußerem Planeten
 - 2026-12-25 · dev · fit · hard: Routen, Vorräte, Abbruch, Handel, Spielstände, Web, Konsole
 - 2026-12-25 · doc · fit · right: Tabellen nachgerechnet
 - 2026-12-25 · doc · gap · Gemischte Flotte mit großem Transporter erreicht ohne Fracht weniger Weite (AC6-Abweichung im Ticket begründet).
+- 2026-12-25 · tester · fit · right: Zufallsläufe gegen Sackgassen
+- 2026-12-25 · tester · aha · Geseedete Zufallsläufe (RimTravelTest::seeds, waysHome) prüfen 'nie festsitzend'; für 335 und neue Flottenmechanik wiederverwendbar.
 
 ## Progress Log
 
