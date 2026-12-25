@@ -39,6 +39,7 @@ readonly class GalaxyOverviewService
         private FleetRepository $fleets,
         private FleetOverviewService $fleetOverview,
         private ColonizePlanetCommandService $colonize,
+        private RefusalText $refusals,
         private ClockInterface $clock,
     ) {
     }
@@ -100,13 +101,13 @@ readonly class GalaxyOverviewService
         }
 
         return new ColonyPreview(
-            $preview->blocker !== null ? null : new FlightPreview(
+            $preview->cause !== null ? null : new FlightPreview(
                 DurationLabel::fromSeconds((int) $preview->durationSeconds),
                 (int) $preview->ticks,
                 (int) $preview->supplies,
                 array_map(ObjectLabel::planet(...), $preview->stops),
             ),
-            $preview->blocker,
+            $preview->cause === null ? null : $this->refusals->for($preview->cause),
             $provisions,
         );
     }

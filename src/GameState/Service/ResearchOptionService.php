@@ -37,6 +37,7 @@ readonly class ResearchOptionService
         private ResearchQueueService $queueService,
         private ActiveResearchRepository $activeResearch,
         private StorageShortfallService $shortfalls,
+        private RefusalText $refusals,
         private ClockInterface $clock,
     ) {
     }
@@ -50,8 +51,8 @@ readonly class ResearchOptionService
         $labLevel = $labs === [] ? 1 : max(array_column($labs, 'labLevel'));
 
         $queueBlocker = match (true) {
-            $labs === [] => (new ResearchLabMissingException())->getMessage(),
-            count($items) >= ResearchQueueService::PLACES => (new ResearchQueueFullException(ResearchQueueService::PLACES))->getMessage(),
+            $labs === [] => $this->refusals->for(new ResearchLabMissingException()),
+            count($items) >= ResearchQueueService::PLACES => $this->refusals->for(new ResearchQueueFullException(ResearchQueueService::PLACES)),
             default => null,
         };
 
@@ -65,8 +66,8 @@ readonly class ResearchOptionService
             $queue = $node->allowsLevel($nextQueued) ? $this->plan($player, $node, $nextQueued, $labLevel, $now) : null;
 
             $blocker = $start === null
-                ? (new MaxLevelReachedException($node->slug, (int) $node->maxLevel))->getMessage()
-                : $this->starter->findBlocker($player, $node->slug, null, [], $now)?->getMessage();
+                ? new MaxLevelReachedException($node->slug, (int) $node->maxLevel)
+                : $this->starter->findBlocker($player, $node->slug, null, [], $now);
 
             $queuedLevels = [];
             foreach ($items as $item) {
@@ -82,7 +83,7 @@ readonly class ResearchOptionService
                 $level,
                 $start,
                 $queue,
-                $blocker,
+                $blocker === null ? null : $this->refusals->for($blocker),
                 $queue === null ? null : $queueBlocker,
                 $running?->getTargetLevel(),
                 $running === null ? null : DurationLabel::fromSeconds(max(0, $running->getFinishedAt()->getTimestamp() - $now->getTimestamp())),
@@ -92,7 +93,11 @@ readonly class ResearchOptionService
 
         return new ResearchOverview(
             $options,
-            array_map(fn ($item): array => ['item' => $item, 'name' => $this->tree->get($item->nodeSlug)->name], $items),
+            array_map(fn ($item): array => [
+                'item' => $item,
+                'name' => $this->tree->get($item->nodeSlug)->name,
+                'blocker' => $item->cause === null ? null : $this->refusals->for($item->cause),
+            ], $items),
             ResearchQueueService::PLACES,
         );
     }

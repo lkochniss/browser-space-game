@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Common\Service\CsrfTokens;
 use App\Common\Service\DiscardChanges;
 use App\Demo\Service\DemoSession;
+use App\GameState\Service\RefusalText;
 use App\Resource\Service\StockLedger;
 use App\Tick\Service\TimeAdvanceService;
 use App\Tick\ValueObject\TimeAdvanceResult;
@@ -32,6 +33,7 @@ final class TimeController extends AbstractController
         private readonly TimeAdvanceService $timeAdvance,
         private readonly CsrfTokens $csrfTokens,
         private readonly DiscardChanges $discardChanges,
+        private readonly RefusalText $refusals,
         private readonly StockLedger $stock,
     ) {
     }
@@ -70,7 +72,7 @@ final class TimeController extends AbstractController
             }
         } catch (DomainException $e) {
             $this->discard();
-            $this->addFlash('error', $e->getMessage());
+            $this->addFlash('error', $this->refusals->for($e));
         } catch (Throwable $e) {
             $this->discard();
 

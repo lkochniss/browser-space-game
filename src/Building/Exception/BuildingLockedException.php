@@ -13,7 +13,7 @@ use DomainException;
  */
 class BuildingLockedException extends DomainException
 {
-    public function __construct(BuildingType $type, string $requiredSlug, int $requiredLevel)
+    public function __construct(public readonly BuildingType $type, public readonly string $requiredSlug, public readonly int $requiredLevel)
     {
         parent::__construct(sprintf(
             'Building %s ist gesperrt — erfordert Forschung "%s" auf Level %d.',

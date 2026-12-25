@@ -17,7 +17,7 @@ final class InsufficientShipSuppliesException extends DomainException
     public function __construct(
         public readonly array $missing,
         public readonly int $ticks,
-        bool $canRefuel,
+        public readonly bool $canRefuel,
         public readonly int $reserve = 0,
     ) {
         $parts = [];

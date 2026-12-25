@@ -111,7 +111,7 @@ final class ResearchPageTest extends WebTestCase
         $row = $this->row($crawler, 'astronomy');
         self::assertSame('locked', $row->attr('data-state'));
         self::assertSame(
-            'Gesperrt: Prerequisite für "astronomy" nicht erfüllt: Building hq L2.',
+            'Gesperrt: Astronomie braucht zuerst das Gebäude Hauptquartier auf Stufe 2.',
             $row->filter('[data-blocker]')->text(),
         );
         self::assertNotNull($row->filter('[data-start] button')->attr('disabled'));
@@ -171,7 +171,7 @@ final class ResearchPageTest extends WebTestCase
 
         $blocker = $this->page()->filter('[data-queue-entry="mining_efficiency"] [data-blocker]')->text();
 
-        self::assertStringStartsWith('wartet: Resource coal reicht nicht für Forschung: 50 benötigt, 0 verfügbar', $blocker);
+        self::assertStringStartsWith('wartet: Zu wenig Kohle für die Forschung: 50 nötig, 0 vorhanden', $blocker);
     }
 
     public function test_without_a_lab_every_research_is_locked_and_cannot_be_queued(): void
@@ -180,8 +180,8 @@ final class ResearchPageTest extends WebTestCase
 
         $row = $this->row($crawler, 'basic_mining');
         self::assertSame('locked', $row->attr('data-state'));
-        self::assertStringContainsString('RESEARCH_LAB', $row->filter('[data-blocker]')->text());
-        self::assertStringContainsString('RESEARCH_LAB', $row->filter('[data-queue-blocker]')->text());
+        self::assertStringContainsString('Forschungslabor', $row->filter('[data-blocker]')->text());
+        self::assertStringContainsString('Forschungslabor', $row->filter('[data-queue-blocker]')->text());
         self::assertNotNull($row->filter('[data-enqueue] button')->attr('disabled'));
     }
 
@@ -268,7 +268,7 @@ final class ResearchPageTest extends WebTestCase
         $this->assertRejected(
             '/research/start',
             'basic_mining',
-            'Resource iron_ore reicht nicht für Forschung: 100 benötigt, 99 verfügbar',
+            'Zu wenig Eisenerz für die Forschung: 100 nötig, 99 vorhanden',
         );
     }
 
@@ -287,7 +287,7 @@ final class ResearchPageTest extends WebTestCase
         $this->addLab(1);
         $this->research('basic_mining', 1);
 
-        $this->assertRejected('/research/start', 'astronomy', 'nicht erfüllt: Building hq L2');
+        $this->assertRejected('/research/start', 'astronomy', 'braucht zuerst das Gebäude Hauptquartier auf Stufe 2');
     }
 
     public function test_start_while_another_research_runs_is_rejected(): void
@@ -296,7 +296,7 @@ final class ResearchPageTest extends WebTestCase
         $this->research('basic_mining', 1);
         $this->running('metallurgy', 1, 480);
 
-        $this->assertRejected('/research/start', 'mining_efficiency', 'Player forscht bereits an "metallurgy"');
+        $this->assertRejected('/research/start', 'mining_efficiency', 'Es läuft schon die Forschung Metallurgie');
     }
 
     /** @return iterable<string, array{string}> */
@@ -312,12 +312,12 @@ final class ResearchPageTest extends WebTestCase
         $this->addLab(1);
         $this->research('basic_mining', 1);
 
-        $this->assertRejected($url, 'basic_mining', 'bereits auf Max-Level 1');
+        $this->assertRejected($url, 'basic_mining', 'schon auf der höchsten Stufe 1');
     }
 
     public function test_queue_without_a_lab_is_rejected(): void
     {
-        $this->assertRejected('/research/queue', 'basic_mining', 'mindestens ein fertiges RESEARCH_LAB');
+        $this->assertRejected('/research/queue', 'basic_mining', 'fehlt ein fertiges Forschungslabor');
     }
 
     public function test_full_queue_is_rejected_and_the_buttons_are_disabled(): void

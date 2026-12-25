@@ -48,7 +48,7 @@ final class BuildingActionTest extends WebTestCase
             );
         }
         self::assertStringContainsString('50 Eisenerz, 5 Bevölkerung', $crawler->filter('[data-option="iron_mine"] [data-cost]')->text());
-        self::assertStringContainsString('unique', $crawler->filter('[data-option="hq"] [data-blocker]')->text());
+        self::assertStringContainsString('nur einmal', $crawler->filter('[data-option="hq"] [data-blocker]')->text());
         self::assertGreaterThan(0, $crawler->filter('[data-option="depot"] select[name="storage_kind"]')->count());
     }
 
@@ -90,7 +90,7 @@ final class BuildingActionTest extends WebTestCase
         $this->planet()->getResource(ResourceType::IRON_ORE)->setAmount(1);
         $this->flush();
 
-        $this->assertRejected($token, BuildingType::IRON_MINE, 'Insufficient iron_ore');
+        $this->assertRejected($token, BuildingType::IRON_MINE, 'Zu wenig Eisenerz: 50 nötig, 1 vorhanden.');
     }
 
     public function test_full_queue_shows_message_and_changes_nothing(): void
@@ -102,18 +102,18 @@ final class BuildingActionTest extends WebTestCase
         }
         $this->client->request('GET', '/');
 
-        $this->assertRejected($token, BuildingType::IRON_MINE, 'Bau-Queue voll');
+        $this->assertRejected($token, BuildingType::IRON_MINE, 'Die Bau-Warteschlange ist voll');
     }
 
     public function test_locked_building_shows_message_and_changes_nothing(): void
     {
         $token = $this->token();
         $blocked = $this->client->getCrawler()->filter('[data-option]')->reduce(
-            static fn (Crawler $option): bool => str_contains($option->filter('[data-blocker]')->text(''), 'gesperrt'),
+            static fn (Crawler $option): bool => str_contains($option->filter('[data-blocker]')->text(''), 'braucht die Forschung'),
         );
         self::assertGreaterThan(0, $blocked->count());
 
-        $this->assertRejected($token, BuildingType::from((string) $blocked->first()->attr('data-option')), 'gesperrt');
+        $this->assertRejected($token, BuildingType::from((string) $blocked->first()->attr('data-option')), 'braucht die Forschung');
     }
 
     public function test_storage_limit_hint_is_shown_at_the_option_and_after_a_rejection(): void

@@ -18,6 +18,7 @@ use App\Fleet\Repository\FleetRepository;
 use App\Fleet\Service\MoveFleetCommandService;
 use App\Fleet\ValueObject\FleetId;
 use App\GameState\Service\FleetOverviewService;
+use App\GameState\Service\RefusalText;
 use App\GameState\Service\ShipOptionService;
 use App\GameState\ValueObject\DurationLabel;
 use App\GameState\ValueObject\ObjectLabel;
@@ -52,6 +53,7 @@ final class FleetController extends AbstractController
         private readonly CommandBusInterface $bus,
         private readonly CsrfTokens $csrfTokens,
         private readonly DiscardChanges $discardChanges,
+        private readonly RefusalText $refusals,
         private readonly FleetOverviewService $overview,
         private readonly ShipOptionService $shipOptions,
         private readonly MoveFleetCommandService $movement,
@@ -125,7 +127,7 @@ final class FleetController extends AbstractController
         try {
             $preview = $this->overview->flightPreview($this->movement->preview($fleet->getId(), $target->getId()));
         } catch (DomainException $e) {
-            $error = $e->getMessage();
+            $error = $this->refusals->for($e);
         }
 
         return $this->render('fleet/flight.html.twig', [
@@ -204,7 +206,7 @@ final class FleetController extends AbstractController
             // Vor dem Verwerfen: die Hinweise brauchen den noch geladenen Planeten.
             $lines = $hints === null ? [] : $hints($e);
             $this->discardChanges->__invoke();
-            $this->addFlash('error', implode(' ', [$e->getMessage(), ...$lines]));
+            $this->addFlash('error', implode(' ', [$this->refusals->for($e), ...$lines]));
         } catch (Throwable $e) {
             $this->discardChanges->__invoke();
 

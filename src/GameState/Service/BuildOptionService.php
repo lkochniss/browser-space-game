@@ -28,6 +28,7 @@ readonly class BuildOptionService
         private UpgradeBuildingCommandService $upgradeService,
         private BuildingCostConfig $costConfig,
         private StorageShortfallService $shortfalls,
+        private RefusalText $refusals,
         private ClockInterface $clock,
     ) {
     }
@@ -91,7 +92,7 @@ readonly class BuildOptionService
             $resources,
             $cost->populationCost,
             $duration,
-            $blocker?->getMessage(),
+            $blocker === null ? null : $this->refusals->for($blocker),
             $this->storageHints($planet, $cost, $now),
         );
     }

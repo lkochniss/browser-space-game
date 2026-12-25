@@ -154,7 +154,7 @@ readonly class ResearchQueueService
             $blocker = $idle && $items === []
                 ? $this->starter->findBlocker($player, $slug, $entry->getPrimaryPlanetId(), $entry->getBoosterPlanetIds(), $this->clock->now())
                 : null;
-            $items[] = new ResearchQueueItem($entry->getId(), $slug, $levels[$slug], $blocker?->getMessage());
+            $items[] = new ResearchQueueItem($entry->getId(), $slug, $levels[$slug], $blocker?->getMessage(), $blocker);
         }
 
         return $items;

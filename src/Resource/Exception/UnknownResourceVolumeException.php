@@ -16,7 +16,7 @@ use DomainException;
  */
 class UnknownResourceVolumeException extends DomainException
 {
-    public function __construct(ResourceType $type)
+    public function __construct(public readonly ResourceType $type)
     {
         parent::__construct(sprintf(
             'Kein Volume-Multiplier registriert für ResourceType "%s". Ergänze ResourceVolumeConfig::MULTIPLIERS.',

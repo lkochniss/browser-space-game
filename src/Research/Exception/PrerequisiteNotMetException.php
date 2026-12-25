@@ -9,7 +9,7 @@ use DomainException;
 
 class PrerequisiteNotMetException extends DomainException
 {
-    public function __construct(string $nodeSlug, ResearchPrerequisite $missing)
+    public function __construct(public readonly string $nodeSlug, public readonly ResearchPrerequisite $missing)
     {
         parent::__construct(sprintf(
             'Prerequisite für "%s" nicht erfüllt: %s.',

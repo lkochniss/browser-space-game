@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Planet\ValueObject;
 
 use App\Planet\Model\Planet;
+use DomainException;
 
 /**
  * T-294: Was ein Kolonieflug vor dem Start zeigt.
@@ -17,6 +18,7 @@ final readonly class ColonyFlightPreview
      * @param string|null $blocker         warum der Flug nicht starten kann, NULL wenn er kann
      * @param list<Planet> $stops          T-307: eigene Planeten, die das Schiff unterwegs anfliegt
      * @param array<string, int> $provisions T-316: Vorräte und Baumaterial für die Kolonie, ResourceType-Wert => Menge an Bord beim Start
+     * @param DomainException|null $cause T-324: der Grund aus $blocker mit seinen Daten
      */
     public function __construct(
         public ?int $durationSeconds,
@@ -25,6 +27,7 @@ final readonly class ColonyFlightPreview
         public ?string $blocker,
         public array $stops = [],
         public array $provisions = [],
+        public ?DomainException $cause = null,
     ) {
     }
 }

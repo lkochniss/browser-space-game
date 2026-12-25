@@ -9,6 +9,7 @@ use App\Common\Interface\CommandBusInterface;
 use App\Common\Service\CsrfTokens;
 use App\Common\Service\DiscardChanges;
 use App\Demo\Service\DemoSession;
+use App\GameState\Service\RefusalText;
 use App\GameState\Service\ResearchOptionService;
 use App\Player\Model\Player;
 use App\Research\Command\QueueResearchCommand;
@@ -39,6 +40,7 @@ final class ResearchController extends AbstractController
         private readonly CommandBusInterface $bus,
         private readonly CsrfTokens $csrfTokens,
         private readonly DiscardChanges $discardChanges,
+        private readonly RefusalText $refusals,
         private readonly ResearchTree $tree,
         private readonly ResearchOptionService $researchOptions,
         private readonly ClockInterface $clock,
@@ -112,7 +114,7 @@ final class ResearchController extends AbstractController
                 ? $this->researchOptions->storageHints($player, $cost, $this->clock->now())
                 : [];
             $this->discardChanges->__invoke();
-            $this->addFlash('error', implode(' ', [$e->getMessage(), ...$hints]));
+            $this->addFlash('error', implode(' ', [$this->refusals->for($e), ...$hints]));
         } catch (Throwable $e) {
             $this->discardChanges->__invoke();
 

@@ -1,0 +1,380 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\GameState\Service;
+
+use App\Battle\Exception as Battle;
+use App\Building\Exception as Building;
+use App\Building\ValueObject\BuildingId;
+use App\Building\ValueObject\BuildingType;
+use App\Common\Exception\InvalidTimeAdvanceException;
+use App\Crew\Exception as Crew;
+use App\Faction\Exception\HostileFactionRepLockedException;
+use App\Fleet\Exception as Fleet;
+use App\Fleet\ValueObject\FleetId;
+use App\Fleet\ValueObject\FleetRefusal;
+use App\GameState\Service\RefusalText;
+use App\GameState\ValueObject\ObjectLabel;
+use App\Planet\Exception as Planet;
+use App\Planet\ValueObject\PlanetId;
+use App\Player\Exception as Player;
+use App\Player\ValueObject\PlayerId;
+use App\POI\Exception\StationConstructionDeprecatedException;
+use App\Probe\Exception as Probe;
+use App\Research\Exception as Research;
+use App\Research\Model\Prerequisite\BuildingLevelPrerequisite;
+use App\Research\Model\Prerequisite\ResearchLevelPrerequisite;
+use App\Research\Service\ResearchTree;
+use App\Research\ValueObject\ResearchId;
+use App\Resource\Exception as Stock;
+use App\Resource\ValueObject\ResourceType;
+use App\Ship\Exception as Ship;
+use App\Ship\Model\Ship as ShipModel;
+use App\Ship\ValueObject\PropulsionType;
+use App\Ship\ValueObject\ShipId;
+use App\Ship\ValueObject\ShipType;
+use App\SolarSystem\Model\SolarSystem;
+use App\SolarSystem\ValueObject\SolarSystemId;
+use App\Tests\Integration\IntegrationTestCase;
+use App\Tick\Exception\TickAlreadyProcessedException;
+use App\Trade\Exception as Trade;
+use DomainException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use ReflectionClass;
+
+/**
+ * T-324: Jede Ablehnung, die das Web erreichen kann, hat einen deutschen Text mit lesbaren Namen.
+ */
+final class RefusalTextTest extends IntegrationTestCase
+{
+    private const LOAD_CARGO = 'src/Ship/Service/LoadCargoCommandService.php';
+
+    /**
+     * Exceptions, die keine Web-Aktion und keine Web-Seite erreicht, mit allen Dateien, die sie werfen. Wirft sie eine weitere
+     * Datei oder bekommt das Web die Aktion, gehört ein Text in `RefusalText` und der Eintrag hier weg.
+     *
+     * @var array<class-string, list<string>>
+     */
+    private const NOT_IN_THE_WEB = [
+        Battle\InvalidBattleTargetException::class => ['src/Battle/Service/StartBattleCommandService.php'],
+        Building\BuildingNotDamagedException::class => ['src/Building/Service/RepairBuildingCommandService.php'],
+        Building\BuildingNotDemolishableException::class => ['src/Building/Service/DemolishBuildingCommandService.php'],
+        Building\RepairCooldownActiveException::class => ['src/Building/Service/RepairBuildingCommandService.php'],
+        Crew\BoostCooldownActiveException::class => ['src/Crew/Service/BoostCrewCommandService.php'],
+        Crew\CrewCapReachedException::class => ['src/Crew/Service/StartCrewTrainingCommandService.php'],
+        Crew\CrewNotFoundException::class => [
+            'src/Crew/Command/AllocateSkillPointCommandHandler.php',
+            'src/Crew/Command/UnassignCrewCommandHandler.php',
+            'src/Crew/Service/AssignCrewCommandService.php',
+            'src/Crew/Service/BoostCrewCommandService.php',
+        ],
+        Crew\CrewNotIdleException::class => ['src/Crew/Service/AssignCrewCommandService.php'],
+        Crew\InsufficientSkillPointsException::class => ['src/Crew/Command/AllocateSkillPointCommandHandler.php'],
+        Crew\MissingAcademyException::class => ['src/Crew/Service/StartCrewTrainingCommandService.php'],
+        Crew\ShipAlreadyHasCaptainException::class => ['src/Crew/Service/AssignCrewCommandService.php'],
+        Crew\TierLockViolationException::class => ['src/Crew/Command/AllocateSkillPointCommandHandler.php'],
+        HostileFactionRepLockedException::class => ['src/Faction/Service/ReputationService.php'],
+        // Die Grenze setzt nur die Konsole, der Spielstart nutzt einen festen Wert.
+        Planet\InvalidStorageLimitException::class => ['src/Demo/Command/InteractiveDemoCommand.php', 'src/Planet/Model/Planet.php'],
+        Player\BackgroundAlreadySetException::class => ['src/Player/Model/Player.php'],
+        StationConstructionDeprecatedException::class => ['src/POI/Service/BuildSpaceStationCommandService.php'],
+        Probe\InsufficientResourcesException::class => ['src/Probe/Service/BuildProbeCommandService.php'],
+        Probe\MissingProbeLabException::class => ['src/Probe/Service/BuildProbeCommandService.php'],
+        Probe\PlanetNotFoundException::class => ['src/Probe/Service/BuildProbeCommandService.php'],
+        Stock\InsufficientPlayerResourcesException::class => ['src/Crew/Service/BoostCrewCommandService.php'],
+        Ship\CargoCapacityExceededException::class => ['src/Ship/Service/UnloadCargoCommandService.php'],
+        Ship\InsufficientCargoException::class => ['src/Ship/Service/UnloadCargoCommandService.php'],
+        Ship\InvalidSalvageTargetException::class => ['src/Ship/Service/StartSalvageCommandService.php'],
+        // Kampfschiffe baut das Web nicht, `FleetController` übergibt nie eine Klasse.
+        Ship\MissingCaptainException::class => ['src/Ship/Service/BuildShipCommandService.php'],
+        Ship\MissingShipyardLevelException::class => ['src/Ship/Service/BuildShipCommandService.php'],
+        Ship\ShipClassResearchNotMetException::class => ['src/Ship/Service/BuildShipCommandService.php'],
+        Ship\ShipBlueprintNotFoundException::class => ['src/Ship/Service/ShipBlueprintRegistry.php'],
+        Ship\NotASalvageShipException::class => ['src/Ship/Service/StartSalvageCommandService.php'],
+        Ship\NotATransportShipException::class => [],
+        Ship\PoiNotFoundException::class => ['src/Ship/Service/StartSalvageCommandService.php'],
+        Ship\SalvageTargetNotInSystemException::class => ['src/Ship/Service/StartSalvageCommandService.php'],
+        // Beim Vorspulen laden nur Handelsrouten, deren Fehler `TradeRouteProcessor` fängt.
+        Ship\ShipCargoOverflowException::class => ['src/Ship/Model/Ship.php', self::LOAD_CARGO],
+        Ship\ShipNotDockedException::class => [
+            self::LOAD_CARGO,
+            'src/Ship/Service/StartSalvageCommandService.php',
+            'src/Ship/Service/UnloadCargoCommandService.php',
+        ],
+        Ship\ShipNotFoundException::class => [
+            'src/Crew/Service/AssignCrewCommandService.php',
+            self::LOAD_CARGO,
+            'src/Ship/Service/StartSalvageCommandService.php',
+            'src/Ship/Service/StopSalvageCommandService.php',
+            'src/Ship/Service/UnloadCargoCommandService.php',
+        ],
+        Ship\ShipNotReadyException::class => [
+            self::LOAD_CARGO,
+            'src/Ship/Service/StartSalvageCommandService.php',
+            'src/Ship/Service/UnloadCargoCommandService.php',
+        ],
+        Trade\InvalidTradeRouteException::class => ['src/Trade/Service/CreateTradeRouteCommandService.php'],
+        Trade\TradeRouteNotFoundException::class => [
+            'src/Trade/Command/CancelRouteCommandHandler.php',
+            'src/Trade/Command/PauseRouteCommandHandler.php',
+            'src/Trade/Command/ResumeRouteCommandHandler.php',
+        ],
+        // Ohne eigene Klasse geworfen: hat nie einen Text.
+        DomainException::class => ['src/Battle/Service/StartBattleCommandService.php', 'src/Trade/Service/CreateTradeRouteCommandService.php'],
+    ];
+
+    public function test_every_domain_exception_has_a_text_or_never_reaches_the_web(): void
+    {
+        $covered = array_map(static fn (array $case): string => $case[0]::class, $this->cases());
+        $classes = self::domainExceptions();
+        self::assertGreaterThan(60, count($classes));
+
+        self::assertSame(
+            [],
+            array_values(array_diff($classes, $covered, array_keys(self::NOT_IN_THE_WEB))),
+            'Neue Domain-Exception: Text in RefusalText ergänzen und hier einen Fall in cases().',
+        );
+        self::assertSame([], array_values(array_intersect($covered, array_keys(self::NOT_IN_THE_WEB))));
+    }
+
+    public function test_exceptions_without_a_text_are_thrown_only_where_the_web_does_not_go(): void
+    {
+        $throwers = self::throwers();
+        foreach (self::NOT_IN_THE_WEB as $class => $files) {
+            self::assertSame($files, $throwers[$class] ?? [], $class . ': erreicht das Web sie jetzt? Dann braucht sie einen Text.');
+        }
+    }
+
+    public function test_texts_are_german_with_readable_names_and_the_same_numbers(): void
+    {
+        $texts = self::getContainer()->get(RefusalText::class);
+        foreach ($this->cases() as [$exception, $expected]) {
+            $text = $texts->for($exception);
+
+            self::assertSame($expected, $text, $exception::class);
+            self::assertNoInternalNames($text);
+        }
+    }
+
+    public function test_every_prerequisite_of_the_tree_is_named(): void
+    {
+        $texts = self::getContainer()->get(RefusalText::class);
+        foreach (self::getContainer()->get(ResearchTree::class)->all() as $node) {
+            foreach ($node->prerequisites as $missing) {
+                $text = $texts->for(new Research\PrerequisiteNotMetException($node->slug, $missing));
+
+                self::assertMatchesRegularExpression('/braucht zuerst (das Gebäude|die Forschung) .+ auf Stufe \d+\.$/', $text);
+                self::assertStringNotContainsString('Unbekannte Forschung', $text);
+                self::assertNoInternalNames($text);
+            }
+        }
+    }
+
+    public function test_an_exception_without_a_text_hides_its_message(): void
+    {
+        self::assertSame(RefusalText::FALLBACK, self::getContainer()->get(RefusalText::class)->for(new DomainException('iron_bar')));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function internalNames(): iterable
+    {
+        yield 'UUID' => ['Planet 26eca819-0000-4000-8000-000000000001 fehlt'];
+        yield 'Rohstoff' => ['Zu wenig iron_bar: 5'];
+        yield 'Rohstoff ohne Unterstrich' => ['Es fehlt: 5 water'];
+        yield 'Gebäude' => ['braucht hq L2'];
+        yield 'Konstante' => ['kein fertiges RESEARCH_LAB'];
+        yield 'Konstante ohne Unterstrich' => ['needs a finished SHIPYARD'];
+    }
+
+    #[DataProvider('internalNames')]
+    public function test_the_check_recognizes_internal_names(string $text): void
+    {
+        self::assertNotSame([], self::internalNamesIn($text));
+    }
+
+    /**
+     * Mindestens ein Fall je Exception mit Text, dazu jede Variante.
+     *
+     * @return list<array{DomainException, string}>
+     */
+    private function cases(): array
+    {
+        $system = SolarSystem::generate(SolarSystemId::generate());
+        $planet = \App\Planet\Model\Planet::generatePlanet(PlanetId::generate());
+        $system->addPlanet($planet);
+        $ship = new ShipModel(ShipId::generate(), ShipType::COLONY_SHIP, 0);
+        $ship->setPlanet($planet);
+        foreach ([$system, $planet, $ship] as $entity) {
+            $this->em->persist($entity);
+        }
+        $this->em->flush();
+
+        $planetId = $planet->getId();
+        $shipId = $ship->getId();
+        $on = ObjectLabel::planet($planet);
+        $name = ObjectLabel::ship($ship);
+        self::assertStringStartsWith('Kolonieschiff #', $name);
+        $building = BuildingId::generate();
+        $fleet = FleetId::generate();
+        $missing = ['water' => 3, 'oxygen' => 1];
+
+        return [
+            [new Building\InsufficientResourcesException(ResourceType::IRON_ORE, 50, 1), 'Zu wenig Eisenerz: 50 nötig, 1 vorhanden.'],
+            [new Building\InsufficientPopulationException(5, 2), 'Zu wenig freie Bevölkerung: 5 nötig, 2 frei.'],
+            [new Building\BuildingLockedException(BuildingType::SHIPYARD, 'shipbuilding', 1), 'Raumwerft braucht die Forschung Schiffbau auf Stufe 1.'],
+            [new Building\BuildingAlreadyExistsException(BuildingType::HQ), 'Hauptquartier gibt es auf jedem Planeten nur einmal. Bau das vorhandene Gebäude aus.'],
+            [new Building\PlanetSlotsFullException(9, 10, 2), 'Zu wenig Bauplätze: 9 von 10 belegt, der Bau braucht 2. Bau vorhandene Gebäude aus oder besiedle einen größeren Planeten.'],
+            [new Building\BuildQueueFullException(4, 3), 'Die Bau-Warteschlange ist voll: 4 von 3 Plätzen belegt. Warte, bis ein laufender Bau fertig ist.'],
+            [Building\InvalidStorageKindException::missing(BuildingType::DEPOT), 'Depot: Wähle eine Lagerart, die vergrößert wird.'],
+            [Building\InvalidStorageKindException::notSupported(BuildingType::HUB), 'Hub hat keine wählbare Lagerart.'],
+            [new Building\BuildingUnderConstructionException(BuildingType::HUB, $building), 'Hub ist noch im Bau. Der Ausbau geht erst, wenn der laufende Bau fertig ist.'],
+            [new Building\BuildingBeingDemolishedException(BuildingType::HUB, $building), 'Hub wird gerade abgerissen.'],
+            [new Building\BuildingNotInProgressException($building), 'Das Gebäude ist schon fertig. Abbrechen geht nur, solange ein Bau oder Ausbau läuft.'],
+            [new Building\BuildingNotFoundException($planetId, $building), 'Dieses Gebäude gibt es auf dem Planeten nicht.'],
+            [new Building\PlanetNotFoundException($planetId), 'Diesen Planeten gibt es nicht.'],
+
+            [new Research\InsufficientResearchResourcesException('iron_ore', 100, 99), 'Zu wenig Eisenerz für die Forschung: 100 nötig, 99 vorhanden (auf allen deinen Planeten zusammen).'],
+            [new Research\ResearchLabMissingException(), 'Dafür fehlt ein fertiges Forschungslabor auf einem deiner Planeten.'],
+            [new Research\AlreadyResearchingException('metallurgy'), 'Es läuft schon die Forschung Metallurgie. Mehr als eine gleichzeitig geht nicht.'],
+            [new Research\MaxLevelReachedException('basic_mining', 1), 'Grundlagen-Bergbau ist schon auf der höchsten Stufe 1.'],
+            [new Research\PrerequisiteNotMetException('astronomy', new BuildingLevelPrerequisite(BuildingType::HQ, 2)), 'Astronomie braucht zuerst das Gebäude Hauptquartier auf Stufe 2.'],
+            [new Research\PrerequisiteNotMetException('metallurgy', new ResearchLevelPrerequisite('basic_mining', 1)), 'Metallurgie braucht zuerst die Forschung Grundlagen-Bergbau auf Stufe 1.'],
+            [new Research\LabLevelTooLowException('ftl_warp', 6, 4.5), 'Warp-Antrieb (FTL Tier-2) braucht Labor-Stufe 6, wirksam ist Stufe 4,50. Bau ein Forschungslabor aus.'],
+            [Research\InvalidLabSelectionException::primaryNotOwned($planetId), "Der Planet $on mit dem Hauptlabor gehört dir nicht."],
+            [Research\InvalidLabSelectionException::primaryLabNotReady($planetId), "Auf dem Planeten $on fehlt ein fertiges Forschungslabor als Hauptlabor."],
+            [Research\InvalidLabSelectionException::boosterNotOwned($planetId), "Der Planet $on mit dem Zusatzlabor gehört dir nicht."],
+            [Research\InvalidLabSelectionException::boosterLabNotReady($planetId), "Auf dem Planeten $on fehlt ein fertiges Forschungslabor als Zusatzlabor."],
+            [Research\InvalidLabSelectionException::primaryInBoosters($planetId), "Das Labor auf $on kann nicht zugleich Haupt- und Zusatzlabor sein."],
+            [Research\InvalidLabSelectionException::duplicateBooster($planetId), "Das Zusatzlabor auf $on ist mehrfach gewählt."],
+            [new Research\ResearchQueueFullException(3), 'Die Forschungs-Warteschlange ist voll (3 Plätze).'],
+            [new Research\ResearchNotQueuedException(ResearchId::generate()), 'Diese Forschung steht nicht in deiner Warteschlange.'],
+            [new Research\ResearchNodeNotFoundException('mining_efficiency_1'), 'Diese Forschung gibt es nicht.'],
+
+            [new Ship\MissingShipyardException($planetId), "Auf dem Planeten $on fehlt eine fertige Raumwerft."],
+            [new Ship\InsufficientResourcesException(ResourceType::IRON_BAR, 150, 120), 'Zu wenig Eisenbarren: 150 nötig, 120 vorhanden.'],
+            [new Ship\InsufficientPopulationException(20, 7), 'Zu wenig freie Bevölkerung: 20 nötig, 7 frei.'],
+            [new Ship\PlanetNotFoundException($planetId), 'Diesen Planeten gibt es nicht.'],
+            [new Fleet\EmptyFleetException(), 'Wähle mindestens ein Schiff für die Flotte.'],
+            [new Fleet\InvalidFleetCompositionException('x', FleetRefusal::PLAYER_NOT_FOUND), 'Diesen Spieler gibt es nicht.'],
+            [new Fleet\InvalidFleetCompositionException('x', FleetRefusal::SHIP_NOT_FOUND, $shipId), 'Dieses Schiff gibt es nicht.'],
+            [new Fleet\InvalidFleetCompositionException('x', FleetRefusal::SHIP_NOT_READY, $shipId), "$name ist noch im Bau."],
+            [new Fleet\InvalidFleetCompositionException('x', FleetRefusal::SHIP_IN_FLEET, $shipId), "$name gehört schon zu einer Flotte."],
+            [new Fleet\InvalidFleetCompositionException('x', FleetRefusal::SHIP_NOT_DOCKED, $shipId), "$name liegt an keinem Planeten."],
+            [new Fleet\InvalidFleetCompositionException('x', FleetRefusal::SHIP_NOT_AT_OWN_PLANET, $shipId), "$name liegt nicht auf einem deiner Planeten."],
+            [new Fleet\InvalidFleetCompositionException('x', FleetRefusal::DIFFERENT_PLANETS), 'Alle Schiffe einer Flotte müssen auf demselben Planeten liegen.'],
+
+            [new Ship\InsufficientShipSuppliesException($missing, 80, true), 'Die Vorräte der Schiffe reichen nicht für 80 Ticks. Es fehlt: 3 Wasser, 1 Sauerstoff.'],
+            [new Ship\InsufficientShipSuppliesException($missing, 1, false), 'Die Vorräte der Schiffe reichen nicht für 1 Tick. Es fehlt: 3 Wasser, 1 Sauerstoff. Schiffe tanken nur auf deinen eigenen Planeten.'],
+            [new Ship\InsufficientShipSuppliesException($missing, 80, true, 40), 'Die Vorräte der Schiffe reichen nicht für 80 Ticks, davon 40 für den Rückweg zu deinem nächsten Planeten. Es fehlt: 3 Wasser, 1 Sauerstoff. Schiffe tanken nur auf deinen eigenen Planeten.'],
+            [new Fleet\StopoverSuppliesMissingException($planet, $missing), "Auf dem Zwischenstopp $on kann das Schiff nicht genug tanken. Es fehlt: 3 Wasser, 1 Sauerstoff. Bring zuerst Vorräte dorthin, keine andere Route hat genug."],
+            [new Ship\FlightOutOfRangeException(ShipType::TRANSPORT_SMALL, 90, 48), 'Der Flug braucht Vorräte für 90 Ticks, die Reichweite (Kleiner Transporter) ist aber nur 48 Ticks, und keiner deiner Planeten passt als Zwischenstopp.'],
+            [new Ship\FlightOutOfRangeException(ShipType::TRANSPORT_SMALL, 90, 48, 45), 'Der Flug braucht Vorräte für 90 Ticks, davon 45 für den Rückweg, denn Schiffe tanken nur auf deinen eigenen Planeten, die Reichweite (Kleiner Transporter) ist aber nur 48 Ticks, und keiner deiner Planeten passt als Zwischenstopp.'],
+            [new Fleet\JumpRangeExceededException(5, PropulsionType::HYPERDRIVE), 'Das Ziel ist 5 Schritte von deinem letzten eigenen Planeten entfernt, dein Hyperraum-Antrieb (FTL Tier-1) schafft nur 2, und keiner deiner Planeten passt als Zwischenstopp. Kolonisiere einen dazwischen oder erforsche einen besseren Antrieb.'],
+            [new Fleet\InterSystemTravelLockedException(), 'Flüge in andere Systeme brauchen die Forschung Hyperraum-Antrieb (FTL Tier-1) auf Stufe 1.'],
+            [new Fleet\SameOriginAndTargetException($planetId), "Start und Ziel sind gleich: $on."],
+            [new Fleet\FleetAlreadyInTransitException($fleet), 'Die Flotte ist gerade unterwegs. Warte, bis sie ankommt.'],
+            [new Fleet\NoFlightToAbortException($fleet), 'Diese Flotte ist auf keinem Flug mit Zwischenstopps, der sich jetzt abbrechen lässt.'],
+            [new Fleet\FleetNotFoundException($fleet), 'Diese Flotte gibt es nicht.'],
+
+            [new Planet\InsufficientColonyProvisionsException(ResourceType::COAL, 25, 4), 'Die Kolonie braucht 25 Kohle vom Abflugplaneten (Tankfüllung mitgezählt), vorhanden sind nur 4.'],
+            [new Planet\PlanetCapReachedException(5, 6), 'Dein Planeten-Limit ist erreicht (5 von 6). Die Forschung Logistik-Optimierung erhöht es.'],
+            [new Planet\PlanetAlreadyClaimedException($planetId), "Der Planet $on gehört schon einem Spieler."],
+            [new Planet\ColonyFlightAlreadyUnderwayException($planetId), 'Zu diesem Planeten ist schon ein Kolonieschiff von dir unterwegs.'],
+            [new Planet\NoColonyFlightException($fleet), 'Diese Flotte ist nicht unterwegs, um eine Kolonie zu gründen.'],
+            [new Planet\ColonyShipNotDockedException($shipId), "$name liegt auf keinem deiner Planeten. Nur dort lädt es die Vorräte für eine Kolonie."],
+            [new Planet\NotAColonyShipException(ShipId::generate(), ShipType::SALVAGE), 'Das Schiff kann keine Kolonie gründen, das kann nur ein Kolonieschiff.'],
+            [new Planet\ShipNotReadyException($shipId), "$name ist noch im Bau."],
+            [new Planet\ShipNotFoundException($shipId), 'Dieses Schiff gibt es nicht.'],
+            [new Planet\PlanetNotFoundException($planetId), 'Diesen Planeten gibt es nicht.'],
+            [new Trade\ShipAlreadyBoundException($shipId), 'Dieses Schiff gehört schon zu einer Handelsroute oder Flotte.'],
+
+            [new Player\PlayerNotFoundException(PlayerId::generate()), 'Diesen Spieler gibt es nicht.'],
+            [new Stock\InsufficientStockException('iron_bar', 5, 3), 'Zu wenig Eisenbarren: 5 nötig, 3 vorhanden.'],
+            [new Stock\InsufficientStockException('population', 5, 3), 'Zu wenig Bevölkerung: 5 nötig, 3 vorhanden.'],
+            [new Stock\UnknownResourceVolumeException(ResourceType::WATER), 'Für Wasser ist kein Lagervolumen festgelegt.'],
+            [InvalidTimeAdvanceException::notPositive(0), 'Vorspulen braucht mindestens 1 Sekunde, angegeben: 0.'],
+            [InvalidTimeAdvanceException::tooLong(700_000, 604_800), 'Vorspulen geht um höchstens 7 Tage auf einmal (604800 Sekunden), angegeben: 700000.'],
+            [InvalidTimeAdvanceException::tooFar(900), 'Vorspulen um 900 Sekunden geht nicht: zu weit in der Zukunft.'],
+            [new TickAlreadyProcessedException(12), 'Tick 12 wurde gerade an anderer Stelle verarbeitet. Bitte noch einmal vorspulen.'],
+        ];
+    }
+
+    private static function assertNoInternalNames(string $text): void
+    {
+        self::assertSame([], self::internalNamesIn($text), $text);
+    }
+
+    /** @return list<string> UUIDs, Enum-Werte, Enum-Namen und Slugs im Text */
+    private static function internalNamesIn(string $text): array
+    {
+        $names = [];
+        foreach ([...BuildingType::cases(), ...ResourceType::cases(), ...ShipType::cases(), ...PropulsionType::cases()] as $case) {
+            array_push($names, $case->value, $case->name);
+        }
+        preg_match_all('/[0-9a-f]{8}-[0-9a-f]{4}-|\b[a-z]+_\w+|\b[A-Z]+_\w+|\b(?:' . implode('|', $names) . ')\b/', $text, $matches);
+
+        return $matches[0];
+    }
+
+    /** @return list<class-string> */
+    private static function domainExceptions(): array
+    {
+        $classes = [];
+        foreach (self::sources() as $path => $code) {
+            $class = 'App\\' . str_replace('/', '\\', substr($path, 4, -4));
+            if (!str_contains($path, 'Exception')
+                || !class_exists($class)
+                || !is_subclass_of($class, DomainException::class)
+                || (new ReflectionClass($class))->isAbstract()
+            ) {
+                continue;
+            }
+            $classes[] = $class;
+        }
+
+        return $classes;
+    }
+
+    /** @return array<class-string, list<string>> Exception => Dateien, die sie erzeugen */
+    private static function throwers(): array
+    {
+        $found = [];
+        foreach (self::sources() as $path => $code) {
+            if (str_contains($path, '/Exception/')) {
+                continue;
+            }
+            preg_match_all('/^use ([\w\\\\]+?)(?: as (\w+))?;/m', $code, $uses, PREG_SET_ORDER);
+            $imports = [];
+            foreach ($uses as $use) {
+                $imports[$use[2] ?? substr((string) strrchr('\\' . $use[1], '\\'), 1)] = $use[1];
+            }
+            preg_match_all('/\bnew ([\w\\\\]*Exception)\b|([\w\\\\]*Exception)::(?!class\b)/', $code, $matches, PREG_SET_ORDER);
+            foreach ($matches as $match) {
+                $name = $match[1] !== '' ? $match[1] : $match[2];
+                [$first, $rest] = explode('\\', $name, 2) + [1 => null];
+                $class = $first === '' ? $rest : ($imports[$first] ?? $first) . ($rest === null ? '' : '\\' . $rest);
+                $found[$class][$path] = $path;
+            }
+        }
+
+        return array_map(static function (array $files): array {
+            sort($files);
+
+            return $files;
+        }, $found);
+    }
+
+    /** @return iterable<string, string> Pfad ab dem Repo-Root => Code */
+    private static function sources(): iterable
+    {
+        $root = dirname(__DIR__, 3);
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root . '/src')) as $file) {
+            if ($file->getExtension() === 'php') {
+                yield substr($file->getPathname(), strlen($root) + 1) => (string) file_get_contents($file->getPathname());
+            }
+        }
+    }
+}

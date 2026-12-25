@@ -12,8 +12,8 @@ use App\Research\ValueObject\ResearchQueueItem;
 final readonly class ResearchOverview
 {
     /**
-     * @param list<ResearchOption>                               $options
-     * @param list<array{item: ResearchQueueItem, name: string}> $queue
+     * @param list<ResearchOption>                                                 $options
+     * @param list<array{item: ResearchQueueItem, name: string, blocker: string|null}> $queue   blocker: warum der erste Eintrag wartet
      */
     public function __construct(
         public array $options,

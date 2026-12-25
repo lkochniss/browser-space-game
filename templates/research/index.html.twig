@@ -14,8 +14,8 @@
                     <li class="flex flex-wrap items-center justify-between gap-2 py-2" data-queue-entry="{{ entry.item.nodeSlug }}">
                         <span>
                             {{ loop.index }}. <span data-name>{{ entry.name }}</span>, Stufe <span data-level>{{ entry.item.targetLevel }}</span>
-                            {% if entry.item.blocker is not null %}
-                                <span class="block text-warning" data-blocker>wartet: {{ entry.item.blocker }}</span>
+                            {% if entry.blocker is not null %}
+                                <span class="block text-warning" data-blocker>wartet: {{ entry.blocker }}</span>
                             {% endif %}
                         </span>
                         <form method="post" action="{{ path('research_unqueue', {entryId: entry.item.id}) }}" data-remove>

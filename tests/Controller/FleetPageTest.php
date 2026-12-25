@@ -15,6 +15,7 @@ use App\Fleet\Command\MoveFleetCommand;
 use App\Fleet\Model\Fleet;
 use App\Fleet\Service\FleetArrivalService;
 use App\Fleet\ValueObject\FleetId;
+use App\GameState\ValueObject\ObjectLabel;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
@@ -159,8 +160,8 @@ final class FleetPageTest extends WebTestCase
         self::assertStringContainsString($this->shortId($this->bId), $fleet->filter('[data-location]')->text());
         self::assertStringContainsString($this->shortId($this->targetId), $fleet->filter('[data-destination]')->text());
         self::assertSame('2/3', $fleet->filter('[data-leg]')->text());
-        self::assertStringStartsWith('Wartet: Ship supplies do not last', $fleet->filter('[data-waiting]')->text());
-        self::assertStringContainsString('water', $fleet->filter('[data-waiting]')->text());
+        self::assertStringStartsWith('Wartet: Die Vorräte der Schiffe reichen nicht für', $fleet->filter('[data-waiting]')->text());
+        self::assertStringContainsString('Wasser', $fleet->filter('[data-waiting]')->text());
         self::assertCount(0, $fleet->filter('[data-remaining]'));
         self::assertCount(1, $fleet->filter('[data-abort]'));
     }
@@ -175,7 +176,7 @@ final class FleetPageTest extends WebTestCase
         foreach (ShipType::cases() as $type) {
             $option = $home->filter(sprintf('[data-option="%s"]', $type->value));
             self::assertSame(
-                sprintf('Gesperrt: Planet "%s" needs a finished SHIPYARD building to construct ships', $this->homeId),
+                sprintf('Gesperrt: Auf dem Planeten %s fehlt eine fertige Raumwerft.', ObjectLabel::planet($this->home())),
                 $option->filter('[data-blocker]')->text(),
                 $type->value,
             );
@@ -192,7 +193,7 @@ final class FleetPageTest extends WebTestCase
 
         $option = $this->page()->filter(sprintf('[data-planet="%s"] [data-option="transport_small"]', $this->homeId));
 
-        self::assertSame('Gesperrt: Insufficient iron_bar for ship build: need 150, have 120', $option->filter('[data-blocker]')->text());
+        self::assertSame('Gesperrt: Zu wenig Eisenbarren: 150 nötig, 120 vorhanden.', $option->filter('[data-blocker]')->text());
         self::assertGreaterThan(0, $option->filter('[data-storage-hint]')->count());
         self::assertNotNull($option->filter('button')->attr('disabled'));
     }
@@ -229,7 +230,7 @@ final class FleetPageTest extends WebTestCase
 
         $this->client->request('POST', sprintf('/planets/%s/ships', $this->homeId), ['_token' => $token, 'type' => 'transport_small']);
 
-        $this->assertRefused('needs a finished SHIPYARD', $before);
+        $this->assertRefused('fehlt eine fertige Raumwerft', $before);
     }
 
     public function test_unknown_ship_type_is_a_bad_request_and_changes_nothing(): void
@@ -289,9 +290,9 @@ final class FleetPageTest extends WebTestCase
     /** @return iterable<string, array{list<string>, string}> */
     public static function badSelections(): iterable
     {
-        yield 'nichts gewählt' => [[], 'Cannot create fleet with empty ship list'];
-        yield 'zwei Planeten' => [['home', 'a'], 'All ships must be docked at the same planet'];
-        yield 'im Bau' => [['home', 'building'], 'is not ready'];
+        yield 'nichts gewählt' => [[], 'Wähle mindestens ein Schiff'];
+        yield 'zwei Planeten' => [['home', 'a'], 'Alle Schiffe einer Flotte müssen auf demselben Planeten liegen'];
+        yield 'im Bau' => [['home', 'building'], 'ist noch im Bau'];
     }
 
     /** @param list<string> $selection */
@@ -392,9 +393,9 @@ final class FleetPageTest extends WebTestCase
     /** @return iterable<string, array{string, string}> */
     public static function refusedFlights(): iterable
     {
-        yield 'keine Vorräte' => ['no_supplies', 'Ship supplies do not last'];
-        yield 'ohne FTL' => ['no_ftl', 'ftl_hyperdrive'];
-        yield 'Ziel ist Start' => ['same', 'Fleet target equals origin'];
+        yield 'keine Vorräte' => ['no_supplies', 'Die Vorräte der Schiffe reichen nicht für'];
+        yield 'ohne FTL' => ['no_ftl', 'die Forschung Hyperraum-Antrieb (FTL Tier-1) auf Stufe 1'];
+        yield 'Ziel ist Start' => ['same', 'Start und Ziel sind gleich'];
     }
 
     #[DataProvider('refusedFlights')]
@@ -484,7 +485,7 @@ final class FleetPageTest extends WebTestCase
 
         $this->client->request('POST', sprintf('/fleets/%s/abort', $fleetId), ['_token' => $token]);
 
-        $this->assertRefused('is not on a flight with stopovers', $before);
+        $this->assertRefused('ist auf keinem Flug mit Zwischenstopps', $before);
     }
 
     /** @return iterable<string, array{string, array<string, string>}> */
@@ -508,7 +509,7 @@ final class FleetPageTest extends WebTestCase
 
         $this->client->request('POST', sprintf('/fleets/%s/%s', $fleetId, $action), ['_token' => $token] + $data);
 
-        $this->assertRefused('is already IN_TRANSIT', $before);
+        $this->assertRefused('ist gerade unterwegs', $before);
     }
 
     public function test_foreign_and_unknown_ids_are_404_and_change_nothing(): void

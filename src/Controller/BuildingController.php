@@ -19,6 +19,7 @@ use App\Common\Service\CsrfTokens;
 use App\Common\Service\DiscardChanges;
 use App\Demo\Service\DemoSession;
 use App\GameState\Service\BuildOptionService;
+use App\GameState\Service\RefusalText;
 use App\Planet\Model\Planet;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\StorageKind;
@@ -44,6 +45,7 @@ final class BuildingController extends AbstractController
         private readonly CommandBusInterface $bus,
         private readonly CsrfTokens $csrfTokens,
         private readonly DiscardChanges $discardChanges,
+        private readonly RefusalText $refusals,
         private readonly StockLedger $stock,
         private readonly BuildingCostConfig $costConfig,
         private readonly BuildOptionService $buildOptions,
@@ -113,7 +115,7 @@ final class BuildingController extends AbstractController
                 ? $this->buildOptions->storageHints($planet, $cost, $this->clock->now())
                 : [];
             $this->discard();
-            $this->addFlash('error', implode(' ', [$e->getMessage(), ...$hints]));
+            $this->addFlash('error', implode(' ', [$this->refusals->for($e), ...$hints]));
         } catch (Throwable $e) {
             $this->discard();
 

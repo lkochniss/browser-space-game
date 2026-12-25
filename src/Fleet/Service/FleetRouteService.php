@@ -23,6 +23,7 @@ use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Service\ShipTankService;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use DomainException;
 
 /**
  * T-307: Tanken, Start, Weiterflug und Abbruch entlang einer Route. Speichert nur in `abort()` selbst.
@@ -148,6 +149,12 @@ readonly class FleetRouteService
     /** Warum die Flotte an ihrem Zwischenstopp wartet. NULL: sie fliegt beim nächsten Tick weiter oder wartet gar nicht. */
     public function waitingReason(Fleet $fleet): ?string
     {
+        return $this->waitingCause($fleet)?->getMessage();
+    }
+
+    /** T-324: Der Grund aus `waitingReason()` mit seinen Daten. */
+    public function waitingCause(Fleet $fleet): ?DomainException
+    {
         $destination = $fleet->getRouteDestination();
         if ($destination === null || !$fleet->isWaitingAtStopover()) {
             return null;
@@ -163,7 +170,7 @@ readonly class FleetRouteService
                 $route->firstReserve(),
             );
         } catch (InterSystemTravelLockedException|JumpRangeExceededException|FlightOutOfRangeException|InsufficientShipSuppliesException $e) {
-            return $e->getMessage();
+            return $e;
         }
 
         return null;

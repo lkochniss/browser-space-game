@@ -23,6 +23,7 @@ readonly class ShipOptionService
         private ShipCostConfig $costConfig,
         private ShipCargoVolumeConfig $cargoVolumeConfig,
         private StorageShortfallService $shortfalls,
+        private RefusalText $refusals,
         private ClockInterface $clock,
     ) {
     }
@@ -32,6 +33,7 @@ readonly class ShipOptionService
     {
         $options = [];
         foreach (ShipType::cases() as $type) {
+            $blocker = $this->buildService->findBlocker($planet, $type);
             $resources = [];
             foreach ($this->costConfig->getResourceCost($type) as $value => $amount) {
                 $resources[] = ['resource' => ResourceType::from($value), 'amount' => $amount];
@@ -42,7 +44,7 @@ readonly class ShipOptionService
                 $this->costConfig->getPopulationCost($type),
                 $this->costConfig->getDurationSeconds($type),
                 $this->cargoVolumeConfig->getCargoVolume($type),
-                $this->buildService->findBlocker($planet, $type)?->getMessage(),
+                $blocker === null ? null : $this->refusals->for($blocker),
                 $this->storageHints($planet, $type),
             );
         }

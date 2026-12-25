@@ -14,6 +14,7 @@ use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FleetId;
 use App\GameState\Service\FleetOverviewService;
 use App\GameState\Service\GalaxyOverviewService;
+use App\GameState\Service\RefusalText;
 use App\GameState\ValueObject\DurationLabel;
 use App\GameState\ValueObject\ObjectLabel;
 use App\Planet\Command\AbortColonyFlightCommand;
@@ -47,6 +48,7 @@ final class GalaxyController extends AbstractController
         private readonly CommandBusInterface $bus,
         private readonly CsrfTokens $csrfTokens,
         private readonly DiscardChanges $discardChanges,
+        private readonly RefusalText $refusals,
         private readonly GalaxyOverviewService $overview,
         private readonly FleetOverviewService $fleetOverview,
         private readonly FleetRepository $fleets,
@@ -129,7 +131,7 @@ final class GalaxyController extends AbstractController
             $this->addFlash('success', $action());
         } catch (DomainException $e) {
             $this->discardChanges->__invoke();
-            $this->addFlash('error', $e->getMessage());
+            $this->addFlash('error', $this->refusals->for($e));
         } catch (Throwable $e) {
             $this->discardChanges->__invoke();
 

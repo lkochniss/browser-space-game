@@ -8,7 +8,7 @@ use DomainException;
 
 class MaxLevelReachedException extends DomainException
 {
-    public function __construct(string $nodeSlug, int $maxLevel)
+    public function __construct(public readonly string $nodeSlug, public readonly int $maxLevel)
     {
         parent::__construct(sprintf('Research-Node "%s" ist bereits auf Max-Level %d.', $nodeSlug, $maxLevel));
     }

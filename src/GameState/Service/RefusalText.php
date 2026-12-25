@@ -1,0 +1,357 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\GameState\Service;
+
+use App\Building\Exception as Building;
+use App\Building\ValueObject\BuildingType;
+use App\Common\Exception\InvalidTimeAdvanceException;
+use App\Fleet\Exception as Fleet;
+use App\Fleet\Repository\FleetRepository;
+use App\Fleet\ValueObject\FleetId;
+use App\Fleet\ValueObject\FleetRefusal;
+use App\GameState\ValueObject\ObjectLabel;
+use App\Planet\Exception as Planet;
+use App\Planet\Repository\PlanetRepository;
+use App\Planet\ValueObject\PlanetId;
+use App\Player\Exception\PlayerNotFoundException;
+use App\Research\Exception as Research;
+use App\Research\Model\Prerequisite\BuildingLevelPrerequisite;
+use App\Research\Model\Prerequisite\ResearchLevelPrerequisite;
+use App\Research\Model\Prerequisite\ResearchPrerequisite;
+use App\Research\Service\ResearchTree;
+use App\Research\ValueObject\LabRefusal;
+use App\Resource\Exception as Stock;
+use App\Resource\ValueObject\ResourceType;
+use App\Ship\Exception as Ship;
+use App\Ship\Repository\ShipRepository;
+use App\Ship\ValueObject\ShipId;
+use App\Tick\Exception\TickAlreadyProcessedException;
+use App\Trade\Exception\ShipAlreadyBoundException;
+use DomainException;
+use Psr\Log\LoggerInterface;
+
+/**
+ * T-324: Einzige Stelle, die Ablehnungen, Sperr- und Wartegründe für das Web in deutsche Sätze übersetzt.
+ * Konsole und Logs zeigen weiter die Exception-Meldung.
+ *
+ * Eine neue Domain-Exception bekommt hier ihren Text, sonst schlägt `RefusalTextTest` fehl.
+ */
+readonly class RefusalText
+{
+    /** Exception ohne eigenen Text. Die Meldung steht dann im Log. */
+    public const FALLBACK = 'Das geht gerade nicht.';
+
+    private const LOGISTICS = 'logistics_1';
+
+    public function __construct(
+        private ResearchTree $tree,
+        private PlanetRepository $planets,
+        private ShipRepository $ships,
+        private FleetRepository $fleets,
+        private LoggerInterface $logger,
+    ) {
+    }
+
+    public function for(DomainException $e): string
+    {
+        $text = $this->building($e) ?? $this->research($e) ?? $this->ship($e) ?? $this->flight($e) ?? $this->colony($e) ?? $this->common($e);
+        if ($text === null) {
+            $this->logger->warning('No web text for {class}: {message}', ['class' => $e::class, 'message' => $e->getMessage(), 'exception' => $e]);
+        }
+
+        return $text ?? self::FALLBACK;
+    }
+
+    private function building(DomainException $e): ?string
+    {
+        return match (true) {
+            $e instanceof Building\InsufficientResourcesException => self::tooFew($e->resourceType, $e->required, $e->available),
+            $e instanceof Building\InsufficientPopulationException => self::tooFewPeople($e->required, $e->availableFree),
+            $e instanceof Building\BuildingLockedException => sprintf(
+                '%s braucht die Forschung %s auf Stufe %d.',
+                $e->type->getLabel(),
+                $this->researchName($e->requiredSlug),
+                $e->requiredLevel,
+            ),
+            $e instanceof Building\BuildingAlreadyExistsException => sprintf(
+                '%s gibt es auf jedem Planeten nur einmal. Bau das vorhandene Gebäude aus.',
+                $e->type->getLabel(),
+            ),
+            $e instanceof Building\PlanetSlotsFullException => sprintf(
+                'Zu wenig Bauplätze: %d von %d belegt, der Bau braucht %d. Bau vorhandene Gebäude aus oder besiedle einen größeren Planeten.',
+                $e->used,
+                $e->cap,
+                $e->needed,
+            ),
+            $e instanceof Building\BuildQueueFullException => sprintf(
+                'Die Bau-Warteschlange ist voll: %d von %d Plätzen belegt. Warte, bis ein laufender Bau fertig ist.',
+                $e->activeCount,
+                $e->maxSlots,
+            ),
+            $e instanceof Building\InvalidStorageKindException => $e->missing
+                ? sprintf('%s: Wähle eine Lagerart, die vergrößert wird.', $e->type->getLabel())
+                : sprintf('%s hat keine wählbare Lagerart.', $e->type->getLabel()),
+            $e instanceof Building\BuildingUnderConstructionException => sprintf(
+                '%s ist noch im Bau. Der Ausbau geht erst, wenn der laufende Bau fertig ist.',
+                $e->type->getLabel(),
+            ),
+            $e instanceof Building\BuildingBeingDemolishedException => sprintf('%s wird gerade abgerissen.', $e->type->getLabel()),
+            $e instanceof Building\BuildingNotInProgressException => 'Das Gebäude ist schon fertig. Abbrechen geht nur, solange ein Bau oder Ausbau läuft.',
+            $e instanceof Building\BuildingNotFoundException => 'Dieses Gebäude gibt es auf dem Planeten nicht.',
+            default => null,
+        };
+    }
+
+    private function research(DomainException $e): ?string
+    {
+        return match (true) {
+            $e instanceof Research\InsufficientResearchResourcesException => sprintf(
+                'Zu wenig %s für die Forschung: %d nötig, %d vorhanden (auf allen deinen Planeten zusammen).',
+                self::resourceName($e->resourceVal),
+                $e->needed,
+                $e->available,
+            ),
+            $e instanceof Research\ResearchLabMissingException => sprintf(
+                'Dafür fehlt ein fertiges %s auf einem deiner Planeten.',
+                BuildingType::RESEARCH_LAB->getLabel(),
+            ),
+            $e instanceof Research\AlreadyResearchingException => sprintf(
+                'Es läuft schon die Forschung %s. Mehr als eine gleichzeitig geht nicht.',
+                $this->researchName($e->activeNodeSlug),
+            ),
+            $e instanceof Research\MaxLevelReachedException => sprintf(
+                '%s ist schon auf der höchsten Stufe %d.',
+                $this->researchName($e->nodeSlug),
+                $e->maxLevel,
+            ),
+            $e instanceof Research\PrerequisiteNotMetException => sprintf(
+                '%s braucht zuerst %s.',
+                $this->researchName($e->nodeSlug),
+                $this->prerequisite($e->missing),
+            ),
+            $e instanceof Research\LabLevelTooLowException => sprintf(
+                '%s braucht Labor-Stufe %d, wirksam ist Stufe %s. Bau ein %s aus.',
+                $this->researchName($e->nodeSlug),
+                $e->requiredLabLevel,
+                number_format($e->effectiveLabLevel, 2, ',', ''),
+                BuildingType::RESEARCH_LAB->getLabel(),
+            ),
+            $e instanceof Research\InvalidLabSelectionException => $this->labSelection($e),
+            $e instanceof Research\ResearchQueueFullException => sprintf('Die Forschungs-Warteschlange ist voll (%d Plätze).', $e->places),
+            $e instanceof Research\ResearchNotQueuedException => 'Diese Forschung steht nicht in deiner Warteschlange.',
+            $e instanceof Research\ResearchNodeNotFoundException => 'Diese Forschung gibt es nicht.',
+            default => null,
+        };
+    }
+
+    private function ship(DomainException $e): ?string
+    {
+        return match (true) {
+            $e instanceof Ship\MissingShipyardException => sprintf(
+                'Auf dem Planeten %s fehlt eine fertige %s.',
+                $this->planet($e->planetId),
+                BuildingType::SHIPYARD->getLabel(),
+            ),
+            $e instanceof Ship\InsufficientResourcesException => self::tooFew($e->resourceType, $e->required, $e->available),
+            $e instanceof Ship\InsufficientPopulationException => self::tooFewPeople($e->required, $e->free),
+            $e instanceof Fleet\EmptyFleetException => 'Wähle mindestens ein Schiff für die Flotte.',
+            $e instanceof Fleet\InvalidFleetCompositionException => $this->fleetSelection($e),
+            default => null,
+        };
+    }
+
+    private function flight(DomainException $e): ?string
+    {
+        return match (true) {
+            $e instanceof Ship\InsufficientShipSuppliesException => sprintf(
+                'Die Vorräte der Schiffe reichen nicht für %s%s. Es fehlt: %s.%s',
+                self::ticks($e->ticks),
+                $e->reserve > 0 ? sprintf(', davon %d für den Rückweg zu deinem nächsten Planeten', $e->reserve) : '',
+                self::amounts($e->missing),
+                $e->canRefuel && $e->reserve === 0 ? '' : ' Schiffe tanken nur auf deinen eigenen Planeten.',
+            ),
+            $e instanceof Fleet\StopoverSuppliesMissingException => sprintf(
+                'Auf dem Zwischenstopp %s kann das Schiff nicht genug tanken. Es fehlt: %s. Bring zuerst Vorräte dorthin, keine andere Route hat genug.',
+                ObjectLabel::planet($e->planet),
+                self::amounts($e->missing),
+            ),
+            $e instanceof Ship\FlightOutOfRangeException => sprintf(
+                'Der Flug braucht Vorräte für %s%s, die Reichweite (%s) ist aber nur %s, und keiner deiner Planeten passt als Zwischenstopp.',
+                self::ticks($e->ticks),
+                $e->reserve > 0 ? sprintf(', davon %d für den Rückweg, denn Schiffe tanken nur auf deinen eigenen Planeten', $e->reserve) : '',
+                $e->type->getLabel(),
+                self::ticks($e->range),
+            ),
+            $e instanceof Fleet\JumpRangeExceededException => sprintf(
+                'Das Ziel ist %d Schritte von deinem letzten eigenen Planeten entfernt, dein %s schafft nur %d, und keiner deiner '
+                . 'Planeten passt als Zwischenstopp. Kolonisiere einen dazwischen oder erforsche einen besseren Antrieb.',
+                $e->steps,
+                $this->researchName((string) $e->drive->getRequiredResearchSlug()),
+                $e->drive->getMaxSystemRange(),
+            ),
+            $e instanceof Fleet\InterSystemTravelLockedException => sprintf(
+                'Flüge in andere Systeme brauchen die Forschung %s auf Stufe %d.',
+                $this->researchName($e->requiredSlug),
+                $e->requiredLevel,
+            ),
+            $e instanceof Fleet\SameOriginAndTargetException => sprintf('Start und Ziel sind gleich: %s.', $this->planet($e->planetId)),
+            $e instanceof Fleet\FleetAlreadyInTransitException => sprintf('%s ist gerade unterwegs. Warte, bis sie ankommt.', $this->fleet($e->fleetId)),
+            $e instanceof Fleet\NoFlightToAbortException => 'Diese Flotte ist auf keinem Flug mit Zwischenstopps, der sich jetzt abbrechen lässt.',
+            $e instanceof Fleet\FleetNotFoundException => 'Diese Flotte gibt es nicht.',
+            default => null,
+        };
+    }
+
+    private function colony(DomainException $e): ?string
+    {
+        return match (true) {
+            $e instanceof Planet\InsufficientColonyProvisionsException => sprintf(
+                'Die Kolonie braucht %d %s vom Abflugplaneten (Tankfüllung mitgezählt), vorhanden sind nur %d.',
+                $e->required,
+                $e->resource->getLabel(),
+                $e->available,
+            ),
+            $e instanceof Planet\PlanetCapReachedException => sprintf(
+                'Dein Planeten-Limit ist erreicht (%d von %d). Die Forschung %s erhöht es.',
+                $e->current,
+                $e->cap,
+                $this->researchName(self::LOGISTICS),
+            ),
+            $e instanceof Planet\PlanetAlreadyClaimedException => sprintf('Der Planet %s gehört schon einem Spieler.', $this->planet($e->planetId)),
+            $e instanceof Planet\ColonyFlightAlreadyUnderwayException => 'Zu diesem Planeten ist schon ein Kolonieschiff von dir unterwegs.',
+            $e instanceof Planet\NoColonyFlightException => 'Diese Flotte ist nicht unterwegs, um eine Kolonie zu gründen.',
+            $e instanceof Planet\ColonyShipNotDockedException => sprintf(
+                '%s liegt auf keinem deiner Planeten. Nur dort lädt es die Vorräte für eine Kolonie.',
+                $this->shipName($e->shipId),
+            ),
+            $e instanceof Planet\NotAColonyShipException => sprintf('%s kann keine Kolonie gründen, das kann nur ein Kolonieschiff.', $this->shipName($e->shipId)),
+            $e instanceof Planet\ShipNotReadyException => sprintf('%s ist noch im Bau.', $this->shipName($e->shipId)),
+            $e instanceof ShipAlreadyBoundException => 'Dieses Schiff gehört schon zu einer Handelsroute oder Flotte.',
+            default => null,
+        };
+    }
+
+    private function common(DomainException $e): ?string
+    {
+        return match (true) {
+            $e instanceof Building\PlanetNotFoundException,
+            $e instanceof Planet\PlanetNotFoundException,
+            $e instanceof Ship\PlanetNotFoundException => 'Diesen Planeten gibt es nicht.',
+            $e instanceof Planet\ShipNotFoundException => 'Dieses Schiff gibt es nicht.',
+            $e instanceof PlayerNotFoundException => 'Diesen Spieler gibt es nicht.',
+            $e instanceof Stock\InsufficientStockException => sprintf(
+                'Zu wenig %s: %d nötig, %d vorhanden.',
+                self::resourceName($e->stock),
+                $e->required,
+                $e->available,
+            ),
+            $e instanceof Stock\UnknownResourceVolumeException => sprintf('Für %s ist kein Lagervolumen festgelegt.', $e->type->getLabel()),
+            // Schon deutsch, ohne IDs und interne Namen.
+            $e instanceof InvalidTimeAdvanceException => $e->getMessage(),
+            $e instanceof TickAlreadyProcessedException => sprintf(
+                'Tick %d wurde gerade an anderer Stelle verarbeitet. Bitte noch einmal vorspulen.',
+                $e->tick,
+            ),
+            default => null,
+        };
+    }
+
+    private function labSelection(Research\InvalidLabSelectionException $e): string
+    {
+        $planet = $this->planet($e->planetId);
+        $lab = BuildingType::RESEARCH_LAB->getLabel();
+
+        return match ($e->reason) {
+            LabRefusal::PRIMARY_NOT_OWNED => sprintf('Der Planet %s mit dem Hauptlabor gehört dir nicht.', $planet),
+            LabRefusal::PRIMARY_NOT_READY => sprintf('Auf dem Planeten %s fehlt ein fertiges %s als Hauptlabor.', $planet, $lab),
+            LabRefusal::BOOSTER_NOT_OWNED => sprintf('Der Planet %s mit dem Zusatzlabor gehört dir nicht.', $planet),
+            LabRefusal::BOOSTER_NOT_READY => sprintf('Auf dem Planeten %s fehlt ein fertiges %s als Zusatzlabor.', $planet, $lab),
+            LabRefusal::PRIMARY_IN_BOOSTERS => sprintf('Das Labor auf %s kann nicht zugleich Haupt- und Zusatzlabor sein.', $planet),
+            LabRefusal::DUPLICATE_BOOSTER => sprintf('Das Zusatzlabor auf %s ist mehrfach gewählt.', $planet),
+        };
+    }
+
+    private function fleetSelection(Fleet\InvalidFleetCompositionException $e): string
+    {
+        $ship = $this->shipName($e->shipId);
+
+        return match ($e->refusal) {
+            FleetRefusal::PLAYER_NOT_FOUND => 'Diesen Spieler gibt es nicht.',
+            FleetRefusal::SHIP_NOT_FOUND => 'Dieses Schiff gibt es nicht.',
+            FleetRefusal::SHIP_NOT_READY => sprintf('%s ist noch im Bau.', $ship),
+            FleetRefusal::SHIP_IN_FLEET => sprintf('%s gehört schon zu einer Flotte.', $ship),
+            FleetRefusal::SHIP_NOT_DOCKED => sprintf('%s liegt an keinem Planeten.', $ship),
+            FleetRefusal::SHIP_NOT_AT_OWN_PLANET => sprintf('%s liegt nicht auf einem deiner Planeten.', $ship),
+            FleetRefusal::DIFFERENT_PLANETS => 'Alle Schiffe einer Flotte müssen auf demselben Planeten liegen.',
+        };
+    }
+
+    private function prerequisite(ResearchPrerequisite $missing): string
+    {
+        return match (true) {
+            $missing instanceof BuildingLevelPrerequisite => sprintf('das Gebäude %s auf Stufe %d', $missing->buildingType->getLabel(), $missing->level),
+            $missing instanceof ResearchLevelPrerequisite => sprintf('die Forschung %s auf Stufe %d', $this->researchName($missing->slug), $missing->level),
+            default => 'eine weitere Voraussetzung',
+        };
+    }
+
+    private function researchName(string $slug): string
+    {
+        return $this->tree->has($slug) ? $this->tree->get($slug)->name : 'Unbekannte Forschung';
+    }
+
+    private function planet(PlanetId $id): string
+    {
+        $planet = $this->planets->find($id);
+
+        return $planet === null ? '(unbekannt)' : ObjectLabel::planet($planet);
+    }
+
+    private function shipName(?ShipId $id): string
+    {
+        $ship = $id === null ? null : $this->ships->find($id);
+
+        return $ship === null ? 'Das Schiff' : ObjectLabel::ship($ship);
+    }
+
+    private function fleet(FleetId $id): string
+    {
+        $fleet = $this->fleets->find($id);
+
+        return $fleet === null ? 'Die Flotte' : ObjectLabel::fleet($fleet);
+    }
+
+    private static function tooFew(ResourceType $type, int $required, int $available): string
+    {
+        return sprintf('Zu wenig %s: %d nötig, %d vorhanden.', $type->getLabel(), $required, $available);
+    }
+
+    private static function tooFewPeople(int $required, int $free): string
+    {
+        return sprintf('Zu wenig freie Bevölkerung: %d nötig, %d frei.', $required, $free);
+    }
+
+    private static function ticks(int $ticks): string
+    {
+        return $ticks === 1 ? '1 Tick' : sprintf('%d Ticks', $ticks);
+    }
+
+    /** @param array<string, int> $missing ResourceType-Wert => Menge */
+    private static function amounts(array $missing): string
+    {
+        $parts = [];
+        foreach ($missing as $resource => $amount) {
+            $parts[] = sprintf('%d %s', $amount, self::resourceName($resource));
+        }
+
+        return implode(', ', $parts);
+    }
+
+    /** Der StockLedger nennt auch die Bevölkerung einen Bestand. */
+    private static function resourceName(string $stock): string
+    {
+        return ResourceType::tryFrom($stock)?->getLabel() ?? ($stock === 'population' ? 'Bevölkerung' : 'Rohstoffe');
+    }
+}

@@ -8,7 +8,7 @@ use DomainException;
 
 final class ResearchQueueFullException extends DomainException
 {
-    public function __construct(int $places)
+    public function __construct(public readonly int $places)
     {
         parent::__construct(sprintf('Die Forschungs-Warteschlange ist voll (%d Plätze).', $places));
     }

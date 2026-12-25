@@ -13,7 +13,7 @@ use DomainException;
  */
 class BuildingAlreadyExistsException extends DomainException
 {
-    public function __construct(BuildingType $type)
+    public function __construct(public readonly BuildingType $type)
     {
         parent::__construct(sprintf(
             'Building %s ist unique pro Planet — verwende Upgrade statt zweite Instanz zu bauen.',

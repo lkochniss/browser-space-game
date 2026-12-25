@@ -13,7 +13,7 @@ use DomainException;
  */
 class BuildQueueFullException extends DomainException
 {
-    public function __construct(int $activeCount, int $maxSlots)
+    public function __construct(public readonly int $activeCount, public readonly int $maxSlots)
     {
         parent::__construct(sprintf(
             'Bau-Queue voll: %d von %d Slots belegt. Warte bis ein laufender Bau fertig ist.',

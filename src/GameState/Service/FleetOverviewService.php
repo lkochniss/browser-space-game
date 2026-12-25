@@ -39,6 +39,7 @@ readonly class FleetOverviewService
         private DriveService $drives,
         private FleetRouteService $routes,
         private ShipOptionService $shipOptions,
+        private RefusalText $refusals,
         private ClockInterface $clock,
     ) {
     }
@@ -136,6 +137,7 @@ readonly class FleetOverviewService
         $inTransit = $fleet->isInTransit();
         $waiting = $fleet->isWaitingAtStopover();
         $onRoute = $fleet->getRouteDestination() !== null;
+        $waitingCause = $this->routes->waitingCause($fleet);
 
         return new FleetStatusView(
             (string) $fleet->getId(),
@@ -151,7 +153,7 @@ readonly class FleetOverviewService
             $onRoute ? $fleet->getRouteLeg() : null,
             $onRoute ? $fleet->getRouteLegs() : null,
             $waiting,
-            $this->routes->waitingReason($fleet),
+            $waitingCause === null ? null : $this->refusals->for($waitingCause),
             $fleet->getColonyFlight(),
         );
     }

@@ -12,7 +12,7 @@ use DomainException;
  */
 class InterSystemTravelLockedException extends DomainException
 {
-    public function __construct(string $requiredSlug = 'ftl_hyperdrive', int $requiredLevel = 1)
+    public function __construct(public readonly string $requiredSlug = 'ftl_hyperdrive', public readonly int $requiredLevel = 1)
     {
         parent::__construct(sprintf(
             'Inter-System-Reise gesperrt — erfordert Forschung "%s" auf Level %d.',

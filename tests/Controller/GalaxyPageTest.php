@@ -199,7 +199,7 @@ final class GalaxyPageTest extends WebTestCase
         $this->planet($stop)->ensureResource(ResourceType::OXYGEN)->setAmount(41);
         $this->em()->flush();
         $ship = $this->addColonyShip();
-        $message = 'cannot refuel the ship: missing 1 oxygen';
+        $message = 'kann das Schiff nicht genug tanken. Es fehlt: 1 Sauerstoff.';
         $token = $this->token();
         $before = $this->snapshot();
 
@@ -207,7 +207,7 @@ final class GalaxyPageTest extends WebTestCase
 
         $refusal = $crawler->filter('[data-refusal]')->text();
         self::assertStringContainsString($message, $refusal);
-        self::assertStringContainsString($stop, $refusal);
+        self::assertStringContainsString($this->shortId($stop), $refusal);
         self::assertCount(0, $crawler->filter('[data-confirm], [data-duration]'));
         self::assertSame($before, $this->snapshot());
 
@@ -244,7 +244,7 @@ final class GalaxyPageTest extends WebTestCase
         $box = $this->fleetBox($this->page(), $fleetId);
 
         self::assertSame('waiting', $box->attr('data-state'));
-        self::assertStringStartsWith('Wartet: Ship supplies do not last', $box->filter('[data-waiting]')->text());
+        self::assertStringStartsWith('Wartet: Die Vorräte der Schiffe reichen nicht für', $box->filter('[data-waiting]')->text());
         self::assertStringContainsString($this->shortId($stop), $box->filter('[data-location]')->text());
         self::assertStringContainsString($this->shortId($this->farId), $box->filter('[data-destination]')->text());
         self::assertCount(0, $box->filter('[data-remaining]'));
@@ -319,7 +319,7 @@ final class GalaxyPageTest extends WebTestCase
 
         $this->client->request('POST', '/galaxy/colonize', ['_token' => $token, 'ship' => $ship, 'target' => $this->desertId]);
 
-        $this->assertRefused('is still under construction', $before);
+        $this->assertRefused('ist noch im Bau', $before);
     }
 
     public function test_without_a_free_known_planet_the_reason_is_shown(): void
@@ -342,10 +342,10 @@ final class GalaxyPageTest extends WebTestCase
     /** @return iterable<string, array{string, string}> */
     public static function refusals(): iterable
     {
-        yield 'Vorräte fehlen' => ['provisions', 'Colonization needs 25 coal'];
-        yield 'Planeten-Limit' => ['cap', 'Planet-Cap erreicht'];
-        yield 'Ziel inzwischen besetzt' => ['taken', 'is already owned by a player'];
-        yield 'zweiter Flug zum selben Ziel' => ['second', 'is already on its way to planet'];
+        yield 'Vorräte fehlen' => ['provisions', 'Die Kolonie braucht 25 Kohle'];
+        yield 'Planeten-Limit' => ['cap', 'Dein Planeten-Limit ist erreicht'];
+        yield 'Ziel inzwischen besetzt' => ['taken', 'gehört schon einem Spieler'];
+        yield 'zweiter Flug zum selben Ziel' => ['second', 'ist schon ein Kolonieschiff von dir unterwegs'];
     }
 
     #[DataProvider('refusals')]
@@ -391,7 +391,7 @@ final class GalaxyPageTest extends WebTestCase
 
         $this->client->request('POST', sprintf('/galaxy/flights/%s/abort', $fleetId), ['_token' => $token]);
 
-        $this->assertRefused('is not on its way to found a colony', $before);
+        $this->assertRefused('ist nicht unterwegs, um eine Kolonie zu gründen', $before);
     }
 
     public function test_foreign_unknown_and_undiscovered_ids_are_404_and_change_nothing(): void
