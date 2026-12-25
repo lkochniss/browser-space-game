@@ -65,7 +65,9 @@ System (Heimat); Galaxy-Overview zeigt Counter unbekannter.
 - **Building/TELESCOPE**: Source für Discovery-Reveals
 - **Player + SolarSystem**: FKs auf Discovery-Entity
 - **ClaimStartPlanet**: Initial-Hook für Heimat-System
-- **Demo-CLI**: Galaxy-Overview-Filter
+- **Demo-CLI**: Galaxy-Overview-Filter. Das Menü `Colonize Planet` listet dagegen alle Planeten, ohne Entdeckungsprüfung
+- **Web-Galaxie-Seite** (`/galaxy`, T-316): zeigt nur Systeme und Planeten entdeckter Systeme, auch als Ziel
+  der Kolonisation ([Web: Galaxie](demo.md#web-galaxie-t-316))
 
 ## Geplant
 

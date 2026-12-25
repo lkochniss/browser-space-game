@@ -162,8 +162,8 @@ vorbereiten und starten, Flotten auflösen. Alles über dieselben Commands wie d
 | `POST /fleets/{fleetId}/disband` | `fleet_disband` | `DisbandFleetCommand` |
 
 - Die Seite zeigt Flotten, dann je eigenem Planeten die Schiffe und Bauoptionen, zuletzt die Schiffe außerhalb eigener Planeten.
-  Kolonieflüge stehen als Flotte mit Hinweis auf die Kolonie, bekommen aber dort keinen Abbruch-Knopf (Abbruch
-  kommt mit [Ticket 316](../../specs/index.md)).
+  Kolonieflüge stehen als Flotte mit Hinweis auf die Kolonie. Abgebrochen werden sie auf der
+  [Galaxie-Seite](#web-galaxie-t-316).
 - Ein Schiff, das sich gerade nicht bauen lässt, ist `disabled` mit dem Sperrgrund aus
   `BuildShipCommandService::findBlocker()`. Bei fehlenden Rohstoffen folgt der Lagerplatz-Hinweis aus `ShipOptionService`.
 - Die Flugvorschau (`GET`) zeigt Stopps, Dauer und Verbrauch aus `MoveFleetCommandService::preview()`. Wird die
@@ -172,6 +172,31 @@ vorbereiten und starten, Flotten auflösen. Alles über dieselben Commands wie d
   außerhalb eigener Planeten. Fremde oder unbekannte IDs ergeben 404.
 - CSRF: ändernde Routen mit Feld `_token` (sonst 403), die Vorschau braucht keines. Ohne Spielstand 404.
   Redirect 303 auf `/fleets`, Ablehnungen als Fehlermeldung, danach verwirft `DiscardChanges` alles Ungespeicherte.
+
+## Web: Galaxie (T-316)
+
+Seite `/galaxy` (`GalaxyController`, Templates `templates/galaxy/`). Entdeckte Systeme ansehen, Planeten kolonisieren
+und Kolonieflüge abbrechen. Dieselben Commands wie die Konsole, die Vorschau liest nur.
+
+| Route | Name | Command bzw. Service |
+|-------|------|----------------------|
+| `GET /galaxy` | `galaxy` | liest `GalaxyOverviewService` (`GalaxyOverview`) |
+| `GET /galaxy/colonize` (`ship`, `target`) | `colony_flight` | Vorschau über `GalaxyOverviewService::colonyPreview()` (`ColonizePlanetCommandService::preview()`), kein Command |
+| `POST /galaxy/colonize` (`ship`, `target`) | `colony_start` | `ColonizePlanetCommand` |
+| `POST /galaxy/flights/{fleetId}/abort` | `colony_abort` | `AbortColonyFlightCommand` |
+
+- Die Seite zeigt zuerst die Kolonieflüge (mit Abbruch-Knopf), dann das Formular "Planet kolonisieren" mit den
+  startbereiten Kolonieschiffen. Darunter die entdeckten Systeme mit ihren Planeten und Besitzer; freie Planeten
+  haben einen Link "Kolonisieren". Unbekannte Systeme stehen als Zähler da.
+- Planeten sind nur wählbar, wenn ihr System entdeckt ist (`GalaxyOverviewService::isVisible()`). Fremde oder
+  unbekannte Schiffs-IDs und Planeten unentdeckter Systeme ergeben 404, fremde Flotten ebenso.
+- Die Vorschau zeigt Flugzeit, Stopps und Verbrauch, dazu je Vorrat und Baumaterial den Bedarf, die Menge an Bord
+  und am Abflugplaneten (`ColonyFlightPreview::provisions`). Ist der Flug nicht möglich, steht der Grund auf der Seite
+  und es gibt keinen Start-Knopf.
+- CSRF: `POST` mit Feld `_token`, die Vorschau braucht keines. Redirect 303 auf `/galaxy`, Ablehnungen als
+  Fehlermeldung, danach verwirft `DiscardChanges` alles Ungespeicherte.
+- Anders als die Konsole: Deren Menü `Colonize Planet` listet alle Planeten ohne Sichtbarkeitsprüfung
+  (siehe [discovery.md](discovery.md#demo-integration)).
 
 ## Demo-Buff (T-082b + T-082e)
 
@@ -297,6 +322,7 @@ globale Tick-Services in einem Schritt ausführt.
 - `src/Controller/{BuildingController,TimeController}.php` (T-200, T-201: Web-Aktionen)
 - `src/Controller/ResearchController.php` (T-314: Forschungsseite), `src/GameState/Service/ResearchOptionService.php` (Forschung für die Seite)
 - `src/Controller/FleetController.php` (T-315: Seite Schiffe und Flotten), `templates/fleet/` (Seite und Partials)
+- `src/Controller/GalaxyController.php` (T-316: Seite Galaxie, Kolonisieren, Kolonieflug abbrechen), `templates/galaxy/` (Seite und Partials)
 - `templates/home/index.html.twig`, `templates/base.html.twig` (Layout), `templates/_nav.html.twig` (Navigation)
 - `src/Tick/Service/TimeAdvanceService.php` (T-198: Zeit vorspulen, einziger Einstieg für Konsole und Web)
 - `src/GameState/Service/PlayerStatusService.php` (T-198: Status-Daten als View-Objekte)

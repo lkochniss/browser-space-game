@@ -45,7 +45,7 @@ was implementiert ist.
 | `Battle/` | [combat.md](combat.md) |
 | `Building/` | [buildings.md](buildings.md) |
 | `Common/` | [persistence.md](persistence.md), [tick.md](tick.md) |
-| `Controller/` | Web: `HomeController` (Startseite `/`), `BuildingController`, `TimeController` (siehe [demo.md](demo.md)); weitere Seiten nach [Guideline](../frontend-guideline.md) |
+| `Controller/` | Web: `HomeController` (Startseite `/`), `BuildingController`, `TimeController`, `GalaxyController` (`/galaxy`, siehe [demo.md](demo.md)); weitere Seiten nach [Guideline](../frontend-guideline.md) |
 | `Crew/` | [crew.md](crew.md) |
 | `DataFixtures/` | [persistence.md](persistence.md) |
 | `Demo/` | [demo.md](demo.md) |

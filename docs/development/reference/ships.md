@@ -291,11 +291,14 @@ bei Ankunft.
   Flotte, verlässt es sie; eine leere Flotte wird gelöscht
 - Ziel frei und noch nicht Ziel eines eigenen Kolonieflugs. Planeten-Limit: Kolonieschiffe auf dem Hinweg zählen mit
 - Anderes System nur mit `ftl_hyperdrive`. Liegt das Ziel außer [Sprungweite](#antriebe-t-295), plant das Spiel eine einfache Route
-  über eigene Planeten als Stopps (T-307, `FlightRouter`, ohne Rückweg). Keine Prüfung, ob das Ziel erkundet ist (Stand Code)
+  über eigene Planeten als Stopps (T-307, `FlightRouter`, ohne Rückweg). Ob das Ziel erkundet ist, prüft der Command nicht: Die
+  Web-Seite [Galaxie](demo.md#web-galaxie-t-316) lässt nur sichtbare Planeten zu, die Konsole nicht
 - Der Tank muss nur für die erste Etappe reichen und wird nur so weit gefüllt (`ShipTankService`, Start über `FleetRouteService::launch()`): der Rest ginge
   mit dem Schiff verloren
 - Es entsteht eine Flotte mit `Fleet.colonyFlight = OUTBOUND`
-- `preview()` liefert Flugzeit, Verbrauch und Ablehnungsgrund mit denselben Prüfungen, ohne etwas zu ändern (Konsole)
+- `preview()` liefert `ColonyFlightPreview` mit Flugzeit, Verbrauch, Stopps, Ablehnungsgrund und `provisions` (Vorräte und
+  Baumaterial je ResourceType-Wert, Menge an Bord beim Start) mit denselben Prüfungen, ohne etwas zu ändern. Konsole und
+  Web-Galaxie-Seite zeigen es an
 
 **Vorräte und Baumaterial** gibt der **Abflugplanet** ab, nicht mehr der Bauplanet des Schiffs. Sie liegen bis zur Ankunft in
 `Ship.colonySupplies`, getrennt von Fracht und Tank, ohne Volumen-Grenze (`StockLedger::loadColonySupplies()`). Fehlt etwas,
