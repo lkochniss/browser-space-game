@@ -10,11 +10,17 @@ Die Siedler nehmen [[Wasser]] und [[Nahrung]] für zwei Tage (192 [[Tick]]s) aus
 
 Dazu kommt das Baumaterial für einen [[Hub]], einen Wasseraufbereiter und eine Agrarkuppel: 250 [[Eisenerz]] und 25 [[Kohle]]. Zusätzlich reisen 50 Eisenerz für die erste Eisenmine mit, auf Eis- und Ozeanwelten weitere 100, auf Gasriesen 200, auf Wüstenwelten 400. Insgesamt sind das 300 bis 700 Eisenerz. Für mehr als 400 musst du dort die Lagergrenze für Eisenerz anheben. Fehlt etwas, startet das Schiff nicht.
 
-Kommt dir am Ziel jemand zuvor, kehrt das Schiff um und bringt alles zurück. Du kannst den Flug auch selbst abbrechen, solange es unterwegs ist. Der Rückweg gelingt immer, auch mit leerem Tank. Verloren ist nur, was die Besatzung unterwegs verbraucht hat. Was zu Hause nicht mehr ins Lager passt, bleibt für den nächsten Start an Bord.
+Kommt dir am Ziel jemand zuvor, kehrt das Schiff um und bringt alles zurück. Du kannst den Flug auch selbst abbrechen, solange es unterwegs ist. Der Rückweg gelingt immer, auch mit leerem Tank. Verloren ist nur, was unterwegs verbraucht wurde. Was zu Hause nicht mehr ins Lager passt, bleibt für den nächsten Start an Bord.
+
+## Begleiter
+
+Beim Start kannst du [[Transportschiff]]e mitschicken, die am selben Planeten liegen und in keiner Handelsroute sind, im Web auf der Seite Galaxie oder in der Konsole. Sie verlassen dabei ihre bisherige [[Flotte]]. Mit [[Wasser]], [[Nahrung]] und [[Sauerstoff]] in der Fracht versorgen sie das Kolonieschiff unterwegs. Diese Fracht ersetzt nicht die Vorräte und das Baumaterial für die Siedler. Ein großer Transporter macht den Flug langsamer, ein kleiner oder mittlerer nicht.
+
+Nach der Gründung liegen die Begleiter mit ihrer restlichen Fracht an der neuen Kolonie und können sie dort entladen. Ihre Tanks sind nach dem Hinflug nicht wieder gefüllt. Kehrt das Kolonieschiff um, kommen sie mit zurück.
 
 ## Weiter hinaus
 
-Mit dem Hyperraum Antrieb kommt das Schiff zwei Schritte weit, mit Warp vier, mit dem Sprungantrieb zehn. Zurück muss es nicht. Für weiter entfernte Systeme fliegt es von selbst über deine eigenen Planeten und tankt dort nach, siehe [[Flotte]]. Fehlt an einem Stopp der Route der Vorrat zum Tanken, startet das Schiff nicht. Die Meldung nennt Planet und fehlende Rohstoffe. Gibt es eine andere Route, deren Stopps genug haben, nimmt das Spiel die schnellste davon. Wird ein Stopp erst während des Flugs leer, sucht das Schiff ebenfalls eine andere Route; es wartet nur, wenn keine mehr da ist. Vorrat, der später entsteht, zählt beim Start nicht.
+Mit dem Hyperraum Antrieb kommt das Schiff zwei Schritte weit, mit Warp vier, mit dem Sprungantrieb zehn. Zurück muss es nicht. Für weiter entfernte Systeme fliegt es von selbst über deine eigenen Planeten und tankt dort nach, siehe [[Flotte]]. Fehlt an einem Stopp der Route der Vorrat zum Tanken und reicht die Fracht der Begleiter nicht, startet das Schiff nicht. Begleiter helfen nur beim Vorrat, weiter springen kann das Schiff mit ihnen nicht. Die Meldung nennt Planet und fehlende Rohstoffe. Gibt es eine andere Route, deren Stopps genug haben, nimmt das Spiel die schnellste davon. Wird ein Stopp erst während des Flugs leer, sucht das Schiff ebenfalls eine andere Route; es wartet nur, wenn keine mehr da ist. Vorrat, der später entsteht, zählt beim Start nicht.
 
 Kolonieschiffe unterwegs belegen schon einen Platz in deinem Planeten-Limit.
 

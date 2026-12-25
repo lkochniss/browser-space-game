@@ -150,7 +150,8 @@ wie die Reichweite Ticks hat (`Drives::tankTicks()`): `ShipType::getRangeTicks()
 | `TRANSPORT_MEDIUM`, `SALVAGE` | 144 (T-293) | 216 | 432 |
 | alle anderen, auch Kampfschiffe | 96 | 144 | 288 |
 
-Die Forschung füllt nichts auf. Getankt wird nur, was der Flug braucht (T-306), der größere Tank kostet also nichts extra.
+Transporter in der Flotte verlängern die Reichweite mit ihrer Fracht, nicht aber die Sprungweite
+([Regeln](fleets.md#versorgung-durch-transporter-t-328)). Die Forschung füllt nichts auf. Getankt wird nur, was der Flug braucht (T-306), der größere Tank kostet also nichts extra.
 
 - **Verbrauch:** je Tick im Flug und beim Bergen 1 von jedem, im Flug mit [Effizienzforschung](#antriebe-t-295) weniger. Im Hafen nichts, auch nicht an fremden Planeten.
   Kein Schiff stirbt an fehlender Versorgung
@@ -167,13 +168,13 @@ Die Forschung füllt nichts auf. Getankt wird nur, was der Flug braucht (T-306),
   `MoveFleetCommand(..., fullTank: true)` füllt ganz, soweit der Bestand reicht: nötig für Ketten über mehrere fremde oder freie
   Planeten. Die Konsole fragt danach. In einer Flotte bekommt zuerst jedes Schiff die Pflicht, dann wird der Reihe nach
   aufgefüllt (`ShipTankService`, gebucht über `StockLedger::fillTank()`)
-- **Ablehnung** vor jeder Änderung: `FlightOutOfRangeException` (Flug braucht mehr, als der Tank eines Schiffs fasst) oder
-  `InsufficientShipSuppliesException` (Tank plus Bestand decken den Flug nicht, nennt die fehlende Menge je Rohstoff).
-  Bergen braucht mindestens 1 Tick im Tank
-- **Abbuchung:** ein Flug dauert `ceil(Dauer / 900 s)` Ticks und kostet `FlightPlan::supplies()`; bis zum Abbruch je geflogenem Tick anteilig (aufgerundet, `Fleet::getUsedSupplies()`), gebucht bei der Ankunft (`FleetArrivalService`), unabhängig
+- **Ablehnung** vor jeder Änderung: `FlightOutOfRangeException` (Flug braucht mehr, als der Tank eines Schiffs fasst und die Fracht
+  der Transporter deckt; mit Fracht nennt sie auch die fehlende Menge) oder `InsufficientShipSuppliesException` (Tank, Bestand und
+  Fracht decken den Flug nicht, nennt die fehlende Menge je Rohstoff). Bergen braucht mindestens 1 Tick im eigenen Tank
+- **Abbuchung:** ein Flug dauert `ceil(Dauer / 900 s)` Ticks und kostet `FlightPlan::supplies()`; bis zum Abbruch je geflogenem Tick anteilig (aufgerundet, `Fleet::getUsedSupplies()`), gebucht bei Ankunft, Umkehr oder Abbruch (`StockLedger::burnSupplies()`, erst Tank, dann Fracht der Transporter), unabhängig
   davon, wie viele Welt-Ticks in die Flugzeit fallen. Ein Flug zwischen zwei Ticks kostet also 1. Die Konsole zieht den
   bisherigen Verbrauch in der Anzeige ab
-- **Bergen:** siehe [Salvage](#salvage-t-016). Ein Abflug beendet eine laufende Bergung
+- **Bergen:** zählt nur den eigenen Tank, siehe [Salvage](#salvage-t-016). Ein Abflug beendet eine laufende Bergung
 - **Kolonisieren** tankt nur für die erste Etappe, siehe [Kolonisation](#kolonisation-t-014)
 - Aus dem Tank lässt sich nichts entladen
 - **Reichweite in Schritten** (T-293, [Entfernung](fleets.md#travel-duration), Hyperraum-Antrieb ohne Effizienz): Hin- und Rückflug schaffen alle
@@ -194,7 +195,7 @@ Die Forschung füllt nichts auf. Getankt wird nur, was der Flug braucht (T-306),
   In einer gemischten Flotte zählt weiter das Tempo des langsamsten Schiffs: ein kleiner Transporter neben einem großen schafft
   einfach 4 Schritte mit Warp und 10 mit Sprungantrieb, hin und zurück 2 mit Warp und 5 mit Sprungantrieb
 - **Route über Zwischenstopps** (T-307): Liegt das Ziel außer Reichweite, plant das Spiel eine Route über eigene Planeten. An jedem Stopp
-  wird getankt, was die nächste Etappe braucht. Fehlt dort Vorrat, wartet die Flotte, statt abzulehnen. Kolonieschiffe prüfen das vorher und fliegen nur über versorgte Stopps ([Kolonisation](#kolonisation-t-014)). Details und Abbruch:
+  wird getankt, was die nächste Etappe braucht. Fehlt dort Vorrat und deckt die Fracht ihn nicht, wartet die Flotte, statt abzulehnen. Kolonieschiffe prüfen das vorher und fliegen nur über versorgte Stopps ([Kolonisation](#kolonisation-t-014)). Details und Abbruch:
   [Zwischenstopps](fleets.md#zwischenstopps-t-307)
 
 - **Alte Spielstände:** Schiffe im Flug mit leerem Tank kommen an, eine Bergung mit
@@ -207,8 +208,8 @@ Die Forschung füllt nichts auf. Getankt wird nur, was der Flug braucht (T-306),
 Damit sich kein Schiff selbst festsetzt, zählt überall, wo es nicht tanken kann, der Heimweg mit (`FlightPlanner::suppliesHome()`:
 kürzester Flug zu einem eigenen Planeten, mit dem Tempo der Flotte):
 
-- **Flug** zu einem fremden oder freien Planeten: Tank plus Bestand müssen Hinflug und Heimweg decken, beides zusammen
-  muss in die Reichweite jedes Schiffs passen. Gilt auch für Routen und für den Weiterflug von dort
+- **Flug** zu einem fremden oder freien Planeten: Tank, Bestand und Fracht der Transporter müssen Hinflug und Heimweg decken. Was
+  über den Tank eines Schiffs hinausgeht, muss die Fracht tragen. Gilt auch für Routen und für den Weiterflug von dort
 - **Bergen** dort: Start nur mit Heimweg plus 1 Tick, die Arbeit endet, wenn nur noch der Heimweg im Tank ist
 - Ein Flug zu einem eigenen Planeten braucht nur den Hinflug. Fehlt dort etwas, kann ein anderes Schiff es bringen
 - Die Meldung nennt die Ticks für den Heimweg, der Status die Reserve je Schiff
@@ -216,7 +217,8 @@ kürzester Flug zu einem eigenen Planeten, mit dem Tempo der Flotte):
   niemand stirbt, der Rest bleibt im Tank. Weil beim Abflug der Rückweg mitgetankt wird, reicht er meist für den Heimweg.
   War der Bestand beim Abflug knapp, liegt es fest, bis ein eigener Planet nahe genug ist oder der Planet wieder dem Spieler gehört
 
-**Bekannte Lücken:** Wird eine Flotte an einem fremden oder freien Planeten aufgelöst, lässt sich dort keine neue bilden.
+**Bekannte Lücken:** Wird eine Flotte an einem fremden oder freien Planeten aufgelöst, lässt sich dort keine neue bilden. Die Schiffe
+haben dann auch die Versorgung durch die Transporter verloren.
 
 ## Cargo (T-178 — Universal Volume-Cargo)
 
@@ -298,17 +300,21 @@ bei Ankunft.
 **Start** (`ColonizePlanetCommandService`), alles geprüft vor der ersten Änderung:
 - Schiff = COLONY_SHIP, isReady, an einem Planeten seines Spielers angedockt, in keiner Handelsroute. Liegt es in einer
   Flotte, verlässt es sie; eine leere Flotte wird gelöscht
+- **Begleiter** (T-328, freiwillig, `ColonizePlanetCommand::$escortIds`): fertige Transporter am selben Planeten, in keiner
+  Handelsroute. Auch sie verlassen beim Start ihre alte Flotte. Ihre Fracht versorgt die Flotte
+  ([Regeln](fleets.md#versorgung-durch-transporter-t-328)), zählt aber nicht als Vorrat oder Baumaterial der Kolonie. Das Tempo
+  richtet sich nach dem langsamsten Schiff: Kolonieschiff 0,7, klein 1,2, mittel 0,9, groß 0,6 (bremst die Flotte)
 - Ziel frei und noch nicht Ziel eines eigenen Kolonieflugs. Planeten-Limit: Kolonieschiffe auf dem Hinweg zählen mit
 - Anderes System nur mit `ftl_hyperdrive`. Liegt das Ziel außer [Sprungweite](#antriebe-t-295), plant das Spiel eine einfache Route
   über eigene Planeten als Stopps (T-307, `FlightRouter`, ohne Rückweg). Ob das Ziel erkundet ist, prüft der Command nicht: Die
   Web-Seite [Galaxie](demo.md#web-galaxie-t-316) lässt nur sichtbare Planeten zu, die Konsole nicht
-- Route über Stopps nur, wenn jeder Stopp jetzt genug Tank und Bestand hat (T-317, `FlightRouter::suppliedRoute()`, [Regel](fleets.md#kolonieschiffe-versorgte-route-t-317)). Sonst Ablehnung mit `StopoverSuppliesMissingException`; die Meldung nennt Planet und fehlende Rohstoffe. Eine langsamere versorgte Route wird genommen, falls es sie gibt
-- Der Tank muss nur für die erste Etappe reichen und wird nur so weit gefüllt (`ShipTankService`, Start über `FleetRouteService::launch()`): der Rest ginge
-  mit dem Schiff verloren
+- Route über Stopps nur, wenn an jedem Stopp Tank, Bestand und Fracht der Begleiter jetzt reichen (T-317, T-328, `FlightRouter::suppliedRoute()`, [Regel](fleets.md#kolonieschiffe-versorgte-route-t-317)). Sonst Ablehnung mit `StopoverSuppliesMissingException`; die Meldung nennt Planet und fehlende Rohstoffe. Eine langsamere versorgte Route wird genommen, falls es sie gibt
+- Der Tank muss nur für die erste Etappe reichen (notfalls samt Fracht) und wird nur so weit gefüllt (`ShipTankService`, Start über
+  `FleetRouteService::launch()`): der Rest ginge mit dem Schiff verloren. Getankt wird für alle Schiffe der Flotte
 - Es entsteht eine Flotte mit `Fleet.colonyFlight = OUTBOUND`
 - `preview()` liefert `ColonyFlightPreview` mit Flugzeit, Verbrauch, Stopps, Ablehnungsgrund und `provisions` (Vorräte und
-  Baumaterial je ResourceType-Wert, Menge an Bord beim Start) mit denselben Prüfungen, ohne etwas zu ändern. Konsole und
-  Web-Galaxie-Seite zeigen es an
+  Baumaterial je ResourceType-Wert, Menge an Bord beim Start) mit denselben Prüfungen, ohne etwas zu ändern, samt `cargoUse`
+  (Anteil aus der Fracht). Konsole und Web-Galaxie-Seite zeigen es an
 
 **Vorräte und Baumaterial** gibt der **Abflugplanet** ab, nicht mehr der Bauplanet des Schiffs. Sie liegen bis zur Ankunft in
 `Ship.colonySupplies`, getrennt von Fracht und Tank, ohne Volumen-Grenze (`StockLedger::loadColonySupplies()`). Fehlt etwas,
@@ -342,15 +348,17 @@ Besatzung und Passagiere ziehen von ihren Heimatplaneten um, Schiff und Flotte w
 dort die Produktion, bis es darunter fällt. Die Fracht wird nach den Vorräten ausgeladen (T-296, `StockLedger::unloadAllToPlanet()`). Was nicht ins Lager passt, verfällt mit dem Hinweis aus `pullOverflow()`, den Konsole und Web
 nach dem Vorspulen zeigen. Nach einer Umkehr bleibt die Fracht an Bord.
 
+Die Begleiter bleiben mit ihrer restlichen Fracht an der Kolonie, ohne Flotte. Ihre Tanks sind nur für den Hinweg gefüllt worden.
+
 **Umkehr:** Ist das Ziel bei Ankunft vergeben oder das Planeten-Limit erreicht, dreht das Schiff um (`RETURNING`) und ist nach
 derselben Zeit wieder am Abflugplaneten. Dasselbe bewirkt `AbortColonyFlightCommand(playerId, fleetId)` auf dem Hinweg; der Rückweg
 dauert dann so lange, wie schon geflogen wurde. Der Rückweg klappt auch mit leerem Tank. Danach liegt das Schiff ohne
-Flotte im Hafen, Vorräte und Material gehen ins Lager zurück. Was nicht passt, bleibt an Bord und zählt beim nächsten Start.
-Verbraucht ist nur der Tank. Kommen zwei Schiffe zum selben Ziel, gewinnt die frühere Ankunft.
+Flotte im Hafen (die Begleiter kehren mit um, ihre alte Flotte entsteht nicht neu), Vorräte und Material gehen ins Lager zurück. Was nicht passt, bleibt an Bord und zählt beim nächsten Start.
+Verbraucht ist nur, was Tanks und Fracht für den Flug hergaben. Kommen zwei Schiffe zum selben Ziel, gewinnt die frühere Ankunft.
 Auf einer Route mit Stopps endet der Abbruch am näheren eigenen Planeten, ein wartendes Kolonieschiff sofort (T-307, [Zwischenstopps](fleets.md#zwischenstopps-t-307)).
 
 **Kolonien als Tankpunkte:** Das Kolonieschiff kommt mit dem Hyperraum-Antrieb 2 Schritte weit. Weiter geht es über eigene Kolonien:
-die Route hält dort an, tankt und fliegt automatisch weiter (T-307). Die Kolonie braucht dann selbst Vorräte, Material und
+die Route hält dort an, tankt und fliegt automatisch weiter (T-307). Begleiter verlängern nur die Reichweite des Tanks, nicht die 2 Schritte Sprungweite. Die Kolonie braucht dann selbst Vorräte, Material und
 Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorrat, startet das Schiff nicht (T-317). Wird der Vorrat während des Flugs knapp, sucht es eine andere versorgte Route und wartet nur, wenn keine mehr da ist.
 
 ## Domain-Exceptions
@@ -371,7 +379,9 @@ Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorr
 | `ColonyFlightAlreadyUnderwayException` | Ein eigenes Kolonieschiff fliegt schon zu diesem Planeten (T-294) |
 | `NoColonyFlightException` | Abbruch ohne eigenen Kolonieflug auf dem Hinweg (T-294) |
 | `FlightOutOfRangeException` | Flug länger als die Reichweite eines Schiffs (T-287) |
-| `InsufficientShipSuppliesException` | Tank und Bestand des eigenen Planeten decken Flug oder Bergung nicht (T-287) |
+| `InsufficientShipSuppliesException` | Tank, Bestand des eigenen Planeten und Fracht der Transporter decken Flug oder Bergung nicht (T-287, T-328) |
+| `InvalidFleetCompositionException` | Kolonisation: Begleiter unbrauchbar (unbekannt, kein Transporter `NOT_A_TRANSPORT`, im Bau, nicht angedockt, fremd, anderer Planet; T-328) |
+| `ShipAlreadyBoundException` | Kolonisation: Kolonieschiff oder Begleiter ist in einer Handelsroute |
 | `ShipNotFoundException` / `ShipNotReadyException` / `ShipNotDockedException` | Ship-State |
 | `JumpRangeExceededException` | Ziel außerhalb der [Sprungweite](#antriebe-t-295) (T-295) |
 | `MissingShipyardLevelException` | Combat-Schiff-Build unter dem nötigen Shipyard-Level (T-102) |
@@ -389,6 +399,7 @@ Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorr
 - `src/Ship/Service/{Build,LoadCargo,UnloadCargo,StartSalvage,StopSalvage}CommandService.php`
 - `src/Ship/Service/SalvageProcessor.php` (global, vom Tick-Loop gerufen)
 - `src/Ship/Service/ShipTankService.php` (T-287 Tank prüfen und füllen)
+- `src/Ship/ValueObject/FleetSupplies.php` (T-328 Tanks und Fracht der Flotte)
 - `src/Fleet/Service/FlightPlanner.php` (Flugdauer, Verbrauch, Sprungweite, Heimweg)
 - `src/Fleet/Service/DriveService.php` (T-295 Antriebe eines Spielers)
 - `src/Ship/Repository/{ShipRepository,SalvagingShipRepository}.php`

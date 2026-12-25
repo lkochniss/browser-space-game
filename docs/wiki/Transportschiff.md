@@ -1,6 +1,8 @@
 Transportschiffe sind [[Raumschiff]]e, die in der Lage sind  [[Bevölkerung]], [[Rohstoff]]e oder [[Erzeugnis]]se von einem [[Planet]]en oder einer [[Raumstation]] zu einem anderen Punkt transportieren. Es gibt verschiedene Klassen von Transportern, die sich in der Frachtraumgröße, ihrer [[Antriebstechnologie]] und Reichweite unterscheiden. Kleine Transporter fassen weniger, sind dafür aber bedeutend schneller und somit sehr geeignet für eine schnelle Versorgung zwischen benachbarten Planeten. Größere Frachter sind dagegen in der Lage, überlicht zu fliegen und somit in entfernte System zu gelangen. Sie sind dafür jedoch viel langsamer und auch äußerst anfällig in einer [[Raumschlacht]] und müssen entsprechend gut verteidigt werden.
 
-Der kleine Transporter kostet 80 [[Eisenbarren]], fasst 200 m³ und hat eine Reichweite von 96 [[Tick]]s, der mittlere 144, der große 192. Mit [[Warp Antrieb]] und [[Sprungantrieb]] wird sie größer. Die Vorräte für den Flug liegen im Tank und nehmen keinen Frachtraum weg, siehe [[Raumschiff]].
+Der kleine Transporter kostet 80 [[Eisenbarren]], fasst 200 m³ und hat eine Reichweite von 96 [[Tick]]s, der mittlere 144, der große 192. Mit [[Warp Antrieb]] und [[Sprungantrieb]] wird sie größer. Die eigenen Vorräte für den Flug liegen im Tank und nehmen keinen Frachtraum weg, siehe [[Raumschiff]].
+
+Lädst du [[Wasser]], [[Nahrung]] und [[Sauerstoff]] als Fracht, versorgt der Transporter damit unterwegs alle Schiffe seiner [[Flotte]], sobald deren Tanks leer sind. So kommt die Flotte weiter als mit den Tanks allein. Das gilt für jede Größe, und auch Ware, die du nur liefern wolltest, kann dabei verbraucht werden. Ein Transporter kann so auch ein [[Kolonisationsschiff]] begleiten.
 
 Beim Entladen auf einem Planeten verfallen Rohstoffe, die nicht mehr ins Lager passen. Vorher also den freien Platz prüfen. Passagiere ohne Platz bleiben dagegen an Bord, siehe [[Bevölkerung]].
 

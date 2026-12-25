@@ -34,7 +34,7 @@ bei Ankunft an einem Stopp oder bei jedem Aufruf des wartenden Zustands. `endRou
 |---------|---------|--------|
 | `CreateFleetCommand(playerId, shipIds)` | `CreateFleetCommandService` | Fleet aggregiert ≥1 Ships am selben Planet (alle DOCKED, isReady), Status=DOCKED, originPlanet gesetzt |
 | `MoveFleetCommand(fleetId, targetPlanetId, fullTank = false)` | `MoveFleetCommandService` | Route suchen (T-307, siehe [Zwischenstopps](#zwischenstopps-t-307)); Status→IN_TRANSIT; `arrivedAt = now + travelDuration` der ersten Etappe (slowest-ship-speed via `FleetMovementConfig`); Ziele außerhalb der [Sprungweite](ships.md#antriebe-t-295) werden abgelehnt (T-295); Tanks werden für die erste Etappe und den Rückweg gefüllt (T-306) oder der Flug abgelehnt, zu nicht eigenen Planeten zählt der Heimweg mit ([ships.md](ships.md#tank-und-reichweite-t-287)); laufende Bergungen enden; Ships werden vom origin entkoppelt; ein wartendes Kolonieschiff fliegt danach als normale Flotte |
-| `MoveFleetCommandService::preview()` | (kein Command) | Liefert Stopps, Dauer und Verbrauch der Route, ohne etwas zu ändern. Wirft dieselben Ablehnungen wie der Start. Nutzt die Konsole und die Vorschau der Web-Seite `/fleets/{id}/flight` ([demo](demo.md#web-schiffe-und-flotten-t-315)) |
+| `MoveFleetCommandService::preview()` | (kein Command) | Liefert Stopps, Dauer, Verbrauch und den [Anteil aus der Fracht](#versorgung-durch-transporter-t-328) der Route, ohne etwas zu ändern. Wirft dieselben Ablehnungen wie der Start. Nutzt die Konsole und die Vorschau der Web-Seite `/fleets/{id}/flight` ([demo](demo.md#web-schiffe-und-flotten-t-315)) |
 | `AbortFlightCommand(playerId, fleetId)` | `FleetRouteService::abort()` | Beendet eine Route mit Zwischenstopps, siehe [Abbruch](#abbruch-t-307). Kolonieschiffe nutzen `AbortColonyFlightCommand` |
 | `DisbandFleetCommand(fleetId)` | `DisbandFleetCommandService` | Fleet=DOCKED, sonst reject. Schiffe bleiben am originPlanet zurück, Fleet entfernt |
 
@@ -44,7 +44,8 @@ Globaler Service (kein TickProcessor). `WorldTickService` ruft `resolveArrivedFl
 am Ende des Sprungs auf ([tick.md](tick.md#welt-ticks-t-209)):
 
 - Arbeitet die Ankünfte einzeln ab, früheste zuerst, und flusht nach jeder: die nächste Etappe kann vor anderen Ankünften enden (T-307)
-- Pro Fleet: setzt Status=DOCKED, dockt alle Ships an `targetPlanet`, bucht den Verbrauch des Flugs vom Tank ab (T-287, T-295), originPlanet = targetPlanet
+- Pro Fleet: setzt Status=DOCKED, dockt alle Ships an `targetPlanet`, bucht den Verbrauch des Flugs vom Tank und, was er nicht deckt, aus der
+  [Fracht der Transporter](#versorgung-durch-transporter-t-328) ab (T-287, T-295, T-328), originPlanet = targetPlanet
 - Ist die Ankunft ein Zwischenstopp (`isFlyingToStopover()`) und die Flotte hat Schiffe, dockt sie dort an und startet mit `continueRoute()` zur Ankunftszeit
   weiter oder wartet. Ein großer Zeitsprung verliert so keine Etappe
 - Flotten mit `colonyFlight` gründen bei Ankunft eine Kolonie oder kehren um (T-294, [ships.md](ships.md#kolonisation-t-014))
@@ -53,29 +54,30 @@ am Ende des Sprungs auf ([tick.md](tick.md#welt-ticks-t-209)):
 
 ## Zwischenstopps (T-307)
 
-Liegt das Ziel außer Sprungweite oder außer Tankreichweite, sucht `FlightRouter` eine Route über **eigene Planeten** als Stopps.
+Liegt das Ziel außer Sprungweite oder außer Reichweite (Tanks und [Fracht der Transporter](#versorgung-durch-transporter-t-328)), sucht `FlightRouter` eine Route über **eigene Planeten** als Stopps.
 Weil nur dort getankt werden darf, ist nur der eigene Planet ein Stopp. Fehlt dort Vorrat, wartet die Flotte, statt abzulehnen. Ausnahme: Kolonieschiffe prüfen den Vorrat schon beim Start, siehe [Kolonieschiffe: versorgte Route](#kolonieschiffe-versorgte-route-t-317).
 
 **Wahl der Route** (`FlightRouter::route()`): Suche über die eigenen Planeten, Ziel eingeschlossen. Schnellste Route nach exakter Dauer,
 bei Gleichstand die mit weniger Etappen. Zwischen gleichwertigen Stopps entscheidet der Tankvorrat, dann der Heimatplanet, dann die ID.
-Die direkte Strecke ist ein Kandidat wie jede andere. Für Kolonieschiffe gilt eine eigene Suche (`suppliedRoute()`, T-317). Gibt es keine machbare Route, wird mit dem Grund des direkten Flugs abgelehnt, ohne Zustandsänderung.
+Reicht die Fracht für alle Etappen der
+schnellsten Route zusammen nicht, wird eine andere gesucht, auf der sie reicht. Die direkte Strecke ist ein Kandidat wie jede andere. Für Kolonieschiffe gilt eine eigene Suche (`suppliedRoute()`, T-317). Gibt es keine machbare Route, wird mit dem Grund des direkten Flugs abgelehnt, ohne Zustandsänderung.
 
 **Start und Weiterflug** (`FleetRouteService`):
 
 - `launch()` tankt für die erste Etappe und startet. Der Heimweg wird nur am letzten Etappenziel mitgetankt (`routeFullTank` wirkt dort)
 - An jedem Zwischenstopp wird die Route ab dort neu gesucht. Verlorene und neue Planeten und neue Antriebe zählen sofort
-- Fehlt Tank oder Bestand für die nächste Etappe, wartet die Flotte am Stopp (`DOCKED`, `routeDestination` gesetzt). Bei jedem Aufruf
+- Fehlt Tank, Bestand und Fracht für die nächste Etappe, wartet die Flotte am Stopp (`DOCKED`, `routeDestination` gesetzt). Bei jedem Aufruf
   von `FleetArrivalService` wird erneut geprüft, sobald der Vorrat da ist, fliegt sie ohne weitere Aktion los
 - Die Wartegründe (`waitingReason()`) nennt die Konsole, z. B. welcher Rohstoff fehlt
 
-**Verlorener Stopp:** Ist der Planet nicht mehr eigen und reicht der Tank nicht weiter, fliegt die Flotte zum nächsten eigenen Planeten
+**Verlorener Stopp:** Ist der Planet nicht mehr eigen und reichen Tank und Fracht nicht weiter, fliegt die Flotte zum nächsten eigenen Planeten
 (`FlightPlanner::nearestOwnPlanet()`) und bleibt dort, auch mit leerem Tank. Der Halt hat das Spiel gewählt (`retreat()`).
 Kolonieschiffe kehren dabei als `RETURNING` zurück.
 
 **Zerstörte Flotte unterwegs:** Hat die Flotte keine Schiffe mehr, endet die Route. Ein Kolonieschiff wird entfernt.
 
 **Kolonieschiffe:** Auch sie fliegen Routen, nach der Regel unten. Wartet ein Kolonieschiff an einem Stopp, ist der Flug dorthin abgerechnet, und Abbruch
-endet den Kolonieflug am Stopp (`ColonyFlightService`). Eine Flotte, die von Hand losgeschickt wird, fliegt mit Heimweg (`oneWay: false`).
+endet den Kolonieflug am Stopp (`ColonyFlightService`). Verliert eine Kolonieflotte unterwegs ihr Kolonieschiff, bleiben die Begleiter am Stopp als normale Flotte. Eine Flotte, die von Hand losgeschickt wird, fliegt mit Heimweg (`oneWay: false`).
 
 **Abbruch** (`FleetRouteService::abort()`): nur für Flotten mit Route, keine Kolonieschiffe (dort `AbortColonyFlightCommand`).
 
@@ -83,20 +85,43 @@ endet den Kolonieflug am Stopp (`ColonyFlightService`). Eine Flotte, die von Han
 - Im Flug: die Route endet am näheren eigenen Planeten, Start oder Ziel der laufenden Etappe. Der Rückweg dauert so lange, wie
   der Flug bisher gedauert hat (`turnBack()`). Abbruch ohne eigenen Planeten an beiden Enden liefert `NoFlightToAbortException`
   und ändert nichts
+- Die Rückkehr klappt immer. Verbraucht wird erst aus den Tanks, dann aus der Fracht; reicht beides nicht, ist danach alles leer
+
+## Versorgung durch Transporter (T-328)
+
+Transporter (klein, mittel, groß) versorgen alle Schiffe ihrer Flotte unterwegs mit Wasser, Nahrung und Sauerstoff aus ihrer Fracht.
+Der Spieler belädt nur, umgetankt wird nichts.
+
+| Regel | Verhalten |
+|-------|-----------|
+| Wer gibt ab | Nur Transporter. Fracht anderer Schiffe (auch des Kolonieschiffs) zählt nicht |
+| Reihenfolge | Jedes Schiff leert erst seinen Tank. Was danach fehlt, nimmt die Flotte den Transportern der Reihe nach aus der Fracht. Der Rest bleibt an Bord |
+| Welche Fracht | Alles Wasser, Nahrung und Sauerstoff an Bord, auch Handelsware: sie kann im Flug verbraucht werden |
+| Nachladen | An Stopps werden nur die Tanks aus dem Planetenbestand gefüllt, die Fracht nie. Sie muss für alle Etappen reichen (`FlightRoute::$laterCargo` hält den Anteil späterer Etappen zurück) |
+| Fehlender Bestand | Was der Abflugplanet nicht hergibt oder die Tanks nicht fassen, darf aus der Fracht kommen. Reicht auch das nicht, lehnt der Start ab, ohne etwas zu ändern |
+| Heimweg | Der [Heimweg](ships.md#heimweg) darf durch Fracht gedeckt sein, sie bleibt dafür an Bord |
+| Sprungweite | Fracht verlängert sie nicht |
+| Tempo | Das langsamste Schiff bestimmt es, auch wenn es ein Transporter ist |
+| Bergen | Zählt nur den eigenen Tank |
+| Buchung | Bei Ankunft, Umkehr und Abbruch (`StockLedger::burnSupplies()`). Im Flug zeigen Status und Seite Schiffe die Fracht schon abzüglich des bisherigen Verbrauchs (`FleetSupplies::cargoAt()`) |
+
+`FleetSupplies` ist die einzige Stelle, die Tanks und Fracht zusammen rechnet. Die Vorschau (`FlightRoute::$cargoUse`, `$cargoHome`)
+nennt, was bis zum Ziel aus der Fracht kommt und was für den Heimweg bleiben muss, mit den heutigen Beständen.
 
 ## Kolonieschiffe: versorgte Route (T-317)
 
-Ein Kolonieschiff fliegt nur los, wenn jeder Stopp der Route Vorrat zum Tanken hat. Das gilt für Vorschau und Start
+Ein Kolonieschiff fliegt nur los, wenn jeder Stopp der Route Vorrat zum Tanken hat, soweit die Fracht der Begleiter die Lücke nicht deckt.
+Gerechnet wird für die ganze Flotte aus Kolonieschiff und Begleitern (T-328). Das gilt für Vorschau und Start
 (`ColonizePlanetCommandService` ruft `FlightRouter::suppliedRoute()`) und für den Weiterflug am Stopp (`FleetRouteService::routeFor()`).
 
 | Fall | Ergebnis |
 |------|----------|
-| Schnellste Route hat an jedem Stopp genug | Diese Route |
-| Sonst: schnellste Route, deren Stopps alle genug haben | Diese Route, auch wenn sie langsamer ist |
+| Schnellste Route hat mit Stopps und Fracht immer genug | Diese Route |
+| Sonst: schnellste Route, bei der es immer reicht | Diese Route, auch wenn sie langsamer ist |
 | Beim Start keine versorgte Route | `StopoverSuppliesMissingException` (Planet, fehlende Rohstoffe). Nichts ändert sich |
-| Ein Stopp wird während des Flugs leer, Schiff steht dort | Andere versorgte Route. Gibt es keine, fliegt das Schiff auf der schnellsten Route weiter, soweit der Tank reicht, und wartet am Stopp ohne Vorrat; reicht er nicht einmal für die nächste Etappe, wartet es dort wie eine normale Flotte |
+| Ein Stopp wird während des Flugs leer, Schiff steht dort | Andere versorgte Route. Gibt es keine, fliegt das Schiff auf der schnellsten Route weiter, soweit der Tank reicht, und wartet am Stopp ohne Vorrat; reichen Tank und Fracht nicht einmal für die nächste Etappe, wartet es dort wie eine normale Flotte |
 
-- Bestand zählt so: Vorrat am Stopp zum Zeitpunkt des Starts (bzw. des Weiterflugs) plus der Tankinhalt, den das Schiff
+- Bestand zählt so: Vorrat am Stopp zum Zeitpunkt des Starts (bzw. des Weiterflugs) plus Tankinhalt und Fracht, die die Flotte
   von Etappe zu Etappe behält. Spätere Produktion zählt nicht
 - Jeder Stopp kommt auf einer Route höchstens einmal vor. Die Suche vergleicht Dauer, Tankinhalt und besuchte Stopps
 - Normale Flotten sind unverändert: Start über `route()`, Warten am Stopp wie oben
@@ -141,6 +166,9 @@ Treibstoff-Multiplier ×5 (T-066), Nebel-Detection-Hook (T-074).
 - `src/Fleet/Service/FleetMovementConfig.php` (Grundzeit nach Schritten)
 - `src/Fleet/ValueObject/ColonyFlight.php` (OUTBOUND, RETURNING)
 - `src/SolarSystem/Service/SystemPlacementService.php` (Positionen der Systeme)
+- `src/Ship/ValueObject/FleetSupplies.php` (Tanks und Fracht einer Flotte zusammen, T-328)
+- `src/Ship/Service/ShipTankService.php` (prüft und füllt mit Fracht-Anteil), `src/Resource/Service/StockLedger.php` (`burnSupplies()`)
+- `src/Fleet/ValueObject/FlightRoute.php` (`laterCargo`, `cargoUse`, `cargoHome`)
 - `src/Fleet/Service/FleetArrivalService.php` (Tick-Resolver, public, vom Demo-CLI/T-044 gerufen)
 - `src/Fleet/Service/FleetRouteService.php` (Tanken, Start, Weiterflug, Warten, Verlust, Abbruch; T-307; `routeFor()` wählt Kolonie-Routen nach T-317)
 - `src/Fleet/Service/FlightRouter.php` (Routensuche über eigene Planeten; T-307; `suppliedRoute()` für Kolonieschiffe, T-317)
