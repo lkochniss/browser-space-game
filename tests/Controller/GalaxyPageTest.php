@@ -1,0 +1,693 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Controller;
+
+use App\Common\Interface\CommandBusInterface;
+use App\Common\Service\AdjustableClock;
+use App\Demo\Service\DemoSession;
+use App\Discovery\Model\PlayerSystemDiscovery;
+use App\Fleet\Command\CreateFleetCommand;
+use App\Fleet\Command\MoveFleetCommand;
+use App\Fleet\Model\Fleet;
+use App\Fleet\Service\FleetArrivalService;
+use App\Fleet\ValueObject\ColonyFlight;
+use App\Fleet\ValueObject\FleetId;
+use App\Planet\Command\ColonizePlanetCommand;
+use App\Planet\Model\Planet;
+use App\Planet\ValueObject\PlanetId;
+use App\Planet\ValueObject\PlanetSize;
+use App\Planet\ValueObject\PlanetType;
+use App\Player\Model\Player;
+use App\Player\ValueObject\PlayerId;
+use App\Research\Model\PlayerResearch;
+use App\Resource\ValueObject\ResourceType;
+use App\Ship\Model\Ship;
+use App\Ship\ValueObject\ShipId;
+use App\Ship\ValueObject\ShipType;
+use App\SolarSystem\Model\SolarSystem;
+use App\SolarSystem\ValueObject\SolarSystemId;
+use DateTimeImmutable;
+use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
+
+/**
+ * T-316: Seite Galaxie mit Kolonisieren.
+ *
+ * Demo-Heimatsystem bei x=1000. Entdeckt: `near` bei 1002 und `far` bei 1004. Unentdeckt: `hidden` bei 1001.
+ * Ein Kolonieschiff (Faktor 0,7) braucht je Schritt 6 h / 0,7 und reicht 2 Schritte, nach 1004 geht es also
+ * nur über einen eigenen Planeten bei 1002.
+ */
+final class GalaxyPageTest extends WebTestCase
+{
+    private const NOW = '2030-01-01 12:00:00';
+    private const SUPPLIES = ['water' => 2000, 'food' => 2000, 'oxygen' => 500, 'iron_ore' => 700, 'coal' => 100];
+
+    private KernelBrowser $client;
+    private string $homeId;
+    private string $homeSystemId;
+    private string $nearSystemId;
+    private string $farSystemId;
+    private string $hiddenSystemId;
+    /** freie Wüstenwelt (groß) in `near` */
+    private string $desertId;
+    /** freie Erdähnliche (mittel) in `far` */
+    private string $farId;
+    /** freie Erdähnliche im unentdeckten `hidden` */
+    private string $hiddenId;
+
+    protected function setUp(): void
+    {
+        $this->client = static::createClient();
+        $this->client->disableReboot();
+        $this->clock()->reset(new DateTimeImmutable(self::NOW));
+        self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
+
+        $home = $this->home();
+        $home->getSolarSystem()->placeAt(1000, 1000);
+        $this->homeId = (string) $home->getId();
+        $this->homeSystemId = (string) $home->getSolarSystem()->getId();
+        // Das entferntere System zuerst: eine Liste in Anlage-Reihenfolge wäre falsch sortiert.
+        $this->farSystemId = $this->addSystem(1004, true);
+        $this->nearSystemId = $this->addSystem(1002, true);
+        $this->hiddenSystemId = $this->addSystem(1001, false);
+        $this->desertId = $this->addPlanet($this->nearSystemId, null, PlanetType::DESERT, PlanetSize::LARGE);
+        $this->farId = $this->addPlanet($this->farSystemId);
+        $this->hiddenId = $this->addPlanet($this->hiddenSystemId);
+        $this->em()->persist(PlayerResearch::generate($this->player(), 'ftl_hyperdrive', 1));
+        $this->supply($this->homeId);
+    }
+
+    // --- AC1 ---------------------------------------------------------------
+
+    public function test_discovered_systems_show_distance_and_planets_with_type_size_and_owner(): void
+    {
+        $own = $this->addPlanet($this->nearSystemId, $this->player(), PlanetType::ICE, PlanetSize::TINY);
+        $foreign = $this->addPlanet($this->nearSystemId, $this->stranger(), PlanetType::OCEAN, PlanetSize::HUGE);
+
+        $crawler = $this->page();
+
+        self::assertSame(
+            [$this->homeSystemId, $this->nearSystemId, $this->farSystemId],
+            $crawler->filter('[data-system]')->each(static fn (Crawler $s): string => $s->attr('data-system')),
+        );
+        self::assertSame(
+            ['Heimat', '2 Schritte von der Heimat', '4 Schritte von der Heimat'],
+            $crawler->filter('[data-distance]')->each(static fn (Crawler $s): string => $s->text()),
+        );
+        $near = $crawler->filter(sprintf('[data-system="%s"]', $this->nearSystemId));
+        self::assertSame($this->em()->find(SolarSystem::class, new SolarSystemId($this->nearSystemId))->getName(), $near->filter('h2')->text());
+        self::assertCount(3, $near->filter('[data-planet]'));
+        $this->assertPlanet($near, $this->desertId, 'Wüstenwelt, groß', 'free', 'frei');
+        $this->assertPlanet($near, $own, 'Eiswelt, winzig', 'own', 'eigen');
+        $this->assertPlanet($near, $foreign, 'Ozeanwelt, riesig', 'foreign', 'fremd');
+        self::assertSame('own', $crawler->filter(sprintf('[data-planet="%s"]', $this->homeId))->attr('data-owner'));
+
+        // Unentdeckt: weder System noch Planet, nur gezählt.
+        self::assertCount(0, $crawler->filter(sprintf('[data-system="%s"], [data-planet="%s"]', $this->hiddenSystemId, $this->hiddenId)));
+        self::assertStringNotContainsString($this->shortId($this->hiddenId), $crawler->filter('body')->text());
+        $total = $this->em()->getRepository(SolarSystem::class)->count([]);
+        self::assertSame((string) ($total - 3), $crawler->filter('[data-unknown-systems]')->text());
+    }
+
+    // --- AC2 ---------------------------------------------------------------
+
+    public function test_only_free_discovered_planets_can_be_chosen(): void
+    {
+        $own = $this->addPlanet($this->nearSystemId, $this->player());
+        $foreign = $this->addPlanet($this->nearSystemId, $this->stranger());
+        $ship = $this->addColonyShip();
+
+        $crawler = $this->page();
+
+        $targets = $crawler->filter('[data-colony-form] select[name="target"] option')->each(static fn (Crawler $o): string => $o->attr('value'));
+        self::assertContains($this->desertId, $targets);
+        self::assertContains($this->farId, $targets);
+        self::assertSame([], array_intersect([$own, $foreign, $this->homeId, $this->hiddenId], $targets));
+        self::assertSame([$ship], $crawler->filter('[data-colony-form] select[name="ship"] option')->each(static fn (Crawler $o): string => $o->attr('value')));
+        self::assertCount(1, $crawler->filter(sprintf('[data-planet="%s"] [data-colonize-link]', $this->desertId)));
+        self::assertCount(count($targets), $crawler->filter('[data-colonize-link]'));
+        self::assertCount(0, $crawler->filter(sprintf('[data-planet="%s"] [data-colonize-link]', $own)));
+        self::assertCount(0, $crawler->filter('[data-no-ship], [data-no-target]'));
+    }
+
+    public function test_preview_names_duration_and_provisions_changes_nothing_and_confirming_starts_the_flight(): void
+    {
+        $ship = $this->addColonyShip();
+        $form = $this->page()->filter('[data-colony-form]')->form();
+        $form['target']->select($this->desertId);
+        $before = $this->snapshot();
+
+        $crawler = $this->client->submit($form);
+
+        self::assertResponseIsSuccessful();
+        $preview = $crawler->filter(sprintf('[data-colony-preview="%s"]', $ship));
+        self::assertStringContainsString($this->shortId($this->desertId), $preview->filter('[data-target]')->text());
+        // 2 Schritte: 12 h / 0,7.
+        self::assertSame('17 h 8 min 34 s', $preview->filter('[data-duration]')->text());
+        self::assertSame('69', $preview->filter('[data-ticks]')->text());
+        self::assertSame('69', $preview->filter('[data-supplies]')->text());
+        self::assertCount(0, $preview->filter('[data-stops]'));
+        // Wüstenwelt: 1,5-facher Verbrauch (je Tick aufgerundet) und 400 Eisen mehr als eine Erdähnliche (960/960/300/25).
+        self::assertSame(['1536', '1536', '25', '700'], $this->sorted($preview->filter('[data-provisions] [data-required]')));
+        self::assertSame($before, $this->snapshot());
+
+        $this->client->submit($preview->filter('[data-confirm]')->form());
+
+        self::assertResponseRedirects('/galaxy', 303);
+        $crawler = $this->client->followRedirect();
+        self::assertStringContainsString('Ankunft und Gründung in 17 h 8 min 34 s.', $crawler->filter('[data-flash="success"]')->text());
+        $fleet = $this->onlyFleet();
+        self::assertSame(ColonyFlight::OUTBOUND, $fleet->getColonyFlight());
+        self::assertSame($this->desertId, (string) $fleet->getTargetPlanet()?->getId());
+        self::assertSame((string) $fleet->getId(), (string) $this->ship($ship)->getFleet()?->getId());
+        // 1536 Vorräte und 69 im Tank.
+        self::assertSame(2000 - 1536 - 69, $this->planet($this->homeId)->getResourceAmount(ResourceType::WATER));
+    }
+
+    public function test_preview_lists_the_stopover_of_a_far_target(): void
+    {
+        $stop = $this->addPlanet($this->nearSystemId, $this->player());
+        $ship = $this->addColonyShip();
+        $before = $this->snapshot();
+
+        $crawler = $this->preview($ship, $this->farId);
+
+        $stops = $crawler->filter('[data-stops] li')->each(static fn (Crawler $li): string => $li->text());
+        self::assertCount(1, $stops);
+        self::assertStringContainsString($this->shortId($stop), $stops[0]);
+        self::assertSame('138', $crawler->filter('[data-ticks]')->text());
+        self::assertSame($before, $this->snapshot());
+
+        $this->client->submit($crawler->filter('[data-confirm]')->form());
+
+        self::assertStringContainsString('Erster Zwischenstopp in 17 h 8 min 34 s.', $this->client->followRedirect()->filter('[data-flash="success"]')->text());
+        self::assertSame($stop, (string) $this->onlyFleet()->getTargetPlanet()?->getId());
+        self::assertSame($this->farId, (string) $this->onlyFleet()->getRouteDestination()?->getId());
+    }
+
+    // --- AC3 ---------------------------------------------------------------
+
+    public function test_a_running_colony_flight_shows_the_remaining_time_and_a_normal_fleet_is_not_listed(): void
+    {
+        $fleetId = $this->launch($this->addColonyShip(), $this->desertId);
+        $normal = $this->bus()->dispatch(new CreateFleetCommand($this->player()->getId(), [new ShipId($this->addTransport())]));
+        $this->clock()->advanceSeconds(10_000);
+
+        $crawler = $this->page();
+
+        self::assertSame([$fleetId], $crawler->filter('[data-colony-flights] [data-fleet]')->each(static fn (Crawler $f): string => $f->attr('data-fleet')));
+        self::assertCount(0, $crawler->filter(sprintf('[data-fleet="%s"]', $normal->getId())));
+        $box = $this->fleetBox($crawler, $fleetId);
+        self::assertSame('in_transit', $box->attr('data-state'));
+        self::assertStringContainsString($this->shortId($this->desertId), $box->filter('[data-destination]')->text());
+        // 61714 s minus 10000 s.
+        self::assertSame('14 h 21 min 54 s', $box->filter('[data-remaining]')->text());
+        self::assertCount(0, $box->filter('[data-waiting]'));
+        self::assertCount(1, $box->filter('[data-abort]'));
+    }
+
+    public function test_a_waiting_colony_flight_shows_the_reason_and_can_be_aborted_at_the_stopover(): void
+    {
+        [$ship, $fleetId, $stop] = $this->waitingFlight();
+
+        $box = $this->fleetBox($this->page(), $fleetId);
+
+        self::assertSame('waiting', $box->attr('data-state'));
+        self::assertStringStartsWith('Wartet: Ship supplies do not last', $box->filter('[data-waiting]')->text());
+        self::assertStringContainsString($this->shortId($stop), $box->filter('[data-location]')->text());
+        self::assertStringContainsString($this->shortId($this->farId), $box->filter('[data-destination]')->text());
+        self::assertCount(0, $box->filter('[data-remaining]'));
+
+        $this->client->submit($box->filter('[data-abort]')->form());
+
+        self::assertResponseRedirects('/galaxy', 303);
+        $crawler = $this->client->followRedirect();
+        self::assertSame('Erfolg: Kolonieflug abgebrochen, das Schiff bleibt am Zwischenstopp.', $crawler->filter('[data-flash="success"]')->text());
+        self::assertCount(0, $crawler->filter('[data-fleet]'));
+        $this->em()->clear();
+        self::assertCount(0, $this->em()->getRepository(Fleet::class)->findAll());
+        self::assertSame($stop, (string) $this->ship($ship)->getPlanet()?->getId());
+        self::assertNull($this->planet($this->farId)->getPlayer());
+    }
+
+    /** @return iterable<string, array{int, bool}> */
+    public static function abortMoments(): iterable
+    {
+        yield 'nah am Start: umkehren' => [10_000, false];
+        // Ein fester Rückflug zum Abflugplaneten bestünde diesen Fall nicht.
+        yield 'nah am Stopp: weiter dorthin' => [50_000, true];
+    }
+
+    #[DataProvider('abortMoments')]
+    public function test_a_flight_in_progress_is_aborted_to_the_nearer_own_planet(int $after, bool $toStop): void
+    {
+        $stop = $this->addPlanet($this->nearSystemId, $this->player());
+        $fleetId = $this->launch($this->addColonyShip(), $this->farId);
+        $legSeconds = $this->fleet($fleetId)->getArrivedAt()->getTimestamp() - $this->clock()->now()->getTimestamp();
+        $this->clock()->advanceSeconds($after);
+
+        $this->client->submit($this->fleetBox($this->page(), $fleetId)->filter('[data-abort]')->form());
+
+        self::assertResponseRedirects('/galaxy', 303);
+        $crawler = $this->client->followRedirect();
+        $port = $toStop ? $stop : $this->homeId;
+        $message = $crawler->filter('[data-flash="success"]')->text();
+        self::assertStringContainsString('fliegt mit seiner Ladung nach', $message);
+        self::assertStringContainsString($this->shortId($port), $message);
+        $fleet = $this->fleet($fleetId);
+        self::assertSame(ColonyFlight::RETURNING, $fleet->getColonyFlight());
+        self::assertSame($port, (string) $fleet->getTargetPlanet()?->getId());
+        self::assertSame($toStop ? $legSeconds - $after : $after, $fleet->getArrivedAt()->getTimestamp() - $this->clock()->now()->getTimestamp());
+        $box = $this->fleetBox($crawler, $fleetId);
+        self::assertCount(1, $box->filter('[data-remaining]'));
+        self::assertCount(0, $box->filter('[data-abort]'));
+    }
+
+    // --- AC4 ---------------------------------------------------------------
+
+    public function test_without_a_colony_ship_the_reason_is_shown(): void
+    {
+        $this->addTransport();
+
+        $crawler = $this->page();
+
+        self::assertStringContainsString('Kein Kolonieschiff startbereit', $crawler->filter('[data-no-ship]')->text());
+        self::assertCount(0, $crawler->filter('[data-colony-form], [data-colonize-link], [data-colony-flights]'));
+    }
+
+    public function test_a_colony_ship_under_construction_cannot_be_started(): void
+    {
+        $ship = $this->addColonyShip(600);
+        $token = $this->token();
+        $before = $this->snapshot();
+
+        $crawler = $this->page();
+        self::assertCount(1, $crawler->filter('[data-no-ship]'));
+        self::assertCount(1, $crawler->filter(sprintf('[data-other-ships] [data-ship="%s"][data-state="building"]', $ship)));
+
+        $this->client->request('POST', '/galaxy/colonize', ['_token' => $token, 'ship' => $ship, 'target' => $this->desertId]);
+
+        $this->assertRefused('is still under construction', $before);
+    }
+
+    public function test_without_a_free_known_planet_the_reason_is_shown(): void
+    {
+        $this->addColonyShip();
+        $stranger = $this->stranger();
+        foreach ($this->em()->getRepository(Planet::class)->findBy(['player' => null]) as $planet) {
+            if ((string) $planet->getId() !== $this->hiddenId) {
+                $stranger->claimPlanet($planet);
+            }
+        }
+        $this->em()->flush();
+
+        $crawler = $this->page();
+
+        self::assertStringContainsString('Kein freier Planet', $crawler->filter('[data-no-target]')->text());
+        self::assertCount(0, $crawler->filter('[data-colony-form], [data-colonize-link]'));
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function refusals(): iterable
+    {
+        yield 'Vorräte fehlen' => ['provisions', 'Colonization needs 25 coal'];
+        yield 'Planeten-Limit' => ['cap', 'Planet-Cap erreicht'];
+        yield 'Ziel inzwischen besetzt' => ['taken', 'is already owned by a player'];
+        yield 'zweiter Flug zum selben Ziel' => ['second', 'is already on its way to planet'];
+    }
+
+    #[DataProvider('refusals')]
+    public function test_refusal_is_shown_in_preview_and_on_start_and_changes_nothing(string $case, string $message): void
+    {
+        $ship = $this->addColonyShip();
+        if ($case === 'provisions') {
+            $this->planet($this->homeId)->ensureResource(ResourceType::COAL)->setAmount(0);
+        } elseif ($case === 'cap') {
+            for ($i = 0; $i < 4; $i++) {
+                $this->addPlanet($this->nearSystemId, $this->player());
+            }
+        } elseif ($case === 'taken') {
+            $this->stranger()->claimPlanet($this->planet($this->desertId));
+        } else {
+            $this->launch($this->addColonyShip(), $this->desertId);
+            $this->supply($this->homeId);
+        }
+        $this->em()->flush();
+        $token = $this->token();
+        $before = $this->snapshot();
+
+        $crawler = $this->preview($ship, $this->desertId);
+
+        self::assertStringContainsString($message, $crawler->filter('[data-refusal]')->text());
+        self::assertCount(0, $crawler->filter('[data-confirm], [data-duration]'));
+        self::assertSame($before, $this->snapshot());
+
+        $this->client->request('POST', '/galaxy/colonize', ['_token' => $token, 'ship' => $ship, 'target' => $this->desertId]);
+
+        $this->assertRefused($message, $before);
+    }
+
+    public function test_abort_of_a_normal_fleet_is_refused(): void
+    {
+        // Ein Flug mit Zwischenstopp: der normale Flottenabbruch (Seite Schiffe) wäre hier erlaubt.
+        $this->addPlanet($this->nearSystemId, $this->player());
+        $fleetId = (string) $this->bus()->dispatch(new CreateFleetCommand($this->player()->getId(), [new ShipId($this->addTransport())]))->getId();
+        $this->bus()->dispatch(new MoveFleetCommand(new FleetId($fleetId), new PlanetId($this->farId)));
+        self::assertNotNull($this->fleet($fleetId)->getRouteDestination());
+        $token = $this->token();
+        $before = $this->snapshot();
+
+        $this->client->request('POST', sprintf('/galaxy/flights/%s/abort', $fleetId), ['_token' => $token]);
+
+        $this->assertRefused('is not on its way to found a colony', $before);
+    }
+
+    public function test_foreign_unknown_and_undiscovered_ids_are_404_and_change_nothing(): void
+    {
+        $own = $this->addColonyShip();
+        $other = $this->stranger();
+        $foreignPort = $this->addPlanet($this->nearSystemId, $other);
+        $this->supply($foreignPort);
+        $foreignFlying = $this->addColonyShip(0, $foreignPort);
+        $foreignDocked = $this->addColonyShip(0, $foreignPort);
+        // Ein wirklicher Kolonieflug eines anderen Spielers: sein Abbruch gelänge ihm.
+        $foreignFleet = (string) $this->bus()->dispatch(new ColonizePlanetCommand(new ShipId($foreignFlying), new PlanetId($this->desertId)))->getId();
+        $this->supply($foreignPort);
+        $this->supply($this->homeId);
+        $token = $this->token();
+        $before = $this->snapshot();
+
+        $crawler = $this->page();
+        self::assertCount(0, $crawler->filter('[data-fleet]'));
+        self::assertSame([$own], $crawler->filter('select[name="ship"] option')->each(static fn (Crawler $o): string => $o->attr('value')));
+
+        $pairs = [
+            'fremdes Schiff' => [$foreignDocked, $this->farId],
+            'unbekanntes Schiff' => [(string) ShipId::generate(), $this->farId],
+            'unentdecktes Ziel' => [$own, $this->hiddenId],
+            'unbekanntes Ziel' => [$own, (string) PlanetId::generate()],
+            'kaputtes Ziel' => [$own, 'kein-uuid'],
+        ];
+        foreach ($pairs as $case => [$ship, $target]) {
+            $this->client->request('GET', sprintf('/galaxy/colonize?ship=%s&target=%s', $ship, $target));
+            self::assertResponseStatusCodeSame(404, 'GET ' . $case);
+            $this->client->request('POST', '/galaxy/colonize', ['_token' => $token, 'ship' => $ship, 'target' => $target]);
+            self::assertResponseStatusCodeSame(404, 'POST ' . $case);
+            self::assertSame($before, $this->snapshot(), $case);
+        }
+        foreach ([$foreignFleet, (string) FleetId::generate()] as $fleet) {
+            $this->client->request('POST', sprintf('/galaxy/flights/%s/abort', $fleet), ['_token' => $token]);
+            self::assertResponseStatusCodeSame(404);
+            self::assertSame($before, $this->snapshot());
+        }
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function actions(): iterable
+    {
+        yield 'start' => ['start'];
+        yield 'abort' => ['abort'];
+    }
+
+    #[DataProvider('actions')]
+    public function test_missing_or_wrong_csrf_token_is_403_and_changes_nothing(string $action): void
+    {
+        $ship = $this->addColonyShip();
+        if ($action === 'start') {
+            $url = '/galaxy/colonize';
+            $data = ['ship' => $ship, 'target' => $this->desertId];
+        } else {
+            $url = sprintf('/galaxy/flights/%s/abort', $this->launch($ship, $this->desertId));
+            $data = [];
+            $this->clock()->advanceSeconds(10_000);
+        }
+        $token = $this->token();
+        $before = $this->snapshot();
+
+        foreach ([[], ['_token' => 'falsch']] as $wrong) {
+            $this->client->request('POST', $url, $wrong + $data);
+            self::assertResponseStatusCodeSame(403);
+            self::assertSame($before, $this->snapshot());
+        }
+
+        // Gegenprobe.
+        $this->client->request('POST', $url, ['_token' => $token] + $data);
+        self::assertResponseRedirects('/galaxy', 303);
+        self::assertNotSame($before, $this->snapshot());
+    }
+
+    // --- AC5 ---------------------------------------------------------------
+
+    public function test_a_founded_colony_appears_on_the_status_page(): void
+    {
+        $ship = $this->addColonyShip();
+        $status = $this->client->request('GET', '/');
+        self::assertSame('1', $status->filter('[data-planets-used]')->text());
+        self::assertCount(0, $status->filter(sprintf('[data-planet="%s"]', $this->desertId)));
+
+        $this->client->submit($this->preview($ship, $this->desertId)->filter('[data-confirm]')->form());
+        self::assertResponseRedirects('/galaxy', 303);
+        // Unterwegs ist noch keine Kolonie da.
+        $status = $this->client->request('GET', '/');
+        self::assertCount(0, $status->filter(sprintf('[data-planet="%s"]', $this->desertId)));
+
+        $this->client->submit($status->selectButton('+1 Tag')->form());
+        $status = $this->client->followRedirect();
+
+        self::assertSame('2', $status->filter('[data-planets-used]')->text());
+        $colony = $status->filter(sprintf('[data-planet="%s"]', $this->desertId));
+        self::assertCount(1, $colony);
+        // 50 Siedler vom Schiff, danach wächst die Kolonie mit den restlichen Ticks.
+        self::assertGreaterThanOrEqual(50, (int) $colony->filter('[data-population-total]')->text());
+        $galaxy = $this->page();
+        self::assertSame('own', $galaxy->filter(sprintf('[data-planet="%s"]', $this->desertId))->attr('data-owner'));
+        self::assertCount(0, $galaxy->filter('[data-fleet]'));
+    }
+
+    // --- Helfer ------------------------------------------------------------
+
+    private function page(): Crawler
+    {
+        $crawler = $this->client->request('GET', '/galaxy');
+        self::assertResponseIsSuccessful();
+
+        return $crawler;
+    }
+
+    private function preview(string $shipId, string $targetId): Crawler
+    {
+        $crawler = $this->client->request('GET', sprintf('/galaxy/colonize?ship=%s&target=%s', $shipId, $targetId));
+        self::assertResponseIsSuccessful();
+
+        return $crawler;
+    }
+
+    private function token(): string
+    {
+        return (string) $this->client->request('GET', '/')->filter('input[name="_token"]')->first()->attr('value');
+    }
+
+    private function assertPlanet(Crawler $system, string $id, string $label, string $owner, string $ownerText): void
+    {
+        $planet = $system->filter(sprintf('[data-planet="%s"]', $id));
+        self::assertCount(1, $planet);
+        self::assertSame($label . ' ' . $this->shortId($id), $planet->filter('[data-name]')->text());
+        self::assertSame($owner, $planet->attr('data-owner'));
+        self::assertSame($ownerText, $planet->filter('[data-owner-label]')->text());
+    }
+
+    /** @return list<string> */
+    private function sorted(Crawler $nodes): array
+    {
+        $texts = $nodes->each(static fn (Crawler $n): string => $n->text());
+        sort($texts, SORT_STRING);
+
+        return $texts;
+    }
+
+    private function fleetBox(Crawler $crawler, string $fleetId): Crawler
+    {
+        $box = $crawler->filter(sprintf('[data-fleet="%s"]', $fleetId));
+        self::assertCount(1, $box);
+
+        return $box;
+    }
+
+    /** @param array<string, mixed> $before */
+    private function assertRefused(string $message, array $before): void
+    {
+        self::assertResponseRedirects('/galaxy', 303);
+        $crawler = $this->client->followRedirect();
+        self::assertStringContainsString($message, $crawler->filter('[data-flash="error"]')->text());
+        self::assertCount(0, $crawler->filter('[data-flash="success"]'));
+        self::assertSame($before, $this->snapshot());
+    }
+
+    /** Fliegt die erste Etappe und bleibt am Stopp ohne Vorräte liegen. @return array{string, string, string} */
+    private function waitingFlight(): array
+    {
+        $stop = $this->addPlanet($this->nearSystemId, $this->player());
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $this->planet($stop)->ensureResource($type)->setAmount(0);
+        }
+        $this->em()->flush();
+        $ship = $this->addColonyShip();
+        $fleetId = $this->launch($ship, $this->farId);
+        $this->clock()->reset($this->fleet($fleetId)->getArrivedAt());
+        self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets();
+        self::assertTrue($this->fleet($fleetId)->isWaitingAtStopover());
+
+        return [$ship, $fleetId, $stop];
+    }
+
+    private function launch(string $shipId, string $targetId): string
+    {
+        return (string) $this->bus()->dispatch(new ColonizePlanetCommand(new ShipId($shipId), new PlanetId($targetId)))->getId();
+    }
+
+    private function onlyFleet(): Fleet
+    {
+        $this->em()->clear();
+        $fleets = $this->em()->getRepository(Fleet::class)->findAll();
+        self::assertCount(1, $fleets);
+
+        return $fleets[0];
+    }
+
+    private function addColonyShip(int $buildSeconds = 0, ?string $planetId = null): string
+    {
+        $planet = $this->planet($planetId ?? $this->homeId);
+        // Ein zweites Schiff findet keine freie Besatzung mehr, für den Start ist das egal.
+        if ($planet->getPopulation()->getFree() >= 50) {
+            $planet->getPopulation()->assign(50);
+        }
+        $ship = new Ship(ShipId::generate(), ShipType::COLONY_SHIP, 50, cargoVolumeCapacity: 300);
+        $ship->setPlanet($planet);
+        if ($buildSeconds > 0) {
+            $ship->setFinishedAt($this->clock()->now()->modify(sprintf('+%d seconds', $buildSeconds)));
+        }
+        $this->em()->persist($ship);
+        $this->em()->flush();
+
+        return (string) $ship->getId();
+    }
+
+    private function addTransport(): string
+    {
+        $ship = new Ship(ShipId::generate(), ShipType::TRANSPORT_LARGE, 0);
+        $ship->setPlanet($this->planet($this->homeId));
+        $this->em()->persist($ship);
+        $this->em()->flush();
+
+        return (string) $ship->getId();
+    }
+
+    private function addSystem(int $x, bool $discovered): string
+    {
+        $system = SolarSystem::generate(SolarSystemId::generate());
+        $system->placeAt($x, 1000);
+        $this->em()->persist($system);
+        if ($discovered) {
+            $this->em()->persist(PlayerSystemDiscovery::generate($this->player(), $system, $this->clock()->now()));
+        }
+        $this->em()->flush();
+
+        return (string) $system->getId();
+    }
+
+    private function addPlanet(string $systemId, ?Player $owner = null, PlanetType $type = PlanetType::TERRAN, PlanetSize $size = PlanetSize::MEDIUM): string
+    {
+        $planet = Planet::generatePlanet(PlanetId::generate(), $type, $size);
+        $this->em()->find(SolarSystem::class, new SolarSystemId($systemId))->addPlanet($planet);
+        $owner?->claimPlanet($planet);
+        $this->em()->persist($planet);
+        $this->em()->flush();
+
+        return (string) $planet->getId();
+    }
+
+    private function supply(string $planetId): void
+    {
+        foreach (self::SUPPLIES as $resource => $amount) {
+            $this->planet($planetId)->ensureResource(ResourceType::from($resource))->setAmount($amount);
+        }
+        $this->em()->flush();
+    }
+
+    private function stranger(): Player
+    {
+        $player = new Player(PlayerId::generate());
+        $this->em()->persist($player);
+        $this->em()->flush();
+
+        return $player;
+    }
+
+    private function shortId(string $id): string
+    {
+        return '#' . strtoupper(substr($id, 0, 4));
+    }
+
+    private function em(): EntityManagerInterface
+    {
+        return self::getContainer()->get(EntityManagerInterface::class);
+    }
+
+    private function clock(): AdjustableClock
+    {
+        return self::getContainer()->get(AdjustableClock::class);
+    }
+
+    private function bus(): CommandBusInterface
+    {
+        return self::getContainer()->get(CommandBusInterface::class);
+    }
+
+    private function player(): Player
+    {
+        $player = self::getContainer()->get(DemoSession::class)->findPlayer();
+        self::assertNotNull($player);
+
+        return $player;
+    }
+
+    private function home(): Planet
+    {
+        return $this->player()->getPlanets()->first();
+    }
+
+    private function planet(string $id): Planet
+    {
+        return $this->em()->find(Planet::class, new PlanetId($id));
+    }
+
+    private function ship(string $id): Ship
+    {
+        return $this->em()->find(Ship::class, new ShipId($id));
+    }
+
+    private function fleet(string $id): Fleet
+    {
+        return $this->em()->find(Fleet::class, new FleetId($id));
+    }
+
+    /** @return array<string, mixed> */
+    private function snapshot(): array
+    {
+        $this->em()->clear();
+        $db = $this->em()->getConnection();
+        $snapshot = [];
+        foreach ($db->createSchemaManager()->listTableNames() as $table) {
+            $rows = array_map(serialize(...), $db->fetchAllAssociative(sprintf('SELECT * FROM "%s"', $table)));
+            sort($rows);
+            $snapshot[$table] = $rows;
+        }
+
+        return $snapshot;
+    }
+}
