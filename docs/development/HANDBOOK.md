@@ -7,7 +7,7 @@ description: "Setup, Befehle, Projektregeln, Projektkarte"
 # Handbuch
 
 Browser-Weltraumspiel (Aufbau, Forschung, Flotten). PHP 8.2+ und Symfony 7.3. Spiellogik und eine
-Konsolen-Demo gibt es, das Web-Frontend besteht erst aus der Statusseite mit Bauen, Ausbauen, Abbrechen und Vorspulen der Zeit.
+Konsolen-Demo gibt es, das Web-Frontend besteht aus der Statusseite mit Bauen, Ausbauen, Abbrechen und Vorspulen der Zeit sowie der Forschungsseite (Starten, Vormerken).
 
 ## Projektregeln
 
@@ -139,7 +139,7 @@ Secrets gehören nicht ins Repo (es ist öffentlich): lokale Werte in `.env.loca
 | `src/GameState/` | Spielstand-Kontext (Player + Uhr) und View-Objekte |
 | `src/Demo/Service/` | `DemoSession`: Demo-Spieler, Reset, Demo-Buff |
 | `src/Demo/` | Konsolen-Demo |
-| `src/Controller/` | Web-Controller, dünn (`HomeController` für `/`) |
+| `src/Controller/` | Web-Controller, dünn (`HomeController` für `/`, `ResearchController` für `/research`, dazu Bau- und Zeit-Controller) |
 | `assets/` | `app.js`, `styles/app.css` (Tailwind), Stimulus-Controller in `controllers/`; Pakete in `importmap.php` |
 | `tests/` | PHPUnit, je Domäne |
 | `migrations/` | Doctrine-Migrationen |

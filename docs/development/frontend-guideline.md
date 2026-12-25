@@ -6,7 +6,7 @@ description: "Regeln für das Web-Frontend mit Twig und Stimulus"
 
 # Frontend-Guideline
 
-Regeln für das Web-Frontend. Gebaut ist bisher nur die Startseite (`HomeController`, Layout
+Regeln für das Web-Frontend. Gebaut sind die Startseite (`HomeController`) und die Forschungsseite (`ResearchController`, `/research`), dazu Layout
 `templates/base.html.twig`, Flash-Partial). Stack: Symfony AssetMapper mit Importmap,
 `symfonycasts/tailwind-bundle` (Version in `config/packages/symfonycasts_tailwind.yaml`) und StimulusBundle.
 Befehle im [Handbuch](HANDBOOK.md#befehle).

@@ -179,6 +179,12 @@ auch dieselbe mehrfach für mehrere Stufen. `QueueResearchCommand(playerId, slug
   (Höchststufe inzwischen erreicht), fällt weg
 - Ohne gewähltes Labor zählt das stärkste beim Start, gewählte Labore müssen dann noch stehen
 
+## Web-Seite (T-314)
+
+Die Forschungsseite `/research` im Web startet und reiht Forschungen ein, mit denselben Commands wie die Konsole.
+Sie wählt kein Labor: gerechnet wird mit dem stärksten Labor ohne Booster. Die Konsole bietet Hauptlabor und Booster an.
+Routen und Details: [demo.md](demo.md#web-forschung-t-314).
+
 ## Polymorphe Prerequisites (T-170)
 
 ResearchNode.prerequisites ist `list<ResearchPrerequisite>`. 2 Implementations:
