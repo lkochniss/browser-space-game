@@ -202,3 +202,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 311 | sonnet | dev | fit | building | right: eine Formel, zwei Testdateien |
 | 2026-12-25 | 311 | sonnet | doc | fit | building | easy: Textstellen und Tabellenspalte |
 | 2026-12-25 | 311 | sonnet | tester | fit | building | right: eine Formel, Fixtures für AC4/AC5 |
+| 2026-12-25 | 311 | sonnet | qa | gap | building | Bei Formeländerungen die Referenzseiten nach dem alten Ausdruck durchsuchen (research.md, discovery.md wiederholen Bauzeit-Formeln). |
+| 2026-12-25 | 311 | sonnet | qa | fit | building | right: Formel plus Tests |

@@ -57,7 +57,7 @@ Pop-Cap je Level: `HQ` +25, `HUB` +100, `HOSPITAL` +20. `CULTURAL_CENTER` +2 %/L
 
 Kosten skalieren mit `2^aktuellesLevel` (ab Level 20 zusätzlich Kosten-Soft-Cap). Die Spalte Pop gilt für jede Stufe (T-304).
 
-Bauzeit in Sekunden (T-311): `min(Basis / 30 × 3^aktuellesLevel, Basis × 2^aktuellesLevel)`. `Basis` ist die Bauzeit ohne Division (Tabellenwert × 30), `aktuellesLevel` ist 0 beim Neubau. Die Spalte Bauzeit L1 zeigt daher `Basis / 30`. Jeder Ausbau dauert bis Stufe 10 dreimal so lang wie der vorige, ab dem Ausbau auf Stufe 10 nur noch doppelt so lang.
+Bauzeit in Sekunden (T-311): `min(Basis / 30 × 3^aktuellesLevel, Basis × 2^aktuellesLevel)`. `Basis` ist die Bauzeit ohne Division (Tabellenwert × 30), `aktuellesLevel` ist 0 beim Neubau. Die Spalte Bauzeit L1 zeigt daher `Basis / 30`. Jeder Ausbau dauert bis einschließlich Stufe 9 dreimal so lang wie der vorige, ab dem Ausbau auf Stufe 11 nur noch doppelt so lang (9 → 10 liegt dazwischen).
 
 Ausnahme `RESEARCH_LAB` (T-251): Der Neubau kostet nur Eisen, damit Forschung vom Spielstart aus erreichbar ist.
 Upgrades skalieren von einer eigenen Basis (200 IRON_ORE, 100 SILICON, 50 COPPER_ORE), L1 auf L2 kostet also

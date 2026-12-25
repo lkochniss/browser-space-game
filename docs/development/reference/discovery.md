@@ -39,7 +39,7 @@ Buildings auf dem Planeten. Service summiert über alle Player-Planets.
 ## TELESCOPE-Building (T-018)
 
 Cost: 150 IRON_ORE + 200 SILICON + 100 COPPER + 10 pop
-Duration: 45min × 2^level (T-062 Skalierung)
+Duration: min(90 s × 3^level, 45min × 2^level) (T-062, T-311)
 
 ## Initial-Discovery
 

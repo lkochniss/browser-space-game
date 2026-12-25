@@ -48,13 +48,13 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Neubau: Eisenmine 10 s, Wasseraufbereiter 30 s, Forschungslabor 90 s, HQ 120 s (Test).
-- [ ] Ausbau je Stufe dreimal so lang: Eisenmine von Stufe 1 auf 2 30 s, von 2 auf 3 90 s (Test).
-- [ ] Nie länger als bisher, ab aktueller Stufe 9 genau `base * 2^Stufe` (Test: Stufe 8 noch kürzer,
+- [x] Neubau: Eisenmine 10 s, Wasseraufbereiter 30 s, Forschungslabor 90 s, HQ 120 s (Test).
+- [x] Ausbau je Stufe dreimal so lang: Eisenmine von Stufe 1 auf 2 30 s, von 2 auf 3 90 s (Test).
+- [x] Nie länger als bisher, ab aktueller Stufe 9 genau `base * 2^Stufe` (Test: Stufe 8 noch kürzer,
       Stufe 9 gleich).
-- [ ] Ein gerade begonnener Eisenminen-Bau ist nach 10 s Spielzeit fertig, ohne dass ein Tick lief (Test).
-- [ ] Bereits laufende Bauten in bestehenden Spielständen behalten ihre Fertigstellungszeit.
-- [ ] `buildings.md` und die Wiki-Notiz nennen die neue Formel und die Werte.
+- [x] Ein gerade begonnener Eisenminen-Bau ist nach 10 s Spielzeit fertig, ohne dass ein Tick lief (Test).
+- [x] Bereits laufende Bauten in bestehenden Spielständen behalten ihre Fertigstellungszeit.
+- [x] `buildings.md` und die Wiki-Notiz nennen die neue Formel und die Werte.
 
 ## Manual Verification
 
@@ -79,7 +79,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -88,6 +88,8 @@ None
 - 2026-12-25 · dev · fit · right: eine Formel, zwei Testdateien
 - 2026-12-25 · doc · fit · easy: Textstellen und Tabellenspalte
 - 2026-12-25 · tester · fit · right: eine Formel, Fixtures für AC4/AC5
+- 2026-12-25 · qa · gap · Bei Formeländerungen die Referenzseiten nach dem alten Ausdruck durchsuchen (research.md, discovery.md wiederholen Bauzeit-Formeln).
+- 2026-12-25 · qa · fit · right: Formel plus Tests
 
 ## Progress Log
 
@@ -98,3 +100,5 @@ None
 - 2026-12-25 05:20 · dev done: min(base/30*3^n, base*2^n); 1384 green
 - 2026-12-25 05:22 · tests: AC1-5 in ShortEarlyBuildDurationTest, 1403 green; AC6 docs committed
 - 2026-12-25 05:22 · In Progress → In QA
+- 2026-12-25 05:24 · In QA → In Acceptance · QA pass: 1403 green
+- 2026-12-25 05:24 · In Acceptance → Done · PO accepted
