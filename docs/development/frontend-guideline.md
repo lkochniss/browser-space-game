@@ -49,7 +49,8 @@ Neue Domain-Exception, die das Web erreichen kann:
    dass keine internen Namen darin stehen.
 
 Wirft nur die Konsole sie, kommt sie in `NOT_IN_THE_WEB` derselben Testklasse, mit den werfenden Dateien.
-Taucht sie danach in einer weiteren Datei oder einer Web-Aktion auf, schlägt der Test fehl.
+Wirft eine weitere Datei sie, schlägt der Test fehl. Eine neue Web-Aktion, die ein vorhandenes Command
+nutzt, merkt er nicht: dann den Eintrag entfernen und den Text ergänzen.
 
 ## Twig-Fallen
 
