@@ -10,50 +10,60 @@ description: "Rund 213 Ticks Wartezeit, wenn zuerst geforscht wird (Spiellauf 20
 
 - **Type**: Feature
 - **Epic**: None
-- **Domain**: None
+- **Domain**: ship
 - **Blocked By**: None
 - **Dev Model**: sonnet
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Das Kolonieschiff kostet 150 statt 300 Eisenbarren.
 
 ## Context
 
-<!-- fill: current state, read from docs/development/reference first; link the pages -->
+Die Wartezeit auf Barren war im Mittel gut 200 Ticks ([Spielläufe](../../development/playthroughs.md)).
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Schiff billiger (2026-12-25, User)
+
+Ziel: höchstens ein halber Tag Wartezeit (48 Ticks). Nur das Kolonieschiff ändert sich. Verworfen: schnellere Hütte, unverändert.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+Keine
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Das Kolonieschiff kostet 150 Eisenbarren; Web und Konsole zeigen das (Test).
+- [ ] Bau mit 150 gelingt, mit 149 nicht; Abbruch erstattet nach der bisherigen Regel vom neuen Preis (Test).
+- [ ] Ein Spiellauf vom echten Start (ein Blick je Tick) wartet ab fertiger Raumwerft höchstens 48 Ticks bis zum Baubeginn des Kolonieschiffs (Integrationstest; wird das verfehlt, Messwert berichten).
+- [ ] `ships.md` und Wiki nennen den neuen Preis.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Hüttenleistung, Forschungskosten | nicht verlangt |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| Schiffbau- und Integrationstests | ACs oben |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+None
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-25 05:55 · created as Draft
+- 2026-12-25 10:42 · Draft → Ready · vom User entschieden

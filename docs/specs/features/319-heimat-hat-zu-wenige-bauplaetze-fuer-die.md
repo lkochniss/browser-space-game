@@ -10,50 +10,61 @@ description: "17 bis 18 Plaetze sind belegt, die Werft braucht 3; jeder Lauf mus
 
 - **Type**: Feature
 - **Epic**: None
-- **Domain**: None
+- **Domain**: planet
 - **Blocked By**: None
 - **Dev Model**: sonnet
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Der Heimatplanet bekommt 4 Bauplätze mehr, damit die Raumwerft ohne Abriss passt.
 
 ## Context
 
-<!-- fill: current state, read from docs/development/reference first; link the pages -->
+Mittlerer Planet: 18 Bauplätze plus HQ-Bonus ([Slot-Cap](../../development/reference/buildings.md#slot-cap-pro-planetsize)). Die Werft braucht 3; in den Testspielen waren Abrisse nötig ([Spielläufe](../../development/playthroughs.md)).
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Heimat +4 (2026-12-25, User)
+
+Nur der Startplanet bekommt 4 zusätzliche Plätze, auch in bestehenden Spielständen. Verworfen: Werft kleiner, nur erklären.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+Keine
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Der Heimatplanet hat 4 Bauplätze mehr als ein gleich großer anderer Planet mit gleichem HQ (Test, mit und ohne HQ-Bonus).
+- [ ] Das gilt für bestehende Spielstände ohne Neustart (Test: gespeicherter Heimatplanet).
+- [ ] Kolonien und fremde Planeten bleiben unverändert (Test).
+- [ ] Web und Konsole zeigen die neue Grenze (WebTest).
+- [ ] `buildings.md` und das Wiki nennen die Regel.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Größe oder Vorkommen des Startplaneten | nicht verlangt |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| Planet-, Bau- und Status-Tests | ACs oben |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+None
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-25 05:55 · created as Draft
+- 2026-12-25 10:42 · Draft → Ready · vom User entschieden

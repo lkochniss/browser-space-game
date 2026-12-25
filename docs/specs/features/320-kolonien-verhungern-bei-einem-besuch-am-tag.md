@@ -10,50 +10,67 @@ description: "Ab rund 110 Ticks nach der Gruendung fehlt Versorgung, 90 bis 124 
 
 - **Type**: Feature
 - **Epic**: None
-- **Domain**: None
+- **Domain**: planet
 - **Blocked By**: None
-- **Dev Model**: sonnet
+- **Dev Model**: opus
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Ein Kolonieschiff nimmt Wasser und Nahrung für 2 Tage (192 Ticks) statt für 1 Tag mit; der Abflugplanet bezahlt.
 
 ## Context
 
-<!-- fill: current state, read from docs/development/reference first; link the pages -->
+Heute 96 Ticks ([Kolonisation](../../development/reference/ships.md#kolonisation-t-014)). Wer einmal am Tag spielt, hat ab etwa 110 Ticks nach Gründung Mangel ([Spielläufe](../../development/playthroughs.md)).
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### 2 Tage, die Heimat zahlt (2026-12-25, User)
+
+Die Vorräte verdoppeln sich, der Abflugplanet zahlt alles. Bei Wüstenzielen braucht das teils erst ein größeres
+Lager; das ist akzeptiert. Verworfen: zweiter Tag gratis, fertige Versorger, unverändert.
+
+### Dev-Modell (2026-12-25)
+
+opus: Lagergrenzen beim Start und bei der Ankunft, Verlustgefahr.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+Keine
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Vorschau und Start verlangen Wasser und Nahrung für 192 Ticks (bisherige Formel, doppelte Dauer) und ziehen sie vom Abflugplaneten ab (Test, Erdähnlich und Wüste).
+- [ ] Bei der Ankunft geht davon nichts verloren, auch wenn die Lagergrenze der neuen Kolonie kleiner ist (Test).
+- [ ] Abbruch gibt die Vorräte wie bisher zurück, ohne Verlust gegenüber heute (Test).
+- [ ] Kann der Abflugplanet die Menge gar nicht lagern, sagt die Ablehnung in Web und Konsole, dass das Lager zu klein ist (Test).
+- [ ] Eine Heimatkolonie, die bei Ankunft HUB, Wasseraufbereiter und Agrarkuppel baut und 192 Ticks nicht besucht wird, hat keinen Wasser- oder Nahrungsmangel (Test je Planetentyp).
+- [ ] Der 7-Tage-Test bleibt grün; `ships.md` und Wiki nennen 2 Tage.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Baumaterial, Zusatzeisen, Vorratsproduktion der Heimat (322), Rundung (325) | eigene Tickets |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| Kolonie- und Integrationstests | ACs oben |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+None
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-25 05:55 · created as Draft
+- 2026-12-25 10:42 · Draft → Ready · vom User entschieden
