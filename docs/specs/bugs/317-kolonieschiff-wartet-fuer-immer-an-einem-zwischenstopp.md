@@ -87,6 +87,7 @@ Zwei Routen zum selben Ziel: die schnellere mit einem Stopp ohne Sauerstoff.
 
 - 2026-12-25 · dev · pitfall · continueRoute() sucht an jedem Stopp neu: die Wahl einer versorgten Route muss auch in routeFor() gelten; Suche muss Zeit, Tank und besuchte Stopps vergleichen.
 - 2026-12-25 · dev · fit · right: Routensuche, opus gerechtfertigt
+- 2026-12-25 · doc · fit · right: klare Abschnittsliste
 
 ## Progress Log
 

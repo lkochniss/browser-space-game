@@ -236,3 +236,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 318 | sonnet | qa | pitfall | planet | Nach Grenzwert-Änderungen auch nach der allgemeinen Regel suchen ('jedes Erz ... 16 %'), nicht nur nach alten Zahlen. |
 | 2026-12-25 | 317 | opus | dev | pitfall | planet | continueRoute() sucht an jedem Stopp neu: die Wahl einer versorgten Route muss auch in routeFor() gelten; Suche muss Zeit, Tank und besuchte Stopps vergleichen. |
 | 2026-12-25 | 317 | opus | dev | fit | planet | right: Routensuche, opus gerechtfertigt |
+| 2026-12-25 | 317 | opus | doc | fit | planet | right: klare Abschnittsliste |
