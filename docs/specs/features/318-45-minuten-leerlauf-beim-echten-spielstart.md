@@ -81,7 +81,7 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -89,6 +89,7 @@ None
 - 2026-12-25 · dev · fit · right: Werte einfach, Lagerfrage brauchte Urteil
 - 2026-12-25 · po · pitfall · Demo-Buff füllt auf Zielwerte auf, er addiert nicht: Claim-Bestand zählt mit.
 - 2026-12-25 · doc · fit · right: viele Fundstellen
+- 2026-12-25 · tester · fit · right: drei Werte
 
 ## Progress Log
 
@@ -97,3 +98,5 @@ None
 - 2026-12-25 06:30 · base 8fd41a7
 - 2026-12-25 06:30 · Ready → In Progress · delivery started
 - 2026-12-25 06:38 · dev done: 600 start iron, 15 per level, home iron limit 35 %; 1484 green; PO accepts bulk overcommit (T-262)
+- 2026-12-25 06:40 · tests: AC1-5 mapped, 1489 green; docs committed
+- 2026-12-25 06:40 · In Progress → In QA
