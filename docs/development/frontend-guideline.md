@@ -77,7 +77,8 @@ nutzt, merkt er nicht: dann den Eintrag entfernen und den Text ergänzen.
 - Enter in einem Feld innerhalb eines Formulars sendet das Formular. Bei Such- oder Filterfeldern abfangen.
 - Nach einem abgelehnten Submit ist der JavaScript-Zustand weg. Eingaben aus dem Request wieder rendern.
 - Timer und Event-Listener in `disconnect()` wieder entfernen.
-- Controller lassen sich ohne installierte Pakete nicht direkt importieren. Logik auslagern (siehe oben).
+- Controller lassen sich ohne installierte Pakete nur mit einem Resolve-Hook importieren, der
+  `@hotwired/stimulus` ersetzt (`tests/js/countdown-controller.test.mjs`). Logik auslagern (siehe oben).
 
 ## Styling und Zugänglichkeit
 
