@@ -81,9 +81,11 @@ Zwei Routen zum selben Ziel: die schnellere mit einem Stopp ohne Sauerstoff.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-25 05:55 · created as Draft
 - 2026-12-25 06:20 · Draft → Ready · User: beim Start ablehnen
+- 2026-12-25 06:43 · base b0953d0
+- 2026-12-25 06:43 · Ready → In Progress · delivery started
