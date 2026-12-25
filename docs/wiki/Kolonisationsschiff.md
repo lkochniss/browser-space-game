@@ -4,7 +4,7 @@ Das Schiff fliegt wirklich hin. Im eigenen [[Sonnensystem]] dauert das mit dem e
 
 Die Besatzung und alle Passagiere verlassen dann ihren Heimatplaneten und werden zur ersten [[Bevölkerung]] der Kolonie. Das Schiff wird dabei verbraucht.
 
-Die Siedler nehmen [[Wasser]] und [[Nahrung]] für zwei Tage (192 [[Tick]]s) aus dem Lager des Planeten mit, von dem das Schiff abfliegt. Je nach Art des Zielplaneten sind das 960 bis 3072 Wasser und 1920 bis 3072 Nahrung. Passt diese Menge nicht in das Lager der Art auf deinem Abflugplaneten, startet das Schiff nicht. Dann hilft nur ein Depot dieser Art, mehr sammeln reicht nicht. Das gilt auch für nahe Ziele, weil der Tank aus demselben Vorrat kommt.
+Die Siedler nehmen [[Wasser]] und [[Nahrung]] für zwei Tage (192 [[Tick]]s) aus dem Lager des Planeten mit, von dem das Schiff abfliegt. Je nach Art des Zielplaneten sind das 960 bis 3072 Wasser und 1920 bis 3072 Nahrung. Passt diese Menge nicht in das Lager der Art auf deinem Abflugplaneten, startet das Schiff nicht. Dann brauchst du ein Depot dieser Art, mehr sammeln reicht nicht. Das gilt auch für nahe Ziele, weil der Tank aus demselben Vorrat kommt.
 
 Dazu kommt das Baumaterial für einen [[Hub]], einen Wasseraufbereiter und eine Agrarkuppel: 250 [[Eisenerz]] und 25 [[Kohle]]. Zusätzlich reisen 50 Eisenerz für die erste Eisenmine mit, auf Eis- und Ozeanwelten weitere 100, auf Gasriesen 200, auf Wüstenwelten 400. Insgesamt sind das 300 bis 700 Eisenerz. Für mehr als 400 musst du dort die Lagergrenze für Eisenerz anheben. Fehlt etwas, startet das Schiff nicht.
 
@@ -22,6 +22,6 @@ Baue die drei Gebäude gleich nach der Ankunft. Der Hub liefert den Strom. Mit n
 
 Die Vorräte kommen bei der Gründung ganz an, auch wenn das Lager der Kolonie kleiner ist. Liegt es danach darüber, produziert die Kolonie dort nichts mehr, bis es wieder darunter liegt. Zusätzliche Fracht wird ausgeladen und gehört der Kolonie. Was dort nicht ins Lager passt, verfällt, und du erfährst, wie viel.
 
-Die Vorräte reichen zwei Tage. Ohne Besuch beginnt der Mangel auf Wüsten-, Ödland- und Vulkanplaneten nach etwa 1,5 Tagen (37 bis 40 Stunden), auf den anderen Typen erst nach über zwei Tagen. Wer einmal am Tag hineinschaut, kommt also rechtzeitig.
+Die Vorräte sind für zwei Tage bemessen. Ohne Besuch beginnt der Mangel auf Wüsten-, Ödland- und Vulkanplaneten nach etwa 1,5 Tagen (37 bis 40 Stunden), auf den anderen Typen erst nach über zwei Tagen. Wer einmal am Tag hineinschaut, kommt also rechtzeitig.
 
 Ein fertiges Schiff kann beliebig lange am Planeten warten, im Hafen verbraucht es nichts. Getankt wird nur für den Hinweg.

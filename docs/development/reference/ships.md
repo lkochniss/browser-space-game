@@ -310,7 +310,7 @@ zählt nicht:
   Wasser 960 bis 3072, Nahrung 1920 bis 3072. Der Abflugplanet zahlt alles, auch den zweiten Tag
 - **Lager zu klein** (T-320): Liegt die nötige Menge über dem ganzen Lager ihrer Art am Abflugplaneten
   (`Planet::getStorageCapacityQuantity()`, ohne die Grenze des Spielers), lehnt die Aktion ab. Die Ablehnung trägt
-  dann `StorageTooSmall` je Rohstoff (Ziel, Bedarf, Fassungsvermögen). Mehr sammeln hilft nicht, nur ein Depot. Das gilt
+  dann `StorageTooSmall` je Rohstoff (Ziel, Bedarf, Fassungsvermögen). Mehr sammeln hilft nicht, es braucht ein Depot (Ausnahme: nach einem Abbruch liegen Vorräte noch an Bord). Das gilt
   auch für nahe Ziele, weil der Tank aus demselben Bestand kommt: Entfernte Ziele brauchen unter Umständen ein Depot,
   selbst für erdähnliche Kolonien. Web und Konsole zeigen den Text aus `RefusalText`
 - **Ohne Besuch** (T-320): Ohne Besuch beginnt der Mangel auf Wüsten-, Ödland- und Vulkanplaneten nach 148 bis 160 Ticks
