@@ -15,6 +15,7 @@ use App\Ship\Exception\FlightOutOfRangeException;
 use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\FleetSupplies;
+use App\SolarSystem\Model\SolarSystem;
 
 /**
  * T-287: Jedes Schiff verbraucht im Flug und beim Bergen je Tick 1 Wasser, 1 Nahrung und
@@ -42,7 +43,7 @@ readonly class ShipTankService
      * @throws FlightOutOfRangeException
      * @throws InsufficientShipSuppliesException
      */
-    public function assertCovered(iterable $ships, ?Planet $port, Player $owner, int $supplies, int $reserve = 0, int $laterCargo = 0): void
+    public function assertCovered(iterable $ships, Planet|SolarSystem|null $port, Player $owner, int $supplies, int $reserve = 0, int $laterCargo = 0): void
     {
         $this->assertInRange($ships, $this->drives->drivesOf($owner), $supplies, $reserve);
 
@@ -92,7 +93,7 @@ readonly class ShipTankService
      * @param iterable<Ship>     $ships
      * @param array<string, int> $reserved ResourceType-Wert => Menge, die der Start nicht in den Tank füllen darf
      */
-    public function withCargoUse(iterable $ships, ?Planet $port, Player $owner, FlightRoute $route, array $reserved = []): FlightRoute
+    public function withCargoUse(iterable $ships, Planet|SolarSystem|null $port, Player $owner, FlightRoute $route, array $reserved = []): FlightRoute
     {
         $before = $supplies = FleetSupplies::of($ships, $this->drives->drivesOf($owner));
         $reserve = 0;
@@ -145,7 +146,7 @@ readonly class ShipTankService
      */
     public function fillForDeparture(
         iterable $ships,
-        ?Planet $port,
+        Planet|SolarSystem|null $port,
         Player $owner,
         int $supplies,
         int $reserve = 0,
@@ -167,7 +168,7 @@ readonly class ShipTankService
     }
 
     /** T-306: Bergen am Liegeplatz braucht einen Tick und den Heimweg, getankt wird für 48 Ticks. */
-    public function fillForSalvage(Ship $ship, ?Planet $port, Player $owner, int $reserve): void
+    public function fillForSalvage(Ship $ship, Planet|SolarSystem|null $port, Player $owner, int $reserve): void
     {
         $this->fillForFlight([$ship], $port, $owner, 1, $reserve);
 
@@ -206,7 +207,7 @@ readonly class ShipTankService
      *
      * @param iterable<Ship> $ships
      */
-    public function fillForFlight(iterable $ships, ?Planet $port, Player $owner, int $supplies, int $reserve = 0, int $laterCargo = 0): void
+    public function fillForFlight(iterable $ships, Planet|SolarSystem|null $port, Player $owner, int $supplies, int $reserve = 0, int $laterCargo = 0): void
     {
         $this->assertCovered($ships, $port, $owner, $supplies, $reserve, $laterCargo);
 
@@ -225,7 +226,7 @@ readonly class ShipTankService
      *
      * @return array<string, int> ResourceType-Wert => Menge zum Tanken, leer an fremden und freien Planeten
      */
-    public function stockOf(?Planet $port, Player $owner, array $reserved = []): array
+    public function stockOf(Planet|SolarSystem|null $port, Player $owner, array $reserved = []): array
     {
         $stock = [];
         foreach ($this->ownPort($port, $owner) === null ? [] : Ship::TANK_RESOURCES as $type) {
@@ -235,9 +236,9 @@ readonly class ShipTankService
         return $stock;
     }
 
-    /** Fremde und freie Planeten geben nichts ab. */
-    private function ownPort(?Planet $port, Player $owner): ?Planet
+    /** Fremde und freie Planeten und der Rand eines Systems (T-333) geben nichts ab. */
+    private function ownPort(Planet|SolarSystem|null $port, Player $owner): ?Planet
     {
-        return $port?->isOwnedBy($owner) === true ? $port : null;
+        return $port instanceof Planet && $port->isOwnedBy($owner) ? $port : null;
     }
 }

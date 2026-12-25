@@ -11,6 +11,7 @@ use App\Fleet\ValueObject\FleetStatus;
 use App\Planet\Model\Planet;
 use App\Planet\Service\ColonyFlightService;
 use App\Resource\Service\StockLedger;
+use App\SolarSystem\Model\SolarSystem;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -25,6 +26,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * - Schiffe: planet = targetPlanet, der Tank verliert den Verbrauch des Flugs (T-287, T-295), T-328: was er nicht deckt, die Fracht der Transporter
  * - Fleet: status = DOCKED, originPlanet = targetPlanet, targetPlanet = null,
  *   departedAt/arrivedAt bleiben für History
+ * - T-333: Ziel kann der Rand eines Systems sein, die Schiffe haben dort keinen Planeten
  * - Kolonieflüge (T-294): siehe `ColonyFlightService::arrive()`
  * - T-307: An einem Zwischenstopp fliegt die Flotte weiter, sonst wartet sie und versucht es bei jedem Aufruf erneut
  */
@@ -54,7 +56,7 @@ readonly class FleetArrivalService
         while (($fleet = $this->fleetRepository->findArrivedFleets($now)[0] ?? null) !== null) {
             if ($fleet->isFlyingToStopover() && !$fleet->getShips()->isEmpty()) {
                 $at = $fleet->getArrivedAt() ?? $now;
-                $this->dock($fleet, $fleet->getTargetPlanet(), $at);
+                $this->dock($fleet, $fleet->getTarget(), $at);
                 // Abflug zur Ankunftszeit: auch ein großer Zeitsprung verliert nichts.
                 $this->routes->continueRoute($fleet, $at);
             } elseif ($fleet->getColonyFlight() !== null) {
@@ -63,7 +65,7 @@ readonly class FleetArrivalService
                 ++$count;
             } else {
                 $fleet->endRoute();
-                $target = $fleet->getTargetPlanet();
+                $target = $fleet->getTarget();
                 if ($target === null) {
                     // Defensiv: ohne target können wir nicht docken. Reset auf origin.
                     $fleet->setStatus(FleetStatus::DOCKED);
@@ -83,15 +85,15 @@ readonly class FleetArrivalService
         return $count;
     }
 
-    private function dock(Fleet $fleet, ?Planet $port, DateTimeImmutable $at): void
+    private function dock(Fleet $fleet, Planet|SolarSystem|null $port, DateTimeImmutable $at): void
     {
         $this->stock->burnSupplies($fleet->getShips(), $fleet->getUsedSupplies($at));
         foreach ($fleet->getShips() as $ship) {
-            $ship->setPlanet($port);
+            $ship->setPlanet($port instanceof Planet ? $port : null);
         }
 
         $fleet->setStatus(FleetStatus::DOCKED);
-        $fleet->setOriginPlanet($port);
-        $fleet->setTargetPlanet(null);
+        $fleet->setOrigin($port);
+        $fleet->setTarget(null);
     }
 }

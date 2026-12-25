@@ -8,7 +8,7 @@ use App\Ship\ValueObject\PropulsionType;
 use DomainException;
 
 /**
- * T-295: Das Ziel liegt weiter vom letzten eigenen Planeten entfernt, als der Sternenantrieb springt.
+ * T-295: Das Ziel liegt weiter entfernt, als der Sternenantrieb springt, T-333: auch in mehreren Sprüngen über andere Systeme.
  */
 final class JumpRangeExceededException extends DomainException
 {
@@ -17,7 +17,7 @@ final class JumpRangeExceededException extends DomainException
         public readonly PropulsionType $drive,
     ) {
         parent::__construct(sprintf(
-            'Target is %d steps away from your last own planet, but the %s drive reaches only %d and none of your planets works as a stopover: colonize one in between or research a better drive',
+            'Target is %d steps away, but the %s drive reaches only %d per jump and no systems in between bridge the gap: research a better drive',
             $steps,
             $drive->value,
             $drive->getMaxSystemRange(),

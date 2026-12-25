@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Planet\ValueObject;
 
+use App\Fleet\ValueObject\FlightSegment;
 use App\Planet\Model\Planet;
 use DomainException;
 
@@ -20,6 +21,7 @@ final readonly class ColonyFlightPreview
      * @param array<string, int> $provisions T-316: Vorräte und Baumaterial für die Kolonie, ResourceType-Wert => Menge an Bord beim Start
      * @param DomainException|null $cause T-324: der Grund aus $blocker mit seinen Daten
      * @param array<string, int> $cargoUse T-328: was davon aus der Fracht der Begleiter kommt, ResourceType-Wert => Menge
+     * @param list<FlightSegment> $segments T-333: Abschnitte aller Etappen
      */
     public function __construct(
         public ?int $durationSeconds,
@@ -30,6 +32,7 @@ final readonly class ColonyFlightPreview
         public array $provisions = [],
         public ?DomainException $cause = null,
         public array $cargoUse = [],
+        public array $segments = [],
     ) {
     }
 }

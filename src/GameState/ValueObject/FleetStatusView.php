@@ -13,8 +13,10 @@ final readonly class FleetStatusView
 {
     /**
      * @param list<ShipStatus>  $ships
-     * @param string|null       $originId       Planet, an dem die Flotte liegt oder von dem sie gestartet ist
+     * @param string|null       $originId       Planet oder System (T-333: dann sein Rand), an dem die Flotte liegt oder von dem sie gestartet ist
      * @param bool              $atOwnPlanet    ob dieser Planet dem Spieler gehört
+     * @param bool              $atRim          T-333: liegt am Rand eines Systems
+     * @param bool              $canLeaveRim    T-333: Abbruch geht auch ohne Route, siehe `FleetRouteService::canLeaveRim()`
      * @param string|null       $destination    Ziel des Flugs, auch beim Warten an einem Zwischenstopp
      * @param string|null       $legTarget      Ziel der laufenden Etappe
      * @param int|null          $remainingSeconds Restzeit der laufenden Etappe, 0 wenn sie schon vorbei ist, NULL angedockt
@@ -37,6 +39,8 @@ final readonly class FleetStatusView
         public bool $waiting,
         public ?string $waitingReason,
         public ?ColonyFlight $colonyFlight,
+        public bool $atRim = false,
+        public bool $canLeaveRim = false,
     ) {
     }
 
@@ -46,10 +50,10 @@ final readonly class FleetStatusView
         return $this->remainingSeconds === null ? null : DurationLabel::fromSeconds($this->remainingSeconds);
     }
 
-    /** Wie `Abort Flight` der Konsole: nur Flüge mit Zwischenstopps, Kolonieflüge haben eine eigene Aktion. */
+    /** Wie `Abort Flight` der Konsole: nur Flüge mit Zwischenstopps und zu oder von einem Rand, Kolonieflüge haben eine eigene Aktion. */
     public function isAbortable(): bool
     {
-        return $this->leg !== null && $this->colonyFlight === null;
+        return ($this->leg !== null && $this->colonyFlight === null) || $this->canLeaveRim;
     }
 
     /** T-316: Wie `Abort Colony Flight` der Konsole. Nach der Ankunft gründet der nächste Tick die Kolonie. */

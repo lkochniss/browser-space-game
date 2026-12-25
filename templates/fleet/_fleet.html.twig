@@ -18,11 +18,15 @@
     {% if fleet.abortable %}
         <form method="post" action="{{ path('fleet_abort', {fleetId: fleet.id}) }}" data-abort>
             <input type="hidden" name="_token" value="{{ csrfToken }}">
-            <button type="submit" class="btn">Flug abbrechen</button>
+            <button type="submit" class="btn">{{ fleet.atRim ? 'Zum nächsten eigenen Planeten' : 'Flug abbrechen' }}</button>
         </form>
     {% endif %}
     {% if not fleet.inTransit %}
         {% include 'fleet/_target_form.html.twig' with {fleet: fleet, targets: targets, selected: null} only %}
+    {% endif %}
+    {% if fleet.atRim %}
+        <p class="text-sm text-muted" data-at-rim>Am Rand eines Systems wird nichts verbraucht und nicht getankt. Auflösen lässt sich die Flotte nur an einem Planeten.</p>
+    {% elseif not fleet.inTransit %}
         <form method="post" action="{{ path('fleet_disband', {fleetId: fleet.id}) }}" class="space-y-1" data-disband>
             <input type="hidden" name="_token" value="{{ csrfToken }}">
             {% if not fleet.atOwnPlanet %}

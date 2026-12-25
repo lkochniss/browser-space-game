@@ -31,6 +31,7 @@ use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
 use App\SolarSystem\Repository\SolarSystemRepository;
+use App\SolarSystem\Service\PlanetOrbitService;
 use App\SolarSystem\Service\SystemPlacementService;
 use App\Tick\Model\WorldTicks;
 use App\Tick\Service\ConstructionCompletionService;
@@ -60,17 +61,23 @@ readonly class DemoSession
         'fleets' => [
             'colony_flight' => 'VARCHAR(16)',
             self::DRIVES_MARKER => 'INTEGER',
-            'last_own_planet_id' => 'CHAR(36)',
             'route_destination_id' => 'CHAR(36)',
             'route_leg' => 'INTEGER',
             'route_legs' => 'INTEGER',
             'route_full_tank' => 'BOOLEAN',
+            self::RIM_MARKER => 'CHAR(36)',
+            'target_rim_id' => 'CHAR(36)',
+            'route_rim_id' => 'CHAR(36)',
         ],
+        'planets' => ['orbit' => 'INTEGER'],
         'solar_systems' => ['position_x' => 'INTEGER', 'position_y' => 'INTEGER'],
     ];
 
     /** T-295: Fehlt diese Spalte von `fleets`, ist der Spielstand älter als die beiden Antriebe. */
     private const DRIVES_MARKER = 'consumption_permille';
+
+    /** T-333: Fehlt diese Spalte von `fleets`, ist der Spielstand älter als die Wege zu den Systemrändern. */
+    private const RIM_MARKER = 'origin_rim_id';
 
     /** T-257: Spalten von `buildings`, die Spielständen von vorher fehlen dürfen. */
     private const ADDED_BUILDING_COLUMNS = [
@@ -96,6 +103,7 @@ readonly class DemoSession
         private WorldTickStore $tickStore,
         private HomeSystemPlanetService $homeSystemPlanets,
         private SystemPlacementService $placement,
+        private PlanetOrbitService $orbits,
         private FlightPlanner $flights,
         private FlatWorkerUpgrade $flatWorkers,
         #[Autowire('%kernel.environment%')]
@@ -150,8 +158,9 @@ readonly class DemoSession
             $this->addMissingHomeSystemPlanets();
             $this->addMissingHomeUranium();
             $this->addMissingSystemPositions();
+            $this->addMissingOrbits();
         };
-        if ($this->mayChangeSchema() && $this->missingColumns('fleets', [self::DRIVES_MARKER => '']) !== []) {
+        if ($this->mayChangeSchema() && $this->missingColumns('fleets', [self::DRIVES_MARKER => '', self::RIM_MARKER => '']) !== []) {
             // Spalten und Tanks gemeinsam, sonst bliebe nach einem Abbruch das Auffüllen aus.
             $this->em->getConnection()->transactional(function () use ($upgrade): void {
                 $upgrade();
@@ -458,8 +467,24 @@ readonly class DemoSession
         $this->placement->placeMissing($visited);
     }
 
+    /** T-333: Nach den Planeten des Heimatsystems, die können hier erst entstehen. */
+    private function addMissingOrbits(): void
+    {
+        if (!$this->mayChangeSchema() || $this->em->getRepository(Planet::class)->findOneBy(['orbit' => null]) === null) {
+            return;
+        }
+
+        $changed = false;
+        foreach ($this->solarSystemRepository->findAll() as $system) {
+            $changed = $this->orbits->distribute($system) || $changed;
+        }
+        if ($changed) {
+            $this->em->flush();
+        }
+    }
+
     /**
-     * T-295: Einmal je Spielstand. Der Heimweg ist seit den Entfernungen (T-293) länger, als Schiffe an fremden
+     * T-295, T-333: Einmal je Änderung. Der Heimweg ist seit den Entfernungen (T-293) und den Wegen zum Rand länger, als Schiffe an fremden
      * und freien Planeten beim Abflug getankt haben. Schiffe auf dem Weg dorthin bekommen den Rest des Flugs dazu.
      */
     private function refillTanksAwayFromHome(): void
@@ -528,7 +553,7 @@ readonly class DemoSession
 
     /**
      * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
-     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209) und Forschungs-Warteschlange (T-303) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten) und T-307 (Flotten).
+     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209) und Forschungs-Warteschlange (T-303) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten) und T-333 (Flotten, Planeten).
      *
      * @throws OutdatedSaveException
      */
@@ -543,7 +568,7 @@ readonly class DemoSession
                 ...self::ADDED_NULL_COLUMNS,
                 'ships' => [...self::ADDED_SHIP_COLUMNS, ...self::ADDED_NULL_COLUMNS['ships']],
                 'buildings' => self::ADDED_BUILDING_COLUMNS,
-                'planets' => self::ADDED_PLANET_COLUMNS,
+                'planets' => [...self::ADDED_PLANET_COLUMNS, ...self::ADDED_NULL_COLUMNS['planets']],
             ]
             : [];
         $optional = [$this->em->getClassMetadata(WorldClock::class)->getTableName()];

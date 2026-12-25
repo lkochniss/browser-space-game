@@ -187,7 +187,7 @@ final class ShipTankTest extends IntegrationTestCase
     {
         // Kein Flug zwischen den Systemen dauert genau 97 Ticks.
         $config = $this->createStub(FleetMovementConfig::class);
-        $config->method('computeDurationSeconds')->willReturn(96 * 900 + 1);
+        $config->method('exactSeconds')->willReturn(96 * 900 + 1.0);
         self::getContainer()->set(FleetMovementConfig::class, $config);
         $small = $this->ship($this->home, ShipType::TRANSPORT_SMALL);
         $large = $this->ship($this->home, ShipType::TRANSPORT_LARGE);
@@ -311,7 +311,7 @@ final class ShipTankTest extends IntegrationTestCase
         $this->move($fleet, $this->home);
     }
 
-    /** Mit einem großen Transporter dauert ein Schritt 40 Ticks, der kleine schafft 48. */
+    /** Mit einem großen Transporter dauert ein Schritt samt den Wegen zu und von den Rändern 74 Ticks, der kleine fasst 96. */
     public function test_range_of_the_smallest_ship_must_cover_the_way_back_from_another_system(): void
     {
         $this->em->persist(PlayerResearch::generate($this->player, 'ftl_hyperdrive', 1));
@@ -319,7 +319,7 @@ final class ShipTankTest extends IntegrationTestCase
         $free = Planet::generatePlanet(PlanetId::generate());
         $otherSystem->addPlanet($free);
         $this->system->placeAt(0, 0);
-        $otherSystem->placeAt(2, 0);
+        $otherSystem->placeAt(1, 0);
         $this->em->persist($otherSystem);
         $this->em->persist($free);
         $small = $this->ship($this->home, ShipType::TRANSPORT_SMALL);
@@ -327,14 +327,14 @@ final class ShipTankTest extends IntegrationTestCase
         $fleet = $this->fleet($small, $large);
 
         $message = $this->rejection(fn () => $this->move($fleet, $free), FlightOutOfRangeException::class);
-        self::assertStringContainsString('160 ticks including 80 for the way back', $message);
+        self::assertStringContainsString('148 ticks including 74 for the way back', $message);
         $this->assertStillDocked($fleet, $small);
 
         // Eine eigene Kolonie dort ist ein Zwischenstopp.
         $this->player->claimPlanet($free);
         $this->move($fleet, $free);
         $this->arrive($fleet);
-        self::assertSame([16, 16, 16], $this->tank($small));
+        self::assertSame([22, 22, 22], $this->tank($small));
     }
 
     /** Das Ziel geht während des Flugs verloren: niemand stirbt, der Resttank entscheidet über den Heimweg. */

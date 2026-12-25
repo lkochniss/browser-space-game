@@ -8,7 +8,7 @@
 
     <section class="card space-y-3" data-flight="{{ fleet.id }}">
         <h2>{{ fleet.label }}</h2>
-        <p>Von <span data-origin>{{ fleet.origin ?? 'unbekannt' }}</span> nach <span data-target>{{ target }}</span></p>
+        <p>Von <span data-origin>{{ fleet.origin ?? 'unbekannt' }}</span>, Ziel: <span data-target>{{ target }}</span></p>
         {% if preview is null %}
             <p class="notice notice-error" data-refusal><strong>Nicht möglich:</strong> {{ error }}</p>
         {% else %}

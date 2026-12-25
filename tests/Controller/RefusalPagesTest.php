@@ -123,7 +123,7 @@ final class RefusalPagesTest extends WebTestCase
         $this->em()->persist(PlayerResearch::generate($this->player(), 'ftl_hyperdrive', 1));
         $ship = $this->addShip(ShipType::COLONY_SHIP);
         foreach ([(string) $this->home()->getId(), $stop] as $id) {
-            foreach (['water' => 2000, 'food' => 2000, 'oxygen' => 500, 'iron_ore' => 700, 'coal' => 100] as $resource => $amount) {
+            foreach (['water' => 2100, 'food' => 2100, 'oxygen' => 500, 'iron_ore' => 700, 'coal' => 100] as $resource => $amount) {
                 $this->planet($id)->ensureResource(ResourceType::from($resource))->setAmount($amount);
             }
         }

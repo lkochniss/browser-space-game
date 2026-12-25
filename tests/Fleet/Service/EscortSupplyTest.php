@@ -43,8 +43,8 @@ use DateTimeImmutable;
 /**
  * T-328: Transporter versorgen die Flotte aus ihrer Fracht.
  *
- * Ein Standardschiff (Tank 96) neben einem großen Transporter (Tank 192, Tempo 0,6): 2 Schritte sind 80 Ticks, hin und zurück 160.
- * Dem Standardschiff fehlen dafür 64 je Rohstoff.
+ * Ein Standardschiff (Tank 96) neben einem großen Transporter (Tank 192, Tempo 0,6): 1 Schritt sind mit den Wegen zu und von den
+ * Rändern (T-333) 74 Ticks, hin und zurück 148. Dem Standardschiff fehlen dafür 52 je Rohstoff. 2 Schritte sind 114 Ticks.
  */
 final class EscortSupplyTest extends IntegrationTestCase
 {
@@ -69,28 +69,28 @@ final class EscortSupplyTest extends IntegrationTestCase
 
     public function test_cargo_covers_the_way_home_and_only_what_the_tanks_lack_is_burnt(): void
     {
-        $free = $this->planet(2, false);
+        $free = $this->planet(1, false);
         [$transport, $fleet] = $this->mixedFleet(70);
 
         $route = $this->preview($fleet, $free);
         self::assertSame([], $route->cargoUse);
-        self::assertSame(['water' => 64, 'food' => 64, 'oxygen' => 64], $route->cargoHome);
+        self::assertSame(['water' => 52, 'food' => 52, 'oxygen' => 52], $route->cargoHome);
 
         $this->move($fleet, $free);
         $this->arrive($fleet);
         self::assertSame([70, 70, 70], $this->cargo($transport));
 
-        self::assertSame(['water' => 64, 'food' => 64, 'oxygen' => 64], $this->preview($fleet, $this->home)->cargoUse);
+        self::assertSame(['water' => 52, 'food' => 52, 'oxygen' => 52], $this->preview($fleet, $this->home)->cargoUse);
         $this->move($fleet, $this->home);
         $this->arrive($fleet);
-        self::assertSame([6, 6, 6], $this->cargo($transport));
+        self::assertSame([18, 18, 18], $this->cargo($transport));
         self::assertSame($this->home, $transport->getPlanet());
     }
 
     public function test_one_unit_short_is_refused_without_a_change(): void
     {
-        $free = $this->planet(2, false);
-        [$transport, $fleet] = $this->mixedFleet(64);
+        $free = $this->planet(1, false);
+        [$transport, $fleet] = $this->mixedFleet(52);
         (new StockLedger())->unloadToPlanet($transport, $this->home, ResourceType::OXYGEN, 1, null);
         $before = [$this->stock($this->home), $this->cargo($transport)];
 
@@ -113,11 +113,11 @@ final class EscortSupplyTest extends IntegrationTestCase
 
     public function test_a_stop_without_stock_does_not_burn_cargo_needed_later(): void
     {
-        $stop = $this->planet(2, true);
+        $stop = $this->planet(1, true);
         $this->setTankStock($stop, 0);
-        $free = $this->planet(4, false);
+        $free = $this->planet(2, false);
         [$transport, $fleet] = $this->mixedFleet(70);
-        $this->setTankStock($this->home, 160); // nur die erste Etappe
+        $this->setTankStock($this->home, 148); // nur die erste Etappe
 
         $this->move($fleet, $free);
         $this->arrive($fleet);
@@ -134,22 +134,21 @@ final class EscortSupplyTest extends IntegrationTestCase
 
     public function test_an_aborted_flight_keeps_the_cargo_but_for_what_was_flown(): void
     {
-        $stop = $this->planet(2, true);
-        [$transport, $fleet] = $this->mixedFleet(200);
+        [$transport, $fleet] = $this->mixedFleet(240);
         $this->setTankStock($this->home, 0);
-        $target = $this->planet(4, true);
-        $this->setTankStock($stop, 1000);
+        $rim = $this->planet(1, false)->getSolarSystem();
 
-        $this->move($fleet, $target);
+        // T-333: Zum Rand und zurück je 57 Ticks.
+        $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), $rim->getId()));
         $this->clock->advanceSeconds(9000); // 10 Ticks
         $this->bus->dispatch(new AbortFlightCommand($this->player->getId(), $fleet->getId()));
-        self::assertSame([180, 180, 180], $this->cargo($transport));
+        self::assertSame([220, 220, 220], $this->cargo($transport));
         $this->arrive($fleet);
-        self::assertSame([160, 160, 160], $this->cargo($transport));
+        self::assertSame([200, 200, 200], $this->cargo($transport));
         self::assertSame($this->home, $transport->getPlanet());
     }
 
-    public function test_an_escort_carries_the_colony_ship_over_a_dry_stop_and_stays_at_the_colony(): void
+    public function test_an_escort_carries_the_colony_ship_past_a_dry_stop_and_stays_at_the_colony(): void
     {
         $stop = $this->planet(2, true);
         $this->setTankStock($stop, 0);
@@ -164,14 +163,12 @@ final class EscortSupplyTest extends IntegrationTestCase
 
         $fleet = $this->bus->dispatch(new ColonizePlanetCommand($colony->getId(), $free->getId(), [$escort->getId()]));
         $this->arrive($fleet);
-        self::assertTrue($fleet->isInTransit());
-        $this->arrive($fleet);
 
         self::assertTrue($free->isOwnedBy($this->player));
         self::assertSame($free, $escort->getPlanet());
         self::assertNull($escort->getFleet());
-        // Das Kolonieschiff startet mit 96 im Tank und braucht 160, der Tank des Transporters reicht: 64 aus der Fracht.
-        self::assertSame([136, 136, 136], $this->cargo($escort));
+        // 4 Schritte am Stück sind 194 Ticks: 74 mehr als der Tank des Kolonieschiffs, 2 mehr als der des Transporters.
+        self::assertSame([124, 124, 124], $this->cargo($escort));
         $this->em->clear();
         self::assertSame([], $this->em->getRepository(Fleet::class)->findAll());
     }
@@ -201,16 +198,16 @@ final class EscortSupplyTest extends IntegrationTestCase
 
     public function test_stock_and_cargo_together_have_to_cover_the_flight(): void
     {
-        $target = $this->planet(2, true);
+        $target = $this->planet(1, true);
         [$transport, $fleet] = $this->mixedFleet(60);
-        $this->setTankStock($this->home, 99); // 160 nötig
+        $this->setTankStock($this->home, 87); // 148 nötig
         try {
             $this->move($fleet, $target);
             self::fail();
         } catch (InsufficientShipSuppliesException $e) {
             self::assertSame(['water' => 1, 'food' => 1, 'oxygen' => 1], $e->missing);
         }
-        $this->setTankStock($this->home, 100);
+        $this->setTankStock($this->home, 88);
         self::assertSame(['water' => 60, 'food' => 60, 'oxygen' => 60], $this->preview($fleet, $target)->cargoUse);
         $this->move($fleet, $target);
         $this->arrive($fleet);
@@ -227,7 +224,7 @@ final class EscortSupplyTest extends IntegrationTestCase
     #[DataProvider('lostClaims')]
     public function test_a_colony_flight_that_may_not_found_brings_everyone_home_and_loses_only_what_was_flown(string $case): void
     {
-        $free = $this->planet(2, false);
+        $free = $this->planet(1, false);
         $colony = $this->ship(ShipType::COLONY_SHIP);
         $escort = $this->ship(ShipType::TRANSPORT_LARGE, 200);
         $before = $this->total($this->home);
@@ -250,9 +247,9 @@ final class EscortSupplyTest extends IntegrationTestCase
         self::assertFalse($free->isOwnedBy($this->player));
         self::assertSame([$this->home, $this->home], [$colony->getPlanet(), $escort->getPlanet()]);
         self::assertSame([null, null], [$colony->getFleet(), $escort->getFleet()]);
-        // 80 Ticks hin aus den Tanks, 80 zurück für beide Schiffe aus der Fracht.
-        self::assertSame([40, 40, 40], $this->cargo($escort));
-        self::assertSame($this->minus($before, 320), $this->total($this->home));
+        // 74 Ticks hin aus den Tanks, 74 zurück für beide Schiffe aus der Fracht.
+        self::assertSame([52, 52, 52], $this->cargo($escort));
+        self::assertSame($this->minus($before, 296), $this->total($this->home));
     }
 
     public function test_escorts_of_a_destroyed_colony_ship_fly_home_from_the_target(): void
@@ -270,9 +267,9 @@ final class EscortSupplyTest extends IntegrationTestCase
 
         self::assertSame($this->home, $escort->getPlanet());
         self::assertNull($escort->getFleet());
-        // Nur noch der Transporter fliegt: 80 aus dem Tank hin, 80 aus der Fracht zurück.
-        self::assertSame([120, 120, 120], $this->cargo($escort));
-        self::assertSame($this->minus($before, 160), $this->total($this->home));
+        // Nur noch der Transporter fliegt: 114 aus dem Tank hin, 114 aus der Fracht zurück.
+        self::assertSame([86, 86, 86], $this->cargo($escort));
+        self::assertSame($this->minus($before, 228), $this->total($this->home));
     }
 
     public function test_escorts_of_a_destroyed_colony_ship_stay_as_a_normal_fleet_at_the_stop(): void
@@ -280,7 +277,7 @@ final class EscortSupplyTest extends IntegrationTestCase
         $stop = $this->planet(2, true);
         $free = $this->planet(4, false);
         $colony = $this->ship(ShipType::COLONY_SHIP);
-        $escort = $this->ship(ShipType::TRANSPORT_LARGE, 200);
+        $escort = $this->ship(ShipType::TRANSPORT_LARGE, 10);
         $fleet = $this->bus->dispatch(new ColonizePlanetCommand($colony->getId(), $free->getId(), [$escort->getId()]));
         $this->destroy($fleet, $colony);
 
@@ -292,7 +289,7 @@ final class EscortSupplyTest extends IntegrationTestCase
         self::assertFalse($fleet->isWaitingAtStopover());
         self::assertSame($stop, $escort->getPlanet());
         self::assertSame($fleet, $escort->getFleet());
-        self::assertSame([200, 200, 200], $this->cargo($escort));
+        self::assertSame([10, 10, 10], $this->cargo($escort));
     }
 
     public function test_aborting_at_a_stop_leaves_all_ships_and_cargo_there(): void
@@ -350,16 +347,16 @@ final class EscortSupplyTest extends IntegrationTestCase
         $this->em->clear();
         $home = $this->em->find(Planet::class, $this->home->getId());
         $colonyPlanet = $this->em->find(Planet::class, $free->getId());
-        // Drei Schiffe, 80 Ticks.
-        self::assertSame($this->minus($before, 240), $this->total($home, $colonyPlanet));
+        // Drei Schiffe, 114 Ticks.
+        self::assertSame($this->minus($before, 342), $this->total($home, $colonyPlanet));
     }
 
     public function test_the_cargo_of_several_transports_is_added_up(): void
     {
-        $free = $this->planet(2, false);
+        $free = $this->planet(1, false);
         $generic = $this->ship(ShipType::GENERIC);
-        $first = $this->ship(ShipType::TRANSPORT_LARGE, 30);
-        $second = $this->ship(ShipType::TRANSPORT_LARGE, 33);
+        $first = $this->ship(ShipType::TRANSPORT_LARGE, 25);
+        $second = $this->ship(ShipType::TRANSPORT_LARGE, 26);
         $fleet = $this->bus->dispatch(new CreateFleetCommand($this->player->getId(), [$generic->getId(), $first->getId(), $second->getId()]));
         try {
             $this->move($fleet, $free);
@@ -368,7 +365,7 @@ final class EscortSupplyTest extends IntegrationTestCase
             self::assertSame(['water' => 1, 'food' => 1, 'oxygen' => 1], $e->missing);
         }
         foreach (Ship::TANK_RESOURCES as $type) {
-            $second->loadResourceCargo($type, 7); // 30 + 40: keiner reicht allein
+            $second->loadResourceCargo($type, 7); // 25 + 33: keiner reicht allein
         }
         $this->em->flush();
         $before = $this->total($this->home);
@@ -382,25 +379,25 @@ final class EscortSupplyTest extends IntegrationTestCase
             [6, 6, 6],
             array_map(static fn (int $a, int $b): int => $a + $b, $this->cargo($first), $this->cargo($second)),
         );
-        // Drei Schiffe, 160 Ticks.
-        self::assertSame($this->minus($before, 480), $this->total($this->home));
+        // Drei Schiffe, 148 Ticks.
+        self::assertSame($this->minus($before, 444), $this->total($this->home));
     }
 
     public function test_the_shown_cargo_sinks_during_the_flight_once_the_tank_is_empty(): void
     {
-        $free = $this->planet(2, false);
+        $free = $this->planet(1, false);
         [$transport, $fleet] = $this->mixedFleet(70);
         $this->move($fleet, $free);
         $this->arrive($fleet);
         $this->move($fleet, $this->home);
 
-        $this->clock->advanceSeconds(9000); // 10 Ticks, das Standardschiff hat noch 6 im Tank
+        $this->clock->advanceSeconds(9000); // 10 Ticks, das Standardschiff hat noch 12 im Tank
         self::assertSame([70, 70, 70], $this->shownCargo($transport));
-        $this->clock->advanceSeconds(27000); // 40 Ticks, 24 über dem Tank
-        self::assertSame([46, 46, 46], $this->shownCargo($transport));
+        $this->clock->advanceSeconds(27000); // 40 Ticks, 18 über dem Tank
+        self::assertSame([52, 52, 52], $this->shownCargo($transport));
         self::assertSame([70, 70, 70], $this->cargo($transport), 'gebucht wird erst bei der Ankunft');
         $this->arrive($fleet);
-        self::assertSame([6, 6, 6], $this->shownCargo($transport));
+        self::assertSame([18, 18, 18], $this->shownCargo($transport));
     }
 
     /** @return iterable<string, array{string, class-string<\Throwable>, FleetRefusal|null}> */

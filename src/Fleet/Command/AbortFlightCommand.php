@@ -10,7 +10,8 @@ use App\Fleet\ValueObject\FleetId;
 use App\Player\ValueObject\PlayerId;
 
 /**
- * T-307: Beendet einen Flug mit Zwischenstopps am nächsten eigenen Planeten. Kolonieflüge: `AbortColonyFlightCommand`.
+ * T-307: Beendet einen Flug mit Zwischenstopps am nächsten eigenen Planeten. T-333: Ebenso ein Flug zu oder von einem Rand (zurück zum
+ * Start) und das Warten am Rand (Flug zum nächsten eigenen Planeten). Kolonieflüge: `AbortColonyFlightCommand`.
  *
  * @implements CommandInterface<Fleet>
  */

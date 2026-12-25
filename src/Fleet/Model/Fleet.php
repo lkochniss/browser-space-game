@@ -14,6 +14,7 @@ use App\Planet\Model\Planet;
 use App\Player\Model\Player;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipType;
+use App\SolarSystem\Model\SolarSystem;
 use App\Tick\ValueObject\TickLength;
 use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -24,7 +25,7 @@ use Doctrine\ORM\Mapping as ORM;
  * T-017 Fleet-Container. Persistent (User-Decision):
  * - Player legt Fleet manuell an via CreateFleetCommand
  * - Schiffe sind in genau einer Fleet (Doc-Vorgabe)
- * - Fleet hat Status DOCKED (am originPlanet) oder IN_TRANSIT (ships.planet=null)
+ * - Fleet hat Status DOCKED (am originPlanet, T-333: oder am Rand eines Systems) oder IN_TRANSIT (ships.planet=null)
  * - Bei Ankunft (FleetArrivalService): status=DOCKED, originPlanet=targetPlanet,
  *   targetPlanet=null
  *
@@ -51,10 +52,20 @@ class Fleet
     #[ORM\Column(name: 'consumption_permille', type: 'integer', nullable: true)]
     private ?int $consumptionPermille = null;
 
-    /** T-295: Ab hier zählt die Sprungweite. NULL, bis die Flotte von einem eigenen Planeten startet. */
-    #[ORM\ManyToOne(targetEntity: Planet::class)]
-    #[ORM\JoinColumn(name: 'last_own_planet_id', referencedColumnName: 'id', nullable: true)]
-    private ?Planet $lastOwnPlanet = null;
+    /** T-333: Rand des Systems, an dem die Flotte liegt oder von dem sie kommt. `originPlanet` ist dann NULL. */
+    #[ORM\ManyToOne(targetEntity: SolarSystem::class)]
+    #[ORM\JoinColumn(name: 'origin_rim_id', referencedColumnName: 'id', nullable: true)]
+    private ?SolarSystem $originRim = null;
+
+    /** T-333: Rand des Systems, zu dem die Flotte fliegt. `targetPlanet` ist dann NULL. */
+    #[ORM\ManyToOne(targetEntity: SolarSystem::class)]
+    #[ORM\JoinColumn(name: 'target_rim_id', referencedColumnName: 'id', nullable: true)]
+    private ?SolarSystem $targetRim = null;
+
+    /** T-333: Rand eines Systems als Endziel einer Route. `routeDestination` ist dann NULL. */
+    #[ORM\ManyToOne(targetEntity: SolarSystem::class)]
+    #[ORM\JoinColumn(name: 'route_rim_id', referencedColumnName: 'id', nullable: true)]
+    private ?SolarSystem $routeRim = null;
 
     /**
      * T-307: Endziel eines Flugs mit Zwischenstopps, `targetPlanet` ist dann das Ziel der Etappe. NULL bei direkten Flügen.
@@ -138,19 +149,9 @@ class Fleet
         $this->consumptionPermille = $consumptionPermille;
     }
 
-    public function getLastOwnPlanet(): ?Planet
+    public function followRoute(Planet|SolarSystem $destination, int $leg, int $legs, bool $fullTank): void
     {
-        return $this->lastOwnPlanet;
-    }
-
-    public function setLastOwnPlanet(Planet $planet): void
-    {
-        $this->lastOwnPlanet = $planet;
-    }
-
-    public function followRoute(Planet $destination, int $leg, int $legs, bool $fullTank): void
-    {
-        $this->routeDestination = $destination;
+        [$this->routeDestination, $this->routeRim] = self::split($destination);
         $this->routeLeg = $leg;
         $this->routeLegs = $legs;
         $this->routeFullTank = $fullTank;
@@ -159,14 +160,15 @@ class Fleet
     public function endRoute(): void
     {
         $this->routeDestination = null;
+        $this->routeRim = null;
         $this->routeLeg = null;
         $this->routeLegs = null;
         $this->routeFullTank = null;
     }
 
-    public function getRouteDestination(): ?Planet
+    public function getRouteDestination(): Planet|SolarSystem|null
     {
-        return $this->routeDestination;
+        return $this->routeDestination ?? $this->routeRim;
     }
 
     public function getRouteLeg(): int
@@ -185,20 +187,54 @@ class Fleet
     }
 
     /** T-307: Wohin die Flotte am Ende will, bei direkten Flügen das Ziel. */
-    public function getDestination(): ?Planet
+    public function getDestination(): Planet|SolarSystem|null
     {
-        return $this->routeDestination ?? $this->targetPlanet;
+        return $this->getRouteDestination() ?? $this->getTarget();
     }
 
     /** T-307: Diese Etappe endet an einem Zwischenstopp. */
     public function isFlyingToStopover(): bool
     {
-        return $this->isInTransit() && $this->routeDestination !== null && $this->routeDestination !== $this->targetPlanet;
+        return $this->isInTransit() && $this->getRouteDestination() !== null && $this->getRouteDestination() !== $this->getTarget();
     }
 
     public function isWaitingAtStopover(): bool
     {
-        return $this->isDocked() && $this->routeDestination !== null;
+        return $this->isDocked() && $this->getRouteDestination() !== null;
+    }
+
+    /** T-333: Wo die Flotte liegt oder herkommt. Ein System steht für seinen Rand. */
+    public function getOrigin(): Planet|SolarSystem|null
+    {
+        return $this->originPlanet ?? $this->originRim;
+    }
+
+    public function setOrigin(Planet|SolarSystem|null $origin): void
+    {
+        [$this->originPlanet, $this->originRim] = self::split($origin);
+    }
+
+    /** T-333: Wohin die laufende Etappe geht. Ein System steht für seinen Rand. */
+    public function getTarget(): Planet|SolarSystem|null
+    {
+        return $this->targetPlanet ?? $this->targetRim;
+    }
+
+    public function setTarget(Planet|SolarSystem|null $target): void
+    {
+        [$this->targetPlanet, $this->targetRim] = self::split($target);
+    }
+
+    /** T-333: Die Schiffe haben dann keinen Planeten, nur ihre Flotte weiß, wo sie sind. */
+    public function isAtRim(): bool
+    {
+        return $this->isDocked() && $this->originRim !== null;
+    }
+
+    /** @return array{Planet|null, SolarSystem|null} */
+    private static function split(Planet|SolarSystem|null $place): array
+    {
+        return $place instanceof Planet ? [$place, null] : [null, $place];
     }
 
     public function getOriginPlanet(): ?Planet
@@ -208,7 +244,7 @@ class Fleet
 
     public function setOriginPlanet(?Planet $planet): void
     {
-        $this->originPlanet = $planet;
+        $this->setOrigin($planet);
     }
 
     public function getTargetPlanet(): ?Planet
@@ -218,7 +254,7 @@ class Fleet
 
     public function setTargetPlanet(?Planet $planet): void
     {
-        $this->targetPlanet = $planet;
+        $this->setTarget($planet);
     }
 
     public function getDepartedAt(): ?DateTimeImmutable

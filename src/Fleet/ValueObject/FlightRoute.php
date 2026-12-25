@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Fleet\ValueObject;
 
 use App\Planet\Model\Planet;
+use App\SolarSystem\Model\SolarSystem;
 
 /**
  * T-307: Weg zum Ziel, direkt oder über eigene Planeten. Wartezeiten an Zwischenstopps sind nicht dabei.
@@ -49,13 +50,19 @@ final readonly class FlightRoute
         return count($this->legs) === 1 ? null : new self(array_slice($this->legs, 1), $this->reserve, $this->wayBack);
     }
 
-    /** @return list<Planet> */
+    /** @return list<FlightSegment> T-333: alle Abschnitte bis zum Ziel */
+    public function segments(): array
+    {
+        return array_merge(...array_map(static fn (FlightLeg $leg): array => $leg->flight->segments, $this->legs));
+    }
+
+    /** @return list<Planet> eigene Planeten, an denen getankt wird */
     public function stops(): array
     {
         return array_map(static fn (FlightLeg $leg): Planet => $leg->target, array_slice($this->legs, 0, -1));
     }
 
-    public function destination(): Planet
+    public function destination(): Planet|SolarSystem
     {
         return $this->legs[count($this->legs) - 1]->target;
     }

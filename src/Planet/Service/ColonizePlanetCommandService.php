@@ -55,7 +55,7 @@ use DomainException;
  * - Schiff ist COLONY_SHIP, fertig, nicht in einer Handelsroute und liegt an einem Planeten seines Spielers
  * - Ziel existiert, ist frei und noch nicht Ziel eines eigenen Kolonieflugs
  * - T-101: Planeten-Limit, Kolonieschiffe auf dem Hinweg zählen mit
- * - anderes System: Forschung `ftl_hyperdrive` und Ziel in Sprungweite (T-295); der Tank muss nur für den Hinweg reichen
+ * - anderes System: Forschung `ftl_hyperdrive` und jeder Sprung in Sprungweite (T-295, T-333); der Tank muss nur für den Hinweg reichen
  * - T-317: jeder Zwischenstopp hat beim Start genug zum Nachtanken
  * - T-328: Begleiter sind fertige Transporter am selben Planeten, in keiner Handelsroute
  * - T-227, T-284, T-320: der Abflugplanet gibt Wasser und Nahrung für PROVISION_TICKS Ticks, das Baumaterial der
@@ -149,11 +149,11 @@ readonly class ColonizePlanetCommandService
         }
 
         if ($route !== null) {
-            return new ColonyFlightPreview($route->seconds(), $route->ticks(), $route->supplies(), null, $route->stops(), $provisions, cargoUse: $route->cargoUse);
+            return new ColonyFlightPreview($route->seconds(), $route->ticks(), $route->supplies(), null, $route->stops(), $provisions, cargoUse: $route->cargoUse, segments: $route->segments());
         }
 
         // Abgelehnt: die Werte des direkten Flugs.
-        return new ColonyFlightPreview($flight?->seconds, $flight?->ticks(), $flight?->supplies(), $cause?->getMessage(), provisions: $provisions, cause: $cause);
+        return new ColonyFlightPreview($flight?->seconds, $flight?->ticks(), $flight?->supplies(), $cause?->getMessage(), provisions: $provisions, cause: $cause, segments: $flight?->segments ?? []);
     }
 
     /**

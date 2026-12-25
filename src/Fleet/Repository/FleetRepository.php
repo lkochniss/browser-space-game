@@ -50,7 +50,7 @@ class FleetRepository extends ServiceEntityRepository
     {
         return $this->createQueryBuilder('f')
             ->where('f.status = :status')
-            ->andWhere('f.routeDestination IS NOT NULL')
+            ->andWhere('f.routeDestination IS NOT NULL OR f.routeRim IS NOT NULL')
             ->setParameter('status', FleetStatus::DOCKED->value)
             ->orderBy('f.departedAt', 'ASC')
             ->addOrderBy('f.id', 'ASC')

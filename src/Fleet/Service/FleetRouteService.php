@@ -21,6 +21,7 @@ use App\Resource\Service\StockLedger;
 use App\Ship\Exception\FlightOutOfRangeException;
 use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Service\ShipTankService;
+use App\SolarSystem\Model\SolarSystem;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use DomainException;
@@ -52,18 +53,17 @@ readonly class FleetRouteService
      * @throws FlightOutOfRangeException
      * @throws InsufficientShipSuppliesException
      */
-    public function routeFor(Fleet $fleet, Planet $target, ?bool $oneWay = null): FlightRoute
+    public function routeFor(Fleet $fleet, Planet|SolarSystem $target, ?bool $oneWay = null): FlightRoute
     {
         $oneWay ??= $fleet->getColonyFlight() !== null;
         if ($oneWay && !$fleet->getShips()->isEmpty()) {
             try {
                 return $this->router->suppliedRoute(
                     $fleet->getShips(),
-                    $fleet->getOriginPlanet(),
+                    $fleet->getOrigin(),
                     $target,
                     $fleet->getPlayer(),
                     $fleet->getMinSpeed(),
-                    $fleet->getLastOwnPlanet(),
                     underway: true,
                 );
             } catch (StopoverSuppliesMissingException) {
@@ -72,11 +72,10 @@ readonly class FleetRouteService
 
         return $this->router->route(
             $fleet->getShips(),
-            $fleet->getOriginPlanet(),
+            $fleet->getOrigin(),
             $target,
             $fleet->getPlayer(),
             $fleet->getMinSpeed(),
-            $fleet->getLastOwnPlanet(),
             $oneWay,
         );
     }
@@ -92,7 +91,7 @@ readonly class FleetRouteService
      */
     public function launch(Fleet $fleet, FlightRoute $route, DateTimeImmutable $at, bool $fullTank = false, int $leg = 1): void
     {
-        $origin = $fleet->getOriginPlanet();
+        $origin = $fleet->getOrigin();
         $flight = $route->first()->flight;
         $this->tanks->fillForDeparture(
             $fleet->getShips(),
@@ -110,9 +109,6 @@ readonly class FleetRouteService
             $fleet->followRoute($route->destination(), $leg, $legs, $fullTank);
         } else {
             $fleet->endRoute();
-        }
-        if ($origin?->isOwnedBy($fleet->getPlayer()) === true) {
-            $fleet->setLastOwnPlanet($origin);
         }
         $this->takeOff($fleet, $route->first()->target, $flight->seconds, $flight->permillePerFlownTick(), $at);
     }
@@ -172,7 +168,7 @@ readonly class FleetRouteService
             $route = $this->routeFor($fleet, $destination);
             $this->tanks->assertCovered(
                 $fleet->getShips(),
-                $fleet->getOriginPlanet(),
+                $fleet->getOrigin(),
                 $fleet->getPlayer(),
                 $route->first()->flight->supplies(),
                 $route->firstReserve(),
@@ -191,13 +187,57 @@ readonly class FleetRouteService
         if ($fleet === null
             || !$fleet->getPlayer()->getId()->equals($playerId)
             || $fleet->getColonyFlight() !== null
-            || !$this->endAtNearestOwnPlanet($fleet, $this->clock->now())
+            || !($this->endAtNearestOwnPlanet($fleet, $this->clock->now()) || $this->leaveRim($fleet, $this->clock->now()))
         ) {
             throw new NoFlightToAbortException($fleetId);
         }
         $this->em->flush();
 
         return $fleet;
+    }
+
+    /**
+     * T-333: Ob `leaveRim()` etwas täte: die Flotte liegt an einem Rand oder ist ohne Route zu einem oder von einem unterwegs.
+     * Von einem fremden oder freien Planeten aus geht keine Umkehr: dort könnte der Vorrat nicht mehr bis nach Hause reichen. Am Rand
+     * angekommen, geht sie wieder.
+     */
+    public function canLeaveRim(Fleet $fleet, DateTimeImmutable $now): bool
+    {
+        if ($fleet->getColonyFlight() !== null || $fleet->getRouteDestination() !== null || $fleet->getShips()->isEmpty()) {
+            return false;
+        }
+        if ($fleet->isDocked()) {
+            return $fleet->isAtRim();
+        }
+        $origin = $fleet->getOrigin();
+
+        return ($origin instanceof SolarSystem || $fleet->getTarget() instanceof SolarSystem)
+            && $origin !== $fleet->getTarget()
+            && $fleet->getArrivedAt() > $now
+            && ($origin instanceof SolarSystem || $origin?->isOwnedBy($fleet->getPlayer()) === true);
+    }
+
+    /**
+     * T-333: Vom Rand zum nächsten eigenen Planeten, im Flug zurück zum Start. Beides klappt auch mit leerem Tank, sonst säße eine
+     * Flotte nach einem Abbruch am Rand fest: dort gibt es weder Vorrat noch lässt sie sich auflösen.
+     */
+    private function leaveRim(Fleet $fleet, DateTimeImmutable $now): bool
+    {
+        if (!$this->canLeaveRim($fleet, $now)) {
+            return false;
+        }
+        if ($fleet->isInTransit()) {
+            $this->turnBack($fleet, $now);
+
+            return true;
+        }
+        $leg = $this->planner->nearestOwnPlanet($fleet->getOrigin(), $fleet->getPlayer(), $fleet->getMinSpeed());
+        if ($leg === null) {
+            return false;
+        }
+        $this->takeOff($fleet, $leg->target, $leg->flight->seconds, $leg->flight->permillePerFlownTick(), $now);
+
+        return true;
     }
 
     /**
@@ -237,7 +277,7 @@ readonly class FleetRouteService
     {
         $this->stock->burnSupplies($fleet->getShips(), $fleet->getUsedSupplies($at));
         $flown = max(1, $at->getTimestamp() - $fleet->getDepartedAt()->getTimestamp());
-        $fleet->setTargetPlanet($fleet->getOriginPlanet());
+        $fleet->setTarget($fleet->getOrigin());
         $fleet->setDepartedAt($at);
         $fleet->setArrivedAt($at->modify(sprintf('+%d seconds', $flown)));
     }
@@ -255,10 +295,10 @@ readonly class FleetRouteService
         }
     }
 
-    private function takeOff(Fleet $fleet, Planet $target, int $seconds, int $permille, DateTimeImmutable $at): void
+    private function takeOff(Fleet $fleet, Planet|SolarSystem $target, int $seconds, int $permille, DateTimeImmutable $at): void
     {
         $fleet->setStatus(FleetStatus::IN_TRANSIT);
-        $fleet->setTargetPlanet($target);
+        $fleet->setTarget($target);
         $fleet->setDepartedAt($at);
         $fleet->setArrivedAt($at->modify(sprintf('+%d seconds', $seconds)));
         $fleet->setConsumptionPermille($permille);

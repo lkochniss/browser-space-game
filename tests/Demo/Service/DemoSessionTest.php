@@ -30,6 +30,7 @@ use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Repository\SolarSystemRepository;
+use App\SolarSystem\Service\PlanetOrbitService;
 use App\SolarSystem\Service\SystemPlacementService;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tick\Service\TimeAdvanceService;
@@ -173,6 +174,7 @@ final class DemoSessionTest extends IntegrationTestCase
             $container->get(WorldTickStore::class),
             new HomeSystemPlanetService(),
             self::getContainer()->get(SystemPlacementService::class),
+            self::getContainer()->get(PlanetOrbitService::class),
             self::getContainer()->get(FlightPlanner::class),
             self::getContainer()->get(FlatWorkerUpgrade::class),
             'test',
@@ -543,6 +545,7 @@ final class DemoSessionTest extends IntegrationTestCase
             self::getContainer()->get(WorldTickStore::class),
             new HomeSystemPlanetService(),
             self::getContainer()->get(SystemPlacementService::class),
+            self::getContainer()->get(PlanetOrbitService::class),
             self::getContainer()->get(FlightPlanner::class),
             self::getContainer()->get(FlatWorkerUpgrade::class),
             $env,

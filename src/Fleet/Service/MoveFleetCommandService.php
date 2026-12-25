@@ -17,6 +17,9 @@ use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Service\ShipTankService;
+use App\SolarSystem\Exception\SolarSystemNotFoundException;
+use App\SolarSystem\Repository\SolarSystemRepository;
+use App\SolarSystem\ValueObject\SolarSystemId;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -28,7 +31,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * - Dauer via FlightPlanner, T-307: Route via FlightRouter, notfalls über eigene Planeten
  * - alle Schiffe der Fleet: planet=null (während Flug), eine laufende Bergung endet
  * - T-287, T-306: Tanks für Flug und Rückweg füllen, auf Wunsch ganz. Decken Tank und Bestand den Flug nicht, wird abgelehnt.
- *   T-295: ebenso, wenn das Ziel außerhalb der Sprungweite liegt und keine Route dorthin führt.
+ *   T-295, T-333: ebenso, wenn kein Weg aus Sprüngen in Sprungweite zum Ziel führt.
  *   Ist das Ziel kein eigener Planet, zählt der Heimweg mit: dort gibt es keinen Nachschub
  *
  * FleetArrivalService (Tick) materialisiert die Ankunft.
@@ -39,15 +42,16 @@ readonly class MoveFleetCommandService
         private EntityManagerInterface $em,
         private FleetRepository $fleetRepository,
         private PlanetRepository $planetRepository,
+        private SolarSystemRepository $systems,
         private ClockInterface $clock,
         private FleetRouteService $routes,
         private ShipTankService $tanks,
     ) {
     }
 
-    public function __invoke(FleetId $fleetId, PlanetId $targetPlanetId, bool $fullTank = false): Fleet
+    public function __invoke(FleetId $fleetId, PlanetId|SolarSystemId $targetId, bool $fullTank = false): Fleet
     {
-        [$fleet, $route] = $this->plan($fleetId, $targetPlanetId);
+        [$fleet, $route] = $this->plan($fleetId, $targetId);
         $this->routes->launch($fleet, $route, $this->clock->now(), $fullTank);
         // T-307: Ein Kolonieschiff, das an einem Zwischenstopp wartete, fliegt jetzt als normale Flotte.
         $fleet->setColonyFlight(null);
@@ -58,25 +62,25 @@ readonly class MoveFleetCommandService
     }
 
     /** T-307: Stopps, Dauer und Verbrauch. Wirft dieselben Ablehnungen wie der Start, ohne etwas zu ändern. */
-    public function preview(FleetId $fleetId, PlanetId $targetPlanetId): FlightRoute
+    public function preview(FleetId $fleetId, PlanetId|SolarSystemId $targetId): FlightRoute
     {
-        [$fleet, $route] = $this->plan($fleetId, $targetPlanetId);
+        [$fleet, $route] = $this->plan($fleetId, $targetId);
         $this->tanks->assertCovered(
             $fleet->getShips(),
-            $fleet->getOriginPlanet(),
+            $fleet->getOrigin(),
             $fleet->getPlayer(),
             $route->first()->flight->supplies(),
             $route->firstReserve(),
             $route->laterCargo,
         );
 
-        return $this->tanks->withCargoUse($fleet->getShips(), $fleet->getOriginPlanet(), $fleet->getPlayer(), $route);
+        return $this->tanks->withCargoUse($fleet->getShips(), $fleet->getOrigin(), $fleet->getPlayer(), $route);
     }
 
     /** T-306: Was der Start dem Abflugplaneten für die Tanks der Flotte nähme, reichte der Bestand. */
-    public function tankDemand(FleetId $fleetId, PlanetId $targetPlanetId, ResourceType $type): int
+    public function tankDemand(FleetId $fleetId, PlanetId|SolarSystemId $targetId, ResourceType $type): int
     {
-        [$fleet, $route] = $this->plan($fleetId, $targetPlanetId);
+        [$fleet, $route] = $this->plan($fleetId, $targetId);
 
         return $this->tanks->demandOf(
             $fleet->getShips(),
@@ -89,7 +93,7 @@ readonly class MoveFleetCommandService
     }
 
     /** @return array{Fleet, FlightRoute} */
-    private function plan(FleetId $fleetId, PlanetId $targetPlanetId): array
+    private function plan(FleetId $fleetId, PlanetId|SolarSystemId $targetId): array
     {
         $fleet = $this->fleetRepository->find($fleetId);
         if ($fleet === null) {
@@ -100,14 +104,14 @@ readonly class MoveFleetCommandService
             throw new FleetAlreadyInTransitException($fleetId);
         }
 
-        $target = $this->planetRepository->find($targetPlanetId);
-        if ($target === null) {
-            throw new PlanetNotFoundException($targetPlanetId);
-        }
+        // T-333: Ein System als Ziel steht für seinen Rand.
+        $target = $targetId instanceof PlanetId
+            ? $this->planetRepository->find($targetId) ?? throw new PlanetNotFoundException($targetId)
+            : $this->systems->find($targetId) ?? throw new SolarSystemNotFoundException($targetId);
 
-        $origin = $fleet->getOriginPlanet();
-        if ($origin !== null && $origin->getId()->equals($targetPlanetId)) {
-            throw new SameOriginAndTargetException($targetPlanetId);
+        $origin = $fleet->getOrigin();
+        if ($origin === $target) {
+            throw new SameOriginAndTargetException($targetId);
         }
 
         // T-307: Von Hand geschickt fliegt auch ein wartendes Kolonieschiff als normale Flotte, mit Heimweg.

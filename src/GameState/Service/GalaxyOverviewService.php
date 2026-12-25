@@ -7,10 +7,12 @@ namespace App\GameState\Service;
 use App\Common\Interface\ClockInterface;
 use App\Discovery\Repository\PlayerSystemDiscoveryRepository;
 use App\Fleet\Repository\FleetRepository;
+use App\Fleet\ValueObject\FlightSegment;
 use App\GameState\ValueObject\ColonyPreview;
 use App\GameState\ValueObject\ColonyProvision;
 use App\GameState\ValueObject\DurationLabel;
 use App\GameState\ValueObject\FlightPreview;
+use App\GameState\ValueObject\FlightSegmentView;
 use App\GameState\ValueObject\FlightTargets;
 use App\GameState\ValueObject\GalaxyOverview;
 use App\GameState\ValueObject\GalaxyPlanet;
@@ -104,8 +106,9 @@ readonly class GalaxyOverviewService
         $preview = $this->colonize->preview($ship->getId(), $target->getId(), $escortIds);
 
         // T-316: das Schiff kann auf einem fremden Planeten liegen, dessen Lager geht den Spieler nichts an.
+        $owner = $ship->getOwner();
         $origin = $ship->getPlanet();
-        $origin = $origin?->isOwnedBy($ship->getOwner()) === true ? $origin : null;
+        $origin = $origin?->isOwnedBy($owner) === true ? $origin : null;
 
         $provisions = [];
         foreach ($preview->provisions as $resource => $amount) {
@@ -125,6 +128,13 @@ readonly class GalaxyOverviewService
                 (int) $preview->supplies,
                 array_map(ObjectLabel::planet(...), $preview->stops),
                 FleetOverviewService::byLabel($preview->cargoUse),
+                segments: array_map(
+                    fn (FlightSegment $segment): FlightSegmentView => FlightSegmentView::of(
+                        $segment,
+                        !$segment->to instanceof SolarSystem || ($owner !== null && $this->discoveries->isDiscovered($owner, $segment->to)),
+                    ),
+                    $preview->segments,
+                ),
             ),
             $preview->cause === null ? null : $this->refusals->for($preview->cause),
             $provisions,

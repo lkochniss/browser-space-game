@@ -18,16 +18,19 @@ use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Model\Ship;
 use App\Ship\Service\ShipTankService;
 use App\Ship\ValueObject\FleetSupplies;
+use App\SolarSystem\Model\SolarSystem;
 
 /**
  * T-307: Schnellste Route zum Ziel, bei Gleichstand die mit weniger Stopps. Zwischenstopps sind nur eigene Planeten.
  *
- * Jede Etappe muss in Sprungweite liegen und in die Tanks aller Schiffe passen (T-328: oder in die Fracht). Ob die Bestände der Planeten reichen,
+ * Jeder Sprung einer Etappe muss in Sprungweite liegen (T-333), und die Etappe muss in die Tanks aller Schiffe passen (T-328: oder in die Fracht). Ob die Bestände der Planeten reichen,
  * zählt nicht: am Abflugort wird dann abgelehnt, an einem Zwischenstopp gewartet. Nur wo nicht getankt werden kann
  * (Start von einem fremden oder freien Planeten), gilt der Inhalt des Tanks.
  *
  * T-328: Transporter der Flotte decken mit ihrer Fracht, was die Tanks nicht fassen. Sie wird unterwegs nicht nachgeladen und muss
  * darum für alle Etappen zusammen reichen.
+ *
+ * T-333: Ein System als Start oder Ziel steht für seinen Rand, dort wird nie getankt.
  *
  * T-317: Für Kolonieschiffe zählen die Bestände der Stopps, siehe `suppliedRoute()`.
  */
@@ -54,25 +57,24 @@ readonly class FlightRouter
      */
     public function route(
         iterable $ships,
-        ?Planet $origin,
-        Planet $target,
+        Planet|SolarSystem|null $origin,
+        Planet|SolarSystem $target,
         Player $owner,
         float $speed,
-        ?Planet $lastOwnPlanet = null,
         bool $oneWay = false,
     ): FlightRoute {
         $drives = $this->drives->drivesOf($owner);
         $home = $oneWay ? 0 : null;
-        $leg = $this->legPlanner($ships, $origin, $target, $owner, $speed, $lastOwnPlanet, $drives, $home);
+        $leg = $this->legPlanner($ships, $origin, $target, $owner, $speed, $drives, $home);
 
         $legs = $this->search($origin, $target, $this->stopovers($origin, $target, $owner), $leg);
         // T-328: Jede Etappe ist mit der ganzen Fracht geprüft, zusammen brauchen sie vielleicht mehr davon.
         $fleet = FleetSupplies::of($ships, $drives);
         if ($legs !== null && $fleet->hasCargo()) {
-            $fly = static function (FleetSupplies $supplies, ?Planet $from, Planet $to, int $used) use ($owner, $target, &$home): FleetSupplies {
+            $fly = static function (FleetSupplies $supplies, Planet|SolarSystem|null $from, Planet|SolarSystem $to, int $used) use ($owner, $target, &$home): FleetSupplies {
                 $total = $used + ($to === $target ? $home ?? 0 : 0);
 
-                return $supplies->refuel($from?->isOwnedBy($owner) === true ? null : [], $total)->fly($total);
+                return $supplies->refuel(self::isOwn($from, $owner) ? null : [], $total)->fly($total);
             };
             if ($this->shortageOn($legs, $origin, $fleet, $fly) !== null) {
                 $legs = $this->searchSupplied($origin, $target, $this->stopovers($origin, $target, $owner), $fleet, $leg, $fly);
@@ -108,18 +110,17 @@ readonly class FlightRouter
      */
     public function suppliedRoute(
         iterable $ships,
-        ?Planet $origin,
-        Planet $target,
+        Planet|SolarSystem|null $origin,
+        Planet|SolarSystem $target,
         Player $owner,
         float $speed,
-        ?Planet $lastOwnPlanet = null,
         array $reserved = [],
         bool $underway = false,
     ): FlightRoute {
-        $fastest = $this->route($ships, $origin, $target, $owner, $speed, $lastOwnPlanet, oneWay: true);
+        $fastest = $this->route($ships, $origin, $target, $owner, $speed, oneWay: true);
 
         $drives = $this->drives->drivesOf($owner);
-        $fly = function (FleetSupplies $supplies, ?Planet $from, Planet $to, int $used) use ($origin, $owner, $reserved, $underway): FleetSupplies {
+        $fly = function (FleetSupplies $supplies, Planet|SolarSystem|null $from, Planet|SolarSystem $to, int $used) use ($origin, $owner, $reserved, $underway): FleetSupplies {
             // Der Start tankt höchstens bis zum Ziel (`FlightRoute::firstTopUp()`), das ändert nichts daran, welche Etappen gehen.
             $after = $supplies->refuel($this->tanks->stockOf($from, $owner, $from === $origin ? $reserved : []), $used)->fly($used);
 
@@ -133,7 +134,7 @@ readonly class FlightRouter
         }
 
         $home = 0;
-        $leg = $this->legPlanner($ships, $origin, $target, $owner, $speed, $lastOwnPlanet, $drives, $home);
+        $leg = $this->legPlanner($ships, $origin, $target, $owner, $speed, $drives, $home);
         $legs = $this->searchSupplied($origin, $target, $this->stopovers($origin, $target, $owner), $fleet, $leg, $fly);
 
         return $legs === null ? throw $shortage : new FlightRoute($legs, 0, 0, $this->laterCargo($legs, $ships, $drives, 0));
@@ -145,23 +146,22 @@ readonly class FlightRouter
      * @param iterable<Ship> $ships
      * @param int|null       $home Verbrauch vom Ziel nach Hause, NULL: wird bei Bedarf berechnet
      *
-     * @return \Closure(?Planet, Planet): FlightPlan
+     * @return \Closure(Planet|SolarSystem|null, Planet|SolarSystem): FlightPlan
      */
     private function legPlanner(
         iterable $ships,
-        ?Planet $origin,
-        Planet $target,
+        Planet|SolarSystem|null $origin,
+        Planet|SolarSystem $target,
         Player $owner,
         float $speed,
-        ?Planet $lastOwnPlanet,
         Drives $drives,
         ?int &$home,
     ): \Closure {
-        return function (?Planet $from, Planet $to) use ($ships, $origin, $target, $owner, $speed, $lastOwnPlanet, $drives, &$home): FlightPlan {
+        return function (Planet|SolarSystem|null $from, Planet|SolarSystem $to) use ($ships, $origin, $target, $owner, $speed, $drives, &$home): FlightPlan {
             $flight = $this->planner->flight($from, $to, $owner, $speed, $drives);
-            $this->planner->assertInJumpRange($from, $to, $owner, $lastOwnPlanet, $drives);
+            $this->planner->assertInJumpRange($from, $to, $owner, $drives);
             $reserve = $to === $target ? $home ??= $this->planner->suppliesHome($target, $owner, $speed) : 0;
-            if ($from?->isOwnedBy($owner) === true) {
+            if (self::isOwn($from, $owner)) {
                 $this->tanks->assertInRange($ships, $drives, $flight->supplies(), $reserve, $from === $origin);
             } else {
                 $this->tanks->assertCovered($ships, $from, $owner, $flight->supplies(), $reserve);
@@ -175,11 +175,11 @@ readonly class FlightRouter
      * Dijkstra über Dauer, dann Zahl der Etappen.
      *
      * @param list<Planet>                       $stopovers
-     * @param \Closure(?Planet, Planet): FlightPlan $leg
+     * @param \Closure(Planet|SolarSystem|null, Planet|SolarSystem): FlightPlan $leg
      *
      * @return non-empty-list<FlightLeg>|null
      */
-    private function search(?Planet $origin, Planet $target, array $stopovers, \Closure $leg): ?array
+    private function search(Planet|SolarSystem|null $origin, Planet|SolarSystem $target, array $stopovers, \Closure $leg): ?array
     {
         $open = [...$stopovers, $target];
         /** @var array<int, array{float, non-empty-list<FlightLeg>}> $best Dauer und Etappen bis zu jedem offenen Planeten */
@@ -224,12 +224,12 @@ readonly class FlightRouter
      * einen Planeten noch nicht angeflogen hat. Jeder Stopp kommt höchstens einmal vor, sein Bestand zählt nur einmal.
      *
      * @param list<Planet>                                      $stopovers
-     * @param \Closure(?Planet, Planet): FlightPlan             $leg
-     * @param \Closure(FleetSupplies, ?Planet, Planet, int): FleetSupplies $fly Tanks und Fracht nach der Etappe
+     * @param \Closure(Planet|SolarSystem|null, Planet|SolarSystem): FlightPlan             $leg
+     * @param \Closure(FleetSupplies, Planet|SolarSystem|null, Planet|SolarSystem, int): FleetSupplies $fly Tanks und Fracht nach der Etappe
      *
      * @return non-empty-list<FlightLeg>|null
      */
-    private function searchSupplied(?Planet $origin, Planet $target, array $stopovers, FleetSupplies $supplies, \Closure $leg, \Closure $fly): ?array
+    private function searchSupplied(Planet|SolarSystem|null $origin, Planet|SolarSystem $target, array $stopovers, FleetSupplies $supplies, \Closure $leg, \Closure $fly): ?array
     {
         $planets = [...$stopovers, $target];
         /** @var array<string, FlightPlan|null> $flights */
@@ -291,15 +291,16 @@ readonly class FlightRouter
      * Der erste Halt der Route, an dem der Bestand für die nächste Etappe nicht reicht.
      *
      * @param list<FlightLeg> $legs
-     * @param \Closure(FleetSupplies, ?Planet, Planet, int): FleetSupplies $fly
+     * @param \Closure(FleetSupplies, Planet|SolarSystem|null, Planet|SolarSystem, int): FleetSupplies $fly
      */
-    private function shortageOn(array $legs, ?Planet $origin, FleetSupplies $supplies, \Closure $fly): ?StopoverSuppliesMissingException
+    private function shortageOn(array $legs, Planet|SolarSystem|null $origin, FleetSupplies $supplies, \Closure $fly): ?StopoverSuppliesMissingException
     {
         $from = $origin;
         foreach ($legs as $leg) {
             $supplies = $fly($supplies, $from, $leg->target, $leg->flight->supplies());
             $missing = $supplies->missing();
-            if ($from !== null && $missing !== []) {
+            // Von einem Rand aus ist die erste Etappe mit der ganzen Fracht schon geprüft, dort fehlt hier nie etwas.
+            if ($from instanceof Planet && $missing !== []) {
                 return new StopoverSuppliesMissingException($from, $missing);
             }
             $from = $leg->target;
@@ -339,7 +340,7 @@ readonly class FlightRouter
      *
      * @return list<Planet>
      */
-    private function stopovers(?Planet $origin, Planet $target, Player $owner): array
+    private function stopovers(Planet|SolarSystem|null $origin, Planet|SolarSystem $target, Player $owner): array
     {
         $planets = array_filter(
             $this->planner->ownPlanets($owner),
@@ -353,12 +354,17 @@ readonly class FlightRouter
     }
 
     /** @param non-empty-list<FlightLeg> $legs */
-    private function wayBack(array $legs, ?Planet $origin, Player $owner, float $speed, Drives $drives): int
+    private function wayBack(array $legs, Planet|SolarSystem|null $origin, Player $owner, float $speed, Drives $drives): int
     {
         $lastPort = count($legs) === 1 ? $origin : $legs[count($legs) - 2]->target;
 
-        return $lastPort?->isOwnedBy($owner) === true
+        return self::isOwn($lastPort, $owner)
             ? $this->planner->flight($legs[count($legs) - 1]->target, $lastPort, $owner, $speed, $drives)->supplies()
             : 0;
+    }
+
+    private static function isOwn(Planet|SolarSystem|null $place, Player $player): bool
+    {
+        return $place instanceof Planet && $place->isOwnedBy($player);
     }
 }

@@ -74,6 +74,8 @@ enum ShipType: string
             // T-293: 96 reichen mit ihrem Tempo nicht für 2 Schritte hin und zurück (108 und 120)
             self::TRANSPORT_MEDIUM, self::SALVAGE => 144,
             self::TRANSPORT_LARGE => 192,
+            // T-333: 2 Schritte samt den Wegen zu und von den Rändern, bei der innersten Umlaufbahn an beiden Enden 115
+            self::COLONY_SHIP => 120,
             default => 96,
         };
     }

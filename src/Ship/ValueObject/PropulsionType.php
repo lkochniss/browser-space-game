@@ -31,7 +31,7 @@ enum PropulsionType: string
         };
     }
 
-    /** Sprungweite in Schritten ab dem letzten eigenen Planeten, 0 beim Systemantrieb. */
+    /** Sprungweite in Schritten je Sprung (T-333), 0 beim Systemantrieb. */
     public function getMaxSystemRange(): int
     {
         return match ($this) {

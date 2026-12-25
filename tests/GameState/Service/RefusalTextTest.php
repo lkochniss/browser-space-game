@@ -35,6 +35,7 @@ use App\Ship\Model\Ship as ShipModel;
 use App\Ship\ValueObject\PropulsionType;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
+use App\SolarSystem\Exception\SolarSystemNotFoundException;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
@@ -287,11 +288,14 @@ final class RefusalTextTest extends IntegrationTestCase
             [new Fleet\StopoverSuppliesMissingException($planet, $missing), "Auf dem Zwischenstopp $on kann das Schiff nicht genug tanken. Es fehlt: 3 Wasser, 1 Sauerstoff. Bring zuerst Vorräte dorthin, keine andere Route hat genug."],
             [new Ship\FlightOutOfRangeException(ShipType::TRANSPORT_SMALL, 90, 48), 'Der Flug braucht Vorräte für 90 Ticks, die Reichweite (Kleiner Transporter) ist aber nur 48 Ticks, und keiner deiner Planeten passt als Zwischenstopp.'],
             [new Ship\FlightOutOfRangeException(ShipType::TRANSPORT_SMALL, 90, 48, 45), 'Der Flug braucht Vorräte für 90 Ticks, davon 45 für den Rückweg, denn Schiffe tanken nur auf deinen eigenen Planeten, die Reichweite (Kleiner Transporter) ist aber nur 48 Ticks, und keiner deiner Planeten passt als Zwischenstopp.'],
-            [new Fleet\JumpRangeExceededException(5, PropulsionType::HYPERDRIVE), 'Das Ziel ist 5 Schritte von deinem letzten eigenen Planeten entfernt, dein Hyperraum-Antrieb (FTL Tier-1) schafft nur 2, und keiner deiner Planeten passt als Zwischenstopp. Kolonisiere einen dazwischen oder erforsche einen besseren Antrieb.'],
+            [new Fleet\JumpRangeExceededException(5, PropulsionType::HYPERDRIVE), 'Das Ziel ist 5 Schritte entfernt, dein Hyperraum-Antrieb (FTL Tier-1) schafft nur 2 je Sprung, und kein System dazwischen schließt die Lücke. Erforsche einen besseren Antrieb.'],
             [new Fleet\InterSystemTravelLockedException(), 'Flüge in andere Systeme brauchen die Forschung Hyperraum-Antrieb (FTL Tier-1) auf Stufe 1.'],
             [new Fleet\SameOriginAndTargetException($planetId), "Start und Ziel sind gleich: $on."],
+            [new Fleet\SameOriginAndTargetException($system->getId()), 'Start und Ziel sind gleich: ' . ObjectLabel::place($system) . '.'],
+            [new Fleet\FleetAtRimException($fleet), 'Die Flotte liegt am Rand eines Systems. Auflösen geht nur an einem Planeten.'],
+            [new SolarSystemNotFoundException($system->getId()), 'Dieses Sonnensystem gibt es nicht.'],
             [new Fleet\FleetAlreadyInTransitException($fleet), 'Die Flotte ist gerade unterwegs. Warte, bis sie ankommt.'],
-            [new Fleet\NoFlightToAbortException($fleet), 'Diese Flotte ist auf keinem Flug mit Zwischenstopps, der sich jetzt abbrechen lässt.'],
+            [new Fleet\NoFlightToAbortException($fleet), 'Diese Flotte ist auf keinem Flug, der sich jetzt abbrechen lässt.'],
             [new Fleet\FleetNotFoundException($fleet), 'Diese Flotte gibt es nicht.'],
 
             [new Planet\InsufficientColonyProvisionsException(ResourceType::COAL, 25, 4), 'Die Kolonie braucht 25 Kohle vom Abflugplaneten (Tankfüllung mitgezählt), vorhanden sind nur 4.'],

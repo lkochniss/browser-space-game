@@ -1,7 +1,7 @@
 {# T-315: Standort, Flug und Wartegrund einer Flotte aus `FleetStatusView`. #}
 <div class="space-y-1">
     {% if fleet.inTransit %}
-        <p>Unterwegs nach <span data-destination>{{ fleet.destination }}</span></p>
+        <p>Unterwegs, Ziel: <span data-destination>{{ fleet.destination }}</span></p>
         {% if fleet.leg is not null %}
             <p class="text-sm text-muted">Etappe <span data-leg>{{ fleet.leg }}/{{ fleet.legs }}</span> bis <span data-leg-target>{{ fleet.legTarget }}</span></p>
         {% endif %}

@@ -45,7 +45,7 @@ use Symfony\Component\DomCrawler\Crawler;
 final class FleetPageTest extends WebTestCase
 {
     private const NOW = '2030-01-01 12:00:00';
-    private const LEG_SECONDS = 72_000;
+    private const LEG_SECONDS = 102_000;
 
     use CountdownAssertion;
 
@@ -64,12 +64,13 @@ final class FleetPageTest extends WebTestCase
 
         $home = $this->home();
         $home->getSolarSystem()->placeAt(1000, 1000);
+        $home->setOrbit(4);
         $this->homeId = (string) $home->getId();
         $this->aId = $this->addPlanet(1002, $this->player());
         $this->bId = $this->addPlanet(1004, $this->player());
         $this->targetId = $this->addPlanet(1006, $this->player());
         $this->em()->persist(PlayerResearch::generate($this->player(), 'ftl_hyperdrive', 1));
-        foreach ([$this->homeId => 100, $this->aId => 100, $this->bId => 0] as $id => $amount) {
+        foreach ([$this->homeId => 130, $this->aId => 120, $this->bId => 0] as $id => $amount) {
             $this->stock($id, $amount);
         }
         $this->em()->flush();
@@ -91,7 +92,7 @@ final class FleetPageTest extends WebTestCase
         $home = $crawler->filter(sprintf('[data-planet="%s"]', $this->homeId));
         self::assertEqualsCanonicalizing([$ready, $building], $home->filter('[data-ship]')->each(static fn (Crawler $s): string => $s->attr('data-ship')));
         $this->assertShip($home, $ready, 'Kleiner Transporter', 'ready', 'bereit', '7', '96');
-        $this->assertShip($home, $building, 'Kolonieschiff', 'building', 'im Bau, Restzeit 10 min', '0', '96');
+        $this->assertShip($home, $building, 'Kolonieschiff', 'building', 'im Bau, Restzeit 10 min', '0', '120');
         $a = $crawler->filter(sprintf('[data-planet="%s"]', $this->aId));
         self::assertCount(1, $a->filter('[data-ship]'));
         $this->assertShip($a, $salvaging, 'Bergungsschiff', 'salvaging', 'birgt Eisenerz', '33', '144');
@@ -147,12 +148,12 @@ final class FleetPageTest extends WebTestCase
         self::assertStringContainsString($this->shortId($this->targetId), $fleet->filter('[data-destination]')->text());
         self::assertSame('1/3', $fleet->filter('[data-leg]')->text());
         self::assertStringContainsString($this->shortId($this->aId), $fleet->filter('[data-leg-target]')->text());
-        // 72000 s Etappe minus 10000 s.
-        self::assertCountdown($fleet, 62_000, '17 h 13 min 20 s');
+        // 102000 s Etappe minus 10000 s.
+        self::assertCountdown($fleet, 92_000, '25 h 33 min 20 s');
         // Ein Tick dauert 900 s, angebrochene zählen: 12 Ticks sind verbraucht, gebucht wird erst bei Ankunft.
-        // Die Etappe braucht 80, aufgefüllt wird so weit der Bestand (100) reicht.
-        self::assertSame(100, $filled);
-        self::assertSame('88', $fleet->filter('[data-tank]')->text());
+        // Die Etappe braucht 114, aufgefüllt wird so weit der Bestand (130) reicht.
+        self::assertSame(130, $filled);
+        self::assertSame('118', $fleet->filter('[data-tank]')->text());
         self::assertSame('in_flight', $fleet->filter('[data-ship]')->attr('data-state'));
         self::assertCount(0, $fleet->filter('[data-target-form], [data-disband], [data-location], [data-waiting]'));
         self::assertCount(1, $fleet->filter('[data-abort]'));
@@ -373,9 +374,9 @@ final class FleetPageTest extends WebTestCase
         self::assertResponseIsSuccessful();
         $flight = $crawler->filter(sprintf('[data-flight="%s"]', $fleetId));
         self::assertStringContainsString($this->shortId($this->targetId), $flight->filter('[data-target]')->text());
-        self::assertSame('60 h', $flight->filter('[data-duration]')->text());
-        self::assertSame('240', $flight->filter('[data-ticks]')->text());
-        self::assertSame('240', $flight->filter('[data-supplies]')->text());
+        self::assertSame('85 h', $flight->filter('[data-duration]')->text());
+        self::assertSame('342', $flight->filter('[data-ticks]')->text());
+        self::assertSame('342', $flight->filter('[data-supplies]')->text());
         $stops = $flight->filter('[data-stops] li')->each(static fn (Crawler $li): string => $li->text());
         self::assertCount(2, $stops);
         self::assertStringContainsString($this->shortId($this->aId), $stops[0]);
@@ -386,7 +387,7 @@ final class FleetPageTest extends WebTestCase
 
         self::assertResponseRedirects('/fleets', 303);
         $crawler = $this->client->followRedirect();
-        self::assertStringContainsString('Erster Zwischenstopp in 20 h.', $crawler->filter('[data-flash="success"]')->text());
+        self::assertStringContainsString('Erster Zwischenstopp in 28 h 20 min.', $crawler->filter('[data-flash="success"]')->text());
         $fleet = $this->fleet($fleetId);
         self::assertTrue($fleet->isInTransit());
         self::assertSame($this->aId, (string) $fleet->getTargetPlanet()?->getId());
@@ -398,7 +399,7 @@ final class FleetPageTest extends WebTestCase
     /** @return iterable<string, array{bool, int}> */
     public static function tankChoices(): iterable
     {
-        yield 'nur nötig' => [false, 160];
+        yield 'nur nötig' => [false, 148];
         yield 'ganz voll' => [true, 192];
     }
 
@@ -407,10 +408,11 @@ final class FleetPageTest extends WebTestCase
     {
         $this->stock($this->homeId, 1000);
         $this->em()->flush();
+        $near = $this->addPlanet(1001, $this->player());
         $fleetId = $this->addFleet();
-        $crawler = $this->preview($fleetId, $this->aId);
-        self::assertSame('20 h', $crawler->filter('[data-duration]')->text());
-        self::assertSame('80', $crawler->filter('[data-ticks]')->text());
+        $crawler = $this->preview($fleetId, $near);
+        self::assertSame('18 h 20 min', $crawler->filter('[data-duration]')->text());
+        self::assertSame('74', $crawler->filter('[data-ticks]')->text());
         self::assertCount(1, $crawler->filter('[data-direct]'));
         self::assertCount(0, $crawler->filter('[data-stops]'));
         $form = $crawler->filter('[data-confirm]')->form();
@@ -420,7 +422,7 @@ final class FleetPageTest extends WebTestCase
 
         $this->client->submit($form);
 
-        self::assertStringContainsString('Ankunft in 20 h.', $this->client->followRedirect()->filter('[data-flash="success"]')->text());
+        self::assertStringContainsString('Ankunft in 18 h 20 min.', $this->client->followRedirect()->filter('[data-flash="success"]')->text());
         self::assertSame($tank, $this->ship($this->shipIdOf($fleetId))->getTankTicks());
         self::assertSame(1000 - $tank, $this->planet($this->homeId)->getResourceAmount(ResourceType::WATER));
     }
@@ -480,7 +482,7 @@ final class FleetPageTest extends WebTestCase
         // Näher am Start: umkehren, Rückweg so lang wie der Hinweg bisher.
         yield 'früh' => [10_000, 'home', 10_000];
         // Näher am Stopp: weiterfliegen.
-        yield 'spät' => [50_000, 'a', 22_000];
+        yield 'spät' => [60_000, 'a', 42_000];
     }
 
     #[DataProvider('abortMoments')]
@@ -532,7 +534,7 @@ final class FleetPageTest extends WebTestCase
 
         $this->client->request('POST', sprintf('/fleets/%s/abort', $fleetId), ['_token' => $token]);
 
-        $this->assertRefused('ist auf keinem Flug mit Zwischenstopps', $before);
+        $this->assertRefused('ist auf keinem Flug, der sich jetzt abbrechen lässt', $before);
     }
 
     /** @return iterable<string, array{string, array<string, string>}> */
@@ -715,14 +717,14 @@ final class FleetPageTest extends WebTestCase
         self::assertSame(30, $this->planet($this->homeId)->getResourceAmount(ResourceType::IRON_ORE));
         self::assertSame(20, $this->ship($id)->getCargo()->getResource(ResourceType::IRON_ORE));
         self::assertSame(7, $this->ship($other)->getCargo()->getResource(ResourceType::IRON_ORE));
-        self::assertSame(100, $this->planet($this->homeId)->getResourceAmount(ResourceType::WATER));
+        self::assertSame(130, $this->planet($this->homeId)->getResourceAmount(ResourceType::WATER));
         self::assertSame(0, $this->ship($id)->getTankTicks());
     }
 
     /** @return iterable<string, array{string, int, string, string}> */
     public static function refusedCargo(): iterable
     {
-        yield 'zu wenig Bestand' => ['water', 101, 'load', 'Zu wenig Wasser: 101 nötig, 100 vorhanden.'];
+        yield 'zu wenig Bestand' => ['water', 131, 'load', 'Zu wenig Wasser: 131 nötig, 130 vorhanden.'];
         // 167 Nahrung sind weniger als 200 Stück, aber 201 m³.
         yield 'Laderaum voll' => ['food', 167, 'load', 'Der Laderaum ist zu klein: 201 m³ nötig, 180 m³ frei.'];
         yield 'zu wenig an Bord' => ['water', 21, 'unload', 'Zu wenig Wasser an Bord: 21 nötig, 20 vorhanden.'];
@@ -992,6 +994,8 @@ final class FleetPageTest extends WebTestCase
         $system = SolarSystem::generate(SolarSystemId::generate());
         $system->placeAt($x, 1000);
         $planet = Planet::generatePlanet(PlanetId::generate());
+        // Sonst würfelt der Spielstand die Umlaufbahn beim ersten Laden aus (T-333).
+        $planet->setOrbit(4);
         $system->addPlanet($planet);
         $owner->claimPlanet($planet);
         $this->em()->persist($system);

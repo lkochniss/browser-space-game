@@ -10,7 +10,6 @@ use App\Demo\Service\DemoSession;
 use App\Fleet\Command\AbortFlightCommand;
 use App\Fleet\Command\CreateFleetCommand;
 use App\Fleet\Command\MoveFleetCommand;
-use App\Fleet\Exception\JumpRangeExceededException;
 use App\Fleet\Exception\NoFlightToAbortException;
 use App\Fleet\Exception\StopoverSuppliesMissingException;
 use App\Fleet\Model\Fleet;
@@ -31,6 +30,7 @@ use App\Player\ValueObject\PlayerId;
 use App\Research\Model\PlayerResearch;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
+use App\Ship\Exception\FlightOutOfRangeException;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
@@ -49,12 +49,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * T-307: Flüge mit automatischen Zwischenstopps.
  *
- * Mit Hyperantrieb reicht ein Sprung 2 Schritte. Ein großer Transporter braucht für eine Etappe von
- * 2 Schritten 72 000 s und 80 Ticks Vorrat, sein Tank fasst 192: drei Etappen passen nicht hinein.
+ * Mit Hyperantrieb reicht ein Sprung 2 Schritte. Ein großer Transporter braucht für eine Etappe von 2 Schritten 72 000 s und
+ * für die Wege zu und von den Rändern (T-333, mittlere Umlaufbahn) je 15 000 s: zusammen 102 000 s und 114 Ticks Vorrat. Sein
+ * Tank fasst 192, 4 Schritte am Stück brauchen 194.
  */
 final class FlightRouteTest extends IntegrationTestCase
 {
-    private const LEG = 72_000;
+    private const LEG = 102_000;
 
     private CommandBusInterface $bus;
     private AdjustableClock $clock;
@@ -105,7 +106,7 @@ final class FlightRouteTest extends IntegrationTestCase
 
     public function test_a_single_time_jump_flies_all_legs_from_the_arrival_times(): void
     {
-        [, $b, $target] = $this->chain();
+        [, , $target] = $this->chain();
         $ship = $this->ship(ShipType::TRANSPORT_LARGE);
         $fleet = $this->fleet($ship);
         $start = $this->clock->now();
@@ -118,7 +119,6 @@ final class FlightRouteTest extends IntegrationTestCase
         self::assertSame(1, $arrived, 'Zwischenstopps zählen nicht');
         self::assertTrue($fleet->isDocked());
         self::assertSame($target, $ship->getPlanet());
-        self::assertSame($b, $fleet->getLastOwnPlanet());
         self::assertEquals($start->modify(sprintf('+%d seconds', 3 * self::LEG)), $fleet->getArrivedAt());
     }
 
@@ -150,7 +150,7 @@ final class FlightRouteTest extends IntegrationTestCase
         $fleet = $this->colonize($ship, $target);
         self::assertSame([$a, $target, 1, 3], $this->legState($fleet));
         $targetId = $target->getId();
-        self::getContainer()->get(TimeAdvanceService::class)->advance($this->player->getId(), 3 * 61_714 + 900);
+        self::getContainer()->get(TimeAdvanceService::class)->advance($this->player->getId(), 3 * 87_428 + 900);
 
         $this->em->clear();
         self::assertEquals($this->player->getId(), $this->em->find(Planet::class, $targetId)->getPlayer()?->getId());
@@ -161,23 +161,23 @@ final class FlightRouteTest extends IntegrationTestCase
     public function test_the_tank_is_refilled_at_each_stop_and_the_fleet_waits_where_stock_is_missing(): void
     {
         [$a, $b, $target] = $this->chain();
-        $this->tankStock($this->home, 100);
-        $this->tankStock($a, 100);
+        $this->tankStock($this->home, 130);
+        $this->tankStock($a, 120);
         $this->tankStock($b, 0);
         $ship = $this->ship(ShipType::TRANSPORT_LARGE);
         $fleet = $this->fleet($ship);
 
         $this->move($fleet, $target);
-        self::assertSame([100, 0], [$ship->getTankTicks(), $this->home->getResourceAmount(ResourceType::WATER)]);
+        self::assertSame([130, 0], [$ship->getTankTicks(), $this->home->getResourceAmount(ResourceType::WATER)]);
 
         $this->arriveLeg($fleet);
-        // 20 Rest + 100 aus A
-        self::assertSame([120, 0], [$ship->getTankTicks(), $a->getResourceAmount(ResourceType::WATER)]);
+        // 16 Rest + 120 aus A
+        self::assertSame([136, 0], [$ship->getTankTicks(), $a->getResourceAmount(ResourceType::WATER)]);
 
         $this->arriveLeg($fleet);
         self::assertTrue($fleet->isWaitingAtStopover());
         self::assertSame($b, $ship->getPlanet());
-        self::assertSame(40, $ship->getTankTicks());
+        self::assertSame(22, $ship->getTankTicks());
         self::assertStringContainsString('water', (string) $this->reason($fleet));
 
         // Tage ohne Vorrat: Schiff, Tank und Flotte bleiben.
@@ -188,33 +188,34 @@ final class FlightRouteTest extends IntegrationTestCase
         $fleet = $this->em->find(Fleet::class, $fleetId);
         $ship = $this->em->find(Ship::class, $shipId);
         self::assertTrue($fleet->isWaitingAtStopover());
-        self::assertSame([1, 40], [$fleet->getShips()->count(), $ship->getTankTicks()]);
+        self::assertSame([1, 22], [$fleet->getShips()->count(), $ship->getTankTicks()]);
     }
 
-    /** Es fehlen genau 40 Sauerstoff: mit 39 wird gewartet, mit 40 geht es von selbst weiter. */
+    /** Es fehlen genau 92 Sauerstoff: mit 91 wird gewartet, mit 92 geht es von selbst weiter. */
     public function test_a_waiting_fleet_leaves_by_itself_once_the_last_missing_unit_is_there(): void
     {
         [, $b, $target, $ship, $fleet] = $this->waitingAtSecondStop();
-        $this->tankStock($b, 40);
-        $this->set($b, ResourceType::OXYGEN, 39);
+        $this->tankStock($b, 92);
+        $this->set($b, ResourceType::OXYGEN, 91);
         $this->resolve();
         self::assertTrue($fleet->isWaitingAtStopover());
         $reason = (string) $this->reason($fleet);
         self::assertStringContainsString('oxygen', $reason);
         self::assertStringNotContainsString('water', $reason);
 
-        $this->set($b, ResourceType::OXYGEN, 40);
+        $this->set($b, ResourceType::OXYGEN, 92);
         self::assertNull($this->reason($fleet));
         $this->clock->advanceSeconds(900);
         $this->resolve();
 
         self::assertSame([$target, $target, 3, 3], $this->legState($fleet));
         self::assertEquals($this->clock->now(), $fleet->getDepartedAt());
-        self::assertSame(80, $ship->getTankTicks());
+        self::assertSame(114, $ship->getTankTicks());
         $this->arriveLeg($fleet);
         self::assertSame($target, $ship->getPlanet());
     }
 
+    /** 78 Ticks sind bei A noch im Tank, das reicht 1 Schritt weit zu einer Kolonie, die es beim Start noch nicht gab. */
     public function test_a_lost_stopover_is_passed_when_the_tank_reaches_further(): void
     {
         [$a, $b] = [$this->planet(2, $this->player), $this->planet(4, $this->player)];
@@ -223,21 +224,29 @@ final class FlightRouteTest extends IntegrationTestCase
         $fleet = $this->fleet($ship);
         $this->move($fleet, $b);
         $this->lose($a);
+        $new = $this->planet(3, $this->player);
+        $this->supply($new);
 
         $this->arriveLeg($fleet);
 
-        self::assertSame([$b, $b, 2, 2], $this->legState($fleet));
+        self::assertSame([$new, $b, 2, 3], $this->legState($fleet));
+        $this->arriveLeg($fleet);
+        self::assertSame([$b, $b, 3, 3], $this->legState($fleet));
         $this->arriveLeg($fleet);
         self::assertSame($b, $ship->getPlanet());
     }
 
-    /** Zurück (2 Schritte) und Ziel (2 Schritte) sind weiter als die Kolonie daneben (1 Schritt). */
+    /**
+     * Zurück (2 Schritte) und Ziel (2 Schritte) sind weiter als die Kolonie daneben (1 Schritt). Über sie führt keine
+     * Route: ihre innerste Umlaufbahn macht den Weg länger.
+     */
     public function test_from_a_lost_stopover_with_a_short_tank_the_fleet_goes_to_the_nearest_own_planet(): void
     {
         $near = $this->planet(1, $this->player);
+        $near->setOrbit(1);
         $a = $this->planet(2, $this->player);
         $target = $this->planet(4, $this->player);
-        $this->tankStock($this->home, 100);
+        $this->tankStock($this->home, 130);
         $this->tankStock($a, 500);
         $ship = $this->ship(ShipType::TRANSPORT_LARGE);
         $fleet = $this->fleet($ship);
@@ -257,43 +266,44 @@ final class FlightRouteTest extends IntegrationTestCase
     // --- AC 3 ---------------------------------------------------------------------------------
 
     /**
-     * Warp: Sprungweite 4. Umweg über (3,4): 1 Stopp, 8 Schritte. Gerade über (1,0) und (5,0): 2 Stopps,
-     * 6 Schritte. "Wenigste Stopps zuerst" nähme den Umweg.
+     * Warp: Tank 288, das sind höchstens 8 Schritte je Etappe. Umweg über (6,8): 1 Stopp, 16 Schritte. Gerade über (3,0) und (9,0):
+     * 2 Stopps, 12 Schritte. "Wenigste Stopps zuerst" nähme den Umweg.
      */
     public function test_the_faster_route_wins_over_the_one_with_fewer_stops(): void
     {
         $this->research('ftl_warp');
-        $this->planet(3, $this->player, 4);
-        $first = $this->planet(1, $this->player);
-        $second = $this->planet(5, $this->player);
-        $target = $this->planet(6, $this->player);
+        $this->planet(6, $this->player, 8);
+        $first = $this->planet(3, $this->player);
+        $second = $this->planet(9, $this->player);
+        $target = $this->planet(12, $this->player);
+        // Ein Sprung reicht 4 Schritte, dazwischen liegen Systeme ohne eigene Planeten.
+        $this->planet(6);
+        $this->planet(3, null, 4);
+        $this->planet(9, null, 4);
         $fleet = $this->fleet($this->ship(ShipType::TRANSPORT_LARGE));
 
         $route = $this->preview($fleet, $target);
 
         self::assertSame([$first, $second], $route->stops());
-        // 6 Schritte zu 6 h, Tempo 0,6, Warp 1,3
-        self::assertSame(166_153, $route->seconds());
+        // 12 Schritte zu 6 h, Tempo 0,6, Warp 1,3, dazu sechsmal 15 000 s zu oder von einem Rand
+        self::assertSame(422_308, $route->seconds());
     }
 
-    /** 8 Schritte: über (4) ein Stopp, über (2), (4), (6) bis zu drei, alle gleich schnell. */
-    public function test_of_equally_fast_routes_the_one_with_fewer_stops_wins(): void
+    /** 10 Schritte: über (5) ein Stopp, über (1), (5), (9) bis zu drei. Jeder Stopp kostet die Wege vom und zum Rand. */
+    public function test_a_route_has_no_more_stops_than_needed(): void
     {
         $this->research('ftl_warp');
-        $this->planet(2, $this->player);
-        $middle = $this->planet(4, $this->player);
-        $this->planet(6, $this->player);
-        $target = $this->planet(8, $this->player);
+        $this->planet(1, $this->player);
+        $middle = $this->planet(5, $this->player);
+        $this->planet(9, $this->player);
+        $target = $this->planet(10, $this->player);
         $fleet = $this->fleet($this->ship(ShipType::TRANSPORT_LARGE));
 
         self::assertSame([$middle], $this->preview($fleet, $target)->stops());
     }
 
-    /**
-     * Tempo 0,7 mit Warp: vier Etappen zu je 1 Schritt sind gerundet 94 944 s, direkt sind es 94 945 s. Das ist nur
-     * Rundung und damit ein Gleichstand.
-     */
-    public function test_a_rounding_difference_does_not_add_a_stop(): void
+    /** Tempo 0,7 mit Warp: 4 Schritte sind 94 945 s, die Wege zum und vom Rand je 12 857 s. */
+    public function test_own_planets_on_the_way_are_no_stops_when_the_tank_reaches_the_target(): void
     {
         $this->research('ftl_warp');
         $this->planet(1, $this->player);
@@ -305,7 +315,7 @@ final class FlightRouteTest extends IntegrationTestCase
         $preview = self::getContainer()->get(ColonizePlanetCommandService::class)->preview($ship->getId(), $target->getId());
 
         self::assertNull($preview->blocker);
-        self::assertSame([[], 94_945], [$preview->stops, $preview->durationSeconds]);
+        self::assertSame([[], 120_659], [$preview->stops, $preview->durationSeconds]);
     }
 
     // --- AC 4 (Vorschau und Wartegrund, Konsole: RouteConsoleTest) ----------------------------
@@ -320,7 +330,7 @@ final class FlightRouteTest extends IntegrationTestCase
         $route = $this->preview($fleet, $target);
 
         self::assertSame([$a, $b], $route->stops());
-        self::assertSame([3 * self::LEG, 240, 240], [$route->seconds(), $route->ticks(), $route->supplies()]);
+        self::assertSame([3 * self::LEG, 342, 342], [$route->seconds(), $route->ticks(), $route->supplies()]);
         self::assertTrue($fleet->isDocked());
         self::assertNull($fleet->getRouteDestination());
         self::assertSame([$stock, 0, $this->home], [$this->stock($this->home), $ship->getTankTicks(), $ship->getPlanet()]);
@@ -364,7 +374,7 @@ final class FlightRouteTest extends IntegrationTestCase
         $this->arriveLeg($fleet);
         self::assertSame($end, $ship->getPlanet());
         // 192 im Tank; zurück kosten 12 Ticks hin und 12 zurück, weiter die ganze Etappe.
-        self::assertSame($back ? 168 : 112, $ship->getTankTicks());
+        self::assertSame($back ? 168 : 78, $ship->getTankTicks());
         $this->clock->advanceSeconds(7 * 86_400);
         $this->resolve();
         self::assertTrue($fleet->isDocked(), 'kein Weiterflug');
@@ -412,7 +422,7 @@ final class FlightRouteTest extends IntegrationTestCase
 
         self::assertNull($fleet->getRouteDestination());
         self::assertTrue($fleet->isDocked());
-        self::assertSame([$b, 40], [$ship->getPlanet(), $ship->getTankTicks()]);
+        self::assertSame([$b, 22], [$ship->getPlanet(), $ship->getTankTicks()]);
         $this->supply($b);
         $this->resolve();
         self::assertTrue($fleet->isDocked(), 'Vorrat löst keinen Weiterflug mehr aus');
@@ -492,7 +502,7 @@ final class FlightRouteTest extends IntegrationTestCase
 
     // --- AC 6 ---------------------------------------------------------------------------------
 
-    /** (4) ist frei und damit kein Stopp: von A (2) zum Ziel (6) sind es 4 Schritte. */
+    /** (4) ist frei und damit kein Stopp: von A (2) zum Ziel (6) sind es 4 Schritte, zu weit für jeden Tank. */
     public function test_without_a_feasible_route_the_flight_is_rejected_and_nothing_changes(): void
     {
         $a = $this->planet(2, $this->player);
@@ -513,7 +523,7 @@ final class FlightRouteTest extends IntegrationTestCase
             try {
                 $attempt();
                 self::fail('keine Route');
-            } catch (JumpRangeExceededException) {
+            } catch (FlightOutOfRangeException) {
             }
             $this->em->flush();
             self::assertSame($before, $state());
@@ -645,13 +655,13 @@ final class FlightRouteTest extends IntegrationTestCase
         } catch (StopoverSuppliesMissingException $e) {
             self::assertSame($e->getMessage(), $blocker);
             self::assertStringContainsString((string) $a->getId(), $e->getMessage());
-            // 96 im Tank, 69 je Etappe.
-            self::assertSame(['oxygen' => 42], $e->missing);
+            // 120 im Tank, 99 je Etappe.
+            self::assertSame(['oxygen' => 78], $e->missing);
         }
         $this->em->flush();
         self::assertSame($before, $state());
 
-        $this->set($a, ResourceType::OXYGEN, 42);
+        $this->set($a, ResourceType::OXYGEN, 78);
         $fleet = $this->colonize($ship, $target);
         $this->arriveLeg($fleet);
         self::assertTrue($fleet->isInTransit(), 'genau genug: kein Warten');
@@ -689,10 +699,10 @@ final class FlightRouteTest extends IntegrationTestCase
     {
         $a = $this->planet(2, $this->player);
         $this->supply($a);
-        // Je 27 bleiben im Tank, 69 braucht die Etappe: es fehlen 42 minus Bestand.
+        // Je 21 bleiben im Tank, 99 braucht die Etappe: es fehlen 78 minus Bestand.
         $this->set($a, ResourceType::WATER, 0);
         $this->set($a, ResourceType::FOOD, 10);
-        $this->set($a, ResourceType::OXYGEN, 41);
+        $this->set($a, ResourceType::OXYGEN, 77);
         $target = $this->planet(4);
         $ship = $this->ship(ShipType::COLONY_SHIP);
 
@@ -700,8 +710,8 @@ final class FlightRouteTest extends IntegrationTestCase
             $this->colonize($ship, $target);
             self::fail('Stopp ohne Vorrat');
         } catch (StopoverSuppliesMissingException $e) {
-            self::assertEquals(['water' => 42, 'food' => 32, 'oxygen' => 1], $e->missing);
-            foreach (['42 water', '32 food', '1 oxygen'] as $part) {
+            self::assertEquals(['water' => 78, 'food' => 68, 'oxygen' => 1], $e->missing);
+            foreach (['78 water', '68 food', '1 oxygen'] as $part) {
                 self::assertStringContainsString($part, $e->getMessage());
             }
         }
@@ -709,7 +719,7 @@ final class FlightRouteTest extends IntegrationTestCase
 
     /**
      * Wasser daheim nur für Vorräte und erste Etappe: die Vorräte dürfen nicht in den Tank, er kommt leer am Stopp an und
-     * braucht dort 69 statt 42.
+     * braucht dort 99 statt 78.
      */
     public function test_provisions_at_home_do_not_count_as_tank_water(): void
     {
@@ -719,8 +729,8 @@ final class FlightRouteTest extends IntegrationTestCase
         $ship = $this->ship(ShipType::COLONY_SHIP);
         $colonize = self::getContainer()->get(ColonizePlanetCommandService::class);
         $provisions = $colonize->preview($ship->getId(), $target->getId())->provisions['water'];
-        $this->set($this->home, ResourceType::WATER, $provisions + 69);
-        $this->set($a, ResourceType::WATER, 68);
+        $this->set($this->home, ResourceType::WATER, $provisions + 99);
+        $this->set($a, ResourceType::WATER, 98);
 
         try {
             $this->colonize($ship, $target);
@@ -729,22 +739,22 @@ final class FlightRouteTest extends IntegrationTestCase
             self::assertSame(['water' => 1], $e->missing);
         }
 
-        $this->set($a, ResourceType::WATER, 69);
+        $this->set($a, ResourceType::WATER, 99);
         $fleet = $this->colonize($ship, $target);
         self::assertSame(0, $this->home->getResourceAmount(ResourceType::WATER));
         $this->arriveLeg($fleet);
         self::assertTrue($fleet->isInTransit());
     }
 
-    /** A gibt 42, B gibt 69 Sauerstoff: genau genug. Mit 68 in B wird abgelehnt und B genannt. */
+    /** A gibt 78, B gibt 99 Sauerstoff: genau genug. Mit 98 in B wird abgelehnt und B genannt. */
     public function test_with_just_enough_at_both_stops_the_colony_ship_arrives_without_waiting(): void
     {
         $a = $this->planet(2, $this->player);
         $b = $this->planet(4, $this->player);
         $this->supply($a);
         $this->supply($b);
-        $this->set($a, ResourceType::OXYGEN, 42);
-        $this->set($b, ResourceType::OXYGEN, 68);
+        $this->set($a, ResourceType::OXYGEN, 78);
+        $this->set($b, ResourceType::OXYGEN, 98);
         $target = $this->planet(6);
         $ship = $this->ship(ShipType::COLONY_SHIP);
         try {
@@ -754,7 +764,7 @@ final class FlightRouteTest extends IntegrationTestCase
             self::assertSame([$b, ['oxygen' => 1]], [$e->planet, $e->missing]);
         }
 
-        $this->set($b, ResourceType::OXYGEN, 69);
+        $this->set($b, ResourceType::OXYGEN, 99);
         $fleet = $this->colonize($ship, $target);
         foreach ([$a, $b, $target] as $i => $halt) {
             self::assertSame([$halt, $target, $i + 1, 3], $this->legState($fleet));
@@ -799,7 +809,7 @@ final class FlightRouteTest extends IntegrationTestCase
         $a = $this->planet(2, $this->player);
         $this->supply($a);
         $this->set($a, ResourceType::OXYGEN, 0);
-        $this->set($this->home, ResourceType::OXYGEN, 100);
+        $this->set($this->home, ResourceType::OXYGEN, 114);
         $target = $this->planet(4, $this->player);
         $ship = $this->ship(ShipType::TRANSPORT_LARGE);
         $fleet = $this->fleet($ship);
@@ -829,8 +839,8 @@ final class FlightRouteTest extends IntegrationTestCase
     private function waitingAtSecondStop(): array
     {
         [$a, $b, $target] = $this->chain();
-        $this->tankStock($this->home, 100);
-        $this->tankStock($a, 100);
+        $this->tankStock($this->home, 130);
+        $this->tankStock($a, 120);
         $this->tankStock($b, 0);
         $ship = $this->ship(ShipType::TRANSPORT_LARGE);
         $fleet = $this->fleet($ship);
@@ -843,7 +853,7 @@ final class FlightRouteTest extends IntegrationTestCase
     }
 
     /**
-     * Sauerstoff nur für die erste Etappe (69), der des Stopps geht während des Flugs verloren (T-317): das Schiff wartet dort.
+     * Sauerstoff nur für die erste Etappe (99), der des Stopps geht während des Flugs verloren (T-317): das Schiff wartet dort.
      *
      * @return array{Ship, Fleet, Planet, Planet}
      */
@@ -851,7 +861,7 @@ final class FlightRouteTest extends IntegrationTestCase
     {
         $a = $this->planet(2, $this->player);
         $this->supply($a);
-        $this->set($this->home, ResourceType::OXYGEN, 69);
+        $this->set($this->home, ResourceType::OXYGEN, 99);
         $target = $this->planet(4);
         $ship = $this->ship(ShipType::COLONY_SHIP);
         $fleet = $this->colonize($ship, $target);

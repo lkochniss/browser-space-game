@@ -6,8 +6,11 @@ namespace App\GameState\ValueObject;
 
 use App\Common\ValueObject\AbstractUuid;
 use App\Fleet\Model\Fleet;
+use App\Fleet\ValueObject\FlightSegment;
+use App\Fleet\ValueObject\FlightSegmentKind;
 use App\Planet\Model\Planet;
 use App\Ship\Model\Ship;
+use App\SolarSystem\Model\SolarSystem;
 
 /**
  * T-315: Kurze Anzeigenamen für Planeten, Schiffe und Flotten. Sie haben keine eigenen Namen, die vier Zeichen
@@ -18,6 +21,32 @@ final class ObjectLabel
     public static function planet(Planet $planet): string
     {
         return sprintf('%s, %s', $planet->getSolarSystem()?->getName() ?? 'Unbekanntes System', self::planetInSystem($planet));
+    }
+
+    /** T-333: Ein System steht für seinen Rand. */
+    public static function place(Planet|SolarSystem $place): string
+    {
+        return $place instanceof Planet ? self::planet($place) : sprintf('Rand von %s', $place->getName());
+    }
+
+    /** T-333: "nach ..." oder "zum Rand von ..." */
+    public static function toPlace(Planet|SolarSystem $place): string
+    {
+        return ($place instanceof Planet ? 'nach ' : 'zum ') . self::place($place);
+    }
+
+    /** T-333: Ein Abschnitt eines Flugs. */
+    public static function segment(FlightSegment $segment): string
+    {
+        $to = $segment->to;
+        $system = $to instanceof SolarSystem ? $to->getName() : 'unbekanntem System';
+
+        return match ($segment->kind) {
+            FlightSegmentKind::IN_SYSTEM => 'Flug im System',
+            FlightSegmentKind::TO_RIM => sprintf('Zum Rand von %s', $system),
+            FlightSegmentKind::JUMP => sprintf('Sprung zum Rand von %s', $system),
+            FlightSegmentKind::TO_PLANET => sprintf('Vom Rand zu %s', $to instanceof Planet ? self::planet($to) : 'unbekanntem Planeten'),
+        };
     }
 
     public static function planetInSystem(Planet $planet): string

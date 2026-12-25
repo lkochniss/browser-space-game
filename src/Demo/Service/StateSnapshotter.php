@@ -14,6 +14,7 @@ use App\Research\Repository\PlayerResearchRepository;
 use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StorageKind;
 use App\Ship\Repository\ShipRepository;
+use App\SolarSystem\Model\SolarSystem;
 
 /**
  * T-082d Vollständiger State-Snapshot eines Players für Action-Log.
@@ -150,7 +151,9 @@ readonly class StateSnapshotter
                 'id' => (string) $f->getId(),
                 'status' => $f->getStatus()->value,
                 'origin_planet' => (string) ($f->getOriginPlanet()?->getId() ?? ''),
+                'origin_rim' => $f->getOrigin() instanceof SolarSystem ? (string) $f->getOrigin()->getId() : '',
                 'target_planet' => (string) ($f->getTargetPlanet()?->getId() ?? ''),
+                'target_rim' => $f->getTarget() instanceof SolarSystem ? (string) $f->getTarget()->getId() : '',
                 'route_destination' => (string) ($f->getRouteDestination()?->getId() ?? ''),
                 'colony_flight' => $f->getColonyFlight()?->value,
                 'arrived_at' => $f->getArrivedAt()?->format(\DateTimeInterface::ATOM),

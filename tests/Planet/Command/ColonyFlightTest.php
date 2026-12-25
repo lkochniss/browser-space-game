@@ -165,14 +165,15 @@ final class ColonyFlightTest extends IntegrationTestCase
     public function test_another_system_needs_the_hyperdrive_and_only_the_way_there(): void
     {
         $target = $this->planet(2);
+        $this->supplyForTwoSteps($this->home);
         $ship = $this->colonyShip($this->home);
         $this->assertRejected(InterSystemTravelLockedException::class, $ship, $target);
 
         $this->researchHyperdrive();
         $fleet = $this->colonize($ship, $target);
 
-        // 12 h / 0,7 sind 69 Ticks. Hin und zurück (138) wäre außer Reichweite.
-        self::assertSame(69, $ship->getTankTicks());
+        // 12 h / 0,7 sind 69 Ticks, die Wege zu und von den Rändern je 15. Hin und zurück (198) wäre außer Reichweite.
+        self::assertSame(99, $ship->getTankTicks());
         $this->arrive($fleet);
         self::assertSame($this->player, $target->getPlayer());
     }
@@ -219,9 +220,9 @@ final class ColonyFlightTest extends IntegrationTestCase
         self::assertSame($this->home, $ship->getPlanet());
         self::assertNull($ship->getFleet());
         self::assertSame([], $ship->getColonySupplies());
-        // Verbraucht ist nur der Tank für den Hinweg: 6 h / 0,7 sind 35 Ticks.
+        // Verbraucht ist nur der Tank für den Hinweg: 6 h / 0,7 sind 35 Ticks, dazu je 15 zum und vom Rand.
         foreach ($this->stock($this->home) as $resource => $amount) {
-            self::assertSame($before[$resource] - (in_array($resource, ['iron_ore', 'coal'], true) ? 0 : 35), $amount, $resource);
+            self::assertSame($before[$resource] - (in_array($resource, ['iron_ore', 'coal'], true) ? 0 : 65), $amount, $resource);
         }
         self::assertSame([100, 50], [$this->home->getPopulation()->getTotal(), $this->home->getPopulation()->getAssigned()]);
 
@@ -250,7 +251,7 @@ final class ColonyFlightTest extends IntegrationTestCase
         $target = $this->planet(1);
         $before = $this->stock($this->home);
 
-        for ($round = 1; $round <= 3; $round++) {
+        for ($round = 1; $round <= 2; $round++) {
             $fleet = $this->colonize($ship, $target);
             $this->clock->advanceSeconds(3600);
             $this->bus->dispatch(new AbortColonyFlightCommand($this->player->getId(), $fleet->getId()));
@@ -260,10 +261,10 @@ final class ColonyFlightTest extends IntegrationTestCase
             $this->arrive($fleet);
             self::assertSame($this->home, $ship->getPlanet());
             self::assertNull($target->getPlayer());
-            // Nie ein Gewinn: Hin und zurück kosten 8 Ticks, der Rest im Tank bleibt an Bord.
+            // Nie ein Gewinn: Hin und zurück kosten je 5 (4 Ticks, je Weg aufgerundet), der Rest im Tank bleibt an Bord.
             $left = $this->stock($this->home);
             self::assertSame($before['iron_ore'], $left['iron_ore']);
-            self::assertSame($before['water'], $left['water'] + $ship->getSupply(ResourceType::WATER) + 8 * $round);
+            self::assertSame($before['water'], $left['water'] + $ship->getSupply(ResourceType::WATER) + 10 * $round);
         }
     }
 
@@ -357,9 +358,10 @@ final class ColonyFlightTest extends IntegrationTestCase
         $this->researchHyperdrive();
         $stopover = $this->planet(2);
         $far = $this->planet(4);
+        $this->supplyForTwoSteps($this->home);
         $second = $this->colonyShip($this->home);
         $this->arrive($this->colonize($this->colonyShip($this->home), $stopover));
-        $this->supply($this->home);
+        $this->supplyForTwoSteps($this->home);
         // T-307: Von zu Hause aus führt der Weg über die Kolonie, T-317: sobald sie das Schiff betanken kann.
         $this->supply($stopover);
         $preview = self::getContainer()->get(ColonizePlanetCommandService::class)->preview($second->getId(), $far->getId());
@@ -370,7 +372,7 @@ final class ColonyFlightTest extends IntegrationTestCase
         $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), $stopover->getId()));
         $this->arrive($fleet);
         self::assertSame($stopover, $second->getPlanet());
-        $this->supply($stopover);
+        $this->supplyForTwoSteps($stopover);
         $home = $this->stock($this->home);
 
         $fleetId = $fleet->getId();
@@ -440,7 +442,7 @@ final class ColonyFlightTest extends IntegrationTestCase
 
         $this->researchHyperdrive();
         $far = $colonize->preview($ship->getId(), $this->planet(3)->getId());
-        self::assertSame(103, $far->ticks);
+        self::assertSame(132, $far->ticks);
         self::assertStringContainsString('hyperdrive drive reaches only 2', $far->blocker);
         self::assertSame($before, $this->stock($this->home));
         self::assertSame($this->home, $ship->getPlanet());
@@ -521,6 +523,14 @@ final class ColonyFlightTest extends IntegrationTestCase
         foreach (['water' => 2000, 'food' => 2000, 'oxygen' => 500, 'iron_ore' => 700, 'coal' => 100] as $resource => $amount) {
             $this->setStock($planet, ResourceType::from($resource), $amount);
         }
+    }
+
+    /** T-333: Vorräte (1920) und Tank (99) sind etwas mehr, als das Grundlager (2000) fasst. */
+    private function supplyForTwoSteps(Planet $planet): void
+    {
+        $this->supply($planet);
+        $this->setStock($planet, ResourceType::WATER, 2100);
+        $this->setStock($planet, ResourceType::FOOD, 2100);
     }
 
     private function setStock(Planet $planet, ResourceType $type, int $amount): void

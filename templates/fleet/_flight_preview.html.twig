@@ -25,6 +25,16 @@
         </div>
     {% endif %}
 </dl>
+{% if preview.segments is not empty %}
+    <div>
+        <h3 class="text-sm text-muted">Abschnitte</h3>
+        <ol class="list-inside list-decimal" data-segments>
+            {% for segment in preview.segments %}
+                <li data-segment>{{ segment.label }}: <span data-segment-duration>{{ segment.durationLabel }}</span>, je <span data-segment-supplies>{{ segment.supplies }}</span> Vorrat</li>
+            {% endfor %}
+        </ol>
+    </div>
+{% endif %}
 {% if preview.stops is empty %}
     <p data-direct>Direkter Flug ohne Zwischenstopp.</p>
 {% else %}

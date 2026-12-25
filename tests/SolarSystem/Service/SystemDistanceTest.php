@@ -117,7 +117,8 @@ final class SystemDistanceTest extends IntegrationTestCase
         [$player, $home] = $this->explorer();
         $planner = self::getContainer()->get(FlightPlanner::class);
 
-        foreach ([0 => 1800, 1 => 21_600, 2 => 43_200, 5 => 108_000] as $steps => $seconds) {
+        // T-333: dazu je 2 h 30 min zum Rand und vom Rand
+        foreach ([0 => 1800, 1 => 39_600, 2 => 61_200, 5 => 126_000] as $steps => $seconds) {
             $target = $this->planetAt($steps, $home);
             self::assertSame($seconds, $planner->flight($home, $target, $player, 1.0)->seconds);
             self::assertSame($seconds * 2, $planner->flight($target, $home, $player, 0.5)->seconds);
@@ -129,7 +130,7 @@ final class SystemDistanceTest extends IntegrationTestCase
     {
         foreach (ShipType::cases() as $type) {
             if ($type !== ShipType::COLONY_SHIP) {
-                yield $type->value => [$type, 2];
+                yield $type->value => [$type, 1];
             }
         }
     }
@@ -157,6 +158,10 @@ final class SystemDistanceTest extends IntegrationTestCase
         [, $home] = $this->explorer();
         $bus = self::getContainer()->get(CommandBusInterface::class);
         $ship = $this->ship(ShipType::COLONY_SHIP, $home);
+        // T-333: Vorräte und Tank brauchen für 2 Schritte etwas mehr, als das Grundlager (2000) fasst.
+        foreach ([ResourceType::WATER, ResourceType::FOOD] as $type) {
+            $home->ensureResource($type)->setAmount(2100);
+        }
 
         try {
             $bus->dispatch(new ColonizePlanetCommand($ship->getId(), $this->planetAt(3, $home)->getId()));

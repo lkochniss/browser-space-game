@@ -16,6 +16,7 @@ use App\GameState\ValueObject\DurationLabel;
 use App\GameState\ValueObject\FleetOverview;
 use App\GameState\ValueObject\FleetStatusView;
 use App\GameState\ValueObject\FlightPreview;
+use App\GameState\ValueObject\FlightSegmentView;
 use App\GameState\ValueObject\FlightTargets;
 use App\GameState\ValueObject\HomeDistance;
 use App\GameState\ValueObject\ObjectLabel;
@@ -29,6 +30,7 @@ use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\ValueObject\FleetSupplies;
 use App\Ship\ValueObject\ShipType;
+use App\SolarSystem\Model\SolarSystem;
 use DateTimeImmutable;
 
 /**
@@ -101,6 +103,7 @@ readonly class FleetOverviewService
             array_map(ObjectLabel::planet(...), $route->stops()),
             self::byLabel($route->cargoUse),
             self::byLabel($route->cargoHome),
+            array_map(FlightSegmentView::of(...), $route->segments()),
         );
     }
 
@@ -120,7 +123,7 @@ readonly class FleetOverviewService
     }
 
     /**
-     * Alle Planeten der Galaxie wie in der Konsole, das nächste System zur Heimat zuerst.
+     * Alle Planeten der Galaxie und die Ränder ihrer Systeme (T-333) wie in der Konsole, das nächste System zur Heimat zuerst.
      *
      * @return list<FlightTargets>
      */
@@ -136,6 +139,7 @@ readonly class FleetOverviewService
                 'distance' => $distance->label($system),
                 'name' => $system?->getName() ?? 'Unbekanntes System',
                 'planets' => [],
+                'rim' => $key,
             ];
             $owner = match (true) {
                 $planet->isOwnedBy($player) => 'eigen',
@@ -148,17 +152,18 @@ readonly class FleetOverviewService
 
         return array_map(static function (array $group): FlightTargets {
             asort($group['planets']);
+            $rim = $group['rim'] === '' ? [] : [$group['rim'] => 'Rand des Systems'];
 
             return new FlightTargets(
                 $group['distance'] === null ? $group['name'] : sprintf('%s (%s)', $group['name'], $group['distance']),
-                $group['planets'],
+                [...$group['planets'], ...$rim],
             );
         }, $groups);
     }
 
     private function fleet(Fleet $fleet, Drives $drives, DateTimeImmutable $now): FleetStatusView
     {
-        $origin = $fleet->getOriginPlanet();
+        $origin = $fleet->getOrigin();
         $inTransit = $fleet->isInTransit();
         $waiting = $fleet->isWaitingAtStopover();
         $onRoute = $fleet->getRouteDestination() !== null;
@@ -173,16 +178,18 @@ readonly class FleetOverviewService
             array_map(fn (Ship $ship): ShipStatus => $this->ship($ship, $drives, $now), $ships),
             $inTransit,
             $origin === null ? null : (string) $origin->getId(),
-            self::planetLabel($origin),
-            $origin?->isOwnedBy($fleet->getPlayer()) === true,
-            $inTransit || $waiting ? self::planetLabel($fleet->getDestination()) : null,
-            $inTransit ? self::planetLabel($fleet->getTargetPlanet()) : null,
+            self::placeLabel($origin),
+            $origin instanceof Planet && $origin->isOwnedBy($fleet->getPlayer()),
+            $inTransit || $waiting ? self::placeLabel($fleet->getDestination()) : null,
+            $inTransit ? self::placeLabel($fleet->getTarget()) : null,
             $inTransit ? DurationLabel::secondsUntil($fleet->getArrivedAt(), $now) : null,
             $onRoute ? $fleet->getRouteLeg() : null,
             $onRoute ? $fleet->getRouteLegs() : null,
             $waiting,
             $waitingCause === null ? null : $this->refusals->for($waitingCause),
             $fleet->getColonyFlight(),
+            $fleet->isAtRim(),
+            $this->routes->canLeaveRim($fleet, $now),
         );
     }
 
@@ -206,7 +213,12 @@ readonly class FleetOverviewService
             max(0, $ship->getTankTicks() - $used),
             $drives->tankTicks($ship->getType()),
             $ship->isSalvaging() ? ($ship->getSalvageResourceType()?->getLabel() ?? 'Rohstoffe') : null,
-            $planet !== null ? ObjectLabel::planet($planet) : ($ship->getStation() !== null ? 'Raumstation' : null),
+            match (true) {
+                $planet !== null => ObjectLabel::planet($planet),
+                $ship->getStation() !== null => 'Raumstation',
+                $fleet?->isAtRim() === true => self::placeLabel($fleet->getOrigin()),
+                default => null,
+            },
             $fleet === null ? null : (string) $fleet->getId(),
             $fleet === null ? null : ObjectLabel::fleet($fleet),
             $cargo,
@@ -216,8 +228,8 @@ readonly class FleetOverviewService
         );
     }
 
-    private static function planetLabel(?Planet $planet): ?string
+    private static function placeLabel(Planet|SolarSystem|null $place): ?string
     {
-        return $planet === null ? null : ObjectLabel::planet($planet);
+        return $place === null ? null : ObjectLabel::place($place);
     }
 }

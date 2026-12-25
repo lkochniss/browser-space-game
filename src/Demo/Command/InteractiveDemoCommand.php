@@ -42,6 +42,8 @@ use App\Fleet\Service\MoveFleetCommandService;
 use App\Fleet\ValueObject\ColonyFlight;
 use App\Fleet\ValueObject\Drive;
 use App\Fleet\ValueObject\FleetStatus;
+use App\Fleet\ValueObject\FlightSegment;
+use App\Fleet\ValueObject\FlightSegmentKind;
 use App\GameState\Service\PlayerStatusService;
 use App\GameState\Service\StorageShortfallService;
 use App\GameState\ValueObject\StorageShortfall;
@@ -1204,13 +1206,20 @@ class InteractiveDemoCommand extends Command
             $sys = $p->getSolarSystem();
             $choices[$p->getId()->__toString()] = sprintf('%s (%s)', $p->getId(), $sys?->getName() ?? '?');
         }
+        // T-333: Halt am Rand eines Systems, von dort geht es weiter.
+        $systems = [];
+        foreach ($this->solarSystemRepository->findAll() as $system) {
+            $systems[(string) $system->getId()] = $system->getId();
+            $choices[(string) $system->getId()] = sprintf('rim of %s (no refuelling there)', $system->getName());
+        }
         $targetId = $io->choice('Target Planet', $choices);
+        $target = $systems[$targetId] ?? new \App\Planet\ValueObject\PlanetId($targetId);
         $this->lastActionParams = [
             'fleet_id' => (string) $fleet->getId(),
-            'target_planet_id' => $targetId,
+            isset($systems[$targetId]) ? 'target_rim_id' : 'target_planet_id' => $targetId,
         ];
         // T-307: Stopps, Dauer und Verbrauch vor dem Start. Wirft dieselben Ablehnungen wie der Start.
-        $route = $this->movement->preview($fleet->getId(), new \App\Planet\ValueObject\PlanetId($targetId));
+        $route = $this->movement->preview($fleet->getId(), $target);
         $stops = $route->stops();
         $io->text(sprintf(
             'Flight: %s, %d ticks, uses %d water, food and oxygen each per ship.',
@@ -1219,6 +1228,9 @@ class InteractiveDemoCommand extends Command
             $route->supplies(),
         ) . $this->cargoLabel(' From the cargo of the transports for the whole fleet', $route->cargoUse)
             . $this->cargoLabel(' Cargo kept for the way home', $route->cargoHome));
+        foreach ($route->segments() as $segment) {
+            $io->text('  ' . $this->segmentLabel($segment));
+        }
         if ($stops !== []) {
             $io->text(sprintf('Stopovers (%d): %s', count($stops), $this->planetList($stops)));
         }
@@ -1228,7 +1240,7 @@ class InteractiveDemoCommand extends Command
         if ($stops !== [] && !$io->confirm('Flug über die Zwischenstopps starten?', true)) {
             return true;
         }
-        $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), new \App\Planet\ValueObject\PlanetId($targetId), $fullTank));
+        $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), $target, $fullTank));
         $io->success(sprintf(
             'Fleet %s moving — %s %s',
             $fleet->getId(),
@@ -1245,14 +1257,15 @@ class InteractiveDemoCommand extends Command
         $choices = [];
         foreach ($this->fleetRepository->findAll() as $fleet) {
             if ($fleet->getPlayer()->getId()->equals($player->getId())
-                && $fleet->getRouteDestination() !== null
-                && $fleet->getColonyFlight() === null
+                && (($fleet->getRouteDestination() !== null && $fleet->getColonyFlight() === null) || $this->routes->canLeaveRim($fleet, $this->clock->now()))
             ) {
-                $choices[(string) $fleet->getId()] = sprintf('%s (to %s)', $fleet->getId(), $fleet->getRouteDestination()->getId());
+                $choices[(string) $fleet->getId()] = $fleet->isAtRim()
+                    ? sprintf('%s (at %s, flies to the nearest own planet)', $fleet->getId(), $this->placeLabel($fleet->getOrigin()))
+                    : sprintf('%s (to %s)', $fleet->getId(), $this->placeLabel($fleet->getDestination()));
             }
         }
         if ($choices === []) {
-            $io->note('No flight with stopovers to abort (colony ships: Abort Colony Flight).');
+            $io->note('No flight with stopovers or at a rim to abort (colony ships: Abort Colony Flight).');
 
             return true;
         }
@@ -1262,7 +1275,7 @@ class InteractiveDemoCommand extends Command
         $fleet = $this->bus->dispatch(new AbortFlightCommand($player->getId(), new \App\Fleet\ValueObject\FleetId($fleetId)));
         $io->success($fleet->isDocked()
             ? sprintf('Flight aborted — fleet stays at %s.', $fleet->getOriginPlanet()?->getId())
-            : sprintf('Flight aborted — fleet reaches %s at %s.', $fleet->getTargetPlanet()?->getId(), $fleet->getArrivedAt()?->format('Y-m-d H:i:s')));
+            : sprintf('Flight aborted — fleet reaches %s at %s.', $this->placeLabel($fleet->getTarget()), $fleet->getArrivedAt()?->format('Y-m-d H:i:s')));
 
         return true;
     }
@@ -1282,6 +1295,28 @@ class InteractiveDemoCommand extends Command
         return $parts === [] ? '' : sprintf('%s: %s.', $label, implode(', ', $parts));
     }
 
+    /** T-333 */
+    private function placeLabel(\App\Planet\Model\Planet|SolarSystem|null $place): string
+    {
+        return $place instanceof SolarSystem ? sprintf('rim of %s', $place->getName()) : (string) $place?->getId();
+    }
+
+    /** T-333 */
+    private function segmentLabel(FlightSegment $segment): string
+    {
+        return sprintf(
+            '%s: %s, %d water, food and oxygen each',
+            match ($segment->kind) {
+                FlightSegmentKind::IN_SYSTEM => 'in the system',
+                FlightSegmentKind::TO_RIM => 'to the ' . $this->placeLabel($segment->to),
+                FlightSegmentKind::JUMP => 'jump to the ' . $this->placeLabel($segment->to),
+                FlightSegmentKind::TO_PLANET => 'from the rim to ' . $this->placeLabel($segment->to),
+            },
+            $this->durationLabel($segment->seconds),
+            $segment->supplies(),
+        );
+    }
+
     private function durationLabel(int $seconds): string
     {
         return sprintf('%d h %02d min', intdiv($seconds, 3600), intdiv($seconds % 3600, 60));
@@ -1298,13 +1333,17 @@ class InteractiveDemoCommand extends Command
     {
         $destination = $fleet->getRouteDestination();
         if ($destination === null) {
-            return '';
+            return match (true) {
+                $fleet->isAtRim() => sprintf(' — at the %s', $this->placeLabel($fleet->getOrigin())),
+                $fleet->isInTransit() && $fleet->getTarget() instanceof SolarSystem => sprintf(' — to the %s', $this->placeLabel($fleet->getTarget())),
+                default => '',
+            };
         }
         if ($fleet->isWaitingAtStopover()) {
             return sprintf(
                 ' — waiting at %s on the way to %s: %s',
                 $fleet->getOriginPlanet()?->getId(),
-                $destination->getId(),
+                $this->placeLabel($destination),
                 $this->routes->waitingReason($fleet) ?? 'continues with the next tick',
             );
         }
@@ -1313,8 +1352,8 @@ class InteractiveDemoCommand extends Command
             ' — leg %d/%d to %s, destination %s',
             $fleet->getRouteLeg(),
             $fleet->getRouteLegs(),
-            $fleet->getTargetPlanet()?->getId(),
-            $destination->getId(),
+            $this->placeLabel($fleet->getTarget()),
+            $this->placeLabel($destination),
         );
     }
 
@@ -1483,13 +1522,14 @@ class InteractiveDemoCommand extends Command
         foreach ($unclaimed as $p) {
             $preview = $this->colonize->preview($shipId, $p->getId(), $escortIds);
             $targetChoices[$p->getId()->__toString()] = sprintf(
-                '%s (%s, %s) — %s%s%s%s',
+                '%s (%s, %s) — %s%s%s%s%s',
                 $p->getId(),
                 $p->getSolarSystem()?->getName() ?? '?',
                 $p->getType()->value,
                 $preview->durationSeconds === null
                     ? 'no flight'
                     : sprintf('flight %s, %d ticks, uses %d water, food and oxygen each', $this->durationLabel($preview->durationSeconds), $preview->ticks, $preview->supplies),
+                $preview->segments === [] ? '' : sprintf(' (%s)', implode('; ', array_map($this->segmentLabel(...), $preview->segments))),
                 $preview->stops === [] ? '' : sprintf(' via %s', $this->planetList($preview->stops)),
                 $this->cargoLabel(', from the cargo of the transports', $preview->cargoUse),
                 $preview->blocker === null ? '' : sprintf(' [not possible: %s]', $preview->blocker),

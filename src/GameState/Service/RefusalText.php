@@ -28,6 +28,9 @@ use App\Resource\ValueObject\ResourceType;
 use App\Ship\Exception as Ship;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\ValueObject\ShipId;
+use App\SolarSystem\Exception\SolarSystemNotFoundException;
+use App\SolarSystem\Repository\SolarSystemRepository;
+use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tick\Exception\TickAlreadyProcessedException;
 use App\Trade\Exception\ShipAlreadyBoundException;
 use DomainException;
@@ -51,6 +54,7 @@ readonly class RefusalText
         private PlanetRepository $planets,
         private ShipRepository $ships,
         private FleetRepository $fleets,
+        private SolarSystemRepository $systems,
         private LoggerInterface $logger,
     ) {
     }
@@ -212,8 +216,8 @@ readonly class RefusalText
                 $e->missing === [] ? '' : sprintf(' Auch mit der Fracht der Transporter fehlt der Flotte: %s.', self::amounts($e->missing)),
             ),
             $e instanceof Fleet\JumpRangeExceededException => sprintf(
-                'Das Ziel ist %d Schritte von deinem letzten eigenen Planeten entfernt, dein %s schafft nur %d, und keiner deiner '
-                . 'Planeten passt als Zwischenstopp. Kolonisiere einen dazwischen oder erforsche einen besseren Antrieb.',
+                'Das Ziel ist %d Schritte entfernt, dein %s schafft nur %d je Sprung, und kein System dazwischen schließt die Lücke. '
+                . 'Erforsche einen besseren Antrieb.',
                 $e->steps,
                 $this->researchName((string) $e->drive->getRequiredResearchSlug()),
                 $e->drive->getMaxSystemRange(),
@@ -223,9 +227,11 @@ readonly class RefusalText
                 $this->researchName($e->requiredSlug),
                 $e->requiredLevel,
             ),
-            $e instanceof Fleet\SameOriginAndTargetException => sprintf('Start und Ziel sind gleich: %s.', $this->planet($e->planetId)),
+            $e instanceof Fleet\SameOriginAndTargetException => sprintf('Start und Ziel sind gleich: %s.', $e->placeId instanceof SolarSystemId ? $this->rim($e->placeId) : $this->planet($e->placeId)),
             $e instanceof Fleet\FleetAlreadyInTransitException => sprintf('%s ist gerade unterwegs. Warte, bis sie ankommt.', $this->fleet($e->fleetId)),
-            $e instanceof Fleet\NoFlightToAbortException => 'Diese Flotte ist auf keinem Flug mit Zwischenstopps, der sich jetzt abbrechen lässt.',
+            $e instanceof Fleet\FleetAtRimException => sprintf('%s liegt am Rand eines Systems. Auflösen geht nur an einem Planeten.', $this->fleet($e->fleetId)),
+            $e instanceof SolarSystemNotFoundException => 'Dieses Sonnensystem gibt es nicht.',
+            $e instanceof Fleet\NoFlightToAbortException => 'Diese Flotte ist auf keinem Flug, der sich jetzt abbrechen lässt.',
             $e instanceof Fleet\FleetNotFoundException => 'Diese Flotte gibt es nicht.',
             default => null,
         };
@@ -344,6 +350,13 @@ readonly class RefusalText
         $planet = $this->planets->find($id);
 
         return $planet === null ? '(unbekannt)' : ObjectLabel::planet($planet);
+    }
+
+    private function rim(SolarSystemId $id): string
+    {
+        $system = $this->systems->find($id);
+
+        return $system === null ? '(unbekannt)' : ObjectLabel::place($system);
     }
 
     private function shipName(?ShipId $id): string

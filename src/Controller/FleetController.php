@@ -36,6 +36,9 @@ use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\Service\UnloadStorageCheck;
 use App\Ship\ValueObject\ShipType;
+use App\SolarSystem\Model\SolarSystem;
+use App\SolarSystem\Repository\SolarSystemRepository;
+use App\SolarSystem\ValueObject\SolarSystemId;
 use Closure;
 use DomainException;
 use Ramsey\Uuid\Uuid;
@@ -66,6 +69,7 @@ final class FleetController extends AbstractController
         private readonly FleetRepository $fleets,
         private readonly ShipRepository $ships,
         private readonly PlanetRepository $planets,
+        private readonly SolarSystemRepository $systems,
         private readonly ClockInterface $clock,
         private readonly StockLedger $stock,
         private readonly UnloadStorageCheck $storageCheck,
@@ -164,7 +168,7 @@ final class FleetController extends AbstractController
     {
         $player = $this->currentPlayer();
         $fleet = $this->ownFleet($player, $fleetId);
-        $target = $this->planet($request->query->getString('target'));
+        $target = $this->place($request->query->getString('target'));
 
         $preview = null;
         $error = null;
@@ -177,7 +181,7 @@ final class FleetController extends AbstractController
         return $this->render('fleet/flight.html.twig', [
             'fleet' => $this->overview->forFleet($fleet),
             'targetId' => (string) $target->getId(),
-            'target' => ObjectLabel::planet($target),
+            'target' => ObjectLabel::place($target),
             'targets' => $this->overview->targets($player),
             'preview' => $preview,
             'error' => $error,
@@ -189,16 +193,16 @@ final class FleetController extends AbstractController
     public function move(Request $request, string $fleetId): Response
     {
         $fleet = $this->ownFleet($this->player($request), $fleetId);
-        $target = $this->planet($request->request->getString('target'));
+        $target = $this->place($request->request->getString('target'));
         $fullTank = $request->request->getBoolean('full_tank');
 
         return $this->run(function () use ($fleet, $target, $fullTank): string {
             $fleet = $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), $target->getId(), $fullTank));
 
             return sprintf(
-                '%s fliegt nach %s. %s in %s.',
+                '%s fliegt %s. %s in %s.',
                 ObjectLabel::fleet($fleet),
-                ObjectLabel::planet($target),
+                ObjectLabel::toPlace($target),
                 $fleet->isFlyingToStopover() ? 'Erster Zwischenstopp' : 'Ankunft',
                 DurationLabel::until($fleet->getArrivedAt(), $this->clock->now()),
             );
@@ -217,9 +221,9 @@ final class FleetController extends AbstractController
             return $fleet->isDocked()
                 ? sprintf('Flug abgebrochen, %s bleibt am Zwischenstopp.', ObjectLabel::fleet($fleet))
                 : sprintf(
-                    'Flug abgebrochen, %s fliegt nach %s. Ankunft in %s.',
+                    'Flug abgebrochen, %s fliegt %s. Ankunft in %s.',
                     ObjectLabel::fleet($fleet),
-                    ObjectLabel::planet($fleet->getTargetPlanet()),
+                    ObjectLabel::toPlace($fleet->getTarget()),
                     DurationLabel::until($fleet->getArrivedAt(), $this->clock->now()),
                 );
         });
@@ -293,6 +297,12 @@ final class FleetController extends AbstractController
         }
 
         throw $this->createNotFoundException('Schiff nicht gefunden.');
+    }
+
+    /** T-333: Ein System steht für seinen Rand. */
+    private function place(string $id): Planet|SolarSystem
+    {
+        return (Uuid::isValid($id) ? $this->systems->find(new SolarSystemId($id)) : null) ?? $this->planet($id);
     }
 
     private function planet(string $planetId): Planet

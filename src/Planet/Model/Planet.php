@@ -94,6 +94,10 @@ class Planet
     #[ORM\Column(name: 'resettlement_wait_ticks', type: 'integer', nullable: true)]
     private ?int $resettlementWaitTicks = null;
 
+    /** T-333: Umlaufbahn, 1 ist die innerste. Bestimmt den Weg zum Rand des Systems, NULL zählt als mittlere. */
+    #[ORM\Column(name: 'orbit', type: 'integer', nullable: true)]
+    private ?int $orbit = null;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\Column(type: PlanetIdType::NAME)]
@@ -147,6 +151,16 @@ class Planet
     public function getId(): PlanetId
     {
         return $this->id;
+    }
+
+    public function getOrbit(): ?int
+    {
+        return $this->orbit;
+    }
+
+    public function setOrbit(int $orbit): void
+    {
+        $this->orbit = $orbit;
     }
 
     public function getPlayer(): ?Player

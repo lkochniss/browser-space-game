@@ -9,16 +9,20 @@ use App\Tick\ValueObject\TickLength;
 /**
  * T-295: Dauer und Verbrauch eines Flugs. Start, Heimweg-Reserve und Vorschau rechnen damit.
  * T-300: Der Verbrauch zählt die Ticks ohne den Tempobonus der Effizienzforschung, sonst sparte sie doppelt.
+ * T-333: Ein Flug in ein anderes System hat mehrere Abschnitte.
  */
 final readonly class FlightPlan
 {
-    /** @param float $exactSeconds Dauer ohne Rundung: sonst wirkten zwei halbe Wege mal schneller, mal langsamer als ein ganzer (T-307) */
-    public function __construct(
-        public int $seconds,
-        public int $secondsWithoutEfficiency,
-        public int $consumptionPermille,
-        public float $exactSeconds,
-    ) {
+    public int $seconds;
+
+    /** Dauer ohne Rundung: sonst wirkten zwei halbe Wege mal schneller, mal langsamer als ein ganzer (T-307) */
+    public float $exactSeconds;
+
+    /** @param non-empty-list<FlightSegment> $segments */
+    public function __construct(public array $segments)
+    {
+        $this->seconds = array_sum(array_column($segments, 'seconds'));
+        $this->exactSeconds = array_sum(array_column($segments, 'exactSeconds'));
     }
 
     public function ticks(): int
@@ -26,10 +30,10 @@ final readonly class FlightPlan
         return TickLength::ticksFor($this->seconds);
     }
 
-    /** Verbrauch aus dem Tank je Wasser, Nahrung und Sauerstoff. */
+    /** Verbrauch aus dem Tank je Wasser, Nahrung und Sauerstoff, je Abschnitt aufgerundet. */
     public function supplies(): int
     {
-        return Drive::suppliesFor(TickLength::ticksFor($this->secondsWithoutEfficiency), $this->consumptionPermille);
+        return array_sum(array_map(static fn (FlightSegment $segment): int => $segment->supplies(), $this->segments));
     }
 
     /**

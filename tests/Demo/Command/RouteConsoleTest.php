@@ -55,13 +55,14 @@ final class RouteConsoleTest extends IntegrationTestCase
         $this->home = $this->player->getPlanets()->first();
         // Eigene Reihe weit weg von der Demo-Galaxie: Stopps bei 2 und 4, Ziel bei 6.
         $this->home->getSolarSystem()->placeAt(1000, 1000);
+        $this->home->setOrbit(4);
         $this->a = $this->planet(1002);
         $this->b = $this->planet(1004);
         $this->target = $this->planet(1006);
         $this->em->persist(PlayerResearch::generate($this->player, 'ftl_hyperdrive', 1));
         foreach ([$this->home, $this->a, $this->b] as $planet) {
             foreach (Ship::TANK_RESOURCES as $type) {
-                $planet->ensureResource($type)->setAmount($planet === $this->b ? 0 : 100);
+                $planet->ensureResource($type)->setAmount($planet === $this->b ? 0 : 130);
             }
         }
         $this->ship = new Ship(ShipId::generate(), ShipType::TRANSPORT_LARGE, 0);
@@ -84,12 +85,12 @@ final class RouteConsoleTest extends IntegrationTestCase
     {
         $output = $this->play(['Move Fleet', (string) $this->fleet->getId(), (string) $this->target->getId(), '', 'no', 'Quit']);
 
-        self::assertStringContainsString('Flight: 60 h 00 min, 240 ticks, uses 240 water, food and oxygen each per ship.', $output);
+        self::assertStringContainsString('Flight: 85 h 00 min, 342 ticks, uses 342 water, food and oxygen each per ship.', $output);
         self::assertStringContainsString(sprintf('Stopovers (2): %s, %s', $this->a->getId(), $this->b->getId()), $output);
         self::assertStringNotContainsString('[ERROR]', $output);
         self::assertTrue($this->fleet->isDocked());
         self::assertNull($this->fleet->getRouteDestination());
-        self::assertSame([0, 100], [$this->ship->getTankTicks(), $this->home->getResourceAmount(ResourceType::WATER)]);
+        self::assertSame([0, 130], [$this->ship->getTankTicks(), $this->home->getResourceAmount(ResourceType::WATER)]);
     }
 
     public function test_status_shows_the_current_leg_and_then_why_the_fleet_waits(): void
@@ -130,6 +131,31 @@ final class RouteConsoleTest extends IntegrationTestCase
         self::assertSame($this->home, $this->fleet->getTargetPlanet());
     }
 
+    /** T-333 */
+    public function test_the_console_flies_to_a_rim_and_back_and_names_the_segments(): void
+    {
+        $system = $this->a->getSolarSystem();
+        $fleetId = (string) $this->fleet->getId();
+
+        $output = $this->play(['Move Fleet', $fleetId, (string) $system->getId(), '', 'Status', 'Quit']);
+
+        self::assertStringNotContainsString('[ERROR]', $output);
+        self::assertStringContainsString(sprintf('to the rim of %s: 4 h 10 min, 17 water', $this->home->getSolarSystem()->getName()), $output);
+        self::assertStringContainsString(sprintf('jump to the rim of %s: 20 h 00 min, 80 water', $system->getName()), $output);
+        self::assertStringContainsString(sprintf('to the rim of %s', $system->getName()), $output);
+
+        $this->arriveLeg();
+        $output = $this->play(['Status', 'Disband Fleet', $fleetId, 'Abort Flight', $fleetId, 'Quit']);
+
+        self::assertStringContainsString(sprintf('at the rim of %s', $system->getName()), $output);
+        self::assertStringContainsString('fly to a planet before disbanding', $output);
+        self::assertStringContainsString(sprintf('fleet reaches %s', $this->a->getId()), $output);
+        // Die abgelehnte Auflösung hat den EntityManager geleert.
+        $this->fleet = $this->em->find(Fleet::class, $this->fleet->getId());
+        $this->arriveLeg();
+        self::assertTrue($this->fleet->getOriginPlanet()?->getId()->equals($this->a->getId()));
+    }
+
     public function test_the_colony_target_list_names_the_stopovers(): void
     {
         foreach (['water' => 3000, 'food' => 2600, 'oxygen' => 500, 'iron_ore' => 900, 'coal' => 100] as $resource => $amount) {
@@ -145,7 +171,7 @@ final class RouteConsoleTest extends IntegrationTestCase
 
         self::assertStringNotContainsString('[ERROR]', $output);
         self::assertMatchesRegularExpression(
-            sprintf('/%s \([^)]*\) — flight 34 h 17 min, 138 ticks, [^\[]*? via %s/', $free->getId(), $this->a->getId()),
+            sprintf('/%s \([^)]*\) — flight 48 h 34 min, 196 ticks, [^\[]*? via %s/', $free->getId(), $this->a->getId()),
             $output,
         );
         self::assertStringContainsString('first stopover reached', $output);
@@ -165,7 +191,7 @@ final class RouteConsoleTest extends IntegrationTestCase
 
         $output = $this->play(['Colonize Planet', (string) $colonyShip->getId(), 'none', (string) $free->getId(), 'Quit']);
 
-        $reason = sprintf('The stopover at planet %s \([^)]*\) cannot refuel the ship: missing 42 oxygen', $this->a->getId());
+        $reason = sprintf('The stopover at planet %s \([^)]*\) cannot refuel the ship: missing 78 oxygen', $this->a->getId());
         self::assertMatchesRegularExpression(
             sprintf('/%s \([^)]*\) — [^\[]*\[not possible: %s/', $free->getId(), $reason),
             $output,
@@ -182,11 +208,14 @@ final class RouteConsoleTest extends IntegrationTestCase
         foreach (['water' => 3000, 'food' => 2600, 'oxygen' => 500, 'iron_ore' => 900, 'coal' => 100] as $resource => $amount) {
             $this->home->ensureResource(ResourceType::from($resource))->setAmount($amount);
         }
+        foreach ([ResourceType::WATER, ResourceType::FOOD] as $type) {
+            $this->a->ensureResource($type)->setAmount(500);
+        }
         $this->a->ensureResource(ResourceType::OXYGEN)->setAmount(0);
         $free = $this->planet(1004, false);
         $colonyShip = new Ship(ShipId::generate(), ShipType::COLONY_SHIP, 0);
-        $escort = new Ship(ShipId::generate(), ShipType::TRANSPORT_SMALL, 0, cargoVolumeCapacity: 200);
-        $escort->loadResourceCargo(ResourceType::OXYGEN, 100);
+        $escort = new Ship(ShipId::generate(), ShipType::TRANSPORT_LARGE, 0, cargoVolumeCapacity: 200);
+        $escort->loadResourceCargo(ResourceType::OXYGEN, 150);
         foreach ([$colonyShip, $escort] as $ship) {
             $ship->setPlanet($this->home);
             $this->em->persist($ship);
@@ -196,7 +225,7 @@ final class RouteConsoleTest extends IntegrationTestCase
         $output = $this->play(['Colonize Planet', (string) $colonyShip->getId(), (string) $escort->getId(), (string) $free->getId(), 'Status', 'Quit']);
 
         self::assertStringNotContainsString('[ERROR]', $output);
-        self::assertStringContainsString('from the cargo of the transports: 84 oxygen', $output);
+        self::assertStringContainsString('from the cargo of the transports: 144 oxygen', $output);
         self::assertSame($colonyShip->getFleet(), $escort->getFleet());
         self::assertNotNull($escort->getFleet());
     }
@@ -237,6 +266,8 @@ final class RouteConsoleTest extends IntegrationTestCase
         $system = SolarSystem::generate(SolarSystemId::generate());
         $system->placeAt($x, 1000);
         $planet = Planet::generatePlanet(PlanetId::generate());
+        // Sonst würfelt der Spielstand die Umlaufbahn beim Laden aus (T-333).
+        $planet->setOrbit(4);
         $system->addPlanet($planet);
         if ($own) {
             $this->player->claimPlanet($planet);

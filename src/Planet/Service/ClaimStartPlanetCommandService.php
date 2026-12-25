@@ -23,6 +23,7 @@ use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceCategory;
 use App\Resource\ValueObject\ResourceType;
 use App\SolarSystem\Model\SolarSystem;
+use App\SolarSystem\Service\PlanetOrbitService;
 use App\SolarSystem\Service\SystemPlacementService;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use Doctrine\ORM\EntityManagerInterface;
@@ -78,6 +79,7 @@ class ClaimStartPlanetCommandService
         private readonly StockLedger $stock,
         private readonly HomeSystemPlanetService $homeSystemPlanets,
         private readonly SystemPlacementService $placement,
+        private readonly PlanetOrbitService $orbits,
     ) {
     }
 
@@ -137,6 +139,7 @@ class ClaimStartPlanetCommandService
         }
 
         $this->placement->place($startSystem, array_slice($systems, 1));
+        array_map($this->orbits->distribute(...), $systems);
         $this->generateWormholePairs($systems);
 
         return $systems;
