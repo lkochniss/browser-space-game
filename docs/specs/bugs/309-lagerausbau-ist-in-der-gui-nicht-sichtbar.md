@@ -64,9 +64,15 @@ None
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-25 · dev · pitfall · static fn-Closures in PlayerStatusService dürfen $this nicht nutzen; der Fehler zeigt sich erst zur Laufzeit.
+- 2026-12-25 · dev · fit · easy: ein Service, ein Template
+
 ## Progress Log
 
 - 2026-12-25 04:55 · created as Draft
 - 2026-12-25 07:17 · Draft → Ready · vom User bestätigt
 - 2026-12-25 07:18 · base 5d8473e
 - 2026-12-25 07:18 · Ready → In Progress · delivery started
+- 2026-12-25 07:21 · dev done: depot jobs with cancel in storage table; 1516 green

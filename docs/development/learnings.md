@@ -247,3 +247,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 324 | opus | tester | pitfall | frontend | Kopie des Worktrees ohne var/tailwind liefert auf jeder Web-Seite 500. |
 | 2026-12-25 | 324 | opus | qa | fit | frontend | right: viele Klassen |
 | 2026-12-25 | 324 | opus | qa | pitfall | frontend | RefusalTextTest erkennt neue werfende Dateien, nicht neue Web-Aufrufer: bei neuen Web-Aktionen NOT_IN_THE_WEB von Hand prüfen. |
+| 2026-12-25 | 309 | sonnet | dev | pitfall | frontend | static fn-Closures in PlayerStatusService dürfen $this nicht nutzen; der Fehler zeigt sich erst zur Laufzeit. |
+| 2026-12-25 | 309 | sonnet | dev | fit | frontend | easy: ein Service, ein Template |
