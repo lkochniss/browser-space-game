@@ -34,11 +34,11 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Der Heimatplanet hat 4 Bauplätze mehr als ein gleich großer anderer Planet mit gleichem HQ (Test, mit und ohne HQ-Bonus).
-- [ ] Das gilt für bestehende Spielstände ohne Neustart (Test: gespeicherter Heimatplanet).
-- [ ] Kolonien und fremde Planeten bleiben unverändert (Test).
-- [ ] Web und Konsole zeigen die neue Grenze (WebTest).
-- [ ] `buildings.md` und das Wiki nennen die Regel.
+- [x] Der Heimatplanet hat 4 Bauplätze mehr als ein gleich großer anderer Planet mit gleichem HQ (Test, mit und ohne HQ-Bonus).
+- [x] Das gilt für bestehende Spielstände ohne Neustart (Test: gespeicherter Heimatplanet).
+- [x] Kolonien und fremde Planeten bleiben unverändert (Test).
+- [x] Web und Konsole zeigen die neue Grenze (WebTest).
+- [x] `buildings.md` und das Wiki nennen die Regel.
 
 ## Manual Verification
 
@@ -62,7 +62,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -70,6 +70,7 @@ None
 - 2026-12-25 · dev · fit · right: zwei Dateien
 - 2026-12-25 · doc · fit · right: drei Seiten
 - 2026-12-25 · tester · fit · right: eine Regel
+- 2026-12-25 · qa · fit · right: eine Regel
 
 ## Progress Log
 
@@ -80,3 +81,5 @@ None
 - 2026-12-25 10:45 · dev done: +4 on home; display now shows the enforced cap incl. HQ bonus; 1566 green
 - 2026-12-25 10:47 · tests: AC1-4 mapped, AC5 docs; 1577 green
 - 2026-12-25 10:47 · In Progress → In QA
+- 2026-12-25 10:48 · In QA → In Acceptance · QA pass: 1577 green
+- 2026-12-25 10:48 · In Acceptance → Done · PO accepted
