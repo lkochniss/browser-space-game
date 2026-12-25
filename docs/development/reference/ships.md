@@ -305,9 +305,17 @@ bei Ankunft.
 `Ship.colonySupplies`, getrennt von Fracht und Tank, ohne Volumen-Grenze (`StockLedger::loadColonySupplies()`). Fehlt etwas,
 wirft die Aktion `InsufficientColonyProvisionsException`; Tankbedarf aus demselben Bestand ist mitgerechnet. Die Fracht an Bord
 zählt nicht:
-- **Vorräte** (T-227): Wasser und Nahrung für 96 Ticks. Je Rohstoff
-  `ceil(Bevölkerungslimit des Ziels × 0.1 × Verbrauchsfaktor des Planetentyps) × 96`, bei Limit 100 also
-  Wasser 480 bis 1536, Nahrung 960 bis 1536
+- **Vorräte** (T-227, T-320): Wasser und Nahrung für 192 Ticks (2 Tage). Je Rohstoff
+  `ceil(Bevölkerungslimit des Ziels × 0.1 × Verbrauchsfaktor des Planetentyps) × 192`, bei Limit 100 also
+  Wasser 960 bis 3072, Nahrung 1920 bis 3072. Der Abflugplanet zahlt alles, auch den zweiten Tag
+- **Lager zu klein** (T-320): Liegt die nötige Menge über dem ganzen Lager ihrer Art am Abflugplaneten
+  (`Planet::getStorageCapacityQuantity()`, ohne die Grenze des Spielers), lehnt die Aktion ab. Die Ablehnung trägt
+  dann `StorageTooSmall` je Rohstoff (Ziel, Bedarf, Fassungsvermögen). Mehr sammeln hilft nicht, nur ein Depot. Das gilt
+  auch für nahe Ziele, weil der Tank aus demselben Bestand kommt: Entfernte Ziele brauchen unter Umständen ein Depot,
+  selbst für erdähnliche Kolonien. Web und Konsole zeigen den Text aus `RefusalText`
+- **Ohne Besuch** (T-320): Ohne Besuch beginnt der Mangel auf Wüsten-, Ödland- und Vulkanplaneten nach 148 bis 160 Ticks
+  (37 bis 40 Stunden), auf den anderen Typen erst nach über 2 Tagen. Wer einmal am Tag hineinschaut, kommt rechtzeitig.
+  Ursache: Der Vorrat rechnet mit Limit 100, der HUB hebt es auf 200
 - **Baumaterial** (T-227): die Neubaukosten von HUB, Wasseraufbereiter und Agrarkuppel aus `BuildingCostConfig`
   (heute 250 Eisenerz, 25 Kohle). Die drei sind
   ohne Forschung baubar, belegen 3 Bauplätze und 3 Plätze der Bauschleife und binden 10 Einwohner (der HUB keine, T-285); der HUB
@@ -320,8 +328,9 @@ zählt nicht:
   Gasriese und Wüste muss der Spieler sie anheben
 
 **Ankunft** (`ColonyFlightService::arrive()`, gerufen von `FleetArrivalService`): Player.claimPlanet, Vorräte ins Lager,
-Besatzung und Passagiere ziehen von ihren Heimatplaneten um, Schiff und Flotte werden entfernt. Die Fracht wird nach den Vorräten
-ausgeladen (T-296, `StockLedger::unloadAllToPlanet()`). Was nicht ins Lager passt, verfällt mit dem Hinweis aus `pullOverflow()`, den Konsole und Web
+Besatzung und Passagiere ziehen von ihren Heimatplaneten um, Schiff und Flotte werden entfernt. Die Vorräte kommen ganz an, auch
+über die Lagergrenze hinaus (T-320, `StockLedger::unloadColonySupplies(ship, colony)`): Liegt das Lager danach darüber, pausiert
+dort die Produktion, bis es darunter fällt. Die Fracht wird nach den Vorräten ausgeladen (T-296, `StockLedger::unloadAllToPlanet()`). Was nicht ins Lager passt, verfällt mit dem Hinweis aus `pullOverflow()`, den Konsole und Web
 nach dem Vorspulen zeigen. Nach einer Umkehr bleibt die Fracht an Bord.
 
 **Umkehr:** Ist das Ziel bei Ankunft vergeben oder das Planeten-Limit erreicht, dreht das Schiff um (`RETURNING`) und ist nach
@@ -346,7 +355,7 @@ Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorr
 | `SalvageTargetNotInSystemException` | Ship ist nicht im POI-System |
 | `CargoCapacityExceededException` | Station-Storage Load > free units (T-015b/Station-Pfad) |
 | `ShipCargoOverflowException` | Ship-Volume-Cap überschritten (T-178) |
-| `InsufficientColonyProvisionsException` | Kolonisation: Abflugplanet hat zu wenig Wasser, Nahrung oder Baumaterial (T-227) |
+| `InsufficientColonyProvisionsException` | Kolonisation: Abflugplanet hat zu wenig Wasser, Nahrung oder Baumaterial (T-227); `tooSmall` nennt Rohstoffe, die das Lager gar nicht fasst (T-320, `StorageTooSmall`) |
 | `StopoverSuppliesMissingException` | Kolonieschiff-Start: an einem Stopp der schnellsten Route fehlt Tank oder Bestand, und keine andere versorgte Route existiert (T-317) |
 | `ColonyFlightAlreadyUnderwayException` | Ein eigenes Kolonieschiff fliegt schon zu diesem Planeten (T-294) |
 | `NoColonyFlightException` | Abbruch ohne eigenen Kolonieflug auf dem Hinweg (T-294) |
@@ -373,6 +382,7 @@ Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorr
 - `src/Fleet/Service/DriveService.php` (T-295 Antriebe eines Spielers)
 - `src/Ship/Repository/{ShipRepository,SalvagingShipRepository}.php`
 - `src/Ship/Exception/*.php`
+- `src/Planet/ValueObject/StorageTooSmall.php` (T-320, Kolonisation: Menge größer als das Lager der Art)
 
 ## Cross-Domain
 

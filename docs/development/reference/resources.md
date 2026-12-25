@@ -202,7 +202,7 @@ mit Namespace oder Alias) und Schreibzugriffe über SQL, DBAL, DQL und QueryBuil
 | `unloadAllToPlanet(ship, planet, now)` | Ganze Rohstoff-Fracht → Planet, Überschuss verfällt mit Hinweis (T-296) |
 | `grantTank(ship, level)` | Tank alter Spielstände ohne Bestand auffüllen, auch über seine Größe (T-295) |
 | `loadColonySupplies(from, ship, amounts)` | Planet → Kolonieschiff, füllt bis zu diesen Mengen auf, alles oder nichts (T-227, T-294) |
-| `unloadColonySupplies(ship, colony, now)` | Gründung: alles ins Lager, Überschuss verfällt |
+| `unloadColonySupplies(ship, colony)` | Gründung (T-294, T-320): alles ins Lager, auch über die Grenze der Lagerart hinaus, ohne Verfall. Kein `$now` |
 | `returnColonySupplies(ship, port, now)` | nach Umkehr: was nicht passt, bleibt an Bord |
 | `fillTank`, `drainTank` | Schiffstank füllen (Planet) und verbrauchen (T-287) |
 | `loadFrom…`, `unloadTo…`, `salvage` | Umladen zwischen Planet, Station, Feld und Schiff |
@@ -220,7 +220,7 @@ mit Namespace oder Alias) und Schreibzugriffe über SQL, DBAL, DQL und QueryBuil
   Vorkommen und Zutaten sinken nur um den genutzten Teil.
 - Bei der Verhüttung zählt der Platz mit, den Zutaten derselben Lagerart freigeben (z. B. Eisenbarren → Stahl).
   Verbrauchtes Erz schafft keinen Platz für Barren: ist das Lagerhaus voll, pausiert die Hütte.
-- Ein Bestand, der schon über der Grenze liegt (alte Spielstände), bleibt erhalten. Bis er darunter fällt,
+- Ein Bestand, der schon über der Grenze liegt (alte Spielstände, und seit T-320 auch die Vorräte einer Gründung), bleibt erhalten. Bis er darunter fällt,
   pausiert die Produktion dieser Lagerart und jede andere Gutschrift verfällt.
 - Trade-Routes entladen nur, was passt, der Rest bleibt an Bord ([trade.md](trade.md)).
 - Stationen lehnen das Entladen ab, wenn der Platz nicht reicht.
