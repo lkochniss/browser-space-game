@@ -1,0 +1,114 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Forschung · Browser Space Game{% endblock %}
+
+{% block body %}
+    <h1>Forschung</h1>
+
+    <section class="card space-y-2" data-queue>
+        <h2>Warteschlange</h2>
+        <p class="text-sm text-muted">Vorgemerkte Plätze: <span data-queue-used>{{ research.queue|length }}</span>/<span data-queue-cap>{{ research.queuePlaces }}</span>. Bezahlt wird erst beim Start, gestartet wird immer der erste Eintrag.</p>
+        {% if research.queue is not empty %}
+            <ol class="divide-y divide-line">
+                {% for entry in research.queue %}
+                    <li class="flex flex-wrap items-center justify-between gap-2 py-2" data-queue-entry="{{ entry.item.nodeSlug }}">
+                        <span>
+                            {{ loop.index }}. <span data-name>{{ entry.name }}</span>, Stufe <span data-level>{{ entry.item.targetLevel }}</span>
+                            {% if entry.item.blocker is not null %}
+                                <span class="block text-warning" data-blocker>wartet: {{ entry.item.blocker }}</span>
+                            {% endif %}
+                        </span>
+                        <form method="post" action="{{ path('research_unqueue', {entryId: entry.item.id}) }}" data-remove>
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <button type="submit" class="btn">Entfernen</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ol>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <div class="overflow-x-auto">
+            <table>
+                <caption class="text-left font-semibold">Forschungen</caption>
+                <thead>
+                    <tr><th scope="col">Name</th><th scope="col">Stufe</th><th scope="col">Kosten</th><th scope="col">Dauer</th><th scope="col">Zustand</th></tr>
+                </thead>
+                <tbody>
+                    {% for option in research.options %}
+                        {# Zuerst das sofort Startbare. Weicht die nächste vormerkbare Stufe ab, steht sie darunter. #}
+                        {% set plans = [] %}
+                        {% if option.start is not null and option.runningLevel is null %}
+                            {% set plans = [option.start] %}
+                        {% endif %}
+                        {% if option.queue is not null and (plans is empty or option.queue.targetLevel != option.start.targetLevel) %}
+                            {% set plans = plans|merge([option.queue]) %}
+                        {% endif %}
+                        <tr data-research="{{ option.slug }}" data-state="{{ option.getState() }}">
+                            <th scope="row">
+                                <span data-name>{{ option.name }}</span>
+                                <span class="block font-normal">{{ option.description }}</span>
+                            </th>
+                            <td data-level>{{ option.level }}</td>
+                            <td>
+                                {% for plan in plans %}
+                                    <p data-cost="{{ plan.targetLevel }}">
+                                        Stufe {{ plan.targetLevel }}:
+                                        {% for item in plan.resources %}{{ item.amount }} {{ item.resource.label }}{{ loop.last ? '' : ', ' }}{% endfor %}
+                                    </p>
+                                    {% for hint in plan.storageHints %}
+                                        <p class="text-warning" data-storage-hint>{{ hint }}</p>
+                                    {% endfor %}
+                                {% endfor %}
+                            </td>
+                            <td>
+                                {% for plan in plans %}
+                                    <p data-duration="{{ plan.targetLevel }}">{{ plan.durationLabel }}</p>
+                                {% endfor %}
+                            </td>
+                            <td class="space-y-1">
+                                {% if option.runningLevel is not null %}
+                                    <p data-running>Läuft: Stufe {{ option.runningLevel }},
+                                        {% if option.remainingLabel is same as('') %}
+                                            fertig beim nächsten Vorspulen
+                                        {% else %}
+                                            Restzeit: <span data-remaining>{{ option.remainingLabel }}</span>
+                                        {% endif %}
+                                    </p>
+                                {% endif %}
+                                {% if option.queuedLevels is not empty %}
+                                    <p data-queued>Vorgemerkt: Stufe {{ option.queuedLevels|join(', ') }}</p>
+                                {% endif %}
+                                {% if option.start is null %}
+                                    <p data-blocker>Höchste Stufe erreicht.</p>
+                                {% elseif option.runningLevel is null %}
+                                    {% if option.blocker is null %}
+                                        <p data-available>Möglich</p>
+                                    {% else %}
+                                        <p class="text-warning" data-blocker>Gesperrt: {{ option.blocker }}</p>
+                                    {% endif %}
+                                    <form method="post" action="{{ path('research_start') }}" data-start>
+                                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                        <input type="hidden" name="node" value="{{ option.slug }}">
+                                        <button type="submit" class="btn" {{ option.blocker is not null ? 'disabled' }}>Forschen</button>
+                                    </form>
+                                {% endif %}
+                                {% if option.queue is not null %}
+                                    {% if option.queueBlocker is not null %}
+                                        <p class="text-warning" data-queue-blocker>{{ option.queueBlocker }}</p>
+                                    {% endif %}
+                                    <form method="post" action="{{ path('research_queue') }}" data-enqueue>
+                                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                        <input type="hidden" name="node" value="{{ option.slug }}">
+                                        <button type="submit" class="btn" {{ option.queueBlocker is not null ? 'disabled' }}>Vormerken</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

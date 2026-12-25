@@ -89,7 +89,9 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
 - Die Startseite ruft `DemoSession::getOrCreatePlayer()` auf: fehlt der Spielstand, wird er wie bei der
   Konsole angelegt (Demo-Buff inklusive). Es gilt der [Schutz des Spielstands](#aufbau-und-schutz-des-spielstands-t-250).
 - Die Uhr ist die gespeicherte Weltuhr (echte Zeit plus Offset, T-199), dieselbe wie in der Konsole.
-- Weitere Aktionen (Abriss, Lagergrenzen, Forschung) sind im Web noch nicht gebaut. Die Regeln für
+- Alle Seiten haben eine gemeinsame Navigation (`templates/_nav.html.twig`, eingebunden im Layout). Sie
+  nennt nur gebaute Seiten: Status und [Forschung](#web-forschung-t-314).
+- Weitere Aktionen (Abriss, Lagergrenzen) sind im Web noch nicht gebaut. Die Regeln für
   den Aufbau der Seiten stehen in der [Frontend-Guideline](../frontend-guideline.md).
 
 ## Web-Aktionen (T-200)
@@ -124,6 +126,25 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
 - Fehler wie bei den Bau-Aktionen: `DiscardChanges`, `DomainException` als Meldung. Die Uhr bleibt vorgestellt,
   wenn erst ein Tick scheitert, fertige Ticks bleiben gespeichert.
 - Tests: `tests/Controller/TimeActionTest.php`.
+
+## Web: Forschung (T-314)
+
+| Route | Name | Command |
+|-------|------|---------|
+| `GET /research` | `research` | liest `ResearchOptionService` (`ResearchOverview`) |
+| `POST /research/start` (`node`) | `research_start` | `StartResearchCommand` |
+| `POST /research/queue` (`node`) | `research_queue` | `QueueResearchCommand` |
+| `POST /research/queue/{entryId}/remove` | `research_unqueue` | `RemoveQueuedResearchCommand` |
+
+- Je Forschung: Name, erforschte Stufe, Kosten und Dauer je Zielstufe, Zustand (`data-state`: `running`,
+  `queued`, `max`, `locked`, `available`). Darüber die [Warteschlange](research.md#warteschlange-t-303) mit
+  dem Grund, warum der erste Eintrag wartet.
+- Sperrgrund ist die Meldung aus `StartResearchCommandService::findBlocker()`. Läuft eine Forschung, sind
+  deshalb alle anderen für "Forschen" gesperrt, "Vormerken" bleibt möglich.
+- Keine Laborauswahl: gerechnet und gestartet wird mit dem stärksten Labor ohne Booster. Die Konsole lässt
+  Hauptlabor und Booster wählen.
+- CSRF sonst 403, ohne Spielstand 404, unbekannte Forschung 400. Danach Redirect 303 auf `/research`,
+  Ablehnungen als Fehlermeldung (bei fehlenden Rohstoffen mit Lagerplatz-Hinweis).
 
 ## Demo-Buff (T-082b + T-082e)
 
