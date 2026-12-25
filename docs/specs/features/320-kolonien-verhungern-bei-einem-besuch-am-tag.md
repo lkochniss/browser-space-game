@@ -43,12 +43,12 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Vorschau und Start verlangen Wasser und Nahrung für 192 Ticks (bisherige Formel, doppelte Dauer) und ziehen sie vom Abflugplaneten ab (Test, Erdähnlich und Wüste).
-- [ ] Bei der Ankunft geht davon nichts verloren, auch wenn die Lagergrenze der neuen Kolonie kleiner ist (Test).
-- [ ] Abbruch gibt die Vorräte wie bisher zurück, ohne Verlust gegenüber heute (Test).
-- [ ] Kann der Abflugplanet die Menge gar nicht lagern, sagt die Ablehnung in Web und Konsole, dass das Lager zu klein ist (Test).
-- [ ] Eine Heimatkolonie, die bei Ankunft HUB, Wasseraufbereiter und Agrarkuppel baut und 144 Ticks (1,5 Tage) nicht besucht wird, hat keinen Wasser- oder Nahrungsmangel (Test je Planetentyp).
-- [ ] Der 7-Tage-Test bleibt grün; `ships.md` und Wiki nennen 2 Tage.
+- [x] Vorschau und Start verlangen Wasser und Nahrung für 192 Ticks (bisherige Formel, doppelte Dauer) und ziehen sie vom Abflugplaneten ab (Test, Erdähnlich und Wüste).
+- [x] Bei der Ankunft geht davon nichts verloren, auch wenn die Lagergrenze der neuen Kolonie kleiner ist (Test).
+- [x] Abbruch gibt die Vorräte wie bisher zurück, ohne Verlust gegenüber heute (Test).
+- [x] Kann der Abflugplanet die Menge gar nicht lagern, sagt die Ablehnung in Web und Konsole, dass das Lager zu klein ist (Test).
+- [x] Eine Heimatkolonie, die bei Ankunft HUB, Wasseraufbereiter und Agrarkuppel baut und 144 Ticks (1,5 Tage) nicht besucht wird, hat keinen Wasser- oder Nahrungsmangel (Test je Planetentyp).
+- [x] Der 7-Tage-Test bleibt grün; `ships.md` und Wiki nennen 2 Tage.
 
 ## Manual Verification
 
@@ -72,7 +72,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -80,6 +80,8 @@ None
 - 2026-12-25 · dev · fit · hard: AC im Konflikt mit der Formel, Simulationen
 - 2026-12-25 · doc · fit · right: drei Seiten
 - 2026-12-25 · tester · fit · right: 21 Fälle
+- 2026-12-25 · qa · fit · right: Simulationen
+- 2026-12-25 · qa · gap · Ticket akzeptiert 'erst größeres Lager', nennt aber keine Wartezeit: Wüste braucht ab Schiffsauftrag rund 2,3 Tage (220 Ticks), Vulkan 105.
 
 ## Progress Log
 
@@ -90,3 +92,5 @@ None
 - 2026-12-25 11:00 · dev done: 192 ticks; 1577 green; AC5 open: barren t156, volcanic t160, desert t148 first shortage; asking user
 - 2026-12-25 11:20 · tests: AC1-6 mapped; 1606 green; desert from home needs 2 depot levels water and 2 cold storage
 - 2026-12-25 11:20 · In Progress → In QA
+- 2026-12-25 11:25 · In QA → In Acceptance · QA pass: 1606 green
+- 2026-12-25 11:25 · In Acceptance → Done · PO accepted
