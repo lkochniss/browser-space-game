@@ -182,6 +182,7 @@ vorbereiten und starten, Flotten auflösen. Alles über dieselben Commands wie d
 | `POST /fleets/{fleetId}/move` (`target`, `full_tank`) | `fleet_move` | `MoveFleetCommand` |
 | `POST /fleets/{fleetId}/abort` | `fleet_abort` | `AbortFlightCommand` |
 | `POST /fleets/{fleetId}/disband` | `fleet_disband` | `DisbandFleetCommand` |
+| `POST /ships/{shipId}/cargo` (`resource`, `amount`, `action` = `load` / `unload`) | `ship_cargo` | `LoadCargoCommand` bzw. `UnloadCargoCommand` (T-327) |
 
 - Die Seite zeigt Flotten, dann je eigenem Planeten die Schiffe und Bauoptionen, zuletzt die Schiffe außerhalb eigener Planeten.
   Kolonieflüge stehen als Flotte mit Hinweis auf die Kolonie. Abgebrochen werden sie auf der
@@ -194,6 +195,17 @@ vorbereiten und starten, Flotten auflösen. Alles über dieselben Commands wie d
   außerhalb eigener Planeten. Fremde oder unbekannte IDs ergeben 404.
 - CSRF: ändernde Routen mit Feld `_token` (sonst 403), die Vorschau braucht keines. Ohne Spielstand 404.
   Redirect 303 auf `/fleets`, Ablehnungen als Fehlermeldung, danach verwirft `DiscardChanges` alles Ungespeicherte.
+
+**Laden und Entladen (T-327):**
+- Auf jedem eigenen Planeten klappt die Box "Laden und entladen" auf. Sie listet je Schiff am Planeten (ohne Schiffe im Bau)
+  Frei-Platz in m³ und die Rohstoffe, die Schiff oder Planet haben. Formular: Rohstoff, Menge (ganze Zahl ab 1), Knöpfe Laden und Entladen.
+- Nur Rohstoffe. Bevölkerung gibt es nur in der Konsole. Schiffe im Flug und Schiffe im Bau bekommen keine Auswahl.
+- Fehler: 404 für fremde oder unbekannte Schiffe, Schiffe an Stationen und Schiffe auf fremden Planeten. 400 für unbekannten
+  Rohstoff, ungültige Menge oder unbekannte Aktion.
+- Ablehnungen des Commands (zu wenig an Bord, Laderaum voll, Schiff im Flug oder im Bau) ändern nichts. Redirect 303 auf `/fleets`
+  mit Fehlermeldung.
+- Entladen prüft das Web vorher: passt die Menge nicht in das Lager des Planeten, lehnt es mit `PlanetStorageFullException` ab
+  (`FleetController::assertFitsStorage()`). Die Konsole lässt den Überschuss verfallen (`pullOverflow()`). Im Web verfällt also nichts.
 
 ## Web: Galaxie (T-316)
 

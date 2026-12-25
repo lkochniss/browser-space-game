@@ -3,3 +3,5 @@ Transportschiffe sind [[Raumschiff]]e, die in der Lage sind  [[Bevölkerung]], [
 Der kleine Transporter kostet 80 [[Eisenbarren]], fasst 200 m³ und hat eine Reichweite von 96 [[Tick]]s, der mittlere 144, der große 192. Mit [[Warp Antrieb]] und [[Sprungantrieb]] wird sie größer. Die Vorräte für den Flug liegen im Tank und nehmen keinen Frachtraum weg, siehe [[Raumschiff]].
 
 Beim Entladen auf einem Planeten verfallen Rohstoffe, die nicht mehr ins Lager passen. Vorher also den freien Platz prüfen. Passagiere ohne Platz bleiben dagegen an Bord, siehe [[Bevölkerung]].
+
+Im Web lädt und entlädt man Rohstoffe auf der Seite Schiffe unter „Laden und entladen“, bei dem Planeten, auf dem das Schiff steht. Die Seite zeigt den freien Platz in m³. Passt eine Entladung nicht ins Lager, lehnt das Web sie ab, statt Rohstoffe verfallen zu lassen. Während des Flugs lässt sich nichts laden oder entladen. Bevölkerung geht nur in der Konsole.

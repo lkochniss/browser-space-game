@@ -252,6 +252,9 @@ Mk II = Base × 1.5, Mk III = Base × 2.25 (analog T-102 Stats-Scaling).
 - `LoadCargoCommand` / `UnloadCargoCommand` akzeptieren **jede** Ship-ID
   (kein Transport-Filter mehr — Combat-Schiffe können Salvage/Munition tragen)
 - Volume-Cap-Check via `Ship::canAddResource(type, qty)` bzw. `canAddPop(qty)`
+- Web (T-327): Rohstoffe laden und entladen auf der Seite [Schiffe](demo.md#web-schiffe-und-flotten-t-315), Route
+  `POST /ships/{shipId}/cargo` mit denselben Commands. Bevölkerung nur über die Konsole. Während des Flugs geht nichts
+  (`ShipNotDockedException`), und im Web wird Entladen abgelehnt, bevor etwas verfällt
 
 **Entladen auf einem Planeten (T-213):**
 - Rohstoffe: Was nicht ins Lager passt, verfällt ([resources.md](resources.md#bestandsänderungen-t-213))
@@ -356,11 +359,13 @@ Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorr
 |-----------|---------|
 | `MissingShipyardException` | Kein wirksamer SHIPYARD auf Planet (Neubau zählt nicht, Ausbau schon) |
 | `NotASalvageShipException` | Salvage-Action mit non-SALVAGE-Ship |
-| `NotATransportShipException` | Cargo-Action mit non-Transport-Ship |
+| `NotATransportShipException` | Wird nirgends geworfen. Seit T-178 gibt es keinen Transport-Filter mehr, die Klasse ist nur noch definiert |
 | `InvalidSalvageTargetException` | POI ist kein SalvageableField oder leer |
 | `SalvageTargetNotInSystemException` | Ship ist nicht im POI-System |
 | `CargoCapacityExceededException` | Station-Storage Load > free units (T-015b/Station-Pfad) |
 | `ShipCargoOverflowException` | Ship-Volume-Cap überschritten (T-178) |
+| `InsufficientCargoException` | Entladen: Rohstoff oder Bevölkerung an Bord reicht nicht (`UnloadCargoCommandService`) |
+| `PlanetStorageFullException` | Entladen im Web: Menge passt nicht ins Lager des Planeten, wird vorab abgelehnt (T-327, `FleetController::assertFitsStorage()`) |
 | `InsufficientColonyProvisionsException` | Kolonisation: Abflugplanet hat zu wenig Wasser, Nahrung oder Baumaterial (T-227); `tooSmall` nennt Rohstoffe, die das Lager gar nicht fasst (T-320, `StorageTooSmall`) |
 | `StopoverSuppliesMissingException` | Kolonieschiff-Start: an einem Stopp der schnellsten Route fehlt Tank oder Bestand, und keine andere versorgte Route existiert (T-317) |
 | `ColonyFlightAlreadyUnderwayException` | Ein eigenes Kolonieschiff fliegt schon zu diesem Planeten (T-294) |
