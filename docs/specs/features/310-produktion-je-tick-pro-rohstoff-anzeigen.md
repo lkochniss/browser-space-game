@@ -68,6 +68,7 @@ None
 
 - 2026-12-25 · dev · pitfall · Simulationen auf Kopien müssen StockLedger::trial() nutzen, sonst entstehen falsche Überlauf-Hinweise; der Kürzungsgrund muss beim Buchen erfasst werden, nicht am Endbestand.
 - 2026-12-25 · dev · fit · hard: Kopien, gemeinsamer Ledger, Tickzeit
+- 2026-12-25 · doc · fit · right: drei Seiten
 
 ## Progress Log
 
