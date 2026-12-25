@@ -89,6 +89,11 @@ Ein System mit innerem und äußerem Planeten
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-25 · dev · pitfall · Doctrine macht aus Spalte hinzufügen plus Spalte löschen ein RENAME: Drop in eigene Migration. Längere Flüge treffen auch Lagergröße (Kolonievorrat plus Tank aus demselben Lager).
+- 2026-12-25 · dev · fit · hard: Routen, Vorräte, Abbruch, Handel, Spielstände, Web, Konsole
+
 ## Progress Log
 
 - 2026-12-25 12:00 · created as Draft
@@ -98,3 +103,4 @@ Ein System mit innerem und äußerem Planeten
 - 2026-12-25 12:48 · Hinweis aus 328: Rechnung nur in FleetSupplies (refuel(..)->fly(n)->missing(); stock [] = kein Tanken am Rand). Flotte darf am Rand nicht festsetzbar sein (Auflösen am Rand verhindern, siehe 335).
 - 2026-12-25 12:49 · base 451d02c
 - 2026-12-25 12:49 · Ready → In Progress · delivery started
+- 2026-12-25 13:20 · dev done: segments, rim as halt, colony tank 120; 1674 green; open: 2-step colony needs more than basic storage
