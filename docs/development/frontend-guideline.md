@@ -80,6 +80,22 @@ nutzt, merkt er nicht: dann den Eintrag entfernen und den Text ergänzen.
 - Controller lassen sich ohne installierte Pakete nur mit einem Resolve-Hook importieren, der
   `@hotwired/stimulus` ersetzt (`tests/js/countdown-controller.test.mjs`). Logik auslagern (siehe oben).
 
+## Gemerkter Zustand
+
+Der Stimulus-Controller `remember` (am `<main>` im Layout, `assets/controllers/remember_controller.js`, Logik in
+`assets/remember.js`) merkt offene Aufklapp-Bereiche und das Ladeformular im `sessionStorage`, je Seite. Das
+ist Komfort im Browser und kein Spielzustand: der Server kennt es nicht, Speichern im Spielstand ist verworfen.
+
+| Was | Regel |
+|-----|-------|
+| Neues `<details>` | Braucht eine stabile, eindeutige `id`, z. B. `cargo-{{ planet.id }}` oder `build-{{ planet.id }}`. Ohne `id` wird der Zustand nicht gemerkt. |
+| Schlüssel | `bsg:<Seitenpfad>:open:<id>`. Zwei Bereiche mit gleicher `id` auf einer Seite teilen sich einen Zustand. |
+| Ladeformular | `form[data-cargo-form]` mit `select[name="resource"]` und den Knöpfen `button[name="action"]`. Gemerkt werden Ware und letzte Aktion. |
+| Wiederhergestellte Ware | Wird mit `defaultSelected` gesetzt, nicht nur mit `value`. Sonst gilt sie als Eingabe des Nutzers, `isFormBusy()` blockt den Countdown-Reload dauerhaft. |
+| Enter im Mengenfeld (`name="amount"`) | Sendet mit dem Knopf der letzten Aktion (`data-last-action`, markiert per `aria-description`). Ohne gemerkte Aktion bleibt das Standardverhalten: erster Knopf, also "Laden". |
+| `toggle` steigt nicht auf | Der Listener hängt in der Capture-Phase. Sonst wird kein Aufklappen gemerkt. |
+| Kein Speicher (gesperrt, voll) | Die Seite verhält sich wie ohne Merken. Der Zugriff auf `window.sessionStorage` kann werfen, deshalb läuft er über `createMemory()` mit try/catch. |
+
 ## Styling und Zugänglichkeit
 
 - Farben nur als Tokens (Tailwind `@theme` in `assets/styles/app.css`: `space`, `panel`, `line`, `ink`,
