@@ -38,10 +38,10 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Das Kolonieschiff kostet 150 Eisenbarren; Web und Konsole zeigen das (Test).
-- [ ] Bau mit 150 gelingt, mit 149 nicht und ändert dann nichts (Test).
-- [ ] Ein Spiellauf vom echten Start (ein Blick je Tick) wartet ab fertiger Raumwerft höchstens 48 Ticks bis zum Baubeginn des Kolonieschiffs (Integrationstest; wird das verfehlt, Messwert berichten).
-- [ ] `ships.md` und Wiki nennen den neuen Preis.
+- [x] Das Kolonieschiff kostet 150 Eisenbarren; Web und Konsole zeigen das (Test).
+- [x] Bau mit 150 gelingt, mit 149 nicht und ändert dann nichts (Test).
+- [x] Ein Spiellauf vom echten Start (ein Blick je Tick) wartet ab fertiger Raumwerft höchstens 48 Ticks bis zum Baubeginn des Kolonieschiffs (Integrationstest; wird das verfehlt, Messwert berichten).
+- [x] `ships.md` und Wiki nennen den neuen Preis.
 
 ## Manual Verification
 
@@ -65,7 +65,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -73,6 +73,7 @@ None
 - 2026-12-25 · dev · fit · right: Messung
 - 2026-12-25 · doc · fit · easy: drei Sätze
 - 2026-12-25 · tester · fit · right: Mutation geprüft
+- 2026-12-25 · qa · fit · easy: ein Wert
 
 ## Progress Log
 
@@ -83,3 +84,5 @@ None
 - 2026-12-25 11:35 · dev done: 150 bars; wait after shipyard 22->0 (ship first), 178->148 (research first, 130 research)
 - 2026-12-25 11:37 · tests: AC1-3 mapped (AC3 also passes at old price), AC4 docs; 1611 green
 - 2026-12-25 11:37 · In Progress → In QA
+- 2026-12-25 11:39 · In QA → In Acceptance · QA pass: 1611 green
+- 2026-12-25 11:39 · In Acceptance → Done · PO accepted
