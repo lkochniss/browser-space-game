@@ -273,3 +273,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 313 | opus | qa | pitfall | building | Code mit eigenem Commit vor einer Aktion muss StockLedger::keepOverflow() rufen, sonst schluckt die Ablehnung die Verlustmeldung. Race-Tests nur mit Lesern beweisen nichts: ein Prozess muss auch ausgeben. |
 | 2026-12-25 | 319 | sonnet | dev | pitfall | planet | Die Anzeige nutzte den Basis-Slot-Cap ohne HQ-Bonus, die Bauprüfung den effektiven: Anzeige und Prüfung aus derselben Methode. |
 | 2026-12-25 | 319 | sonnet | dev | fit | planet | right: zwei Dateien |
+| 2026-12-25 | 319 | sonnet | doc | fit | planet | right: drei Seiten |

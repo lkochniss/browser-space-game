@@ -68,6 +68,7 @@ None
 
 - 2026-12-25 · dev · pitfall · Die Anzeige nutzte den Basis-Slot-Cap ohne HQ-Bonus, die Bauprüfung den effektiven: Anzeige und Prüfung aus derselben Methode.
 - 2026-12-25 · dev · fit · right: zwei Dateien
+- 2026-12-25 · doc · fit · right: drei Seiten
 
 ## Progress Log
 
