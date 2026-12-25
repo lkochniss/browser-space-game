@@ -269,3 +269,4 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [328-begleitschiffe-versorgen-die-flotte.md](328-begleitschiffe-versorgen-die-flotte.md) | Feature | None | None | Ready | None | Transporter in der Flotte versorgen die anderen Schiffe unterwegs aus ihrer Fracht. |
 | [329-kleiner-transporter-billiger-und-groesser.md](329-kleiner-transporter-billiger-und-groesser.md) | Feature | None | None | Ready | None | Kleiner Transporter: 80 Eisenbarren, 200 m³ Laderaum, Reichweite 96. |
 | [330-feste-spielszenarien-fuers-kolonie-huepfen.md](330-feste-spielszenarien-fuers-kolonie-huepfen.md) | Feature | None | None | Blocked | 328 | Wiederholbare Szenarien: Hüpfen mit Zwischenstopps, mit Transporter-Begleitung, manuell mit Nachtanken. |
+| [331-raumhafen-und-verlust-beim-entladen.md](331-raumhafen-und-verlust-beim-entladen.md) | Feature | None | None | Ready | None | Ohne Raumhafen lassen sich nur Grundstoffe entladen, 20 % gehen beim Eintritt verloren. |
