@@ -191,6 +191,31 @@ final class GalaxyPageTest extends WebTestCase
         self::assertSame($this->farId, (string) $this->onlyFleet()->getRouteDestination()?->getId());
     }
 
+    public function test_a_stop_without_supplies_is_refused_in_preview_and_on_start(): void
+    {
+        $stop = $this->addPlanet($this->nearSystemId, $this->player());
+        $this->supply($stop);
+        // 27 Rest im Tank und 41 reichen für die 69 der zweiten Etappe nicht.
+        $this->planet($stop)->ensureResource(ResourceType::OXYGEN)->setAmount(41);
+        $this->em()->flush();
+        $ship = $this->addColonyShip();
+        $message = 'cannot refuel the ship: missing 1 oxygen';
+        $token = $this->token();
+        $before = $this->snapshot();
+
+        $crawler = $this->preview($ship, $this->farId);
+
+        $refusal = $crawler->filter('[data-refusal]')->text();
+        self::assertStringContainsString($message, $refusal);
+        self::assertStringContainsString($stop, $refusal);
+        self::assertCount(0, $crawler->filter('[data-confirm], [data-duration]'));
+        self::assertSame($before, $this->snapshot());
+
+        $this->client->request('POST', '/galaxy/colonize', ['_token' => $token, 'ship' => $ship, 'target' => $this->farId]);
+
+        $this->assertRefused($message, $before);
+    }
+
     // --- AC3 ---------------------------------------------------------------
 
     public function test_a_running_colony_flight_shows_the_remaining_time_and_a_normal_fleet_is_not_listed(): void

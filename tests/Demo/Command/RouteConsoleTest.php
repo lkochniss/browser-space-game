@@ -150,6 +150,31 @@ final class RouteConsoleTest extends IntegrationTestCase
         self::assertStringContainsString('first stopover reached', $output);
     }
 
+    public function test_a_colony_target_behind_a_dry_stop_is_marked_and_refused_with_the_same_reason(): void
+    {
+        foreach (['water' => 2000, 'food' => 1600, 'oxygen' => 500, 'iron_ore' => 900, 'coal' => 100] as $resource => $amount) {
+            $this->home->ensureResource(ResourceType::from($resource))->setAmount($amount);
+        }
+        $this->a->ensureResource(ResourceType::OXYGEN)->setAmount(0);
+        $free = $this->planet(1004, false);
+        $colonyShip = new Ship(ShipId::generate(), ShipType::COLONY_SHIP, 0);
+        $colonyShip->setPlanet($this->home);
+        $this->em->persist($colonyShip);
+        $this->em->flush();
+
+        $output = $this->play(['Colonize Planet', (string) $colonyShip->getId(), (string) $free->getId(), 'Quit']);
+
+        $reason = sprintf('The stopover at planet %s \([^)]*\) cannot refuel the ship: missing 42 oxygen', $this->a->getId());
+        self::assertMatchesRegularExpression(
+            sprintf('/%s \([^)]*\) — [^\[]*\[not possible: %s/', $free->getId(), $reason),
+            $output,
+        );
+        self::assertMatchesRegularExpression(sprintf('/\[ERROR\] Error: %s/', $reason), $output);
+        self::assertNull($colonyShip->getFleet());
+        self::assertSame($this->home, $colonyShip->getPlanet());
+        self::assertSame(500, $this->home->getResourceAmount(ResourceType::OXYGEN));
+    }
+
     private function arriveLeg(): void
     {
         $this->clock->reset($this->fleet->getArrivedAt());

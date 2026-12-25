@@ -685,6 +685,134 @@ final class FlightRouteTest extends IntegrationTestCase
         self::assertSame($this->player, $target->getPlayer());
     }
 
+    public function test_the_refusal_names_every_resource_the_stop_lacks_with_its_amount(): void
+    {
+        $a = $this->planet(2, $this->player);
+        $this->supply($a);
+        // Je 27 bleiben im Tank, 69 braucht die Etappe: es fehlen 42 minus Bestand.
+        $this->set($a, ResourceType::WATER, 0);
+        $this->set($a, ResourceType::FOOD, 10);
+        $this->set($a, ResourceType::OXYGEN, 41);
+        $target = $this->planet(4);
+        $ship = $this->ship(ShipType::COLONY_SHIP);
+
+        try {
+            $this->colonize($ship, $target);
+            self::fail('Stopp ohne Vorrat');
+        } catch (StopoverSuppliesMissingException $e) {
+            self::assertEquals(['water' => 42, 'food' => 32, 'oxygen' => 1], $e->missing);
+            foreach (['42 water', '32 food', '1 oxygen'] as $part) {
+                self::assertStringContainsString($part, $e->getMessage());
+            }
+        }
+    }
+
+    /**
+     * Wasser daheim nur für Vorräte und erste Etappe: die Vorräte dürfen nicht in den Tank, er kommt leer am Stopp an und
+     * braucht dort 69 statt 42.
+     */
+    public function test_provisions_at_home_do_not_count_as_tank_water(): void
+    {
+        $a = $this->planet(2, $this->player);
+        $this->supply($a);
+        $target = $this->planet(4);
+        $ship = $this->ship(ShipType::COLONY_SHIP);
+        $colonize = self::getContainer()->get(ColonizePlanetCommandService::class);
+        $provisions = $colonize->preview($ship->getId(), $target->getId())->provisions['water'];
+        $this->set($this->home, ResourceType::WATER, $provisions + 69);
+        $this->set($a, ResourceType::WATER, 68);
+
+        try {
+            $this->colonize($ship, $target);
+            self::fail('Am Stopp fehlt ein Wasser');
+        } catch (StopoverSuppliesMissingException $e) {
+            self::assertSame(['water' => 1], $e->missing);
+        }
+
+        $this->set($a, ResourceType::WATER, 69);
+        $fleet = $this->colonize($ship, $target);
+        self::assertSame(0, $this->home->getResourceAmount(ResourceType::WATER));
+        $this->arriveLeg($fleet);
+        self::assertTrue($fleet->isInTransit());
+    }
+
+    /** A gibt 42, B gibt 69 Sauerstoff: genau genug. Mit 68 in B wird abgelehnt und B genannt. */
+    public function test_with_just_enough_at_both_stops_the_colony_ship_arrives_without_waiting(): void
+    {
+        $a = $this->planet(2, $this->player);
+        $b = $this->planet(4, $this->player);
+        $this->supply($a);
+        $this->supply($b);
+        $this->set($a, ResourceType::OXYGEN, 42);
+        $this->set($b, ResourceType::OXYGEN, 68);
+        $target = $this->planet(6);
+        $ship = $this->ship(ShipType::COLONY_SHIP);
+        try {
+            $this->colonize($ship, $target);
+            self::fail('Am zweiten Stopp fehlt ein Sauerstoff');
+        } catch (StopoverSuppliesMissingException $e) {
+            self::assertSame([$b, ['oxygen' => 1]], [$e->planet, $e->missing]);
+        }
+
+        $this->set($b, ResourceType::OXYGEN, 69);
+        $fleet = $this->colonize($ship, $target);
+        foreach ([$a, $b, $target] as $i => $halt) {
+            self::assertSame([$halt, $target, $i + 1, 3], $this->legState($fleet));
+            self::assertTrue($fleet->isInTransit());
+            $arrival = $fleet->getArrivedAt();
+            $this->arriveLeg($fleet);
+            if ($halt !== $target) {
+                self::assertEquals($arrival, $fleet->getDepartedAt(), 'ohne Warten weiter');
+            }
+        }
+        self::assertSame($this->player, $target->getPlayer());
+    }
+
+    /**
+     * Schnell über A und B (2+2+1 Schritte), langsamer über A und C (2+2+2). B wird geleert, während das Schiff nach A
+     * fliegt: ab A nimmt es C.
+     */
+    public function test_a_stop_emptied_in_flight_is_bypassed_over_another_supplied_route(): void
+    {
+        $a = $this->planet(2, $this->player);
+        $b = $this->planet(4, $this->player);
+        $c = $this->planet(3, $this->player, 2);
+        foreach ([$a, $b, $c] as $planet) {
+            $this->supply($planet);
+        }
+        $target = $this->planet(5);
+        $fleet = $this->colonize($this->ship(ShipType::COLONY_SHIP), $target);
+        self::assertSame([$a, $target, 1, 3], $this->legState($fleet));
+        $this->tankStock($b, 0);
+
+        foreach ([[$c, 2], [$target, 3]] as [$halt, $number]) {
+            $this->arriveLeg($fleet);
+            self::assertSame([$halt, $target, $number, 3], $this->legState($fleet));
+            self::assertTrue($fleet->isInTransit());
+        }
+        $this->arriveLeg($fleet);
+        self::assertSame($this->player, $target->getPlayer());
+    }
+
+    public function test_a_normal_fleet_over_a_stop_without_supplies_still_starts_and_waits_there(): void
+    {
+        $a = $this->planet(2, $this->player);
+        $this->supply($a);
+        $this->set($a, ResourceType::OXYGEN, 0);
+        $this->set($this->home, ResourceType::OXYGEN, 100);
+        $target = $this->planet(4, $this->player);
+        $ship = $this->ship(ShipType::TRANSPORT_LARGE);
+        $fleet = $this->fleet($ship);
+        self::assertSame([$a], $this->preview($fleet, $target)->stops());
+
+        $this->move($fleet, $target);
+        $this->arriveLeg($fleet);
+
+        self::assertTrue($fleet->isWaitingAtStopover());
+        self::assertSame($a, $ship->getPlanet());
+        self::assertStringContainsString('oxygen', (string) $this->reason($fleet));
+    }
+
     // --- Helfer -------------------------------------------------------------------------------
 
     /** @return array{Planet, Planet, Planet} zwei versorgte Stopps und ein eigenes Ziel, je 2 Schritte */
