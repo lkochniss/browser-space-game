@@ -106,8 +106,8 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
   weil `symfony/security-csrf` wegen Sicherheitsmeldungen zu `security-core` nicht installiert werden kann.
   Jedes neue ändernde Formular nutzt ihn.
 - Ein Planet, der nicht dem Demo-Spieler gehört, ergibt 404. Danach Redirect 303 auf `/`.
-- Domain-Exceptions erscheinen als Fehlermeldung (Text wie in der Konsole, bei fehlenden Rohstoffen mit
-  Lagerplatz-Hinweis). Nach jedem Fehler verwirft `DiscardChanges` alles Ungespeicherte.
+- Domain-Exceptions erscheinen als deutsche Fehlermeldung aus `RefusalText` (nicht die englische Exception-Meldung;
+  die bleibt der Konsole und den Logs). Bei fehlenden Rohstoffen kommt der Lagerplatz-Hinweis vom Controller dazu. Nach jedem Fehler verwirft `DiscardChanges` alles Ungespeicherte.
 - Kosten, Bauzeit und Sperrgrund je Planet liefert `BuildOptionService` aus `findBlocker()` und
   `getDurationSeconds()` der Bau- und Ausbau-Services. Gesperrte Knöpfe sind `disabled`.
 - Tests: `tests/Controller/BuildingActionTest.php`.
@@ -123,7 +123,7 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
 - CSRF sonst 403, ohne Spielstand 404, Redirect 303 auf `/`. `GET /time` ergibt 405.
 - Meldungen: Erfolg mit der Zahl der Ticks und den Zählern der globalen Tick-Services (nur die über 0), noch offene Ticks, je verfallenem Überschuss
   ein Hinweis mit System. Versorgungswarnungen stehen nach dem Redirect auf den Planetenkarten.
-- Fehler wie bei den Bau-Aktionen: `DiscardChanges`, `DomainException` als Meldung. Die Uhr bleibt vorgestellt,
+- Fehler wie bei den Bau-Aktionen: `DiscardChanges`, `DomainException` als Meldung (Text aus `RefusalText`). Die Uhr bleibt vorgestellt,
   wenn erst ein Tick scheitert, fertige Ticks bleiben gespeichert.
 - Tests: `tests/Controller/TimeActionTest.php`.
 
@@ -139,7 +139,7 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
 - Je Forschung: Name, erforschte Stufe, Kosten und Dauer je Zielstufe, Zustand (`data-state`: `running`,
   `queued`, `max`, `locked`, `available`). Darüber die [Warteschlange](research.md#warteschlange-t-303) mit
   dem Grund, warum der erste Eintrag wartet.
-- Sperrgrund ist die Meldung aus `StartResearchCommandService::findBlocker()`. Läuft eine Forschung, sind
+- Sperrgrund ist die Exception aus `StartResearchCommandService::findBlocker()`, auf der Seite als deutscher Satz aus `RefusalText`. Läuft eine Forschung, sind
   deshalb alle anderen für "Forschen" gesperrt, "Vormerken" bleibt möglich.
 - Keine Laborauswahl: gerechnet und gestartet wird mit dem stärksten Labor ohne Booster. Die Konsole lässt
   Hauptlabor und Booster wählen.

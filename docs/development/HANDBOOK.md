@@ -135,7 +135,7 @@ Secrets gehören nicht ins Repo (es ist öffentlich): lokale Werte in `.env.loca
 | `src/<Domain>/` | Domänen mit `Command/`, `Service/`, `Model/`, `Repository/`, `ValueObject/`, `Exception/` |
 | `src/Tick/Service/` | `TimeAdvanceService`: Zeit vorspulen, einziger Einstieg für Konsole und Web |
 | `src/Tick/` | Welt-Ticks mit Nachholen, Tick-Engine und Processors |
-| `src/GameState/Service/` | Lesende Status-Services für Konsole und Web (`PlayerStatusService`) |
+| `src/GameState/Service/` | Lesende Status-Services für Konsole und Web (`PlayerStatusService`); `RefusalText`: die einzige Stelle, die Ablehnungen für das Web in deutsche Sätze übersetzt ([Regeln](frontend-guideline.md#ablehnungen-und-fehlertexte)) |
 | `src/GameState/` | Spielstand-Kontext (Player + Uhr) und View-Objekte |
 | `src/Demo/Service/` | `DemoSession`: Demo-Spieler, Reset, Demo-Buff |
 | `src/Demo/` | Konsolen-Demo |

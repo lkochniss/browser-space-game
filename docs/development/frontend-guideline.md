@@ -23,13 +23,33 @@ Befehle im [Handbuch](HANDBOOK.md#befehle).
 ## Aufbau
 
 - `templates/base.html.twig` als Layout, je Bereich ein Ordner, wiederholte Teile als Partial.
-- Controller bleiben dünn: Request lesen, Command dispatchen, Domain-Exception als Flash-Meldung.
+- Controller bleiben dünn: Request lesen, Command dispatchen, Domain-Exception über `RefusalText` als Flash-Meldung.
 - Lesende Daten kommen als vorbereitete View-Objekte aus PHP, nicht aus Logik im Template.
 - Stimulus: `assets/controllers/resource_counter_controller.js` heißt im Template `resource-counter`. Der
   Ordner ist noch leer. Jeder Controller bekommt `/* stimulusFetch: 'lazy' */` vor die Klasse, dann wird er
   erst geladen, wenn eine Seite ihn nutzt.
 - Reine JavaScript-Logik (Formatierung, Restzeit) in eigene Module ohne Stimulus-Import. Die lassen
   sich mit `node --test` ohne Paketinstallation testen.
+
+## Ablehnungen und Fehlertexte
+
+Alle Texte für das Web kommen aus `App\GameState\Service\RefusalText::for()`. Dort steht die einzige
+Übersetzung von Domain-Exceptions und Sperrgründen in deutsche Sätze mit lesbaren Namen.
+
+| Regel | Grund |
+|-------|-------|
+| Nie `getMessage()` ausgeben | Die Meldung ist englisch und zeigt UUIDs oder Enum-Werte. Konsole und Logs behalten sie. |
+| Unbekannte Exception bekommt `RefusalText::FALLBACK` ("Das geht gerade nicht.") | Die Meldung landet dann im Log, die Seite bleibt lesbar. |
+| Lagerplatz-Hinweise hängt der Controller separat an (`storageHints`), nicht `RefusalText` | Sie brauchen Lagerdaten, die der Text nicht kennt. |
+
+Neue Domain-Exception, die das Web erreichen kann:
+
+1. Text im passenden Zweig von `RefusalText` (Gebäude, Forschung, Schiff, Flug, Kolonie, allgemein).
+2. Fall in `cases()` von `tests/GameState/Service/RefusalTextTest.php`. Der Test prüft den Text und
+   dass keine internen Namen darin stehen.
+
+Wirft nur die Konsole sie, kommt sie in `NOT_IN_THE_WEB` derselben Testklasse, mit den werfenden Dateien.
+Taucht sie danach in einer weiteren Datei oder einer Web-Aktion auf, schlägt der Test fehl.
 
 ## Twig-Fallen
 
