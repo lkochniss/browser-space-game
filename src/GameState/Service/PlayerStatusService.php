@@ -7,6 +7,7 @@ namespace App\GameState\Service;
 use App\Building\Service\BuildQueueCapCalculator;
 use App\Common\Interface\ClockInterface;
 use App\GameState\ValueObject\BuildingStatus;
+use App\GameState\ValueObject\DepotJobStatus;
 use App\GameState\ValueObject\PlanetStatus;
 use App\GameState\ValueObject\PlayerStatus;
 use App\GameState\ValueObject\StorageLimitStatus;
@@ -97,10 +98,11 @@ readonly class PlayerStatusService
             powerConsumed: $planet->getPowerConsumed($now),
             powerRatio: $planet->getPowerThrottleRatio($now),
             storages: array_map(
-                static fn (StorageKind $kind): StorageStatus => new StorageStatus(
+                fn (StorageKind $kind): StorageStatus => new StorageStatus(
                     $kind,
                     $planet->getStorageVolumeUsed($kind),
                     $planet->getStorageVolumeCapacity($kind, $now),
+                    $this->depotJobs($planet, $kind, $now),
                 ),
                 StorageKind::cases(),
             ),
@@ -116,6 +118,31 @@ readonly class PlayerStatusService
             ),
             supplyWarnings: $this->supplyForecast->getWarnings($planet, $now),
         );
+    }
+
+    /**
+     * T-309: Laufende Depot-Aufträge einer Lagerart. Die Art des Auftrags ist die der obersten Stufe.
+     *
+     * @return list<DepotJobStatus>
+     */
+    private function depotJobs(Planet $planet, StorageKind $kind, DateTimeImmutable $now): array
+    {
+        $jobs = [];
+        foreach ($planet->getBuildings() as $building) {
+            $kinds = $building->getStorageKinds();
+            if (end($kinds) !== $kind || $building->isBeingDemolished() || $building->isReady($now)) {
+                continue;
+            }
+            $finishedAt = $building->getFinishedAt();
+            $jobs[] = new DepotJobStatus(
+                (string) $building->getId(),
+                $planet->getStorageVolumeCapacity($kind, $finishedAt),
+                (int) $this->secondsUntil($finishedAt, $now),
+            );
+        }
+        usort($jobs, static fn (DepotJobStatus $a, DepotJobStatus $b): int => $a->remainingSeconds <=> $b->remainingSeconds);
+
+        return $jobs;
     }
 
     private function secondsUntil(?DateTimeImmutable $end, DateTimeImmutable $now): ?int

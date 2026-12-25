@@ -13,6 +13,8 @@ readonly class StorageStatus
         public StorageKind $kind,
         public int $used,
         public int $capacity,
+        /** @var list<DepotJobStatus> T-309: laufende Depot-Aufträge, der früheste zuerst. */
+        public array $depotJobs = [],
     ) {
     }
 }

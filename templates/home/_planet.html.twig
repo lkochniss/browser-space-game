@@ -68,7 +68,21 @@
             <tbody>
                 {% for storage in planet.storages %}
                     <tr data-storage="{{ storage.kind.value }}">
-                        <th scope="row">{{ storage.kind.label }}</th>
+                        <th scope="row">
+                            {{ storage.kind.label }}
+                            {# T-309: in der ersten Spalte, damit der Knopf auch bei 360 px sichtbar ist. #}
+                            {% for job in storage.depotJobs %}
+                                <div class="mt-2 space-y-1 font-normal" data-depot-job="{{ job.buildingId }}">
+                                    <p class="text-ink">Ausbau läuft</p>
+                                    <p>Platz danach: <span data-capacity-after>{{ job.capacityAfter }}</span> m³</p>
+                                    <p>Restzeit: <span data-remaining>{{ job.remainingLabel }}</span></p>
+                                    <form method="post" action="{{ path('building_cancel', {planetId: planet.id, buildingId: job.buildingId}) }}" data-cancel>
+                                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                        <button type="submit" class="btn">Abbrechen</button>
+                                    </form>
+                                </div>
+                            {% endfor %}
+                        </th>
                         <td data-used>{{ storage.used }}</td>
                         <td data-capacity>{{ storage.capacity }}</td>
                     </tr>
