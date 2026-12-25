@@ -54,7 +54,7 @@ Planet (Entity)
 
 - **Start-Planet:** hard `TERRAN + MEDIUM`. Onboarding-Predictability.
 - **Andere Planeten in Galaxy:** random Type + random Size via `array_rand()`.
-- **Deposit-Generation:** automatisch via `Type::generateDeposits(Size)` für non-Start-Planets. Eisenvorkommen dabei ×1,5 (T-318). Start-Planet bekommt IRON_ORE, COAL, COPPER_ORE und SILICON in der Menge eines mittelgroßen Planeten, dazu kleine Vorkommen ALUMINUM_ORE und TITANIUM_ORE (T-262) sowie URANIUM_ORE (T-292).
+- **Deposit-Generation:** automatisch via `Type::generateDeposits(Size)` für non-Start-Planets. Start-Planet bekommt IRON_ORE, COAL, COPPER_ORE und SILICON in der Menge eines mittelgroßen Planeten, dazu kleine Vorkommen ALUMINUM_ORE und TITANIUM_ORE (T-262) sowie URANIUM_ORE (T-292).
 
 ## Laufzeit der Vorkommen (T-255)
 

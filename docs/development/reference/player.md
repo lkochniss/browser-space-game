@@ -109,8 +109,8 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
   (400 IRON_ORE, 200 SILICON, 100 COPPER_ORE) vom Start aus erreichbar (T-252).
 - Die Vorkommen reichen für Jahre (T-255) und sind im Einstieg kein Engpass.
 - **Bekannte Lücke:** Der Weg ist eng. Nachgespielt ist er mit zwei Wasser- und zwei Nahrungsgebäuden. Ein Depot ist
-  nicht nötig: Wasser und Nahrung haben eigene Lager (T-257), und jedes Erz füllt höchstens
-  16 % des Schüttgutlagers (sechs Vorkommen, T-262; Uran 4 %, T-292) ([Grenze je Rohstoff](buildings.md#grenze-je-rohstoff)). Dort pausiert die Mine,
+  nicht nötig: Wasser und Nahrung haben eigene Lager (T-257), und jedes Erz außer Eisen füllt höchstens
+  16 % des Schüttgutlagers (sechs Vorkommen, T-262; Uran 4 %, T-292), Eisenerz 35 % (T-318) ([Grenze je Rohstoff](buildings.md#grenze-je-rohstoff)). Dort pausiert die Mine,
   das Vorkommen bleibt erhalten (T-213).
 - Die Kohlemine braucht `basic_mining`. Das `RESEARCH_LAB` L1 (200 IRON_ORE) und die Forschung (100 IRON_ORE)
   sind aus dem Startvorrat bzw. der Eisenförderung bezahlbar (T-251).

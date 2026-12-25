@@ -22,4 +22,4 @@ Das nächste fremde System liegt einen Schritt entfernt, jedes weitere einen Sch
 
 Alle [[Rohstoffvorkommen]] sind endlich, halten aber Jahre. Die Minen fördern, solange Platz im Lager ist.
 
-Erze, Kohle und Silizium teilen sich ein [[Lager]]. Auf dem Heimatplaneten füllt jede Mine davon anfangs höchstens 16 %, Eisenerz 35 %, und pausiert dann, bis etwas verbraucht wird. Diese Grenze lässt sich einstellen. Die Raumwerft (500 Eisenerz) passt in die Grenze fürs Eisenerz, für mehr braucht man ein Depot. Wasser und Nahrung haben eigene Lager und laufen weiter. Mehr Platz schafft ein Depot.
+Erze, Kohle und Silizium teilen sich ein [[Lager]]. Auf dem Heimatplaneten füllt jede Mine davon anfangs höchstens 16 %, Eisenerz 35 %, und pausiert dann, bis etwas verbraucht wird. Diese Grenze lässt sich einstellen. Die Raumwerft (500 Eisenerz) passt in die Grenze fürs Eisenerz, für mehr hebt man die Grenze an oder baut ein Depot. Wasser und Nahrung haben eigene Lager und laufen weiter.

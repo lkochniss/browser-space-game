@@ -209,8 +209,9 @@ der Kapazität seiner Lagerart. Sie wächst mit dem Depot.
   Lagerhaus), sonst 100 %. Im Grundlager sind das 625 Erz, 694 Kohle oder Silizium und 333 Barren.
 - T-262: Im Schüttgutlager ist die Vorgabe `min(25, ⌊100 / Schüttgut-Vorkommen des Planeten⌋)`, damit die
   Vorkommen zusammen höchstens 100 % belegen (Heimat mit sechs: 16 %, dazu Uran fest 4 %, T-292).
-  Eisenerz auf der Heimat ist ab dem Claim fest auf 35 % gesetzt (923 Einheiten, T-318). Das überschreitet die Summe von 100 % bewusst. Sie gilt je Planet für alle
+  Sie gilt je Planet für alle
   Schüttgut-Stoffe ohne eigenen Wert. Gesetzte Werte bleiben und verkleinern die Vorgabe der anderen nicht.
+  Eisenerz auf der Heimat ist ab dem Claim auf 35 % gesetzt (923 Einheiten, T-318), die Summe liegt damit bewusst über 100 %.
 - Der Spieler setzt 0 bis 100 % mit `SetStorageLimitCommand(playerId, planetId, resource, percent)`. Andere Werte:
   `InvalidStorageLimitException`. Fremder Planet: `PlanetNotFoundException`. Die Summe darf über 100 % liegen.
 - Die Grenze bremst nur die Produktion (`mine`, `refine`, `produce`). Entladen, Recycling und Erstattung begrenzt
