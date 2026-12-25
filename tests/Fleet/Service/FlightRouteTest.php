@@ -1,0 +1,833 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Fleet\Service;
+
+use App\Common\Interface\CommandBusInterface;
+use App\Common\Service\AdjustableClock;
+use App\Demo\Service\DemoSession;
+use App\Fleet\Command\AbortFlightCommand;
+use App\Fleet\Command\CreateFleetCommand;
+use App\Fleet\Command\MoveFleetCommand;
+use App\Fleet\Exception\JumpRangeExceededException;
+use App\Fleet\Exception\NoFlightToAbortException;
+use App\Fleet\Model\Fleet;
+use App\Fleet\Service\FleetArrivalService;
+use App\Fleet\Service\FleetRouteService;
+use App\Fleet\Service\MoveFleetCommandService;
+use App\Fleet\ValueObject\ColonyFlight;
+use App\Fleet\ValueObject\FleetId;
+use App\Planet\Command\AbortColonyFlightCommand;
+use App\Planet\Command\ColonizePlanetCommand;
+use App\Planet\Exception\ColonyFlightAlreadyUnderwayException;
+use App\Planet\Exception\PlanetCapReachedException;
+use App\Planet\Model\Planet;
+use App\Planet\Service\ColonizePlanetCommandService;
+use App\Planet\ValueObject\PlanetId;
+use App\Player\Model\Player;
+use App\Player\ValueObject\PlayerId;
+use App\Research\Model\PlayerResearch;
+use App\Resource\Service\StockLedger;
+use App\Resource\ValueObject\ResourceType;
+use App\Ship\Model\Ship;
+use App\Ship\ValueObject\ShipId;
+use App\Ship\ValueObject\ShipType;
+use App\SolarSystem\Model\SolarSystem;
+use App\SolarSystem\ValueObject\SolarSystemId;
+use App\Tests\Integration\IntegrationTestCase;
+use App\Tick\Service\TimeAdvanceService;
+use App\Trade\Command\CreateFixedRouteCommand;
+use App\Trade\Service\TradeRouteProcessor;
+use App\Trade\ValueObject\TradeRouteLeg;
+use App\Trade\ValueObject\TradeRouteStatus;
+use DateTimeImmutable;
+use Doctrine\ORM\Tools\SchemaTool;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+/**
+ * T-307: Flüge mit automatischen Zwischenstopps.
+ *
+ * Mit Hyperantrieb reicht ein Sprung 2 Schritte. Ein großer Transporter braucht für eine Etappe von
+ * 2 Schritten 72 000 s und 80 Ticks Vorrat, sein Tank fasst 192: drei Etappen passen nicht hinein.
+ */
+final class FlightRouteTest extends IntegrationTestCase
+{
+    private const LEG = 72_000;
+
+    private CommandBusInterface $bus;
+    private AdjustableClock $clock;
+    /** @var array<string, SolarSystem> */
+    private array $systems = [];
+    private Player $player;
+    private Planet $home;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->bus = self::getContainer()->get(CommandBusInterface::class);
+        $this->clock = self::getContainer()->get(AdjustableClock::class);
+        $this->clock->reset(new DateTimeImmutable('2030-01-01 12:00:00'));
+        $this->player = new Player(PlayerId::generate());
+        $this->em->persist($this->player);
+        $this->home = $this->planet(0, $this->player);
+        $this->supply($this->home);
+        (new StockLedger())->growPopulation($this->home, 100);
+        $this->research('ftl_hyperdrive');
+    }
+
+    // --- AC 1 ---------------------------------------------------------------------------------
+
+    public function test_a_fleet_flies_over_two_own_planets_without_further_action(): void
+    {
+        [$a, $b, $target] = $this->chain();
+        $ship = $this->ship(ShipType::TRANSPORT_LARGE);
+        $fleet = $this->fleet($ship);
+        $start = $this->clock->now();
+
+        $this->move($fleet, $target);
+
+        self::assertSame([$a, $target, 1, 3], $this->legState($fleet));
+        $this->arriveLeg($fleet);
+        self::assertSame([$b, $target, 2, 3], $this->legState($fleet));
+        self::assertSame($a, $fleet->getOriginPlanet());
+        $this->arriveLeg($fleet);
+        self::assertSame([$target, $target, 3, 3], $this->legState($fleet));
+        self::assertFalse($fleet->isFlyingToStopover());
+        $this->arriveLeg($fleet);
+
+        self::assertTrue($fleet->isDocked());
+        self::assertSame($target, $ship->getPlanet());
+        self::assertNull($fleet->getRouteDestination());
+        self::assertSame(3 * self::LEG, $this->clock->now()->getTimestamp() - $start->getTimestamp());
+    }
+
+    public function test_a_single_time_jump_flies_all_legs_from_the_arrival_times(): void
+    {
+        [, $b, $target] = $this->chain();
+        $ship = $this->ship(ShipType::TRANSPORT_LARGE);
+        $fleet = $this->fleet($ship);
+        $start = $this->clock->now();
+        $this->move($fleet, $target);
+
+        // Eine Sekunde nach dem Ende der dritten Etappe: startete jede Etappe erst "jetzt", wäre sie noch unterwegs.
+        $now = $start->modify(sprintf('+%d seconds', 3 * self::LEG + 1));
+        $arrived = self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets($now);
+
+        self::assertSame(1, $arrived, 'Zwischenstopps zählen nicht');
+        self::assertTrue($fleet->isDocked());
+        self::assertSame($target, $ship->getPlanet());
+        self::assertSame($b, $fleet->getLastOwnPlanet());
+        self::assertEquals($start->modify(sprintf('+%d seconds', 3 * self::LEG)), $fleet->getArrivedAt());
+    }
+
+    public function test_one_time_advance_of_the_player_is_enough(): void
+    {
+        [, , $target] = $this->chain();
+        $ship = $this->ship(ShipType::TRANSPORT_LARGE);
+        $fleet = $this->fleet($ship);
+        $this->move($fleet, $target);
+        [$shipId, $targetId] = [$ship->getId(), $target->getId()];
+
+        self::getContainer()->get(TimeAdvanceService::class)->advance($this->player->getId(), 3 * self::LEG + 900);
+
+        $this->em->clear();
+        self::assertTrue($this->em->find(Ship::class, $shipId)->getPlanet()?->getId()->equals($targetId));
+    }
+
+    public function test_a_colony_ship_founds_the_colony_behind_two_stopovers(): void
+    {
+        $a = $this->planet(2, $this->player);
+        $b = $this->planet(4, $this->player);
+        $this->supply($a);
+        $this->supply($b);
+        $target = $this->planet(6);
+        $ship = $this->ship(ShipType::COLONY_SHIP);
+        $preview = self::getContainer()->get(ColonizePlanetCommandService::class)->preview($ship->getId(), $target->getId());
+        self::assertSame([[$a, $b], null], [$preview->stops, $preview->blocker]);
+
+        $fleet = $this->colonize($ship, $target);
+        self::assertSame([$a, $target, 1, 3], $this->legState($fleet));
+        $targetId = $target->getId();
+        self::getContainer()->get(TimeAdvanceService::class)->advance($this->player->getId(), 3 * 61_714 + 900);
+
+        $this->em->clear();
+        self::assertEquals($this->player->getId(), $this->em->find(Planet::class, $targetId)->getPlayer()?->getId());
+    }
+
+    // --- AC 2 ---------------------------------------------------------------------------------
+
+    public function test_the_tank_is_refilled_at_each_stop_and_the_fleet_waits_where_stock_is_missing(): void
+    {
+        [$a, $b, $target] = $this->chain();
+        $this->tankStock($this->home, 100);
+        $this->tankStock($a, 100);
+        $this->tankStock($b, 0);
+        $ship = $this->ship(ShipType::TRANSPORT_LARGE);
+        $fleet = $this->fleet($ship);
+
+        $this->move($fleet, $target);
+        self::assertSame([100, 0], [$ship->getTankTicks(), $this->home->getResourceAmount(ResourceType::WATER)]);
+
+        $this->arriveLeg($fleet);
+        // 20 Rest + 100 aus A
+        self::assertSame([120, 0], [$ship->getTankTicks(), $a->getResourceAmount(ResourceType::WATER)]);
+
+        $this->arriveLeg($fleet);
+        self::assertTrue($fleet->isWaitingAtStopover());
+        self::assertSame($b, $ship->getPlanet());
+        self::assertSame(40, $ship->getTankTicks());
+        self::assertStringContainsString('water', (string) $this->reason($fleet));
+
+        // Tage ohne Vorrat: Schiff, Tank und Flotte bleiben.
+        $fleetId = $fleet->getId();
+        $shipId = $ship->getId();
+        self::getContainer()->get(TimeAdvanceService::class)->advance($this->player->getId(), 5 * 86_400);
+        $this->em->clear();
+        $fleet = $this->em->find(Fleet::class, $fleetId);
+        $ship = $this->em->find(Ship::class, $shipId);
+        self::assertTrue($fleet->isWaitingAtStopover());
+        self::assertSame([1, 40], [$fleet->getShips()->count(), $ship->getTankTicks()]);
+    }
+
+    /** Es fehlen genau 40 Sauerstoff: mit 39 wird gewartet, mit 40 geht es von selbst weiter. */
+    public function test_a_waiting_fleet_leaves_by_itself_once_the_last_missing_unit_is_there(): void
+    {
+        [, $b, $target, $ship, $fleet] = $this->waitingAtSecondStop();
+        $this->tankStock($b, 40);
+        $this->set($b, ResourceType::OXYGEN, 39);
+        $this->resolve();
+        self::assertTrue($fleet->isWaitingAtStopover());
+        $reason = (string) $this->reason($fleet);
+        self::assertStringContainsString('oxygen', $reason);
+        self::assertStringNotContainsString('water', $reason);
+
+        $this->set($b, ResourceType::OXYGEN, 40);
+        self::assertNull($this->reason($fleet));
+        $this->clock->advanceSeconds(900);
+        $this->resolve();
+
+        self::assertSame([$target, $target, 3, 3], $this->legState($fleet));
+        self::assertEquals($this->clock->now(), $fleet->getDepartedAt());
+        self::assertSame(80, $ship->getTankTicks());
+        $this->arriveLeg($fleet);
+        self::assertSame($target, $ship->getPlanet());
+    }
+
+    public function test_a_lost_stopover_is_passed_when_the_tank_reaches_further(): void
+    {
+        [$a, $b] = [$this->planet(2, $this->player), $this->planet(4, $this->player)];
+        $this->supply($a);
+        $ship = $this->ship(ShipType::TRANSPORT_LARGE);
+        $fleet = $this->fleet($ship);
+        $this->move($fleet, $b);
+        $this->lose($a);
+
+        $this->arriveLeg($fleet);
+
+        self::assertSame([$b, $b, 2, 2], $this->legState($fleet));
+        $this->arriveLeg($fleet);
+        self::assertSame($b, $ship->getPlanet());
+    }
+
+    /** Zurück (2 Schritte) und Ziel (2 Schritte) sind weiter als die Kolonie daneben (1 Schritt). */
+    public function test_from_a_lost_stopover_with_a_short_tank_the_fleet_goes_to_the_nearest_own_planet(): void
+    {
+        $near = $this->planet(1, $this->player);
+        $a = $this->planet(2, $this->player);
+        $target = $this->planet(4, $this->player);
+        $this->tankStock($this->home, 100);
+        $this->tankStock($a, 500);
+        $ship = $this->ship(ShipType::TRANSPORT_LARGE);
+        $fleet = $this->fleet($ship);
+        $this->move($fleet, $target);
+        self::assertSame($a, $fleet->getTargetPlanet());
+        $this->lose($a);
+
+        $this->arriveLeg($fleet);
+
+        self::assertTrue($fleet->isInTransit(), 'sitzt nicht am verlorenen Planeten fest');
+        self::assertSame($near, $fleet->getTargetPlanet());
+        self::assertNull($fleet->getRouteDestination());
+        $this->arriveLeg($fleet);
+        self::assertSame($near, $ship->getPlanet());
+    }
+
+    // --- AC 3 ---------------------------------------------------------------------------------
+
+    /**
+     * Warp: Sprungweite 4. Umweg über (3,4): 1 Stopp, 8 Schritte. Gerade über (1,0) und (5,0): 2 Stopps,
+     * 6 Schritte. "Wenigste Stopps zuerst" nähme den Umweg.
+     */
+    public function test_the_faster_route_wins_over_the_one_with_fewer_stops(): void
+    {
+        $this->research('ftl_warp');
+        $this->planet(3, $this->player, 4);
+        $first = $this->planet(1, $this->player);
+        $second = $this->planet(5, $this->player);
+        $target = $this->planet(6, $this->player);
+        $fleet = $this->fleet($this->ship(ShipType::TRANSPORT_LARGE));
+
+        $route = $this->preview($fleet, $target);
+
+        self::assertSame([$first, $second], $route->stops());
+        // 6 Schritte zu 6 h, Tempo 0,6, Warp 1,3
+        self::assertSame(166_153, $route->seconds());
+    }
+
+    /** 8 Schritte: über (4) ein Stopp, über (2), (4), (6) bis zu drei, alle gleich schnell. */
+    public function test_of_equally_fast_routes_the_one_with_fewer_stops_wins(): void
+    {
+        $this->research('ftl_warp');
+        $this->planet(2, $this->player);
+        $middle = $this->planet(4, $this->player);
+        $this->planet(6, $this->player);
+        $target = $this->planet(8, $this->player);
+        $fleet = $this->fleet($this->ship(ShipType::TRANSPORT_LARGE));
+
+        self::assertSame([$middle], $this->preview($fleet, $target)->stops());
+    }
+
+    /**
+     * Tempo 0,7 mit Warp: vier Etappen zu je 1 Schritt sind gerundet 94 944 s, direkt sind es 94 945 s. Das ist nur
+     * Rundung und damit ein Gleichstand.
+     */
+    public function test_a_rounding_difference_does_not_add_a_stop(): void
+    {
+        $this->research('ftl_warp');
+        $this->planet(1, $this->player);
+        $this->planet(2, $this->player);
+        $this->planet(3, $this->player);
+        $target = $this->planet(4);
+        $ship = $this->ship(ShipType::COLONY_SHIP);
+
+        $preview = self::getContainer()->get(ColonizePlanetCommandService::class)->preview($ship->getId(), $target->getId());
+
+        self::assertNull($preview->blocker);
+        self::assertSame([[], 94_945], [$preview->stops, $preview->durationSeconds]);
+    }
+
+    // --- AC 4 (Vorschau und Wartegrund, Konsole: RouteConsoleTest) ----------------------------
+
+    public function test_the_preview_names_stops_duration_and_consumption_without_changing_anything(): void
+    {
+        [$a, $b, $target] = $this->chain();
+        $ship = $this->ship(ShipType::TRANSPORT_LARGE);
+        $fleet = $this->fleet($ship);
+        $stock = $this->stock($this->home);
+
+        $route = $this->preview($fleet, $target);
+
+        self::assertSame([$a, $b], $route->stops());
+        self::assertSame([3 * self::LEG, 240, 240], [$route->seconds(), $route->ticks(), $route->supplies()]);
+        self::assertTrue($fleet->isDocked());
+        self::assertNull($fleet->getRouteDestination());
+        self::assertSame([$stock, 0, $this->home], [$this->stock($this->home), $ship->getTankTicks(), $ship->getPlanet()]);
+    }
+
+    public function test_only_a_waiting_fleet_has_a_waiting_reason(): void
+    {
+        [, , $target] = $this->chain();
+        $fleet = $this->fleet($this->ship(ShipType::TRANSPORT_LARGE));
+        self::assertNull($this->reason($fleet));
+
+        $this->move($fleet, $target);
+
+        self::assertNull($this->reason($fleet));
+    }
+
+    // --- AC 5 ---------------------------------------------------------------------------------
+
+    /** @return iterable<string, array{int, bool}> Sekunden seit dem Start der Etappe, kehrt um */
+    public static function abortTimes(): iterable
+    {
+        yield 'kurz nach dem Start' => [10_000, true];
+        yield 'kurz vor dem Stopp' => [60_000, false];
+    }
+
+    #[DataProvider('abortTimes')]
+    public function test_an_aborted_flight_ends_at_the_nearer_own_planet_of_the_leg(int $after, bool $back): void
+    {
+        [$a, , $target] = $this->chain();
+        $ship = $this->ship(ShipType::TRANSPORT_LARGE);
+        $fleet = $this->fleet($ship);
+        $this->move($fleet, $target);
+        $this->clock->advanceSeconds($after);
+
+        $this->abort($fleet);
+
+        $end = $back ? $this->home : $a;
+        self::assertNull($fleet->getRouteDestination());
+        self::assertSame($end, $fleet->getTargetPlanet());
+        self::assertSame($back ? $after : self::LEG - $after, $fleet->getArrivedAt()->getTimestamp() - $this->clock->now()->getTimestamp());
+        $this->arriveLeg($fleet);
+        self::assertSame($end, $ship->getPlanet());
+        // 192 im Tank; zurück kosten 12 Ticks hin und 12 zurück, weiter die ganze Etappe.
+        self::assertSame($back ? 168 : 112, $ship->getTankTicks());
+        $this->clock->advanceSeconds(7 * 86_400);
+        $this->resolve();
+        self::assertTrue($fleet->isDocked(), 'kein Weiterflug');
+        self::assertSame($end, $ship->getPlanet());
+    }
+
+    /** @return iterable<string, array{int, bool}> Sekunden, Start der Etappe verloren (sonst ihr Ziel) */
+    public static function abortWithOneEnd(): iterable
+    {
+        yield 'Ziel der Etappe verloren, spät' => [60_000, false];
+        yield 'Start der Etappe verloren, früh' => [10_000, true];
+    }
+
+    #[DataProvider('abortWithOneEnd')]
+    public function test_abort_only_uses_an_own_end_of_the_leg(int $after, bool $originLost): void
+    {
+        [$a, , $target] = $this->chain();
+        $fleet = $this->fleet($this->ship(ShipType::TRANSPORT_LARGE));
+        $this->move($fleet, $target);
+        $this->clock->advanceSeconds($after);
+        $this->lose($originLost ? $this->home : $a);
+
+        $this->abort($fleet);
+
+        self::assertSame($originLost ? $a : $this->home, $fleet->getTargetPlanet());
+    }
+
+    public function test_abort_is_rejected_without_a_change_when_neither_end_of_the_leg_is_own(): void
+    {
+        [$a, , $target] = $this->chain();
+        $fleet = $this->fleet($this->ship(ShipType::TRANSPORT_LARGE));
+        $this->move($fleet, $target);
+        $this->clock->advanceSeconds(10_000);
+        $this->lose($this->home);
+        $this->lose($a);
+
+        $this->assertNoAbort($this->player, $fleet);
+    }
+
+    public function test_a_waiting_fleet_stays_where_it_is_after_the_abort_and_pays_nothing(): void
+    {
+        [, $b, , $ship, $fleet] = $this->waitingAtSecondStop();
+
+        $this->abort($fleet);
+
+        self::assertNull($fleet->getRouteDestination());
+        self::assertTrue($fleet->isDocked());
+        self::assertSame([$b, 40], [$ship->getPlanet(), $ship->getTankTicks()]);
+        $this->supply($b);
+        $this->resolve();
+        self::assertTrue($fleet->isDocked(), 'Vorrat löst keinen Weiterflug mehr aus');
+    }
+
+    public function test_abort_rejects_foreign_unknown_direct_and_finished_flights(): void
+    {
+        [$a, , $target] = $this->chain();
+        $stranger = new Player(PlayerId::generate());
+        $this->em->persist($stranger);
+        $this->em->flush();
+        $fleet = $this->fleet($this->ship(ShipType::TRANSPORT_LARGE));
+        $this->move($fleet, $target);
+
+        $this->assertNoAbort($stranger, $fleet);
+        try {
+            $this->bus->dispatch(new AbortFlightCommand($this->player->getId(), FleetId::generate()));
+            self::fail('unbekannte Flotte');
+        } catch (NoFlightToAbortException) {
+        }
+        $this->clock->reset($fleet->getArrivedAt());
+        $this->assertNoAbort($this->player, $fleet);
+
+        $direct = $this->fleet($this->ship(ShipType::TRANSPORT_LARGE));
+        $this->move($direct, $a);
+        $this->assertNoAbort($this->player, $direct);
+    }
+
+    public function test_a_colony_ship_cannot_be_aborted_with_the_fleet_command(): void
+    {
+        $this->planet(2, $this->player);
+        $fleet = $this->colonize($this->ship(ShipType::COLONY_SHIP), $this->planet(4));
+        self::assertNotNull($fleet->getRouteDestination());
+
+        $this->assertNoAbort($this->player, $fleet);
+    }
+
+    #[DataProvider('abortTimes')]
+    public function test_an_aborted_colony_flight_ends_at_the_nearer_own_planet_of_the_leg(int $after, bool $back): void
+    {
+        $a = $this->planet(2, $this->player);
+        $this->supply($a);
+        $target = $this->planet(4);
+        $ship = $this->ship(ShipType::COLONY_SHIP);
+        $fleet = $this->colonize($ship, $target);
+        $this->clock->advanceSeconds($after);
+
+        $this->bus->dispatch(new AbortColonyFlightCommand($this->player->getId(), $fleet->getId()));
+
+        $end = $back ? $this->home : $a;
+        self::assertSame([ColonyFlight::RETURNING, $end], [$fleet->getColonyFlight(), $fleet->getTargetPlanet()]);
+        self::assertNull($fleet->getRouteDestination());
+        $this->arriveLeg($fleet);
+        self::assertSame($end, $ship->getPlanet());
+        self::assertNull($ship->getFleet());
+        self::assertNull($target->getPlayer());
+    }
+
+    public function test_aborting_a_waiting_colony_ship_leaves_it_at_the_stopover(): void
+    {
+        [$ship, $fleet, $a, $target] = $this->waitingColonyShip();
+        // Platz im Wassertank, damit die Vorräte zurückpassen.
+        $this->set($a, ResourceType::WATER, 100);
+        $water = $a->getResourceAmount(ResourceType::WATER);
+        $aboard = $ship->getColonySupply(ResourceType::WATER);
+        self::assertGreaterThan(0, $aboard);
+        $fleetId = $fleet->getId();
+
+        $this->bus->dispatch(new AbortColonyFlightCommand($this->player->getId(), $fleetId));
+
+        self::assertSame($a, $ship->getPlanet());
+        self::assertNull($ship->getFleet());
+        self::assertNull($this->em->find(Fleet::class, $fleetId));
+        self::assertSame($water + $aboard, $a->getResourceAmount(ResourceType::WATER));
+        self::assertNull($target->getPlayer());
+    }
+
+    // --- AC 6 ---------------------------------------------------------------------------------
+
+    /** (4) ist frei und damit kein Stopp: von A (2) zum Ziel (6) sind es 4 Schritte. */
+    public function test_without_a_feasible_route_the_flight_is_rejected_and_nothing_changes(): void
+    {
+        $a = $this->planet(2, $this->player);
+        $this->supply($a);
+        $this->planet(4);
+        $ownTarget = $this->planet(6, $this->player);
+        $freeTarget = $this->planet(6);
+        $ship = $this->ship(ShipType::TRANSPORT_LARGE);
+        $fleet = $this->fleet($ship);
+        $colonyShip = $this->ship(ShipType::COLONY_SHIP);
+        $state = fn (): array => [$this->stock($this->home), $this->stock($a), $ship->getTankTicks(), $ship->getPlanet(),
+            $fleet->isDocked(), $fleet->getRouteDestination(), $colonyShip->getPlanet(), $colonyShip->getTankTicks(),
+            $colonyShip->getColonySupplies(), $colonyShip->getFleet()];
+        $before = $state();
+
+        foreach ([fn () => $this->preview($fleet, $ownTarget), fn () => $this->move($fleet, $ownTarget),
+            fn () => $this->colonize($colonyShip, $freeTarget)] as $attempt) {
+            try {
+                $attempt();
+                self::fail('keine Route');
+            } catch (JumpRangeExceededException) {
+            }
+            $this->em->flush();
+            self::assertSame($before, $state());
+        }
+    }
+
+    // --- Randfälle ----------------------------------------------------------------------------
+
+    public function test_a_waiting_colony_ship_counts_for_target_and_planet_limit(): void
+    {
+        [, , $a, $target] = $this->waitingColonyShip();
+        $this->supply($this->home);
+        $second = $this->ship(ShipType::COLONY_SHIP);
+        try {
+            $this->colonize($second, $target);
+            self::fail('Ziel schon vergeben');
+        } catch (ColonyFlightAlreadyUnderwayException) {
+        }
+        // Heimat, A und 2 weitere = 4, dazu das wartende Schiff.
+        $this->planet(0, $this->player);
+        $this->planet(0, $this->player);
+
+        $this->expectException(PlanetCapReachedException::class);
+        $this->colonize($second, $this->planet(0));
+    }
+
+    public function test_a_colony_ship_that_waited_turns_back_when_the_limit_is_full_on_arrival(): void
+    {
+        [$ship, $fleet, $a, $target] = $this->waitingColonyShip();
+        for ($i = 0; $i < 3; $i++) {
+            $this->planet(0, $this->player);
+        }
+        $this->supply($a);
+        $this->resolve();
+        self::assertTrue($fleet->isInTransit());
+
+        $this->arriveLeg($fleet);
+
+        self::assertNull($target->getPlayer());
+        self::assertSame([ColonyFlight::RETURNING, $a], [$fleet->getColonyFlight(), $fleet->getTargetPlanet()]);
+        $this->arriveLeg($fleet);
+        self::assertSame($a, $ship->getPlanet());
+    }
+
+    /** @return iterable<string, array{bool}> */
+    public static function tradeAbort(): iterable
+    {
+        yield 'Flug läuft durch' => [false];
+        yield 'abgebrochen' => [true];
+    }
+
+    #[DataProvider('tradeAbort')]
+    public function test_a_trade_route_pauses_only_when_its_flight_is_aborted(bool $abort): void
+    {
+        $a = $this->planet(2, $this->player);
+        $target = $this->planet(4, $this->player);
+        $this->supply($a);
+        $this->supply($target);
+        $ship = $this->ship(ShipType::TRANSPORT_LARGE);
+        $route = $this->bus->dispatch(new CreateFixedRouteCommand(
+            $this->player->getId(), $ship->getId(), $this->home->getId(), $target->getId(), ResourceType::COAL, 10,
+        ));
+        $processor = self::getContainer()->get(TradeRouteProcessor::class);
+        $processor->runTick();
+        $fleet = $ship->getFleet();
+        self::assertSame($a, $fleet->getTargetPlanet());
+
+        if ($abort) {
+            $this->clock->advanceSeconds(60_000);
+            $this->abort($fleet);
+        }
+        $this->arriveLeg($fleet);
+        $processor->runTick();
+
+        self::assertSame(TradeRouteLeg::GOING_TO_TARGET, $route->getCurrentLeg());
+        if ($abort) {
+            self::assertSame(TradeRouteStatus::PAUSED, $route->getStatus());
+
+            return;
+        }
+        self::assertSame(TradeRouteStatus::ACTIVE, $route->getStatus());
+        $this->arriveLeg($fleet);
+        $processor->runTick();
+        self::assertSame(TradeRouteStatus::ACTIVE, $route->getStatus());
+        self::assertNotSame(TradeRouteLeg::GOING_TO_TARGET, $route->getCurrentLeg());
+    }
+
+    public function test_a_save_without_the_route_columns_is_upgraded_and_its_flight_still_arrives(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $target = $this->planet(2, $this->player);
+        $ship = $this->ship(ShipType::TRANSPORT_LARGE);
+        $fleet = $this->fleet($ship);
+        $this->move($fleet, $target);
+        [$shipId, $targetId, $arrival] = [$ship->getId(), $target->getId(), $fleet->getArrivedAt()];
+        $this->em->clear();
+        $this->rebuildFleetsAsBefore307();
+        $columns = fn (): array => array_column(
+            $this->em->getConnection()->fetchAllAssociative('PRAGMA table_info(fleets)'), 'name',
+        );
+        self::assertNotContains('route_destination_id', $columns());
+
+        self::assertNotNull($session->findPlayer());
+
+        self::assertEmpty(array_diff(['route_destination_id', 'route_leg', 'route_legs', 'route_full_tank'], $columns()));
+        $this->em->clear();
+        $this->clock->reset($arrival);
+        self::assertSame(1, self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets());
+        self::assertTrue($this->em->find(Ship::class, $shipId)->getPlanet()?->getId()->equals($targetId));
+    }
+
+    // --- Helfer -------------------------------------------------------------------------------
+
+    /** @return array{Planet, Planet, Planet} zwei versorgte Stopps und ein eigenes Ziel, je 2 Schritte */
+    private function chain(): array
+    {
+        $chain = [$this->planet(2, $this->player), $this->planet(4, $this->player), $this->planet(6, $this->player)];
+        $this->supply($chain[0]);
+        $this->supply($chain[1]);
+
+        return $chain;
+    }
+
+    /** @return array{Planet, Planet, Planet, Ship, Fleet} */
+    private function waitingAtSecondStop(): array
+    {
+        [$a, $b, $target] = $this->chain();
+        $this->tankStock($this->home, 100);
+        $this->tankStock($a, 100);
+        $this->tankStock($b, 0);
+        $ship = $this->ship(ShipType::TRANSPORT_LARGE);
+        $fleet = $this->fleet($ship);
+        $this->move($fleet, $target);
+        $this->arriveLeg($fleet);
+        $this->arriveLeg($fleet);
+        self::assertTrue($fleet->isWaitingAtStopover());
+
+        return [$a, $b, $target, $ship, $fleet];
+    }
+
+    /**
+     * Sauerstoff nur für die erste Etappe (69): das Schiff wartet am Stopp.
+     *
+     * @return array{Ship, Fleet, Planet, Planet}
+     */
+    private function waitingColonyShip(): array
+    {
+        $a = $this->planet(2, $this->player);
+        $this->supply($a);
+        $this->set($a, ResourceType::OXYGEN, 0);
+        $this->set($this->home, ResourceType::OXYGEN, 69);
+        $target = $this->planet(4);
+        $ship = $this->ship(ShipType::COLONY_SHIP);
+        $fleet = $this->colonize($ship, $target);
+        $this->arriveLeg($fleet);
+        self::assertTrue($fleet->isWaitingAtStopover());
+
+        return [$ship, $fleet, $a, $target];
+    }
+
+    /** @return array{?Planet, ?Planet, int, int} Ziel der Etappe, Endziel, Etappe, Etappen */
+    private function legState(Fleet $fleet): array
+    {
+        return [$fleet->getTargetPlanet(), $fleet->getDestination(), $fleet->getRouteLeg(), $fleet->getRouteLegs()];
+    }
+
+    private function arriveLeg(Fleet $fleet): void
+    {
+        $this->clock->reset($fleet->getArrivedAt());
+        $this->resolve();
+    }
+
+    private function resolve(): void
+    {
+        self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets();
+    }
+
+    private function reason(Fleet $fleet): ?string
+    {
+        return self::getContainer()->get(FleetRouteService::class)->waitingReason($fleet);
+    }
+
+    private function preview(Fleet $fleet, Planet $target): \App\Fleet\ValueObject\FlightRoute
+    {
+        return self::getContainer()->get(MoveFleetCommandService::class)->preview($fleet->getId(), $target->getId());
+    }
+
+    private function abort(Fleet $fleet): void
+    {
+        $this->bus->dispatch(new AbortFlightCommand($this->player->getId(), $fleet->getId()));
+    }
+
+    private function assertNoAbort(Player $player, Fleet $fleet): void
+    {
+        $state = fn (): array => [$fleet->getStatus(), $fleet->getOriginPlanet(), $fleet->getTargetPlanet(),
+            $fleet->getDestination(), $fleet->getDepartedAt(), $fleet->getArrivedAt(), $fleet->getColonyFlight(),
+            array_map(static fn (Ship $ship): int => $ship->getTankTicks(), $fleet->getShips()->toArray())];
+        $before = $state();
+        try {
+            $this->bus->dispatch(new AbortFlightCommand($player->getId(), $fleet->getId()));
+            self::fail('Abbruch hätte abgelehnt werden müssen');
+        } catch (NoFlightToAbortException) {
+        }
+        self::assertSame($before, $state());
+    }
+
+    private function fleet(Ship $ship): Fleet
+    {
+        return $this->bus->dispatch(new CreateFleetCommand($this->player->getId(), [$ship->getId()]));
+    }
+
+    private function move(Fleet $fleet, Planet $target): void
+    {
+        $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), $target->getId()));
+    }
+
+    private function colonize(Ship $ship, Planet $target): Fleet
+    {
+        return $this->bus->dispatch(new ColonizePlanetCommand($ship->getId(), $target->getId()));
+    }
+
+    private function research(string $slug): void
+    {
+        $this->em->persist(PlayerResearch::generate($this->player, $slug, 1));
+        $this->em->flush();
+    }
+
+    private function planet(int $x, ?Player $owner = null, int $y = 0): Planet
+    {
+        $planet = Planet::generatePlanet(PlanetId::generate());
+        $key = $x . ':' . $y;
+        if (!isset($this->systems[$key])) {
+            $this->systems[$key] = SolarSystem::generate(SolarSystemId::generate());
+            $this->systems[$key]->placeAt($x, $y);
+            $this->em->persist($this->systems[$key]);
+        }
+        $this->systems[$key]->addPlanet($planet);
+        $owner?->claimPlanet($planet);
+        $this->em->persist($planet);
+        $this->em->flush();
+
+        return $planet;
+    }
+
+    private function lose(Planet $planet): void
+    {
+        $planet->setPlayer(null);
+        $this->em->flush();
+    }
+
+    private function ship(ShipType $type): Ship
+    {
+        $ship = new Ship(id: ShipId::generate(), type: $type, populationAssigned: 0, cargoVolumeCapacity: 500);
+        $ship->setPlanet($this->home);
+        $this->em->persist($ship);
+        $this->em->flush();
+
+        return $ship;
+    }
+
+    private function supply(Planet $planet): void
+    {
+        foreach (['water' => 2000, 'food' => 1600, 'oxygen' => 1000, 'iron_ore' => 700, 'coal' => 100] as $resource => $amount) {
+            $planet->ensureResource(ResourceType::from($resource))->setAmount($amount);
+        }
+        $this->em->flush();
+    }
+
+    private function set(Planet $planet, ResourceType $type, int $amount): void
+    {
+        $planet->ensureResource($type)->setAmount($amount);
+        $this->em->flush();
+    }
+
+    private function tankStock(Planet $planet, int $amount): void
+    {
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $this->set($planet, $type, $amount);
+        }
+    }
+
+    /** @return list<int> */
+    private function stock(Planet $planet): array
+    {
+        return array_map($planet->getResourceAmount(...), Ship::TANK_RESOURCES);
+    }
+
+    /** Wie `DriveTest::rebuildFleetsAsBefore295()`: Tabelle ohne die Spalten neu anlegen. */
+    private function rebuildFleetsAsBefore307(): void
+    {
+        $connection = $this->em->getConnection();
+        $table = (new SchemaTool($this->em))
+            ->getSchemaFromMetadata($this->em->getMetadataFactory()->getAllMetadata())
+            ->getTable('fleets');
+        foreach ($table->getForeignKeys() as $name => $key) {
+            if ($key->getLocalColumns() === ['route_destination_id']) {
+                $table->removeForeignKey($name);
+            }
+        }
+        foreach ($table->getIndexes() as $name => $index) {
+            if ($index->getColumns() === ['route_destination_id']) {
+                $table->dropIndex($name);
+            }
+        }
+        foreach (['route_destination_id', 'route_leg', 'route_legs', 'route_full_tank'] as $column) {
+            $table->dropColumn($column);
+        }
+        $columns = implode(', ', array_map(static fn ($column): string => $column->getName(), $table->getColumns()));
+
+        $connection->executeStatement(sprintf('CREATE TEMPORARY TABLE fleets_copy AS SELECT %s FROM fleets', $columns));
+        $connection->executeStatement('DROP TABLE fleets');
+        foreach ($connection->getDatabasePlatform()->getCreateTableSQL($table) as $sql) {
+            $connection->executeStatement($sql);
+        }
+        $connection->executeStatement(sprintf('INSERT INTO fleets (%1$s) SELECT %1$s FROM fleets_copy', $columns));
+        $connection->executeStatement('DROP TABLE fleets_copy');
+    }
+}

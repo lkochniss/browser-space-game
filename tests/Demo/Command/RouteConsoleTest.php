@@ -1,0 +1,193 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Demo\Command;
+
+use App\Common\Interface\CommandBusInterface;
+use App\Common\Service\AdjustableClock;
+use App\Demo\Command\InteractiveDemoCommand;
+use App\Demo\Service\DemoActionLogger;
+use App\Demo\Service\DemoSession;
+use App\Fleet\Command\CreateFleetCommand;
+use App\Fleet\Command\MoveFleetCommand;
+use App\Fleet\Model\Fleet;
+use App\Fleet\Service\FleetArrivalService;
+use App\Planet\Model\Planet;
+use App\Planet\ValueObject\PlanetId;
+use App\Player\Model\Player;
+use App\Research\Model\PlayerResearch;
+use App\Resource\ValueObject\ResourceType;
+use App\Ship\Model\Ship;
+use App\Ship\ValueObject\ShipId;
+use App\Ship\ValueObject\ShipType;
+use App\SolarSystem\Model\SolarSystem;
+use App\SolarSystem\ValueObject\SolarSystemId;
+use App\Tests\Integration\IntegrationTestCase;
+use DateTimeImmutable;
+use ReflectionClass;
+use Symfony\Component\Console\Tester\CommandTester;
+
+/**
+ * T-307: Konsole vor dem Start, unterwegs, beim Warten und beim Abbruch.
+ */
+final class RouteConsoleTest extends IntegrationTestCase
+{
+    private string $tmpDir;
+    private AdjustableClock $clock;
+    private Player $player;
+    private Planet $home;
+    private Planet $a;
+    private Planet $b;
+    private Planet $target;
+    private Ship $ship;
+    private Fleet $fleet;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->tmpDir = sys_get_temp_dir() . '/route-cmd-' . bin2hex(random_bytes(6));
+        mkdir($this->tmpDir);
+        $this->clock = self::getContainer()->get(AdjustableClock::class);
+        $this->clock->reset(new DateTimeImmutable('2030-01-01 12:00:00'));
+        $this->player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
+        $this->home = $this->player->getPlanets()->first();
+        // Eigene Reihe weit weg von der Demo-Galaxie: Stopps bei 2 und 4, Ziel bei 6.
+        $this->home->getSolarSystem()->placeAt(1000, 1000);
+        $this->a = $this->planet(1002);
+        $this->b = $this->planet(1004);
+        $this->target = $this->planet(1006);
+        $this->em->persist(PlayerResearch::generate($this->player, 'ftl_hyperdrive', 1));
+        foreach ([$this->home, $this->a, $this->b] as $planet) {
+            foreach (Ship::TANK_RESOURCES as $type) {
+                $planet->ensureResource($type)->setAmount($planet === $this->b ? 0 : 100);
+            }
+        }
+        $this->ship = new Ship(ShipId::generate(), ShipType::TRANSPORT_LARGE, 0);
+        $this->ship->setPlanet($this->home);
+        $this->em->persist($this->ship);
+        $this->em->flush();
+        $this->fleet = self::getContainer()->get(CommandBusInterface::class)
+            ->dispatch(new CreateFleetCommand($this->player->getId(), [$this->ship->getId()]));
+    }
+
+    protected function tearDown(): void
+    {
+        array_map(unlink(...), glob($this->tmpDir . '/var/*') ?: []);
+        @rmdir($this->tmpDir . '/var');
+        @rmdir($this->tmpDir);
+        parent::tearDown();
+    }
+
+    public function test_stops_duration_and_consumption_are_shown_and_declining_changes_nothing(): void
+    {
+        $output = $this->play(['Move Fleet', (string) $this->fleet->getId(), (string) $this->target->getId(), '', 'no', 'Quit']);
+
+        self::assertStringContainsString('Flight: 60 h 00 min, 240 ticks, uses 240 water, food and oxygen each per ship.', $output);
+        self::assertStringContainsString(sprintf('Stopovers (2): %s, %s', $this->a->getId(), $this->b->getId()), $output);
+        self::assertStringNotContainsString('[ERROR]', $output);
+        self::assertTrue($this->fleet->isDocked());
+        self::assertNull($this->fleet->getRouteDestination());
+        self::assertSame([0, 100], [$this->ship->getTankTicks(), $this->home->getResourceAmount(ResourceType::WATER)]);
+    }
+
+    public function test_status_shows_the_current_leg_and_then_why_the_fleet_waits(): void
+    {
+        $output = $this->play(['Move Fleet', (string) $this->fleet->getId(), (string) $this->target->getId(), '', '', 'Status', 'Quit']);
+
+        self::assertStringNotContainsString('[ERROR]', $output);
+        self::assertStringContainsString('first stopover reached', $output);
+        self::assertStringContainsString(
+            sprintf('leg 1/3 to %s, destination %s', $this->a->getId(), $this->target->getId()),
+            $output,
+        );
+
+        $this->arriveLeg();
+        self::assertStringContainsString(sprintf('leg 2/3 to %s', $this->b->getId()), $this->play(['Status', 'Quit']));
+
+        $this->arriveLeg();
+        $output = $this->play(['Status', 'Quit']);
+        self::assertStringContainsString(
+            sprintf('waiting at %s on the way to %s: ', $this->b->getId(), $this->target->getId()),
+            $output,
+        );
+        self::assertMatchesRegularExpression('/waiting at \S+ on the way to \S+: .*water/', $output);
+    }
+
+    public function test_the_console_aborts_a_flight_with_stopovers(): void
+    {
+        self::getContainer()->get(CommandBusInterface::class)->dispatch(
+            new MoveFleetCommand($this->fleet->getId(), new PlanetId((string) $this->target->getId())),
+        );
+        $this->clock->advanceSeconds(10_000);
+
+        $output = $this->play(['Abort Flight', (string) $this->fleet->getId(), 'Quit']);
+
+        self::assertStringNotContainsString('[ERROR]', $output);
+        self::assertStringContainsString(sprintf('Flight aborted — fleet reaches %s', $this->home->getId()), $output);
+        self::assertNull($this->fleet->getRouteDestination());
+        self::assertSame($this->home, $this->fleet->getTargetPlanet());
+    }
+
+    public function test_the_colony_target_list_names_the_stopovers(): void
+    {
+        foreach (['water' => 2000, 'food' => 1600, 'oxygen' => 500, 'iron_ore' => 900, 'coal' => 100] as $resource => $amount) {
+            $this->home->ensureResource(ResourceType::from($resource))->setAmount($amount);
+        }
+        $free = $this->planet(1004, false);
+        $colonyShip = new Ship(ShipId::generate(), ShipType::COLONY_SHIP, 0);
+        $colonyShip->setPlanet($this->home);
+        $this->em->persist($colonyShip);
+        $this->em->flush();
+
+        $output = $this->play(['Colonize Planet', (string) $colonyShip->getId(), (string) $free->getId(), 'Quit']);
+
+        self::assertStringNotContainsString('[ERROR]', $output);
+        self::assertMatchesRegularExpression(
+            sprintf('/%s \([^)]*\) — flight 34 h 17 min, 138 ticks, [^\[]*? via %s/', $free->getId(), $this->a->getId()),
+            $output,
+        );
+        self::assertStringContainsString('first stopover reached', $output);
+    }
+
+    private function arriveLeg(): void
+    {
+        $this->clock->reset($this->fleet->getArrivedAt());
+        self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets();
+    }
+
+    private function planet(int $x, bool $own = true): Planet
+    {
+        $system = SolarSystem::generate(SolarSystemId::generate());
+        $system->placeAt($x, 1000);
+        $planet = Planet::generatePlanet(PlanetId::generate());
+        $system->addPlanet($planet);
+        if ($own) {
+            $this->player->claimPlanet($planet);
+        }
+        $this->em->persist($system);
+        $this->em->persist($planet);
+        $this->em->flush();
+
+        return $planet;
+    }
+
+    /** @param list<string> $inputs */
+    private function play(array $inputs): string
+    {
+        $args = [];
+        foreach ((new ReflectionClass(InteractiveDemoCommand::class))->getConstructor()->getParameters() as $parameter) {
+            $args[$parameter->getName()] = match ($parameter->getName()) {
+                'kernelEnv' => 'demo',
+                'projectDir' => $this->tmpDir,
+                'logger' => new DemoActionLogger($this->tmpDir),
+                default => self::getContainer()->get((string) $parameter->getType()),
+            };
+        }
+        $tester = new CommandTester(new InteractiveDemoCommand(...$args));
+        $tester->setInputs($inputs);
+        self::assertSame(0, $tester->execute([]));
+
+        return preg_replace('/\s+/', ' ', $tester->getDisplay());
+    }
+}
