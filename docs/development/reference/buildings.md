@@ -390,6 +390,22 @@ Alles, was in der Tabelle [BuildingTypes](#buildingtypes) `Unique = nein` hat (M
 | LARGE | 28 |
 | HUGE | 40 |
 
+Die Tabelle ist die Basis. Der wirksame Cap kommt aus `Planet::getEffectiveBuildingSlotCap($now)` (T-319):
+
+```
+cap = Basis(PlanetSize) + (Heimatplanet ? 4 : 0) + min(HQ-Stufe - 1, Max(PlanetSize))
+```
+
+| Bonus | Wert | Quelle |
+|-------|------|--------|
+| Heimatplanet | +4 fest, unabhängig von der Größe | `Planet::HOME_SLOT_BONUS`, T-319 |
+| HQ ab Stufe 2 | Stufe − 1, gedeckelt | `PlanetSize::getMaxHQSlotBonus()`: TINY 2, SMALL 4, MEDIUM 6, LARGE 8, HUGE 10 (T-172) |
+
+- Die Heimat (MEDIUM, HQ L1) hat damit 22 Plätze. Mit HQ L2 sind es 23.
+- Der Heimat-Bonus gilt auch für bestehende Spielstände, weil der Cap bei jedem Aufruf berechnet wird und nicht gespeichert ist.
+- HQ-Stufe ist `getHqLevel($now)`, also die wirksame Stufe: Ein laufender HQ-Ausbau zählt erst nach Fertigstellung.
+- Anzeige und Prüfung nutzen denselben Wert: `PlanetStatus::$buildingSlotCap` (Web und Konsole) ist der Cap, gegen den `BuildBuildingCommandService` prüft.
+
 `Planet::getBuildingSlotsUsed()` summiert `getSlotSize()` aller Buildings (in-Bau + ready).
 `BuildBuildingCommandService` validiert: `used + needed > cap` → `PlanetSlotsFullException`.
 Spieler-Strategie: mit knappem Cap zwingt zu Spezialisierung (reine Production-Welt

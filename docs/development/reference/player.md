@@ -123,7 +123,7 @@ Aluminium- und Titanmine (`advanced_mining`) liefern die Erze für die Werft. Na
 
 - Die Werft kostet 500 IRON_ORE. Das passt seit T-318 in die Eisen-Grenze (923). Ihre 200 ALUMINUM_ORE und 50 TITANIUM_ORE
   liegen unter den 16 %-Grenzen der anderen Erze.
-- Die 18 Bauplätze reichen für eine Minimalbelegung. Eine zweite Farm braucht HQ L2.
+- Die 22 Bauplätze (MEDIUM 18 plus 4 für die Heimat, T-319) reichen für eine Minimalbelegung. Eine zweite Farm braucht HQ L2.
 - Für die Besatzung braucht es freie Bevölkerung. Die Versorger müssen mehr erzeugen als die Bevölkerung am Limit verbraucht.
 
 ## Files
