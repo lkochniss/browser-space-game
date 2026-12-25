@@ -1,5 +1,9 @@
 Ein Gebäude wird auf einem [[Planet]]en gebaut und braucht dafür Zeit. Erst wenn es fertig ist, wirkt es. Ein Neubau bringt bis dahin weder Lagerplatz noch Boni.
 
+Die Bauzeit ist beim Neubau kurz: eine Eisenmine ist nach 10 s fertig, ein Versorger nach 30 s, ein Forschungslabor nach 90 s und das HQ nach 2 min.
+
+Die Bauzeit eines Ausbaus in Sekunden ist `min(Basis / 30 × 3^N, Basis × 2^N)`, wobei N die aktuelle Stufe ist (beim Neubau N = 0). Jeder Ausbau dauert bis Stufe 10 dreimal so lang wie der vorige, aber nie länger als das Doppelte. Ab dem Ausbau auf Stufe 10 wächst die Bauzeit nur noch mit dem Faktor 2 je Stufe.
+
 Während eines Ausbaus arbeitet das Gebäude auf der alten Stufe weiter: Es produziert, liefert und verbraucht Strom, verteidigt und kann genutzt werden wie zuvor. Lagerplatz und Boni (zum Beispiel das [[Bevölkerung]]slimit) bleiben ebenfalls erhalten. Die neue Stufe gilt erst nach der Fertigstellung. Auch der Ausbau des einzigen [[Hub]]s oder Versorgers lässt also weder den Strom noch die Versorgung ausfallen.
 
 Ausbauen lässt sich nur ein fertiges Gebäude. Solange es noch gebaut oder ausgebaut wird, muss man warten.

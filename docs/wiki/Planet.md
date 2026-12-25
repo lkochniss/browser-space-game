@@ -8,7 +8,7 @@
 
 Im [[Sonnensystem]] des Heimatplaneten liegen drei freie Planeten zum Besiedeln, mindestens zwei davon mit [[Eisenerz]].
 
-Der Heimatplanet hat ein fertiges Hauptquartier, einen fertigen [[Hub]] und eine fertige Eisenmine auf Stufe 5. Sie fördert 50 [[Eisenerz]] je [[Tick]], also 100 in einer halben Stunde, solange Platz im [[Lager]] ist. Die drei Versorgungsgebäude und ein Forschungslabor stehen so nach weniger als zwei Stunden. Ein weiterer Ausbau dieser Mine ist teuer (1.600 Eisenerz), eine zweite Eisenmine lohnt sich früher. Dazu gehören 50 [[Bevölkerung]], Vorkommen an [[Eisenerz]], [[Kohle]], Kupfer und [[Silizium]], kleine Vorkommen an Aluminium, Titan und Uran und genug Eisenerz im Lager für die drei Versorgungsgebäude.
+Der Heimatplanet hat ein fertiges Hauptquartier, einen fertigen [[Hub]] und eine fertige Eisenmine auf Stufe 5. Sie fördert 50 [[Eisenerz]] je [[Tick]], also 100 in einer halben Stunde, solange Platz im [[Lager]] ist. Die drei Versorgungsgebäude stehen je 30 s nach dem Bau, bezahlt aus dem Startvorrat von 300 Eisenerz. Das Forschungslabor braucht danach 200 Eisenerz, also vier Ticks Förderung (etwa eine Stunde), dazu 90 s Bauzeit. Ein weiterer Ausbau dieser Mine ist teuer (1.600 Eisenerz), eine zweite Eisenmine lohnt sich früher. Dazu gehören 50 [[Bevölkerung]], Vorkommen an [[Eisenerz]], [[Kohle]], Kupfer und [[Silizium]], kleine Vorkommen an Aluminium, Titan und Uran und genug Eisenerz im Lager für die drei Versorgungsgebäude.
 
 Die Versorgungsgebäude für [[Wasser]], [[Nahrung]] und [[Sauerstoff]] baut jeder Spieler selbst. Der Startvorrat an Wasser und Nahrung reicht einen Spieltag (96 [[Tick]]s), auch während die Bevölkerung wächst. Bis dahin sollten Wasser und Nahrung laufen.
 

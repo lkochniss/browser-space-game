@@ -1,6 +1,6 @@
 ---
 title: "Buildings"
-date: 2026-12-24
+date: 2026-12-25
 description: "Ist-Stand: Buildings"
 ---
 
@@ -8,54 +8,56 @@ description: "Ist-Stand: Buildings"
 
 ## BuildingTypes
 
-39 Typen, aus `BuildingCostConfig`, `BuildingDurationConfig`, `BuildingType` und `BuildingUnlockConfig` (Stand 2026-12-24).
+39 Typen, aus `BuildingCostConfig`, `BuildingDurationConfig`, `BuildingType` und `BuildingUnlockConfig` (Stand 2026-12-25).
 
 | Type | Kosten (L1) | Pop | Bauzeit L1 | Slots | Unique | Strom je Lvl | Lager m³/Lvl | Forschung |
 |------|-------------|-----|------------|-------|--------|--------------|--------------|-----------|
-| `IRON_MINE` | 50 IRON_ORE | 5 | 5 min | 1 | nein | -3 | 50 | frei |
-| `COAL_MINE` | 30 IRON_ORE | 5 | 5 min | 1 | nein | -3 | 50 | `basic_mining` 1 |
-| `COPPER_MINE` | 60 IRON_ORE | 5 | 5 min | 1 | nein | -3 | 50 | `basic_mining` 1 |
-| `SILICON_MINE` | 80 IRON_ORE | 5 | 5 min | 1 | nein | -3 | 50 | `advanced_mining` 1 |
-| `ALUMINUM_MINE` | 80 IRON_ORE | 5 | 5 min | 1 | nein | -3 | 50 | `advanced_mining` 1 |
-| `TITANIUM_MINE` | 100 IRON_ORE | 5 | 5 min | 1 | nein | -3 | 50 | `advanced_mining` 1 |
-| `URANIUM_MINE` | 100 IRON_ORE, 30 COAL | 10 | 5 min | 1 | nein | -3 | 50 | `advanced_mining` 1 |
-| `HQ` | 200 IRON_ORE, 100 COAL | 20 | 60 min | 3 | ja | -1 | 25 | frei |
-| `HUB` | 50 IRON_ORE, 25 COAL | 0 | 15 min | 1 | nein | +75 (L1) | 0 | frei |
-| `IRON_SMELTER` | 200 IRON_ORE, 100 COAL | 15 | 30 min | 1 | nein | -8 | 50 | `metallurgy` 1 |
-| `SHIPYARD` | 500 IRON_ORE, 100 COAL, 200 ALUMINUM_ORE, 50 TITANIUM_ORE | 30 | 60 min | 3 | ja | -15 | 0 | `shipbuilding` 1 |
-| `PROBE_LAB` | 200 IRON_ORE, 100 SILICON, 50 COPPER_ORE | 15 | 30 min | 2 | ja | -10 | 0 | `astronomy` 1 |
-| `RECYCLING_PLANT` | 250 IRON_ORE, 100 COPPER_ORE, 80 SILICON | 10 | 30 min | 2 | ja | -6 | 100 | `recycling` 1 |
-| `TELESCOPE` | 150 IRON_ORE, 200 SILICON, 100 COPPER_ORE | 10 | 45 min | 2 | ja | -10 | 0 | `astronomy` 1 |
-| `RESEARCH_LAB` | 200 IRON_ORE (Upgrade-Basis siehe unten) | 15 | 45 min | 3 | ja | -10 | 0 | frei |
-| `DEPOT` | 100 IRON_ORE, 50 COAL | 5 | 15 min | 2 | nein | -1 | 1000 für die gewählte Art | frei |
-| `WATER_RECLAIMER` | 100 IRON_ORE | 5 | 15 min | 1 | nein | -1 | 0 | frei |
-| `AGRI_DOME` | 100 IRON_ORE | 5 | 15 min | 1 | nein | -1 | 0 | frei |
-| `ATMOSPHERIC_PROCESSOR` | 100 IRON_ORE | 5 | 15 min | 1 | nein | -1 | 0 | frei |
-| `CONSTRUCTION_YARD` | 200 IRON_BAR, 100 SILICON | 10 | 30 min | 2 | ja | -8 | 0 | `metallurgy` 1 |
-| `HOSPITAL` | 250 IRON_ORE, 50 COPPER_ORE | 30 | 30 min | 1 | ja | -5 | 0 | frei |
-| `CULTURAL_CENTER` | 200 IRON_ORE, 50 SILICON | 20 | 30 min | 1 | ja | -5 | 0 | frei |
-| `TEMPLE` | 150 IRON_ORE | 15 | 20 min | 1 | ja | -5 | 0 | frei |
-| `PLASTIC_RESIN_MINE` | 80 IRON_ORE | 5 | 5 min | 1 | nein | -3 | 50 | frei |
-| `TRITIUM_MINE` | 100 IRON_ORE, 30 COAL | 10 | 5 min | 1 | nein | -3 | 50 | frei |
-| `ALUMINUM_REFINERY` | 100 IRON_BAR | 10 | 30 min | 1 | nein | -8 | 50 | frei |
-| `COPPER_REFINERY` | 100 IRON_BAR | 10 | 30 min | 1 | nein | -8 | 50 | frei |
-| `TITANIUM_REFINERY` | 150 IRON_BAR | 15 | 30 min | 1 | nein | -8 | 50 | frei |
-| `STEEL_SMELTER` | 200 IRON_BAR, 50 COPPER_ORE | 20 | 30 min | 1 | nein | -8 | 50 | frei |
-| `CHIP_FAB` | 150 IRON_BAR, 100 SILICON | 20 | 40 min | 1 | nein | -8 | 50 | frei |
-| `COMPOSITE_PLANT` | 200 IRON_BAR, 50 ALUMINUM_ORE | 20 | 35 min | 1 | nein | -8 | 50 | frei |
-| `HULL_FOUNDRY` | 300 IRON_BAR, 100 TITANIUM_ORE | 30 | 60 min | 1 | nein | -8 | 50 | frei |
-| `SHIELD_ASSEMBLER` | 250 IRON_BAR, 100 SILICON | 25 | 45 min | 1 | nein | -8 | 50 | frei |
-| `ACADEMY` | 300 IRON_BAR, 80 SILICON | 30 | 60 min | 2 | nein | -0 | 0 | frei |
-| `OFFICER_QUARTERS` | 200 IRON_BAR, 50 COPPER_ORE | 20 | 40 min | 2 | nein | -0 | 0 | frei |
-| `PLANETARY_SHIELD` | 800 STEEL, 100 CHIP, 50 COMPOSITE | 40 | 60 min | 2 | ja | -100 | 0 | frei |
-| `DEFENSE_TURRET` | 300 STEEL, 150 IRON_BAR | 15 | 25 min | 1 | nein | -30 | 0 | frei |
-| `SENSOR_ARRAY` | 250 IRON_BAR, 80 CHIP | 15 | 30 min | 2 | ja | -20 | 0 | frei |
-| `AA_BATTERY` | 250 STEEL, 100 IRON_BAR | 15 | 25 min | 1 | nein | -40 | 0 | frei |
+| `IRON_MINE` | 50 IRON_ORE | 5 | 10 s | 1 | nein | -3 | 50 | frei |
+| `COAL_MINE` | 30 IRON_ORE | 5 | 10 s | 1 | nein | -3 | 50 | `basic_mining` 1 |
+| `COPPER_MINE` | 60 IRON_ORE | 5 | 10 s | 1 | nein | -3 | 50 | `basic_mining` 1 |
+| `SILICON_MINE` | 80 IRON_ORE | 5 | 10 s | 1 | nein | -3 | 50 | `advanced_mining` 1 |
+| `ALUMINUM_MINE` | 80 IRON_ORE | 5 | 10 s | 1 | nein | -3 | 50 | `advanced_mining` 1 |
+| `TITANIUM_MINE` | 100 IRON_ORE | 5 | 10 s | 1 | nein | -3 | 50 | `advanced_mining` 1 |
+| `URANIUM_MINE` | 100 IRON_ORE, 30 COAL | 10 | 10 s | 1 | nein | -3 | 50 | `advanced_mining` 1 |
+| `HQ` | 200 IRON_ORE, 100 COAL | 20 | 120 s | 3 | ja | -1 | 25 | frei |
+| `HUB` | 50 IRON_ORE, 25 COAL | 0 | 30 s | 1 | nein | +75 (L1) | 0 | frei |
+| `IRON_SMELTER` | 200 IRON_ORE, 100 COAL | 15 | 60 s | 1 | nein | -8 | 50 | `metallurgy` 1 |
+| `SHIPYARD` | 500 IRON_ORE, 100 COAL, 200 ALUMINUM_ORE, 50 TITANIUM_ORE | 30 | 120 s | 3 | ja | -15 | 0 | `shipbuilding` 1 |
+| `PROBE_LAB` | 200 IRON_ORE, 100 SILICON, 50 COPPER_ORE | 15 | 60 s | 2 | ja | -10 | 0 | `astronomy` 1 |
+| `RECYCLING_PLANT` | 250 IRON_ORE, 100 COPPER_ORE, 80 SILICON | 10 | 60 s | 2 | ja | -6 | 100 | `recycling` 1 |
+| `TELESCOPE` | 150 IRON_ORE, 200 SILICON, 100 COPPER_ORE | 10 | 90 s | 2 | ja | -10 | 0 | `astronomy` 1 |
+| `RESEARCH_LAB` | 200 IRON_ORE (Upgrade-Basis siehe unten) | 15 | 90 s | 3 | ja | -10 | 0 | frei |
+| `DEPOT` | 100 IRON_ORE, 50 COAL | 5 | 30 s | 2 | nein | -1 | 1000 für die gewählte Art | frei |
+| `WATER_RECLAIMER` | 100 IRON_ORE | 5 | 30 s | 1 | nein | -1 | 0 | frei |
+| `AGRI_DOME` | 100 IRON_ORE | 5 | 30 s | 1 | nein | -1 | 0 | frei |
+| `ATMOSPHERIC_PROCESSOR` | 100 IRON_ORE | 5 | 30 s | 1 | nein | -1 | 0 | frei |
+| `CONSTRUCTION_YARD` | 200 IRON_BAR, 100 SILICON | 10 | 60 s | 2 | ja | -8 | 0 | `metallurgy` 1 |
+| `HOSPITAL` | 250 IRON_ORE, 50 COPPER_ORE | 30 | 60 s | 1 | ja | -5 | 0 | frei |
+| `CULTURAL_CENTER` | 200 IRON_ORE, 50 SILICON | 20 | 60 s | 1 | ja | -5 | 0 | frei |
+| `TEMPLE` | 150 IRON_ORE | 15 | 40 s | 1 | ja | -5 | 0 | frei |
+| `PLASTIC_RESIN_MINE` | 80 IRON_ORE | 5 | 10 s | 1 | nein | -3 | 50 | frei |
+| `TRITIUM_MINE` | 100 IRON_ORE, 30 COAL | 10 | 10 s | 1 | nein | -3 | 50 | frei |
+| `ALUMINUM_REFINERY` | 100 IRON_BAR | 10 | 60 s | 1 | nein | -8 | 50 | frei |
+| `COPPER_REFINERY` | 100 IRON_BAR | 10 | 60 s | 1 | nein | -8 | 50 | frei |
+| `TITANIUM_REFINERY` | 150 IRON_BAR | 15 | 60 s | 1 | nein | -8 | 50 | frei |
+| `STEEL_SMELTER` | 200 IRON_BAR, 50 COPPER_ORE | 20 | 60 s | 1 | nein | -8 | 50 | frei |
+| `CHIP_FAB` | 150 IRON_BAR, 100 SILICON | 20 | 80 s | 1 | nein | -8 | 50 | frei |
+| `COMPOSITE_PLANT` | 200 IRON_BAR, 50 ALUMINUM_ORE | 20 | 70 s | 1 | nein | -8 | 50 | frei |
+| `HULL_FOUNDRY` | 300 IRON_BAR, 100 TITANIUM_ORE | 30 | 120 s | 1 | nein | -8 | 50 | frei |
+| `SHIELD_ASSEMBLER` | 250 IRON_BAR, 100 SILICON | 25 | 90 s | 1 | nein | -8 | 50 | frei |
+| `ACADEMY` | 300 IRON_BAR, 80 SILICON | 30 | 120 s | 2 | nein | -0 | 0 | frei |
+| `OFFICER_QUARTERS` | 200 IRON_BAR, 50 COPPER_ORE | 20 | 80 s | 2 | nein | -0 | 0 | frei |
+| `PLANETARY_SHIELD` | 800 STEEL, 100 CHIP, 50 COMPOSITE | 40 | 120 s | 2 | ja | -100 | 0 | frei |
+| `DEFENSE_TURRET` | 300 STEEL, 150 IRON_BAR | 15 | 50 s | 1 | nein | -30 | 0 | frei |
+| `SENSOR_ARRAY` | 250 IRON_BAR, 80 CHIP | 15 | 60 s | 2 | ja | -20 | 0 | frei |
+| `AA_BATTERY` | 250 STEEL, 100 IRON_BAR | 15 | 50 s | 1 | nein | -40 | 0 | frei |
 
 Pop-Cap je Level: `HQ` +25, `HUB` +100, `HOSPITAL` +20. `CULTURAL_CENTER` +2 %/Level auf Mining und Refinement (max. +20 %).
 `TEMPLE` hat noch keinen Effekt. Strom erzeugt nur `HUB` (`50 + 25 × Level`).
 
-Bauzeit und Kosten skalieren mit `2^aktuellesLevel` (ab Level 20 zusätzlich Kosten-Soft-Cap). Die Spalte Pop gilt für jede Stufe (T-304).
+Kosten skalieren mit `2^aktuellesLevel` (ab Level 20 zusätzlich Kosten-Soft-Cap). Die Spalte Pop gilt für jede Stufe (T-304).
+
+Bauzeit in Sekunden (T-311): `min(Basis / 30 × 3^aktuellesLevel, Basis × 2^aktuellesLevel)`. `Basis` ist die Bauzeit ohne Division (Tabellenwert × 30), `aktuellesLevel` ist 0 beim Neubau. Die Spalte Bauzeit L1 zeigt daher `Basis / 30`. Jeder Ausbau dauert bis Stufe 10 dreimal so lang wie der vorige, ab dem Ausbau auf Stufe 10 nur noch doppelt so lang.
 
 Ausnahme `RESEARCH_LAB` (T-251): Der Neubau kostet nur Eisen, damit Forschung vom Spielstart aus erreichbar ist.
 Upgrades skalieren von einer eigenen Basis (200 IRON_ORE, 100 SILICON, 50 COPPER_ORE), L1 auf L2 kostet also
@@ -83,7 +85,7 @@ Upgrades skalieren von einer eigenen Basis (200 IRON_ORE, 100 SILICON, 50 COPPER
 - T-232: Nur ein fertiges Gebäude (`isReady($now)`) kann ausgebaut werden, sonst `BuildingUnderConstructionException` (geprüft vor Bauschlange, Rohstoffen und Pop). Sonst würde `CancelBuildCommand` die vorherige Stufe eines unfertigen Gebäudes sofort fertigstellen
 - Cost skaliert exponentiell: `base × 2^currentLevel`, nur für Resources. Jede Stufe bindet so viele Einwohner wie der Neubau (T-304),
   Abbruch und Abriss geben genau diese wieder frei
-- Bauzeit auch exponentiell (gleiche Formel)
+- Bauzeit: `min(Basis / 30 × 3^level, Basis × 2^level)` Sekunden, `level` ist das aktuelle Level (siehe oben)
 - Während Upgrade-Phase: `level` ist schon das Ziel-Level, `finishedAt` liegt in der Zukunft. Alle Wirkungen und der Stromverbrauch bleiben auf der alten Stufe (`getEffectiveLevel`, siehe [Bauprozess](#bauprozess-t-009--t-062)). Auch der Ausbau des einzigen HUB oder Versorgers unterbricht nichts
 - Failing Validation → kein State-Change
 
@@ -482,7 +484,7 @@ Siehe [Feature-Tickets](../../specs/features/index.md), Domain `Building`.
 - `src/Building/ValueObject/BuildingType.php` (Enum)
 - `src/Building/ValueObject/BuildingCost.php` (VO, readonly)
 - `src/Building/Service/BuildingCostConfig.php` (Cost je Type, Skalierung 2^level)
-- `src/Building/Service/BuildingDurationConfig.php` (Bauzeit je Type, Skalierung 2^level)
+- `src/Building/Service/BuildingDurationConfig.php` (Bauzeit je Type, Skalierung min(Basis / 30 × 3^level, Basis × 2^level))
 - `src/Building/Service/ResourceBuildingMap.php` (Mine ↔ Resource)
 - `src/Building/Command/BuildBuildingCommand.php` + Handler
 - `src/Building/Command/UpgradeBuildingCommand.php` + Handler
