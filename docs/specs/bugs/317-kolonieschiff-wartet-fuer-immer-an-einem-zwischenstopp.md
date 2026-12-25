@@ -10,58 +10,80 @@ description: "Kolonien ohne Sauerstoff lassen ein Kolonieschiff dauerhaft warten
 
 - **Type**: Bug
 - **Epic**: None
-- **Domain**: None
+- **Domain**: planet
 - **Blocked By**: None
-- **Dev Model**: sonnet
+- **Dev Model**: opus
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Ein Kolonieschiff wird mit Zwischenstopps losgeschickt, obwohl an einem Stopp der Vorrat zum
+Tanken fehlt, und wartet dann dauerhaft (7 von 8 Spielläufen). Der Start wird künftig sofort
+abgelehnt.
 
-## Repro Steps
+## Context
 
-<!-- fill: numbered steps -->
-
-## Expected vs Actual
-
-<!-- fill: expected / actual -->
-
-## Root Cause
-
-<!-- fill: known cause, or "Unknown — part of the work" -->
+Seit T-307 wartet eine Flotte an einem Stopp ohne Vorrat. Stopp-Kolonien ohne Sauerstoff füllen
+sich nicht von selbst. Befund in [Spielläufe](../../development/playthroughs.md), Code in
+[Flotten](../../development/reference/fleets.md#zwischenstopps-t-307).
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Beim Start ablehnen (2026-12-25, User)
+
+Reicht an einem Stopp der Vorrat nicht, wird der Kolonieflug nicht gestartet. Verworfen: Vorräte
+für die ganze Route mitnehmen; Kolonien selbst Sauerstoff geben.
+
+### Umfang (2026-12-25, PO)
+
+Gilt für Kolonieschiffe. Geprüft wird der Bestand beim Start, spätere Produktion zählt nicht. Gibt es
+eine andere Route, deren Stopps genug haben, wird die schnellste davon genommen. Normale Flotten
+warten weiter (Vorgabe aus T-307, sie lassen sich abbrechen und versorgen).
+
+### Dev-Modell (2026-12-25)
+
+opus: Routenwahl und Kolonisation.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+Keine
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Fehlt an einem Stopp der schnellsten Route Vorrat zum Tanken und gibt es keine andere versorgte
+      Route, wird der Kolonieflug abgelehnt; Meldung nennt Planet und fehlende Rohstoffe, Bestände,
+      Schiff und Tank bleiben unverändert (Test).
+- [ ] Vorschau und Start lehnen mit demselben Grund ab, in Konsole und Web (Test).
+- [ ] Gibt es eine langsamere Route mit genug Vorrat an allen Stopps, wird sie genommen (Test).
+- [ ] Mit genug Vorrat an allen Stopps kommt das Schiff ohne Warten an (Test über mindestens 2 Stopps).
+- [ ] Normale Flotten starten und warten wie bisher (Test).
+- [ ] `fleets.md` und die Wiki-Notizen zu Flotte und Kolonisationsschiff beschreiben die Regel.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Vorrat, der während des Flugs verbraucht wird | das Schiff wartet wie bisher und lässt sich abbrechen |
+| Rückweg nach Abbruch ohne Vorrat | eigenes Ticket, falls es noch vorkommt |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| `FlightRouteTest`, Kolonie- und Web-Tests | ACs oben |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Zwei Routen zum selben Ziel: die schnellere mit einem Stopp ohne Sauerstoff.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-25 05:55 · created as Draft
+- 2026-12-25 06:20 · Draft → Ready · User: beim Start ablehnen
