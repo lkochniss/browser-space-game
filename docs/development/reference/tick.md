@@ -89,8 +89,9 @@ Die Statusseite zeigt das in der Spalte „je Tick“ ([demo.md](demo.md#web-sta
 
 - **Gleich wie der Tick:** Es laufen dieselben Processors. Mining, Verarbeitung, Verbrauch, Recycling, Bauabschluss
   mit Abriss-Erstattung und Siedler-Versorgung zählen mit. Strommangel und Grenze sind eingerechnet.
-- **Nicht gezählt:** Aufträge in Echtzeit, die vor dem Tick fertig werden (Flug, Forschung, Training). Auch Bergung
-  und Teleskop fehlen, weil sie nur im Tick laufen.
+- **Nicht gezählt:** Aufträge in Echtzeit, die vor dem Tick fertig werden (Flug, Forschung, Training). Ebenso der Start einer
+  eingereihten Forschung im Tick (mit Kosten) und das Entladen ankommender Flotten. Auch Bergung und Teleskop
+  fehlen, weil sie nur im Tick laufen.
 - **Ohne Wirkung:** Nichts wird geändert oder gespeichert. Die Kopien sind danach verworfen, die Anzeige ändert
   keinen Zustand. Ältere offene Ticks (`ticksPending`) rechnet die Vorschau nicht nach, sie zeigt den nächsten
   Tick nach `$now`.
