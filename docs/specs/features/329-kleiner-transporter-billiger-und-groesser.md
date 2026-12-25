@@ -61,9 +61,11 @@ None
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-25 11:48 · created as Draft
 - 2026-12-25 11:48 · Draft → Ready · mit User besprochen
+- 2026-12-25 11:48 · base 1e347cb
+- 2026-12-25 11:48 · Ready → In Progress · delivery started
