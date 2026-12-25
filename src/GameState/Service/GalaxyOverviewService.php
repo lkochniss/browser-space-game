@@ -84,6 +84,10 @@ readonly class GalaxyOverviewService
     {
         $preview = $this->colonize->preview($ship->getId(), $target->getId());
 
+        // T-316: das Schiff kann auf einem fremden Planeten liegen, dessen Lager geht den Spieler nichts an.
+        $origin = $ship->getPlanet();
+        $origin = $origin?->isOwnedBy($ship->getOwner()) === true ? $origin : null;
+
         $provisions = [];
         foreach ($preview->provisions as $resource => $amount) {
             $type = ResourceType::from($resource);
@@ -91,7 +95,7 @@ readonly class GalaxyOverviewService
                 $type->getLabel(),
                 $amount,
                 $ship->getColonySupply($type),
-                $ship->getPlanet()?->getResourceAmount($type) ?? 0,
+                $origin?->getResourceAmount($type) ?? 0,
             );
         }
 

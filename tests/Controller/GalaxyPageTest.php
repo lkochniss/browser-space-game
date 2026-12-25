@@ -471,6 +471,26 @@ final class GalaxyPageTest extends WebTestCase
 
     // --- Helfer ------------------------------------------------------------
 
+    public function test_the_preview_never_shows_the_stock_of_a_foreign_planet(): void
+    {
+        $system = $this->home()->getSolarSystem()?->getId();
+        self::assertNotNull($system);
+        $foreign = $this->addPlanet((string) $system, $this->stranger());
+        $target = $this->addPlanet((string) $system);
+        $this->supply($foreign);
+        // Heimat bleibt die eigene, das Schiff liegt nur beim Fremden.
+        $ship = $this->addColonyShip();
+        $this->ship($ship)->setPlanet($this->planet($foreign));
+        $this->em()->flush();
+        self::assertGreaterThan(0, $this->planet($foreign)->getResourceAmount(ResourceType::COAL));
+
+        $preview = $this->preview($ship, $target);
+
+        $stock = $preview->filter('[data-provisions]')->text();
+        self::assertStringContainsString('im Lager 0', $stock);
+        self::assertStringNotContainsString('im Lager ' . $this->planet($foreign)->getResourceAmount(ResourceType::COAL), $stock);
+    }
+
     private function page(): Crawler
     {
         $crawler = $this->client->request('GET', '/galaxy');
