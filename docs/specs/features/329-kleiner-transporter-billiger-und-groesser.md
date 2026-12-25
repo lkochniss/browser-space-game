@@ -67,6 +67,8 @@ None
 
 - 2026-12-25 · dev · pitfall · cargoVolumeCapacity ist am Schiff gespeichert, die Reichweite kommt live aus ShipType; Wertänderungen brauchen Nachrüsten in DemoSession plus Migration, neue SQL-Zugriffe in StockChangesOnlyInLedgerTest eintragen.
 - 2026-12-25 · dev · fit · right: Tests umbauen
+- 2026-12-25 · tester · fit · right: Hilfsfunktion korrigiert
+- 2026-12-25 · tester · pitfall · CargoTransferTest::seedReadyTransport setzt cargoVolumeCapacity von Hand: Überlauf-Tests können aus dem falschen Grund grün bleiben.
 
 ## Progress Log
 
