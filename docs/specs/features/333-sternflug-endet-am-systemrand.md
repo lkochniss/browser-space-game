@@ -87,7 +87,7 @@ Ein System mit innerem und äußerem Planeten
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
@@ -96,3 +96,5 @@ Ein System mit innerem und äußerem Planeten
 - 2026-12-25 12:00 · Ready → Blocked
 - 2026-12-25 12:48 · Blocked → Ready · 328 done
 - 2026-12-25 12:48 · Hinweis aus 328: Rechnung nur in FleetSupplies (refuel(..)->fly(n)->missing(); stock [] = kein Tanken am Rand). Flotte darf am Rand nicht festsetzbar sein (Auflösen am Rand verhindern, siehe 335).
+- 2026-12-25 12:49 · base 451d02c
+- 2026-12-25 12:49 · Ready → In Progress · delivery started
