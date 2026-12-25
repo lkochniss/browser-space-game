@@ -215,3 +215,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 315 | opus | dev | aha | frontend | ObjectLabel und FleetOverviewService::targets() für Galaxie und Kolonisieren wiederverwenden; jeder neue Navi-Eintrag bricht die Navi-Assertion in ResearchPageTest. |
 | 2026-12-25 | 315 | opus | dev | fit | frontend | right: Services und 314-Muster trugen |
 | 2026-12-25 | 315 | opus | doc | fit | frontend | right: Doku-Abgleich |
+| 2026-12-25 | 315 | opus | tester | fit | frontend | right: Muster trugen |
+| 2026-12-25 | 315 | opus | tester | pitfall | frontend | Beim Abflug wird der Tank über den Etappenbedarf hinaus gefüllt, soweit Vorrat und Rückweg es erlauben. |

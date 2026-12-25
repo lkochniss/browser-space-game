@@ -71,7 +71,7 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -79,6 +79,8 @@ None
 - 2026-12-25 · dev · aha · ObjectLabel und FleetOverviewService::targets() für Galaxie und Kolonisieren wiederverwenden; jeder neue Navi-Eintrag bricht die Navi-Assertion in ResearchPageTest.
 - 2026-12-25 · dev · fit · right: Services und 314-Muster trugen
 - 2026-12-25 · doc · fit · right: Doku-Abgleich
+- 2026-12-25 · tester · fit · right: Muster trugen
+- 2026-12-25 · tester · pitfall · Beim Abflug wird der Tank über den Etappenbedarf hinaus gefüllt, soweit Vorrat und Rückweg es erlauben.
 
 ## Progress Log
 
@@ -87,3 +89,5 @@ None
 - 2026-12-25 06:04 · base 30a9cfc
 - 2026-12-25 06:04 · Ready → In Progress · delivery started
 - 2026-12-25 06:09 · dev done: /fleets with build, fleet, preview, abort; 1429 green
+- 2026-12-25 06:13 · tests: FleetPageTest, 1463 green; docs committed
+- 2026-12-25 06:13 · In Progress → In QA
