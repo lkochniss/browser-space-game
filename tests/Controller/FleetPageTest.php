@@ -231,6 +231,18 @@ final class FleetPageTest extends WebTestCase
         self::assertSame('Gesperrt: Zu wenig Eisenbarren: 150 nötig, 149 vorhanden.', $option->filter('[data-blocker]')->text());
     }
 
+    public function test_the_small_transporter_shows_its_price_of_80_iron_bars(): void
+    {
+        $this->addShipyard();
+        $this->home()->ensureResource(ResourceType::IRON_BAR)->setAmount(79);
+        $this->em()->flush();
+
+        $option = $this->page()->filter(sprintf('[data-planet="%s"] [data-option="transport_small"]', $this->homeId));
+
+        self::assertStringContainsString('Kosten: 80 Eisenbarren, 15 Bevölkerung.', $option->filter('[data-cost]')->text());
+        self::assertSame('Gesperrt: Zu wenig Eisenbarren: 80 nötig, 79 vorhanden.', $option->filter('[data-blocker]')->text());
+    }
+
     public function test_building_a_ship_creates_it_and_pays_its_cost(): void
     {
         $this->addShipyard();

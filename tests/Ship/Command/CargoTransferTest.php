@@ -102,6 +102,30 @@ final class CargoTransferTest extends IntegrationTestCase
         ));
     }
 
+    /** T-329: Wasser belegt 1 m³ je Einheit, 200 und 201 treffen die Grenze genau. */
+    public function test_a_built_small_transporter_holds_exactly_200_cubic_metres(): void
+    {
+        $home = $this->seedPlanet(ironBar: 200, popTotal: 50);
+        $home->addResource(Resource::generateWithAmount(ResourceType::WATER, 500));
+        $ship = $this->bus->dispatch(new BuildShipCommand($home->getId(), ShipType::TRANSPORT_SMALL));
+        $ship->setFinishedAt(new DateTimeImmutable('-1 hour'));
+        $this->em->flush();
+
+        try {
+            $this->bus->dispatch(new LoadCargoCommand(shipId: $ship->getId(), resources: [ResourceType::WATER->value => 201]));
+            self::fail('201 m³ passen nicht');
+        } catch (ShipCargoOverflowException) {
+        }
+        self::assertSame(0, $ship->getCargoVolumeUsed());
+        self::assertSame(500, $home->getResourceAmount(ResourceType::WATER));
+
+        $this->bus->dispatch(new LoadCargoCommand(shipId: $ship->getId(), resources: [ResourceType::WATER->value => 200]));
+
+        self::assertSame(200, $ship->getCargo()->getResource(ResourceType::WATER));
+        self::assertSame(200, $ship->getCargoVolumeUsed());
+        self::assertSame(300, $home->getResourceAmount(ResourceType::WATER));
+    }
+
     public function test_load_rejects_when_planet_resource_insufficient(): void
     {
         $ship = $this->seedReadyTransport(ironBarOnPlanet: 50);
@@ -235,7 +259,7 @@ final class CargoTransferTest extends IntegrationTestCase
             id: ShipId::generate(),
             type: ShipType::TRANSPORT_SMALL,
             populationAssigned: 15,
-            cargoVolumeCapacity: 100,
+            cargoVolumeCapacity: 200,
         );
         $ship->setPlanet($home);
         $ship->setFinishedAt(

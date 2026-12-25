@@ -436,6 +436,22 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         self::assertSame([4, 96], $tanks);
     }
 
+    /** T-329 */
+    public function test_the_console_offers_the_small_transporter_for_80_iron_bars_and_charges_them(): void
+    {
+        $home = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer()->getPlanets()->first();
+        $home->addBuilding(new Building(\App\Building\ValueObject\BuildingId::generate(), BuildingType::SHIPYARD, 1));
+        $home->ensureResource(ResourceType::IRON_BAR)->setAmount(80);
+        $this->em->flush();
+
+        $output = $this->play(new DemoActionLogger($this->tmpDir), ['Build Ship', 'transport_small', 'Quit']);
+
+        self::assertStringContainsString('transport_small (80 iron_bar, 15 pop, 30min, cargo 200 m³)', $output);
+        self::assertStringContainsString('Building Ship', $output);
+        self::assertStringNotContainsString('[ERROR]', $output);
+        self::assertSame(0, $home->getResourceAmount(ResourceType::IRON_BAR));
+    }
+
     /** T-294 */
     public function test_the_console_shows_time_and_reason_before_a_colony_flight_and_can_abort_it(): void
     {
