@@ -77,6 +77,7 @@ None
 
 - 2026-12-25 · dev · pitfall · Node 20 importiert ESM-.js nur mit type=module (assets/package.json); AssetMapper schreibt relative Importe nur in .js um.
 - 2026-12-25 · dev · fit · right: klein, neues JS
+- 2026-12-25 · doc · fit · right: fünf Dateien
 
 ## Progress Log
 
