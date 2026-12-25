@@ -28,7 +28,7 @@
     {% endif %}
 
     {% if planet.ships|filter(ship => ship.state is not same as('building'))|length > 0 %}
-        <details data-cargo-actions>
+        <details id="cargo-{{ planet.id }}" data-cargo-actions>
             <summary class="cursor-pointer font-semibold">Laden und entladen</summary>
             <ul class="divide-y divide-line">
                 {% for ship in planet.ships %}
@@ -52,8 +52,8 @@
                                         <input class="field block w-full" type="number" name="amount" min="1" step="1" required>
                                     </label>
                                     <div class="flex flex-wrap gap-2">
-                                        <button type="submit" class="btn" name="action" value="load">Laden</button>
-                                        <button type="submit" class="btn" name="action" value="unload">Entladen</button>
+                                        <button type="submit" class="btn data-last-action:ring-2 data-last-action:ring-accent" name="action" value="load">Laden</button>
+                                        <button type="submit" class="btn data-last-action:ring-2 data-last-action:ring-accent" name="action" value="unload">Entladen</button>
                                     </div>
                                 </form>
                             {% endif %}
@@ -64,7 +64,7 @@
         </details>
     {% endif %}
 
-    <details data-build>
+    <details id="ship-build-{{ planet.id }}" data-build>
         <summary class="cursor-pointer font-semibold">Schiff bauen</summary>
         <ul class="divide-y divide-line">
             {% for option in planet.options %}

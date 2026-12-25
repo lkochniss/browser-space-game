@@ -20,7 +20,7 @@
                 {% include '_nav.html.twig' with {current: app.request.attributes.get('_route')} only %}
             </div>
         </header>
-        <main class="mx-auto max-w-3xl space-y-4 px-4 py-4">
+        <main class="mx-auto max-w-3xl space-y-4 px-4 py-4" data-controller="remember">
             {% include '_flashes.html.twig' with {flashes: app.flashes} only %}
             {% block body %}{% endblock %}
         </main>

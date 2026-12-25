@@ -131,7 +131,7 @@
                                 <p class="text-sm text-muted">Restzeit: {% include '_remaining.html.twig' with {seconds: building.remainingSeconds, label: building.remainingLabel} only %}</p>
                             {% endif %}
                             {% if options.upgrades[building.id] is defined %}
-                                <details data-upgrade>
+                                <details id="upgrade-{{ building.id }}" data-upgrade>
                                     <summary class="cursor-pointer text-accent">Ausbau</summary>
                                     {% include 'home/_build_option.html.twig' with {
                                         option: options.upgrades[building.id],
@@ -157,7 +157,7 @@
         </table>
     </div>
 
-    <details data-build>
+    <details id="build-{{ planet.id }}" data-build>
         <summary class="cursor-pointer font-semibold">Gebäude bauen</summary>
         <ul class="divide-y divide-line">
             {% for option in options.builds %}
