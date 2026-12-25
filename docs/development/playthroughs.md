@@ -336,6 +336,8 @@ Start wartet man jetzt auf den 15-Minuten-Tick statt auf die Bauzeit.**
    braucht 3. Jeder Lauf musste Minen abreißen (bis zu 6 Abrisse).
 4. **Tages-Spieler: Kolonien hungern nach gut einem Tag** (mittel), siehe Kolonietypen. Wie Befund 3 des vierten Laufs.
 5. **Kolonieschiff wartet lange auf Barren** (niedrig): mit Forschung zuerst im Mittel gut 200 Ticks je Lauf.
+   T-321: Preis 150 Barren. Wartezeit nach fertiger Werft: 0 Ticks, wenn zuerst das Schiff gebaut wird (vorher 22);
+   148 Ticks, wenn zuerst Antriebe erforscht werden (130 Forschung, 18 Barren; vorher 178).
 6. **Vorräte für Kolonien sammeln sich langsam** (niedrig): Bei 475 Einwohnern und einem Aufbereiter Stufe 5 bleiben
    2 Wasser je Tick übrig; Stufe 6 kostet 3200 Eisen. Ausweg: zweiter Aufbereiter, dafür oft ein Abriss nötig.
 

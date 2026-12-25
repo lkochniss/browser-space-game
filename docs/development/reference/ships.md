@@ -20,6 +20,8 @@ description: "Ist-Stand: Ships"
 `ShipType::isTransport()` / `isSalvage()` für Type-Klassifizierung. Cost +
 Bauzeit via `ShipCostConfig`; Cargo-Volume (T-178) via `ShipCargoVolumeConfig`.
 
+Kolonieschiff (`COLONY_SHIP`, T-321): 150 `IRON_BAR`, 50 Pop, 3600 s (60 min) Bauzeit.
+
 ## Bauprozess (T-012)
 
 `BuildShipCommand(planetId, shipType, shipClass=null)` → `BuildShipCommandService`:

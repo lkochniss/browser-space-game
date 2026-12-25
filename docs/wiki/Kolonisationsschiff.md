@@ -4,6 +4,8 @@ Das Schiff fliegt wirklich hin. Im eigenen [[Sonnensystem]] dauert das mit dem e
 
 Die Besatzung und alle Passagiere verlassen dann ihren Heimatplaneten und werden zur ersten [[Bevölkerung]] der Kolonie. Das Schiff wird dabei verbraucht.
 
+Der Bau kostet 150 [[Eisenbarren]] und 50 [[Bevölkerung]] und dauert 60 Minuten, also 4 [[Tick]]s.
+
 Die Siedler nehmen [[Wasser]] und [[Nahrung]] für zwei Tage (192 [[Tick]]s) aus dem Lager des Planeten mit, von dem das Schiff abfliegt. Je nach Art des Zielplaneten sind das 960 bis 3072 Wasser und 1920 bis 3072 Nahrung. Passt diese Menge nicht in das Lager der Art auf deinem Abflugplaneten, startet das Schiff nicht. Dann brauchst du ein Depot dieser Art, mehr sammeln reicht nicht. Das gilt auch für nahe Ziele, weil der Tank aus demselben Vorrat kommt.
 
 Dazu kommt das Baumaterial für einen [[Hub]], einen Wasseraufbereiter und eine Agrarkuppel: 250 [[Eisenerz]] und 25 [[Kohle]]. Zusätzlich reisen 50 Eisenerz für die erste Eisenmine mit, auf Eis- und Ozeanwelten weitere 100, auf Gasriesen 200, auf Wüstenwelten 400. Insgesamt sind das 300 bis 700 Eisenerz. Für mehr als 400 musst du dort die Lagergrenze für Eisenerz anheben. Fehlt etwas, startet das Schiff nicht.
