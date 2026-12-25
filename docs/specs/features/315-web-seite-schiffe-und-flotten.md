@@ -73,9 +73,16 @@ None
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-25 · dev · pitfall · WebTest mit disableReboot(): EntityManager wird zwischen Requests geleert, Entities neu laden (ORMInvalidArgumentException).
+- 2026-12-25 · dev · aha · ObjectLabel und FleetOverviewService::targets() für Galaxie und Kolonisieren wiederverwenden; jeder neue Navi-Eintrag bricht die Navi-Assertion in ResearchPageTest.
+- 2026-12-25 · dev · fit · right: Services und 314-Muster trugen
+
 ## Progress Log
 
 - 2026-12-25 05:27 · created as Draft
 - 2026-12-25 05:27 · Draft → Ready · vom User gewünscht
 - 2026-12-25 06:04 · base 30a9cfc
 - 2026-12-25 06:04 · Ready → In Progress · delivery started
+- 2026-12-25 06:09 · dev done: /fleets with build, fleet, preview, abort; 1429 green
