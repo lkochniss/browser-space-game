@@ -11,7 +11,7 @@ description: "Wiederholbare Szenarien: Hüpfen mit Zwischenstopps, mit Transport
 - **Type**: Feature
 - **Epic**: None
 - **Domain**: fleet
-- **Blocked By**: 328
+- **Blocked By**: 333
 - **Dev Model**: opus
 
 ## Summary
@@ -75,3 +75,5 @@ Feste Galaxien
 - 2026-12-25 11:50 · Draft → Ready · Wunsch des Users
 - 2026-12-25 11:50 · Ready → Blocked
 - 2026-12-25 12:23 · 2026-12-25: laufender Spiellauf abgebrochen (User): mit dem Systemrand (333) ändern sich die Flugzeiten; Szenarien erst nach 328 und 333 bauen. Unfertiger Entwurf in browser-space-game-dev unter tests/Playthrough (uncommittet, ungeprüft).
+- 2026-12-25 12:49 · Blocked → Ready · 328 done
+- 2026-12-25 12:49 · Ready → Blocked
