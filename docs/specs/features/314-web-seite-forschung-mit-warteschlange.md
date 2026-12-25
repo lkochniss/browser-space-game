@@ -71,9 +71,16 @@ None
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-25 · dev · pitfall · StartResearchCommandService::findBlocker() meldet 'forscht bereits' vor Voraussetzungen und Kosten; Konsole nutzt für Liste und Warteschlange verschiedene Zielstufen.
+- 2026-12-25 · po · gap · Ticket sagte nichts zur Labor- und Booster-Wahl; Web nimmt das stärkste Labor ohne Booster.
+- 2026-12-25 · dev · fit · right: Muster der Web-Aktionen
+
 ## Progress Log
 
 - 2026-12-25 05:27 · created as Draft
 - 2026-12-25 05:27 · Draft → Ready · vom User gewünscht
 - 2026-12-25 05:55 · base ca50933
 - 2026-12-25 05:55 · Ready → In Progress · delivery started
+- 2026-12-25 05:58 · dev done: /research with queue and nav; 1404 green

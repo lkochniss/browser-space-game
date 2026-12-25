@@ -204,3 +204,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 311 | sonnet | tester | fit | building | right: eine Formel, Fixtures für AC4/AC5 |
 | 2026-12-25 | 311 | sonnet | qa | gap | building | Bei Formeländerungen die Referenzseiten nach dem alten Ausdruck durchsuchen (research.md, discovery.md wiederholen Bauzeit-Formeln). |
 | 2026-12-25 | 311 | sonnet | qa | fit | building | right: Formel plus Tests |
+| 2026-12-25 | 314 | sonnet | dev | pitfall | frontend | StartResearchCommandService::findBlocker() meldet 'forscht bereits' vor Voraussetzungen und Kosten; Konsole nutzt für Liste und Warteschlange verschiedene Zielstufen. |
+| 2026-12-25 | 314 | sonnet | po | gap | frontend | Ticket sagte nichts zur Labor- und Booster-Wahl; Web nimmt das stärkste Labor ohne Booster. |
+| 2026-12-25 | 314 | sonnet | dev | fit | frontend | right: Muster der Web-Aktionen |
