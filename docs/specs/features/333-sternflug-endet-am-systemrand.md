@@ -99,6 +99,8 @@ Ein System mit innerem und äußerem Planeten
 
 - 2026-12-25 · dev · pitfall · Doctrine macht aus Spalte hinzufügen plus Spalte löschen ein RENAME: Drop in eigene Migration. Längere Flüge treffen auch Lagergröße (Kolonievorrat plus Tank aus demselben Lager).
 - 2026-12-25 · dev · fit · hard: Routen, Vorräte, Abbruch, Handel, Spielstände, Web, Konsole
+- 2026-12-25 · doc · fit · right: Tabellen nachgerechnet
+- 2026-12-25 · doc · gap · Gemischte Flotte mit großem Transporter erreicht ohne Fracht weniger Weite (AC6-Abweichung im Ticket begründet).
 
 ## Progress Log
 

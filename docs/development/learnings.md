@@ -318,3 +318,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 328 | opus | qa | pitfall | fleet | Die Heimweg-Reserve kann jetzt in entladbarer Fracht liegen: neues Entladen/Übertragen/Rauben muss Schiffe auf fremden Planeten beachten (UnloadCargoCommandService prüft keinen Besitzer). |
 | 2026-12-25 | 333 | opus | dev | pitfall | fleet | Doctrine macht aus Spalte hinzufügen plus Spalte löschen ein RENAME: Drop in eigene Migration. Längere Flüge treffen auch Lagergröße (Kolonievorrat plus Tank aus demselben Lager). |
 | 2026-12-25 | 333 | opus | dev | fit | fleet | hard: Routen, Vorräte, Abbruch, Handel, Spielstände, Web, Konsole |
+| 2026-12-25 | 333 | opus | doc | fit | fleet | right: Tabellen nachgerechnet |
+| 2026-12-25 | 333 | opus | doc | gap | fleet | Gemischte Flotte mit großem Transporter erreicht ohne Fracht weniger Weite (AC6-Abweichung im Ticket begründet). |
