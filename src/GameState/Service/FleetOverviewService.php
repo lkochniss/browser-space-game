@@ -11,6 +11,7 @@ use App\Fleet\Service\DriveService;
 use App\Fleet\Service\FleetRouteService;
 use App\Fleet\ValueObject\Drives;
 use App\Fleet\ValueObject\FlightRoute;
+use App\GameState\ValueObject\CargoItem;
 use App\GameState\ValueObject\DurationLabel;
 use App\GameState\ValueObject\FleetOverview;
 use App\GameState\ValueObject\FleetStatusView;
@@ -23,6 +24,7 @@ use App\GameState\ValueObject\ShipStatus;
 use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Player\Model\Player;
+use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
 use DateTimeImmutable;
@@ -63,7 +65,11 @@ readonly class FleetOverviewService
         $planets = [];
         foreach ($player->getPlanets() as $planet) {
             $id = (string) $planet->getId();
-            $planets[] = new PlanetShips($id, ObjectLabel::planet($planet), $docked[$id] ?? [], $this->shipOptions->forPlanet($planet));
+            $stock = [];
+            foreach ($planet->getResources() as $resource) {
+                $stock[$resource->getType()->value] = $resource->getAmount();
+            }
+            $planets[] = new PlanetShips($id, ObjectLabel::planet($planet), $docked[$id] ?? [], $this->shipOptions->forPlanet($planet), $stock);
         }
 
         $fleets = [];
@@ -165,6 +171,11 @@ readonly class FleetOverviewService
         // Abgebucht wird bei der Ankunft, angezeigt wird der Stand von jetzt.
         $used = $fleet?->isInTransit() === true ? $fleet->getUsedSupplies($now) : 0;
 
+        $cargo = [];
+        foreach ($ship->getCargo()->getResources() as $value => $amount) {
+            $cargo[] = new CargoItem(ResourceType::from($value), $amount);
+        }
+
         return new ShipStatus(
             (string) $ship->getId(),
             ObjectLabel::ship($ship),
@@ -175,6 +186,10 @@ readonly class FleetOverviewService
             $planet !== null ? ObjectLabel::planet($planet) : ($ship->getStation() !== null ? 'Raumstation' : null),
             $fleet === null ? null : (string) $fleet->getId(),
             $fleet === null ? null : ObjectLabel::fleet($fleet),
+            $cargo,
+            $ship->getCargo()->getPopCount(),
+            $ship->getCargoVolumeFree(),
+            $ship->getCargoVolumeCapacity(),
         );
     }
 

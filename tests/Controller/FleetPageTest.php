@@ -665,6 +665,34 @@ final class FleetPageTest extends WebTestCase
 
     // --- Helfer ------------------------------------------------------------
 
+    // --- T-327: Fracht ------------------------------------------------------
+
+    public function test_unloading_more_than_the_storage_takes_is_refused_and_changes_nothing(): void
+    {
+        $ship = new Ship(ShipId::generate(), ShipType::TRANSPORT_SMALL, 0, 0, 0, 0, 200);
+        $ship->setPlanet($this->planet($this->homeId));
+        $ship->loadResourceCargo(ResourceType::WATER, 20);
+        $this->em()->persist($ship);
+        $water = $this->planet($this->homeId)->ensureResource(ResourceType::WATER);
+        $water->setAmount(0);
+        $room = $this->planet($this->homeId)->maxAddableQuantity(ResourceType::WATER, PHP_INT_MAX, $this->clock()->now());
+        $water->setAmount($room - 5);
+        $this->em()->flush();
+        $id = (string) $ship->getId();
+        $form = ['_token' => $this->token(), 'resource' => 'water', 'amount' => '10', 'action' => 'unload'];
+        $before = $this->snapshot();
+
+        $this->client->request('POST', "/ships/$id/cargo", $form);
+
+        $this->assertRefused('Von 10 Wasser passen nur 5 hinein.', $before);
+
+        $this->client->request('POST', "/ships/$id/cargo", ['amount' => '5'] + $form);
+        $this->client->followRedirect();
+
+        self::assertSame($room, $this->planet($this->homeId)->getResourceAmount(ResourceType::WATER));
+        self::assertSame(15, $this->ship($id)->getCargo()->getResource(ResourceType::WATER));
+    }
+
     private function page(): Crawler
     {
         $crawler = $this->client->request('GET', '/fleets');

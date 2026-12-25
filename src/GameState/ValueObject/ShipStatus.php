@@ -15,6 +15,9 @@ final readonly class ShipStatus
      * @param string|null $salvagingResource Rohstoff, der gerade geborgen wird
      * @param string|null $location          Liegeplatz, NULL im Flug
      * @param string|null $fleetId           Flotte des Schiffs
+     * @param list<CargoItem> $cargo          Rohstoffe an Bord
+     * @param int             $passengers     Bevölkerung an Bord
+     * @param int             $cargoFree      freier Laderaum in m³
      */
     public function __construct(
         public string $id,
@@ -26,6 +29,10 @@ final readonly class ShipStatus
         public ?string $location,
         public ?string $fleetId,
         public ?string $fleetLabel,
+        public array $cargo,
+        public int $passengers,
+        public int $cargoFree,
+        public int $cargoCapacity,
     ) {
     }
 

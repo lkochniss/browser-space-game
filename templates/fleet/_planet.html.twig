@@ -27,6 +27,43 @@
         </form>
     {% endif %}
 
+    {% if planet.ships|filter(ship => ship.state is not same as('building'))|length > 0 %}
+        <details data-cargo-actions>
+            <summary class="cursor-pointer font-semibold">Laden und entladen</summary>
+            <ul class="divide-y divide-line">
+                {% for ship in planet.ships %}
+                    {% if ship.state is not same as('building') %}
+                        {% set choices = planet.cargoChoices(ship) %}
+                        <li class="space-y-2 py-3 text-sm">
+                            <h3 class="text-base font-medium">{{ ship.label }} (frei: {{ ship.cargoFree }} m³)</h3>
+                            {% if choices is empty %}
+                                <p class="text-muted">Weder auf dem Planeten noch an Bord liegen Rohstoffe.</p>
+                            {% else %}
+                                <form method="post" action="{{ path('ship_cargo', {shipId: ship.id}) }}" class="space-y-2" data-cargo-form="{{ ship.id }}">
+                                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                    <label class="block">Rohstoff
+                                        <select class="field block w-full" name="resource">
+                                            {% for item in choices %}
+                                                <option value="{{ item.resource.value }}">{{ item.resource.label }} (Planet {{ item.onPlanet }}, an Bord {{ item.onBoard }})</option>
+                                            {% endfor %}
+                                        </select>
+                                    </label>
+                                    <label class="block">Menge
+                                        <input class="field block w-full" type="number" name="amount" min="1" step="1" required>
+                                    </label>
+                                    <div class="flex flex-wrap gap-2">
+                                        <button type="submit" class="btn" name="action" value="load">Laden</button>
+                                        <button type="submit" class="btn" name="action" value="unload">Entladen</button>
+                                    </div>
+                                </form>
+                            {% endif %}
+                        </li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
+        </details>
+    {% endif %}
+
     <details data-build>
         <summary class="cursor-pointer font-semibold">Schiff bauen</summary>
         <ul class="divide-y divide-line">

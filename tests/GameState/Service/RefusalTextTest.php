@@ -51,8 +51,6 @@ use ReflectionClass;
  */
 final class RefusalTextTest extends IntegrationTestCase
 {
-    private const LOAD_CARGO = 'src/Ship/Service/LoadCargoCommandService.php';
-
     /**
      * Exceptions, die keine Web-Aktion und keine Web-Seite erreicht, mit allen Dateien, die sie werfen. Wirft sie eine weitere
      * Datei oder bekommt das Web die Aktion, gehört ein Text in `RefusalText` und der Eintrag hier weg.
@@ -86,8 +84,6 @@ final class RefusalTextTest extends IntegrationTestCase
         Probe\MissingProbeLabException::class => ['src/Probe/Service/BuildProbeCommandService.php'],
         Probe\PlanetNotFoundException::class => ['src/Probe/Service/BuildProbeCommandService.php'],
         Stock\InsufficientPlayerResourcesException::class => ['src/Crew/Service/BoostCrewCommandService.php'],
-        Ship\CargoCapacityExceededException::class => ['src/Ship/Service/UnloadCargoCommandService.php'],
-        Ship\InsufficientCargoException::class => ['src/Ship/Service/UnloadCargoCommandService.php'],
         Ship\InvalidSalvageTargetException::class => ['src/Ship/Service/StartSalvageCommandService.php'],
         // Kampfschiffe baut das Web nicht, `FleetController` übergibt nie eine Klasse.
         Ship\MissingCaptainException::class => ['src/Ship/Service/BuildShipCommandService.php'],
@@ -98,25 +94,6 @@ final class RefusalTextTest extends IntegrationTestCase
         Ship\NotATransportShipException::class => [],
         Ship\PoiNotFoundException::class => ['src/Ship/Service/StartSalvageCommandService.php'],
         Ship\SalvageTargetNotInSystemException::class => ['src/Ship/Service/StartSalvageCommandService.php'],
-        // Beim Vorspulen laden nur Handelsrouten, deren Fehler `TradeRouteProcessor` fängt.
-        Ship\ShipCargoOverflowException::class => ['src/Ship/Model/Ship.php', self::LOAD_CARGO],
-        Ship\ShipNotDockedException::class => [
-            self::LOAD_CARGO,
-            'src/Ship/Service/StartSalvageCommandService.php',
-            'src/Ship/Service/UnloadCargoCommandService.php',
-        ],
-        Ship\ShipNotFoundException::class => [
-            'src/Crew/Service/AssignCrewCommandService.php',
-            self::LOAD_CARGO,
-            'src/Ship/Service/StartSalvageCommandService.php',
-            'src/Ship/Service/StopSalvageCommandService.php',
-            'src/Ship/Service/UnloadCargoCommandService.php',
-        ],
-        Ship\ShipNotReadyException::class => [
-            self::LOAD_CARGO,
-            'src/Ship/Service/StartSalvageCommandService.php',
-            'src/Ship/Service/UnloadCargoCommandService.php',
-        ],
         Trade\InvalidTradeRouteException::class => ['src/Trade/Service/CreateTradeRouteCommandService.php'],
         Trade\TradeRouteNotFoundException::class => [
             'src/Trade/Command/CancelRouteCommandHandler.php',
@@ -287,6 +264,14 @@ final class RefusalTextTest extends IntegrationTestCase
             [new Ship\InsufficientResourcesException(ResourceType::IRON_BAR, 150, 120), 'Zu wenig Eisenbarren: 150 nötig, 120 vorhanden.'],
             [new Ship\InsufficientPopulationException(20, 7), 'Zu wenig freie Bevölkerung: 20 nötig, 7 frei.'],
             [new Ship\PlanetNotFoundException($planetId), 'Diesen Planeten gibt es nicht.'],
+            [new Ship\InsufficientCargoException($shipId, 'iron_ore', 30, 20), 'Zu wenig Eisenerz an Bord: 30 nötig, 20 vorhanden.'],
+            [new Ship\InsufficientCargoException($shipId, 'pop', 3, 1), 'Zu wenig Bevölkerung an Bord: 3 nötig, 1 vorhanden.'],
+            [new Ship\ShipCargoOverflowException($shipId, 400, 300), 'Der Laderaum ist zu klein: 400 m³ nötig, 300 m³ frei.'],
+            [new Ship\CargoCapacityExceededException($shipId, 50, 10), 'Das Lager der Raumstation ist voll: 50 Einheiten nötig, 10 frei.'],
+            [new Ship\PlanetStorageFullException(ResourceType::WATER, 10, 5), 'Das Lager ist zu voll: Von 10 Wasser passen nur 5 hinein. Es wurde nichts entladen.'],
+            [new Ship\ShipNotFoundException($shipId), 'Dieses Schiff gibt es nicht.'],
+            [new Ship\ShipNotReadyException($shipId), "$name ist noch im Bau."],
+            [new Ship\ShipNotDockedException($shipId), "$name liegt an keinem Planeten."],
             [new Fleet\EmptyFleetException(), 'Wähle mindestens ein Schiff für die Flotte.'],
             [new Fleet\InvalidFleetCompositionException('x', FleetRefusal::PLAYER_NOT_FOUND), 'Diesen Spieler gibt es nicht.'],
             [new Fleet\InvalidFleetCompositionException('x', FleetRefusal::SHIP_NOT_FOUND, $shipId), 'Dieses Schiff gibt es nicht.'],

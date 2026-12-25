@@ -26,8 +26,14 @@ use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
+use App\Resource\Service\StockLedger;
+use App\Resource\ValueObject\ResourceType;
 use App\Ship\Command\BuildShipCommand;
+use App\Ship\Command\LoadCargoCommand;
+use App\Ship\Command\UnloadCargoCommand;
 use App\Ship\Exception\InsufficientResourcesException;
+use App\Ship\Exception\PlanetStorageFullException;
+use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\ValueObject\ShipType;
 use Closure;
@@ -61,6 +67,7 @@ final class FleetController extends AbstractController
         private readonly ShipRepository $ships,
         private readonly PlanetRepository $planets,
         private readonly ClockInterface $clock,
+        private readonly StockLedger $stock,
     ) {
     }
 
@@ -92,6 +99,46 @@ final class FleetController extends AbstractController
             },
             fn (DomainException $e): array => $e instanceof InsufficientResourcesException ? $this->shipOptions->storageHints($planet, $type) : [],
         );
+    }
+
+    /**
+     * T-327: Rohstoffe umladen, nur für eigene Schiffe an eigenen Planeten. Stationen haben keinen Besitzer.
+     * Schiffe im Flug lehnt das Command ab.
+     */
+    #[Route('/ships/{shipId}/cargo', name: 'ship_cargo', requirements: ['shipId' => Requirement::UUID], methods: ['POST'])]
+    public function cargo(Request $request, string $shipId): Response
+    {
+        $player = $this->player($request);
+        $ship = $this->ownShip($player, $shipId);
+        if ($ship->getStation() !== null || $ship->getPlanet()?->isOwnedBy($player) === false) {
+            throw $this->createNotFoundException('Schiff nicht gefunden.');
+        }
+        $resource = ResourceType::tryFrom($request->request->getString('resource'))
+            ?? throw new BadRequestHttpException('Unbekannter Rohstoff.');
+        $amount = filter_var($request->request->getString('amount'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($amount === false) {
+            throw new BadRequestHttpException('Ungültige Menge.');
+        }
+        $load = match ($request->request->getString('action')) {
+            'load' => true,
+            'unload' => false,
+            default => throw new BadRequestHttpException('Unbekannte Aktion.'),
+        };
+
+        return $this->run(function () use ($ship, $resource, $amount, $load): string {
+            if (!$load) {
+                $this->assertFitsStorage($ship, $resource, $amount);
+            }
+            $resources = [$resource->value => $amount];
+            $this->bus->dispatch($load
+                ? new LoadCargoCommand($ship->getId(), $resources)
+                : new UnloadCargoCommand($ship->getId(), $resources));
+            foreach ($this->stock->pullOverflow() as $lost) {
+                $this->addFlash('info', sprintf('Lager voll, Überschuss verfallen: %d %s.', $lost->amount, $lost->resource->getLabel()));
+            }
+
+            return sprintf('%d %s %s %s.', $amount, $resource->getLabel(), $load ? 'geladen auf' : 'entladen von', ObjectLabel::ship($ship));
+        });
     }
 
     #[Route('/fleets', name: 'fleet_create', methods: ['POST'])]
@@ -205,6 +252,7 @@ final class FleetController extends AbstractController
         } catch (DomainException $e) {
             // Vor dem Verwerfen: die Hinweise brauchen den noch geladenen Planeten.
             $lines = $hints === null ? [] : $hints($e);
+            $this->stock->discardOverflow();
             $this->discardChanges->__invoke();
             $this->addFlash('error', implode(' ', [$this->refusals->for($e), ...$lines]));
         } catch (Throwable $e) {
@@ -237,6 +285,33 @@ final class FleetController extends AbstractController
         return $fleet?->getPlayer()->getId()->equals($player->getId()) === true
             ? $fleet
             : throw $this->createNotFoundException('Flotte nicht gefunden.');
+    }
+
+    /**
+     * PO-Entscheidung T-327: Im Web verfällt beim Entladen nichts. Die Menge, die passt, rechnet wie
+     * `StockLedger::credit()`. Fehlt Fracht, lehnt das Command selbst ab.
+     */
+    private function assertFitsStorage(Ship $ship, ResourceType $resource, int $amount): void
+    {
+        $planet = $ship->getPlanet();
+        if ($planet === null || $ship->getCargo()->getResource($resource) < $amount) {
+            return;
+        }
+        $fits = $planet->maxAddableQuantity($resource, $amount, $this->clock->now());
+        if ($fits < $amount) {
+            throw new PlanetStorageFullException($resource, $amount, $fits);
+        }
+    }
+
+    private function ownShip(Player $player, string $shipId): Ship
+    {
+        foreach ($this->ships->findOwnedBy($player) as $ship) {
+            if ((string) $ship->getId() === $shipId) {
+                return $ship;
+            }
+        }
+
+        throw $this->createNotFoundException('Schiff nicht gefunden.');
     }
 
     private function planet(string $planetId): Planet
