@@ -11,7 +11,7 @@ Flotten sind [[Raumschiff]]-Verbände, die sich durch ein [[Sonnensystem]] beweg
 - Das langsamste Schiff bestimmt das Tempo. Ein großer Transporter bremst also.
 - Die Fracht darf auch den Rückweg decken. Vor dem Start siehst du, wie viel aus der Fracht kommt.
 - Beim Bergen zählt nur der eigene Tank.
-- Löst du die Flotte an einem fremden Planeten auf, versorgt dort niemand mehr die anderen Schiffe.
+- Löst du die Flotte an einem fremden Planeten auf, kann dort keines der Schiffe mehr starten: eine neue Flotte braucht einen eigenen Planeten.
 
 ## Entfernungen
 

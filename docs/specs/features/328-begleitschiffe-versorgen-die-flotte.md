@@ -58,14 +58,14 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Eine Flotte mit beladenem Transporter erreicht ein Ziel, das für die Tanks allein zu weit ist; die Vorschau nennt, wie viel aus der Fracht kommt (Test).
-- [ ] Unterwegs sinkt nur so viel Fracht, wie die Tanks nicht decken; der Rest bleibt an Bord (Test).
-- [ ] Reicht Tank plus Fracht nicht, lehnt der Start wie bisher ab und ändert nichts (Test).
-- [ ] Außerhalb der Sprungweite hilft Fracht nicht (Test).
-- [ ] Ein Kolonieschiff kann mit Begleitern starten; nach der Gründung liegen diese an der neuen Kolonie (Test, Web und Konsole).
-- [ ] Abbruch und Zwischenstopps verlieren keine Fracht (Test).
-- [ ] Flotten ohne Transporter verhalten sich wie bisher (bestehende Tests).
-- [ ] `fleets.md`, `ships.md` und Wiki beschreiben die Regel.
+- [x] Eine Flotte mit beladenem Transporter erreicht ein Ziel, das für die Tanks allein zu weit ist; die Vorschau nennt, wie viel aus der Fracht kommt (Test).
+- [x] Unterwegs sinkt nur so viel Fracht, wie die Tanks nicht decken; der Rest bleibt an Bord (Test).
+- [x] Reicht Tank plus Fracht nicht, lehnt der Start wie bisher ab und ändert nichts (Test).
+- [x] Außerhalb der Sprungweite hilft Fracht nicht (Test).
+- [x] Ein Kolonieschiff kann mit Begleitern starten; nach der Gründung liegen diese an der neuen Kolonie (Test, Web und Konsole).
+- [x] Abbruch und Zwischenstopps verlieren keine Fracht (Test).
+- [x] Flotten ohne Transporter verhalten sich wie bisher (bestehende Tests).
+- [x] `fleets.md`, `ships.md` und Wiki beschreiben die Regel.
 
 ## Manual Verification
 
@@ -89,7 +89,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -100,6 +100,8 @@ None
 - 2026-12-25 · doc · fit · right: Regeln an vielen Stellen
 - 2026-12-25 · tester · fit · right: diskriminierende Zahlen über viele Pfade
 - 2026-12-25 · tester · aha · Bilanz-Helfer über Lager, Tanks, Fracht und Kolonievorrat (EscortSupplyTest::total) prüft 'nichts verloren oder verdoppelt'.
+- 2026-12-25 · qa · fit · right: Schlupfloch-Prüfung
+- 2026-12-25 · qa · pitfall · Die Heimweg-Reserve kann jetzt in entladbarer Fracht liegen: neues Entladen/Übertragen/Rauben muss Schiffe auf fremden Planeten beachten (UnloadCargoCommandService prüft keinen Besitzer).
 
 ## Progress Log
 
@@ -110,3 +112,5 @@ None
 - 2026-12-25 12:41 · dev done: FleetSupplies as single calculation; colonize with escorts; 1651 green
 - 2026-12-25 12:44 · tests: AC1-7 mapped, AC8 docs; 1666 green
 - 2026-12-25 12:44 · In Progress → In QA
+- 2026-12-25 12:48 · In QA → In Acceptance · QA pass: 1666 green
+- 2026-12-25 12:48 · In Acceptance → Done · PO accepted
