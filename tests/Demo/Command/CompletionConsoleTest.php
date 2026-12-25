@@ -1,0 +1,155 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Demo\Command;
+
+use App\Building\Model\Building;
+use App\Building\ValueObject\BuildingType;
+use App\Demo\Command\InteractiveDemoCommand;
+use App\Demo\Service\DemoActionLogger;
+use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
+use App\Tests\Integration\CompletionFixture;
+use App\Tests\Integration\IntegrationTestCase;
+use Closure;
+use ReflectionClass;
+use Symfony\Component\Console\Tester\CommandTester;
+
+/** T-313: Die Konsole verbucht fällige Abschlüsse beim Start und vor jedem Menüpunkt, ohne Tick. */
+final class CompletionConsoleTest extends IntegrationTestCase
+{
+    use CompletionFixture;
+
+    private string $tmpDir;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->tmpDir = sys_get_temp_dir() . '/completion-' . bin2hex(random_bytes(6));
+        mkdir($this->tmpDir);
+        $this->startGame();
+    }
+
+    protected function tearDown(): void
+    {
+        array_map(unlink(...), glob($this->tmpDir . '/var/*') ?: []);
+        @rmdir($this->tmpDir . '/var');
+        @rmdir($this->tmpDir);
+        parent::tearDown();
+    }
+
+    public function test_demolition_becoming_due_between_two_actions_is_executed(): void
+    {
+        $building = $this->startDemolitionOfNew(BuildingType::WATER_RECLAIMER);
+        $iron = $this->storedAmounts()['iron_ore'];
+        $assigned = $this->home()->getPopulation()->getAssigned();
+        $ticks = $this->dump()['world_ticks'];
+        $due = $building->getDemolishAt();
+
+        [$first, $second] = $this->twoStatusViews(fn () => $this->advanceTo($due->modify('+1 second')));
+
+        self::assertStringContainsString('water_reclaimer L1 (demolishing)', $first);
+        self::assertStringContainsString("iron_ore=$iron", $first);
+        self::assertStringContainsString("(assigned $assigned)", $first);
+        self::assertStringNotContainsString('water_reclaimer', $second);
+        self::assertStringContainsString('iron_ore=' . ($iron + 50), $second);
+        self::assertStringContainsString('(assigned ' . ($assigned - 5) . ')', $second);
+        self::assertSame($iron + 50, $this->storedAmounts()['iron_ore']);
+        self::assertSame($ticks, $this->dump()['world_ticks']);
+    }
+
+    public function test_population_cap_of_a_hub_finished_between_two_actions_applies(): void
+    {
+        $this->addUnfinished(BuildingType::HUB, 60);
+        $cap = $this->home()->getPopulation()->getCap();
+
+        [$first, $second] = $this->twoStatusViews(fn () => $this->clock()->advanceSeconds(60));
+
+        self::assertMatchesRegularExpression("~Pop: \d+/$cap ~", $first);
+        self::assertMatchesRegularExpression('~Pop: \d+/' . ($cap + 100) . ' ~', $second);
+        $this->entities()->clear();
+        self::assertSame($cap + 100, $this->home()->getPopulation()->getCap());
+    }
+
+    public function test_demolition_due_before_the_start_is_executed_and_the_depot_loss_shown_once(): void
+    {
+        $depot = $this->startDemolitionOfNew(BuildingType::DEPOT, StorageKind::BULK);
+        $due = $depot->getDemolishAt();
+        $this->home()->getResource(ResourceType::IRON_ORE)->setAmount(5000);
+        $this->entities()->flush();
+        $this->advanceTo($due->modify('+1 second'));
+        $this->entities()->clear();
+
+        $output = $this->play(['Status', 'Status', 'Quit']);
+
+        self::assertSame(1, substr_count($output, 'Lager voll, Überschuss verfallen'), $output);
+        self::assertStringNotContainsString('depot L1', $output);
+        $this->entities()->clear();
+        self::assertNull($this->entities()->find(Building::class, $depot->getId()));
+    }
+
+    public function test_depot_loss_between_two_actions_is_shown_exactly_once(): void
+    {
+        $depot = $this->startDemolitionOfNew(BuildingType::DEPOT, StorageKind::BULK);
+        $due = $depot->getDemolishAt();
+        $this->home()->getResource(ResourceType::IRON_ORE)->setAmount(5000);
+        $this->entities()->flush();
+
+        [$first, $second] = $this->twoStatusViews(fn () => $this->advanceTo($due->modify('+1 second')), $output);
+
+        self::assertStringContainsString('depot L1', $first);
+        self::assertStringNotContainsString('depot L1', $second);
+        self::assertSame(1, substr_count($output, 'Lager voll, Überschuss verfallen'), $output);
+    }
+
+    /**
+     * Zweimal "Status", dazwischen vergeht Zeit (beim Loggen der ersten Aktion).
+     *
+     * @return array{string, string} Ausgabe der ersten und der zweiten Anzeige
+     */
+    private function twoStatusViews(Closure $between, ?string &$output = null): array
+    {
+        $this->entities()->clear();
+        $output = $this->play(['Status', 'Status', 'Quit'], $between);
+        $views = explode('Status — Player', $output);
+        self::assertCount(3, $views, $output);
+
+        return [$views[1], $views[2]];
+    }
+
+    /** @param list<string> $inputs */
+    private function play(array $inputs, ?Closure $afterFirstAction = null): string
+    {
+        $logger = new class ($this->tmpDir, $afterFirstAction) extends DemoActionLogger {
+            public function __construct(string $dir, private ?Closure $afterFirstAction)
+            {
+                parent::__construct($dir);
+            }
+
+            public function log(string $action, array $params, array $snapshot, bool $success = true, ?string $error = null): void
+            {
+                parent::log($action, $params, $snapshot, $success, $error);
+                if ($this->afterFirstAction !== null) {
+                    ($this->afterFirstAction)();
+                    $this->afterFirstAction = null;
+                }
+            }
+        };
+        $args = [];
+        foreach ((new ReflectionClass(InteractiveDemoCommand::class))->getConstructor()->getParameters() as $parameter) {
+            $name = $parameter->getName();
+            $args[$name] = match ($name) {
+                'kernelEnv' => 'demo',
+                'projectDir' => $this->tmpDir,
+                'logger' => $logger,
+                default => self::getContainer()->get((string) $parameter->getType()),
+            };
+        }
+        $tester = new CommandTester(new InteractiveDemoCommand(...$args));
+        $tester->setInputs($inputs);
+        self::assertSame(0, $tester->execute([]));
+
+        return preg_replace('/\s+/', ' ', $tester->getDisplay());
+    }
+}
