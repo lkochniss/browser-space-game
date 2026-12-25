@@ -325,3 +325,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 333 | opus | dev | pitfall | fleet | Verbrauch hing an der gerundeten Flugzeit in Ticks: Vorräte sind jetzt Basisgröße, Zeit = Vorräte * SECONDS_PER_SUPPLY; Dauer nur einmal am Ende runden. |
 | 2026-12-25 | 333 | opus | qa | fit | fleet | right: Altstände und Zufallsläufe |
 | 2026-12-25 | 333 | opus | qa | gap | fleet | Demo-Spielstand hat keine Schiffe: Altstand-Prüfung mit Basis-Code (git archive) erzeugen. Handelsrouten laufen nicht im Spiel (290); vorher volles Ziel abwarten statt weiterfliegen. |
+| 2026-12-25 | 335 | opus | dev | pitfall | fleet | CancelRouteCommandHandler löst Schiffe selbst aus der Flotte (ohne DisbandFleetCommand): neue Regeln dafür über Fleet::isAtOwnPlanet(). |
+| 2026-12-25 | 335 | opus | dev | fit | fleet | right: alle Wege suchen |

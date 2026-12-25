@@ -78,9 +78,15 @@ Eine Flotte auf einem freien Planeten
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-25 · dev · pitfall · CancelRouteCommandHandler löst Schiffe selbst aus der Flotte (ohne DisbandFleetCommand): neue Regeln dafür über Fleet::isAtOwnPlanet().
+- 2026-12-25 · dev · fit · right: alle Wege suchen
+
 ## Progress Log
 
 - 2026-12-25 12:48 · created as Draft
 - 2026-12-25 13:03 · Draft → Ready · User: Auflösen verboten
 - 2026-12-25 13:53 · base bd4aa4a
 - 2026-12-25 13:53 · Ready → In Progress · delivery started
+- 2026-12-25 13:59 · dev done: Fleet::isAtOwnPlanet; disband, unload, trade cancel/unload guarded; 1715 green; outside scope: LoadCargoCommand without owner check, resume() of single trip
