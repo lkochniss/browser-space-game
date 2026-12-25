@@ -26,7 +26,7 @@ Stufe und Fertigstellung, Bauschlange und Bauplätze. Sie zeigt denselben Spiels
 Dort lassen sich [[Gebäude]] bauen und ausbauen und laufende Aufträge abbrechen. Zu jeder Möglichkeit stehen
 Kosten, Bauzeit und, falls sie gerade nicht geht, der Grund dabei; reicht die Lagergrenze für die Kosten nicht,
 sagt die Seite, was zu tun ist. Abreißen, Lagergrenzen einstellen, Forschen und Zeit vorspulen gehen im Web
-noch nicht (**geplant**). Die Seite lädt nicht von selbst neu.
+noch nicht (**geplant**). Laufende Restzeiten zählen sekündlich herunter; ist die Zeit um, lädt die Seite einmal neu.
 
 ## Einstiege
 

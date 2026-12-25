@@ -25,11 +25,14 @@ Befehle im [Handbuch](HANDBOOK.md#befehle).
 - `templates/base.html.twig` als Layout, je Bereich ein Ordner, wiederholte Teile als Partial.
 - Controller bleiben dünn: Request lesen, Command dispatchen, Domain-Exception über `RefusalText` als Flash-Meldung.
 - Lesende Daten kommen als vorbereitete View-Objekte aus PHP, nicht aus Logik im Template.
-- Stimulus: `assets/controllers/resource_counter_controller.js` heißt im Template `resource-counter`. Der
-  Ordner ist noch leer. Jeder Controller bekommt `/* stimulusFetch: 'lazy' */` vor die Klasse, dann wird er
-  erst geladen, wenn eine Seite ihn nutzt.
-- Reine JavaScript-Logik (Formatierung, Restzeit) in eigene Module ohne Stimulus-Import. Die lassen
-  sich mit `node --test` ohne Paketinstallation testen.
+- Stimulus: `assets/controllers/countdown_controller.js` heißt im Template `countdown`. Jeder Controller
+  bekommt `/* stimulusFetch: 'lazy' */` vor die Klasse, dann wird er erst geladen, wenn eine Seite ihn nutzt.
+- Reine JavaScript-Logik (Formatierung, Restzeit, Formularzustand) in eigene Module ohne Stimulus-Import,
+  z. B. `assets/countdown.js`. Die lassen sich mit `node --test` ohne Paketinstallation testen, Tests in `tests/js/`.
+- Jede Restzeit im Web läuft über `templates/_remaining.html.twig` mit `seconds` (Restsekunden vom Server)
+  und `label` (Text vom Server). Das Partial zählt den Text im Browser herunter. Eine neue Restzeit nicht
+  als eigenen Text ausgeben:
+  `{% include '_remaining.html.twig' with {seconds: x.remainingSeconds, label: x.remainingLabel} only %}`
 
 ## Ablehnungen und Fehlertexte
 

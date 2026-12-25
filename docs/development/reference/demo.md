@@ -84,7 +84,11 @@ oder selbst begrenzte, wie in der Konsole), Belegung je Lagerart, Gebäude mit S
   `StorageKind`, `ShipType`. Die Konsole zeigt weiter die Enum-Werte.
 - Zeiten: Format und Zeitzone (`Europe/Berlin`, mit Kürzel) stehen in `config/packages/twig.yaml`. Die
   Konsole zeigt Zeiten in der PHP-Zeitzone, im Container also UTC.
-- Kein Auto-Refresh: neu laden zeigt den neuen Stand.
+- Restzeiten (Status, Lager, Forschung, Schiffe, Flüge, Galaxie) zählen jede Sekunde herunter. Die Sekunden
+  kommen vom Server, der Countdown läuft im Browser (Stimulus `countdown`, Partial
+  `_remaining.html.twig`, siehe [Frontend-Guideline](../frontend-guideline.md#aufbau)).
+- Bei 0 lädt die Seite einmal neu. Ist gerade ein Formularfeld im Fokus oder geändert, bleibt sie stehen und
+  zeigt nur `fertig`. Ohne JavaScript bleibt die Anzeige statisch, neu laden zeigt den neuen Stand.
 
 - Start mit dem eingebauten PHP-Server: `APP_ENV=demo php -S 127.0.0.1:8000 -t public public/index.php`
   (im Container siehe [HANDBOOK](../HANDBOOK.md#befehle)).

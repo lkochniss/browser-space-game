@@ -79,6 +79,7 @@ run() { docker compose run --rm --no-deps -u "$(id -u):$(id -g)" "$@"; }
 |-------|--------|
 | Alle Tests (parallel, 4 Prozesse, ca. 15 s) | `run -e APP_ENV=test php vendor/bin/paratest --processes=4` |
 | Alle Tests seriell (Reihenfolge-Fehler eingrenzen) | `run -e APP_ENV=test php vendor/bin/phpunit` |
+| JS-Tests (reine Module in `assets/`, auf dem Host, nicht im Container) | `node --test tests/js/*.test.mjs` |
 | Ein Test | `run -e APP_ENV=test php vendor/bin/phpunit --filter <Name>` |
 | Demo fortsetzen | `run php bin/console app:demo:run --env=demo` |
 | Demo neu beginnen | `run php bin/console app:demo:run --env=demo --reset` |
@@ -141,7 +142,7 @@ Secrets gehören nicht ins Repo (es ist öffentlich): lokale Werte in `.env.loca
 | `src/Demo/` | Konsolen-Demo |
 | `src/Controller/` | Web-Controller, dünn (`HomeController` für `/`, `ResearchController` für `/research`, `FleetController` für `/fleets`, `GalaxyController` für `/galaxy`, dazu Bau- und Zeit-Controller) |
 | `assets/` | `app.js`, `styles/app.css` (Tailwind), Stimulus-Controller in `controllers/`; Pakete in `importmap.php` |
-| `tests/` | PHPUnit, je Domäne |
+| `tests/` | PHPUnit, je Domäne; `tests/js/` Node-Tests für reine JavaScript-Module |
 | `migrations/` | Doctrine-Migrationen |
 | `docs/development/` | technische Doku |
 | `docs/wiki/` | Spiel-Wiki (Obsidian-Vault) |
