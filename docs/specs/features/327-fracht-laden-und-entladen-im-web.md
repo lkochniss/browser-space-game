@@ -38,11 +38,11 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Jedes Schiff im Hafen zeigt Fracht und freien Laderaum in m³ (WebTest).
-- [ ] Rohstoffe lassen sich mit Menge laden und entladen; Planetenbestand und Fracht ändern sich wie in der Konsole (WebTest).
-- [ ] Ablehnungen (zu wenig Bestand, Laderaum voll, Lager voll) stehen als deutscher Text da und ändern nichts (WebTest).
-- [ ] Schiffe im Flug haben keine Lade-Aktion (WebTest).
-- [ ] Bei 360 px ist die Aktion ohne seitliches Rollen erreichbar.
+- [x] Jedes Schiff im Hafen zeigt Fracht und freien Laderaum in m³ (WebTest).
+- [x] Rohstoffe lassen sich mit Menge laden und entladen; Planetenbestand und Fracht ändern sich wie in der Konsole (WebTest).
+- [x] Ablehnungen (zu wenig Bestand, Laderaum voll, Lager voll) stehen als deutscher Text da und ändern nichts (WebTest).
+- [x] Schiffe im Flug haben keine Lade-Aktion (WebTest).
+- [x] Bei 360 px ist die Aktion ohne seitliches Rollen erreichbar.
 
 ## Manual Verification
 
@@ -66,7 +66,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -74,6 +74,8 @@ None
 - 2026-12-25 · dev · fit · right: Commands plus Formular
 - 2026-12-25 · doc · fit · right: drei Seiten
 - 2026-12-25 · tester · fit · right: eine Testdatei
+- 2026-12-25 · qa · fit · right: Exploit-Proben
+- 2026-12-25 · qa · pitfall · Vor einem Layout-Check tailwind:build im Worktree ausführen, sonst ist app.built.css älter als das Template.
 
 ## Progress Log
 
@@ -84,3 +86,5 @@ None
 - 2026-12-25 12:10 · dev done: ship_cargo route; web refuses an unload that would lose cargo; 1616 green
 - 2026-12-25 12:13 · tests: AC1-4 mapped, AC5 (360 px) for QA; 1634 green
 - 2026-12-25 12:13 · In Progress → In QA
+- 2026-12-25 12:19 · In QA → In Acceptance · QA pass: 1634 green
+- 2026-12-25 12:19 · In Acceptance → Done · PO accepted

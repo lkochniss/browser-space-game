@@ -365,7 +365,7 @@ Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorr
 | `CargoCapacityExceededException` | Station-Storage Load > free units (T-015b/Station-Pfad) |
 | `ShipCargoOverflowException` | Ship-Volume-Cap überschritten (T-178) |
 | `InsufficientCargoException` | Entladen: Rohstoff oder Bevölkerung an Bord reicht nicht (`UnloadCargoCommandService`) |
-| `PlanetStorageFullException` | Entladen im Web: Menge passt nicht ins Lager des Planeten, wird vorab abgelehnt (T-327, `FleetController::assertFitsStorage()`) |
+| `PlanetStorageFullException` | Entladen im Web: Menge passt nicht ins Lager des Planeten, wird vorab abgelehnt (T-327, `UnloadStorageCheck::assertFits()`) |
 | `InsufficientColonyProvisionsException` | Kolonisation: Abflugplanet hat zu wenig Wasser, Nahrung oder Baumaterial (T-227); `tooSmall` nennt Rohstoffe, die das Lager gar nicht fasst (T-320, `StorageTooSmall`) |
 | `StopoverSuppliesMissingException` | Kolonieschiff-Start: an einem Stopp der schnellsten Route fehlt Tank oder Bestand, und keine andere versorgte Route existiert (T-317) |
 | `ColonyFlightAlreadyUnderwayException` | Ein eigenes Kolonieschiff fliegt schon zu diesem Planeten (T-294) |

@@ -205,7 +205,7 @@ vorbereiten und starten, Flotten auflösen. Alles über dieselben Commands wie d
 - Ablehnungen des Commands (zu wenig an Bord, Laderaum voll, Schiff im Flug oder im Bau) ändern nichts. Redirect 303 auf `/fleets`
   mit Fehlermeldung.
 - Entladen prüft das Web vorher: passt die Menge nicht in das Lager des Planeten, lehnt es mit `PlanetStorageFullException` ab
-  (`FleetController::assertFitsStorage()`). Die Konsole lässt den Überschuss verfallen (`pullOverflow()`). Im Web verfällt also nichts.
+  (`UnloadStorageCheck::assertFits()`). Die Konsole lässt den Überschuss verfallen (`pullOverflow()`). Im Web verfällt also nichts.
 
 ## Web: Galaxie (T-316)
 

@@ -298,3 +298,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 327 | sonnet | dev | fit | frontend | right: Commands plus Formular |
 | 2026-12-25 | 327 | sonnet | doc | fit | frontend | right: drei Seiten |
 | 2026-12-25 | 327 | sonnet | tester | fit | frontend | right: eine Testdatei |
+| 2026-12-25 | 327 | sonnet | qa | fit | frontend | right: Exploit-Proben |
+| 2026-12-25 | 327 | sonnet | qa | pitfall | frontend | Vor einem Layout-Check tailwind:build im Worktree ausführen, sonst ist app.built.css älter als das Template. |
