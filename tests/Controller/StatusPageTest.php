@@ -140,6 +140,39 @@ final class StatusPageTest extends WebTestCase
         $this->assertPageMatches($crawler, $this->currentStatus());
     }
 
+    /** T-319: Heimat und Kolonie sind gleich groß und haben beide HQ L3. */
+    public function test_slot_limit_of_home_and_colony_includes_hq_and_home_bonus(): void
+    {
+        $player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $home = $player->getPlanets()->first();
+        self::assertSame(PlanetSize::MEDIUM, $home->getSize());
+        $homeId = (string) $home->getId();
+        $colony = new Planet(\App\Planet\ValueObject\PlanetId::generate(), null, PlanetType::TERRAN, PlanetSize::MEDIUM);
+        $player->claimPlanet($colony);
+        $this->building($colony, BuildingType::HQ, 3, '2000-01-01 00:00:00');
+        $em->persist($colony);
+        $em->flush();
+        $colonyId = (string) $colony->getId();
+        $cap = fn (Crawler $page, string $id): string => $page
+            ->filter(sprintf('[data-planet="%s"] [data-slots-cap]', $id))->text();
+
+        $before = $this->client->request('GET', '/');
+        self::assertSame('22', $cap($before, $homeId));
+        self::assertSame('20', $cap($before, $colonyId));
+
+        foreach ($this->currentStatus()->planets as $view) {
+            self::assertSame($view->id === $homeId ? 22 : 20, $view->buildingSlotCap);
+        }
+        foreach ($em->getRepository(Building::class)->findBy(['type' => BuildingType::HQ]) as $hq) {
+            $hq->setLevel(3);
+        }
+        $em->flush();
+        $em->clear();
+
+        self::assertSame('24', $cap($this->client->request('GET', '/'), $homeId));
+    }
+
     public function test_page_without_a_game_shows_the_status_of_the_new_demo_player(): void
     {
         self::assertFalse(self::getContainer()->get(DemoSession::class)->findPlayer() !== null);
