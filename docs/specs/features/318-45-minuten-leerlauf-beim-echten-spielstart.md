@@ -81,9 +81,11 @@ None
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-25 05:55 · created as Draft
 - 2026-12-25 06:22 · Draft → Ready · Vorgabe User: mehr Startguthaben, mehr Eisen
+- 2026-12-25 06:30 · base 8fd41a7
+- 2026-12-25 06:30 · Ready → In Progress · delivery started
