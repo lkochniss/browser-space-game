@@ -68,9 +68,15 @@ None
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-25 · dev · pitfall · toggle-Events steigen nicht auf (capture nötig); wiederhergestellte Formularwerte auch als Default setzen, sonst blockiert isFormBusy das Neuladen.
+- 2026-12-25 · dev · fit · right: kleines Frontend
+
 ## Progress Log
 
 - 2026-12-25 12:19 · created as Draft
 - 2026-12-25 12:19 · Draft → Ready · Wunsch des Users
 - 2026-12-25 12:19 · base 208c009
 - 2026-12-25 12:19 · Ready → In Progress · delivery started
+- 2026-12-25 12:22 · dev done: remember controller; last cargo action is marked and used by Enter

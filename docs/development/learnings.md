@@ -300,3 +300,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 327 | sonnet | tester | fit | frontend | right: eine Testdatei |
 | 2026-12-25 | 327 | sonnet | qa | fit | frontend | right: Exploit-Proben |
 | 2026-12-25 | 327 | sonnet | qa | pitfall | frontend | Vor einem Layout-Check tailwind:build im Worktree ausführen, sonst ist app.built.css älter als das Template. |
+| 2026-12-25 | 334 | sonnet | dev | pitfall | frontend | toggle-Events steigen nicht auf (capture nötig); wiederhergestellte Formularwerte auch als Default setzen, sonst blockiert isFormBusy das Neuladen. |
+| 2026-12-25 | 334 | sonnet | dev | fit | frontend | right: kleines Frontend |
