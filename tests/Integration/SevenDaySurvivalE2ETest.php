@@ -43,6 +43,9 @@ final class SevenDaySurvivalE2ETest extends IntegrationTestCase
     /** The script founds the colony well before this; later would mean the early game got much slower. */
     private const LATEST_FOUNDING = self::SEVEN_DAYS - self::TWO_DAYS;
 
+    /** T-321: half a day between the finished shipyard and the start of the colony ship. */
+    private const LONGEST_WAIT_FOR_COLONY_SHIP = 48;
+
     private PlayerId $playerId;
 
     public function test_scripted_player_survives_seven_days_and_keeps_a_home_system_colony(): void
@@ -81,6 +84,43 @@ final class SevenDaySurvivalE2ETest extends IntegrationTestCase
         self::assertEquals(
             $this->home()->getSolarSystem()?->getId(),
             $this->ownPlanet($colonyId)?->getSolarSystem()?->getId(),
+        );
+    }
+
+    /** T-321: same player and build plan as above, one look per tick. */
+    public function test_the_colony_ship_is_started_at_most_half_a_day_after_the_shipyard_is_finished(): void
+    {
+        $clock = self::getContainer()->get(AdjustableClock::class);
+        $clock->reset(new \DateTimeImmutable('2030-01-01 12:00:00'));
+        $this->playerId = PlayerId::generate();
+        $this->act(new ClaimStartPlanetCommand($this->playerId, PlanetId::generate()));
+        $time = self::getContainer()->get(TimeAdvanceService::class);
+        $ships = self::getContainer()->get(ShipRepository::class);
+
+        $colonyId = null;
+        $yardFinished = null;
+        $shipStarted = null;
+        for ($tick = 1; $tick <= self::SEVEN_DAYS && $shipStarted === null; ++$tick) {
+            $time->advance($this->playerId, 900);
+            $this->em->clear();
+            if ($yardFinished === null && $this->home()->hasShipyard($clock->now())) {
+                $yardFinished = $tick;
+            }
+
+            $colonyId = $this->playHome($colonyId);
+            if ($ships->findAll() !== []) {
+                $shipStarted = $tick;
+            }
+        }
+
+        self::assertNotNull($yardFinished, 'no shipyard was finished within 7 days');
+        self::assertNotNull($shipStarted, 'no colony ship was started within 7 days');
+        self::assertSame(ShipType::COLONY_SHIP, $ships->findAll()[0]->getType());
+        $wait = $shipStarted - $yardFinished;
+        self::assertLessThanOrEqual(
+            self::LONGEST_WAIT_FOR_COLONY_SHIP,
+            $wait,
+            sprintf('colony ship started %d ticks after the shipyard (tick %d -> %d)', $wait, $yardFinished, $shipStarted),
         );
     }
 

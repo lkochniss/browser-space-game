@@ -113,6 +113,43 @@ final class BuildShipCommandTest extends IntegrationTestCase
         self::assertSame(50, $reloaded->getPopulation()->getAssigned());
     }
 
+    public function test_colony_ship_is_built_with_exactly_150_iron_bars(): void
+    {
+        $planet = $this->seedPlanet(ironBar: 150, popTotal: 100, shipyardLevel: 1);
+        $planetId = $planet->getId();
+
+        $this->bus->dispatch(new BuildShipCommand($planetId, ShipType::COLONY_SHIP));
+
+        $this->em->clear();
+        $reloaded = $this->em->find(Planet::class, $planetId);
+        self::assertSame(0, $reloaded->getResource(ResourceType::IRON_BAR)->getAmount());
+        self::assertSame(50, $reloaded->getPopulation()->getAssigned());
+        $ships = self::getContainer()->get(ShipRepository::class)->findByPlanet($reloaded);
+        self::assertCount(1, $ships);
+        self::assertSame(ShipType::COLONY_SHIP, $ships[0]->getType());
+    }
+
+    public function test_colony_ship_is_refused_with_149_iron_bars_and_nothing_changes(): void
+    {
+        $planet = $this->seedPlanet(ironBar: 149, popTotal: 100, shipyardLevel: 1);
+        $planetId = $planet->getId();
+
+        try {
+            $this->bus->dispatch(new BuildShipCommand($planetId, ShipType::COLONY_SHIP));
+            self::fail('colony ship was built with 149 iron bars');
+        } catch (InsufficientResourcesException) {
+        }
+
+        // Flush first: a change made before the refusal would otherwise be hidden by clear().
+        $this->em->flush();
+        $this->em->clear();
+        $reloaded = $this->em->find(Planet::class, $planetId);
+        self::assertSame(149, $reloaded->getResource(ResourceType::IRON_BAR)->getAmount());
+        self::assertSame(0, $reloaded->getPopulation()->getAssigned());
+        self::assertSame(100, $reloaded->getPopulation()->getTotal());
+        self::assertCount(0, self::getContainer()->get(ShipRepository::class)->findByPlanet($reloaded));
+    }
+
     public function test_no_state_change_when_validation_fails(): void
     {
         $planet = $this->seedPlanet(ironBar: 50, popTotal: 50, shipyardLevel: 1);

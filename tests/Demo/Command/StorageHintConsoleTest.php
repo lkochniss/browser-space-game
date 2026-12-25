@@ -58,6 +58,15 @@ final class StorageHintConsoleTest extends IntegrationTestCase
         self::assertMatchesRegularExpression('/generic \([^)]*\) \[colony_ship/u', $output);
     }
 
+    public function test_the_ship_menu_shows_the_colony_ship_price_of_150_iron_bars(): void
+    {
+        $this->addReady(BuildingType::SHIPYARD);
+
+        $output = $this->play(['Build Ship', 'generic', 'Quit']);
+
+        self::assertStringContainsString('colony_ship (150 iron_bar, 50 pop, 60min', $output);
+    }
+
     public function test_the_building_and_upgrade_menus_mark_and_name_the_depot_when_the_kind_is_too_small(): void
     {
         $hq = null;

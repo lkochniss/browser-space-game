@@ -219,6 +219,18 @@ final class FleetPageTest extends WebTestCase
         self::assertNotNull($option->filter('button')->attr('disabled'));
     }
 
+    public function test_the_colony_ship_shows_its_price_of_150_iron_bars(): void
+    {
+        $this->addShipyard();
+        $this->home()->ensureResource(ResourceType::IRON_BAR)->setAmount(149);
+        $this->em()->flush();
+
+        $option = $this->page()->filter(sprintf('[data-planet="%s"] [data-option="colony_ship"]', $this->homeId));
+
+        self::assertStringContainsString('Kosten: 150 Eisenbarren, 50 Bevölkerung.', $option->filter('[data-cost]')->text());
+        self::assertSame('Gesperrt: Zu wenig Eisenbarren: 150 nötig, 149 vorhanden.', $option->filter('[data-blocker]')->text());
+    }
+
     public function test_building_a_ship_creates_it_and_pays_its_cost(): void
     {
         $this->addShipyard();
