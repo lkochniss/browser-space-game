@@ -194,3 +194,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 307 | sonnet | tester | pitfall | - | Handelsrouten-Tests brauchen ein Schiff mit cargoVolumeCapacity, sonst wirft CreateFixedRouteCommand. |
 | 2026-12-25 | 307 | sonnet | tester | fit | - | right: Breit, aber klare Einstiege |
 | 2026-12-25 | 307 | sonnet | po | gap | - | Abbruch-Ziel im Ticket nicht definiert und Affected Tests leer; 'nächster eigener Planet' = eigenes Ende der laufenden Etappe. |
+| 2026-12-25 | 307 | sonnet | qa | pitfall | - | routeDestination != NULL heißt nicht, dass noch ein Stopp folgt: es bleibt auf der letzten Etappe gesetzt. Fleet::isFlyingToStopover()/isWaitingAtStopover() nutzen. |
+| 2026-12-25 | 307 | sonnet | qa | fit | - | hard: Routenzustand quer über Ankunft, Kolonieflug, Handel, Spielstand und Konsole |
+| 2026-12-25 | 307 | sonnet | po | gap | - | Entscheidung 'Handelsroute pausiert' ließ offen, was Fortsetzen tut: sie pausiert sofort wieder. |

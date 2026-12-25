@@ -42,13 +42,13 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Liegt das Ziel außer Sprungweite oder Tank, wählt das Spiel eine Route über eigene Planeten und fliegt sie ohne weitere Aktion, auch für Kolonieschiffe (Test über mindestens 2 Zwischenstopps, auch in einem einzigen Zeitsprung)
-- [ ] An jedem Zwischenstopp wird nach Bedarf getankt; fehlt Vorrat, wartet die Flotte dort und fliegt automatisch weiter, sobald er da ist, niemand stirbt (Test)
-- [ ] Es wird die schnellste machbare Route gewählt, bei Gleichstand die mit weniger Stopps (Test)
-- [ ] Die Konsole zeigt vor dem Start Stopps, Gesamtdauer und Verbrauch, unterwegs die aktuelle Etappe; eine wartende Flotte nennt den Grund (Test)
-- [ ] Ein laufender Mehrfachflug lässt sich abbrechen, die Flotte endet am nächsten eigenen Planeten (Test)
-- [ ] Gibt es keine machbare Route, wird ohne Zustandsänderung abgelehnt (Test)
-- [ ] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
+- [x] Liegt das Ziel außer Sprungweite oder Tank, wählt das Spiel eine Route über eigene Planeten und fliegt sie ohne weitere Aktion, auch für Kolonieschiffe (Test über mindestens 2 Zwischenstopps, auch in einem einzigen Zeitsprung)
+- [x] An jedem Zwischenstopp wird nach Bedarf getankt; fehlt Vorrat, wartet die Flotte dort und fliegt automatisch weiter, sobald er da ist, niemand stirbt (Test)
+- [x] Es wird die schnellste machbare Route gewählt, bei Gleichstand die mit weniger Stopps (Test)
+- [x] Die Konsole zeigt vor dem Start Stopps, Gesamtdauer und Verbrauch, unterwegs die aktuelle Etappe; eine wartende Flotte nennt den Grund (Test)
+- [x] Ein laufender Mehrfachflug lässt sich abbrechen, die Flotte endet am nächsten eigenen Planeten (Test)
+- [x] Gibt es keine machbare Route, wird ohne Zustandsänderung abgelehnt (Test)
+- [x] Wiki-Notiz und technische Referenzseite beschreiben das Verhalten
 
 ## Manual Verification
 
@@ -84,6 +84,9 @@ None
 - 2026-12-25 · tester · pitfall · Handelsrouten-Tests brauchen ein Schiff mit cargoVolumeCapacity, sonst wirft CreateFixedRouteCommand.
 - 2026-12-25 · tester · fit · right: Breit, aber klare Einstiege
 - 2026-12-25 · po · gap · Abbruch-Ziel im Ticket nicht definiert und Affected Tests leer; 'nächster eigener Planet' = eigenes Ende der laufenden Etappe.
+- 2026-12-25 · qa · pitfall · routeDestination != NULL heißt nicht, dass noch ein Stopp folgt: es bleibt auf der letzten Etappe gesetzt. Fleet::isFlyingToStopover()/isWaitingAtStopover() nutzen.
+- 2026-12-25 · qa · fit · hard: Routenzustand quer über Ankunft, Kolonieflug, Handel, Spielstand und Konsole
+- 2026-12-25 · po · gap · Entscheidung 'Handelsroute pausiert' ließ offen, was Fortsetzen tut: sie pausiert sofort wieder.
 
 ## Progress Log
 

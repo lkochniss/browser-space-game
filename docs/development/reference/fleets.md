@@ -23,10 +23,10 @@ Eine Route mit Zwischenstopps (T-307) liegt quer dazu als eigene Zustandsachse a
 | Ohne Route | DOCKED / IN_TRANSIT | NULL | wie bisher |
 | Etappe läuft | IN_TRANSIT | gesetzt | Ziel der Etappe ist `targetPlanet`, `routeLeg` von `routeLegs` |
 | Wartet am Stopp | DOCKED | gesetzt | `isWaitingAtStopover()`: Flotte liegt an `originPlanet`, nächste Etappe fehlt noch Tank oder Bestand |
-| Letzte Etappe | IN_TRANSIT | NULL (`endRoute()`) | Ankunft am Endziel, wie ohne Route |
+| Letzte Etappe | IN_TRANSIT | bleibt gesetzt bis zur Ankunft (Abbruch möglich); nur Direktflüge haben NULL | Ankunft am Endziel beendet die Route |
 
 Übergänge: `launch()` setzt die Route, wenn mehr als eine Etappe nötig ist. `continueRoute()` startet die nächste Etappe
-bei Ankunft an einem Stopp oder bei jedem Aufruf des wartenden Zustands. `endRoute()` beendet sie (Abbruch, Verlust, letzte Etappe).
+bei Ankunft an einem Stopp oder bei jedem Aufruf des wartenden Zustands. `endRoute()` beendet sie (Abbruch, Verlust, Ankunft am Endziel). Ob noch ein Stopp folgt, sagen `isFlyingToStopover()` und `isWaitingAtStopover()`, nicht `routeDestination`.
 
 ## CommandFlow (T-017)
 
