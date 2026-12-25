@@ -74,3 +74,4 @@ None
 - 2026-12-24 21:23 · Draft → Ready · user requirement 2026-12-24; after QA of 302-306
 - 2026-12-24 21:24 · base 1259ab0
 - 2026-12-24 21:24 · Ready → In Progress · delivery started
+- 2026-12-25 04:55 · resumed 2026-12-25: wip rebased onto main
