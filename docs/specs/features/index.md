@@ -252,3 +252,4 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [305-start-mit-wasser-fuer-einen-tag.md](305-start-mit-wasser-fuer-einen-tag.md) | Feature | None | None | Done | None | Wer alle 8 Stunden spielt, hat ab Tick 29 kein Wasser. |
 | [306-tanken-nur-nach-bedarf.md](306-tanken-nur-nach-bedarf.md) | Feature | None | None | Done | None | Schiffe tanken immer voll, mit großen Antrieben leert ein kurzer Flug den Planeten. |
 | [307-fluege-mit-automatischen-zwischenstopps.md](307-fluege-mit-automatischen-zwischenstopps.md) | Feature | None | None | Ready | None | Liegt ein Ziel außer Reichweite, muss jede Etappe selbst gestartet werden; die Flotte soll eigene Planeten automatisch anfliegen. |
+| [310-produktion-je-tick-pro-rohstoff-anzeigen.md](310-produktion-je-tick-pro-rohstoff-anzeigen.md) | Feature | None | None | Draft | None | Die Web-Oberflaeche zeigt je Rohstoff, wie viel pro Tick dazukommt (User-Wunsch 2026-12-25). |
