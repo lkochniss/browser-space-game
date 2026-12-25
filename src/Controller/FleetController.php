@@ -32,9 +32,9 @@ use App\Ship\Command\BuildShipCommand;
 use App\Ship\Command\LoadCargoCommand;
 use App\Ship\Command\UnloadCargoCommand;
 use App\Ship\Exception\InsufficientResourcesException;
-use App\Ship\Exception\PlanetStorageFullException;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
+use App\Ship\Service\UnloadStorageCheck;
 use App\Ship\ValueObject\ShipType;
 use Closure;
 use DomainException;
@@ -68,6 +68,7 @@ final class FleetController extends AbstractController
         private readonly PlanetRepository $planets,
         private readonly ClockInterface $clock,
         private readonly StockLedger $stock,
+        private readonly UnloadStorageCheck $storageCheck,
     ) {
     }
 
@@ -127,16 +128,12 @@ final class FleetController extends AbstractController
 
         return $this->run(function () use ($ship, $resource, $amount, $load): string {
             if (!$load) {
-                $this->assertFitsStorage($ship, $resource, $amount);
+                $this->storageCheck->assertFits($ship, $resource, $amount);
             }
             $resources = [$resource->value => $amount];
             $this->bus->dispatch($load
                 ? new LoadCargoCommand($ship->getId(), $resources)
                 : new UnloadCargoCommand($ship->getId(), $resources));
-            foreach ($this->stock->pullOverflow() as $lost) {
-                $this->addFlash('info', sprintf('Lager voll, Überschuss verfallen: %d %s.', $lost->amount, $lost->resource->getLabel()));
-            }
-
             return sprintf('%d %s %s %s.', $amount, $resource->getLabel(), $load ? 'geladen auf' : 'entladen von', ObjectLabel::ship($ship));
         });
     }
@@ -285,22 +282,6 @@ final class FleetController extends AbstractController
         return $fleet?->getPlayer()->getId()->equals($player->getId()) === true
             ? $fleet
             : throw $this->createNotFoundException('Flotte nicht gefunden.');
-    }
-
-    /**
-     * PO-Entscheidung T-327: Im Web verfällt beim Entladen nichts. Die Menge, die passt, rechnet wie
-     * `StockLedger::credit()`. Fehlt Fracht, lehnt das Command selbst ab.
-     */
-    private function assertFitsStorage(Ship $ship, ResourceType $resource, int $amount): void
-    {
-        $planet = $ship->getPlanet();
-        if ($planet === null || $ship->getCargo()->getResource($resource) < $amount) {
-            return;
-        }
-        $fits = $planet->maxAddableQuantity($resource, $amount, $this->clock->now());
-        if ($fits < $amount) {
-            throw new PlanetStorageFullException($resource, $amount, $fits);
-        }
     }
 
     private function ownShip(Player $player, string $shipId): Ship
