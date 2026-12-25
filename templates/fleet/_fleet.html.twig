@@ -1,0 +1,52 @@
+{# T-315: Eine Flotte aus `FleetStatusView` mit ihren Aktionen. #}
+<li class="card space-y-3" id="fleet-{{ fleet.id }}" data-fleet="{{ fleet.id }}" data-state="{{ fleet.inTransit ? 'in_transit' : (fleet.waiting ? 'waiting' : 'docked') }}">
+    <h3 class="font-semibold" data-name>{{ fleet.label }}</h3>
+
+    <div class="space-y-1">
+        {% if fleet.inTransit %}
+            <p>Unterwegs nach <span data-destination>{{ fleet.destination }}</span></p>
+            {% if fleet.leg is not null %}
+                <p class="text-sm text-muted">Etappe <span data-leg>{{ fleet.leg }}/{{ fleet.legs }}</span> bis <span data-leg-target>{{ fleet.legTarget }}</span></p>
+            {% endif %}
+            {% if fleet.remainingLabel is same as('') %}
+                <p class="text-sm text-muted" data-arrived>Ankunft beim nächsten Vorspulen</p>
+            {% else %}
+                <p class="text-sm text-muted">Restzeit{{ fleet.leg is not null ? ' der Etappe' }}: <span data-remaining>{{ fleet.remainingLabel }}</span></p>
+            {% endif %}
+        {% else %}
+            <p>Standort: <span data-location>{{ fleet.origin ?? 'unbekannt' }}</span></p>
+            {% if fleet.waiting %}
+                <p class="text-sm text-muted">Zwischenstopp nach Etappe <span data-leg>{{ fleet.leg }}/{{ fleet.legs }}</span>, Ziel <span data-destination>{{ fleet.destination }}</span></p>
+                <p class="text-warning" data-waiting>Wartet: {{ fleet.waitingReason ?? 'fliegt mit dem nächsten Tick weiter' }}</p>
+            {% endif %}
+        {% endif %}
+        {% if fleet.colonyFlight is not null %}
+            <p class="text-sm" data-colony-flight="{{ fleet.colonyFlight.value }}">{{ fleet.colonyFlight.value is same as('outbound') ? 'Kolonieflug: gründet bei Ankunft eine Kolonie.' : 'Kolonieschiff kehrt mit seiner Ladung zurück.' }}</p>
+        {% endif %}
+    </div>
+
+    <ul class="space-y-2">
+        {% for ship in fleet.ships %}
+            <li>{% include 'fleet/_ship.html.twig' with {ship: ship, showFleet: false} only %}</li>
+        {% else %}
+            <li class="text-sm text-muted">Keine Schiffe.</li>
+        {% endfor %}
+    </ul>
+
+    {% if fleet.abortable %}
+        <form method="post" action="{{ path('fleet_abort', {fleetId: fleet.id}) }}" data-abort>
+            <input type="hidden" name="_token" value="{{ csrfToken }}">
+            <button type="submit" class="btn">Flug abbrechen</button>
+        </form>
+    {% endif %}
+    {% if not fleet.inTransit %}
+        {% include 'fleet/_target_form.html.twig' with {fleet: fleet, targets: targets, selected: null} only %}
+        <form method="post" action="{{ path('fleet_disband', {fleetId: fleet.id}) }}" class="space-y-1" data-disband>
+            <input type="hidden" name="_token" value="{{ csrfToken }}">
+            {% if not fleet.atOwnPlanet %}
+                <p class="text-sm text-warning" data-disband-warning>Kein eigener Planet: Nach dem Auflösen lässt sich hier keine neue Flotte bilden.</p>
+            {% endif %}
+            <button type="submit" class="btn">Auflösen</button>
+        </form>
+    {% endif %}
+</li>

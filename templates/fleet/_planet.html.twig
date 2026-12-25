@@ -1,0 +1,57 @@
+{# T-315: Schiffe und Schiffbau eines Planeten aus `PlanetShips`. #}
+<section class="card space-y-4" data-planet="{{ planet.id }}">
+    <h2 data-name>{{ planet.label }}</h2>
+
+    {% if planet.ships is empty %}
+        <p class="text-sm text-muted" data-no-ships>Keine Schiffe.</p>
+    {% else %}
+        <form method="post" action="{{ path('fleet_create') }}" class="space-y-3" data-create-fleet>
+            <input type="hidden" name="_token" value="{{ csrfToken }}">
+            <ul class="divide-y divide-line">
+                {% for ship in planet.ships %}
+                    <li class="py-2">
+                        {% if ship.free %}
+                            <label class="flex items-start gap-3">
+                                <input class="mt-1" type="checkbox" name="ships[]" value="{{ ship.id }}">
+                                {% include 'fleet/_ship.html.twig' with {ship: ship, showFleet: true} only %}
+                            </label>
+                        {% else %}
+                            {% include 'fleet/_ship.html.twig' with {ship: ship, showFleet: true} only %}
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+            {% if planet.hasFreeShips %}
+                <button type="submit" class="btn">Flotte aus gewählten Schiffen bilden</button>
+            {% endif %}
+        </form>
+    {% endif %}
+
+    <details data-build>
+        <summary class="cursor-pointer font-semibold">Schiff bauen</summary>
+        <ul class="divide-y divide-line">
+            {% for option in planet.options %}
+                <li class="space-y-1 py-3 text-sm" data-option="{{ option.type.value }}">
+                    <h3 class="text-base font-medium">{{ option.type.label }}</h3>
+                    <p class="text-muted" data-cost>
+                        Kosten:
+                        {% for item in option.resources %}{{ item.amount }} {{ item.resource.label }}, {% endfor %}{{ option.population }} Bevölkerung.
+                        Bauzeit: <span data-duration>{{ option.durationLabel }}</span>.
+                        Frachtraum: <span data-cargo>{{ option.cargoVolume }}</span> m³
+                    </p>
+                    {% if option.blocker is not null %}
+                        <p class="text-warning" data-blocker>Gesperrt: {{ option.blocker }}</p>
+                    {% endif %}
+                    {% for hint in option.storageHints %}
+                        <p class="text-warning" data-storage-hint>{{ hint }}</p>
+                    {% endfor %}
+                    <form method="post" action="{{ path('ship_build', {planetId: planet.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <input type="hidden" name="type" value="{{ option.type.value }}">
+                        <button type="submit" class="btn" {{ option.blocker is not null ? 'disabled' }}>Bauen</button>
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+    </details>
+</section>

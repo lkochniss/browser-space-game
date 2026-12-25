@@ -1,0 +1,17 @@
+{# T-315: Ziel wählen, führt zur Vorschau. Ändert nichts, darum GET. #}
+<form method="get" action="{{ path('fleet_flight', {fleetId: fleet.id}) }}" class="space-y-2" data-target-form>
+    <label class="block">Ziel
+        <select class="field block w-full" name="target">
+            {% for group in targets %}
+                <optgroup label="{{ group.system }}">
+                    {% for id, name in group.planets %}
+                        {% if id != fleet.originId %}
+                            <option value="{{ id }}"{{ id == selected ? ' selected' }}>{{ name }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </optgroup>
+            {% endfor %}
+        </select>
+    </label>
+    <button type="submit" class="btn">Vorschau</button>
+</form>

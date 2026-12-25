@@ -19,6 +19,18 @@ enum ShipType: string
 
     case SALVAGE = 'salvage';
 
+    public function getLabel(): string
+    {
+        return match ($this) {
+            self::GENERIC => 'Standardschiff',
+            self::COLONY_SHIP => 'Kolonieschiff',
+            self::TRANSPORT_SMALL => 'Kleiner Transporter',
+            self::TRANSPORT_MEDIUM => 'Mittlerer Transporter',
+            self::TRANSPORT_LARGE => 'Großer Transporter',
+            self::SALVAGE => 'Bergungsschiff',
+        };
+    }
+
     public function isTransport(): bool
     {
         return match ($this) {

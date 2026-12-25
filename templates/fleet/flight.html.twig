@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Flugvorschau · Browser Space Game{% endblock %}
+
+{% block body %}
+    <h1>Flugvorschau</h1>
+    <p><a href="{{ path('fleets') }}">Zurück zu Schiffe und Flotten</a></p>
+
+    <section class="card space-y-3" data-flight="{{ fleet.id }}">
+        <h2>{{ fleet.label }}</h2>
+        <p>Von <span data-origin>{{ fleet.origin ?? 'unbekannt' }}</span> nach <span data-target>{{ target }}</span></p>
+        {% if preview is null %}
+            <p class="notice notice-error" data-refusal><strong>Nicht möglich:</strong> {{ error }}</p>
+        {% else %}
+            <dl class="grid grid-cols-2 gap-3">
+                <div>
+                    <dt class="text-sm text-muted">Dauer</dt>
+                    <dd data-duration>{{ preview.durationLabel }}</dd>
+                </div>
+                <div>
+                    <dt class="text-sm text-muted">Ticks</dt>
+                    <dd data-ticks>{{ preview.ticks }}</dd>
+                </div>
+                <div class="col-span-2">
+                    <dt class="text-sm text-muted">Verbrauch je Schiff</dt>
+                    <dd>je <span data-supplies>{{ preview.supplies }}</span> Wasser, Nahrung und Sauerstoff</dd>
+                </div>
+            </dl>
+            {% if preview.stops is empty %}
+                <p data-direct>Direkter Flug ohne Zwischenstopp.</p>
+            {% else %}
+                <div data-stops>
+                    <p>Zwischenstopps ({{ preview.stops|length }}), Wartezeiten dort sind nicht eingerechnet:</p>
+                    <ol class="list-inside list-decimal">
+                        {% for stop in preview.stops %}<li>{{ stop }}</li>{% endfor %}
+                    </ol>
+                </div>
+            {% endif %}
+            {% if fleet.colonyFlight is not null %}
+                <p class="text-warning" data-colony-warning>Der Kolonieflug endet damit: Das Schiff fliegt als normale Flotte und gründet am Ziel keine Kolonie.</p>
+            {% endif %}
+            <form method="post" action="{{ path('fleet_move', {fleetId: fleet.id}) }}" class="space-y-3" data-confirm>
+                <input type="hidden" name="_token" value="{{ csrfToken }}">
+                <input type="hidden" name="target" value="{{ targetId }}">
+                <label class="flex items-start gap-3">
+                    <input class="mt-1" type="checkbox" name="full_tank" value="1">
+                    <span>Tanks ganz füllen (für weitere Ziele ohne eigenen Planeten dazwischen)</span>
+                </label>
+                <button type="submit" class="btn">Flug starten</button>
+            </form>
+        {% endif %}
+    </section>
+
+    {% if not fleet.inTransit %}
+        <section class="card space-y-2">
+            <h2>Anderes Ziel</h2>
+            {% include 'fleet/_target_form.html.twig' with {fleet: fleet, targets: targets, selected: targetId} only %}
+        </section>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,251 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller;
+
+use App\Common\Interface\ClockInterface;
+use App\Common\Interface\CommandBusInterface;
+use App\Common\Service\CsrfTokens;
+use App\Common\Service\DiscardChanges;
+use App\Demo\Service\DemoSession;
+use App\Fleet\Command\AbortFlightCommand;
+use App\Fleet\Command\CreateFleetCommand;
+use App\Fleet\Command\DisbandFleetCommand;
+use App\Fleet\Command\MoveFleetCommand;
+use App\Fleet\Model\Fleet;
+use App\Fleet\Repository\FleetRepository;
+use App\Fleet\Service\MoveFleetCommandService;
+use App\Fleet\ValueObject\FleetId;
+use App\GameState\Service\FleetOverviewService;
+use App\GameState\Service\ShipOptionService;
+use App\GameState\ValueObject\DurationLabel;
+use App\GameState\ValueObject\ObjectLabel;
+use App\Planet\Model\Planet;
+use App\Planet\Repository\PlanetRepository;
+use App\Planet\ValueObject\PlanetId;
+use App\Player\Model\Player;
+use App\Ship\Command\BuildShipCommand;
+use App\Ship\Exception\InsufficientResourcesException;
+use App\Ship\Repository\ShipRepository;
+use App\Ship\ValueObject\ShipType;
+use Closure;
+use DomainException;
+use Ramsey\Uuid\Uuid;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
+use Throwable;
+
+/**
+ * T-315: Schiffe bauen und Flotten bewegen, mit denselben Commands wie die Konsole.
+ * Fremde und unbekannte IDs ergeben 404.
+ */
+final class FleetController extends AbstractController
+{
+    public function __construct(
+        private readonly DemoSession $demoSession,
+        private readonly CommandBusInterface $bus,
+        private readonly CsrfTokens $csrfTokens,
+        private readonly DiscardChanges $discardChanges,
+        private readonly FleetOverviewService $overview,
+        private readonly ShipOptionService $shipOptions,
+        private readonly MoveFleetCommandService $movement,
+        private readonly FleetRepository $fleets,
+        private readonly ShipRepository $ships,
+        private readonly PlanetRepository $planets,
+        private readonly ClockInterface $clock,
+    ) {
+    }
+
+    #[Route('/fleets', name: 'fleets', methods: ['GET'])]
+    public function index(): Response
+    {
+        return $this->render('fleet/index.html.twig', [
+            'overview' => $this->overview->forPlayer($this->demoSession->getOrCreatePlayer()),
+            'csrfToken' => $this->csrfTokens->get(),
+        ]);
+    }
+
+    #[Route('/planets/{planetId}/ships', name: 'ship_build', requirements: ['planetId' => Requirement::UUID], methods: ['POST'])]
+    public function build(Request $request, string $planetId): Response
+    {
+        $player = $this->player($request);
+        $planet = $this->planet($planetId);
+        if (!$planet->isOwnedBy($player)) {
+            throw $this->createNotFoundException('Planet nicht gefunden.');
+        }
+        $type = ShipType::tryFrom($request->request->getString('type'))
+            ?? throw new BadRequestHttpException('Unbekannter Schiffstyp.');
+
+        return $this->run(
+            function () use ($planet, $type): string {
+                $this->bus->dispatch(new BuildShipCommand($planet->getId(), $type));
+
+                return sprintf('Bau gestartet: %s.', $type->getLabel());
+            },
+            fn (DomainException $e): array => $e instanceof InsufficientResourcesException ? $this->shipOptions->storageHints($planet, $type) : [],
+        );
+    }
+
+    #[Route('/fleets', name: 'fleet_create', methods: ['POST'])]
+    public function create(Request $request): Response
+    {
+        $player = $this->player($request);
+        $own = [];
+        foreach ($this->ships->findOwnedBy($player) as $ship) {
+            $own[(string) $ship->getId()] = $ship->getId();
+        }
+        $shipIds = [];
+        foreach ($request->request->all('ships') as $id) {
+            $shipIds[] = (is_string($id) ? $own[$id] ?? null : null) ?? throw $this->createNotFoundException('Schiff nicht gefunden.');
+        }
+
+        return $this->run(function () use ($player, $shipIds): string {
+            $fleet = $this->bus->dispatch(new CreateFleetCommand($player->getId(), $shipIds));
+
+            return sprintf('%s gebildet.', ObjectLabel::fleet($fleet));
+        });
+    }
+
+    /** Vorschau vor dem Start. Liest nur, darum GET ohne Token. */
+    #[Route('/fleets/{fleetId}/flight', name: 'fleet_flight', requirements: ['fleetId' => Requirement::UUID], methods: ['GET'])]
+    public function flight(Request $request, string $fleetId): Response
+    {
+        $player = $this->currentPlayer();
+        $fleet = $this->ownFleet($player, $fleetId);
+        $target = $this->planet($request->query->getString('target'));
+
+        $preview = null;
+        $error = null;
+        try {
+            $preview = $this->overview->flightPreview($this->movement->preview($fleet->getId(), $target->getId()));
+        } catch (DomainException $e) {
+            $error = $e->getMessage();
+        }
+
+        return $this->render('fleet/flight.html.twig', [
+            'fleet' => $this->overview->forFleet($fleet),
+            'targetId' => (string) $target->getId(),
+            'target' => ObjectLabel::planet($target),
+            'targets' => $this->overview->targets($player),
+            'preview' => $preview,
+            'error' => $error,
+            'csrfToken' => $this->csrfTokens->get(),
+        ]);
+    }
+
+    #[Route('/fleets/{fleetId}/move', name: 'fleet_move', requirements: ['fleetId' => Requirement::UUID], methods: ['POST'])]
+    public function move(Request $request, string $fleetId): Response
+    {
+        $fleet = $this->ownFleet($this->player($request), $fleetId);
+        $target = $this->planet($request->request->getString('target'));
+        $fullTank = $request->request->getBoolean('full_tank');
+
+        return $this->run(function () use ($fleet, $target, $fullTank): string {
+            $fleet = $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), $target->getId(), $fullTank));
+
+            return sprintf(
+                '%s fliegt nach %s. %s in %s.',
+                ObjectLabel::fleet($fleet),
+                ObjectLabel::planet($target),
+                $fleet->isFlyingToStopover() ? 'Erster Zwischenstopp' : 'Ankunft',
+                $this->remaining($fleet),
+            );
+        });
+    }
+
+    #[Route('/fleets/{fleetId}/abort', name: 'fleet_abort', requirements: ['fleetId' => Requirement::UUID], methods: ['POST'])]
+    public function abort(Request $request, string $fleetId): Response
+    {
+        $player = $this->player($request);
+        $fleet = $this->ownFleet($player, $fleetId);
+
+        return $this->run(function () use ($player, $fleet): string {
+            $fleet = $this->bus->dispatch(new AbortFlightCommand($player->getId(), $fleet->getId()));
+
+            return $fleet->isDocked()
+                ? sprintf('Flug abgebrochen, %s bleibt am Zwischenstopp.', ObjectLabel::fleet($fleet))
+                : sprintf(
+                    'Flug abgebrochen, %s fliegt nach %s. Ankunft in %s.',
+                    ObjectLabel::fleet($fleet),
+                    ObjectLabel::planet($fleet->getTargetPlanet()),
+                    $this->remaining($fleet),
+                );
+        });
+    }
+
+    #[Route('/fleets/{fleetId}/disband', name: 'fleet_disband', requirements: ['fleetId' => Requirement::UUID], methods: ['POST'])]
+    public function disband(Request $request, string $fleetId): Response
+    {
+        $fleet = $this->ownFleet($this->player($request), $fleetId);
+
+        return $this->run(function () use ($fleet): string {
+            $label = ObjectLabel::fleet($fleet);
+            $this->bus->dispatch(new DisbandFleetCommand($fleet->getId()));
+
+            return sprintf('%s aufgelöst.', $label);
+        });
+    }
+
+    /**
+     * @param Closure(): string                           $action führt das Command aus und liefert die Erfolgsmeldung
+     * @param (Closure(DomainException): list<string>)|null $hints  Hinweise zu einer Ablehnung
+     */
+    private function run(Closure $action, ?Closure $hints = null): Response
+    {
+        try {
+            $this->addFlash('success', $action());
+        } catch (DomainException $e) {
+            // Vor dem Verwerfen: die Hinweise brauchen den noch geladenen Planeten.
+            $lines = $hints === null ? [] : $hints($e);
+            $this->discardChanges->__invoke();
+            $this->addFlash('error', implode(' ', [$e->getMessage(), ...$lines]));
+        } catch (Throwable $e) {
+            $this->discardChanges->__invoke();
+
+            throw $e;
+        }
+
+        return $this->redirectToRoute('fleets', status: Response::HTTP_SEE_OTHER);
+    }
+
+    private function player(Request $request): Player
+    {
+        if (!$this->csrfTokens->isValid($request->request->getString('_token'))) {
+            throw new AccessDeniedHttpException('Ungültiges oder fehlendes CSRF-Token.');
+        }
+
+        return $this->currentPlayer();
+    }
+
+    private function currentPlayer(): Player
+    {
+        return $this->demoSession->findPlayer() ?? throw $this->createNotFoundException('Kein Spielstand.');
+    }
+
+    private function ownFleet(Player $player, string $fleetId): Fleet
+    {
+        $fleet = $this->fleets->find(new FleetId($fleetId));
+
+        return $fleet?->getPlayer()->getId()->equals($player->getId()) === true
+            ? $fleet
+            : throw $this->createNotFoundException('Flotte nicht gefunden.');
+    }
+
+    private function planet(string $planetId): Planet
+    {
+        $planet = Uuid::isValid($planetId) ? $this->planets->find(new PlanetId($planetId)) : null;
+
+        return $planet ?? throw $this->createNotFoundException('Planet nicht gefunden.');
+    }
+
+    private function remaining(Fleet $fleet): string
+    {
+        return DurationLabel::fromSeconds(max(0, (int) $fleet->getArrivedAt()?->getTimestamp() - $this->clock->now()->getTimestamp()));
+    }
+}

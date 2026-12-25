@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Ship\Repository;
 
 use App\Planet\Model\Planet;
+use App\Player\Model\Player;
 use App\Ship\Model\Ship;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -27,5 +28,27 @@ class ShipRepository extends ServiceEntityRepository
     public function findByPlanet(Planet $planet): array
     {
         return $this->findBy(['planet' => $planet], ['finishedAt' => 'ASC', 'id' => 'ASC']);
+    }
+
+    /**
+     * T-315: Alle Schiffe eines Spielers, wo immer sie sind. Besitz wie `Ship::getOwner()`. Schiffe ohne Heimatplanet
+     * (alte Spielstände) zählen zum Planeten, an dem sie liegen.
+     *
+     * @return list<Ship>
+     */
+    public function findOwnedBy(Player $player): array
+    {
+        return $this->createQueryBuilder('s')
+            ->leftJoin('s.fleet', 'f')
+            ->leftJoin('s.homePlanet', 'h')
+            ->leftJoin('s.planet', 'p')
+            ->where('f.player = :player')
+            ->orWhere('f.id IS NULL AND h.player = :player')
+            ->orWhere('f.id IS NULL AND h.id IS NULL AND p.player = :player')
+            ->setParameter('player', $player)
+            ->orderBy('s.finishedAt', 'ASC')
+            ->addOrderBy('s.id', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 }

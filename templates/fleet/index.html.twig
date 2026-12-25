@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Schiffe und Flotten · Browser Space Game{% endblock %}
+
+{% block body %}
+    <h1>Schiffe und Flotten</h1>
+
+    <section class="space-y-3" data-fleets>
+        <h2>Flotten</h2>
+        {% if overview.fleets is empty %}
+            <p class="text-sm text-muted" data-no-fleets>Keine Flotten. Wähle unten fertige Schiffe eines Planeten, um eine zu bilden.</p>
+        {% else %}
+            <ul class="space-y-3">
+                {% for fleet in overview.fleets %}
+                    {% include 'fleet/_fleet.html.twig' with {fleet: fleet, targets: overview.targets, csrfToken: csrfToken} only %}
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+
+    {% for planet in overview.planets %}
+        {% include 'fleet/_planet.html.twig' with {planet: planet, csrfToken: csrfToken} only %}
+    {% endfor %}
+
+    {% if overview.strayShips is not empty %}
+        <section class="card space-y-2" data-stray-ships>
+            <h2>Schiffe außerhalb eigener Planeten</h2>
+            <ul class="divide-y divide-line">
+                {% for ship in overview.strayShips %}
+                    <li class="py-2">
+                        {% include 'fleet/_ship.html.twig' with {ship: ship, showFleet: false} only %}
+                        <span class="block text-sm text-muted">Standort: <span data-location>{{ ship.location ?? 'unbekannt' }}</span></span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+{% endblock %}

@@ -24,7 +24,9 @@ use App\Ship\ValueObject\ShipClass;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use DateInterval;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use DomainException;
 
 /**
  * T-012 Build-Service. Mit T-014 refactored: Cost+Duration+Pop pro ShipType
@@ -60,19 +62,15 @@ readonly class BuildShipCommandService
 
         $now = $this->clock->now();
 
-        if (!$planet->hasShipyard($now)) {
-            throw new MissingShipyardException($planetId);
-        }
-
         if ($shipClass !== null) {
+            $this->assertShipyard($planet, $now);
+
             return $this->buildCombatShip($planet, $shipClass, $now);
         }
 
+        $this->assertBuildable($planet, $type, $now);
         $resourceCost = $this->costConfig->getResourceCost($type);
         $popCost = $this->costConfig->getPopulationCost($type);
-
-        $this->checkResources($planet, $resourceCost);
-        $this->checkPopulation($planet, $popCost);
 
         $this->debitResources($planet, $resourceCost);
         $this->stock->bindPopulation($planet, $popCost);
@@ -101,6 +99,34 @@ readonly class BuildShipCommandService
     }
 
     /**
+     * T-315: Warum sich dieses Schiff gerade nicht bauen lässt, mit denselben Prüfungen wie der Bau. Ändert nichts.
+     */
+    public function findBlocker(Planet $planet, ShipType $type): ?DomainException
+    {
+        try {
+            $this->assertBuildable($planet, $type, $this->clock->now());
+        } catch (DomainException $e) {
+            return $e;
+        }
+
+        return null;
+    }
+
+    private function assertBuildable(Planet $planet, ShipType $type, DateTimeImmutable $now): void
+    {
+        $this->assertShipyard($planet, $now);
+        $this->checkResources($planet, $this->costConfig->getResourceCost($type));
+        $this->checkPopulation($planet, $this->costConfig->getPopulationCost($type));
+    }
+
+    private function assertShipyard(Planet $planet, DateTimeImmutable $now): void
+    {
+        if (!$planet->hasShipyard($now)) {
+            throw new MissingShipyardException($planet->getId());
+        }
+    }
+
+    /**
      * T-102 Combat-Schiff-Bau via Blueprint-Registry. Validiert Shipyard-Level
      * + Mark-Research (Q5) + Captain-Availability (Q2) zusätzlich zu Resources
      * + Pop.
@@ -108,7 +134,7 @@ readonly class BuildShipCommandService
     private function buildCombatShip(
         Planet $planet,
         ShipClass $shipClass,
-        \DateTimeImmutable $now,
+        DateTimeImmutable $now,
     ): Ship {
         $shipyardLevel = $planet->getShipyardLevel($now);
         $requiredShipyardLevel = $shipClass->getRequiredShipyardLevel();

@@ -401,7 +401,7 @@ final class ResearchPageTest extends WebTestCase
     public function test_navigation_leads_from_status_to_research_and_back(): void
     {
         $crawler = $this->client->request('GET', '/');
-        self::assertSame(['Status', 'Forschung'], $crawler->filter('[data-nav] a')->each(static fn (Crawler $a): string => $a->text()));
+        self::assertSame(['Status', 'Forschung', 'Schiffe'], $crawler->filter('[data-nav] a')->each(static fn (Crawler $a): string => $a->text()));
         self::assertSame('Status', $crawler->filter('[data-nav] a[aria-current="page"]')->text());
 
         $crawler = $this->client->click($crawler->filter('[data-nav]')->selectLink('Forschung')->link());

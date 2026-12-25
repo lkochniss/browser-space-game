@@ -1,0 +1,19 @@
+{# T-315: Typ, Zustand und Tank eines Schiffs aus `ShipStatus`. #}
+<span class="block" data-ship="{{ ship.id }}" data-state="{{ ship.state }}">
+    <span class="font-medium" data-name>{{ ship.label }}</span>
+    <span class="block text-sm text-muted">
+        <span data-ship-state>
+            {%- if ship.state is same as('building') -%}
+                im Bau, Restzeit {{ ship.remainingLabel }}
+            {%- elseif ship.state is same as('salvaging') -%}
+                birgt {{ ship.salvagingResource }}
+            {%- elseif ship.state is same as('in_flight') -%}
+                im Flug
+            {%- else -%}
+                bereit
+            {%- endif -%}
+        </span>
+        {%- if showFleet and ship.fleetLabel is not null %}, in <a href="#fleet-{{ ship.fleetId }}" data-ship-fleet>{{ ship.fleetLabel }}</a>{% endif %}
+    </span>
+    <span class="block text-sm text-muted">Tank: <span data-tank>{{ ship.tankTicks }}</span> von <span data-tank-capacity>{{ ship.tankCapacity }}</span> Ticks</span>
+</span>
