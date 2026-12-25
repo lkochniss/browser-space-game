@@ -948,6 +948,44 @@ final class FleetPageTest extends WebTestCase
         self::assertSame($this->aId, (string) $this->fleet($fleetId)->getTargetPlanet()?->getId());
     }
 
+    /** @return iterable<string, array{bool}> */
+    public static function notOwnPorts(): iterable
+    {
+        yield 'freier Planet' => [false];
+        yield 'fremder Planet' => [true];
+    }
+
+    /** T-335 */
+    #[DataProvider('notOwnPorts')]
+    public function test_a_fleet_away_from_own_planets_has_no_disband_button_and_a_post_is_refused(bool $foreign): void
+    {
+        $port = Planet::generatePlanet(PlanetId::generate());
+        $this->home()->getSolarSystem()->addPlanet($port);
+        if ($foreign) {
+            $stranger = new Player(PlayerId::generate());
+            $this->em()->persist($stranger);
+            $stranger->claimPlanet($port);
+        }
+        $this->em()->persist($port);
+        $this->em()->flush();
+        $portId = (string) $port->getId();
+        $fleetId = $this->addFleet();
+        $this->move($fleetId, $portId);
+        $this->clock()->reset($this->fleet($fleetId)->getArrivedAt());
+        self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets();
+
+        $fleet = $this->fleetBox($this->page(), $fleetId);
+        self::assertSame('docked', $fleet->attr('data-state'));
+        self::assertCount(0, $fleet->filter('[data-disband]'));
+        self::assertCount(1, $fleet->filter('[data-disband-blocked]'));
+
+        $token = $this->token();
+        $before = $this->snapshot();
+        $this->client->request('POST', sprintf('/fleets/%s/disband', $fleetId), ['_token' => $token]);
+
+        $this->assertRefused('liegt auf keinem deiner Planeten. Auflösen geht nur dort', $before);
+    }
+
     private function page(): Crawler
     {
         $crawler = $this->client->request('GET', '/fleets');

@@ -255,6 +255,39 @@ final class RouteConsoleTest extends IntegrationTestCase
         self::assertSame(2000, $this->home->getResourceAmount(ResourceType::WATER));
     }
 
+    /** T-335 */
+    public function test_the_console_refuses_to_disband_or_unload_at_a_free_planet_in_german(): void
+    {
+        $free = Planet::generatePlanet(PlanetId::generate());
+        $this->home->getSolarSystem()->addPlanet($free);
+        $this->em->persist($free);
+        $freighter = new Ship(ShipId::generate(), ShipType::TRANSPORT_LARGE, 0, cargoVolumeCapacity: 200);
+        $freighter->setPlanet($this->home);
+        $freighter->loadResourceCargo(ResourceType::IRON_ORE, 20);
+        $this->em->persist($freighter);
+        $this->em->flush();
+        $bus = self::getContainer()->get(CommandBusInterface::class);
+        $this->fleet = $bus->dispatch(new CreateFleetCommand($this->player->getId(), [$freighter->getId()]));
+        $bus->dispatch(new MoveFleetCommand($this->fleet->getId(), $free->getId()));
+        $this->arriveLeg();
+        $fleetId = $this->fleet->getId();
+        $shipId = $freighter->getId();
+
+        fwrite(STDERR, "A\n");
+        $output = $this->play(['Disband Fleet', (string) $fleetId, 'Quit']);
+        fwrite(STDERR, $output . "\nB\n");
+
+        self::assertStringContainsString('liegt auf keinem deiner Planeten. Auflösen geht nur dort', $output);
+        self::assertStringNotContainsString('Fleet disbanded', $output);
+        self::assertSame((string) $fleetId, (string) $this->em->find(Ship::class, $shipId)->getFleet()?->getId());
+
+        $output = $this->play(['Unload Cargo', (string) $shipId, 'iron_ore', '20', 'Quit']);
+
+        self::assertStringContainsString('liegt auf keinem deiner Planeten. Entladen geht nur dort', $output);
+        self::assertSame(20, $this->em->find(Ship::class, $shipId)->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(0, $this->em->find(Planet::class, $free->getId())->getResourceAmount(ResourceType::IRON_ORE));
+    }
+
     private function arriveLeg(): void
     {
         $this->clock->reset($this->fleet->getArrivedAt());
@@ -293,6 +326,7 @@ final class RouteConsoleTest extends IntegrationTestCase
         }
         $tester = new CommandTester(new InteractiveDemoCommand(...$args));
         $tester->setInputs($inputs);
+        if (in_array('Unload Cargo', $inputs, true)) { try { $tester->execute([]); } catch (\Throwable $e) { fwrite(STDERR, get_class($e)); } fwrite(STDERR, substr($tester->getDisplay(), 0, 6000)); exit(1); }
         self::assertSame(0, $tester->execute([]));
 
         return preg_replace('/\s+/', ' ', $tester->getDisplay());
