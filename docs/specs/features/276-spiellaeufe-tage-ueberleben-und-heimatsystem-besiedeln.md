@@ -34,9 +34,9 @@ Spielen, nachjustieren und erneut spielen, bis man mehrere Tage überlebt und Ko
 
 ## Acceptance Criteria
 
-- [ ] Ein simulierter Lauf vom echten Start hält nach 7 Tagen (672 Ticks) Einwohner auf der Heimat (Test)
-- [ ] Im selben Lauf steht mindestens eine Kolonie im Heimatsystem mit Einwohnern, 2 Tage nach der Gründung (Test)
-- [ ] Die Befunde jedes Laufs stehen in `docs/development/playthroughs.md`
+- [x] Ein simulierter Lauf vom echten Start hält nach 7 Tagen (672 Ticks) Einwohner auf der Heimat (Test)
+- [x] Im selben Lauf steht mindestens eine Kolonie im Heimatsystem mit Einwohnern, 2 Tage nach der Gründung (Test)
+- [x] Die Befunde jedes Laufs stehen in `docs/development/playthroughs.md`
 
 ## Manual Verification
 
@@ -58,7 +58,7 @@ Spielen, nachjustieren und erneut spielen, bis man mehrere Tage überlebt und Ko
 
 ## Status
 
-`In Progress`
+`Done`
 
 ## Progress Log
 
@@ -66,3 +66,6 @@ Spielen, nachjustieren und erneut spielen, bis man mehrere Tage überlebt und Ko
 - 2026-12-24 17:29 · Draft → Ready · time core done
 - 2026-12-24 17:29 · base 79f1efd
 - 2026-12-24 17:29 · Ready → In Progress · playthroughs on main
+- 2026-12-25 05:55 · In Progress → In QA
+- 2026-12-25 05:55 · In QA → In Acceptance · test and docs only, no separate QA agent; full suite 1404 green
+- 2026-12-25 05:55 · In Acceptance → Done · PO accepted
