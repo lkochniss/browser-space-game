@@ -86,7 +86,7 @@ final class BuildQueueTest extends IntegrationTestCase
 
         // Clock voraus → b1 fertig (b2/b3 dauern länger, sind noch active)
         $clock = self::getContainer()->get(AdjustableClock::class);
-        $clock->advanceSeconds(400); // > IRON_MINE-Dauer (300s), < HUB (1800s)
+        $clock->advanceSeconds(20); // > IRON_MINE-Dauer (10s), < HUB und DEPOT (30s)
 
         $active = $planet->countActiveBuildJobs($clock->now());
         self::assertSame(2, $active, 'IRON_MINE fertig, 2 weitere noch aktiv');

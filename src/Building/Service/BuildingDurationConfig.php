@@ -9,6 +9,9 @@ use LogicException;
 
 class BuildingDurationConfig
 {
+    /** T-311: Ein Neubau dauert 1/30 der Base-Bauzeit. Alle Base-Werte sind durch 30 teilbar. */
+    private const int EARLY_DIVISOR = 30;
+
     /** @var array<string, int> Base-Bauzeit in Sekunden je BuildingType */
     private array $baseDurationSeconds = [
         // Mines (5min)
@@ -86,10 +89,11 @@ class BuildingDurationConfig
     /**
      * Returns construction duration in seconds.
      *
-     * - $currentLevel = 0 → initial build (base × 2^0 = base)
-     * - $currentLevel = N → upgrade from N to N+1 (base × 2^N)
+     * - $currentLevel = 0 → initial build (base / 30)
+     * - $currentLevel = N → upgrade from N to N+1
      *
-     * Skaliert exponentiell wie BuildingCostConfig::getCost (T-010-konsistent).
+     * T-311: min(base / 30 × 3^N, base × 2^N). Die ersten Stufen dauern Sekunden,
+     * ab N = 9 gilt base × 2^N.
      */
     public function getDurationSeconds(BuildingType $type, int $currentLevel = 0): int
     {
@@ -100,6 +104,12 @@ class BuildingDurationConfig
             throw new LogicException(sprintf('currentLevel must be >= 0, got %d', $currentLevel));
         }
 
-        return $this->baseDurationSeconds[$type->value] * (2 ** $currentLevel);
+        $base = $this->baseDurationSeconds[$type->value];
+
+        // 3^N wird ab N = 40 zu float, ist dann aber immer der größere Wert: min() liefert den int.
+        return min(
+            intdiv($base, self::EARLY_DIVISOR) * (3 ** $currentLevel),
+            $base * (2 ** $currentLevel),
+        );
     }
 }
