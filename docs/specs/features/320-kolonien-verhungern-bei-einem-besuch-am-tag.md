@@ -33,6 +33,10 @@ Lager; das ist akzeptiert. Verworfen: zweiter Tag gratis, fertige Versorger, unv
 
 opus: Lagergrenzen beim Start und bei der Ankunft, Verlustgefahr.
 
+### Ohne Besuch reichen 1,5 Tage (2026-12-25, User)
+
+Ödland, Vulkan und Wüste haben ab Tick 148 bis 160 Mangel, weil der HUB das Limit auf 200 hebt. Das ist akzeptiert: ein täglicher Besuch genügt. Verworfen: für diese Typen mehr mitnehmen.
+
 ## Open Questions
 
 Keine
@@ -43,7 +47,7 @@ Keine
 - [ ] Bei der Ankunft geht davon nichts verloren, auch wenn die Lagergrenze der neuen Kolonie kleiner ist (Test).
 - [ ] Abbruch gibt die Vorräte wie bisher zurück, ohne Verlust gegenüber heute (Test).
 - [ ] Kann der Abflugplanet die Menge gar nicht lagern, sagt die Ablehnung in Web und Konsole, dass das Lager zu klein ist (Test).
-- [ ] Eine Heimatkolonie, die bei Ankunft HUB, Wasseraufbereiter und Agrarkuppel baut und 192 Ticks nicht besucht wird, hat keinen Wasser- oder Nahrungsmangel (Test je Planetentyp).
+- [ ] Eine Heimatkolonie, die bei Ankunft HUB, Wasseraufbereiter und Agrarkuppel baut und 144 Ticks (1,5 Tage) nicht besucht wird, hat keinen Wasser- oder Nahrungsmangel (Test je Planetentyp).
 - [ ] Der 7-Tage-Test bleibt grün; `ships.md` und Wiki nennen 2 Tage.
 
 ## Manual Verification
