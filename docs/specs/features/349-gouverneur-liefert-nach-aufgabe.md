@@ -70,7 +70,7 @@ Zwei Kolonien, eine mit Vorkommen.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -92,3 +92,4 @@ Zwei Kolonien, eine mit Vorkommen.
 - 2026-12-28 00:36 · In Progress → In QA
 - 2026-12-28 00:40 · REJECTED by qa (1/2) · Aufgabe liefert mit groesseren Frachtern dauerhaft 0: Mindestladung groesser als an der Quelle moeglich
 - 2026-12-28 00:40 · In QA → In Progress · rework loop 1/2
+- 2026-12-28 00:58 · In Progress → In QA
