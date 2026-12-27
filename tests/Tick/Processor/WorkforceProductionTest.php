@@ -192,6 +192,82 @@ final class WorkforceProductionTest extends KernelTestCase
         }
     }
 
+    /** Strom und Arbeiter fehlen je zur Hälfte: beides wirkt, zusammen ein Viertel. */
+    public function test_power_and_worker_shortage_multiply(): void
+    {
+        // Strom: HUB Stufe 1 erzeugt 75, Verbrauch 1 + 12 (Mine 4) + 16 (Hütte 2) + 105 (Werft 7) + 16 (Wasser 16) = 150.
+        $planet = Planet::generatePlanet(PlanetId::generate());
+        foreach ([[BuildingType::HUB, 1], [BuildingType::IRON_MINE, 4], [BuildingType::IRON_SMELTER, 2], [BuildingType::SHIPYARD, 7], [BuildingType::WATER_RECLAIMER, 16]] as [$type, $level]) {
+            $planet->addBuilding(new Building(BuildingId::generate(), $type, $level));
+        }
+        self::assertSame(0.5, $planet->getPowerThrottleRatio(new DateTimeImmutable('@' . self::START)));
+        $demand = (new Workforce())->demandOf($planet);
+        self::assertSame(0, $demand % 2);
+        $planet->getPopulation()->setCap($demand);
+        $planet->getPopulation()->grow($demand / 2);
+        $planet->addDeposit(ResourceDeposit::generateDepositWithAmount(ResourceType::IRON_ORE, 1_000));
+        $planet->ensureResource(ResourceType::COAL)->setAmount(100);
+        $planet->ensureResource(ResourceType::IRON_ORE)->setAmount(100);
+
+        $this->run4(ResourceProductionProcessor::class, $planet);
+        // Voll 240 je 4 Ticks, nur ein Mangel 120, beide 60.
+        self::assertSame(940, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
+
+        $this->run4(RefinementProductionProcessor::class, $planet);
+        // Voll 24, nur ein Mangel 12, beide 6.
+        self::assertSame(6, $planet->getResourceAmount(ResourceType::IRON_BAR));
+        self::assertSame(94, $planet->getResourceAmount(ResourceType::COAL));
+    }
+
+    /** @return iterable<string, array{int, int, int, int}> Arbeiter (von 40), übrige Trümmer LOW und MEDIUM nach 1 Tick, nach 4 Ticks MEDIUM */
+    public static function recyclingStaff(): iterable
+    {
+        // Stufe 4 verwertet voll 8 je Tick, LOW zuerst.
+        yield 'nobody' => [0, 3, 40, 40];
+        yield 'quarter' => [10, 1, 40, 35];
+        yield 'half' => [20, 0, 39, 27];
+        yield 'full' => [40, 0, 35, 11];
+    }
+
+    #[DataProvider('recyclingStaff')]
+    public function test_recycling_at_partial_workforce_keeps_the_order_and_the_rest(int $workers, int $low, int $medium, int $mediumAfter4): void
+    {
+        $planet = $this->planet([]);
+        $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::RECYCLING_PLANT, 4));
+        self::assertSame(40, (new Workforce())->demandOf($planet));
+        $planet->getPopulation()->grow($workers);
+        $planet->ensureResource(ResourceType::DEBRIS_LOW)->setAmount(3);
+        $planet->ensureResource(ResourceType::DEBRIS_MEDIUM)->setAmount(40);
+
+        self::getContainer()->get(RecyclingProcessor::class)->process($planet, new DateTimeImmutable('@' . self::START));
+        self::assertSame([$low, $medium], [$planet->getResourceAmount(ResourceType::DEBRIS_LOW), $planet->getResourceAmount(ResourceType::DEBRIS_MEDIUM)]);
+
+        for ($tick = 1; $tick < 4; ++$tick) {
+            self::getContainer()->get(RecyclingProcessor::class)->process($planet, new DateTimeImmutable('@' . (self::START + $tick * 900)));
+        }
+        self::assertSame($mediumAfter4, $planet->getResourceAmount(ResourceType::DEBRIS_MEDIUM));
+    }
+
+    public function test_a_colony_without_people_neither_mines_nor_processes_nor_uses_inputs(): void
+    {
+        $planet = $this->planet([BuildingType::IRON_MINE, BuildingType::IRON_SMELTER, BuildingType::RECYCLING_PLANT]);
+        $planet->addDeposit(ResourceDeposit::generateDepositWithAmount(ResourceType::IRON_ORE, 1_000));
+        foreach ([ResourceType::IRON_ORE, ResourceType::COAL, ResourceType::DEBRIS_LOW] as $input) {
+            $planet->ensureResource($input)->setAmount(100);
+        }
+
+        foreach ([ResourceProductionProcessor::class, RefinementProductionProcessor::class, RecyclingProcessor::class] as $processor) {
+            $this->run4($processor, $planet);
+        }
+
+        self::assertSame(1_000, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(
+            [100, 100, 100, 0],
+            array_map($planet->getResourceAmount(...), [ResourceType::IRON_ORE, ResourceType::COAL, ResourceType::DEBRIS_LOW, ResourceType::IRON_BAR]),
+        );
+        self::assertSame(0.0, (new Workforce())->ratioOf($planet));
+    }
+
     private function home(): Planet
     {
         $home = $this->planet([BuildingType::HQ]);
