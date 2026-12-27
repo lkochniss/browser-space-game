@@ -56,8 +56,9 @@ Der Start-Planet hat Eisen-, Kohle-, Kupfer-, Silizium-, Aluminium-, Titan- und 
 - Output `level × baseRate` pro Tick, geclamped am Deposit-Bestand
 - Faktoren, alle multipliziert: Planetentyp und Kulturzentrum, Bremse ab 100.000 Bestand (T-151), Strom, [Arbeiterquote](population.md#arbeiterquote-t-271), [Fördertechnik](research.md#fördertechnik-t-301)
   des Besitzers (`MiningResearch`, T-301). Danach auf ganze Einheiten abgerundet: kleine Minen seltener Erze merken die ersten Stufen
-  kaum (Uranmine Stufe 1: 2 → 2,8 → 2). Liegt die Arbeiterquote unter 100 %, verteilt sich der Bruchteil über die Ticks
-(`TickLength::unitsInTick()`, wie bei Hütten, T-271), sonst stünde eine Mine mit 1 Einheit je Tick bei jedem Mangel still
+  kaum (Uranmine Stufe 1: 2 → 2,8 → 2). Strom und Arbeiterquote wirken auf diese ganze Menge, der Bruchteil daraus verteilt
+  sich über die Ticks (`TickLength::unitsInTick()`, wie bei Hütten, T-271, T-344), sonst stünde eine Mine mit 1 Einheit je Tick
+  bei jedem Mangel still
 - Fördertechnik wirkt auf Minen und [Hütten](#refinement-mechanik-t-003), nicht auf Versorger, Recycling und Bergung. Lagergrenze und Vorkommen bleiben die Grenze:
   die Mine pausiert früher, verloren geht nichts. Eine Forschung, die bis zum Tick fertig ist, zählt in diesem Tick
 
@@ -70,6 +71,8 @@ Der Start-Planet hat Eisen-, Kohle-, Kupfer-, Silizium-, Aluminium-, Titan- und 
   Mehr Ausgabe kostet im Rezeptverhältnis mehr Einsatz, reicht er nicht, wird nur so viel verarbeitet wie möglich
 - Der Bruchteil daraus verteilt sich auf die Ticks (`TickLength::unitsInTick()`, nach der Tick-Nummer, kein gespeicherter Rest): 1 Einheit × 1,4
   ergibt 7 in 5 Ticks. Sonst hätten Anlagen mit 1 Einheit je Tick bis Stufe 4 nichts davon. Bei den Minen wird weiter abgerundet
+- Strommangel (T-344): Durchsatz × [Stromanteil](buildings.md), gemeinsam mit Quote und Fördertechnik vor der Verteilung auf die Ticks.
+  Eine Anlage mit 1 Einheit je Tick liefert bei 50 % Strom jeden zweiten Tick
 - [Arbeiterquote](population.md#arbeiterquote-t-271) (T-271): Durchsatz × Quote, bei 0 keine Verarbeitung. Der Einsatz sinkt nur anteilig mit
 - Inputs anteilig debitiert pro produzierter Output-Einheit
 - Output-Resource via `Planet::ensureResource()` lazy auto-created

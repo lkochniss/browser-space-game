@@ -66,8 +66,6 @@ readonly class ResourceProductionProcessor implements TickProcessorInterface
                 $desired += $baseValue * $building->getEffectiveLevel($now) * $multiplier * $typeMulti * $stockpileMulti;
             }
 
-            // T-065: Power-Throttle wirkt vor der Lager-Obergrenze.
-            $desired *= $powerThrottle;
             // T-301: Abgefragt nur, wenn hier überhaupt eine Mine steht.
             $desired *= $research ??= $this->miningResearch->multiplierOf($planet->getPlayer());
 
@@ -77,8 +75,10 @@ readonly class ResourceProductionProcessor implements TickProcessorInterface
 
             // Gerundet, sonst wird aus genau 22 durch den Gleitkommafehler 21.
             $fullyStaffed = (int) round($desired, 6);
-            // T-271: Reste verteilen sich auf die Ticks, sonst stünden schwache Minen bei jedem Mangel still.
-            $extracted = min(TickLength::unitsInTick($fullyStaffed * $workforceRatio, $now), $deposit->getAmount());
+            // T-065, T-271, T-344: Strom und Arbeiter drosseln erst hier, Reste verteilen sich auf die Ticks,
+            // sonst stünden schwache Minen bei jedem Mangel still.
+            $throttled = $fullyStaffed * $powerThrottle * $workforceRatio;
+            $extracted = min(TickLength::unitsInTick($throttled, $now), $deposit->getAmount());
 
             if ($extracted <= 0) {
                 continue;

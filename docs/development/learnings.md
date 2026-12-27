@@ -442,3 +442,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 339 | opus | doc | fit | Resource | right: viele Seiten |
 | 2026-12-27 | 339 | opus | qa | aha | Resource | Altstand-Nachtrag mit NOT EXISTS je (Typ, Rohstoff) wie DemoSession::addMissingTypeDeposits kopieren. |
 | 2026-12-27 | 339 | opus | qa | fit | Resource | right: Altstaende und Kosten |
+| 2026-12-27 | 344 | sonnet | dev | pitfall | Tick | Neue Produzenten: alle Drosselungen in TickLength::unitsInTick(), nie vorher abrunden (Minen und Raffinerien hatten beide den Fehler). |
+| 2026-12-27 | 344 | sonnet | dev | fit | Tick | right: klein, zwei Prozessoren |

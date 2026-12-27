@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tick\Processor;
 
 use App\Building\Service\Workforce;
-use App\Common\ValueObject\Rounding;
 use App\Planet\Model\Planet;
 use App\Resource\Service\MiningResearch;
 use App\Resource\Service\RefinementConfig;
@@ -32,7 +31,8 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
  *
  * T-302: Fördertechnik erhöht den Durchsatz, der Einsatz wächst im Rezeptverhältnis mit. Der Rest hinter dem
  * Komma verteilt sich auf die Ticks (`TickLength::unitsInTick()`), sonst hätten Anlagen mit 1 Einheit je Tick
- * nichts davon. T-271: Die Arbeiterquote geht in dieselbe Rechnung, sonst ständen sie bei jedem Mangel still.
+ * nichts davon. T-271, T-344: Arbeiterquote und
+ * Stromanteil gehen in dieselbe Rechnung, sonst ständen sie bei jedem Mangel still.
  */
 #[AsTaggedItem(priority: 40)]
 readonly class RefinementProductionProcessor implements TickProcessorInterface
@@ -71,14 +71,14 @@ readonly class RefinementProductionProcessor implements TickProcessorInterface
 
             // T-062: Ein Neubau hat Stufe 0 und erzeugt nichts.
 
-            // T-065: Power-Throttle wirkt vor der Input-Begrenzung.
-            $desiredOutput = (int) Rounding::floor($recipe->outputAmount * $building->getEffectiveLevel($now) * $powerThrottle);
+            $desiredOutput = $recipe->outputAmount * $building->getEffectiveLevel($now);
             if ($desiredOutput <= 0) {
                 continue;
             }
 
             $throughput ??= $this->research?->multiplierOf($planet->getPlayer()) ?? 1.0;
-            $desiredOutput = TickLength::unitsInTick($desiredOutput * $throughput * $workforceRatio, $now);
+            // T-065, T-344: Power-Throttle wirkt vor der Input-Begrenzung, abgerundet wird erst je Tick.
+            $desiredOutput = TickLength::unitsInTick($desiredOutput * $powerThrottle * $throughput * $workforceRatio, $now);
 
             $maxByInputs = $this->maxOutputByAvailableInputs($planet, $recipe, $refinedSnapshot);
 

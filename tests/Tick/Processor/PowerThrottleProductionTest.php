@@ -118,6 +118,45 @@ final class PowerThrottleProductionTest extends TestCase
         self::assertSame(100, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
+    /** T-344: 1 Einheit je Tick bei halbem Strom ergibt jeden zweiten Tick einen Barren. */
+    public function test_refinement_at_half_power_spreads_single_units_over_ticks(): void
+    {
+        $planet = $this->halfPoweredPlanet(BuildingType::TITANIUM_REFINERY);
+        $planet->getPopulation()->setCap(1_000);
+        $planet->getPopulation()->grow(1_000);
+        $planet->addResource(Resource::generateWithAmount(ResourceType::TITANIUM_ORE, 100));
+        $planet->addResource(Resource::generateWithAmount(ResourceType::COAL, 100));
+
+        $start = new DateTimeImmutable('2030-01-01 12:00:00');
+        for ($tick = 0; $tick < 4; ++$tick) {
+            $this->refinementProcessor()->process($planet, $start->modify('+' . $tick * 15 . ' minutes'));
+        }
+
+        self::assertSame(2, $planet->getResourceAmount(ResourceType::TITANIUM_BAR));
+        self::assertSame(96, $planet->getResourceAmount(ResourceType::TITANIUM_ORE));
+        self::assertSame(98, $planet->getResourceAmount(ResourceType::COAL));
+    }
+
+    /** T-344: auch eine Mine mit 1 Einheit je Tick liefert bei halbem Strom jeden zweiten Tick. */
+    public function test_mining_at_half_power_spreads_single_units_over_ticks(): void
+    {
+        $planet = $this->halfPoweredPlanet(BuildingType::URANIUM_MINE);
+        $planet->getPopulation()->setCap(1_000);
+        $planet->getPopulation()->grow(1_000);
+        $planet->addResource(Resource::generateEmptyResource(ResourceType::URANIUM_ORE));
+        $planet->addDeposit(ResourceDeposit::generateDepositWithAmount(ResourceType::URANIUM_ORE, 100));
+        $config = $this->createStub(ResourceProductionConfig::class);
+        $config->method('getBaseProduction')->willReturn(1.0); // 1 Einheit je Tick bei voller Versorgung
+
+        $start = new DateTimeImmutable('2030-01-01 12:00:00');
+        for ($tick = 0; $tick < 4; ++$tick) {
+            $this->miningProcessor($config)->process($planet, $start->modify('+' . $tick * 15 . ' minutes'));
+        }
+
+        self::assertSame(2, $planet->getResourceAmount(ResourceType::URANIUM_ORE));
+        self::assertSame(98, $planet->getResourceDeposit(ResourceType::URANIUM_ORE)->getAmount());
+    }
+
     public function test_renewable_throttled_proportionally(): void
     {
         // WATER_RECLAIMER L4 base = 4 × 10 = 40. Throttle 0.5 → floor(20) = 20.
@@ -161,6 +200,23 @@ final class PowerThrottleProductionTest extends TestCase
         self::assertSame(0, $planet->getResource(ResourceType::WATER)->getAmount());
     }
 
+    /** HUB L1 liefert 75, 50 % heisst Verbrauch 150: Werft und Eisenmine fuellen auf. */
+    private function halfPoweredPlanet(BuildingType $producer): Planet
+    {
+        $planet = Planet::generatePlanet(PlanetId::generate());
+        $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::HUB, 1));
+        $planet->addBuilding(new Building(BuildingId::generate(), $producer, 1));
+        $rest = 2 * $planet->getPowerProduced() - $planet->getPowerConsumed();
+        $shipyard = BuildingType::SHIPYARD->getPowerConsumption(1);
+        $mine = BuildingType::IRON_MINE->getPowerConsumption(1);
+        $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::SHIPYARD, intdiv($rest, $shipyard)));
+        $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::IRON_MINE, intdiv($rest % $shipyard, $mine)));
+        $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::DEPOT, $rest % $shipyard % $mine));
+        self::assertSame(0.5, $planet->getPowerThrottleRatio());
+
+        return $planet;
+    }
+
     private function mineablePlanet(
         int $mineLevel,
         int $depositAmount,
@@ -184,14 +240,14 @@ final class PowerThrottleProductionTest extends TestCase
         return $planet;
     }
 
-    private function miningProcessor(): ResourceProductionProcessor
+    private function miningProcessor(?ResourceProductionConfig $config = null): ResourceProductionProcessor
     {
         $map = new ResourceBuildingMap();
 
         return new ResourceProductionProcessor(
             new BasicResourceExtractionPolicy($map),
             $map,
-            new ResourceProductionConfig(),
+            $config ?? new ResourceProductionConfig(),
             new ResourceProductionHelper($map),
             new MiningResearch($this->createStub(PlayerResearchRepository::class)),
         );

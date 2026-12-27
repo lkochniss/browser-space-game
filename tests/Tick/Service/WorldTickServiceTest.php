@@ -333,12 +333,20 @@ final class WorldTickServiceTest extends IntegrationTestCase
         $first = $run();
         self::assertSame($first, $run());
 
-        foreach ($save['world_ticks'] as &$row) {
-            $row['seed'] = str_repeat('0', 32);
+        // T-344: Zwei Seeds können zufällig dasselbe ergeben, darum weicht mindestens einer von mehreren ab.
+        $differs = false;
+        foreach (['0', '1', '2'] as $digit) {
+            foreach ($save['world_ticks'] as &$row) {
+                $row['seed'] = str_repeat($digit, 32);
+            }
+            unset($row);
+            $this->restore($save, $start);
+            if ($run() !== $first) {
+                $differs = true;
+                break;
+            }
         }
-        unset($row);
-        $this->restore($save, $start);
-        self::assertNotSame($first, $run());
+        self::assertTrue($differs, 'Kein anderer Seed ändert das Ergebnis.');
     }
 
     private function advance(int $seconds): void

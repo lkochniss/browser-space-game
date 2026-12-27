@@ -343,8 +343,8 @@ ratio = min(1.0, produced / max(1, consumed))
 
 Bei `consumed = 0` → ratio = 1.0. Drosselung wirkt auf:
 
-- `ResourceProductionProcessor` (Mining) — `desired *= ratio`
-- `RefinementProductionProcessor` — `desiredOutput = floor(recipe.outputAmount × level × ratio)`
+- `ResourceProductionProcessor` (Mining) — ganze Menge bei voller Versorgung × `ratio`, der Bruchteil verteilt sich über die Ticks (T-344)
+- `RefinementProductionProcessor` — `recipe.outputAmount × level × ratio`, der Bruchteil verteilt sich über die Ticks (`TickLength::unitsInTick()`, T-344)
 - `RenewableProductionProcessor` — `produced = floor(totalLevel × baseRate × ratio)`
 
 Strategic-Unique-Buildings (Shipyard/Lab/etc.) konsumieren weiter, drosseln aber

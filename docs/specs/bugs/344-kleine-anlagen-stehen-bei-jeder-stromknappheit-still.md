@@ -71,9 +71,15 @@ Planet mit Raffinerie und Stromanteil 50 %.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-27 · dev · pitfall · Neue Produzenten: alle Drosselungen in TickLength::unitsInTick(), nie vorher abrunden (Minen und Raffinerien hatten beide den Fehler).
+- 2026-12-27 · dev · fit · right: klein, zwei Prozessoren
+
 ## Progress Log
 
 - 2026-12-27 17:55 · created as Draft
 - 2026-12-27 18:35 · Draft → Ready · clear bug, blocks titanium bars
 - 2026-12-27 18:49 · base 6e983dd, branch wip/344
 - 2026-12-27 18:49 · Ready → In Progress · delivery started
+- 2026-12-27 19:08 · PO: Minen haben denselben Fehler, mit im Ticket (Titel: kleine Anlagen).
