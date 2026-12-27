@@ -40,6 +40,15 @@ final readonly class CargoLanding
         return $this->hasSpaceport ? $amount : intdiv($amount * self::LANDED, self::OF);
     }
 
+    /**
+     * T-240: Fracht, die sich in Teilen entladen lässt, ohne durchs Abrunden mehr zu verlieren als am Stück:
+     * ohne Raumhafen nur ganze Fünfer.
+     */
+    public function wholeLots(int $cargo): int
+    {
+        return $this->hasSpaceport ? $cargo : $cargo - $cargo % self::OF;
+    }
+
     /** Die kleinste Fracht, von der diese Menge ankommt. */
     public function cargoFor(int $landed): int
     {

@@ -630,6 +630,45 @@ final class TradeRouteTest extends IntegrationTestCase
         self::assertSame(50, $stock->getAmount());
     }
 
+    /**
+     * T-240/T-331: Ohne Raumhafen kostet häppchenweises Nachladen nicht mehr als Entladen am Stück, und nichts bleibt hängen.
+     *
+     * @return iterable<string, array{int, int}> Fracht, angekommen
+     */
+    public static function trickledCargo(): iterable
+    {
+        yield 'whole lots' => [50, 40];
+        yield 'with a remainder' => [48, 38];
+        yield 'less than one lot' => [3, 2];
+    }
+
+    #[DataProvider('trickledCargo')]
+    public function test_topping_up_in_small_steps_without_a_spaceport_loses_no_more_than_at_once(int $cargo, int $arrives): void
+    {
+        [$player, $source, $target, $ship] = $this->seedTwoPlanetSetup();
+        $target->getBuildings()->clear();
+        $stock = $target->ensureResource(ResourceType::IRON_ORE);
+        $stock->setAmount($target->maxAddableQuantity(ResourceType::IRON_ORE, PHP_INT_MAX, $this->clock->now()));
+        $this->em->flush();
+        $route = $this->bus->dispatch(new CreateSingleTripCommand(
+            $player->getId(), $ship->getId(), $source->getId(), $target->getId(), ResourceType::IRON_ORE, $cargo,
+        ));
+        $this->flyLeg();
+
+        $delivered = 0;
+        for ($tick = 0; $tick < 100 && $route->getStatus() !== TradeRouteStatus::CANCELLED; ++$tick) {
+            // Der Verbrauch macht je Tick eine Einheit frei.
+            $stock->setAmount($stock->getAmount() - 1);
+            $before = $stock->getAmount();
+            $this->processor->runTick();
+            $delivered += $stock->getAmount() - $before;
+        }
+
+        self::assertSame(TradeRouteStatus::CANCELLED, $route->getStatus());
+        self::assertSame(0, $ship->getCargo()->getTotalUnits());
+        self::assertSame($arrives, $delivered);
+    }
+
     /** Laden, hinfliegen, als angekommen vormerken. Das Entladen macht der nächste Tick. */
     private function flyLeg(): void
     {

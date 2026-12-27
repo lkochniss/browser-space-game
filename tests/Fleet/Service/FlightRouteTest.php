@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Fleet\Service;
 
+use App\Trade\Model\TradeRoute;
+use App\Trade\Command\CreateSingleTripCommand;
+use App\Common\Doctrine\Type\TradeRouteIdType;
 use App\Common\Interface\CommandBusInterface;
 use App\Common\Service\AdjustableClock;
 use App\Demo\Service\DemoSession;
@@ -704,6 +707,29 @@ final class FlightRouteTest extends IntegrationTestCase
         self::assertContains('single_trip', array_column(
             $this->em->getConnection()->fetchAllAssociative('PRAGMA table_info(trade_routes)'), 'name',
         ));
+    }
+
+    /** T-240: Die laufende Einzelfahrt eines alten Spielstands bleibt eine, die Dauerroute wird keine. */
+    public function test_upgrading_a_save_marks_running_single_trips(): void
+    {
+        $target = $this->planet(2, $this->player);
+        $this->set($this->home, ResourceType::IRON_ORE, 100);
+        $bus = self::getContainer()->get(CommandBusInterface::class);
+        $single = $bus->dispatch(new CreateSingleTripCommand(
+            $this->player->getId(), $this->ship(ShipType::TRANSPORT_LARGE)->getId(), $this->home->getId(), $target->getId(), ResourceType::IRON_ORE, 10,
+        ));
+        $fixed = $bus->dispatch(new CreateFixedRouteCommand(
+            $this->player->getId(), $this->ship(ShipType::TRANSPORT_LARGE)->getId(), $this->home->getId(), $target->getId(), ResourceType::IRON_ORE, 10,
+        ));
+        $connection = $this->em->getConnection();
+        $connection->executeStatement('ALTER TABLE trade_routes DROP COLUMN single_trip');
+
+        self::getContainer()->get(DemoSession::class)->findPlayer();
+
+        $flag = fn (TradeRoute $route): int => (int) $connection->fetchOne(
+            'SELECT single_trip FROM trade_routes WHERE id = ?', [$route->getId()], [TradeRouteIdType::NAME],
+        );
+        self::assertSame([1, 0], [$flag($single), $flag($fixed)]);
     }
 
     public function test_a_save_without_the_route_columns_is_upgraded_and_its_flight_still_arrives(): void

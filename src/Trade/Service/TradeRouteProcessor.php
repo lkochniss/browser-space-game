@@ -320,6 +320,10 @@ readonly class TradeRouteProcessor
             return 0;
         }
         $unloadable = $planet->getUnloadableQuantity($type, $loaded, $now);
+        // T-240: Passt nur ein Teil, gehen ohne Raumhafen nur ganze Lose ab. Der Rest wartet auf Platz.
+        if ($unloadable < $loaded) {
+            $unloadable = $planet->getCargoLanding($now)->wholeLots($unloadable);
+        }
         if ($unloadable <= 0) {
             return 0;
         }
