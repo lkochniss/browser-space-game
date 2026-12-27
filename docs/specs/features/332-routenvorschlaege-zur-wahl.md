@@ -35,6 +35,10 @@ die schnellere. Gleiche Routen erscheinen einmal mit allen Namen. Vorauswahl ist
 werden gespeichert und eingehalten; ist einer nicht mehr möglich, sucht das Spiel wie bisher neu und sagt das.
 Kolonieschiffe bekommen nur versorgte Routen. Je Stopp stehen Name, Planetentyp und getankte Menge dabei.
 
+### Aus dem Bau (2026-12-27, PO)
+
+Die Überschuss-Route hat höchstens 2 Stopps mehr als nötig. Eine schon beim Start unmögliche Wahl wird abgelehnt. Fehlt am Start der Vorrat für die schnellste Route, wird die ganze Vorschau wie bisher abgelehnt. Die bestätigte Vorauswahl gilt als Wahl.
+
 ### Dev-Modell (2026-12-25)
 
 opus: Routensuche mit Tankstand, Speichern der Wahl, Weiterflug.
@@ -77,9 +81,17 @@ Zwei Stopp-Kandidaten mit unterschiedlicher Dauer und Vorrat
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-27 · dev · pitfall · Ein Stopp kann auf der Route liegen ohne zu tanken; Nachtanken deckt die folgenden Etappen mit. Fuer einen wirklich trockenen Stopp getrennte Systeme im Abstand 2 nehmen.
+- 2026-12-27 · dev · aha · Routensuche gegen Brute Force ueber alle Stopp-Reihenfolgen mit Zufallskarten pruefen: schnell geschrieben, prueft auch angezeigte Tankmengen.
+- 2026-12-27 · dev · gap · Ticket liess Ueberschuss bei Direktflug, Umweg-Grenze und unmoegliche Wahl beim Start offen.
+- 2026-12-27 · dev · fit · right: Suche mit Tankstand, Speichern, Kolonie, Web und Konsole
+
 ## Progress Log
 
 - 2026-12-25 11:57 · created as Draft
 - 2026-12-25 11:57 · Draft → Ready · mit User besprochen
 - 2026-12-27 14:08 · base d33bcca, branch wip/332
 - 2026-12-27 14:08 · Ready → In Progress · delivery started
+- 2026-12-27 14:24 · dev done: suggestions/via, Wahl gespeichert, 1743 gruen

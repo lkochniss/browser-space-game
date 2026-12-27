@@ -332,3 +332,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 335 | opus | tester | fit | fleet | right: Konsolen-Endlosschleife gefunden |
 | 2026-12-27 | 335 | opus | qa | pitfall | fleet | Wiki-Aenderung in docs/wiki/Flotte.md verschluckte den Umbruch zum naechsten Punkt, md_lint merkt es nicht: Wiki-Hunks im Diff lesen. |
 | 2026-12-27 | 335 | opus | qa | fit | fleet | right: Entlade- und Ausklinkwege geprueft |
+| 2026-12-27 | 332 | opus | dev | pitfall | fleet | Ein Stopp kann auf der Route liegen ohne zu tanken; Nachtanken deckt die folgenden Etappen mit. Fuer einen wirklich trockenen Stopp getrennte Systeme im Abstand 2 nehmen. |
+| 2026-12-27 | 332 | opus | dev | aha | fleet | Routensuche gegen Brute Force ueber alle Stopp-Reihenfolgen mit Zufallskarten pruefen: schnell geschrieben, prueft auch angezeigte Tankmengen. |
+| 2026-12-27 | 332 | opus | dev | gap | fleet | Ticket liess Ueberschuss bei Direktflug, Umweg-Grenze und unmoegliche Wahl beim Start offen. |
+| 2026-12-27 | 332 | opus | dev | fit | fleet | right: Suche mit Tankstand, Speichern, Kolonie, Web und Konsole |
