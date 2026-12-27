@@ -80,7 +80,7 @@ Kolonie mit Raumhafen, Akademie und Offiziersquartiere auf der Heimat, freier Tr
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -96,3 +96,4 @@ Kolonie mit Raumhafen, Akademie und Offiziersquartiere auf der Heimat, freier Tr
 - 2026-12-27 23:00 · base 75dc92f, branch wip/348
 - 2026-12-27 23:00 · Ready → In Progress · delivery started
 - 2026-12-27 23:46 · PO: erstes Kraftwerk darf den ganzen Bestand kosten; Ausbildung 1 h je Gouverneur+1, Routen pausieren bei Eigenbedarf und Weiterlaufen nach Abberufen akzeptiert.
+- 2026-12-27 23:46 · In Progress → In QA
