@@ -348,3 +348,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 331 | opus | doc | fit | building | right: Referenz und Wiki |
 | 2026-12-27 | 331 | opus | tester | gap | building | Kunstharz und Tritiumerz zaehlen als Grundstoffe (PO: ja). Einzelfahrt bei vollem Ziel endet CANCELLED mit Fracht an Bord: gehoert zu T-290. |
 | 2026-12-27 | 331 | opus | tester | fit | building | right: Command, Web, Konsole, Route, Echtstart |
+| 2026-12-27 | 331 | opus | qa | pitfall | building | getUnloadableQuantity (Fracht-Einheiten) kann groesser als der freie Platz sein, maxAddableQuantity zaehlt angekommene Einheiten: nicht mischen. |
+| 2026-12-27 | 331 | opus | qa | fit | building | right: Sackgassen und Umgehungen geprueft |

@@ -53,14 +53,14 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Der Raumhafen lässt sich in Web und Konsole mit den genannten Werten bauen; die Heimat braucht keinen (Test).
-- [ ] Entladen ohne Raumhafen: von 100 Wasser kommen 80 an, die Fracht sinkt um 100; die Meldung nennt den Verlust (Test).
-- [ ] Barren und Bauteile lassen sich dort nicht entladen, die Ablehnung sagt warum und ändert nichts (Test).
-- [ ] Mit fertigem Raumhafen und auf der Heimat kommt alles an (Test); ein Raumhafen im Bau zählt nicht.
-- [ ] Handelsrouten folgen derselben Regel (Test).
-- [ ] Vor dem Entladen zeigt die Oberfläche, wie viel ankommt (Test).
-- [ ] Gründungsvorräte, Abbruch und Stationen bleiben unverändert (bestehende Tests).
-- [ ] `ships.md`, `buildings.md` und Wiki beschreiben die Regel.
+- [x] Der Raumhafen lässt sich in Web und Konsole mit den genannten Werten bauen; die Heimat braucht keinen (Test).
+- [x] Entladen ohne Raumhafen: von 100 Wasser kommen 80 an, die Fracht sinkt um 100; die Meldung nennt den Verlust (Test).
+- [x] Barren und Bauteile lassen sich dort nicht entladen, die Ablehnung sagt warum und ändert nichts (Test).
+- [x] Mit fertigem Raumhafen und auf der Heimat kommt alles an (Test); ein Raumhafen im Bau zählt nicht.
+- [x] Handelsrouten folgen derselben Regel (Test).
+- [x] Vor dem Entladen zeigt die Oberfläche, wie viel ankommt (Test).
+- [x] Gründungsvorräte, Abbruch und Stationen bleiben unverändert (bestehende Tests).
+- [x] `ships.md`, `buildings.md` und Wiki beschreiben die Regel.
 
 ## Manual Verification
 
@@ -84,7 +84,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -94,6 +94,8 @@ None
 - 2026-12-27 · doc · fit · right: Referenz und Wiki
 - 2026-12-27 · tester · gap · Kunstharz und Tritiumerz zaehlen als Grundstoffe (PO: ja). Einzelfahrt bei vollem Ziel endet CANCELLED mit Fracht an Bord: gehoert zu T-290.
 - 2026-12-27 · tester · fit · right: Command, Web, Konsole, Route, Echtstart
+- 2026-12-27 · qa · pitfall · getUnloadableQuantity (Fracht-Einheiten) kann groesser als der freie Platz sein, maxAddableQuantity zaehlt angekommene Einheiten: nicht mischen.
+- 2026-12-27 · qa · fit · right: Sackgassen und Umgehungen geprueft
 
 ## Progress Log
 
@@ -103,3 +105,5 @@ None
 - 2026-12-27 14:37 · Ready → In Progress · delivery started
 - 2026-12-27 14:46 · dev done: Raumhafen Stufe 1, 1799 gruen
 - 2026-12-27 14:51 · In Progress → In QA
+- 2026-12-27 14:53 · In QA → In Acceptance · QA pass: 1846 PHP, 42 JS
+- 2026-12-27 14:53 · In Acceptance → Done
