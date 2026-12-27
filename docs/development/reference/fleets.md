@@ -125,7 +125,7 @@ schnellsten Route zusammen nicht, wird eine andere gesucht, auf der sie reicht. 
 
 **Start und Weiterflug** (`FleetRouteService`):
 
-- `launch()` tankt für die erste Etappe und startet. Eine Etappe enthält alle ihre Abschnitte; Zwischenstopps sind nur eigene Planeten, nie Ränder. Der Heimweg wird nur am letzten Etappenziel mitgetankt (`routeFullTank` wirkt dort)
+- `launch()` rechnet laufende Bergungen ab (T-342), tankt für die erste Etappe und startet. Reicht der Vorrat nach der Abrechnung nicht, ändert sich nichts. Eine Etappe enthält alle ihre Abschnitte; Zwischenstopps sind nur eigene Planeten, nie Ränder. Der Heimweg wird nur am letzten Etappenziel mitgetankt (`routeFullTank` wirkt dort)
 - An jedem Zwischenstopp wird die Route ab dort neu gesucht. Verlorene und neue Planeten und neue Antriebe zählen sofort
 - Fehlt Tank, Bestand und Fracht für die nächste Etappe, wartet die Flotte am Stopp (`DOCKED`, `routeDestination` gesetzt). Bei jedem Aufruf
   von `FleetArrivalService` wird erneut geprüft, sobald der Vorrat da ist, fliegt sie ohne weitere Aktion los

@@ -11,7 +11,9 @@ use App\Fleet\Model\Fleet;
 use App\Fleet\Service\FleetArrivalService;
 use App\Fleet\ValueObject\FleetId;
 use App\Fleet\ValueObject\FleetStatus;
+use App\Fleet\Service\FleetRouteService;
 use App\Fleet\Service\FlightPlanner;
+use App\Fleet\Service\MoveFleetCommandService;
 use App\POI\Model\AsteroidField;
 use App\POI\Model\DebrisField;
 use App\POI\Model\Poi;
@@ -478,6 +480,106 @@ final class SalvageCommandTest extends IntegrationTestCase
         self::assertSame(0, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
         self::assertSame(1000, $reloadedField->getAmount(ResourceType::IRON_ORE));
         self::assertSame(1, $reloaded->getSupply(ResourceType::WATER));
+    }
+
+    /**
+     * T-342: Eine wartende Flotte versucht den Abflug bei jedem Zeitsprung. Solange er scheitert, darf er nichts abrechnen: jeder
+     * angebrochene Tick kostete sonst einen vollen Vorrat.
+     */
+    #[DataProvider('waitingFleets')]
+    public function test_a_waiting_fleet_salvages_as_if_it_never_tried_to_depart(int $overNeed, int $inField): void
+    {
+        [$ship, $field, $system] = $this->seedSalvageScenario();
+        $field->setAmount(ResourceType::IRON_ORE, $inField);
+        [$fleet, $target] = $this->seedFleet($ship, $system, ownTarget: true);
+        $movement = self::getContainer()->get(MoveFleetCommandService::class);
+        $need = $movement->preview($fleet->getId(), $target->getId())->first()->flight->supplies();
+        $tank = $need + $overNeed;
+        $ship->setSupplies($tank, $tank, $tank);
+        $this->em->flush();
+        $clock = self::getContainer()->get(AdvanceableClockInterface::class);
+        $world = self::getContainer()->get(WorldTickService::class);
+        $playerId = $ship->getOwner()->getId();
+        $world->advanceTo($clock->now(), $playerId);
+        [$ship, $field] = $this->reload($ship, $field);
+        $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $field->getId(), ResourceType::IRON_ORE));
+        $ship->getFleet()->followRoute($this->em->find(Planet::class, $target->getId()), 1, 2, false, null);
+        $this->em->flush();
+        [$ship] = $this->reload($ship, $field);
+        $since = $ship->getSalvageLastTickAt();
+
+        for ($i = 0; $i < 10; ++$i) {
+            $clock->advanceSeconds(2);
+            $world->advanceTo($clock->now(), $playerId);
+        }
+
+        [$ship, $field] = $this->reload($ship, $field);
+        self::assertTrue($ship->getFleet()->isWaitingAtStopover());
+        self::assertTrue($ship->isSalvaging());
+        self::assertEquals($since, $ship->getSalvageLastTickAt());
+        self::assertSame($tank, $ship->getSupply(ResourceType::WATER));
+        self::assertSame(0, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame($inField, $field->getAmount(ResourceType::IRON_ORE));
+        self::assertNotNull(self::getContainer()->get(FleetRouteService::class)->waitingReason($ship->getFleet()));
+        try {
+            $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), $target->getId()));
+            self::fail('nach der Abrechnung reicht der Vorrat nicht');
+        } catch (InsufficientShipSuppliesException) {
+        }
+        self::assertEquals([$since, $tank], [$ship->getSalvageLastTickAt(), $ship->getSupply(ResourceType::WATER)]);
+
+        // Vorrat kommt an: jetzt fliegt sie, und die 22 Sekunden sind einmal abgerechnet.
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $ship->getPlanet()->ensureResource($type)->setAmount(1000);
+        }
+        $this->em->flush();
+        $clock->advanceSeconds(2);
+        $world->advanceTo($clock->now(), $playerId);
+
+        [$ship] = $this->reload($ship, $field);
+        self::assertTrue($ship->getFleet()->isInTransit());
+        self::assertFalse($ship->isSalvaging());
+        self::assertSame(min(18, $inField), $ship->getCargo()->getResource(ResourceType::IRON_ORE));
+    }
+
+    /** @return iterable<string, array{int, int}> */
+    public static function waitingFleets(): iterable
+    {
+        yield 'Tank reicht nicht' => [-1, 1000];
+        yield 'Tank reicht nur ohne Abrechnung' => [0, 1000];
+        yield 'Feld fast leer' => [0, 1];
+    }
+
+    /** T-342: Der Stopp gehört dem Spieler nicht, der Vorrat reicht nicht weiter: auch der Rückzug schreibt gut. */
+    public function test_a_retreat_books_the_salvage_once(): void
+    {
+        [$ship, $field, $system] = $this->seedSalvageScenario();
+        [$fleet, $target] = $this->seedFleet($ship, $system, ownTarget: false);
+        $home = $ship->getPlanet();
+        $stop = Planet::generatePlanet(PlanetId::generate());
+        $stop->setSolarSystem($system);
+        $this->em->persist($stop);
+        $fleet->setOrigin($stop);
+        $ship->setPlanet($stop);
+        $tank = self::getContainer()->get(FlightPlanner::class)->reserveOf($ship) + 1;
+        $ship->setSupplies($tank, $tank, $tank);
+        $this->em->flush();
+        $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $field->getId(), ResourceType::IRON_ORE));
+        $fleet->followRoute($target, 1, 2, false, null);
+        $this->em->flush();
+
+        self::getContainer()->get(AdvanceableClockInterface::class)->advanceSeconds(600);
+        $arrivals = self::getContainer()->get(FleetArrivalService::class);
+        $arrivals->resolveArrivedFleets();
+        $arrivals->resolveArrivedFleets();
+
+        [$reloaded, $reloadedField] = $this->reload($ship, $field);
+        self::assertTrue($reloaded->getFleet()->isInTransit());
+        self::assertEquals($home->getId(), $reloaded->getFleet()->getTargetPlanet()->getId());
+        self::assertFalse($reloaded->isSalvaging());
+        self::assertSame(500, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(500, $reloadedField->getAmount(ResourceType::IRON_ORE));
+        self::assertSame($tank - 1, $reloaded->getSupply(ResourceType::WATER));
     }
 
     public function test_starting_the_same_salvage_again_changes_nothing(): void

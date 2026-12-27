@@ -72,22 +72,66 @@ readonly class SalvageProcessor
      */
     public function settle(Ship $ship, \DateTimeImmutable $now): void
     {
+        $this->settleShip($ship, $now);
+    }
+
+    /**
+     * T-342: Die Schiffe, wie sie nach `settle()` wären, ohne etwas zu ändern. Bergende Schiffe sind Kopien, die anderen die Originale.
+     *
+     * @param iterable<Ship> $ships
+     *
+     * @return list<Ship>
+     */
+    public function settledCopies(iterable $ships, \DateTimeImmutable $now): array
+    {
+        // Gemeinsam für alle Schiffe: zwei können am selben Feld arbeiten.
+        $fields = new \ArrayObject();
+        $settled = [];
+        foreach ($ships as $ship) {
+            if ($ship->isSalvaging()) {
+                $ship = $ship->detachedCopy();
+                $this->settleShip($ship, $now, $fields);
+            }
+            $settled[] = $ship;
+        }
+
+        return $settled;
+    }
+
+    /** @param \ArrayObject<string, SalvageableField|null>|null $copies Felder einer Vorschau, NULL: wirklich buchen */
+    private function settleShip(Ship $ship, \DateTimeImmutable $now, ?\ArrayObject $copies = null): void
+    {
         $world = $this->ticks->find();
         $lastTick = $ship->getSalvageLastTickAt();
         if ($world !== null && $lastTick !== null) {
             $tick = $world->lastDueTick($lastTick->getTimestamp(), TickLength::SECONDS) + 1;
             $lastDue = $world->lastDueTick($now->getTimestamp(), TickLength::SECONDS);
             for (; $tick <= $lastDue && $ship->isSalvaging(); ++$tick) {
-                $this->processShip($ship, $world->timeOf($tick, TickLength::SECONDS, $now));
+                $this->processShip($ship, $world->timeOf($tick, TickLength::SECONDS, $now), $copies);
             }
         }
 
         if ($ship->isSalvaging()) {
-            $this->processShip($ship, $now);
+            $this->processShip($ship, $now, $copies);
         }
     }
 
-    private function processShip(Ship $ship, \DateTimeImmutable $now): bool
+    /** @param \ArrayObject<string, SalvageableField|null>|null $copies */
+    private function fieldOf(string $poiId, ?\ArrayObject $copies): ?SalvageableField
+    {
+        if ($copies?->offsetExists($poiId) === true) {
+            return $copies[$poiId];
+        }
+        $field = $this->poiRepository->find(new PoiId($poiId));
+        if (!$field instanceof SalvageableField) {
+            return null;
+        }
+
+        return $copies === null ? $field : $copies[$poiId] = clone $field;
+    }
+
+    /** @param \ArrayObject<string, SalvageableField|null>|null $copies */
+    private function processShip(Ship $ship, \DateTimeImmutable $now, ?\ArrayObject $copies = null): bool
     {
         $targetIdStr = $ship->getSalvageTargetPoiId();
         $resource = $ship->getSalvageResourceType();
@@ -99,8 +143,8 @@ readonly class SalvageProcessor
             return false;
         }
 
-        $field = $this->poiRepository->find(new PoiId($targetIdStr));
-        if (!$field instanceof SalvageableField) {
+        $field = $this->fieldOf($targetIdStr, $copies);
+        if ($field === null) {
             // Field weg (gelöscht / falscher Type) — Salvage stoppen.
             $ship->stopSalvage();
 
@@ -151,7 +195,11 @@ readonly class SalvageProcessor
 
         // Field-Cleanup
         if ($field->isEmpty()) {
-            $this->em->remove($field);
+            if ($copies === null) {
+                $this->em->remove($field);
+            } else {
+                $copies[$targetIdStr] = null;
+            }
         }
 
         return true;

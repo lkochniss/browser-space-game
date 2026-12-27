@@ -13,8 +13,11 @@ use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
+use App\POI\Model\AsteroidField;
+use App\POI\ValueObject\PoiId;
 use App\Resource\Model\Resource;
 use App\Resource\ValueObject\ResourceType;
+use App\Ship\Command\StartSalvageCommand;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
@@ -504,6 +507,35 @@ final class TradeRouteTest extends IntegrationTestCase
         self::assertSame(TradeRouteLeg::GOING_TO_SOURCE, $route->getCurrentLeg());
         self::assertSame(30, $ship->getCargo()->getResource(ResourceType::IRON_BAR));
         self::assertSame(0, $source->getResourceAmount(ResourceType::IRON_BAR));
+    }
+
+    /**
+     * T-342: Die Route lädt und schickt die Flotte dann los, ohne dazwischen zu speichern. Die Abrechnung der Bergung lädt das Schiff
+     * neu und darf die Fracht dabei nicht verlieren, auch nicht in der Transaktion des Welt-Ticks.
+     */
+    public function test_departure_of_a_salvaging_ship_keeps_the_cargo_just_loaded(): void
+    {
+        [$player, $source, $target] = $this->seedTwoPlanetSetup();
+        $ship = new Ship(id: ShipId::generate(), type: ShipType::SALVAGE, populationAssigned: 25, cargoVolumeCapacity: 500);
+        $ship->setPlanet($source);
+        $ship->setFinishedAt(new DateTimeImmutable('-1 hour'));
+        $field = new AsteroidField(PoiId::generate(), $source->getSolarSystem(), 'Feld', [ResourceType::COPPER_ORE->value => 1000]);
+        $this->em->persist($ship);
+        $this->em->persist($field);
+        $this->em->flush();
+        $this->bus->dispatch(new CreateFixedRouteCommand($player->getId(), $ship->getId(), $source->getId(), $target->getId(), ResourceType::IRON_ORE, 50));
+        $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $field->getId(), ResourceType::COPPER_ORE));
+        $this->clock->advanceSeconds(120);
+
+        $this->em->wrapInTransaction(fn () => $this->processor->runTick());
+
+        $this->em->clear();
+        $ship = $this->em->find(Ship::class, $ship->getId());
+        self::assertTrue($ship->getFleet()->isInTransit());
+        self::assertSame(50, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(100, $ship->getCargo()->getResource(ResourceType::COPPER_ORE));
+        self::assertSame(950, $this->em->find(Planet::class, $source->getId())->getResourceAmount(ResourceType::IRON_ORE));
+        self::assertSame(900, $this->em->find(AsteroidField::class, $field->getId())->getAmount(ResourceType::COPPER_ORE));
     }
 
     /** Laden, hinfliegen, als angekommen vormerken. Das Entladen macht der nächste Tick. */

@@ -190,6 +190,18 @@ class Ship
         return $this->fleet?->getPlayer() ?? $this->homePlanet?->getPlayer();
     }
 
+    /**
+     * T-342: Kopie zum Durchrechnen einer Bergung, mit eigener Fracht. Flotte und Planet sind die echten, kennen die Kopie aber
+     * nicht. Doctrine verwaltet sie nicht: nicht persistieren.
+     */
+    public function detachedCopy(): self
+    {
+        $copy = clone $this;
+        $copy->cargo = clone $this->cargo;
+
+        return $copy;
+    }
+
     public function isDocked(): bool
     {
         return $this->planet !== null || $this->station !== null;

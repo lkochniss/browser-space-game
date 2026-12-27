@@ -26,6 +26,7 @@ use App\SolarSystem\Exception\SolarSystemNotFoundException;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\Repository\SolarSystemRepository;
 use App\SolarSystem\ValueObject\SolarSystemId;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -60,14 +61,14 @@ readonly class MoveFleetCommandService
     /** @param list<PlanetId>|null $stops T-332: gewählte Stopps, siehe `MoveFleetCommand` */
     public function __invoke(FleetId $fleetId, PlanetId|SolarSystemId $targetId, bool $fullTank = false, ?array $stops = null): Fleet
     {
-        [$fleet, $route] = $this->plan($fleetId, $targetId, $stops);
         $now = $this->clock->now();
+        [$fleet, $route, $ships] = $this->plan($fleetId, $targetId, $now, $stops);
         // T-342: Eine laufende Bergung wird vor dem Abflug gutgeschrieben. Erst prüfen: eine Ablehnung soll nichts abrechnen.
         if ($fleet->getShips()->exists(static fn (int|string $key, Ship $ship): bool => $ship->isSalvaging())) {
-            $this->assertCanStart($fleet, $route);
+            $this->assertCanStart($fleet, $ships, $route);
             $this->settlement->settle($fleet->getShips(), $now);
-            // Tank und Fracht haben sich geändert.
-            [$fleet, $route] = $this->plan($fleetId, $targetId, $stops);
+            // Neu geladen: ein anderer Prozess kann inzwischen gebucht haben.
+            [$fleet, $route] = $this->plan($fleetId, $targetId, $now, $stops);
         }
         $this->routes->launch($fleet, $route, $now, $fullTank, chosen: $stops !== null);
         // T-307: Ein Kolonieschiff, das an einem Zwischenstopp wartete, fliegt jetzt als normale Flotte.
@@ -81,10 +82,10 @@ readonly class MoveFleetCommandService
     /** T-307: Stopps, Dauer und Verbrauch. Wirft dieselben Ablehnungen wie der Start, ohne etwas zu ändern. */
     public function preview(FleetId $fleetId, PlanetId|SolarSystemId $targetId): FlightRoute
     {
-        [$fleet, $route] = $this->plan($fleetId, $targetId);
-        $this->assertCanStart($fleet, $route);
+        [$fleet, $route, $ships] = $this->plan($fleetId, $targetId, $this->clock->now());
+        $this->assertCanStart($fleet, $ships, $route);
 
-        return $this->tanks->withSupplyUse($fleet->getShips(), $fleet->getOrigin(), $fleet->getPlayer(), $route);
+        return $this->tanks->withSupplyUse($ships, $fleet->getOrigin(), $fleet->getPlayer(), $route);
     }
 
     /**
@@ -95,12 +96,13 @@ readonly class MoveFleetCommandService
     public function suggestions(FleetId $fleetId, PlanetId|SolarSystemId $targetId): array
     {
         [$fleet, $target] = $this->find($fleetId, $targetId);
-        $routes = $this->router->suggestions($fleet->getShips(), $fleet->getOrigin(), $target, $fleet->getPlayer(), $fleet->getMinSpeed());
-        $this->assertCanStart($fleet, $routes[0]);
+        $ships = $this->routes->settledShips($fleet, $this->clock->now());
+        $routes = $this->router->suggestions($ships, $fleet->getOrigin(), $target, $fleet->getPlayer(), $fleet->getMinSpeed());
+        $this->assertCanStart($fleet, $ships, $routes[0]);
 
-        return array_values(array_filter($routes, function (FlightRoute $route) use ($fleet): bool {
+        return array_values(array_filter($routes, function (FlightRoute $route) use ($fleet, $ships): bool {
             try {
-                $this->assertCanStart($fleet, $route);
+                $this->assertCanStart($fleet, $ships, $route);
             } catch (FlightOutOfRangeException|InsufficientShipSuppliesException) {
                 return false;
             }
@@ -110,13 +112,15 @@ readonly class MoveFleetCommandService
     }
 
     /**
+     * @param list<Ship> $ships aus `FleetRouteService::settledShips()`
+     *
      * @throws FlightOutOfRangeException
      * @throws InsufficientShipSuppliesException
      */
-    private function assertCanStart(Fleet $fleet, FlightRoute $route): void
+    private function assertCanStart(Fleet $fleet, array $ships, FlightRoute $route): void
     {
         $this->tanks->assertCovered(
-            $fleet->getShips(),
+            $ships,
             $fleet->getOrigin(),
             $fleet->getPlayer(),
             $route->first()->flight->supplies(),
@@ -128,10 +132,10 @@ readonly class MoveFleetCommandService
     /** T-306: Was der Start dem Abflugplaneten für die Tanks der Flotte nähme, reichte der Bestand. */
     public function tankDemand(FleetId $fleetId, PlanetId|SolarSystemId $targetId, ResourceType $type): int
     {
-        [$fleet, $route] = $this->plan($fleetId, $targetId);
+        [$fleet, $route, $ships] = $this->plan($fleetId, $targetId, $this->clock->now());
 
         return $this->tanks->demandOf(
-            $fleet->getShips(),
+            $ships,
             $fleet->getPlayer(),
             $type,
             $route->first()->flight->supplies(),
@@ -143,16 +147,17 @@ readonly class MoveFleetCommandService
     /**
      * @param list<PlanetId>|null $stops
      *
-     * @return array{Fleet, FlightRoute}
+     * @return array{Fleet, FlightRoute, list<Ship>} T-342: die Schiffe mit abgerechneter Bergung, wie der Start sie vorfindet
      */
-    private function plan(FleetId $fleetId, PlanetId|SolarSystemId $targetId, ?array $stops = null): array
+    private function plan(FleetId $fleetId, PlanetId|SolarSystemId $targetId, DateTimeImmutable $now, ?array $stops = null): array
     {
         [$fleet, $target] = $this->find($fleetId, $targetId);
+        $ships = $this->routes->settledShips($fleet, $now);
 
         // T-307: Von Hand geschickt fliegt auch ein wartendes Kolonieschiff als normale Flotte, mit Heimweg.
         return [$fleet, $stops === null
-            ? $this->routes->routeFor($fleet, $target, oneWay: false)
-            : $this->routes->chosenRouteFor($fleet, $target, array_map(strval(...), $stops))];
+            ? $this->routes->routeFor($fleet, $ships, $target, oneWay: false)
+            : $this->routes->chosenRouteFor($fleet, $ships, $target, array_map(strval(...), $stops)), $ships];
     }
 
     /** @return array{Fleet, Planet|SolarSystem} */

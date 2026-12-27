@@ -313,10 +313,13 @@ Aktiv-Salvage Polymorph (T-021):
 - Stoppen (T-281): `SalvageProcessor::settle()` rechnet bis zur Spielzeit ab, mit denselben Grenzen wie der Tick (Feld, Frachtraum,
   Tank). Überfällige Welt-Ticks werden dabei einzeln nachgerechnet, angebrochene Abschnitte kosten je 1 Vorrat. Läuft in einer
   Transaktion unter `WorldTickStore::lock()`, Schiff und Feld werden darin neu geladen (`SalvageSettlement`)
-- Abflug und Zielwechsel (T-342) rechnen genauso ab, bevor getankt wird. `MoveFleet` prüft den Flug vorher: ein abgelehnter
-  Start rechnet nichts ab (außer der Flug scheitert erst an dem, was die Abrechnung selbst verbraucht). Die Abrechnung bleibt auch
-  bestehen, wenn ein Zielwechsel am Tanken scheitert. Weiterflug ab einem Zwischenstopp und Rückzug laufen im Tick und rechnen in
-  `FleetRouteService` ab
+- Abflug und Zielwechsel (T-342) rechnen genauso ab, bevor getankt wird. Ein Abflug wird vorher mit dem Vorrat geprüft, der nach der
+  Abrechnung übrig ist (`SalvageProcessor::settledCopies()` rechnet auf Kopien): ein abgelehnter Start und jeder Versuch einer
+  [wartenden Flotte](fleets.md#zwischenstopps-t-307) rechnen nichts ab. Vorschau, Routenwahl und Wartegrund prüfen genauso. Nur beim
+  Zielwechsel bleibt die Abrechnung bestehen, wenn das Tanken scheitert. Weiterflug ab einem Zwischenstopp und Rückzug laufen im
+  Tick und rechnen in `FleetRouteService` ab
+- `SalvageSettlement` speichert vor dem Neuladen, was der Aufrufer schon geändert hat, z. B. Fracht, die eine Handelsroute gerade
+  geladen hat
 - Field-Cleanup bei `isEmpty()` (`em->remove`)
 
 ## Kolonisation (T-014)

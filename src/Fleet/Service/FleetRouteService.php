@@ -22,6 +22,7 @@ use App\Player\ValueObject\PlayerId;
 use App\Resource\Service\StockLedger;
 use App\Ship\Exception\FlightOutOfRangeException;
 use App\Ship\Exception\InsufficientShipSuppliesException;
+use App\Ship\Model\Ship;
 use App\Ship\Service\SalvageProcessor;
 use App\Ship\Service\ShipTankService;
 use App\SolarSystem\Model\SolarSystem;
@@ -53,23 +54,25 @@ readonly class FleetRouteService
      * T-317: Ein Kolonieschiff nimmt auch am Stopp die schnellste versorgte Route. Gibt es keine mehr (Vorrat unterwegs verbraucht),
      * gilt die schnellste, und es wartet wie jede Flotte.
      *
+     * @param list<Ship> $ships aus `settledShips()`
+     *
      * @throws InterSystemTravelLockedException
      * @throws JumpRangeExceededException
      * @throws FlightOutOfRangeException
      * @throws InsufficientShipSuppliesException
      */
-    public function routeFor(Fleet $fleet, Planet|SolarSystem $target, ?bool $oneWay = null): FlightRoute
+    public function routeFor(Fleet $fleet, array $ships, Planet|SolarSystem $target, ?bool $oneWay = null): FlightRoute
     {
         $oneWay ??= $fleet->getColonyFlight() !== null;
-        if ($oneWay && !$fleet->getShips()->isEmpty()) {
+        if ($oneWay && $ships !== []) {
             try {
-                return $this->suppliedRoute($fleet, $target);
+                return $this->suppliedRoute($fleet, $ships, $target);
             } catch (StopoverSuppliesMissingException) {
             }
         }
 
         return $this->router->route(
-            $fleet->getShips(),
+            $ships,
             $fleet->getOrigin(),
             $target,
             $fleet->getPlayer(),
@@ -81,15 +84,16 @@ readonly class FleetRouteService
     /**
      * T-332: Die Route über genau diese Stopps, NULL wenn sie nicht geht oder ein Stopp kein eigener Planet (mehr) ist.
      *
+     * @param list<Ship>   $ships    aus `settledShips()`
      * @param list<string> $stopIds
      * @param bool         $supplied Jeder Stopp muss heute genug Vorrat haben (Kolonieschiffe)
      */
-    private function chosenRoute(Fleet $fleet, Planet|SolarSystem $target, array $stopIds, bool $oneWay, bool $supplied = false): ?FlightRoute
+    private function chosenRoute(Fleet $fleet, array $ships, Planet|SolarSystem $target, array $stopIds, bool $oneWay, bool $supplied = false): ?FlightRoute
     {
         $stops = $this->ownStops($fleet->getPlayer(), $stopIds);
 
         return $stops === null ? null : $this->router->via(
-            $fleet->getShips(),
+            $ships,
             $fleet->getOrigin(),
             $stops,
             $target,
@@ -128,18 +132,21 @@ readonly class FleetRouteService
     /**
      * T-332: Eine beim Start gewählte Route für einen normalen Flug.
      *
+     * @param list<Ship>   $ships   aus `settledShips()`
      * @param list<string> $stopIds
      *
      * @throws RouteUnavailableException
      */
-    public function chosenRouteFor(Fleet $fleet, Planet|SolarSystem $target, array $stopIds): FlightRoute
+    public function chosenRouteFor(Fleet $fleet, array $ships, Planet|SolarSystem $target, array $stopIds): FlightRoute
     {
-        return $this->chosenRoute($fleet, $target, $stopIds, oneWay: false) ?? throw new RouteUnavailableException();
+        return $this->chosenRoute($fleet, $ships, $target, $stopIds, oneWay: false) ?? throw new RouteUnavailableException();
     }
 
     /**
      * T-332: Die Route ab dem Zwischenstopp, an dem die Flotte liegt: die gewählte, solange sie geht. Fehlt einem Kolonieschiff
      * unterwegs Vorrat, nimmt es eine andere versorgte Route. Gibt es keine, bleibt es bei der gewählten und wartet.
+     *
+     * @param list<Ship> $ships aus `settledShips()`
      *
      * @return array{FlightRoute, bool} Route und ob es die gewählte ist
      *
@@ -148,27 +155,28 @@ readonly class FleetRouteService
      * @throws FlightOutOfRangeException
      * @throws InsufficientShipSuppliesException
      */
-    private function nextRoute(Fleet $fleet, Planet|SolarSystem $destination): array
+    private function nextRoute(Fleet $fleet, array $ships, Planet|SolarSystem $destination): array
     {
         $stopIds = $fleet->getRouteStops();
         if ($stopIds !== null) {
             $isColonyFlight = $fleet->getColonyFlight() !== null;
-            $chosen = $this->chosenRoute($fleet, $destination, $stopIds, $isColonyFlight, supplied: $isColonyFlight);
-            if ($chosen === null && $isColonyFlight && !$this->hasSuppliedRoute($fleet, $destination)) {
-                $chosen = $this->chosenRoute($fleet, $destination, $stopIds, oneWay: true);
+            $chosen = $this->chosenRoute($fleet, $ships, $destination, $stopIds, $isColonyFlight, supplied: $isColonyFlight);
+            if ($chosen === null && $isColonyFlight && !$this->hasSuppliedRoute($fleet, $ships, $destination)) {
+                $chosen = $this->chosenRoute($fleet, $ships, $destination, $stopIds, oneWay: true);
             }
             if ($chosen !== null) {
                 return [$chosen, true];
             }
         }
 
-        return [$this->routeFor($fleet, $destination), false];
+        return [$this->routeFor($fleet, $ships, $destination), false];
     }
 
-    private function hasSuppliedRoute(Fleet $fleet, Planet|SolarSystem $destination): bool
+    /** @param list<Ship> $ships */
+    private function hasSuppliedRoute(Fleet $fleet, array $ships, Planet|SolarSystem $destination): bool
     {
         try {
-            $this->suppliedRoute($fleet, $destination);
+            $this->suppliedRoute($fleet, $ships, $destination);
         } catch (StopoverSuppliesMissingException|InterSystemTravelLockedException|JumpRangeExceededException|FlightOutOfRangeException|InsufficientShipSuppliesException) {
             return false;
         }
@@ -176,11 +184,15 @@ readonly class FleetRouteService
         return true;
     }
 
-    /** @throws StopoverSuppliesMissingException */
-    private function suppliedRoute(Fleet $fleet, Planet|SolarSystem $target): FlightRoute
+    /**
+     * @param list<Ship> $ships
+     *
+     * @throws StopoverSuppliesMissingException
+     */
+    private function suppliedRoute(Fleet $fleet, array $ships, Planet|SolarSystem $target): FlightRoute
     {
         return $this->router->suppliedRoute(
-            $fleet->getShips(),
+            $ships,
             $fleet->getOrigin(),
             $target,
             $fleet->getPlayer(),
@@ -190,7 +202,8 @@ readonly class FleetRouteService
     }
 
     /**
-     * Tankt für die erste Etappe und startet. Decken Tank und Bestand sie nicht, ändert sich nichts.
+     * Rechnet laufende Bergungen ab, tankt für die erste Etappe und startet. Decken Tank und Bestand nach der Abrechnung die Etappe
+     * nicht, ändert sich nichts: wartende Flotten versuchen es bei jedem Zeitsprung erneut.
      *
      * @param bool $fullTank vor der letzten Etappe ganz volltanken
      * @param int  $leg      Nummer der Etappe, die jetzt beginnt
@@ -203,7 +216,15 @@ readonly class FleetRouteService
     {
         $origin = $fleet->getOrigin();
         $flight = $route->first()->flight;
-        // T-342: Vor dem Tanken, die Abrechnung verbraucht Vorrat und füllt die Fracht.
+        // T-342: Erst prüfen, ob der Flug mit dem Vorrat nach der Abrechnung klappt, dann abrechnen, dann tanken.
+        $this->tanks->assertCovered(
+            $this->settledShips($fleet, $at),
+            $origin,
+            $fleet->getPlayer(),
+            $flight->supplies(),
+            $route->firstReserve(),
+            $route->laterCargo,
+        );
         $this->settleSalvage($fleet, $at);
         $this->tanks->fillForDeparture(
             $fleet->getShips(),
@@ -258,7 +279,7 @@ readonly class FleetRouteService
 
         try {
             $hadChoice = $fleet->getRouteStops() !== null;
-            [$route, $isChosen] = $this->nextRoute($fleet, $destination);
+            [$route, $isChosen] = $this->nextRoute($fleet, $this->settledShips($fleet, $at), $destination);
             $this->launch($fleet, $route, $at, $fleet->isRouteFullTank(), $fleet->getRouteLeg() + 1, $isChosen);
             if ($hadChoice && !$isChosen) {
                 $fleet->setRouteChanged(true);
@@ -285,9 +306,10 @@ readonly class FleetRouteService
         }
 
         try {
-            [$route] = $this->nextRoute($fleet, $destination);
+            $ships = $this->settledShips($fleet, $this->clock->now());
+            [$route] = $this->nextRoute($fleet, $ships, $destination);
             $this->tanks->assertCovered(
-                $fleet->getShips(),
+                $ships,
                 $fleet->getOrigin(),
                 $fleet->getPlayer(),
                 $route->first()->flight->supplies(),
@@ -421,18 +443,28 @@ readonly class FleetRouteService
 
     private function takeOff(Fleet $fleet, Planet|SolarSystem $target, int $seconds, int $permille, DateTimeImmutable $at): void
     {
+        // T-342: Auch der Rückzug rechnet ab, solange die Schiffe noch liegen.
+        $this->settleSalvage($fleet, $at);
         $fleet->setStatus(FleetStatus::IN_TRANSIT);
         $fleet->setTarget($target);
         $fleet->setDepartedAt($at);
         $fleet->setArrivedAt($at->modify(sprintf('+%d seconds', $seconds)));
         $fleet->setConsumptionPermille($permille);
-        // T-342: Auch der Rückzug rechnet ab, solange die Schiffe noch liegen.
-        $this->settleSalvage($fleet, $at);
         // Schiffe haben während Flug keinen Planet (siehe T-012 Ship.planet nullable)
         foreach ($fleet->getShips() as $ship) {
             $ship->stopSalvage();
             $ship->setPlanet(null);
         }
+    }
+
+    /**
+     * T-342: Die Schiffe, wie sie ein Abflug zu dieser Zeit vorfindet: laufende Bergungen sind abgerechnet, ohne etwas zu ändern.
+     *
+     * @return list<Ship>
+     */
+    public function settledShips(Fleet $fleet, DateTimeImmutable $at): array
+    {
+        return $this->salvage->settledCopies($fleet->getShips(), $at);
     }
 
     /** Ohne Sperre und Neuladen: im Welt-Tick hält die Transaktion beides schon, die Kommandos rechnen vorher selbst ab. */

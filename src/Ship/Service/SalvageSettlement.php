@@ -43,6 +43,8 @@ readonly class SalvageSettlement
         $this->em->wrapInTransaction(function () use ($salvaging, $now, $stop): void {
             // Dieselbe Sperre wie der Tick. Erst danach neu laden, sonst würde auf alten Beständen gerechnet.
             $this->store->lock();
+            // Was der Aufrufer schon geändert hat (die Handelsroute lädt vor dem Abflug), ginge beim Neuladen verloren.
+            $this->em->flush();
             // Alles laden, bevor gerechnet wird: zwei Schiffe können am selben Feld arbeiten.
             foreach ($salvaging as $ship) {
                 $this->em->refresh($ship);

@@ -78,6 +78,8 @@ Wie in SalvageCommandTest.
 - 2026-12-27 · dev · fit · right: Tankreihenfolge und Ablehnungen
 - 2026-12-27 · qa · pitfall · FleetRouteService::launch() ist auch die Wiederholschleife wartender Flotten: jede Nebenwirkung vor fillForDeparture wiederholt sich je Tick.
 - 2026-12-27 · qa · fit · hard: Wartende Flotten im Welt-Tick
+- 2026-12-27 · dev · pitfall · clone Ship teilt das ShipCargo-Embeddable: Probelaeufe ueber Ship::detachedCopy(); em->refresh in fremd gerufenen Services erst nach flush.
+- 2026-12-27 · dev · fit · hard: Projektion bis Routensuche und Vorschau
 
 ## Progress Log
 
