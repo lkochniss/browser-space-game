@@ -39,12 +39,12 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Abwerfen verringert die Fracht um die gewählte Menge; nichts landet auf einem Planeten oder im All (Test).
-- [ ] Fremde Schiffe, mehr als an Bord und Mengen <= 0 werden mit deutschem Grund abgelehnt; ohne gültiges Formular-Token passiert nichts (Test).
-- [ ] Vor dem Abwerfen fragt Web und Konsole nach (Test).
-- [ ] Eine blockierte Route fährt im nächsten Tick weiter, nachdem die Fracht abgeworfen ist (Test).
-- [ ] Die Seite ist bei 360 px ohne seitliches Rollen bedienbar.
-- [ ] Volle Suite grün; Referenz und Spielerwiki beschreiben den Stand.
+- [x] Abwerfen verringert die Fracht um die gewählte Menge; nichts landet auf einem Planeten oder im All (Test).
+- [x] Fremde Schiffe, mehr als an Bord und Mengen <= 0 werden mit deutschem Grund abgelehnt; ohne gültiges Formular-Token passiert nichts (Test).
+- [x] Vor dem Abwerfen fragt Web und Konsole nach (Test).
+- [x] Eine blockierte Route fährt im nächsten Tick weiter, nachdem die Fracht abgeworfen ist (Test).
+- [x] Die Seite ist bei 360 px ohne seitliches Rollen bedienbar.
+- [x] Volle Suite grün; Referenz und Spielerwiki beschreiben den Stand.
 
 ## Manual Verification
 
@@ -68,7 +68,7 @@ Schiff mit Fracht; blockierte Route aus `TradeRouteFillTest`.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -87,3 +87,5 @@ Schiff mit Fracht; blockierte Route aus `TradeRouteFillTest`.
 - 2026-12-27 21:02 · Ready → In Progress · delivery started
 - 2026-12-27 21:14 · PO: Schutz der Fracht, die als Flugvorrat der laufenden Etappe (und des Rueckwegs) dient, akzeptiert; 'jederzeit' gilt fuer alles andere.
 - 2026-12-27 21:14 · In Progress → In QA
+- 2026-12-27 21:20 · In QA → In Acceptance · QA pass: 2280 PHP, 42 JS, 360 px geprueft
+- 2026-12-27 21:20 · In Acceptance → Done
