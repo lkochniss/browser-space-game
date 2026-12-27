@@ -16,52 +16,65 @@ description: "Seit den Welt-Ticks wird Bergung nur je Tick gutgeschrieben; ein A
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+Siehe Summary und Akzeptanzkriterien.
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Siehe Akzeptanzkriterien.
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+Seit den Welt-Ticks schreibt `SalvageProcessor` nur je Tick gut; `StopSalvageCommandService` verwirft die Zeit seit dem letzten Tick.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Beim Stoppen abrechnen (PO, 2026-12-27)
+
+Das Stoppen rechnet bis zur Spielzeit ab, mit denselben Grenzen wie der Tick (Feld, Frachtraum, Tank). Verworfen: Ertrag je Sekunde laufend buchen.
+
+### Dev-Modell (2026-12-27)
+
+sonnet
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt.
+- [ ] Stoppen 10 Minuten nach dem letzten Tick bringt den Ertrag dieser 10 Minuten und verbraucht den passenden Vorrat (Test).
+- [ ] Mehrfaches Starten und Stoppen in kurzer Folge bringt nie mehr als durchgehendes Bergen und verbraucht nie weniger Vorrat (Test).
+- [ ] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| anderer Ertrag je Minute | Balancing |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| PHPUnit je AC | siehe ACs |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+None
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-24 17:10 · created as Draft
+- 2026-12-27 14:21 · Draft → Ready · PO 2026-12-27: mit User besprochen

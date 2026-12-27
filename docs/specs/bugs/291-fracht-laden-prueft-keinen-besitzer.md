@@ -16,52 +16,65 @@ description: "Ein Schiff an einem fremden Planeten kann über den Command dessen
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+Siehe Summary und Akzeptanzkriterien.
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Siehe Akzeptanzkriterien.
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+`LoadCargoCommandService` prüft weder den Besitzer des Planeten noch der Station.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Nur eigene Bestände (PO, 2026-12-27)
+
+Laden geht nur dort, wo der Planet oder die Station dem Besitzer des Schiffs gehört. Verworfen: nur die Oberfläche einschränken.
+
+### Dev-Modell (2026-12-27)
+
+sonnet
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt.
+- [ ] Laden von Waren oder Menschen auf einem fremden oder freien Planeten oder einer fremden Station wird mit deutschem Text abgelehnt und ändert keine Zeile (Test).
+- [ ] Laden auf eigenen Planeten und Stationen geht wie bisher (Test).
+- [ ] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Plündern als Spielmechanik | eigenes Konzept |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| PHPUnit je AC | siehe ACs |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Schiff an freiem und an fremdem Planeten mit Bestand
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-24 18:21 · created as Draft
+- 2026-12-27 14:21 · Draft → Ready · PO 2026-12-27: mit User besprochen

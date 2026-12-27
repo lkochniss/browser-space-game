@@ -62,6 +62,11 @@ description: "Bei Planetenfaktor 1,5 verbrauchen 100 Einwohner 16 statt 15 je Ti
 
 <!-- fill: "None" or the data that makes the tests prove something -->
 
+## Status
+
+`Won't Fix`
+
 ## Progress Log
 
 - 2026-12-24 14:00 · created as Draft
+- 2026-12-27 14:21 · Draft → Won't Fix · Duplikat, in T-325

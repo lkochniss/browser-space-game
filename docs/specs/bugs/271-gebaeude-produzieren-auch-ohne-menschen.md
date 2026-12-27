@@ -12,56 +12,76 @@ description: "Die Produktion hängt nicht von der Bevölkerung ab: verhungerte K
 - **Epic**: None
 - **Domain**: None
 - **Blocked By**: None
-- **Dev Model**: sonnet
+- **Dev Model**: opus
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+Siehe Summary und Akzeptanzkriterien.
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Siehe Akzeptanzkriterien.
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+`ResourceProductionProcessor` und die Verarbeitung ziehen die Bevölkerung nicht heran; verhungerte Kolonien fördern voll.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Anteilige Förderung (User, 2026-12-27)
+
+Fehlen Arbeiter, sinken Förderung und Verarbeitung anteilig. Versorger (Wasser, Nahrung, Strom) laufen immer voll. Verworfen: Stillstand, unverändert lassen.
+
+### Arbeiterquote (PO, 2026-12-27)
+
+Quote = min(1, Bevölkerung gesamt / Arbeiterbedarf aller Gebäude des Planeten). Damit erholt sich die Förderung von selbst, sobald die Bevölkerung wieder wächst. Verworfen: über `assigned`, weil Hunger es senkt und Wachstum es nie zurückbringt.
+
+### Dev-Modell (2026-12-27)
+
+opus: greift in mehrere Produktionswege und Vorschauen
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt.
+- [ ] Bei halbem Arbeiterbedarf fördern und verarbeiten Minen und Raffinerien die Hälfte; Einsatzstoffe werden nur anteilig verbraucht (Test).
+- [ ] Versorger für Wasser, Nahrung und Strom liefern auch bei 0 Einwohnern voll (Test).
+- [ ] Wächst die Bevölkerung wieder auf den Bedarf, ist die Förderung ohne Zutun voll (Test).
+- [ ] Web und Konsole zeigen bei Quote unter 100 % den Prozentwert; die Vorschau der Förderung rechnet damit (Test).
+- [ ] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Arbeiter einzelnen Gebäuden zuweisen | später |
+| Geisterbesatzung an Bord | T-273 |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| PHPUnit je AC | siehe ACs |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Kolonie mit Minen, deren Bevölkerung unter dem Bedarf liegt
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-24 14:30 · created as Draft
+- 2026-12-27 14:21 · Draft → Ready · PO 2026-12-27: mit User besprochen

@@ -16,52 +16,65 @@ description: "ceil auf 0.1*1.5 verlangt 1536 statt 1440 Wasser und Nahrung; der 
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+Siehe Summary und Akzeptanzkriterien.
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Siehe Akzeptanzkriterien.
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+`PopulationConsumptionConfig::getDemandPerTick` rundet `people * (0.1 * 1.5)` mit `ceil` auf; aus 15 wird 16. Deckt auch T-267 ab.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Vor dem Aufrunden glätten (PO, 2026-12-27)
+
+Gleitkommareste werden vor `ceil` entfernt, an jeder Stelle, die den Bedarf berechnet. Verworfen: kaufmännisch runden (ändert echte Bruchteile).
+
+### Dev-Modell (2026-12-27)
+
+sonnet
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt.
+- [ ] 100 Einwohner mit Faktor 1,5 verbrauchen 15 je Tick; Kolonievorrat für 192 Ticks ist 1440 statt 1536 (Test).
+- [ ] 101 Einwohner verbrauchen weiter aufgerundet 16 (Test).
+- [ ] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| neue Verbrauchswerte | Balancing |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| PHPUnit je AC | siehe ACs |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Wüstenplanet
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-25 06:30 · created as Draft
+- 2026-12-27 14:21 · Draft → Ready · PO 2026-12-27: mit User besprochen

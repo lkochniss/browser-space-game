@@ -16,44 +16,57 @@ description: "Bei 360 px sieht man nur Name und Stufe; Kosten und Knoepfe liegen
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
 
 ## Context
 
-<!-- fill: current state, read from docs/development/reference first; link the pages -->
+Bei 360 px liegen Kosten und Knöpfe der Forschungstabelle außerhalb des Bildes.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Karten auf schmalen Bildschirmen (PO, 2026-12-27)
+
+Unter 640 px ist jede Forschung eine Karte, darüber bleibt die Tabelle. Verworfen: seitliches Rollen.
+
+### Dev-Modell (2026-12-27)
+
+sonnet
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Bei 360 px zeigt jede Forschung Name, Stufe, Kosten, Dauer und Knöpfe ohne seitliches Rollen (Screenshot des PO und Test auf die Klassen).
+- [ ] Ab 640 px bleibt die Tabelle wie bisher.
+- [ ] Sperrgründe und Warteschlange bleiben sichtbar (Test).
+- [ ] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| andere Seiten | eigene Tickets |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| PHPUnit je AC | siehe ACs |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+None
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-25 06:04 · created as Draft
+- 2026-12-27 14:21 · Draft → Ready · PO 2026-12-27: mit User besprochen

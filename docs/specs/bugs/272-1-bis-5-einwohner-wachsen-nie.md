@@ -62,6 +62,11 @@ description: "Unter 6 Einwohnern rundet das Wachstum auf 0; mit 1 bis 4 lässt s
 
 <!-- fill: "None" or the data that makes the tests prove something -->
 
+## Status
+
+`Won't Fix`
+
 ## Progress Log
 
 - 2026-12-24 14:48 · created as Draft
+- 2026-12-27 14:21 · Draft → Won't Fix · behoben durch T-285: versorgte Kolonien wachsen mindestens 1

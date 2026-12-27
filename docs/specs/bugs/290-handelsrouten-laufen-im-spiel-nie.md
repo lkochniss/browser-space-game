@@ -12,55 +12,76 @@ description: "TradeRouteProcessor wird weder vom Welt-Tick noch sonst aufgerufen
 - **Epic**: None
 - **Domain**: None
 - **Blocked By**: None
-- **Dev Model**: sonnet
+- **Dev Model**: opus
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+Siehe Summary und Akzeptanzkriterien.
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Siehe Akzeptanzkriterien.
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+`TradeRouteProcessor` wird nirgends aufgerufen. Bei vollem Ziel pendelt die Route weiter; eine wartende Route zählt jeden Lauf eine Fahrt (`trade.md`).
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Anschließen (User, 2026-12-27)
+
+Routen laufen mit dem Welt-Tick; ist das Ziel voll, wartet die Route. Verworfen: später.
+
+### Regeln (PO, 2026-12-27)
+
+Gebaut nach T-240. Die Route rechnet je Tick, ein langer Zeitsprung ergibt dasselbe wie viele kurze.
+
+### Dev-Modell (2026-12-27)
+
+opus: Zustandsautomat im Welt-Tick
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt.
+- [ ] Eine angelegte Route fliegt, entlädt und kehrt allein durch Welt-Ticks um (Test).
+- [ ] Ein Sprung über N Ticks ergibt denselben Stand wie N einzelne (Test).
+- [ ] Bei vollem Ziel bleibt die Flotte mit Fracht liegen, lädt nicht nach und verbraucht keinen Flugvorrat (Test).
+- [ ] `tripCounter` zählt jede Fahrt genau einmal, auch beim Warten (Test).
+- [ ] Ein Ziel außerhalb der Sprungweite wird beim Anlegen abgelehnt; eine pausierte Route nennt den Grund (Test).
+- [ ] Entladen und Laden nur auf eigenen Planeten; kein Schiff bleibt ohne Flotte oder Heimweg zurück (Test).
+- [ ] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Routen in der Web-Oberfläche | eigenes Ticket |
+| mehr als zwei Stationen | Konzept |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| PHPUnit je AC | siehe ACs |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Zwei eigene Planeten, Ziellager fast voll
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
@@ -68,3 +89,5 @@ description: "TradeRouteProcessor wird weder vom Welt-Tick noch sonst aufgerufen
 
 Aus QA 295: Beim Anschließen auch ablehnen, was weiter als die Sprungweite liegt (CreateTradeRouteCommandService), und den Pausengrund nennen.
 - 2026-12-25 13:52 · Aus 333-QA: bei vollem Ziellager pendelt die Route weiter, lädt nach und verbraucht Vorräte; sie soll warten.
+- 2026-12-27 14:21 · Draft → Ready · PO 2026-12-27: mit User besprochen
+- 2026-12-27 14:21 · Reihenfolge: nach 240 liefern

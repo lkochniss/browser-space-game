@@ -16,54 +16,67 @@ description: "Meldungen wie 'Insufficient iron_ore' erscheinen in der deutschen 
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+Siehe Summary und Akzeptanzkriterien.
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Siehe Akzeptanzkriterien.
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+Meldungen wie "Insufficient iron_ore" und interne Namen wie `coal_mine` erscheinen in der deutschen Oberfläche. `GameState/Service/RefusalText` übersetzt nur einen Teil.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Alle Ablehnungen über RefusalText (PO, 2026-12-27)
+
+Web und Konsole zeigen nur Texte daraus. Verworfen: Ausnahmetexte selbst eindeutschen (Domain-Meldungen bleiben technisch).
+
+### Dev-Modell (2026-12-27)
+
+sonnet
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt.
+- [ ] Jede `DomainException`-Klasse unter `src/`, die aus Web oder Konsole erreichbar ist, liefert über `RefusalText` einen deutschen Text (Test über alle Klassen, eine neue ohne Text lässt ihn fehlschlagen).
+- [ ] Kein Text enthält interne Namen (`snake_case`), Klassennamen oder UUIDs (Test).
+- [ ] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Mehrsprachigkeit | nur Deutsch |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| PHPUnit je AC | siehe ACs |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+None
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-24 16:54 · created as Draft
 
 - 2026-12-24 · Screenshot 200: auch interne Namen sichtbar ("coal_mine", "basic_mining"); Ausbau-Text steht sehr schmal in der dritten Spalte.
+- 2026-12-27 14:21 · Draft → Ready · PO 2026-12-27: mit User besprochen
