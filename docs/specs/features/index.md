@@ -269,7 +269,7 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [328-begleitschiffe-versorgen-die-flotte.md](328-begleitschiffe-versorgen-die-flotte.md) | Feature | None | None | Done | None | Transporter in der Flotte versorgen die anderen Schiffe unterwegs aus ihrer Fracht. |
 | [329-kleiner-transporter-billiger-und-groesser.md](329-kleiner-transporter-billiger-und-groesser.md) | Feature | None | None | Done | None | Kleiner Transporter: 80 Eisenbarren, 200 m³ Laderaum, Reichweite 96. |
 | [330-feste-spielszenarien-fuers-kolonie-huepfen.md](330-feste-spielszenarien-fuers-kolonie-huepfen.md) | Feature | None | None | Ready | 333 | Wiederholbare Szenarien: Hüpfen mit Zwischenstopps, mit Transporter-Begleitung, manuell mit Nachtanken. |
-| [331-raumhafen-und-verlust-beim-entladen.md](331-raumhafen-und-verlust-beim-entladen.md) | Feature | None | None | In Progress | None | Ohne Raumhafen lassen sich nur Grundstoffe entladen, 20 % gehen beim Eintritt verloren. |
+| [331-raumhafen-und-verlust-beim-entladen.md](331-raumhafen-und-verlust-beim-entladen.md) | Feature | None | None | In QA | None | Ohne Raumhafen lassen sich nur Grundstoffe entladen, 20 % gehen beim Eintritt verloren. |
 | [332-routenvorschlaege-zur-wahl.md](332-routenvorschlaege-zur-wahl.md) | Feature | None | None | Done | None | Die Flugvorschau zeigt mehrere Routen; der Spieler wählt eine. |
 | [333-sternflug-endet-am-systemrand.md](333-sternflug-endet-am-systemrand.md) | Feature | None | None | Done | 328 | Sprünge gehen von Rand zu Rand; vom Rand zum Planeten fliegt man mit dem Systemantrieb. |
 | [334-aufgeklappte-bereiche-merken.md](334-aufgeklappte-bereiche-merken.md) | Feature | None | None | Done | None | Aufklapp-Bereiche bleiben nach Aktionen und Neuladen offen. |

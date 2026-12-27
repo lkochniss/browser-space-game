@@ -91,3 +91,4 @@ Aus QA 295: Beim Anschließen auch ablehnen, was weiter als die Sprungweite lieg
 - 2026-12-25 13:52 · Aus 333-QA: bei vollem Ziellager pendelt die Route weiter, lädt nach und verbraucht Vorräte; sie soll warten.
 - 2026-12-27 14:21 · Draft → Ready · PO 2026-12-27: mit User besprochen
 - 2026-12-27 14:21 · Reihenfolge: nach 240 liefern
+- 2026-12-27 14:51 · Aus 331: auch die Einzelfahrt muss bei vollem Ziel warten statt mit Fracht an Bord zu enden

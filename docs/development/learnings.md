@@ -345,3 +345,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 331 | opus | dev | pitfall | building | StockLedger::unloadAllToPlanet (Gruendung) und unloadToPlanet (Fracht) sind getrennt; Testplaneten sind keine Heimat (Raumhafen oder markAsHome). Symfony choice() liefert bei Nummernluecken den Schluessel. |
 | 2026-12-27 | 331 | opus | dev | gap | building | Ticket nannte weder Bauzeit, Strom, Schrott noch Ausbau (Ausbau ohne Wirkung wurde gesperrt). |
 | 2026-12-27 | 331 | opus | dev | fit | building | right: Routen, Gruendung, Lagerpruefung |
+| 2026-12-27 | 331 | opus | doc | fit | building | right: Referenz und Wiki |
+| 2026-12-27 | 331 | opus | tester | gap | building | Kunstharz und Tritiumerz zaehlen als Grundstoffe (PO: ja). Einzelfahrt bei vollem Ziel endet CANCELLED mit Fracht an Bord: gehoert zu T-290. |
+| 2026-12-27 | 331 | opus | tester | fit | building | right: Command, Web, Konsole, Route, Echtstart |

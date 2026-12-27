@@ -45,7 +45,7 @@ Vorschlag und dürfen nach Spielläufen geändert werden.
 
 ### Aus dem Bau (2026-12-27, PO)
 
-Der Raumhafen ist nicht ausbaubar (höhere Stufen täten nichts). Bauzeit wie andere 2-Platz-Gebäude, kein Strom. Schrott braucht den Raumhafen. Die Fracht des Kolonieschiffs kommt bei der Gründung ganz an.
+Der Raumhafen ist nicht ausbaubar (höhere Stufen täten nichts). Kunstharz und Tritiumerz zählen als Grundstoffe. Bauzeit wie andere 2-Platz-Gebäude, kein Strom. Schrott braucht den Raumhafen. Die Fracht des Kolonieschiffs kommt bei der Gründung ganz an.
 
 ## Open Questions
 
@@ -84,13 +84,16 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-27 · dev · pitfall · StockLedger::unloadAllToPlanet (Gruendung) und unloadToPlanet (Fracht) sind getrennt; Testplaneten sind keine Heimat (Raumhafen oder markAsHome). Symfony choice() liefert bei Nummernluecken den Schluessel.
 - 2026-12-27 · dev · gap · Ticket nannte weder Bauzeit, Strom, Schrott noch Ausbau (Ausbau ohne Wirkung wurde gesperrt).
 - 2026-12-27 · dev · fit · right: Routen, Gruendung, Lagerpruefung
+- 2026-12-27 · doc · fit · right: Referenz und Wiki
+- 2026-12-27 · tester · gap · Kunstharz und Tritiumerz zaehlen als Grundstoffe (PO: ja). Einzelfahrt bei vollem Ziel endet CANCELLED mit Fracht an Bord: gehoert zu T-290.
+- 2026-12-27 · tester · fit · right: Command, Web, Konsole, Route, Echtstart
 
 ## Progress Log
 
@@ -99,3 +102,4 @@ None
 - 2026-12-27 14:37 · base fbd9e2c, branch wip/331
 - 2026-12-27 14:37 · Ready → In Progress · delivery started
 - 2026-12-27 14:46 · dev done: Raumhafen Stufe 1, 1799 gruen
+- 2026-12-27 14:51 · In Progress → In QA
