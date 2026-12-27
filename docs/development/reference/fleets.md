@@ -159,6 +159,36 @@ Mit Route:
   und ändert nichts
 - Die Rückkehr klappt immer. Verbraucht wird erst aus den Tanks, dann aus der Fracht; reicht beides nicht, ist danach alles leer
 
+## Routenvorschläge zur Wahl (T-332)
+
+Bis zu drei Routen zur Wahl, die schnellste zuerst. Der Spieler wählt eine, sonst gilt die schnellste wie bisher.
+
+| Name (`RouteName`) | Regel |
+|--------------------|-------|
+| `FASTEST` (Schnellste) | exakte Dauer, bei Gleichstand weniger Stopps (wie `route()`) |
+| `SURPLUS` (Größter Überschuss) | der knappste Stopp behält nach dem Tanken den meisten Vorrat, bei Gleichstand die schnellere. Nur Routen mit höchstens 2 Stopps mehr als die mit den wenigsten |
+| `FEWEST_STOPS` (Wenigste Stopps) | minimale Zahl der Etappen, bei Gleichstand die schnellere |
+
+- `FlightRouter::suggestions()` liefert die Routen. Eine Route mit gleichen Stopps erscheint einmal, mit allen ihren Namen (`FlightRoute::$names`).
+  Ohne Zwischenstopp gibt es nur die direkte Route, dann fragt niemand.
+- Je Stopp stehen die getankten Mengen (`FlightRoute::$refuels`, `StopRefuel`) für die **ganze Flotte** mit dem **heutigen** Bestand.
+  `isShort()`: der Bestand reicht heute nicht, die Flotte wartet dort
+- Vorschlag und Start prüfen dasselbe: `MoveFleetCommandService::suggestions()` bzw. `ColonizePlanetCommandService::suggestions()`
+  (Kolonieschiff: nur versorgte Routen). Eine Route, die der Start ablehnen würde, fehlt in der Liste
+- **Start mit Wahl:** `MoveFleetCommand::$stops` und `ColonizePlanetCommand::$stops` (Planeten-IDs in Flugrichtung). `NULL` heißt keine Wahl
+  (an jedem Stopp neu suchen), `[]` der direkte Flug. `FleetRouteService::chosenRouteFor()` prüft genau diese Stopps über
+  `FlightRouter::via()`. Geht die Wahl beim Start nicht, wird mit `RouteUnavailableException` abgelehnt, ohne Änderung
+- **Gespeichert** an der Flotte: `routeStops` (IDs der Stopps nach der laufenden Etappe, NULL ohne Wahl) und `routeChanged`
+  (die gewählte Route ging auf dem letzten Flug nicht mehr). Der Weiterflug nach jedem Stopp (`FleetRouteService::nextRoute()`) nimmt
+  die gewählte Route, solange sie geht
+- **Unmöglich unterwegs:** Geht die gewählte Route nicht mehr, fliegt die Flotte die beste übliche Route (wie ohne Wahl) und
+  `routeChanged` wird gesetzt. Die Anzeige nennt das. Das Flag bleibt bis zum nächsten Start stehen
+- **Kolonieschiff:** Fehlt unterwegs Vorrat, sucht es zuerst eine andere versorgte Route mit denselben Regeln wie oben; geht keine, bleibt
+  es bei der gewählten und wartet
+- **Web:** Die Vorschau (`templates/fleet/_route_choice.html.twig`) zeigt eine Radio-Gruppe `stops`, Vorauswahl die schnellste.
+  Der Wert sind die Planeten-IDs mit Komma, leer für den direkten Flug, `ChosenStops::fromRequest()`. Fehlt das Feld, ist es keine Wahl
+- **Konsole:** `InteractiveDemoCommand::chooseRoute()` fragt `Route` mit Auswahl, Vorgabe die schnellste. Die Konsole zeigt je Route Stopps und Mengen
+
 ## Versorgung durch Transporter (T-328)
 
 Transporter (klein, mittel, groß) versorgen alle Schiffe ihrer Flotte unterwegs mit Wasser, Nahrung und Sauerstoff aus ihrer Fracht.
@@ -248,7 +278,12 @@ Treibstoff-Multiplier ×5 (T-066), Nebel-Detection-Hook (T-074).
 - `src/Fleet/Service/FleetRouteService.php` (Tanken, Start, Weiterflug, Warten, Verlust, Abbruch; T-307; `routeFor()` wählt Kolonie-Routen nach T-317)
 - `src/Fleet/Service/FlightRouter.php` (Routensuche über eigene Planeten; T-307; `suppliedRoute()` für Kolonieschiffe, T-317)
 - `src/Fleet/Exception/StopoverSuppliesMissingException.php` (Kolonieschiff-Start ohne versorgte Route, T-317)
-- `src/Fleet/Service/MoveFleetCommandService.php` (`preview()` für Konsole und Web-Vorschau)
+- `src/Fleet/Service/MoveFleetCommandService.php` (`preview()` für Konsole und Web-Vorschau, `suggestions()` T-332)
+- `src/Fleet/ValueObject/RouteName.php` (Schnellste, Größter Überschuss, Wenigste Stopps; T-332), `src/Fleet/ValueObject/StopRefuel.php` (T-332)
+- `src/Fleet/Exception/RouteUnavailableException.php` (gewählte Route beim Start unmöglich, T-332)
+- `src/Controller/ChosenStops.php` (Formularfeld `stops`, T-332)
+- `templates/fleet/_route_choice.html.twig` (Auswahl der Route, T-332)
+- `migrations/Version20261227000001.php` (`fleets.route_stops`, `route_changed`, T-332)
 - `src/Fleet/Command/AbortFlightCommand{,Handler}.php`
 - `migrations/Version20261224000011.php` (`fleets.route_destination_id`, `route_leg`, `route_legs`, `route_full_tank`)
 - `migrations/Version20261225000001.php` bis `…003.php` (Rand-Spalten, `planets.orbit`, `last_own_planet_id` entfällt)
