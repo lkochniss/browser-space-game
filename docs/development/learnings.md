@@ -328,3 +328,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-25 | 335 | opus | dev | pitfall | fleet | CancelRouteCommandHandler löst Schiffe selbst aus der Flotte (ohne DisbandFleetCommand): neue Regeln dafür über Fleet::isAtOwnPlanet(). |
 | 2026-12-25 | 335 | opus | dev | fit | fleet | right: alle Wege suchen |
 | 2026-12-25 | 335 | opus | doc | fit | fleet | right: Sätze per grep finden |
+| 2026-12-27 | 335 | opus | tester | pitfall | fleet | Konsolentests mit falscher setInputs-Folge laufen endlos (EOF liefert Default Status): Einzeldatei mit timeout im Container; docker compose run nach Abbruch mit docker stop beenden. |
+| 2026-12-27 | 335 | opus | tester | fit | fleet | right: Konsolen-Endlosschleife gefunden |

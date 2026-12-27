@@ -40,6 +40,12 @@ dort abladen.
 
 opus: mehrere Wege, ein übersehener setzt Schiffe fest.
 
+### Geprüfte Wege ohne Sperre (PO, 2026-12-27, AC 5)
+
+- `ColonizePlanetCommandService::leaveFleet`: `plan()` verlangt, dass Kolonieschiff und Begleiter an einem eigenen Planeten liegen. Zurückbleibende Schiffe bleiben in ihrer Flotte.
+- `ColonyFlightService`: löst Schiffe nur auf eigenen Planeten aus der Flotte; bei der Ankunft erst, nachdem das Ziel in Besitz genommen ist.
+- Auflösen (`DisbandFleetCommandService`) und Routenabbruch (`CancelRouteCommandHandler`) sind gesperrt.
+
 ## Open Questions
 
 Keine
@@ -76,13 +82,15 @@ Eine Flotte auf einem freien Planeten
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-25 · dev · pitfall · CancelRouteCommandHandler löst Schiffe selbst aus der Flotte (ohne DisbandFleetCommand): neue Regeln dafür über Fleet::isAtOwnPlanet().
 - 2026-12-25 · dev · fit · right: alle Wege suchen
 - 2026-12-25 · doc · fit · right: Sätze per grep finden
+- 2026-12-27 · tester · pitfall · Konsolentests mit falscher setInputs-Folge laufen endlos (EOF liefert Default Status): Einzeldatei mit timeout im Container; docker compose run nach Abbruch mit docker stop beenden.
+- 2026-12-27 · tester · fit · right: Konsolen-Endlosschleife gefunden
 
 ## Progress Log
 
@@ -91,3 +99,4 @@ Eine Flotte auf einem freien Planeten
 - 2026-12-25 13:53 · base bd4aa4a
 - 2026-12-25 13:53 · Ready → In Progress · delivery started
 - 2026-12-25 13:59 · dev done: Fleet::isAtOwnPlanet; disband, unload, trade cancel/unload guarded; 1715 green; outside scope: LoadCargoCommand without owner check, resume() of single trip
+- 2026-12-27 14:05 · In Progress → In QA
