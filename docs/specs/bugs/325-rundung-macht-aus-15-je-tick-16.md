@@ -79,6 +79,9 @@ Wüstenplanet
 - 2026-12-27 · dev · aha · ceil/floor auf Float-Produkten nur ueber App\Common\ValueObject\Rounding; provisionsFor hatte die Verbrauchsformel doppelt.
 - 2026-12-27 · po · gap · AC-Zahlen stammten von vor T-320 (96 statt 192 Ticks): Zahlen im Ticket gegen Code pruefen.
 - 2026-12-27 · dev · fit · right: numerische Suche ueber alle Stellen
+- 2026-12-27 · tester · pitfall · Lagervolumen summiert je StorageKind: Rest-Faelle brauchen ein Paar gleicher Art (1 Kupfer- + 12 Alubarren).
+- 2026-12-27 · tester · fit · easy: Fixtures suchen
+- 2026-12-27 · doc · fit · easy: drei kleine Edits
 
 ## Progress Log
 

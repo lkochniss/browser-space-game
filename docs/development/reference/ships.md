@@ -342,8 +342,8 @@ bei Ankunft.
 wirft die Aktion `InsufficientColonyProvisionsException`; Tankbedarf aus demselben Bestand ist mitgerechnet. Die Fracht an Bord
 zählt nicht:
 - **Vorräte** (T-227, T-320): Wasser und Nahrung für 192 Ticks (2 Tage). Je Rohstoff
-  `ceil(Bevölkerungslimit des Ziels × 0.1 × Verbrauchsfaktor des Planetentyps) × 192`, bei Limit 100 also
-  Wasser 960 bis 3072, Nahrung 1920 bis 3072. Der Abflugplanet zahlt alles, auch den zweiten Tag
+  `Rounding::ceil(Bevölkerungslimit des Ziels × 0.1 × Verbrauchsfaktor des Planetentyps) × 192`, bei Limit 100 also
+  Wasser 960 bis 2880, Nahrung 1920 bis 2880 (T-325: Obergrenze 2880 statt 3072, `Rounding` schneidet den Gleitkomma-Rest ab). Der Abflugplanet zahlt alles, auch den zweiten Tag
 - **Lager zu klein** (T-320, T-337): Die nötige Menge muss zugleich im Lager ihrer Art am Abflugplaneten liegen können.
   Das Lager ist die volle Kapazität (`Planet::getStorageCapacityQuantity()`, ohne die Grenze des Spielers), abzüglich des
   Verbrauchs eines Ticks: Die Bevölkerung trinkt und isst nach der Produktion (`PopulationConsumptionConfig::getDemandPerTick()`

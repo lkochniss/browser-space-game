@@ -24,6 +24,10 @@ Rohstoffe und Bevölkerung (Planet, Schiff, Station, Vorkommen) ändert nur
 bucht gebundene Bevölkerung am Heimatplaneten. `tests/Resource/Service/StockChangesOnlyInLedgerTest.php`
 schlägt bei direkten Änderungen in `src/` fehl. Details: [resources.md](reference/resources.md#bestandsänderungen-t-213).
 
+### Kommazahlen runden nur über Rounding
+
+Auf- und Abrunden von Produkten mit Kommazahlen (Verbrauch, Kosten, Dauer) läuft über `App\Common\ValueObject\Rounding::ceil()` und `::floor()`, nie direkt über `ceil()`/`floor()` (T-325: `100 * (0.1 * 1.5)` ergab 15,000000000000002 und damit 16 statt 15).
+
 ### Ein Spieler, später viele
 
 Das Spiel wird Multiplayer. Login und Registrierung sind vorerst nicht wichtig, die Demo nutzt immer
