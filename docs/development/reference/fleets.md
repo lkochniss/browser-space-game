@@ -166,7 +166,7 @@ Bis zu drei Routen zur Wahl, die schnellste zuerst. Der Spieler wählt eine, son
 | Name (`RouteName`) | Regel |
 |--------------------|-------|
 | `FASTEST` (Schnellste) | exakte Dauer, bei Gleichstand weniger Stopps (wie `route()`) |
-| `SURPLUS` (Größter Überschuss) | der knappste Stopp behält nach dem Tanken den meisten Vorrat, bei Gleichstand die schnellere. Nur Routen mit höchstens 2 Stopps mehr als die mit den wenigsten |
+| `SURPLUS` (Größter Überschuss) | der knappste Stopp behält nach dem Tanken den meisten Vorrat, bei Gleichstand die schnellere. Nur Routen mit höchstens 2 Stopps mehr als die mit den wenigsten (Ausgangswert ist die schnellste, auch wenn sie mehr hat) |
 | `FEWEST_STOPS` (Wenigste Stopps) | minimale Zahl der Etappen, bei Gleichstand die schnellere |
 
 - `FlightRouter::suggestions()` liefert die Routen. Eine Route mit gleichen Stopps erscheint einmal, mit allen ihren Namen (`FlightRoute::$names`).

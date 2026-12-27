@@ -91,6 +91,8 @@ Zwei Stopp-Kandidaten mit unterschiedlicher Dauer und Vorrat
 - 2026-12-27 · tester · pitfall · Kolonie-Routentests: TRANSPORT_LARGE bremst und nimmt die zweite Route, Startvorrat reicht sonst nicht; RouteConsoleTest erreicht mit 5 Planeten das Limit.
 - 2026-12-27 · tester · aha · Migrationen ohne MySQL pruefen: require_once, up() auf geklontem introspizierten Schema, Diff auf SQLite ausfuehren.
 - 2026-12-27 · tester · fit · right: Tank/Tempo-Rechnung
+- 2026-12-27 · qa · aha · Laufzeit der Routensuche haengt an der Zahl eigener Planeten (hoechstens 10): 9 Stopps = 0,4 s.
+- 2026-12-27 · qa · fit · right: Exploits und Laufzeit geprueft
 
 ## Progress Log
 

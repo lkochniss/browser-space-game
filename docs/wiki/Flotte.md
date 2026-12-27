@@ -76,7 +76,7 @@ allein weiter, du musst sie nicht von Hand weiterschicken. Das gilt auch für [[
 Führt eine Reise über Stopps, schlägt dir das Spiel bis zu drei Routen vor. Die schnellste ist vorausgewählt. Gleiche Routen erscheinen nur einmal.
 
 - **Schnellste:** kürzeste Reisezeit, bei Gleichstand die mit weniger Stopps.
-- **Größter Überschuss:** Der knappste Stopp behält nach dem Tanken den meisten Vorrat. Dafür darf die Route höchstens 2 Stopps mehr haben als die mit den wenigsten.
+- **Größter Überschuss:** Der knappste Stopp behält nach dem Tanken den meisten Vorrat. Umwege mit mehr als 2 Stopps über den wenigsten zählen dafür nicht, außer die schnellste Route ist selbst so eine.
 - **Wenigste Stopps:** die Route mit der kleinsten Zahl an Stopps.
 - Je Stopp siehst du Name, Planetentyp und die getankte Menge für die ganze Flotte, mit dem Vorrat von heute.
 - Deine Wahl gilt für den ganzen Flug, auch nach jedem Stopp.
