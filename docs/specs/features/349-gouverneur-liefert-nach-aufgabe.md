@@ -70,10 +70,13 @@ Zwei Kolonien, eine mit Vorkommen.
 
 ## Status
 
-`Blocked`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-27 20:26 · created as Draft
 - 2026-12-27 20:26 · Draft → Blocked
 - 2026-12-28 00:00 · Aus 348-QA, zuerst beheben: PauseRouteCommand auf eine vom Gouverneur pausierte Route wirkt nicht (TradeRoute::pause), er setzt sie wieder fort; Spielerpause muss gewinnen, Test. Ausserdem Mangel-Arten im ExportPlanner testen (Raffinerie-Einsatz, Planet ohne Gouverneur, Heimat) und Forschung/Industrie-Multiplikator im Bedarf.
+- 2026-12-28 00:00 · Blocked → Ready · 348 done
+- 2026-12-28 00:00 · base e6cc7fd, branch wip/349
+- 2026-12-28 00:00 · Ready → In Progress · delivery started
