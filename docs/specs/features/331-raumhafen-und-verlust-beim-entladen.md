@@ -43,6 +43,10 @@ für jedes Entladen von Fracht auf einen Planeten, auch in Handelsrouten. Nicht 
 Aussteigen von Bevölkerung, Gründungsvorräte, Rückgabe beim Flugabbruch, Laden. Die Werte sind ein erster
 Vorschlag und dürfen nach Spielläufen geändert werden.
 
+### Aus dem Bau (2026-12-27, PO)
+
+Der Raumhafen ist nicht ausbaubar (höhere Stufen täten nichts). Bauzeit wie andere 2-Platz-Gebäude, kein Strom. Schrott braucht den Raumhafen. Die Fracht des Kolonieschiffs kommt bei der Gründung ganz an.
+
 ## Open Questions
 
 Keine
@@ -82,9 +86,16 @@ None
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-27 · dev · pitfall · StockLedger::unloadAllToPlanet (Gruendung) und unloadToPlanet (Fracht) sind getrennt; Testplaneten sind keine Heimat (Raumhafen oder markAsHome). Symfony choice() liefert bei Nummernluecken den Schluessel.
+- 2026-12-27 · dev · gap · Ticket nannte weder Bauzeit, Strom, Schrott noch Ausbau (Ausbau ohne Wirkung wurde gesperrt).
+- 2026-12-27 · dev · fit · right: Routen, Gruendung, Lagerpruefung
+
 ## Progress Log
 
 - 2026-12-25 11:55 · created as Draft
 - 2026-12-25 11:55 · Draft → Ready · mit User besprochen
 - 2026-12-27 14:37 · base fbd9e2c, branch wip/331
 - 2026-12-27 14:37 · Ready → In Progress · delivery started
+- 2026-12-27 14:46 · dev done: Raumhafen Stufe 1, 1799 gruen

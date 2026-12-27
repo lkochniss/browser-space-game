@@ -342,3 +342,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 332 | opus | tester | fit | fleet | right: Tank/Tempo-Rechnung |
 | 2026-12-27 | 332 | opus | qa | aha | fleet | Laufzeit der Routensuche haengt an der Zahl eigener Planeten (hoechstens 10): 9 Stopps = 0,4 s. |
 | 2026-12-27 | 332 | opus | qa | fit | fleet | right: Exploits und Laufzeit geprueft |
+| 2026-12-27 | 331 | opus | dev | pitfall | building | StockLedger::unloadAllToPlanet (Gruendung) und unloadToPlanet (Fracht) sind getrennt; Testplaneten sind keine Heimat (Raumhafen oder markAsHome). Symfony choice() liefert bei Nummernluecken den Schluessel. |
+| 2026-12-27 | 331 | opus | dev | gap | building | Ticket nannte weder Bauzeit, Strom, Schrott noch Ausbau (Ausbau ohne Wirkung wurde gesperrt). |
+| 2026-12-27 | 331 | opus | dev | fit | building | right: Routen, Gruendung, Lagerpruefung |
