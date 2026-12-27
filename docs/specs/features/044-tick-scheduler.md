@@ -68,10 +68,12 @@ Spielstand mit zwei Kolonien und einer Route; Uhr ohne Zeitsprung weitergestellt
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · für die erste Web-Demo überarbeitet
 - 2026-12-27 20:12 · Draft → Blocked
 - 2026-12-27 21:02 · Blocked → Ready · 341 done
+- 2026-12-27 21:20 · base c82dd7a, branch wip/044
+- 2026-12-27 21:20 · Ready → In Progress · delivery started
