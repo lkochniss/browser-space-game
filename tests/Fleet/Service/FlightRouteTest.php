@@ -15,6 +15,7 @@ use App\Fleet\Exception\StopoverSuppliesMissingException;
 use App\Fleet\Model\Fleet;
 use App\Fleet\Service\FleetArrivalService;
 use App\Fleet\Service\FleetRouteService;
+use App\Fleet\Service\FlightRouter;
 use App\Fleet\Service\MoveFleetCommandService;
 use App\Fleet\ValueObject\ColonyFlight;
 use App\Fleet\ValueObject\FleetId;
@@ -718,6 +719,41 @@ final class FlightRouteTest extends IntegrationTestCase
                 self::assertSame(['water' => 1], $e->missing);
                 self::assertEquals($expected, $e->tooSmall);
                 self::assertSame($expected !== [], str_contains($refusals->for($e), 'Baue dort ein Depot'));
+            }
+        }
+    }
+
+    /**
+     * T-337: Das Kolonieschiff braucht je Etappe 99, der Tank des kleinen Transporters fasst 96: je Etappe 3 aus der Fracht (6).
+     * Reicht der Start-Tank (195), bleiben 3 für den Stopp und ein volles Nachtanken würde helfen: das Depot wird genannt. Mit 192
+     * ist die Fracht am Stopp aufgebraucht, auch volle Tanks reichen nicht: kein Depot-Satz, obwohl 198 nie zugleich im Lager lägen.
+     */
+    public function test_used_up_cargo_does_not_blame_the_storage_of_the_stop(): void
+    {
+        $a = $this->planet(2, $this->player);
+        $this->supply($a);
+        $this->set($a, ResourceType::WATER, 0);
+        $this->people($a, 2000);
+        $a->getPopulation()->setCap(20_000);
+        (new StockLedger())->growPopulation($a, 18_000);
+        $this->em->flush();
+        $target = $this->planet(4);
+        $small = $this->ship(ShipType::TRANSPORT_SMALL);
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $small->loadResourceCargo($type, 6);
+        }
+        $ships = [$this->ship(ShipType::COLONY_SHIP), $small];
+        $router = self::getContainer()->get(FlightRouter::class);
+
+        foreach ([195 => [195, [new StorageTooSmall(ResourceType::WATER, 195, 2100, 2000)]], 192 => [198, []]] as $atHome => [$missing, $tooSmall]) {
+            $this->set($this->home, ResourceType::WATER, $atHome);
+            try {
+                $router->suppliedRoute($ships, $this->home, $target, $this->player, ShipType::COLONY_SHIP->getSpeed());
+                self::fail('Am Stopp fehlt Wasser');
+            } catch (StopoverSuppliesMissingException $e) {
+                self::assertSame([$a, ['water' => $missing]], [$e->planet, $e->missing]);
+                self::assertEquals($tooSmall, $e->tooSmall);
+                self::assertSame($tooSmall !== [], str_contains($e->getMessage(), 'Storage too small'), $e->getMessage());
             }
         }
     }

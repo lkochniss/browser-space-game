@@ -10,11 +10,14 @@ use App\POI\Repository\PoiRepository;
 use App\POI\ValueObject\PoiId;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
+use App\Planet\ValueObject\StorageTooSmall;
 use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Command\StartSalvageCommand;
 use App\Ship\Command\StopSalvageCommand;
+use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Exception\InvalidSalvageTargetException;
 use App\Ship\Exception\NotASalvageShipException;
 use App\Ship\Exception\PoiNotFoundException;
@@ -167,6 +170,36 @@ final class SalvageCommandTest extends IntegrationTestCase
             PoiId::generate(),
             ResourceType::IRON_ORE,
         ));
+    }
+
+    /**
+     * T-337: Bergen braucht 1 Wasser im Tank, das Lager fasst 2100. 20980 Einwohner trinken 2098 je Tick, es kann also liegen.
+     * 21000 trinken alles weg: dann hilft nur ein Depot.
+     */
+    public function test_salvage_refusal_names_the_depot_when_the_population_drinks_the_whole_storage(): void
+    {
+        [$ship, $field] = $this->seedSalvageScenario();
+        $ship->setSupplies(0, 0, 0);
+        $planet = $ship->getPlanet();
+        $planet->ensureResource(ResourceType::FOOD)->setAmount(10);
+        $planet->ensureResource(ResourceType::OXYGEN)->setAmount(10);
+        $planet->getPopulation()->setCap(30_000);
+
+        foreach ([20_980 => [], 21_000 => [new StorageTooSmall(ResourceType::WATER, 1, 2100, 2100)]] as $people => $expected) {
+            (new StockLedger())->growPopulation($planet, $people - $planet->getPopulation()->getTotal());
+            self::assertSame($people, $planet->getPopulation()->getTotal());
+            $this->em->flush();
+            try {
+                $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $field->getId(), ResourceType::IRON_ORE));
+                self::fail('kein Wasser für den Tank');
+            } catch (InsufficientShipSuppliesException $e) {
+                self::assertSame(['water' => 1], $e->missing);
+                self::assertEquals($expected, $e->tooSmall);
+                self::assertSame($expected !== [], str_contains($e->getMessage(), 'Storage too small'), $e->getMessage());
+            }
+            self::assertFalse($ship->isSalvaging());
+            self::assertSame([0, 10], [$ship->getSupply(ResourceType::WATER), $planet->getResourceAmount(ResourceType::FOOD)]);
+        }
     }
 
     /**

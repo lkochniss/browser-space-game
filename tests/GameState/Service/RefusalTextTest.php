@@ -312,6 +312,16 @@ final class RefusalTextTest extends IntegrationTestCase
             ]), 'Die Kolonie braucht 3075 Wasser vom Abflugplaneten (Tankfüllung mitgezählt), vorhanden sind nur 1000.'
                 . ' Das Lager ist zu klein: Wassertank fasst höchstens 2000 Wasser, nötig sind 3075. Baue dort ein Depot dieser Art oder baue es aus.'
                 . ' Das Lager ist zu klein: Kühllager fasst höchstens 2000 Nahrung, nötig sind 3075. Baue dort ein Depot dieser Art oder baue es aus.'],
+            // T-337: Die Menge passt ins Lager, nur der Verbrauch hält den Bestand darunter.
+            [new Planet\InsufficientColonyProvisionsException(ResourceType::WATER, 3075, 3062, [new StorageTooSmall(ResourceType::WATER, 3075, 3100, 38)]),
+                'Die Kolonie braucht 3075 Wasser vom Abflugplaneten (Tankfüllung mitgezählt), vorhanden sind nur 3062.'
+                . ' Das Lager ist zu klein: Wassertank fasst höchstens 3100 Wasser, davon verbraucht die Bevölkerung je Tick 38, nötig sind 3075. Baue dort ein Depot dieser Art oder baue es aus.'],
+            [new Ship\InsufficientShipSuppliesException($missing, 80, true, 0, [new StorageTooSmall(ResourceType::WATER, 2034, 2100, 67)]),
+                'Die Vorräte der Schiffe reichen nicht. Nötig sind je 80 Wasser, Nahrung und Sauerstoff. Es fehlt: 3 Wasser, 1 Sauerstoff.'
+                . ' Das Lager ist zu klein: Wassertank fasst höchstens 2100 Wasser, davon verbraucht die Bevölkerung je Tick 67, nötig sind 2034. Baue dort ein Depot dieser Art oder baue es aus.'],
+            [new Fleet\StopoverSuppliesMissingException($planet, $missing, [new StorageTooSmall(ResourceType::FOOD, 2052, 2100, 49)]),
+                "Auf dem Zwischenstopp $on kann das Schiff nicht genug tanken. Es fehlt: 3 Wasser, 1 Sauerstoff. Bring zuerst Vorräte dorthin, keine andere Route hat genug."
+                . ' Das Lager ist zu klein: Kühllager fasst höchstens 2100 Nahrung, davon verbraucht die Bevölkerung je Tick 49, nötig sind 2052. Baue dort ein Depot dieser Art oder baue es aus.'],
             [new Planet\PlanetCapReachedException(5, 6), 'Dein Planeten-Limit ist erreicht (5 von 6). Die Forschung Logistik-Optimierung erhöht es.'],
             [new Planet\PlanetAlreadyClaimedException($planetId), "Der Planet $on gehört schon einem Spieler."],
             [new Planet\ColonyFlightAlreadyUnderwayException($planetId), 'Zu diesem Planeten ist schon ein Kolonieschiff von dir unterwegs.'],

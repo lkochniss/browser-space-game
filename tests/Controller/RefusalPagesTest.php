@@ -12,8 +12,12 @@ use App\Common\Service\AdjustableClock;
 use App\Demo\Service\DemoSession;
 use App\Discovery\Model\PlayerSystemDiscovery;
 use App\Fleet\Command\CreateFleetCommand;
+use App\Fleet\Command\MoveFleetCommand;
 use App\Fleet\Model\Fleet;
 use App\Fleet\Service\FleetArrivalService;
+use App\Fleet\Service\FleetRouteService;
+use App\Fleet\Service\MoveFleetCommandService;
+use App\Fleet\ValueObject\FleetId;
 use App\GameState\ValueObject\ObjectLabel;
 use App\Planet\Command\ColonizePlanetCommand;
 use App\Planet\Model\Planet;
@@ -26,6 +30,7 @@ use App\Research\Model\PlayerResearch;
 use App\Research\Model\QueuedResearch;
 use App\Research\Service\ResearchTree;
 use App\Research\ValueObject\ResearchId;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\PropulsionType;
@@ -147,6 +152,75 @@ final class RefusalPagesTest extends WebTestCase
         }
 
         self::assertSame(2, $this->scanned['[data-waiting]']);
+    }
+
+    /**
+     * T-337: 11 große Transporter kommen mit leeren Tanks am Stopp an und brauchen dort für die zweite Etappe weniger, als das
+     * Kühllager fasst. Ein Einwohner-Zehner mehr, und nach dem Verbrauch liegt das nie mehr da.
+     */
+    public function test_a_fleet_waiting_at_a_stop_names_the_depot_when_the_food_is_eaten_away(): void
+    {
+        self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
+        $this->home()->getSolarSystem()->placeAt(1000, 1000);
+        $stop = $this->addPlanetInNewSystem(1002, $this->player());
+        // Nur zum Durchspringen.
+        $this->addPlanetInNewSystem(1004);
+        $target = $this->addPlanetInNewSystem(1005, $this->player());
+        $this->em()->persist(PlayerResearch::generate($this->player(), 'ftl_hyperdrive', 1));
+        $ships = [];
+        for ($i = 0; $i < 11; ++$i) {
+            $ships[] = new ShipId($this->addShip(ShipType::TRANSPORT_LARGE));
+        }
+        $fleet = $this->bus()->dispatch(new CreateFleetCommand($this->player()->getId(), $ships))->getId();
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $this->home()->ensureResource($type)->setAmount(5000);
+        }
+        $this->em()->flush();
+        $route = self::getContainer()->get(MoveFleetCommandService::class)->preview($fleet, new PlanetId($target));
+        self::assertCount(2, $route->legs);
+        $need = 11 * $route->legs[1]->flight->supplies();
+        $storable = $this->planet($stop)->getStorageCapacityQuantity(ResourceType::FOOD);
+        self::assertSame(2100, $storable);
+        self::assertLessThan($storable, $need);
+        // So viele Einwohner lassen nach einem Tick genau $need übrig, einer mehr nicht.
+        $fits = ($storable - $need) * 10;
+        $eaten = $storable - $need + 1;
+        // Daheim genau die erste Etappe: die Tanks kommen leer an.
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $this->home()->ensureResource($type)->setAmount(11 * $route->first()->flight->supplies());
+            $this->planet($stop)->ensureResource($type)->setAmount($type === ResourceType::FOOD ? 0 : 2100);
+        }
+        $this->em()->flush();
+        $this->bus()->dispatch(new MoveFleetCommand($fleet, new PlanetId($target)));
+        self::getContainer()->get(AdjustableClock::class)->reset($this->em()->find(Fleet::class, (string) $fleet)->getArrivedAt());
+        self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets();
+        $selector = sprintf('[data-fleet="%s"] [data-waiting]', $fleet);
+        $reason = fn (): string => (string) self::getContainer()->get(FleetRouteService::class)
+            ->waitingReason($this->em()->find(Fleet::class, (string) $fleet));
+
+        $this->inhabit($stop, $fits);
+        self::assertStringContainsString($need . ' food', $reason());
+        self::assertStringNotContainsString('Storage too small', $reason());
+        $text = $this->get('/fleets')->filter($selector)->text();
+        self::assertStringStartsWith('Wartet: Die Vorräte der Schiffe reichen nicht.', $text);
+        self::assertStringNotContainsString('Depot', $text);
+
+        $this->inhabit($stop, $fits + 1);
+        self::assertStringContainsString(sprintf('holds at most 2100 food and the population consumes %d of it every tick, %d needed', $eaten, $need), $reason());
+        $crawler = $this->get('/fleets');
+        $text = $crawler->filter($selector)->text();
+        self::assertStringContainsString(sprintf('Kühllager fasst höchstens 2100 Nahrung, davon verbraucht die Bevölkerung je Tick %d, nötig sind %d. Baue dort ein Depot', $eaten, $need), $text);
+        self::assertStringNotContainsString('Wassertank', $text);
+        $this->scan($crawler);
+    }
+
+    private function inhabit(string $planetId, int $people): void
+    {
+        $planet = $this->planet($planetId);
+        $planet->getPopulation()->setCap($people);
+        (new StockLedger())->growPopulation($planet, $people - $planet->getPopulation()->getTotal());
+        self::assertSame($people, $planet->getPopulation()->getTotal());
+        $this->em()->flush();
     }
 
     /** @return iterable<string, array{string, string}> */
