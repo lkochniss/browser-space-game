@@ -76,7 +76,7 @@ Fehlerseite. Geprüft wird nur, ob gemappte Tabellen und Spalten vorhanden sind,
 | `GET /` (Name `home`) | `HomeController::index` | Statusseite: Planetenzahl/-Cap, Spielzeit, Spieler-ID, [Zeit vorspulen](#web-zeit-vorspulen-t-201), darunter alle Planeten |
 
 Je Planet eine Karte (`templates/home/_planet.html.twig`): Typ und Größe,
-[Versorgungswarnungen](population.md#versorgungswarnung-t-259), Bevölkerung (gesamt/Cap, gebunden), Strom
+[Versorgungswarnungen](population.md#versorgungswarnung-t-259), Bevölkerung (gesamt/Cap, gebunden), Arbeitermangel (nur bei Quote unter 100 %, `data-workforce-low`), Strom
 (Hinweis mit Prozent bei Mangel), Bauschlange, Bauplätze, Rohstoffe mit Bestand, Lagergrenze (vorhandene
 oder selbst begrenzte, wie in der Konsole) und Spalte „je Tick“ (T-310), Belegung je Lagerart, Gebäude mit Stufe und Fertigstellung
 (`fertig`, `Neubau`/`Ausbau fertig am ...`, `Abriss bis ...`), bei laufendem Bau oder Abriss mit Restzeit
@@ -285,7 +285,7 @@ und Kolonieflüge abbrechen. Dieselben Commands wie die Konsole, die Vorschau li
 
 | Action | Backing-Command/Service |
 |--------|-------------------------|
-| Status | `PlayerStatusService` (Planet, Resources, Belegung je Lagerart, Lagergrenzen der vorhandenen oder eingestellten Rohstoffe, Pop, Buildings, [Versorgungswarnungen](population.md#versorgungswarnung-t-259), diese auch nach `Tick Forward`); Ships, Fleets, POIs liest der Command noch aus den Repositories |
+| Status | `PlayerStatusService` (Planet, Resources, Belegung je Lagerart, Lagergrenzen der vorhandenen oder eingestellten Rohstoffe, Pop, Arbeitermangel mit Quote und Bedarf ([population.md](population.md#arbeiterquote-t-271)), Buildings, [Versorgungswarnungen](population.md#versorgungswarnung-t-259), diese auch nach `Tick Forward`); Ships, Fleets, POIs liest der Command noch aus den Repositories |
 | **Goals** (T-082c) | `DemoGoalChecker` — 5 Mini-Quests mit ✓/✗ |
 | Galaxy Overview | `SolarSystemRepository` filterd auf entdeckte (T-018), mit Schritten ab der Heimat (T-293) |
 | Cancel Build | `CancelBuildCommand` |

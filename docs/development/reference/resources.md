@@ -55,9 +55,10 @@ Der Start-Planet hat Eisen-, Kohle-, Kupfer-, Silizium-, Aluminium-, Titan- und 
 - Endliche Rohstoffe: pro Erz eine dedizierte Mine
 - `ResourceProductionProcessor` iteriert Deposits + zugeordnete Mining-Buildings
 - Output `level × baseRate` pro Tick, geclamped am Deposit-Bestand
-- Faktoren, alle multipliziert: Planetentyp und Kulturzentrum, Bremse ab 100.000 Bestand (T-151), Strom, [Fördertechnik](research.md#fördertechnik-t-301)
+- Faktoren, alle multipliziert: Planetentyp und Kulturzentrum, Bremse ab 100.000 Bestand (T-151), Strom, [Arbeiterquote](population.md#arbeiterquote-t-271), [Fördertechnik](research.md#fördertechnik-t-301)
   des Besitzers (`MiningResearch`, T-301). Danach auf ganze Einheiten abgerundet: kleine Minen seltener Erze merken die ersten Stufen
-  kaum (Uranmine Stufe 1: 2 → 2,8 → 2)
+  kaum (Uranmine Stufe 1: 2 → 2,8 → 2). Liegt die Arbeiterquote unter 100 %, verteilt sich der Bruchteil über die Ticks
+(`TickLength::unitsInTick()`, wie bei Hütten, T-271), sonst stünde eine Mine mit 1 Einheit je Tick bei jedem Mangel still
 - Fördertechnik wirkt auf Minen und [Hütten](#refinement-mechanik-t-003), nicht auf Versorger, Recycling und Bergung. Lagergrenze und Vorkommen bleiben die Grenze:
   die Mine pausiert früher, verloren geht nichts. Eine Forschung, die bis zum Tick fertig ist, zählt in diesem Tick
 
@@ -68,8 +69,9 @@ Der Start-Planet hat Eisen-, Kohle-, Kupfer-, Silizium-, Aluminium-, Titan- und 
 - Output `level × outputAmount` pro Tick, limited durch Input-Verfügbarkeit und Lagerplatz (T-213)
 - [Fördertechnik](research.md#fördertechnik-t-301) erhöht den Durchsatz aller Schmelzen und Raffinerien nach derselben Kurve wie bei den Minen (T-302).
   Mehr Ausgabe kostet im Rezeptverhältnis mehr Einsatz, reicht er nicht, wird nur so viel verarbeitet wie möglich
-- Der Bruchteil daraus verteilt sich auf die Ticks (`unitsInTick()`, nach der Tick-Nummer, kein gespeicherter Rest): 1 Einheit × 1,4
+- Der Bruchteil daraus verteilt sich auf die Ticks (`TickLength::unitsInTick()`, nach der Tick-Nummer, kein gespeicherter Rest): 1 Einheit × 1,4
   ergibt 7 in 5 Ticks. Sonst hätten Anlagen mit 1 Einheit je Tick bis Stufe 4 nichts davon. Bei den Minen wird weiter abgerundet
+- [Arbeiterquote](population.md#arbeiterquote-t-271) (T-271): Durchsatz × Quote, bei 0 keine Verarbeitung. Der Einsatz sinkt nur anteilig mit
 - Inputs anteilig debitiert pro produzierter Output-Einheit
 - Output-Resource via `Planet::ensureResource()` lazy auto-created
 - Multiple Smelter stacken
@@ -110,6 +112,8 @@ Hull-Plate) braucht 3 Ticks (1 Schritt pro Tick).
 | `DEBRIS_LOW` | 70% IRON_ORE (5-15) / 20% COAL (3-10) / 10% nichts |
 | `DEBRIS_MEDIUM` | 50% IRON_BAR (3-8) / 30% SILICON (5-15) / 15% TITANIUM_ORE (2-5) / 5% nichts |
 | `DEBRIS_HIGH` | 40% TITANIUM_ORE (5-12) / 30% URANIUM_ORE (3-8) / 20% IRON_BAR (8-20) / 10% ALUMINUM_ORE (10-25) |
+
+Mit der [Arbeiterquote](population.md#arbeiterquote-t-271) sinkt die Menge anteilig (T-271). Ohne Einwohner läuft kein Recycling.
 
 Tunable. Salvage von DebrisField (T-021) füttert die Cargo-Pipeline analog
 AsteroidField, dank gemeinsamem `SalvageableField`-Interface.
@@ -262,6 +266,7 @@ entstanden sind: Planet-ID → Rohstoffwert → `ProductionPause`.
 - `src/Tick/Processor/RefinementProductionProcessor.php`
 - `src/Tick/Processor/PopulationConsumptionProcessor.php`
 - `src/Tick/Processor/RecyclingProcessor.php` (T-021)
+- `src/Building/Service/Workforce.php` (T-271, Arbeiterquote)
 - `src/Building/Service/RecyclingTable.php` (T-021 Wahrscheinlichkeits-Tabelle)
 - `src/Common/Service/Randomizer.php` (T-021, testbar via Stub)
 - `src/Planet/Service/ClaimStartPlanetCommandService.php` (Init beim Claim)

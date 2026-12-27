@@ -350,6 +350,12 @@ Strategic-Unique-Buildings (Shipyard/Lab/etc.) konsumieren weiter, drosseln aber
 nichts — sie haben keinen Production-Output. Pop-Survival kann durch Power-
 Mangel erodieren (Renewable drosselt → W/F/O sinkt → Pop stirbt) — realistic.
 
+### Arbeiterquote neben der Stromdrossel (T-271)
+
+Die [Arbeiterquote](population.md#arbeiterquote-t-271) ist ein eigener Faktor und ersetzt die Stromdrossel nicht.
+Sie wirkt auf Mining, Refinement und Recycling, nicht auf Renewable (Versorger). Strom und Quote multiplizieren sich,
+bei Mining zusätzlich mit Fördertechnik und Planetentyp. Versorger und Strom-Erzeugung laufen bei Arbeitermangel voll.
+
 ### API
 
 | Methode | Zweck |

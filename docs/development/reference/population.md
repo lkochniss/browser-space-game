@@ -1,6 +1,6 @@
 ---
 title: "Population"
-date: 2026-12-24
+date: 2026-12-27
 description: "Ist-Stand: Population"
 ---
 
@@ -174,6 +174,33 @@ Hat der Heimatplanet durch Hunger schon weniger Gebundene, wird nur so viel frei
 
 Auch das natürliche Wachstum begrenzt nur `cap`. Schiffe, die im Kampf
 zerstört werden, geben ihre Bevölkerung noch nicht frei (T-239).
+
+## Arbeiterquote (T-271)
+
+Fehlen Arbeiter, laufen Förderung, Verarbeitung und Recycling anteilig. `Workforce` (`src/Building/Service/Workforce.php`)
+berechnet die Quote je Planet:
+
+`Quote = min(1, Einwohner gesamt / Arbeiterbedarf)`
+
+| Begriff | Regel |
+|---------|-------|
+| Arbeiterbedarf | Summe der Bindung aller Gebäude des Planeten mit wirksamer Stufe (`getEffectiveLevel`), ohne geschenkte Startgebäude. Kosten je Stufe: `BuildingCostConfig::getWorkers()` |
+| Einwohner | `Population::getTotal()`, also gebundene und freie. Hunger senkt `assigned`, deshalb zählt `assigned` nicht |
+| Geschenke | Nur auf der Heimat: HQ (Stufe 1) und Start-Mine (Stufe 5). Sie haben nie jemanden gebunden und zählen nicht zum Bedarf. In Spielständen ohne `paidLevels` gelten nur diese Stufen als unbezahlt |
+| Ohne Einwohner | Quote 0, sobald ein Gebäude Arbeiter braucht. Dann stehen auch die Geschenke still |
+| Erholung | Wächst die Bevölkerung wieder auf den Bedarf, ist die Quote ohne Zutun 1 |
+| Kein Bedarf | Quote 1 |
+
+| Bereich | Wirkung der Quote |
+|---------|-------------------|
+| Minen (`ResourceProductionProcessor`) | Förderung × Quote. Der Bruchteil verteilt sich über die Ticks (`TickLength::unitsInTick()`). Quote 0: keine Förderung |
+| Hütten (`RefinementProductionProcessor`) | Durchsatz × Quote. Einsatz sinkt nur anteilig. Quote 0: keine Verarbeitung |
+| Recycling (`RecyclingProcessor`) | Verarbeitungsmenge × Quote. Quote 0: kein Recycling |
+| Versorger (Wasser, Nahrung, Sauerstoff) | voll, nicht betroffen |
+| Strom | voll, nicht betroffen |
+
+Anzeige bei Quote unter 100 %: Konsole `[WORKERS LOW: …]` im Status, Web `data-workforce-low` auf der Startseite
+(`PlanetStatus::$workforceRatio`, `workerDemand`). Die Vorschau rechnet mit derselben Quote ([tick.md](tick.md#vorschau-des-nächsten-ticks-t-310)).
 
 ## Geplant
 

@@ -1,6 +1,16 @@
 Bevölkerung ist eine Kernzahl für den Wachstum eines [[Planet]]ens. Sie wird für den Bau sämtlicher [[Raumschiff]]e, sowie den Bau der meisten [[Gebäude]] benötigt. Bevölkerung wird in freie, zugewiesener und gesamter Bevölkerung unterteilt. Eine freie Bevölkerung kann genutzt werden, um Schiffe zu bauen oder ein Gebäude zu bauen/auszubauen. Dadurch wird die Bevölkerung zugewiesen und gebunden, bei jeder Gebäudestufe gleich viele. Um die Gesamtbevölkerung zu erhöhen wird ein [[Hub]] benötigt. Dieser erhöht das Limit des Planetens und bindet selbst niemanden. Bei voller Versorgung wächst die Bevölkerung bis genau an das Limit. 
 
-Der Planet verbraucht pro [[Tick]] abhängig der Bevölkerung und des Planetentypens [[Wasser]] und [[Nahrung]]. Sollte zu wenig Nahrung oder Wasser in den Lagern existieren, wird der Bevölkerungswachstum pausiert oder es sterbe sogar Menschen. Zuerst wird damit die freie Bevölkerung reduziert, bis diese komplett aufgebraucht ist. Danach trifft es die in Gebäuden gebundene Bevölkerung. Die Gebäude arbeiten derzeit auch ohne sie weiter. Sobald die Versorgung reicht, wächst die Bevölkerung wieder. 
+Der Planet verbraucht pro [[Tick]] abhängig der Bevölkerung und des Planetentypens [[Wasser]] und [[Nahrung]]. Sollte zu wenig Nahrung oder Wasser in den Lagern existieren, wird der Bevölkerungswachstum pausiert oder es sterbe sogar Menschen. Zuerst wird damit die freie Bevölkerung reduziert, bis diese komplett aufgebraucht ist. Danach trifft es die in Gebäuden gebundene Bevölkerung. Fehlen Arbeiter, arbeiten die Gebäude nur anteilig, siehe Arbeitskräfte unten. Sobald die Versorgung reicht, wächst die Bevölkerung wieder. 
+
+## Arbeitskräfte
+
+Jedes Gebäude bindet für seine Stufen Arbeitskräfte aus der Bevölkerung. Die Quote ist die Bevölkerung geteilt durch den Bedarf aller Gebäude des Planeten, höchstens 100 %. Sie steht im Status.
+
+- Liegt die Quote unter 100 %, fördern Minen und Hütten nur anteilig, und das Recycling ebenso. Bei halbem Bedarf wird die Hälfte gefördert und verarbeitet, und die Rohstoffe für die Verarbeitung sinken nur entsprechend.
+- Ganz ohne Einwohner stehen Minen, Hütten und Recycling still.
+- Versorger (Wasser, Nahrung, Sauerstoff) und der Strom laufen auch dann voll.
+- Die Start-Mine und das Hauptquartier der Heimat brauchen keine Arbeitskräfte. Die Heimat liegt also nur unter 100 %, wenn Menschen fehlen.
+- Wächst die Bevölkerung wieder auf den Bedarf, läuft alles ohne weiteres Zutun wieder voll.
 
 ## Versorgungswarnung
 

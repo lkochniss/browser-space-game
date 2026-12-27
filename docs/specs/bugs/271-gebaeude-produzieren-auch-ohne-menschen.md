@@ -94,6 +94,9 @@ Kolonie mit Minen, deren Bevölkerung unter dem Bedarf liegt
 - 2026-12-27 · dev · pitfall · Planet::generatePlanet() hat 0 Einwohner: Fixtures mit Minen brauchen grow(); Faktor gehoert in TickLength::unitsInTick(), sonst stehen 1-Einheit-Anlagen still.
 - 2026-12-27 · dev · gap · WorldTickServiceTest::test_chance_depends_only_on_seed_and_tick einmal rot (zwei Zufalls-Seeds): moeglicherweise flaky.
 - 2026-12-27 · dev · fit · right: Grenzfaelle 0 Einwohner und Geschenke
+- 2026-12-27 · tester · pitfall · test_chance_depends_only_on_seed_and_tick ist flaky (~1 %, zwei Seeds gleiche Bestaende); Huette mit 1 Einheit steht bei jeder Stromknappheit (schon vor 271).
+- 2026-12-27 · tester · fit · right: Flaky-Messung
+- 2026-12-27 · doc · fit · right: acht Seiten
 
 ## Progress Log
 

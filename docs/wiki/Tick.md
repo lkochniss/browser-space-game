@@ -13,7 +13,7 @@ Fertig gewordene Gebäude wirken sofort. Danach passiert auf jedem [[Planet]]en 
 
 Was in einem Tick erzeugt wird, steht also noch im selben Tick bereit: frisches Wasser ernährt die Bevölkerung, gefördertes Erz kann gleich verarbeitet werden. Erzeugnisse werden erst im nächsten Tick weiterverarbeitet, Erträge aus dem Recycling sind ebenfalls erst dann nutzbar.
 
-Die Erzeugung kommt vor dem Verbrauch. Bei vollem Lager pausiert sie, nach dem Tick fehlt dann genau das Verbrauchte. Verloren geht dabei nichts, siehe [[Rohstoff]].
+Die Erzeugung kommt vor dem Verbrauch. Bei vollem Lager pausiert sie, nach dem Tick fehlt dann genau das Verbrauchte. Verloren geht dabei nichts, siehe [[Rohstoff]]. Fehlen Arbeitskräfte, läuft die Erzeugung anteilig, ohne Einwohner gar nicht. Die Anteile summieren sich über die Ticks, ein Bruchteil geht also nicht verloren.
 
 ## Jeder Tick zählt genau einmal
 

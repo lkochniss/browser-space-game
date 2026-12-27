@@ -1,6 +1,6 @@
 ---
 title: "Tick-System"
-date: 2026-12-25
+date: 2026-12-27
 description: "Ist-Stand: Tick-System"
 ---
 
@@ -115,7 +115,7 @@ Die Statusseite zeigt das in der Spalte „je Tick“ ([demo.md](demo.md#web-sta
 | Vergleich | Differenz je Rohstoff zwischen Original und Kopie. Ohne Änderung, aber mit Anschlag, steht der Grund dabei |
 
 - **Gleich wie der Tick:** Es laufen dieselben Processors. Mining, Verarbeitung, Verbrauch, Recycling, Bauabschluss
-  mit Abriss-Erstattung und Siedler-Versorgung zählen mit. Strommangel und Grenze sind eingerechnet.
+  mit Abriss-Erstattung und Siedler-Versorgung zählen mit. Strommangel, Arbeiterquote und Grenze sind eingerechnet.
 - **Erstattung nur bis zur Buchung:** Eine fällige Abriss-Erstattung zählt die Vorschau nur, solange das Gebäude noch da ist.
   Nach dem Laden oder einer Bauaktion ist sie gebucht und fließt nicht mehr ein.
 - **Nicht gezählt:** Aufträge in Echtzeit, die vor dem Tick fertig werden (Flug, Forschung, Training). Ebenso der Start einer
@@ -151,6 +151,8 @@ Folgen:
   der Bestand liegt nach dem Tick um den Verbrauch unter voll. Nur beim Recycling verfällt Überschuss, ihn
   liefert `StockLedger::pullOverflow()` ([resources.md](resources.md#bestandsänderungen-t-213)).
 - Recycling läuft zuletzt: seine Erträge sind erst im nächsten Tick nutzbar.
+- Mining, Verarbeitung und Recycling laufen mit der [Arbeiterquote](population.md#arbeiterquote-t-271) (T-271). Ohne Einwohner
+  stehen sie still, Versorger und Strom nicht.
 - Ein neuer Processor braucht eine Priorität, sonst läuft er mit Priorität 0 nach Recycling.
   `tests/Tick/Engine/TickProcessorOrderTest.php` prüft die Liste aus dem echten Container.
 
@@ -205,7 +207,7 @@ Alle Services laufen im `WorldTickService`, nicht im Command, und bekommen die S
 - `src/Tick/Service/ConstructionCompletionService.php` (T-313: Bauabschluss ohne Tick, Sperre, Neuladen)
 - `src/Tick/Service/TickPreviewService.php` (Vorschau, T-310), `src/Tick/ValueObject/PlanetTickPreview.php`
 - `src/Tick/Model/WorldTicks.php` (nur Schema), `src/Tick/ValueObject/WorldTickState.php`
-- `src/Tick/ValueObject/TickLength.php` (Länge eines Ticks, Dauer in Ticks)
+- `src/Tick/ValueObject/TickLength.php` (Länge eines Ticks, Dauer in Ticks; `unitsInTick()` für ganze Einheiten je Tick, T-302, T-271)
 - `src/Tick/ValueObject/TimeAdvanceResult.php` (Ergebnis eines Aufrufs)
 - `src/Tick/Engine/TickEngine.php` (`tagged_iterator`)
 - `src/Tick/Interface/TickProcessorInterface.php`
