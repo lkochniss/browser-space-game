@@ -74,6 +74,12 @@ None
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-27 · dev · pitfall · Buchungen ausserhalb des Ticks brauchen WorldTickStore::lock() plus refresh, und ueberfaellige Ticks einzeln nachspielen (SalvageProcessor::settle).
+- 2026-12-27 · dev · gap · Abflug (FleetRouteService) und erneuter StartSalvage verlieren den Ertrag ebenfalls; eigenes Ticket.
+- 2026-12-27 · dev · fit · right: Ticks und Sperre
+
 ## Progress Log
 
 - 2026-12-24 17:10 · created as Draft

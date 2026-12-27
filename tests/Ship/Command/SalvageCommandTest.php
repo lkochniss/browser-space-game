@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Ship\Command;
 
+use App\Common\Interface\AdvanceableClockInterface;
 use App\Common\Interface\CommandBusInterface;
 use App\POI\Model\AsteroidField;
 use App\POI\Repository\PoiRepository;
@@ -30,6 +31,7 @@ use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tick\Service\WorldTickStore;
 use DateTimeImmutable;
 
 final class SalvageCommandTest extends IntegrationTestCase
@@ -137,6 +139,84 @@ final class SalvageCommandTest extends IntegrationTestCase
         self::assertNull($reloaded->getSalvageTargetPoiId());
         self::assertNull($reloaded->getSalvageResourceType());
         self::assertNull($reloaded->getSalvageLastTickAt());
+    }
+
+    /** T-281: Stoppen rechnet die Zeit seit dem letzten Tick ab. */
+    public function test_stop_salvage_books_the_time_since_the_last_tick(): void
+    {
+        [$ship, $field] = $this->seedSalvageScenario();
+        $clock = self::getContainer()->get(AdvanceableClockInterface::class);
+        $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $field->getId(), ResourceType::IRON_ORE));
+        $water = $ship->getSupply(ResourceType::WATER);
+
+        $clock->advanceSeconds(600);
+        $this->bus->dispatch(new StopSalvageCommand($ship->getId()));
+
+        $this->em->clear();
+        $reloaded = self::getContainer()->get(ShipRepository::class)->find($ship->getId());
+        self::assertSame(500, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(500, self::getContainer()->get(PoiRepository::class)->find($field->getId())->getAmount(ResourceType::IRON_ORE));
+        self::assertSame($water - 1, $reloaded->getSupply(ResourceType::WATER));
+        self::assertFalse($reloaded->isSalvaging());
+    }
+
+    public function test_stop_salvage_stays_within_the_field(): void
+    {
+        [$ship, $field] = $this->seedSalvageScenario();
+        $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $field->getId(), ResourceType::IRON_ORE));
+
+        self::getContainer()->get(AdvanceableClockInterface::class)->advanceSeconds(3600);
+        $this->bus->dispatch(new StopSalvageCommand($ship->getId()));
+
+        $this->em->clear();
+        self::assertSame(1000, self::getContainer()->get(ShipRepository::class)->find($ship->getId())->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertNull(self::getContainer()->get(PoiRepository::class)->find($field->getId()));
+    }
+
+    /**
+     * T-281: Überfällige Welt-Ticks ändern nichts am Ergebnis. Stoppen rechnet wie der Tick je Abschnitt ab.
+     */
+    public function test_stop_salvage_with_overdue_ticks_costs_as_much_as_running_them(): void
+    {
+        [$ship, $field] = $this->seedSalvageScenario();
+        $clock = self::getContainer()->get(AdvanceableClockInterface::class);
+        self::getContainer()->get(WorldTickStore::class)->start($clock->now());
+        $clock->advanceSeconds(600);
+        $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $field->getId(), ResourceType::IRON_ORE));
+        $water = $ship->getSupply(ResourceType::WATER);
+
+        $clock->advanceSeconds(600);
+        $this->bus->dispatch(new StopSalvageCommand($ship->getId()));
+
+        $this->em->clear();
+        $reloaded = self::getContainer()->get(ShipRepository::class)->find($ship->getId());
+        self::assertSame(500, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame($water - 2, $reloaded->getSupply(ResourceType::WATER), 'ein Tick dazwischen: zwei Abschnitte');
+    }
+
+    public function test_repeated_start_and_stop_never_beats_continuous_salvage(): void
+    {
+        [$ship, $field] = $this->seedSalvageScenario();
+        $clock = self::getContainer()->get(AdvanceableClockInterface::class);
+        $planet = $ship->getPlanet();
+        $planet->ensureResource(ResourceType::WATER)->setAmount(500);
+        $planet->ensureResource(ResourceType::FOOD)->setAmount(500);
+        $planet->ensureResource(ResourceType::OXYGEN)->setAmount(500);
+        $ship->setSupplies(0, 0, 0);
+        $this->em->flush();
+        $supplies = static fn (): int => $planet->getResourceAmount(ResourceType::WATER) + $ship->getSupply(ResourceType::WATER);
+        $before = $supplies();
+
+        foreach ([1, 1, 7, 59, 61, 2, 3] as $seconds) {
+            $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $field->getId(), ResourceType::IRON_ORE));
+            $clock->advanceSeconds($seconds);
+            $this->bus->dispatch(new StopSalvageCommand($ship->getId()));
+            $this->bus->dispatch(new StopSalvageCommand($ship->getId()));
+        }
+
+        // Durchgehend: 134 s ergeben 111 Einheiten und kosten 1 Vorrat.
+        self::assertLessThanOrEqual(111, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertGreaterThanOrEqual(1, $before - $supplies());
     }
 
     public function test_stop_salvage_idempotent_for_inactive_ship(): void

@@ -309,8 +309,10 @@ Aktiv-Salvage Polymorph (T-021):
 - `SalvageProcessor` (global, kein TickProcessor, läuft nur im Welt-Tick): pro Tick `extractable = floor(deltaMinutes × 50)`
   vs. Field-Bestand vs. Cargo-Frei
 - Tank (T-287): Start füllt ihn am eigenen Planeten für 48 Ticks (T-306), jeder Tick Arbeit kostet 1 Wasser, Nahrung und Sauerstoff
-- Stop-Conditions: Field empty, Cargo voll, Tank leer (an nicht eigenen Planeten: nur noch der [Heimweg](#heimweg) übrig), Abflug, oder explizit via `StopSalvageCommand` (Bergung seit dem letzten Tick
-  wird dabei nicht gutgeschrieben)
+- Stop-Conditions: Field empty, Cargo voll, Tank leer (an nicht eigenen Planeten: nur noch der [Heimweg](#heimweg) übrig), Abflug, oder explizit via `StopSalvageCommand`
+- Stoppen (T-281): `SalvageProcessor::settle()` rechnet bis zur Spielzeit ab, mit denselben Grenzen wie der Tick (Feld, Frachtraum,
+  Tank). Überfällige Welt-Ticks werden dabei einzeln nachgerechnet, angebrochene Abschnitte kosten je 1 Vorrat. Läuft in einer
+  Transaktion unter `WorldTickStore::lock()`. Abflug (`MoveFleet`) und ein erneuter Start rechnen nicht ab
 - Field-Cleanup bei `isEmpty()` (`em->remove`)
 
 ## Kolonisation (T-014)

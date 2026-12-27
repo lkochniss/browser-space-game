@@ -53,7 +53,8 @@ eigene Transaktion:
 
 Nach dem letzten Tick laufen die Aufträge aus Schritt 2 noch bis `$now`, ebenfalls unter Sperre und neu geladen. Danach
 verbucht der Lauf den [Bauabschluss](#bauabschluss-ohne-tick-t-313) jedes Planeten, sofern keine Ticks offen bleiben.
-Vorher geholte Entities sind nach dem Aufruf nicht mehr verwaltet: neu laden, Ungespeichertes geht verloren. Bergung und Teleskop laufen **nur** im Tick.
+Vorher geholte Entities sind nach dem Aufruf nicht mehr verwaltet: neu laden, Ungespeichertes geht verloren. Bergung und Teleskop laufen **nur** im Tick, außer beim
+[Stoppen einer Bergung](ships.md#salvage-t-016): das rechnet das Schiff sofort ab (T-281).
 
 - **Gleichheit:** `1 × 24 h` ergibt denselben Zustand wie `96 × 15 min` oder ungleiche Schritte. Zweimal dieselbe
   Zeit oder eine frühere ändert nichts. Neue globale Services müssen `$now` als Parameter nehmen und nicht

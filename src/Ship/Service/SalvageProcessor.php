@@ -15,6 +15,7 @@ use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\SalvagingShipRepository;
+use App\Tick\Service\WorldTickStore;
 use App\Tick\ValueObject\TickLength;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -41,6 +42,7 @@ readonly class SalvageProcessor
         private ClockInterface $clock,
         private StockLedger $stock,
         private FlightPlanner $planner,
+        private WorldTickStore $ticks,
     ) {
     }
 
@@ -62,6 +64,27 @@ readonly class SalvageProcessor
         }
 
         return $processed;
+    }
+
+    /**
+     * T-281: Rechnet ein Schiff bis zu dieser Spielzeit ab, ohne zu speichern. Überfällige Welt-Ticks werden
+     * einzeln nachgerechnet, damit Stoppen nie weniger Vorrat kostet als der Lauf der Ticks.
+     */
+    public function settle(Ship $ship, \DateTimeImmutable $now): void
+    {
+        $world = $this->ticks->find();
+        $lastTick = $ship->getSalvageLastTickAt();
+        if ($world !== null && $lastTick !== null) {
+            $tick = $world->lastDueTick($lastTick->getTimestamp(), TickLength::SECONDS) + 1;
+            $lastDue = $world->lastDueTick($now->getTimestamp(), TickLength::SECONDS);
+            for (; $tick <= $lastDue && $ship->isSalvaging(); ++$tick) {
+                $this->processShip($ship, $world->timeOf($tick, TickLength::SECONDS, $now));
+            }
+        }
+
+        if ($ship->isSalvaging()) {
+            $this->processShip($ship, $now);
+        }
     }
 
     private function processShip(Ship $ship, \DateTimeImmutable $now): bool

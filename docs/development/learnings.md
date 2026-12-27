@@ -405,3 +405,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 325 | sonnet | doc | fit | - | easy: drei kleine Edits |
 | 2026-12-27 | 325 | sonnet | qa | aha | - | Python-Floats = PHP-Doubles: fractions.Fraction liefert den exakten Vergleich fuer Rundungsformeln. |
 | 2026-12-27 | 325 | sonnet | qa | fit | - | right: alle Rundungsstellen geprueft |
+| 2026-12-27 | 281 | sonnet | dev | pitfall | - | Buchungen ausserhalb des Ticks brauchen WorldTickStore::lock() plus refresh, und ueberfaellige Ticks einzeln nachspielen (SalvageProcessor::settle). |
+| 2026-12-27 | 281 | sonnet | dev | gap | - | Abflug (FleetRouteService) und erneuter StartSalvage verlieren den Ertrag ebenfalls; eigenes Ticket. |
+| 2026-12-27 | 281 | sonnet | dev | fit | - | right: Ticks und Sperre |
