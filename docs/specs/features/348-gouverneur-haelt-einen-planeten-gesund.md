@@ -48,14 +48,14 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Ausbilden (Akademie, Grenze Offiziersquartiere), einer Kolonie zuweisen und abberufen geht im Web; die Heimat wird abgelehnt (Test).
-- [ ] Bei knappem Strom, Versorger, Wohnraum oder Lager beauftragt er im Tick den passenden Bau nach Reihenfolge, höchstens einen gleichzeitig (Test je Fall).
-- [ ] Er gibt je Bau höchstens die Hälfte jedes Bestands aus und reißt nichts ab (Test).
-- [ ] Er richtet für Überschuss eine Route zu einem eigenen Planeten mit Mangel ein, wenn ein freier Transporter da ist (Test).
-- [ ] Die Planetenseite zeigt, was er zuletzt getan hat und was ihn blockiert (Test).
-- [ ] Ein langer Zeitsprung ergibt denselben Weltzustand wie viele kurze (Test).
-- [ ] Ein Spiellauf über 30 Tage ohne Spieleraktion lässt die Kolonie nicht verhungern und erzeugt keine Sackgasse.
-- [ ] Volle Suite grün; Referenz und Spielerwiki beschreiben den Stand.
+- [x] Ausbilden (Akademie, Grenze Offiziersquartiere), einer Kolonie zuweisen und abberufen geht im Web; die Heimat wird abgelehnt (Test).
+- [x] Bei knappem Strom, Versorger, Wohnraum oder Lager beauftragt er im Tick den passenden Bau nach Reihenfolge, höchstens einen gleichzeitig (Test je Fall).
+- [x] Er gibt je Bau höchstens die Hälfte jedes Bestands aus und reißt nichts ab (Test).
+- [x] Er richtet für Überschuss eine Route zu einem eigenen Planeten mit Mangel ein, wenn ein freier Transporter da ist (Test).
+- [x] Die Planetenseite zeigt, was er zuletzt getan hat und was ihn blockiert (Test).
+- [x] Ein langer Zeitsprung ergibt denselben Weltzustand wie viele kurze (Test).
+- [x] Ein Spiellauf über 30 Tage ohne Spieleraktion lässt die Kolonie nicht verhungern und erzeugt keine Sackgasse.
+- [x] Volle Suite grün; Referenz und Spielerwiki beschreiben den Stand.
 
 ## Manual Verification
 
@@ -80,13 +80,15 @@ Kolonie mit Raumhafen, Akademie und Offiziersquartiere auf der Heimat, freier Tr
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-27 · dev · pitfall · Automatik: nur selbst Gefoerdertes ist Ueberschuss; Route nicht auf 100 % fuellen; vor Schiffsbindung Tank pruefen; im Tick erzeugte IDs deterministisch (uuid5 aus Post, Art, Tickzeit).
 - 2026-12-27 · dev · gap · Ticket nannte Ausbildungszeit und den Konflikt Halbregel/erstes Kraftwerk nicht.
 - 2026-12-27 · dev · fit · hard: Planer brauchte mehrere 30-Tage-Laeufe
+- 2026-12-28 · qa · pitfall · TradeRoute::pause() ignoriert einen zweiten Grund: die Pause des Spielers muss die der Automatik ueberschreiben; 30-Tage-Laeufe auch mit winzigen Planeten.
+- 2026-12-28 · qa · fit · hard: lange Simulationen
 
 ## Progress Log
 
@@ -97,3 +99,5 @@ Kolonie mit Raumhafen, Akademie und Offiziersquartiere auf der Heimat, freier Tr
 - 2026-12-27 23:00 · Ready → In Progress · delivery started
 - 2026-12-27 23:46 · PO: erstes Kraftwerk darf den ganzen Bestand kosten; Ausbildung 1 h je Gouverneur+1, Routen pausieren bei Eigenbedarf und Weiterlaufen nach Abberufen akzeptiert.
 - 2026-12-27 23:46 · In Progress → In QA
+- 2026-12-28 00:00 · In QA → In Acceptance · QA pass: 2460 PHP, 42 JS
+- 2026-12-28 00:00 · In Acceptance → Done

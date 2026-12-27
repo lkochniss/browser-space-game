@@ -492,3 +492,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 348 | opus | dev | pitfall | Crew | Automatik: nur selbst Gefoerdertes ist Ueberschuss; Route nicht auf 100 % fuellen; vor Schiffsbindung Tank pruefen; im Tick erzeugte IDs deterministisch (uuid5 aus Post, Art, Tickzeit). |
 | 2026-12-27 | 348 | opus | dev | gap | Crew | Ticket nannte Ausbildungszeit und den Konflikt Halbregel/erstes Kraftwerk nicht. |
 | 2026-12-27 | 348 | opus | dev | fit | Crew | hard: Planer brauchte mehrere 30-Tage-Laeufe |
+| 2026-12-28 | 348 | opus | qa | pitfall | Crew | TradeRoute::pause() ignoriert einen zweiten Grund: die Pause des Spielers muss die der Automatik ueberschreiben; 30-Tage-Laeufe auch mit winzigen Planeten. |
+| 2026-12-28 | 348 | opus | qa | fit | Crew | hard: lange Simulationen |
