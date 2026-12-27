@@ -136,6 +136,60 @@ final class RouteConsoleTest extends IntegrationTestCase
         self::assertSame([], $this->fleet->getRouteStops());
     }
 
+    /** T-332 */
+    public function test_the_status_says_that_the_chosen_route_was_dropped(): void
+    {
+        $rich = $this->planet(1002);
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $rich->ensureResource($type)->setAmount(900);
+            $this->b->ensureResource($type)->setAmount(900);
+        }
+        $this->em->flush();
+        self::getContainer()->get(CommandBusInterface::class)->dispatch(new MoveFleetCommand(
+            $this->fleet->getId(),
+            $this->target->getId(),
+            stops: [$rich->getId(), $this->a->getId(), $this->b->getId()],
+        ));
+        self::assertStringNotContainsString('the chosen route was no longer possible', $this->play(['Status', 'Quit']));
+        $this->player->getPlanets()->removeElement($this->a);
+        $this->a->setPlayer(null);
+        $this->em->flush();
+
+        $this->arriveLeg();
+
+        self::assertStringContainsString('the chosen route was no longer possible, the fleet took another way', $this->play(['Status', 'Quit']));
+    }
+
+    /** T-332 */
+    public function test_the_console_offers_colony_routes_and_flies_the_chosen_one(): void
+    {
+        foreach (['water' => 3000, 'food' => 2600, 'oxygen' => 500, 'iron_ore' => 900, 'coal' => 100] as $resource => $amount) {
+            $this->home->ensureResource(ResourceType::from($resource))->setAmount($amount);
+        }
+        $rich = $this->planet(1002);
+        $rich->setOrbit(1);
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $rich->ensureResource($type)->setAmount(900);
+        }
+        // Sonst ließe das Planeten-Limit keine Kolonie zu.
+        $this->player->getPlanets()->removeElement($this->target);
+        $this->target->setPlayer(null);
+        $free = $this->planet(1004, false);
+        $colonyShip = new Ship(ShipId::generate(), ShipType::COLONY_SHIP, 0);
+        $colonyShip->setPlanet($this->home);
+        $this->em->persist($colonyShip);
+        $this->em->flush();
+
+        $output = $this->play(['Colonize Planet', (string) $colonyShip->getId(), 'none', (string) $free->getId(), 'surplus', 'Quit']);
+
+        self::assertStringNotContainsString('[ERROR]', $output);
+        self::assertStringContainsString('Route: Schnellste, Wenigste Stopps', $output);
+        self::assertStringContainsString('Route: Größter Überschuss', $output);
+        self::assertSame($rich, $colonyShip->getFleet()?->getTargetPlanet());
+        self::assertSame($free, $colonyShip->getFleet()?->getRouteDestination());
+        self::assertSame([], $colonyShip->getFleet()?->getRouteStops());
+    }
+
     public function test_the_console_aborts_a_flight_with_stopovers(): void
     {
         self::getContainer()->get(CommandBusInterface::class)->dispatch(

@@ -204,6 +204,121 @@ final class RouteChoiceTest extends IntegrationTestCase
         }
     }
 
+    /** A hat keinen Sauerstoff: erst die Fracht des Begleiters macht den Weg nur über A möglich. */
+    public function test_a_colony_flight_with_an_escort_flies_the_chosen_route(): void
+    {
+        $free = $this->planet($this->system(4), 4, 0, false);
+        $this->a->ensureResource(ResourceType::OXYGEN)->setAmount(0);
+        // Mit zwei Schiffen reichen 3000 nicht für den längeren Weg über B und die Vorräte der Kolonie.
+        $this->stock($this->home, 5000);
+        $ship = new Ship(ShipId::generate(), ShipType::COLONY_SHIP, 0);
+        // Schneller als das Kolonieschiff: ein träger Begleiter machte den Weg über B zu lang für dessen Tank.
+        $escort = new Ship(ShipId::generate(), ShipType::TRANSPORT_MEDIUM, 0, cargoVolumeCapacity: 200);
+        $escort->loadResourceCargo(ResourceType::OXYGEN, 150);
+        foreach ([$ship, $escort] as $member) {
+            $member->setPlanet($this->home);
+            $this->em->persist($member);
+        }
+        $this->em->flush();
+        $colonize = self::getContainer()->get(ColonizePlanetCommandService::class);
+        $stops = static fn (array $routes): array => array_map(static fn (FlightRoute $route): array => $route->stops(), $routes);
+        self::assertNotContains([$this->a], $stops($colonize->suggestions($ship->getId(), $free->getId())));
+        self::assertSame([[$this->a], [$this->b]], $stops($colonize->suggestions($ship->getId(), $free->getId(), [$escort->getId()])));
+        try {
+            $this->bus->dispatch(new ColonizePlanetCommand($ship->getId(), $free->getId(), [], [$this->a->getId()]));
+            self::fail('Ohne Begleiter hätte abgelehnt werden müssen');
+        } catch (RouteUnavailableException) {
+            self::assertNull($ship->getFleet());
+        }
+
+        $fleet = $this->bus->dispatch(new ColonizePlanetCommand($ship->getId(), $free->getId(), [$escort->getId()], [$this->a->getId()]));
+
+        self::assertSame($fleet, $escort->getFleet());
+        self::assertSame($this->a, $fleet->getTargetPlanet());
+        self::assertSame([], $fleet->getRouteStops());
+        $this->arriveLeg($fleet);
+        self::assertSame($free, $fleet->getTargetPlanet());
+        self::assertFalse($fleet->isRouteChanged());
+    }
+
+    /** @return iterable<string, array{bool}> */
+    public static function withAndWithoutChoice(): iterable
+    {
+        yield 'mit Wahl' => [true];
+        yield 'ohne Wahl' => [false];
+    }
+
+    /** B geht auf dem Hinflug verloren: dort gibt es nichts zu tanken, die Flotte weicht auf einen eigenen Planeten aus. */
+    #[\PHPUnit\Framework\Attributes\DataProvider('withAndWithoutChoice')]
+    public function test_a_retreat_from_a_lost_stop_reports_only_a_dropped_choice(bool $chosen): void
+    {
+        // Ohne Vorrat an A führt die schnellste Route auch ohne Wahl über B.
+        if (!$chosen) {
+            $this->lose($this->a);
+        }
+        $fleet = $this->fleet();
+        $this->move($fleet, $this->target, $chosen ? [$this->b] : null);
+        self::assertSame($this->b, $fleet->getTargetPlanet());
+        if ($chosen) {
+            $this->lose($this->a);
+        }
+        $this->lose($this->b);
+
+        $this->arriveLeg($fleet);
+
+        self::assertNull($fleet->getRouteDestination());
+        self::assertNotSame($this->target, $fleet->getTargetPlanet());
+        self::assertTrue($fleet->getTargetPlanet()?->isOwnedBy($this->player));
+        self::assertSame($chosen, $fleet->isRouteChanged());
+    }
+
+    public function test_a_route_to_a_rim_is_chosen_and_flown(): void
+    {
+        $rim = $this->target->getSolarSystem();
+        $fleet = $this->fleet();
+        $service = self::getContainer()->get(MoveFleetCommandService::class);
+
+        $routes = $service->suggestions($fleet->getId(), $rim->getId());
+
+        self::assertSame([[$this->a], [$this->b]], array_map(static fn (FlightRoute $route): array => $route->stops(), $routes));
+        $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), $rim->getId(), stops: [$this->b->getId()]));
+        self::assertSame($this->b, $fleet->getTargetPlanet());
+        $this->arriveLeg($fleet);
+        $this->arriveLeg($fleet);
+        self::assertTrue($fleet->isAtRim());
+        self::assertSame($rim, $fleet->getOrigin());
+        self::assertFalse($fleet->isRouteChanged());
+    }
+
+    /** Vom Rand bei 4 sind es 4 Schritte nach Hause, also über A oder B. Am Rand wird nicht getankt, die Fracht hilft. */
+    public function test_a_route_from_a_rim_is_chosen_and_flown(): void
+    {
+        $rim = $this->target->getSolarSystem();
+        $ship = new Ship(ShipId::generate(), ShipType::TRANSPORT_LARGE, 0, cargoVolumeCapacity: 200);
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $ship->loadResourceCargo($type, 60);
+        }
+        $ship->setPlanet($this->home);
+        $this->em->persist($ship);
+        $this->em->flush();
+        $fleet = $this->bus->dispatch(new CreateFleetCommand($this->player->getId(), [$ship->getId()]));
+        $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), $rim->getId(), true, [$this->a->getId()]));
+        $this->arriveLeg($fleet);
+        $this->arriveLeg($fleet);
+        self::assertTrue($fleet->isAtRim());
+        $service = self::getContainer()->get(MoveFleetCommandService::class);
+
+        $routes = $service->suggestions($fleet->getId(), $this->home->getId());
+
+        self::assertSame([[$this->a], [$this->b]], array_map(static fn (FlightRoute $route): array => $route->stops(), $routes));
+        $this->move($fleet, $this->home, [$this->b]);
+        self::assertSame($this->b, $fleet->getTargetPlanet());
+        $this->arriveLeg($fleet);
+        $this->arriveLeg($fleet);
+        self::assertSame($this->home, $fleet->getOriginPlanet());
+        self::assertFalse($fleet->isRouteChanged());
+    }
+
     public function test_a_dry_stop_says_that_the_fleet_waits_and_never_has_the_largest_surplus(): void
     {
         $this->stock($this->a, 3);
