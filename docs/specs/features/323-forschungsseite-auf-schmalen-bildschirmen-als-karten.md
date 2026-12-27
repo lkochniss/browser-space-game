@@ -64,7 +64,7 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -81,3 +81,4 @@ None
 - 2026-12-27 14:21 · Draft → Ready · PO 2026-12-27: mit User besprochen
 - 2026-12-27 16:33 · base 85bf7d1, branch wip/323
 - 2026-12-27 16:33 · Ready → In Progress · delivery started
+- 2026-12-27 16:38 · In Progress → In QA
