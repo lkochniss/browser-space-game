@@ -84,3 +84,4 @@ Das Phasenmodell wird getrennt von der Konzeptsammlung geführt. (User)
 ## Progress Log
 
 - 2026-12-24 12:58 · created as Draft
+- 2026-12-27 20:26 · 2026-12-27 User: keine eigene Verwalter-Rolle; Stufen der Delegation = Bauvorlage, Gouverneur (Stufe 1: 348/349), Gouverneur ausgebaut (254).

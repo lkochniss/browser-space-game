@@ -93,3 +93,4 @@ Der Heimatplanet muss selbst verwaltet werden: er bekommt keinen Gouverneur und 
 ## Progress Log
 
 - 2026-12-24 12:22 · created as Draft
+- 2026-12-27 20:26 · 2026-12-27 User: Verwalter und Gouverneur sind eine Rolle in Stufen; Stufe 1 in 348/349. Hier bleiben Effizienz, Revolte, eingeschraenkte Sicht.

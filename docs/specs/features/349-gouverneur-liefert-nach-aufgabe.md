@@ -1,0 +1,78 @@
+---
+title: "Gouverneur liefert nach Aufgabe"
+date: 2026-12-27
+description: "Ein Gouverneur erhaelt die Aufgabe, Rohstoff X je Tag an Planet Y zu liefern; er baut Foerderung oder Werke, richtet die Route ein und berichtet."
+---
+
+# 349 — Gouverneur liefert nach Aufgabe
+
+## Type, Epic, Domain
+
+- **Type**: Feature
+- **Epic**: None
+- **Domain**: Crew
+- **Blocked By**: 348
+- **Dev Model**: opus
+
+## Summary
+
+Ein Gouverneur erhält die Aufgabe "Rohstoff X je Tag an Planet Y". Er baut Förderung oder Werke, richtet die Route ein und berichtet, was er erreicht und was fehlt.
+
+## Context
+
+Baut auf 348 auf. Ein Tag sind 96 Ticks.
+
+## Decisions
+
+### 2026-12-27 · Nur "Liefern"
+Erste Aufgabenart (User). "Vorrat halten" und "Ausbauen" später.
+
+### 2026-12-27 · Unerfüllbar heißt Bericht
+Er tut, was geht, und nennt Grund und erreichte Menge je Tag (User).
+
+### 2026-12-27 · Umfang
+(PO) Eine Aufgabe je Gouverneur. Die Aufgabe geht der Pflege vor, nicht dem Überleben: knappe Versorger auf dem eigenen Planeten werden zuerst behoben. Für die Aufgabe darf er den ganzen Bestand über dem Versorgungsbedarf ausgeben.
+
+### Dev-Modell
+opus.
+
+## Open Questions
+
+None
+
+## Acceptance Criteria
+
+- [ ] Eine Aufgabe (Rohstoff, Zielplanet, Menge je Tag) lässt sich im Web anlegen, ändern und löschen (Test).
+- [ ] Liegt die Förderung unter dem Ziel und gibt es Vorkommen oder Rezept, baut oder erweitert er die passende Anlage (Test).
+- [ ] Er legt die Route zum Zielplaneten an und liefert höchstens die Tagesmenge (Test).
+- [ ] Die Seite zeigt erreichte Menge je Tag und den Grund, wenn das Ziel verfehlt wird: kein Vorkommen, kein Schiff, kein Raumhafen, Rohstoffmangel (Test je Grund).
+- [ ] Ein Spiellauf erfüllt eine Aufgabe ohne Spieleraktion.
+- [ ] Volle Suite grün; Referenz und Spielerwiki beschreiben den Stand.
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+| Weitere Aufgabenarten | später |
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+
+## Fixtures Needed
+
+Zwei Kolonien, eine mit Vorkommen.
+
+## Status
+
+`Blocked`
+
+## Progress Log
+
+- 2026-12-27 20:26 · created as Draft
+- 2026-12-27 20:26 · Draft → Blocked
