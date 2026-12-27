@@ -496,3 +496,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-28 | 348 | opus | qa | fit | Crew | hard: lange Simulationen |
 | 2026-12-28 | 349 | opus | dev | pitfall | Crew | Schiffstanks zehren vom Kolonievorrat (Deadlock mit Routenpause); Reserve kann groesser als das Depot sein; AdjustableClock::advance statt reset im Test. |
 | 2026-12-28 | 349 | opus | dev | fit | Crew | hard: Planer, Handel, mehrtaegige Laeufe |
+| 2026-12-28 | 349 | opus | qa | pitfall | Crew | Mindestladung immer gegen das Maximum der Quelle (Lagergrenze minus Reserve) und den Platz am Ziel pruefen; isEnding() in jedem Wartezustand; Ware x Schiffsgroesse 8 Tage durchspielen. |
+| 2026-12-28 | 349 | opus | qa | fit | Crew | hard: mehrtaegige Laeufe |

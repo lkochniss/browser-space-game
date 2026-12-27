@@ -70,12 +70,14 @@ Zwei Kolonien, eine mit Vorkommen.
 
 ## Status
 
-`In QA`
+`In Progress`
 
 ## Learnings
 
 - 2026-12-28 · dev · pitfall · Schiffstanks zehren vom Kolonievorrat (Deadlock mit Routenpause); Reserve kann groesser als das Depot sein; AdjustableClock::advance statt reset im Test.
 - 2026-12-28 · dev · fit · hard: Planer, Handel, mehrtaegige Laeufe
+- 2026-12-28 · qa · pitfall · Mindestladung immer gegen das Maximum der Quelle (Lagergrenze minus Reserve) und den Platz am Ziel pruefen; isEnding() in jedem Wartezustand; Ware x Schiffsgroesse 8 Tage durchspielen.
+- 2026-12-28 · qa · fit · hard: mehrtaegige Laeufe
 
 ## Progress Log
 
@@ -87,3 +89,5 @@ Zwei Kolonien, eine mit Vorkommen.
 - 2026-12-28 00:00 · Ready → In Progress · delivery started
 - 2026-12-28 00:36 · PO: Menge = was ankommt, je UTC-Tag; Route laeuft nach Abberufen weiter; akzeptiert.
 - 2026-12-28 00:36 · In Progress → In QA
+- 2026-12-28 00:40 · REJECTED by qa (1/2) · Aufgabe liefert mit groesseren Frachtern dauerhaft 0: Mindestladung groesser als an der Quelle moeglich
+- 2026-12-28 00:40 · In QA → In Progress · rework loop 1/2
