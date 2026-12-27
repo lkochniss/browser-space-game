@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Trade\Model;
 
 use App\Common\Doctrine\Type\TradeRouteIdType;
+use App\Fleet\Model\Fleet;
 use App\Planet\Model\Planet;
 use App\Player\Model\Player;
 use App\Resource\ValueObject\ResourceType;
@@ -51,6 +52,10 @@ class TradeRoute
 
     #[ORM\Column(name: 'trip_counter', type: 'integer', options: ['default' => 0])]
     private int $tripCounter = 0;
+
+    /** T-312: Fortgesetzt, die Flotte muss noch zum Ziel der laufenden Etappe geschickt werden. */
+    #[ORM\Column(name: 'resend_fleet', type: 'boolean', options: ['default' => false])]
+    private bool $resendFleet = false;
 
     public function __construct(
         #[ORM\Id]
@@ -188,6 +193,36 @@ class TradeRoute
     public function setLeg(TradeRouteLeg $leg): void
     {
         $this->currentLeg = $leg;
+    }
+
+    /** T-312: Wohin die laufende Etappe geht. NULL bei AT_SOURCE: dort wartet die Route, geflogen wird nichts. */
+    public function getLegDestination(): ?Planet
+    {
+        return match ($this->currentLeg) {
+            TradeRouteLeg::AT_SOURCE => null,
+            TradeRouteLeg::GOING_TO_TARGET, TradeRouteLeg::AT_TARGET => $this->targetPlanet,
+            TradeRouteLeg::GOING_TO_SOURCE => $this->sourcePlanet,
+        };
+    }
+
+    /** T-312: Die Flotte liegt am Ziel der laufenden Etappe oder ist dorthin unterwegs, oder es gibt keines. */
+    public function isFleetOnCourse(Fleet $fleet): bool
+    {
+        $destination = $this->getLegDestination();
+
+        return $destination === null
+            || $fleet->getDestination() === $destination
+            || ($fleet->isDocked() && $fleet->getRouteDestination() === null && $fleet->getOrigin() === $destination);
+    }
+
+    public function isResendingFleet(): bool
+    {
+        return $this->resendFleet;
+    }
+
+    public function setResendFleet(bool $resendFleet): void
+    {
+        $this->resendFleet = $resendFleet;
     }
 
     public function pause(): void

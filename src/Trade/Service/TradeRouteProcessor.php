@@ -35,6 +35,9 @@ use Doctrine\ORM\EntityManagerInterface;
  *
  * T-335: Liegt das Schiff bei AT_TARGET nicht am Ziel, wird nichts entladen: im Flug wartet die Route, anderswo pausiert sie.
  *
+ * T-312: Nach dem Fortsetzen abseits der Etappe (`isResendingFleet`) wird die Flotte zuerst zu deren Ziel geschickt, sobald
+ * sie liegt und der Vorrat reicht. Bis dahin lädt und entlädt die Route nichts und pausiert nicht.
+ *
  * T-287: Decken Tank und Bestand den Flug nicht, wartet die Route, ohne zu laden. Ein zu weiter
  * Flug pausiert sie.
  *
@@ -93,6 +96,44 @@ readonly class TradeRouteProcessor
         return $processed;
     }
 
+    /** T-312: Warum eine fortgesetzte Route ihre Flotte noch nicht losschicken kann. NULL: nichts fehlt. */
+    public function waitingCause(TradeRoute $route): ?InsufficientShipSuppliesException
+    {
+        $fleet = $route->getBoundShip()->getFleet();
+        if (!$route->isResendingFleet() || $fleet === null || $route->isFleetOnCourse($fleet) || !$this->endedElsewhere($fleet)) {
+            return null;
+        }
+        try {
+            $this->moveFleet->preview($fleet->getId(), $route->getLegDestination()->getId());
+        } catch (InsufficientShipSuppliesException $e) {
+            return $e;
+        }
+
+        return null;
+    }
+
+    /**
+     * T-312
+     *
+     * @return bool TRUE, solange die Flotte abseits der Etappe ist: dann hat die Route sonst nichts zu tun
+     */
+    private function resend(TradeRoute $route, Fleet $fleet): bool
+    {
+        if ($route->isFleetOnCourse($fleet)) {
+            $route->setResendFleet(false);
+
+            return false;
+        }
+        $destination = $route->getLegDestination();
+        if ($this->endedElsewhere($fleet) && $this->canDepart($fleet, $destination)) {
+            $this->moveFleet->__invoke($fleet->getId(), $destination->getId());
+            $route->setLeg($destination === $route->getSourcePlanet() ? TradeRouteLeg::GOING_TO_SOURCE : TradeRouteLeg::GOING_TO_TARGET);
+            $route->setResendFleet(false);
+        }
+
+        return true;
+    }
+
     private function advance(TradeRoute $route, \DateTimeImmutable $now): void
     {
         $ship = $route->getBoundShip();
@@ -101,6 +142,10 @@ readonly class TradeRouteProcessor
             // Defensiv: Fleet wurde extern entfernt → Route hat keine Ausführung mehr.
             $route->cancel();
 
+            return;
+        }
+
+        if ($route->isResendingFleet() && $this->resend($route, $fleet)) {
             return;
         }
 

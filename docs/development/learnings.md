@@ -381,3 +381,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 291 | sonnet | doc | fit | - | easy: drei kleine Edits |
 | 2026-12-27 | 291 | sonnet | qa | aha | - | Fail-first ohne Code-Aenderung: docker compose run -v <alt>:/var/www/html/src/...:ro; falscher Pfad faellt still durch. |
 | 2026-12-27 | 291 | sonnet | qa | fit | - | right: Guard plus Meldung |
+| 2026-12-27 | 312 | sonnet | dev | pitfall | - | Nach Abbruch ist die Flotte beim Fortsetzen noch unterwegs: Absicht persistieren statt nur im Resume-Handler handeln. |
+| 2026-12-27 | 312 | sonnet | dev | gap | - | Handelsrouten zeigt weder Web noch Konsole; kein Wiki Handel.md. |
+| 2026-12-27 | 312 | sonnet | dev | fit | - | right: persistiertes Flag und Migration |

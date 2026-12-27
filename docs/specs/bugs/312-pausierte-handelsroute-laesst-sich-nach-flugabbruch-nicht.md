@@ -75,6 +75,12 @@ Pausierte Route, Flotte an einem dritten eigenen Planeten
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-27 · dev · pitfall · Nach Abbruch ist die Flotte beim Fortsetzen noch unterwegs: Absicht persistieren statt nur im Resume-Handler handeln.
+- 2026-12-27 · dev · gap · Handelsrouten zeigt weder Web noch Konsole; kein Wiki Handel.md.
+- 2026-12-27 · dev · fit · right: persistiertes Flag und Migration
+
 ## Progress Log
 
 - 2026-12-25 05:16 · created as Draft
