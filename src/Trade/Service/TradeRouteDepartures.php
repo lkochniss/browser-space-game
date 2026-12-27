@@ -91,6 +91,20 @@ class TradeRouteDepartures implements ResetInterface
     }
 
     /**
+     * Dieselbe Prüfung wie `prepare()` für die Anzeige: nennt den fehlenden Vorrat und merkt sich nichts.
+     *
+     * @throws InsufficientShipSuppliesException solange Tank und Bestand den Flug nicht decken
+     * @throws \DomainException                  wenn der Flug gar nicht geht
+     */
+    public function check(Fleet $fleet, Planet $target, \DateTimeImmutable $now, bool $forWayBack = true): PreparedFlight
+    {
+        $flight = $this->moveFleet->planFlight($fleet->getId(), $target->getId(), $now, $forWayBack);
+        $this->moveFleet->assertReady($flight);
+
+        return $flight;
+    }
+
+    /**
      * Was der Tank vom Startplaneten braucht. Er geht vor: sonst nähme die Fracht dem Schiff den Vorrat für den Flug.
      *
      * @return array<string, int> ResourceType-Wert => Menge

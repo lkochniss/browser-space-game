@@ -94,6 +94,8 @@ Zwei eigene Planeten mit Raumhafen, ein Transportschiff; ein Altstand mit fester
 - 2026-12-27 · dev · aha · Lademenge: planen, entladen, mit canUnload=false neu planen; freier Laderaum zieht ab, was wirklich nicht entladbar ist.
 - 2026-12-27 · dev · fit · hard: Laden, Entladen, Lagergrenzen
 - 2026-12-27 · qa · pitfall · waiting() leitet die Bedingungen von advance() nach: jede Abweichung (wholeLots) wird stilles 'Laeuft'. Praedikat teilen; ohne Raumhafen mit Lagerrest != Vielfaches von 4 testen.
+- 2026-12-27 · dev · aha · Testbarer Vertrag: nennt die Seite keinen Wartegrund, muss der naechste Tick etwas tun (Matrix in TradeRouteFillTest).
+- 2026-12-27 · po · aha · Anzeige und Zustandsmaschine nie getrennt Bedingungen herleiten lassen.
 
 ## Progress Log
 

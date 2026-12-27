@@ -190,8 +190,7 @@ readonly class TradeRouteLoadPlanner
         }
         $source = $route->getSourcePlanet();
         foreach ($cargo as $value => $amount) {
-            $unloadable = $source->getUnloadableQuantity(ResourceType::from($value), $amount, $now);
-            $cargo[$value] = $amount - ($unloadable < $amount ? $source->getCargoLanding($now)->wholeLots($unloadable) : $amount);
+            $cargo[$value] = $amount - $source->getRouteUnloadQuantity(ResourceType::from($value), $amount, $now);
         }
 
         return array_filter($cargo);

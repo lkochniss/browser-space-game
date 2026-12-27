@@ -116,7 +116,7 @@ readonly class RefusalText
                 $this->blockedGoods($wait->load),
             ),
             TradeRouteWaitReason::HOLD_FULL => $this->fullHold($wait->load),
-            TradeRouteWaitReason::UNLOAD_STORAGE_FULL => sprintf('Kein Platz im Lager für %s. Das Schiff wartet mit dem Rest an Bord.', $resources),
+            TradeRouteWaitReason::UNLOAD_STORAGE_FULL => sprintf('Nicht genug Platz im Lager für %s. Das Schiff wartet mit dem Rest an Bord.', $resources),
             TradeRouteWaitReason::UNLOAD_NEEDS_SPACEPORT => sprintf(
                 'Ohne fertigen %s lässt sich hier nicht entladen: %s. Das Schiff wartet mit der Fracht an Bord.',
                 BuildingType::SPACEPORT->getLabel(),

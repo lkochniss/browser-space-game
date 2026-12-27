@@ -408,6 +408,120 @@ final class TradeRouteFillTest extends IntegrationTestCase
         yield 'fünf' => [5, 4];
     }
 
+    // --- Kein Stillstand ohne Grund ------------------------------------------
+
+    /** @return iterable<string, array{int}> */
+    public static function roomsBelowOneLot(): iterable
+    {
+        foreach ([1, 2, 3] as $room) {
+            yield "Platz für $room" => [$room];
+        }
+    }
+
+    /** QA-Fund: Ohne Raumhafen gehen nur ganze Fünfer ab, 4 kommen an. Auf weniger Platz passiert nichts, und die Seite nannte keinen Grund. */
+    #[DataProvider('roomsBelowOneLot')]
+    public function test_room_below_one_lot_is_a_reason_at_the_target(int $room): void
+    {
+        $bareId = $this->addPlanet()->getId();
+        $this->stock($this->home(), ResourceType::COAL, 500);
+        $route = $this->route([new RouteGood(ResourceType::COAL, 1000, 0)], target: $this->em->find(Planet::class, $bareId));
+        $this->advance();
+        $this->fill($this->em->find(Planet::class, $bareId), ResourceType::COAL, $room);
+
+        $this->advance(3);
+
+        self::assertSame(TradeRouteLeg::AT_TARGET, $this->reload($route)->getCurrentLeg());
+        self::assertEquals([TradeRouteWaitReason::UNLOAD_STORAGE_FULL, [ResourceType::COAL]], [$this->waiting($route)?->reason, $this->waiting($route)?->resources]);
+    }
+
+    /** Volles Lager, nur der Verbrauch schafft Platz: es geht voran, aber der Spieler soll wissen, worauf das Schiff wartet. */
+    public function test_unloading_in_trickles_names_the_full_storage(): void
+    {
+        $this->colony()->getPopulation()->grow(20);
+        $this->stock($this->home(), ResourceType::WATER, 1000);
+        $route = $this->route([new RouteGood(ResourceType::WATER, 1_000_000, 0)]);
+        $this->advance();
+        $this->fill($this->colony(), ResourceType::WATER);
+        $this->advance();
+        $before = $this->aboard($route, ResourceType::WATER);
+
+        for ($tick = 0; $tick < 5; ++$tick) {
+            $this->advance();
+            $wait = $this->waiting($route);
+            self::assertSame(TradeRouteWaitReason::UNLOAD_STORAGE_FULL, $wait?->reason);
+            self::assertStringContainsString('wartet mit dem Rest an Bord', self::getContainer()->get(RefusalText::class)->forWaitingRoute($wait));
+        }
+        self::assertLessThan($before, $this->aboard($route, ResourceType::WATER));
+    }
+
+    /** @return iterable<string, array{bool, int, bool, string}> */
+    public static function standstills(): iterable
+    {
+        foreach ([true, false] as $spaceport) {
+            foreach ([0, 1, 3, 5, 6] as $room) {
+                foreach ([true, false] as $isHomeFull) {
+                    foreach (['eine', 'zwei', 'Rückfracht', 'Versorger', 'Einzelfahrt'] as $goods) {
+                        yield sprintf('%s, Platz %d, Heimat %s, %s', $spaceport ? 'Raumhafen' : 'ohne Raumhafen', $room, $isHomeFull ? 'voll' : 'leer', $goods) => [$spaceport, $room, $isHomeFull, $goods];
+                    }
+                }
+            }
+        }
+    }
+
+    /** Egal wie: Nennt eine laufende Route keinen Grund, kommt sie mit dem nächsten Tick voran. */
+    #[DataProvider('standstills')]
+    public function test_a_route_without_progress_always_has_a_reason(bool $spaceport, int $room, bool $isHomeFull, string $goods): void
+    {
+        $targetId = $spaceport ? $this->colonyId : $this->addPlanet()->getId();
+        $target = fn (): Planet => $this->em->find(Planet::class, $targetId);
+        $bulk = [ResourceType::COAL, ResourceType::IRON_ORE];
+        foreach ($bulk as $type) {
+            $this->stock($this->home(), $type, 60);
+        }
+        $this->stock($target(), ResourceType::SILICON, 200);
+        $coal = new RouteGood(ResourceType::COAL, 5000, 0);
+        $route = match ($goods) {
+            'eine' => $this->route([$coal], target: $target()),
+            'zwei' => $this->route([$coal, new RouteGood(ResourceType::IRON_ORE, 5000, 0)], target: $target()),
+            'Rückfracht' => $this->route([$coal], [new RouteGood(ResourceType::SILICON, 5000, 0)], target: $target()),
+            'Versorger' => $this->route([$coal, new RouteGood(ResourceType::WATER, 300, 0)], target: $target()),
+            'Einzelfahrt' => $this->bus->dispatch(new CreateSingleTripCommand($this->playerId, $this->ship()->getId(), $this->homeId, $targetId, ResourceType::COAL, 57)),
+        };
+        $this->advance();
+        self::assertSame(TradeRouteLeg::GOING_TO_TARGET, $this->reload($route)->getCurrentLeg());
+        if ($goods === 'Versorger') {
+            $target()->getPopulation()->grow(20);
+            $this->stock($target(), ResourceType::WATER, 10);
+        }
+
+        $state = function () use ($route): array {
+            $now = $this->reload($route);
+
+            return [$now->getStatus()->isRunning(), $now->getCurrentLeg()->value, $now->getTripCounter(), $now->getBoundShip()->getCargo()->getResources()];
+        };
+        $standstills = 0;
+        for ($tick = 0; $tick < 14; ++$tick) {
+            // Der freie Platz bleibt gleich, bis das Schiff ihn nutzt.
+            if ($tick === 0) {
+                $this->fill($target(), ResourceType::COAL, $room);
+            }
+            if ($isHomeFull) {
+                $this->fill($this->home(), ResourceType::COAL);
+            } else {
+                $this->stock($this->home(), ResourceType::COAL, 0);
+            }
+            $before = $state();
+            $wait = $this->waiting($route);
+            $this->advance();
+            if ($before[0] && $state() === $before) {
+                ++$standstills;
+                self::assertNotNull($wait, sprintf('Tick %d ohne Fortschritt: %s', $tick, json_encode($before)));
+                self::assertNotSame('', self::getContainer()->get(RefusalText::class)->forWaitingRoute($wait));
+            }
+        }
+        self::assertTrue($standstills > 0 || $goods === 'Rückfracht' || $goods === 'Versorger' || !$this->reload($route)->getStatus()->isRunning(), 'der Fall prüft einen Stillstand');
+    }
+
     // --- Wartegründe -------------------------------------------------------
 
     public function test_a_route_whose_fleet_was_sent_away_says_where_it_must_go(): void
@@ -610,9 +724,10 @@ final class TradeRouteFillTest extends IntegrationTestCase
         $this->em->flush();
     }
 
-    private function fill(Planet $planet, ResourceType $type): void
+    /** Füllt das Lager dieser Ware bis auf `$room` Stück. */
+    private function fill(Planet $planet, ResourceType $type, int $room = 0): void
     {
-        $this->stock($planet, $type, $planet->getResourceAmount($type) + $planet->maxAddableQuantity($type, PHP_INT_MAX, $this->clock->now()));
+        $this->stock($planet, $type, max(0, $planet->getResourceAmount($type) + $planet->maxAddableQuantity($type, PHP_INT_MAX, $this->clock->now()) - $room));
     }
 
     private function waiting(TradeRoute $route): ?TradeRouteWait

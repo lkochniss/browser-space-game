@@ -615,6 +615,17 @@ class Planet
     }
 
     /**
+     * T-240, T-341: So viel davon lädt eine Handelsroute jetzt ab. Passt nur ein Teil, gehen ohne Raumhafen nur ganze Lose, der Rest
+     * wartet auf Platz. Die einzige Stelle für diese Regel: Laden, Abladen und Wartegrund fragen alle hier.
+     */
+    public function getRouteUnloadQuantity(ResourceType $type, int $quantity, ?DateTimeImmutable $now = null): int
+    {
+        $unloadable = $this->getUnloadableQuantity($type, $quantity, $now);
+
+        return $unloadable < $quantity ? $this->getCargoLanding($now)->wholeLots($unloadable) : $quantity;
+    }
+
+    /**
      * T-257: Vom Spieler gesetzte Grenze, sonst die Vorgabe der Lagerart. T-262: Im Schüttgutlager
      * sinkt die Vorgabe so weit, dass die Vorkommen des Planeten zusammen höchstens 100 % belegen.
      * T-292: Das kleine Uranvorkommen der Heimat bekommt einen festen kleinen Anteil, damit es den

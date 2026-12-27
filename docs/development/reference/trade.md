@@ -129,6 +129,11 @@ Planeten, Tank oder Fracht ändern. 672 Ticks mit 10 Routen dauern so unter 10 s
 `TradeRouteProcessor::waiting()` nennt für eine laufende Route den Grund, ohne etwas zu ändern (`TradeRouteWait`), NULL heißt: sie macht
 weiter. Den Satz liefert `RefusalText::forWaitingRoute()`.
 
+Bedingungen, an denen `advance()` stehen bleibt, stehen nur einmal da und gelten für Tick und Anzeige: `refusalToLeave()` (Fahrt lohnt sich nicht),
+`restAtTarget()` (Rest bleibt an Bord), `refused()` (Raumhafen fehlt), `TradeRouteDepartures` (Vorrat) und
+`Planet::getRouteUnloadQuantity()` (was abgeladen wird, ohne Raumhafen in ganzen Losen). Eine neue Bedingung gehört dorthin, sonst steht
+die Route ohne Grund still. Der Test `test_a_route_without_progress_always_has_a_reason` prüft das über viele Lagerstände.
+
 | Grund | Wann |
 |-------|------|
 | `FLEET_AWAY` | Route in AT_SOURCE, die Flotte liegt woanders. Sie wartet, bis der Spieler sie zurückschickt |
@@ -137,7 +142,8 @@ weiter. Den Satz liefert `RefusalText::forWaitingRoute()`.
 | `NOTHING_TO_LOAD` | Keine Ware lieferbar, je Ware ein `RouteGoodBlocker` (Zielmenge erreicht, Lager voll, Raumhafen fehlt, Quelle leer, ohne Raumhafen weniger als ein Los von 5) |
 | `TOO_LITTLE` | Weniger als die Startgrenze |
 | `HOLD_FULL` | Fracht belegt den Laderaum: fremde oder eigene, die nicht von Bord kann (dann mit Ware und Menge) |
-| `UNLOAD_STORAGE_FULL`, `UNLOAD_NEEDS_SPACEPORT` | Das Schiff wartet mit Fracht an Bord |
+| `UNLOAD_STORAGE_FULL` | Am Ziel passt nicht die ganze Fracht ins Lager. Auch, wenn es häppchenweise abladen kann, weil Verbrauch Platz schafft |
+| `UNLOAD_NEEDS_SPACEPORT` | Das Schiff wartet mit Fracht an Bord, die ohne Raumhafen nicht landet |
 
 ## Pausengründe (T-290)
 
