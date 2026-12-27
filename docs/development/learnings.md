@@ -462,3 +462,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 341 | opus | dev | pitfall | Trade | 422-Antworten ohne Countdown (sonst Doppel-Submit); wartende Routen nicht je Tick neu suchen (TradeRouteDepartures); Demo-Heimat hat anfangs kein Wasser/Nahrung. |
 | 2026-12-27 | 341 | opus | dev | gap | Trade | Ticket schwieg zu Zielen unter 10 % Laderaum, fehlender Rueckfracht und Versorgern, die nicht alle passen. |
 | 2026-12-27 | 341 | opus | dev | fit | Trade | hard: Flugplanung, Altstaende, Zeitbudget |
+| 2026-12-27 | 341 | opus | qa | pitfall | Trade | TradeRouteLoadPlanner::hold() rechnet Restfracht als frei; load() klemmt still auf 0: immer 'Rest an Bord + Quelle voll' testen. |
+| 2026-12-27 | 341 | opus | qa | fit | Trade | hard: Planer/Prozessor/Cache |

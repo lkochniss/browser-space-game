@@ -82,13 +82,15 @@ Zwei eigene Planeten mit Raumhafen, ein Transportschiff; ein Altstand mit fester
 
 ## Status
 
-`In QA`
+`In Progress`
 
 ## Learnings
 
 - 2026-12-27 · dev · pitfall · 422-Antworten ohne Countdown (sonst Doppel-Submit); wartende Routen nicht je Tick neu suchen (TradeRouteDepartures); Demo-Heimat hat anfangs kein Wasser/Nahrung.
 - 2026-12-27 · dev · gap · Ticket schwieg zu Zielen unter 10 % Laderaum, fehlender Rueckfracht und Versorgern, die nicht alle passen.
 - 2026-12-27 · dev · fit · hard: Flugplanung, Altstaende, Zeitbudget
+- 2026-12-27 · qa · pitfall · TradeRouteLoadPlanner::hold() rechnet Restfracht als frei; load() klemmt still auf 0: immer 'Rest an Bord + Quelle voll' testen.
+- 2026-12-27 · qa · fit · hard: Planer/Prozessor/Cache
 
 ## Progress Log
 
@@ -101,3 +103,5 @@ Zwei eigene Planeten mit Raumhafen, ein Transportschiff; ein Altstand mit fester
 - 2026-12-27 19:55 · Ready → In Progress · delivery started
 - 2026-12-27 20:26 · PO: Auslegungen des Dev akzeptiert; Extremfall 10 pendelnde Kleinschiffe 16,8 s je 7 Tage akzeptiert, der Hintergrundlauf (044) macht lange Nachholen selten.
 - 2026-12-27 20:26 · In Progress → In QA
+- 2026-12-27 20:30 · REJECTED by qa (1/2) · Route pendelt endlos mit unentladbarer Restfracht, Kolonie verhungert, Seite zeigt 'Laeuft'
+- 2026-12-27 20:30 · In QA → In Progress · rework loop 1/2
