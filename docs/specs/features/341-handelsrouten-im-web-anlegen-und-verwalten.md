@@ -20,7 +20,7 @@ description: "Weder Web noch Konsole zeigen Handelsrouten; ohne Oberfläche kann
 
 ## Context
 
-<!-- fill: current state, read from docs/development/reference first; link the pages -->
+Keine Oberfläche ruft die Routen-Commands auf ([Handel](../../development/reference/trade.md)). Aus 312: `TradeRouteProcessor::waitingCause()` liefert den Wartegrund, die Oberfläche muss ihn zeigen. Aus 240: Einzelfahrt und Dauerroute unterscheiden.
 
 ## Decisions
 

@@ -387,3 +387,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 312 | sonnet | tester | pitfall | - | Neue gemappte Spalte braucht Eintrag in DemoSession (nachruestbar + Upgrade), sonst OutdatedSaveException; NOT NULL mit Default eigene Liste. |
 | 2026-12-27 | 312 | sonnet | tester | fit | - | right: fand Altstand-Fehler |
 | 2026-12-27 | 312 | sonnet | doc | fit | - | easy: trade.md und Wiki |
+| 2026-12-27 | 312 | sonnet | qa | pitfall | - | TradeRoute::resume() macht aus SINGLE_TRIP ACTIVE (240); Routen-UI (341) muss den Modus erhalten und waitingCause() anzeigen. |
+| 2026-12-27 | 312 | sonnet | qa | fit | - | right: Flag und Altstand geprueft |

@@ -45,11 +45,11 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt.
-- [ ] Nach Flugabbruch und Fortsetzen fliegt die Flotte zum Ziel der Etappe, die Fracht bleibt erhalten (Test).
-- [ ] Reicht der Vorrat nicht, wartet die Route ohne Verlust und ohne erneutes Pausieren (Test).
-- [ ] Liegt das Ziel außer Reichweite, wird das Fortsetzen mit deutschem Grund abgelehnt (Test).
-- [ ] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
+- [x] Zuerst ein Test, der ohne die Änderung fehlschlägt.
+- [x] Nach Flugabbruch und Fortsetzen fliegt die Flotte zum Ziel der Etappe, die Fracht bleibt erhalten (Test).
+- [x] Reicht der Vorrat nicht, wartet die Route ohne Verlust und ohne erneutes Pausieren (Test).
+- [x] Liegt das Ziel außer Reichweite, wird das Fortsetzen mit deutschem Grund abgelehnt (Test).
+- [x] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
 
 ## Manual Verification
 
@@ -73,7 +73,7 @@ Pausierte Route, Flotte an einem dritten eigenen Planeten
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -83,6 +83,8 @@ Pausierte Route, Flotte an einem dritten eigenen Planeten
 - 2026-12-27 · tester · pitfall · Neue gemappte Spalte braucht Eintrag in DemoSession (nachruestbar + Upgrade), sonst OutdatedSaveException; NOT NULL mit Default eigene Liste.
 - 2026-12-27 · tester · fit · right: fand Altstand-Fehler
 - 2026-12-27 · doc · fit · easy: trade.md und Wiki
+- 2026-12-27 · qa · pitfall · TradeRoute::resume() macht aus SINGLE_TRIP ACTIVE (240); Routen-UI (341) muss den Modus erhalten und waitingCause() anzeigen.
+- 2026-12-27 · qa · fit · right: Flag und Altstand geprueft
 
 ## Progress Log
 
@@ -91,3 +93,5 @@ Pausierte Route, Flotte an einem dritten eigenen Planeten
 - 2026-12-27 16:16 · base 278f8f4, branch wip/312
 - 2026-12-27 16:16 · Ready → In Progress · delivery started
 - 2026-12-27 16:29 · In Progress → In QA
+- 2026-12-27 16:33 · In QA → In Acceptance · QA pass: 1940 PHP, 42 JS
+- 2026-12-27 16:33 · In Acceptance → Done
