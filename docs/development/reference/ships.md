@@ -281,8 +281,9 @@ Siedlervorräte bleiben unberührt.
   an Bord (`InsufficientCargoException`, im Flug zählt `FleetSupplies::cargoAt()`)
 - **Vorrat bleibt:** Wasser, Nahrung und Sauerstoff, die die Transporter einer Flotte für die laufende Etappe und den Heimweg von einem
   nicht eigenen Ziel oder Liegeplatz über die Tanks hinaus brauchen, lassen sich nicht abwerfen (`CargoNeededForFlightException`,
-  `jettisonable()` nennt die Höchstmenge). Sonst flöge die Flotte ohne Vorrat oder säße fest (T-335). Spätere Etappen zählen nicht: am
-  Stopp auf einem eigenen Planeten wartet sie, bis er genug hat
+  `jettisonable()` nennt die Höchstmenge). Sonst flöge die Flotte ohne Vorrat oder säße fest (T-335). Spätere Etappen zählen
+  nicht. Am Stopp auf einem eigenen Planeten werden nur die Tanks gefüllt, nicht die Fracht: fehlt sie dann für die nächste Etappe, wartet
+  die Flotte, bis der Spieler von Hand nachlädt oder den Flug abbricht
 - Laufende Bergungen werden vorher abgerechnet (T-342), sonst füllte die Zeit davor den frei geworfenen Raum
 - `check()` prüft dasselbe nur lesend für die Rückfrage
 - Web: auf der Seite [Schiffe](demo.md#web-schiffe-und-flotten-t-315) Abschnitt „Fracht abwerfen“, je Rohstoff eine Menge (Vorgabe: alles).

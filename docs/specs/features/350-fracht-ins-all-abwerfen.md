@@ -74,6 +74,8 @@ Schiff mit Fracht; blockierte Route aus `TradeRouteFillTest`.
 
 - 2026-12-27 · dev · pitfall · Flugverbrauch wird erst bei Ankunft aus der Transportfracht gebucht (FleetSupplies): jede neue Art, Fracht zu entfernen, muss fliegende Flotten beachten.
 - 2026-12-27 · dev · fit · hard: Flugvorrat, Rueckweg, Bergung
+- 2026-12-27 · qa · aha · 360-px-Pruefung: Wrapper-HTML mit flex:none-iframes in public/ einer Scratch-Kopie, scrollWidth ausgeben; Kopie hat eigene demo.db.
+- 2026-12-27 · qa · fit · hard: Flugvorrat ueber viele Zustaende
 
 ## Progress Log
 

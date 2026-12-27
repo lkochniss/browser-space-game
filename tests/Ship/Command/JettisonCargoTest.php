@@ -9,6 +9,7 @@ use App\Common\Service\AdjustableClock;
 use App\Demo\Service\DemoSession;
 use App\Fleet\Command\CreateFleetCommand;
 use App\Fleet\Command\MoveFleetCommand;
+use App\Fleet\Service\FleetArrivalService;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
@@ -126,6 +127,28 @@ final class JettisonCargoTest extends IntegrationTestCase
         }
         $this->jettison($ship, ResourceType::WATER, $allowed);
         self::assertSame(100 - $allowed, $ship->getCargo()->getResource(ResourceType::WATER));
+    }
+
+    public function test_the_way_home_from_a_free_planet_stays_aboard(): void
+    {
+        $free = $this->planet(false);
+        $ship = $this->ship([[ResourceType::WATER, 100]]);
+        $this->fly($ship, $free);
+        self::getContainer()->get(AdjustableClock::class)->reset($ship->getFleet()->getArrivedAt());
+        self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets();
+        self::assertSame([true, $free], [$ship->getFleet()->isDocked(), $ship->getPlanet()]);
+        $ship->setSupplies(0, 500, 500);
+        $this->em->flush();
+        $onBoard = $ship->getCargo()->getResource(ResourceType::WATER);
+
+        try {
+            $this->jettison($ship, ResourceType::WATER, $onBoard);
+            self::fail('angenommen');
+        } catch (CargoNeededForFlightException $e) {
+            self::assertGreaterThan(0, $e->allowed);
+            self::assertLessThan($onBoard, $e->allowed);
+        }
+        self::assertSame($onBoard, $ship->getCargo()->getResource(ResourceType::WATER));
     }
 
     private function jettison(Ship $ship, ResourceType $type, int $amount): void

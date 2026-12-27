@@ -474,3 +474,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 341 | opus | qa | fit | Trade | hard: drei QA-Runden |
 | 2026-12-27 | 350 | sonnet | dev | pitfall | Ship | Flugverbrauch wird erst bei Ankunft aus der Transportfracht gebucht (FleetSupplies): jede neue Art, Fracht zu entfernen, muss fliegende Flotten beachten. |
 | 2026-12-27 | 350 | sonnet | dev | fit | Ship | hard: Flugvorrat, Rueckweg, Bergung |
+| 2026-12-27 | 350 | sonnet | qa | aha | Ship | 360-px-Pruefung: Wrapper-HTML mit flex:none-iframes in public/ einer Scratch-Kopie, scrollWidth ausgeben; Kopie hat eigene demo.db. |
+| 2026-12-27 | 350 | sonnet | qa | fit | Ship | hard: Flugvorrat ueber viele Zustaende |
