@@ -31,6 +31,10 @@ readonly class PlanetStatus
         public int $powerConsumed,
         /** Unter 1.0 läuft die Produktion gedrosselt. */
         public float $powerRatio,
+        /** T-271: Arbeiter, die alle Gebäude zusammen brauchen, ohne geschenkte Startgebäude. */
+        public int $workerDemand,
+        /** T-271: Unter 1.0 laufen Förderung und Verarbeitung gedrosselt, Versorger und Strom nicht. */
+        public float $workforceRatio,
         /** @var list<StorageStatus> je Lagerart */
         public array $storages,
         /** @var list<StorageLimitStatus> je Rohstoff */
@@ -43,5 +47,10 @@ readonly class PlanetStatus
     public function isPowerLow(): bool
     {
         return $this->powerRatio < 1.0;
+    }
+
+    public function isWorkforceLow(): bool
+    {
+        return $this->workforceRatio < 1.0;
     }
 }

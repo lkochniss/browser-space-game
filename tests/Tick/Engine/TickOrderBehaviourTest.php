@@ -42,6 +42,7 @@ final class TickOrderBehaviourTest extends IntegrationTestCase
     public function test_ore_mined_in_a_tick_is_refined_in_the_same_tick(): void
     {
         $planet = $this->planetWith(BuildingType::HUB, BuildingType::IRON_MINE, BuildingType::IRON_SMELTER);
+        $planet->getPopulation()->grow(100); // T-271: genug Arbeiter
         // Ohne Erz im Lager: nur Förderung aus diesem Tick kann Barren liefern.
         $planet->addResource(Resource::generateWithAmount(ResourceType::IRON_ORE, 0));
         $planet->addResource(Resource::generateWithAmount(ResourceType::COAL, 10));
@@ -67,6 +68,7 @@ final class TickOrderBehaviourTest extends IntegrationTestCase
         });
 
         $planet = $this->planetWith(BuildingType::HUB, BuildingType::RECYCLING_PLANT, BuildingType::IRON_SMELTER);
+        $planet->getPopulation()->grow(100); // T-271: genug Arbeiter
         $planet->addResource(Resource::generateWithAmount(ResourceType::DEBRIS_LOW, 2));
         $planet->addResource(Resource::generateWithAmount(ResourceType::IRON_ORE, 0));
         $planet->addResource(Resource::generateWithAmount(ResourceType::COAL, 10));

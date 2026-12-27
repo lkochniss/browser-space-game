@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Tick\Processor;
 
 use App\Building\Service\RecyclingTable;
+use App\Building\Service\Workforce;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Service\Randomizer;
 use App\Planet\Model\Planet;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Tick\Interface\TickProcessorInterface;
+use App\Tick\ValueObject\TickLength;
 use DateTimeImmutable;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
@@ -23,6 +25,7 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
  *  - Keine wirksame Recycling-Plant auf Planet → no-op
  *  - Keine Debris-Items auf Planet → no-op
  *
+ * Fehlen Arbeiter, sinkt die Menge anteilig (T-271).
  * Was nicht ins Lager passt, verfällt (T-213).
  *
  * Zufall ist via Randomizer-Service injizierbar (Tests nutzen Stub).
@@ -36,6 +39,7 @@ readonly class RecyclingProcessor implements TickProcessorInterface
         private RecyclingTable $table,
         private Randomizer $randomizer,
         private StockLedger $stock = new StockLedger(),
+        private Workforce $workforce = new Workforce(),
     ) {
     }
 
@@ -53,7 +57,10 @@ readonly class RecyclingProcessor implements TickProcessorInterface
         }
 
         $this->randomizer->useScope('recycling:' . $planet->getId());
-        $unitsBudget = $totalLevel * self::UNITS_PER_LEVEL;
+        $unitsBudget = TickLength::unitsInTick(
+            $totalLevel * self::UNITS_PER_LEVEL * $this->workforce->ratioOf($planet, $now),
+            $now,
+        );
 
         // Konsumiere Debris-Items in Reihenfolge LOW → MEDIUM → HIGH
         foreach ([ResourceType::DEBRIS_LOW, ResourceType::DEBRIS_MEDIUM, ResourceType::DEBRIS_HIGH] as $debrisType) {

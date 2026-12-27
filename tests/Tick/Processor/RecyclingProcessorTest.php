@@ -116,6 +116,7 @@ final class RecyclingProcessorTest extends TestCase
     private function makeRecyclingPlanetWithoutStock(): Planet
     {
         $planet = Planet::generatePlanet(PlanetId::generate());
+        $planet->getPopulation()->grow(100); // T-271: genug Arbeiter
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::RECYCLING_PLANT, 1));
 
         return $planet;
@@ -151,6 +152,7 @@ final class RecyclingProcessorTest extends TestCase
     private function makePlanet(int $debrisLow = 0, int $debrisMedium = 0, int $recyclingLevel = 0): Planet
     {
         $planet = Planet::generatePlanet(PlanetId::generate());
+        $planet->getPopulation()->grow(100); // T-271: genug Arbeiter
         if ($debrisLow > 0) {
             $planet->addResource(Resource::generateWithAmount(ResourceType::DEBRIS_LOW, $debrisLow));
         }

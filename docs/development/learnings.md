@@ -419,3 +419,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 280 | sonnet | doc | fit | - | easy: vier Edits |
 | 2026-12-27 | 280 | sonnet | qa | pitfall | - | Die Konsole hat eigene Meldungen als Literale in InteractiveDemoCommand; RefusalTextTest sieht sie nicht. |
 | 2026-12-27 | 280 | sonnet | qa | fit | - | right: Muster passt |
+| 2026-12-27 | 271 | opus | dev | pitfall | - | Planet::generatePlanet() hat 0 Einwohner: Fixtures mit Minen brauchen grow(); Faktor gehoert in TickLength::unitsInTick(), sonst stehen 1-Einheit-Anlagen still. |
+| 2026-12-27 | 271 | opus | dev | gap | - | WorldTickServiceTest::test_chance_depends_only_on_seed_and_tick einmal rot (zwei Zufalls-Seeds): moeglicherweise flaky. |
+| 2026-12-27 | 271 | opus | dev | fit | - | right: Grenzfaelle 0 Einwohner und Geschenke |

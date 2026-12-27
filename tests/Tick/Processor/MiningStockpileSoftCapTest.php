@@ -70,6 +70,7 @@ final class MiningStockpileSoftCapTest extends TestCase
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::IRON_MINE, 1));
         // T-065 Power: HUB L100 produziert 2550 — deckt WAREHOUSE L1000 (1000 consumption)
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::HUB, 100));
+        $planet->getPopulation()->grow(100_000); // T-271: genug Arbeiter
 
         return $planet;
     }

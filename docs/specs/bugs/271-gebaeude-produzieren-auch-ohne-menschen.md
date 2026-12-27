@@ -39,6 +39,14 @@ Fehlen Arbeiter, sinken Förderung und Verarbeitung anteilig. Versorger (Wasser,
 
 Quote = min(1, Bevölkerung gesamt / Arbeiterbedarf aller Gebäude des Planeten). Damit erholt sich die Förderung von selbst, sobald die Bevölkerung wieder wächst. Verworfen: über `assigned`, weil Hunger es senkt und Wachstum es nie zurückbringt.
 
+### Geschenkte Startgebäude zählen nicht (PO, 2026-12-27)
+
+Hauptquartier und Start-Mine (5 Stufen) haben nie jemanden gebunden und zählen nicht zum Arbeiterbedarf. Eine gesunde Heimat bleibt so immer bei 100 %, die Quote bestraft nur verlorene Einwohner. In Spielständen ohne `paidLevels` gelten nur diese Geschenke als unbezahlt. Ganz ohne Einwohner stehen auch sie still (Ergänzung Dev, vom PO bestätigt, 2026-12-27). Verworfen: alle Gebäude zählen, weil die Heimat dann schon mit dem ersten Labor auf 83 % fiele.
+
+### Recycling (PO, 2026-12-27)
+
+Recycling zählt als Verarbeitung und sinkt mit der Quote.
+
 ### Dev-Modell (2026-12-27)
 
 opus: greift in mehrere Produktionswege und Vorschauen
@@ -80,6 +88,12 @@ Kolonie mit Minen, deren Bevölkerung unter dem Bedarf liegt
 ## Status
 
 `In Progress`
+
+## Learnings
+
+- 2026-12-27 · dev · pitfall · Planet::generatePlanet() hat 0 Einwohner: Fixtures mit Minen brauchen grow(); Faktor gehoert in TickLength::unitsInTick(), sonst stehen 1-Einheit-Anlagen still.
+- 2026-12-27 · dev · gap · WorldTickServiceTest::test_chance_depends_only_on_seed_and_tick einmal rot (zwei Zufalls-Seeds): moeglicherweise flaky.
+- 2026-12-27 · dev · fit · right: Grenzfaelle 0 Einwohner und Geschenke
 
 ## Progress Log
 

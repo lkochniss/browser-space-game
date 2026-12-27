@@ -20,6 +20,9 @@
             <dt class="text-sm text-muted">Bevölkerung</dt>
             <dd><span data-population-total>{{ planet.populationTotal }}</span>/<span data-population-cap>{{ planet.populationCap }}</span></dd>
             <dd class="text-sm text-muted">gebunden: <span data-population-assigned>{{ planet.populationAssigned }}</span></dd>
+            {% if planet.workforceLow %}
+                <dd class="text-sm text-warning" data-workforce-low>Arbeitermangel: Förderung und Verarbeitung bei {{ (planet.workforceRatio * 100)|round(6)|round(0, 'floor') }} %{% if planet.workerDemand > 0 %} ({{ planet.populationTotal }} von {{ planet.workerDemand }} Arbeitern){% endif %}</dd>
+            {% endif %}
         </div>
         <div>
             <dt class="text-sm text-muted">Strom (erzeugt/Bedarf)</dt>

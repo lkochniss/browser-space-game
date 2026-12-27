@@ -113,6 +113,32 @@ final class PerTickColumnTest extends WebTestCase
         self::assertNotSame('0', $first[1]['iron_ore']);
     }
 
+    /** T-271: Der Prozentwert steht nur bei Mangel da, und die Vorschau rechnet mit ihm. */
+    public function test_a_labour_shortage_shows_the_percentage_and_halves_the_preview(): void
+    {
+        $planet = $this->planet();
+        $planet->setStorageLimitPercent(ResourceType::IRON_ORE, 100);
+        $planet->getResource(ResourceType::IRON_ORE)->setAmount(0);
+        $this->addBuilding($planet, BuildingType::HUB, 10);
+        $this->save();
+        $crawler = $this->client->request('GET', '/');
+        self::assertCount(0, $crawler->filter('[data-workforce-low]'));
+
+        // Bedarf: Eisenmine 5, Kohlemine 95. Die geschenkten Startgebäude zählen nicht. Da sind die 50 vom Start.
+        $this->addBuilding($this->planet(), BuildingType::IRON_MINE, 1);
+        $this->addBuilding($this->planet(), BuildingType::COAL_MINE, 19);
+        $playerId = $this->save();
+        $this->client->request('GET', '/');
+        self::assertSelectorTextSame(
+            '[data-workforce-low]',
+            'Arbeitermangel: Förderung und Verarbeitung bei 50 % (50 von 100 Arbeitern)',
+        );
+        self::assertSame('+45', $this->column('[data-per-tick]')['iron_ore']);
+
+        self::getContainer()->get(TimeAdvanceService::class)->advance($playerId, 900);
+        self::assertSame(45, $this->planet()->getResourceAmount(ResourceType::IRON_ORE));
+    }
+
     private function planet(): Planet
     {
         return self::getContainer()->get(DemoSession::class)->getOrCreatePlayer()->getPlanets()->first();

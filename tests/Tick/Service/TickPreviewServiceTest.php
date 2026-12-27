@@ -313,10 +313,11 @@ final class TickPreviewServiceTest extends IntegrationTestCase
         $this->save();
     }
 
-    /** Mine, Kohlemine, Hütte, drei Versorger, genug Strom; Bevölkerung vom Spielstart. */
+    /** Mine, Kohlemine, Hütte, drei Versorger, genug Strom und Arbeiter. */
     private function buildEconomy(Planet $planet): void
     {
         $this->addBuilding($planet, BuildingType::HUB, 10);
+        $planet->getPopulation()->grow(100); // T-271: genug Arbeiter
         $this->addBuilding($planet, BuildingType::IRON_MINE, 3);
         $this->addBuilding($planet, BuildingType::COAL_MINE, 1);
         $this->addBuilding($planet, BuildingType::IRON_SMELTER, 1);

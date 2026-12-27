@@ -58,6 +58,22 @@ final class StorageHintConsoleTest extends IntegrationTestCase
         self::assertMatchesRegularExpression('/generic \([^)]*\) \[colony_ship/u', $output);
     }
 
+    /** T-271 */
+    public function test_the_status_shows_the_percentage_only_when_workers_are_missing(): void
+    {
+        self::assertStringNotContainsString('WORKERS LOW', $this->play(['Status', 'Quit']));
+
+        // Bedarf: 20 neue Minen zu 5, die geschenkten Startgebäude zählen nicht. Da sind die 50 vom Start.
+        for ($i = 0; $i < 20; ++$i) {
+            $this->addReady(BuildingType::IRON_MINE);
+        }
+
+        self::assertStringContainsString(
+            '[WORKERS LOW: 50 of 100, mining and refining at 50%]',
+            $this->play(['Status', 'Quit']),
+        );
+    }
+
     public function test_the_ship_menu_shows_the_colony_ship_price_of_150_iron_bars(): void
     {
         $this->addReady(BuildingType::SHIPYARD);

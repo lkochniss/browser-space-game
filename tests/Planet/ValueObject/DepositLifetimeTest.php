@@ -114,6 +114,7 @@ final class DepositLifetimeTest extends TestCase
         $planet = Planet::generatePlanet(PlanetId::generate(), PlanetType::TERRAN, PlanetSize::MEDIUM);
         (new Player(PlayerId::generate()))->claimPlanet($planet);
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::HUB, 1000));
+        $planet->getPopulation()->grow(1_000); // T-271: genug Arbeiter
         $planet->addBuilding(new Building(BuildingId::generate(), $mine, $level));
         $planet->addResource(Resource::generateEmptyResource($resource));
         $deposit = ResourceDeposit::generateDepositWithAmount($resource, $amount);

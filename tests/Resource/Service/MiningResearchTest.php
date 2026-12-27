@@ -242,6 +242,7 @@ final class MiningResearchTest extends IntegrationTestCase
         $planet = Planet::generatePlanet(PlanetId::generate(), PlanetType::TERRAN, PlanetSize::MEDIUM);
         $this->player()->claimPlanet($planet);
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::HUB, 1000));
+        $planet->getPopulation()->grow(100_000); // T-271: genug Arbeiter
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::DEPOT, 1000));
         $planet->addBuilding(new Building(BuildingId::generate(), $type, 1));
         $recipe = (new RefinementConfig())->getRecipeForBuilding($type);
@@ -298,6 +299,7 @@ final class MiningResearchTest extends IntegrationTestCase
             static fn (BuildingType $type): bool => (new ResourceBuildingMap())->canProduce($type, $ore),
         ))[0];
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::HUB, 1000));
+        $planet->getPopulation()->grow(100_000); // T-271: genug Arbeiter
         $planet->addBuilding(new Building(BuildingId::generate(), $mine, $level));
         $planet->addDeposit(ResourceDeposit::generateDepositWithAmount($ore, $deposit));
         $this->em->persist($planet);

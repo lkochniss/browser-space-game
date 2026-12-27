@@ -168,7 +168,7 @@ final class StockBookingE2ETest extends IntegrationTestCase
     public function test_recycling_on_a_full_planet_only_fills_the_room_the_debris_leaves(): void
     {
         // Mit dem Minimum-Zufall wird jeder DEBRIS_LOW zu 5 Eisenerz (10 m³).
-        $colonyId = $this->colony(0);
+        $colonyId = $this->colony(50);
         $colony = $this->planet($colonyId);
         $plant = Building::createNewBuilding(BuildingType::RECYCLING_PLANT);
         $plant->setFinishedAt(new DateTimeImmutable('2030-01-01 00:00:00'));

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\GameState\Service;
 
 use App\Building\Service\BuildQueueCapCalculator;
+use App\Building\Service\Workforce;
 use App\Common\Interface\ClockInterface;
 use App\GameState\ValueObject\BuildingStatus;
 use App\GameState\ValueObject\DepotJobStatus;
@@ -37,6 +38,7 @@ readonly class PlayerStatusService
         private ClockInterface $clock,
         private SupplyForecastService $supplyForecast,
         private TickPreviewService $tickPreview,
+        private Workforce $workforce,
     ) {
     }
 
@@ -106,6 +108,8 @@ readonly class PlayerStatusService
             powerProduced: $planet->getPowerProduced($now),
             powerConsumed: $planet->getPowerConsumed($now),
             powerRatio: $planet->getPowerThrottleRatio($now),
+            workerDemand: $this->workforce->demandOf($planet, $now),
+            workforceRatio: $this->workforce->ratioOf($planet, $now),
             storages: array_map(
                 fn (StorageKind $kind): StorageStatus => new StorageStatus(
                     $kind,

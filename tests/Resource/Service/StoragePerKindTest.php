@@ -190,6 +190,7 @@ final class StoragePerKindTest extends TestCase
     {
         $planet = Planet::generatePlanet(PlanetId::generate());
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::HUB, 1000));
+        $planet->getPopulation()->grow(1_000); // T-271: genug Arbeiter
         foreach ($types as $type) {
             $planet->addBuilding(new Building(BuildingId::generate(), $type, 1));
         }

@@ -90,6 +90,8 @@ final class PowerThrottleProductionTest extends TestCase
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::HUB, 1));
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::SHIPYARD, 9));
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::IRON_SMELTER, 3));
+        $planet->getPopulation()->setCap(1_000);
+        $planet->getPopulation()->grow(1_000); // T-271: genug Arbeiter
         $planet->addResource(Resource::generateWithAmount(ResourceType::IRON_ORE, 100));
         $planet->addResource(Resource::generateWithAmount(ResourceType::COAL, 100));
         $planet->addResource(Resource::generateEmptyResource(ResourceType::IRON_BAR));
@@ -176,6 +178,8 @@ final class PowerThrottleProductionTest extends TestCase
         if ($extraConsumer !== null && $extraConsumerLevel > 0) {
             $planet->addBuilding(new Building(BuildingId::generate(), $extraConsumer, $extraConsumerLevel));
         }
+        $planet->getPopulation()->setCap(1_000);
+        $planet->getPopulation()->grow(1_000); // T-271: genug Arbeiter, hier bremst nur der Strom
 
         return $planet;
     }

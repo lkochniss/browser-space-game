@@ -6,6 +6,7 @@ namespace App\Tick\Processor;
 
 use App\Building\Service\ResourceBuildingMap;
 use App\Building\Service\ResourceProductionHelper;
+use App\Building\Service\Workforce;
 use App\Common\Service\SoftCapConfig;
 use App\Planet\Model\Planet;
 use App\Resource\Service\MiningResearch;
@@ -13,6 +14,7 @@ use App\Resource\Service\ResourceProductionConfig;
 use App\Resource\Service\StockLedger;
 use App\Tick\Interface\TickProcessorInterface;
 use App\Tick\Policy\BasicResourceExtractionPolicy;
+use App\Tick\ValueObject\TickLength;
 use DateTimeImmutable;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
@@ -27,6 +29,7 @@ readonly class ResourceProductionProcessor implements TickProcessorInterface
         private MiningResearch $miningResearch,
         private SoftCapConfig $softCap = new SoftCapConfig(),
         private StockLedger $stock = new StockLedger(),
+        private Workforce $workforce = new Workforce(),
     ) {
     }
 
@@ -35,6 +38,11 @@ readonly class ResourceProductionProcessor implements TickProcessorInterface
         // T-065 Power-Throttle: bei Unter-Versorgung drosselt Mining proportional.
         $powerThrottle = $planet->getPowerThrottleRatio($now);
         if ($powerThrottle <= 0.0) {
+            return;
+        }
+
+        $workforceRatio = $this->workforce->ratioOf($planet, $now);
+        if ($workforceRatio <= 0.0) {
             return;
         }
 
@@ -68,7 +76,9 @@ readonly class ResourceProductionProcessor implements TickProcessorInterface
             }
 
             // Gerundet, sonst wird aus genau 22 durch den Gleitkommafehler 21.
-            $extracted = (int) min(round($desired, 6), $deposit->getAmount());
+            $fullyStaffed = (int) round($desired, 6);
+            // T-271: Reste verteilen sich auf die Ticks, sonst stünden schwache Minen bei jedem Mangel still.
+            $extracted = min(TickLength::unitsInTick($fullyStaffed * $workforceRatio, $now), $deposit->getAmount());
 
             if ($extracted <= 0) {
                 continue;

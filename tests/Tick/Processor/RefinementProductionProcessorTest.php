@@ -192,6 +192,7 @@ final class RefinementProductionProcessorTest extends TestCase
 
         // T-065 Power: HUB L1000 deckt Refinery-Consumption ab.
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::HUB, 1000));
+        $planet->getPopulation()->grow(1_000); // T-271: genug Arbeiter
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::IRON_SMELTER, $smelterLevel));
 
         return $planet;

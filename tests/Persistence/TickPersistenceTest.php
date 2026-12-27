@@ -37,6 +37,7 @@ final class TickPersistenceTest extends IntegrationTestCase
         $planet = Planet::generatePlanet(PlanetId::generate());
         $player->claimPlanet($planet);
         $planet->addBuilding(Building::createNewBuilding(BuildingType::IRON_MINE));
+        $planet->getPopulation()->grow(50); // T-271: genug Arbeiter
         // T-065 Power: HUB deckt Mine-Consumption
         $planet->addBuilding(Building::createNewBuilding(BuildingType::HUB));
         $planet->addResource(Resource::generateEmptyResource(ResourceType::IRON_ORE));
@@ -67,6 +68,7 @@ final class TickPersistenceTest extends IntegrationTestCase
         $planet = Planet::generatePlanet(PlanetId::generate());
         $player->claimPlanet($planet);
         $planet->addBuilding(Building::createNewBuilding(BuildingType::IRON_MINE));
+        $planet->getPopulation()->grow(50); // T-271: genug Arbeiter
         // T-065 Power: HUB deckt Mine-Consumption
         $planet->addBuilding(Building::createNewBuilding(BuildingType::HUB));
         $planet->addResource(Resource::generateEmptyResource(ResourceType::IRON_ORE));
@@ -128,6 +130,7 @@ final class TickPersistenceTest extends IntegrationTestCase
         $planet = Planet::generatePlanet(PlanetId::generate());
         $player->claimPlanet($planet);
         $planet->addBuilding(\App\Building\Model\Building::createNewBuilding(\App\Building\ValueObject\BuildingType::IRON_SMELTER));
+        $planet->getPopulation()->grow(50); // T-271: genug Arbeiter
         // T-065 Power: HUB deckt Smelter-Consumption
         $planet->addBuilding(\App\Building\Model\Building::createNewBuilding(\App\Building\ValueObject\BuildingType::HUB));
         $planet->addResource(Resource::generateWithAmount(ResourceType::IRON_ORE, 100));

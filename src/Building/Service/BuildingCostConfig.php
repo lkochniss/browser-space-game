@@ -347,4 +347,14 @@ class BuildingCostConfig
             populationCost: $base->populationCost,
         );
     }
+
+    /** T-271: Arbeiter, die alle Stufen bis zu dieser zusammen binden. */
+    public function getWorkers(BuildingType $type, int $level): int
+    {
+        if ($level <= 0) {
+            return 0;
+        }
+
+        return $this->getCost($type)->populationCost + ($level - 1) * $this->getCost($type, 1)->populationCost;
+    }
 }

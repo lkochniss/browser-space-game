@@ -206,6 +206,7 @@ final class ResourceProductionProcessorTest extends TestCase
 
         // T-065 Power: HUB L1000 → 25050 produced, deckt jeden Test-Setup.
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::HUB, 1000));
+        $planet->getPopulation()->grow(1_000); // T-271: genug Arbeiter
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::IRON_MINE, $buildingLevel));
         $planet->addResource(Resource::generateEmptyResource(ResourceType::IRON_ORE));
         $planet->addDeposit(ResourceDeposit::generateDepositWithAmount(ResourceType::IRON_ORE, $depositAmount));
@@ -225,6 +226,7 @@ final class ResourceProductionProcessorTest extends TestCase
 
         // T-065 Power: HUB L1000 → 25050 produced.
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::HUB, 1000));
+        $planet->getPopulation()->grow(1_000); // T-271: genug Arbeiter
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::IRON_MINE, $buildingLevel));
         $planet->addResource(Resource::generateEmptyResource(ResourceType::IRON_ORE));
         $planet->addDeposit(ResourceDeposit::generateDepositWithAmount(ResourceType::IRON_ORE, $depositAmount));

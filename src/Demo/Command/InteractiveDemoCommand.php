@@ -102,6 +102,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Process\Process;
 use Throwable;
 use App\Common\Service\DiscardChanges;
+use App\Common\ValueObject\Rounding;
 use DomainException;
 use App\Research\Exception\ResearchLabMissingException;
 use App\Probe\Exception\MissingProbeLabException;
@@ -463,6 +464,13 @@ class InteractiveDemoCommand extends Command
                 $planet->systemName ?? '<no-system>',
             ));
             $io->text(sprintf('  Pop: %d/%d (assigned %d)', $planet->populationTotal, $planet->populationCap, $planet->populationAssigned));
+            if ($planet->isWorkforceLow()) {
+                $io->text(sprintf(
+                    '  <fg=red>[WORKERS LOW: %smining and refining at %d%%]</>',
+                    $planet->workerDemand > 0 ? sprintf('%d of %d, ', $planet->populationTotal, $planet->workerDemand) : '',
+                    (int) Rounding::floor($planet->workforceRatio * 100),
+                ));
+            }
 
             if ($planet->resources !== []) {
                 $resourceLines = [];

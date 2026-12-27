@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tick\Processor;
 
+use App\Building\Service\Workforce;
 use App\Common\ValueObject\Rounding;
 use App\Planet\Model\Planet;
 use App\Resource\Service\MiningResearch;
@@ -30,7 +31,8 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
  * `ResourceProductionProcessor` produziert wurde und damit verfügbar sein soll.
  *
  * T-302: Fördertechnik erhöht den Durchsatz, der Einsatz wächst im Rezeptverhältnis mit. Der Rest hinter dem
- * Komma verteilt sich auf die Ticks (`unitsInTick()`), sonst hätten Anlagen mit 1 Einheit je Tick nichts davon.
+ * Komma verteilt sich auf die Ticks (`TickLength::unitsInTick()`), sonst hätten Anlagen mit 1 Einheit je Tick
+ * nichts davon. T-271: Die Arbeiterquote geht in dieselbe Rechnung, sonst ständen sie bei jedem Mangel still.
  */
 #[AsTaggedItem(priority: 40)]
 readonly class RefinementProductionProcessor implements TickProcessorInterface
@@ -39,6 +41,7 @@ readonly class RefinementProductionProcessor implements TickProcessorInterface
         private RefinementConfig $config,
         private StockLedger $stock = new StockLedger(),
         private ?MiningResearch $research = null,
+        private Workforce $workforce = new Workforce(),
     ) {
     }
 
@@ -51,6 +54,11 @@ readonly class RefinementProductionProcessor implements TickProcessorInterface
         // T-065 Power-Throttle: bei Unter-Versorgung drosselt Refinement proportional.
         $powerThrottle = $planet->getPowerThrottleRatio($now);
         if ($powerThrottle <= 0.0) {
+            return;
+        }
+
+        $workforceRatio = $this->workforce->ratioOf($planet, $now);
+        if ($workforceRatio <= 0.0) {
             return;
         }
 
@@ -70,7 +78,7 @@ readonly class RefinementProductionProcessor implements TickProcessorInterface
             }
 
             $throughput ??= $this->research?->multiplierOf($planet->getPlayer()) ?? 1.0;
-            $desiredOutput = $this->unitsInTick($desiredOutput * $throughput, $now);
+            $desiredOutput = TickLength::unitsInTick($desiredOutput * $throughput * $workforceRatio, $now);
 
             $maxByInputs = $this->maxOutputByAvailableInputs($planet, $recipe, $refinedSnapshot);
 
@@ -84,21 +92,6 @@ readonly class RefinementProductionProcessor implements TickProcessorInterface
             $refined = $this->stock->refine($planet, $recipe, $actualOutput, $now);
             $this->lowerSnapshot($recipe, $refined, $refinedSnapshot);
         }
-    }
-
-    /**
-     * T-302: Ganze Einheiten dieses Ticks. Über viele Ticks ergibt sich genau der Durchsatz, ohne gespeicherten
-     * Rest: gezählt wird nach der Tick-Nummer seit 1970. Ohne Spielzeit abgerundet.
-     */
-    private function unitsInTick(float $perTick, ?DateTimeImmutable $now): int
-    {
-        if ($now === null) {
-            return (int) floor(round($perTick, 6));
-        }
-        $millionths = (int) round($perTick * 1_000_000);
-        $tick = intdiv($now->getTimestamp(), TickLength::SECONDS);
-
-        return intdiv($millionths * ($tick + 1), 1_000_000) - intdiv($millionths * $tick, 1_000_000);
     }
 
     /**

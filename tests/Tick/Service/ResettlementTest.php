@@ -74,6 +74,9 @@ final class ResettlementTest extends IntegrationTestCase
         self::assertSame(50, $this->home()->getPopulation()->getTotal());
         self::assertSame([self::EMERGENCY, self::EMERGENCY], $this->waterAndFood());
 
+        // T-271: Ohne Einwohner förderte die Mine nichts, das Eisen kommt erst mit den Siedlern.
+        self::assertSame(0, $this->home()->getResourceAmount(ResourceType::IRON_ORE));
+        $this->ticks(4);
         $bus = self::getContainer()->get(CommandBusInterface::class);
         foreach ([BuildingType::WATER_RECLAIMER, BuildingType::AGRI_DOME, BuildingType::ATMOSPHERIC_PROCESSOR] as $type) {
             $bus->dispatch(new BuildBuildingCommand($this->homeId, $type));
