@@ -48,13 +48,13 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Jeder Planetentyp fördert Wasser, Nahrung und Sauerstoff mit den Faktoren aus Decisions (Test je Typ).
-- [ ] Auf Eis, Vulkan, Karg, Gasriese und Wüste verbrauchen 100 Einwohner 10 Sauerstoff je Tick, auf Erdähnlich und Ozean keinen (Test).
-- [ ] Die Kolonisation eines lebensfeindlichen Planeten verlangt und überträgt Sauerstoff für 192 Ticks (Test).
-- [ ] Ein bestehender Spielstand bekommt den Sauerstoff genau einmal (Test).
-- [ ] Web zeigt beim Versorger-Gebäude den Faktor des Planeten und warnt bei Sauerstoffmangel wie bei Wasser (Test).
-- [ ] Ein Spiellauf zeigt je Typ: eine neue Kolonie mit eigenen Versorgern stirbt nicht aus; Ergebnis in `playthroughs.md`.
-- [ ] Volle Suite grün; Referenz und Spielerwiki beschreiben den Stand.
+- [x] Jeder Planetentyp fördert Wasser, Nahrung und Sauerstoff mit den Faktoren aus Decisions (Test je Typ).
+- [x] Auf Eis, Vulkan, Karg, Gasriese und Wüste verbrauchen 100 Einwohner 10 Sauerstoff je Tick, auf Erdähnlich und Ozean keinen (Test).
+- [x] Die Kolonisation eines lebensfeindlichen Planeten verlangt und überträgt Sauerstoff für 192 Ticks (Test).
+- [x] Ein bestehender Spielstand bekommt den Sauerstoff genau einmal (Test).
+- [x] Web zeigt beim Versorger-Gebäude den Faktor des Planeten und warnt bei Sauerstoffmangel wie bei Wasser (Test).
+- [x] Ein Spiellauf zeigt je Typ: eine neue Kolonie mit eigenen Versorgern stirbt nicht aus; Ergebnis in `playthroughs.md`.
+- [x] Volle Suite grün; Referenz und Spielerwiki beschreiben den Stand.
 
 ## Manual Verification
 
@@ -78,7 +78,7 @@ Ein Planet je Typ; ein Altstand mit lebensfeindlicher Kolonie.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -96,3 +96,5 @@ Ein Planet je Typ; ein Altstand mit lebensfeindlicher Kolonie.
 - 2026-12-27 22:02 · Ready → In Progress · delivery started
 - 2026-12-27 22:38 · PO: 100 Eisen fuer den Atmosphaerenprozessor akzeptiert; Gruendungsvorrat bleibt bei Limit-100-Formel; Galaxie 2/4 (A/C ohne S4, mit Transporter loesbar) ist gewollter Handelsdruck, kommt in den Nachtbericht; kuerzere 2-Tage-Spanne auf feindlichen Typen ebenso.
 - 2026-12-27 22:38 · In Progress → In QA
+- 2026-12-27 22:45 · In QA → In Acceptance · QA pass: 2346 PHP, 42 JS
+- 2026-12-27 22:45 · In Acceptance → Done
