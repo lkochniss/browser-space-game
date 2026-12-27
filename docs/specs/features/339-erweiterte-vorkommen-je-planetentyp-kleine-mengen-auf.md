@@ -83,6 +83,9 @@ Je ein Planet pro Typ; ein Altstand ohne die neuen Vorkommen.
 
 - 2026-12-27 · dev · pitfall · Neue Vorkommen ziehen Zufalls-IDs: Playthrough-Seeds ergeben andere Galaxien; Terran ist Fixture-Default, neue Vorkommen aendern Lagergrenzen in fremden Tests.
 - 2026-12-27 · dev · fit · right: Lager, Altstaende, Kostenkette
+- 2026-12-27 · tester · pitfall · HoppingPlayer: reserve() kann den Ueberlebensbau am Stopp sperren, launch() rechnet Eskort-Tanks nicht: 'nie S3' ist kein Beweis fuer eine Sackgasse.
+- 2026-12-27 · tester · fit · right: Playthrough nachgespielt
+- 2026-12-27 · doc · fit · right: viele Seiten
 
 ## Progress Log
 

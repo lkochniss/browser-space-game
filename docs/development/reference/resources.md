@@ -46,8 +46,7 @@ description: "Ist-Stand: Resources"
 | `DEBRIS_MEDIUM` | debris_medium | DEBRIS | Salvage von DebrisField (T-021) | — | — | — |
 | `DEBRIS_HIGH` | debris_high | DEBRIS | Salvage von DebrisField (T-021) | — | — | — |
 
-**Bekannte Lücke:** Kein Planetentyp erzeugt Deposits für `PLASTIC_RESIN` und `TRITIUM_ORE`.
-Ihre Minen lassen sich bauen, produzieren aber nie. Beide Rohstoffe kommen nur aus zufälligen Asteroidenfeldern.
+**Vorkommen je Planetentyp (T-339):** Kunstharz (`PLASTIC_RESIN`) liegt auf Ozeanwelten, Tritium (`TRITIUM_ORE`) auf Eis- und Vulkanwelten, jeweils als normales Vorkommen. Erdähnliche Planeten haben kleine Vorkommen an Aluminium, Titan und Uran, aber kein Kunstharz und Tritium. Asteroidenfelder bleiben eine weitere Quelle.
 Der Start-Planet hat Eisen-, Kohle-, Kupfer-, Silizium-, Aluminium-, Titan- und Uran-Deposits, siehe [player.md](player.md#startausstattung).
 
 ## Mining-Mechanik (T-002)
@@ -147,6 +146,21 @@ Die Base-Cap-Spalte je Kategorie oben ist seit T-177 ohne Wirkung. `app:debug:re
 **Grenzen auf dem Heimatplaneten (T-318):** Eisenerz ist ab dem Claim auf 35 % gesetzt (923 Einheiten), alle übrigen Erze behalten
 ihre 16 %. Die Summe der Grenzen liegt damit über 100 %: Das Schüttgutlager lässt sich überbuchen, weil jede Mine nur bis zu ihrer
 eigenen Grenze fördert. Die Standard-Grenzen der anderen Erze sind unverändert. Details: [Grenze je Rohstoff](buildings.md#grenze-je-rohstoff).
+
+**Erdähnliche Planeten (T-339):** Aluminium, Titan und Uran haben je 16 % fest, Eisen und Kohle bleiben bei 25 %.
+
+## Verwendung ausgewählter Erzeugnisse (T-339)
+
+| Rohstoff | Abnehmer | Menge je Bau |
+|----------|----------|--------------|
+| `TITANIUM_BAR` | Forschung `ftl_warp` (Stufe 1) | 50 |
+| `TITANIUM_BAR` | Forschung `ftl_jumpdrive` (Stufe 1) | 200 |
+| `TITANIUM_BAR` | `TRANSPORT_LARGE` (Heavy-Hauler) | 25 |
+| `SHIELD_MODULE` | Gebäude `PLANETARY_SHIELD` | 20 |
+| `SHIELD_MODULE` | Combat-Klasse Battleship Mk I | 100 |
+| `SHIELD_MODULE` | Combat-Klasse Carrier Mk I | 80 |
+
+Details: [research.md](research.md#antriebs-tree-t-026), [ships.md](ships.md), [buildings.md](buildings.md).
 
 ## Volume-System (T-180 Foundation)
 

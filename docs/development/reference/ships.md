@@ -25,6 +25,8 @@ Kolonieschiff (`COLONY_SHIP`, T-321): 150 `IRON_BAR`, 50 Pop, 3600 s (60 min) Ba
 Kleiner Transporter (`TRANSPORT_SMALL`, T-329): 80 `IRON_BAR`, 15 Pop, 1800 s (30 min) Bauzeit, 200 m³ Laderaum, Tank 96.
 Er ist damit günstiger und größer als vorher (150 Barren, 100 m³, 48 Ticks).
 
+Großer Transporter (`TRANSPORT_LARGE`, T-339): 1000 `IRON_BAR`, 200 `ALUMINUM_ORE`, 25 `TITANIUM_BAR` (vorher 50 Titanerz), 100 Pop, 7200 s (120 min) Bauzeit.
+
 ## Bauprozess (T-012)
 
 `BuildShipCommand(planetId, shipType, shipClass=null)` → `BuildShipCommandService`:
@@ -50,8 +52,8 @@ Spezial-Schiffe abbildet) — Combat-Schiffe haben `ShipType::GENERIC` und
 | Frigate | 1000 | 200 | 300 | 30 | 6 | 500 Steel + 200 IB |
 | Destroyer | 2500 | 400 | 800 | 60 | 12 | 1500 Steel + 500 IB + 50 Chip |
 | Cruiser | 5000 | 800 | 1500 | 120 | 36 | 4000 Steel + 1500 IB + 200 Chip + 50 Composite |
-| Battleship | 12000 | 1500 | 3000 | 250 | 72 | 10000 Steel + 3000 IB + 500 Chip + 200 Composite + 50 Hull-Plate |
-| Carrier | 8000 | 1800 | 1800 | 180 | 60 | 7000 Steel + 2500 IB + 400 Chip + 150 Composite + 30 Hull-Plate |
+| Battleship | 12000 | 1500 | 3000 | 250 | 72 | 10000 Steel + 3000 IB + 500 Chip + 200 Composite + 50 Hull-Plate + 100 Schildmodul (T-339) |
+| Carrier | 8000 | 1800 | 1800 | 180 | 60 | 7000 Steel + 2500 IB + 400 Chip + 150 Composite + 30 Hull-Plate + 80 Schildmodul (T-339) |
 
 Mk II = Mk I × 1.5 Stats × 3× Cost. Mk III = Mk II × 1.5 × 3 → Mk III ≈ 2.25×
 Stats / 9× Cost vs. Mk I.

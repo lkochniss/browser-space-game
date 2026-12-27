@@ -27,12 +27,12 @@ Planet (Entity)
 
 | Type | W-Verbrauch | F-Verbrauch | Vorkommen |
 |------|-------------|-------------|-----------|
-| `TERRAN` | 1.0× | 1.0× | IRON_ORE, COAL |
+| `TERRAN` | 1.0× | 1.0× | IRON_ORE, COAL; klein (⅒): ALUMINUM_ORE, TITANIUM_ORE, URANIUM_ORE |
 | `BARREN` | 1.0× | 1.5× | IRON_ORE, COPPER_ORE |
-| `ICE` | 0.5× | 1.2× | SILICON |
+| `ICE` | 0.5× | 1.2× | SILICON, TRITIUM_ORE |
 | `GAS_GIANT` | 1.0× | 1.0× | (keine festen Deposits) |
-| `OCEAN` | 0.5× | 1.0× | ALUMINUM_ORE |
-| `VOLCANIC` | 1.3× | 1.2× | URANIUM_ORE, IRON_ORE |
+| `OCEAN` | 0.5× | 1.0× | ALUMINUM_ORE, PLASTIC_RESIN |
+| `VOLCANIC` | 1.3× | 1.2× | URANIUM_ORE, IRON_ORE, TRITIUM_ORE |
 | `DESERT` | 1.5× | 1.5× | SILICON, TITANIUM_ORE |
 
 `PlanetType::getConsumptionMultiplier(ResourceType)` → multipliziert in `PopulationConsumptionProcessor`.
@@ -54,7 +54,7 @@ Planet (Entity)
 
 - **Start-Planet:** hard `TERRAN + MEDIUM`. Onboarding-Predictability.
 - **Andere Planeten in Galaxy:** random Type + random Size via `array_rand()`.
-- **Deposit-Generation:** automatisch via `Type::generateDeposits(Size)` für non-Start-Planets. Start-Planet bekommt IRON_ORE, COAL, COPPER_ORE und SILICON in der Menge eines mittelgroßen Planeten, dazu kleine Vorkommen ALUMINUM_ORE und TITANIUM_ORE (T-262) sowie URANIUM_ORE (T-292).
+- **Deposit-Generation:** automatisch via `Type::generateDeposits(Size)` für non-Start-Planets. Erdähnliche Planeten (`TERRAN`) haben zusätzlich kleine Vorkommen ALUMINUM_ORE, TITANIUM_ORE und URANIUM_ORE (T-339, ein Zehntel eines normalen Vorkommens, `PlanetType::getSmallDepositResources()`), aber kein Kunstharz und Tritium. Start-Planet bekommt IRON_ORE, COAL, COPPER_ORE und SILICON in der Menge eines mittelgroßen Planeten, dazu kleine Vorkommen ALUMINUM_ORE und TITANIUM_ORE (T-262) sowie URANIUM_ORE (T-292).
 
 ## Laufzeit der Vorkommen (T-255)
 
@@ -69,6 +69,8 @@ die Größe multipliziert (TINY 0.5 bis HUGE 2.0). Ein Tick sind 15 Minuten, ein
 
 Die kleinen Vorkommen des Start-Planeten (`getSmallDepositAmount(R)`, T-262) sind Basisförderung × 35.040,
 ein Zehntel: Mine Stufe 5 fördert 0,2 Jahre. Wer mehr braucht, muss expandieren.
+
+**Kleine Vorkommen erdähnlicher Planeten (T-339):** dieselbe Menge (Basisförderung × 35.040 × Größenfaktor), je Erz eins. Die Grenze je Rohstoff ist dort 16 % (siehe [buildings.md](buildings.md#grenze-je-rohstoff)). Altstände bekommen sie beim Laden einmalig, siehe [demo.md](demo.md).
 
 **Uran auf dem Startplaneten (T-292):** 70.080 URANIUM_ORE, damit `ftl_hyperdrive` (80) vom Start aus erforschbar ist. Die
 Vorgabe-Grenze ist dort fest 4 %, im Grundlager genau 80 Stück, so behalten die übrigen Erze ihre 16 %. Für teurere

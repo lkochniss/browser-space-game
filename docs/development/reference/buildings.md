@@ -47,7 +47,7 @@ description: "Ist-Stand: Buildings"
 | `SHIELD_ASSEMBLER` | 250 IRON_BAR, 100 SILICON | 25 | 90 s | 1 | nein | -8 | 50 | frei |
 | `ACADEMY` | 300 IRON_BAR, 80 SILICON | 30 | 120 s | 2 | nein | -0 | 0 | frei |
 | `OFFICER_QUARTERS` | 200 IRON_BAR, 50 COPPER_ORE | 20 | 80 s | 2 | nein | -0 | 0 | frei |
-| `PLANETARY_SHIELD` | 800 STEEL, 100 CHIP, 50 COMPOSITE | 40 | 120 s | 2 | ja | -100 | 0 | frei |
+| `PLANETARY_SHIELD` | 800 STEEL, 100 CHIP, 50 COMPOSITE, 20 SHIELD_MODULE (T-339) | 40 | 120 s | 2 | ja | -100 | 0 | frei |
 | `DEFENSE_TURRET` | 300 STEEL, 150 IRON_BAR | 15 | 50 s | 1 | nein | -30 | 0 | frei |
 | `SENSOR_ARRAY` | 250 IRON_BAR, 80 CHIP | 15 | 60 s | 2 | ja | -20 | 0 | frei |
 | `AA_BATTERY` | 250 STEEL, 100 IRON_BAR | 15 | 50 s | 1 | nein | -40 | 0 | frei |
@@ -225,6 +225,7 @@ der Kapazität seiner Lagerart. Sie wächst mit dem Depot.
   Sie gilt je Planet für alle
   Schüttgut-Stoffe ohne eigenen Wert. Gesetzte Werte bleiben und verkleinern die Vorgabe der anderen nicht.
   Eisenerz auf der Heimat ist ab dem Claim auf 35 % gesetzt (923 Einheiten, T-318), die Summe liegt damit bewusst über 100 %.
+- T-339: Kleine Vorkommen erdähnlicher Planeten (Aluminium, Titan, Uran) zählen nicht in ⌊100 / Schüttgut-Vorkommen⌋, sondern haben je 16 % fest. Eisen und Kohle bleiben dort bei 25 %.
 - Der Spieler setzt 0 bis 100 % mit `SetStorageLimitCommand(playerId, planetId, resource, percent)`. Andere Werte:
   `InvalidStorageLimitException`. Fremder Planet: `PlanetNotFoundException`. Die Summe darf über 100 % liegen.
 - Die Grenze bremst nur die Produktion (`mine`, `refine`, `produce`). Entladen, Recycling und Erstattung begrenzt

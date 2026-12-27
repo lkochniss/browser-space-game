@@ -232,6 +232,8 @@ parallel `ftl_hyperdrive → ftl_warp → ftl_jumpdrive` (FTL braucht
 Travel frei (siehe fleets.md). Schiffe nutzen immer die beste erforschte Stufe, Werte in
 [ships.md](ships.md#antriebe-t-295). `ftl_warp` ist Wormhole-Tech-Slug für T-026b.
 
+Kosten Stufe 1 der FTL-Nodes (T-339, Labor Stufe 3): `ftl_warp` 500 IRON_BAR, 150 URANIUM_ORE, 50 TITANIUM_BAR; `ftl_jumpdrive` 300 URANIUM_ORE, 200 TITANIUM_BAR.
+
 **Effizienz (T-295, T-297):** zwei Nodes ohne Stufengrenze, Labor Stufe 2. Nutzen siehe [ships.md](ships.md#antriebe-t-295).
 
 | Node | Voraussetzung | Stufe 1 | Stufe 5 | Stufe 10 | Stufe 20 |

@@ -437,3 +437,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 342 | sonnet | qa | fit | Ship | hard: Tick, Vorschau, Flush/Refresh |
 | 2026-12-27 | 339 | opus | dev | pitfall | Resource | Neue Vorkommen ziehen Zufalls-IDs: Playthrough-Seeds ergeben andere Galaxien; Terran ist Fixture-Default, neue Vorkommen aendern Lagergrenzen in fremden Tests. |
 | 2026-12-27 | 339 | opus | dev | fit | Resource | right: Lager, Altstaende, Kostenkette |
+| 2026-12-27 | 339 | opus | tester | pitfall | Resource | HoppingPlayer: reserve() kann den Ueberlebensbau am Stopp sperren, launch() rechnet Eskort-Tanks nicht: 'nie S3' ist kein Beweis fuer eine Sackgasse. |
+| 2026-12-27 | 339 | opus | tester | fit | Resource | right: Playthrough nachgespielt |
+| 2026-12-27 | 339 | opus | doc | fit | Resource | right: viele Seiten |

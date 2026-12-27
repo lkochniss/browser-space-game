@@ -39,6 +39,8 @@ Spielstand enthält eine Station: dann ist ihre Herkunft unbekannt und sie bleib
 Kleine Transporter mit 100 m³ (gebaut vor T-329) bekommen beim Laden 200 m³ (`DemoSession::enlargeSmallTransporters()`, nur wenn
 es solche Schiffe gibt und die Änderung am Schema erlaubt ist). Die Migration `Version20261224000012` tut dasselbe für die echte Datenbank.
 
+Vorkommen je Planetentyp (T-339): `DemoSession::addMissingTypeDeposits()` legt beim Laden jedem Planeten, dem ein Vorkommen seines Typs fehlt, dieses einmal an, samt Bestandszeile (Kunstharz auf Ozean, Tritium auf Eis und Vulkan, Aluminium, Titan, Uran auf erdähnlichen Planeten). Die Heimat bleibt unberührt. Nur wenn die Änderung am Schema erlaubt ist.
+
 Fehlt `research_queue`, stammt der Spielstand auch aus der Zeit, in der sich die gebundenen Einwohner je Stufe verdoppelten (T-304).
 In derselben Transaktion zählt `FlatWorkerUpgrade` je Planet nach, wie viele gebunden sein dürfen (Gebäudestufen ohne geschenkte,
 Besatzungen, Passagiere), und gibt den Rest frei. Einmalig, weil die Tabelle danach da ist.

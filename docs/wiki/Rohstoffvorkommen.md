@@ -4,4 +4,4 @@ Um den Abbau einiger Rohstoffe freizuschalten müssen entsprechende [[Forschung]
 
 Vorkommen auf Planeten sind endlich, halten aber Jahre. Auf einem mittelgroßen Planeten fördert eine Mine ohne Boni auf Stufe 1 etwa zehn Jahre lang, auf Stufe 5 zwei Jahre und auf Stufe 20 ein halbes Jahr. Mit [[Fördertechnik]] geht es bis zu dreimal so schnell. Größere Planeten haben mehr, kleinere weniger.
 
-Der Heimatplanet hat zusätzlich kleine Vorkommen an Aluminium, Titan und Uran, nur ein Zehntel so groß wie üblich.
+Der Heimatplanet hat zusätzlich kleine Vorkommen an Aluminium, Titan und Uran, nur ein Zehntel so groß wie üblich. Erdähnliche Planeten haben diese drei kleinen Vorkommen auch, aber kein Kunstharz und kein Tritium. Kunstharz gibt es auf Ozeanwelten, Tritium auf Eis- und Vulkanwelten, jeweils in normaler Menge.
