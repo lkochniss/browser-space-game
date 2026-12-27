@@ -70,9 +70,11 @@ Wie in SalvageCommandTest.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-27 16:58 · created as Draft
 - 2026-12-27 17:04 · Draft → Ready · clear bug, same class as 281
+- 2026-12-27 17:58 · base 40e4ff6, branch wip/342
+- 2026-12-27 17:58 · Ready → In Progress · delivery started
