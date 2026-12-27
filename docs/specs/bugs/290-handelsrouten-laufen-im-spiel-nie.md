@@ -81,7 +81,7 @@ Zwei eigene Planeten, Ziellager fast voll
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -105,3 +105,4 @@ Aus QA 295: Beim Anschließen auch ablehnen, was weiter als die Sprungweite lieg
 - 2026-12-27 19:23 · Aus 240: recordCompletedLeg laeuft an AT_TARGET je Tick erneut, solange die Route auf Rueckfracht oder Vorrat wartet (tripCounter waechst). Beim Anschliessen mit beheben; neue Wartezweige muessen vorher zurueckkehren.
 - 2026-12-27 19:28 · base 1853011, branch wip/290
 - 2026-12-27 19:28 · Ready → In Progress · delivery started
+- 2026-12-27 19:50 · In Progress → In QA
