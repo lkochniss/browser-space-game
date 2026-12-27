@@ -350,3 +350,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 331 | opus | tester | fit | building | right: Command, Web, Konsole, Route, Echtstart |
 | 2026-12-27 | 331 | opus | qa | pitfall | building | getUnloadableQuantity (Fracht-Einheiten) kann groesser als der freie Platz sein, maxAddableQuantity zaehlt angekommene Einheiten: nicht mischen. |
 | 2026-12-27 | 331 | opus | qa | fit | building | right: Sackgassen und Umgehungen geprueft |
+| 2026-12-27 | 330 | opus | dev | pitfall | fleet | Kernel ohne debug erneuert var/cache/test nie: eigenes Cache-Verzeichnis. mt_srand allein macht Laeufe nicht wiederholbar (UUIDs, WorldTickStore, PlanetOrbitService): seeded_random.php. |
+| 2026-12-27 | 330 | opus | dev | pitfall | fleet | Nutzbarer Bestand nach einem Tick ist hoechstens Lager minus Verbrauch eines Ticks; Pruefungen 'Lager >= Bedarf' uebersehen das. |
+| 2026-12-27 | 330 | opus | dev | fit | fleet | right: lange Spiellaeufe |

@@ -69,6 +69,12 @@ Feste Galaxien
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-27 · dev · pitfall · Kernel ohne debug erneuert var/cache/test nie: eigenes Cache-Verzeichnis. mt_srand allein macht Laeufe nicht wiederholbar (UUIDs, WorldTickStore, PlanetOrbitService): seeded_random.php.
+- 2026-12-27 · dev · pitfall · Nutzbarer Bestand nach einem Tick ist hoechstens Lager minus Verbrauch eines Ticks; Pruefungen 'Lager >= Bedarf' uebersehen das.
+- 2026-12-27 · dev · fit · right: lange Spiellaeufe
+
 ## Progress Log
 
 - 2026-12-25 11:50 · created as Draft
