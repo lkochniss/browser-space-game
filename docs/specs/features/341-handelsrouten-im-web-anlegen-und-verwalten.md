@@ -82,7 +82,7 @@ Zwei eigene Planeten mit Raumhafen, ein Transportschiff; ein Altstand mit fester
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -113,3 +113,4 @@ Zwei eigene Planeten mit Raumhafen, ein Transportschiff; ein Altstand mit fester
 - 2026-12-27 20:36 · In Progress → In QA
 - 2026-12-27 20:46 · REJECTED by qa (2/2) · Stilles Warten am Ziel ohne Raumhafen bei 1-4 entladbaren Einheiten, Seite zeigt 'Laeuft'
 - 2026-12-27 20:46 · In QA → In Progress · rework loop 2/2
+- 2026-12-27 20:54 · In Progress → In QA
