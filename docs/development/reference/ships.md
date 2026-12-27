@@ -275,7 +275,7 @@ Mk II = Base × 1.5, Mk III = Base × 2.25 (analog T-102 Stats-Scaling).
   der Vorrat für den Heimweg sein. Stationen sind davon nicht betroffen
 - Rohstoffe: Was nicht ins Lager passt, verfällt ([resources.md](resources.md#bestandsänderungen-t-213))
 - **Raumhafen (T-331):** Ohne fertigen Raumhafen auf dem Planeten (`Planet::hasSpaceport($now)`, die Heimat zählt immer) landen
-  nur Wasser, Nahrung, Sauerstoff, Erze, Kohle und Silizium, und davon 80 % (abgerundet, `CargoLanding`).
+  nur Wasser, Nahrung, Sauerstoff, Erze, Kohle und Silizium und Kunstharz, und davon 80 % (abgerundet, `CargoLanding`).
   Barren, Bauteile und Trümmer bleiben an Bord. Das Command wirft `SpaceportRequiredException`, bevor es etwas ändert
 - Menge: `Planet::getUnloadableQuantity($type, $qty, $now)` liefert, wie viel der Fracht sich entladen lässt, ohne dass im Lager
   etwas verfällt. Was beim Eintritt verloren geht, braucht keinen Platz. Web-Prüfung und Handelsrouten rechnen so

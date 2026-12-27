@@ -6,7 +6,7 @@ Am Anfang dauert jeder Ausbau dreimal so lang wie der vorige, bis einschließlic
 
 Während eines Ausbaus arbeitet das Gebäude auf der alten Stufe weiter: Es produziert, liefert und verbraucht Strom, verteidigt und kann genutzt werden wie zuvor. Lagerplatz und Boni (zum Beispiel das [[Bevölkerung]]slimit) bleiben ebenfalls erhalten. Die neue Stufe gilt erst nach der Fertigstellung. Auch der Ausbau des einzigen [[Hub]]s oder Versorgers lässt also weder den Strom noch die Versorgung ausfallen.
 
-Ausbauen lässt sich nur ein fertiges Gebäude. Solange es noch gebaut oder ausgebaut wird, muss man warten. Manche Gebäude haben gar keinen Ausbau, etwa der [[Raumhafen]], der nur in Stufe 1 gibt.
+Ausbauen lässt sich nur ein fertiges Gebäude. Solange es noch gebaut oder ausgebaut wird, muss man warten. Manche Gebäude haben gar keinen Ausbau, etwa der [[Raumhafen]], den es nur in Stufe 1 gibt.
 
 Jede Stufe kostet doppelt so viele [[Rohstoff]]e wie die vorige, braucht aber nur so viele Arbeitskräfte wie der Neubau. Eine Eisenmine bindet also je Stufe 5 Einwohner.
 
