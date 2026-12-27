@@ -43,7 +43,7 @@ Auf der Karte der Kolonie gibst du ihm eine Aufgabe: Rohstoff, Zielplanet und Me
 - Die Menge zählt, was am Ziel **ankommt**. Ohne [[Raumhafen]] dort lädt er mehr ein, um den Verlust auszugleichen.
 - Mehr als die Tagesmenge liefert er nicht, auch wenn das Ziel leer ist. Ein Tag sind 96 [[Tick]]s und beginnt um 0 Uhr UTC.
 - Die eigene Kolonie geht vor: Wird dort die Versorgung knapp, hält er die Lieferung an.
-- Du kannst die Menge jederzeit ändern. Bei einem anderen Rohstoff oder Ziel fliegt das Schiff erst nach Hause und fährt dann die neue Strecke. Löschst du die Aufgabe, ist es zu Hause wieder frei.
+- Du kannst die Menge jederzeit ändern. Was schon unterwegs ist, kommt noch an. Bei einem anderen Rohstoff oder Ziel fliegt das Schiff erst nach Hause und fährt dann die neue Strecke. Löschst du die Aufgabe, ist es zu Hause wieder frei. Hast du die Route pausiert, bleibt sie stehen, bis du sie auf der Seite Handel fortsetzt oder beendest.
 
 Die Karte zeigt, was heute und gestern angekommen ist. Fehlt etwas, steht der Grund dabei:
 

@@ -137,9 +137,9 @@ Nachfolger mit derselben Aufgabe sie samt Zähler.
 
 | Änderung | Wirkung |
 |----------|---------|
-| nur die Menge | Aufgabe und Route bleiben |
+| nur die Menge | Aufgabe und Route bleiben. Eine kleinere Menge hält nicht auf, was schon unterwegs ist: die Ladung kommt noch an |
 | Ware oder Ziel | neue Aufgabe, die alte Route läuft aus |
-| löschen | die Route läuft aus: das Schiff fliegt nach Hause und ist frei |
+| löschen | die Route läuft aus: das Schiff fliegt nach Hause und ist frei, auch von einem vollen Ziel. Hat der Spieler die Route pausiert, bleibt sie [pausiert](trade.md#routen-mit-tagesmenge-t-349) |
 | Spieler beendet die Route | mit diesem Schiff legt er sie für diese Aufgabe nicht wieder an (`ROUTE_ENDED`) |
 | Abberufung | die Aufgabe ist weg, die Route fährt weiter wie jede andere |
 | Versorger an der Quelle knapp | Route pausiert wie [oben](#eigene-routen) |

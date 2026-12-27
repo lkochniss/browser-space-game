@@ -22,6 +22,7 @@ use App\Research\Model\PlayerResearch;
 use App\Resource\Service\PopulationConsumptionConfig;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
+use App\Ship\Service\ShipCargoVolumeConfig;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\Tests\Integration\IntegrationTestCase;
@@ -29,8 +30,10 @@ use App\Tests\Tick\WorldSnapshots;
 use App\Tick\Service\TimeAdvanceService;
 use App\Trade\Command\CancelRouteCommand;
 use App\Trade\Command\PauseRouteCommand;
+use App\Trade\Command\ResumeRouteCommand;
 use App\Trade\Model\TradeRoute;
 use App\Trade\Repository\TradeRouteRepository;
+use App\Trade\Service\TradeRouteProcessor;
 use App\Trade\ValueObject\TradeRouteLeg;
 use App\Trade\ValueObject\TradeRoutePauseReason;
 use App\Trade\ValueObject\TradeRouteStatus;
@@ -89,6 +92,59 @@ final class GovernorTaskWorldTickTest extends IntegrationTestCase
         yield 'Vorkommen' => [PlanetType::VOLCANIC, ResourceType::IRON_ORE, 1000];
         yield 'Versorger einer Welt mit Atemluft' => [PlanetType::TERRAN, ResourceType::WATER, 300];
         yield 'Versorger einer feindlichen Welt' => [PlanetType::BARREN, ResourceType::OXYGEN, 300];
+    }
+
+    /**
+     * QA: Ein großer Frachter fasst mehr, als das Lager der Quelle über dem Mindestbestand je hergibt. Er führe nie, gälte die Startgrenze
+     * nur für den Laderaum.
+     */
+    #[DataProvider('shipSizes')]
+    public function test_every_ship_size_reaches_the_amount_and_keeps_it_for_eight_days(PlanetType $type, ResourceType $resource, int $perDay, ShipType $ship): void
+    {
+        $colony = $this->founded($type);
+        $this->ship($colony, $ship, (new ShipCargoVolumeConfig())->getCargoVolume($ship));
+        $this->order($this->govern($colony), $resource, $perDay);
+
+        for ($day = 1; $day <= 8; ++$day) {
+            // Zu Hause wird das Gelieferte über den Tag verbraucht.
+            for ($part = 0; $part < 8; ++$part) {
+                $this->consumeAtHome($resource);
+                $this->advance(self::DAY / 8);
+            }
+            if ($day >= 4) {
+                self::assertSame($perDay, $this->task($colony)->yesterday, "Tag $day");
+            }
+        }
+        self::assertSame(200, $this->fresh($colony)->getPopulation()->getTotal());
+    }
+
+    /** @return iterable<string, array{PlanetType, ResourceType, int, ShipType}> */
+    public static function shipSizes(): iterable
+    {
+        foreach ([
+            [PlanetType::BARREN, ResourceType::OXYGEN, 4000],
+            [PlanetType::BARREN, ResourceType::IRON_ORE, 4000],
+            [PlanetType::VOLCANIC, ResourceType::IRON_ORE, 1000],
+            [PlanetType::TERRAN, ResourceType::WATER, 1500],
+        ] as [$type, $resource, $perDay]) {
+            foreach ([ShipType::TRANSPORT_SMALL, ShipType::TRANSPORT_MEDIUM, ShipType::TRANSPORT_LARGE] as $ship) {
+                yield "$perDay {$resource->value} mit {$ship->value}" => [$type, $resource, $perDay, $ship];
+            }
+        }
+    }
+
+    /** Hier entsteht kein Kupfererz: auf mehr als den Bestand zu warten wäre für immer. */
+    public function test_a_stock_that_does_not_grow_is_delivered_by_a_large_ship_too(): void
+    {
+        $colony = $this->richWorld();
+        $colony->ensureResource(ResourceType::COPPER_ORE)->setAmount(200);
+        $target = $this->colony($this->player(), PlanetType::VOLCANIC);
+        $this->ship($colony, ShipType::TRANSPORT_LARGE, 2000);
+        $this->order($this->govern($colony), ResourceType::COPPER_ORE, 400, $target);
+
+        $this->advance(2 * self::DAY);
+
+        self::assertSame(160, $this->fresh($target)->getResourceAmount(ResourceType::COPPER_ORE), '80 % ohne Raumhafen');
     }
 
     // --- Tagesmenge ----------------------------------------------------------
@@ -198,6 +254,93 @@ final class GovernorTaskWorldTickTest extends IntegrationTestCase
         self::assertNull($this->fresh($ship)->getFleet());
         self::assertSame((string) $colony->getId(), (string) $this->fresh($ship)->getPlanet()?->getId());
         self::assertTrue($this->fresh($ship)->getCargo()->isEmpty());
+    }
+
+    /** @return iterable<string, array{bool}> */
+    public static function endings(): iterable
+    {
+        yield 'gelöscht' => [false];
+        yield 'anderes Ziel' => [true];
+    }
+
+    /** QA: Das Ziel ist voll, das Schiff wartet dort mit Fracht. Ohne Aufgabe wartete es für immer. */
+    #[DataProvider('endings')]
+    public function test_a_ship_waiting_at_a_full_target_comes_home_when_its_task_ends(bool $hasNewTarget): void
+    {
+        $colony = $this->richWorld();
+        $target = $this->colony($this->player(), PlanetType::VOLCANIC);
+        $ship = $this->ship($colony);
+        $post = $this->govern($colony);
+        $this->order($post, ResourceType::IRON_ORE, 200, $target);
+        while ($this->routes() === [] || $this->openRoute()->getCurrentLeg() !== TradeRouteLeg::GOING_TO_TARGET) {
+            $this->advance(self::TICK);
+        }
+        $this->fresh($target)->ensureResource(ResourceType::IRON_ORE)->setAmount($target->getStorageCapacityQuantity(ResourceType::IRON_ORE));
+        $this->em->flush();
+        $this->advance(20 * self::TICK);
+        $route = $this->openRoute();
+        self::assertSame(TradeRouteLeg::AT_TARGET, $route->getCurrentLeg());
+        self::assertFalse($this->fresh($ship)->getCargo()->isEmpty());
+
+        if ($hasNewTarget) {
+            $this->order($post, ResourceType::IRON_ORE, 100);
+        } else {
+            $this->bus(new ClearGovernorTaskCommand($this->playerId, $post->getGovernor()->getId()));
+        }
+        self::assertNull(self::getContainer()->get(TradeRouteProcessor::class)->waiting($route));
+        $this->advance(self::DAY);
+
+        self::assertSame(TradeRouteStatus::CANCELLED, $this->fresh($route)->getStatus());
+        if ($hasNewTarget) {
+            self::assertCount(2, $this->routes(), 'dasselbe Schiff fährt die neue Aufgabe');
+            self::assertGreaterThan(0, $this->task($colony)->yesterday + $this->task($colony)->today);
+
+            return;
+        }
+        self::assertNull($this->fresh($ship)->getFleet());
+        self::assertSame((string) $colony->getId(), (string) $this->fresh($ship)->getPlanet()?->getId());
+        self::assertTrue($this->fresh($ship)->getCargo()->isEmpty());
+    }
+
+    /** Die Ladung ist schon unterwegs: sie kommt an, danach gilt die neue Menge. */
+    public function test_a_lowered_amount_still_lands_what_is_in_flight(): void
+    {
+        $this->advance(self::DAY / 2);
+        $colony = $this->richWorld();
+        $target = $this->colony($this->player(), PlanetType::VOLCANIC);
+        $this->ship($colony);
+        $post = $this->govern($colony);
+        $this->order($post, ResourceType::IRON_ORE, 80, $target);
+        while ($this->routes() === [] || $this->openRoute()->getCurrentLeg() !== TradeRouteLeg::GOING_TO_TARGET) {
+            $this->advance(self::TICK);
+        }
+
+        $this->order($post, ResourceType::IRON_ORE, 40, $target);
+        $this->advance(self::DAY / 2);
+
+        self::assertSame(80, $this->fresh($target)->getResourceAmount(ResourceType::IRON_ORE));
+        $this->advance(self::DAY);
+        self::assertSame([80, 40], [$this->task($colony)->yesterday, $this->task($colony)->today]);
+    }
+
+    /** Pausen des Spielers löst nur er selbst, auch wenn die Aufgabe gelöscht ist. */
+    public function test_deleting_the_task_leaves_a_route_the_player_paused_paused(): void
+    {
+        $colony = $this->richWorld();
+        $ship = $this->ship($colony);
+        $post = $this->govern($colony);
+        $this->order($post, ResourceType::IRON_ORE, 100);
+        $this->advance(2 * self::TICK);
+        $route = $this->openRoute();
+        $this->bus(new PauseRouteCommand($route->getId()));
+        $this->bus(new ClearGovernorTaskCommand($this->playerId, $post->getGovernor()->getId()));
+        $this->advance(self::DAY);
+        self::assertSame([TradeRouteStatus::PAUSED, TradeRoutePauseReason::PLAYER], [$this->fresh($route)->getStatus(), $this->fresh($route)->getPauseReason()]);
+
+        $this->bus(new ResumeRouteCommand($route->getId()));
+        $this->advance(self::DAY);
+        self::assertSame(TradeRouteStatus::CANCELLED, $this->fresh($route)->getStatus());
+        self::assertNull($this->fresh($ship)->getFleet());
     }
 
     /** Sonst gäbe es mit jedem Löschen und Neuanlegen eine weitere Tagesmenge. */

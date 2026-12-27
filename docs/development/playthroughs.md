@@ -535,14 +535,14 @@ Verbände aus vielen Kolonien und Transportern in fremden Systemen, sehr kleine 
 ## 2026-12-28, Lieferaufgaben der Gouverneure (Ticket 349)
 
 `GovernorTaskWorldTickTest`: frisch gegründete Kolonien mittlerer Größe mit 50 Siedlern, der Mitgift einer Gründung und einem kleinen Transporter. Der Spieler gibt dem Gouverneur eine Aufgabe
-und tut 10 Tage nichts. Bergbau ist erforscht. Die ersten drei Zeilen prüft der Test für die Tage 4 bis 10, die beiden letzten stammen aus einem einmaligen Lauf mit derselben Ausgangslage, dort war auch Metallurgie erforscht.
+und tut 10 Tage nichts. Bergbau ist erforscht. Die ersten vier Zeilen prüft der Test, die letzte stammt aus einem einmaligen Lauf mit derselben Ausgangslage, dort war auch Metallurgie erforscht.
 
 | Kolonie | Aufgabe je Tag | Ergebnis |
 |---|---|---|
 | Vulkanwelt | 1000 Eisenerz | ab Tag 1 erfüllt, 200 Einwohner |
 | Erdähnlich | 300 Wasser | ab Tag 1 erfüllt, 200 Einwohner |
 | Karg | 300 Sauerstoff | ab Tag 1 erfüllt, 200 Einwohner |
-| Karg | 4000 Eisenerz | rund 2900, die Karte nennt das zu kleine Schiff |
+| Karg | 4000 Eisenerz oder Sauerstoff, je mit kleinem, mittlerem und großem Transporter | spätestens ab Tag 4 erfüllt, wenn das Ziel es verbraucht. Sonst begrenzt dessen Lager |
 | Vulkanwelt | Eisenbarren, Stahl | nichts, die Karte nennt die fehlende Kohle |
 
 ### Befunde
@@ -550,6 +550,8 @@ und tut 10 Tage nichts. Bergbau ist erforscht. Die ersten drei Zeilen prüft der
 1. **Die Lieferung ließ die Kolonie knapp werden** (behoben). Die Flüge zehrten am Tankvorrat, die Route hielt dann an. Der Gouverneur baut jetzt zuerst Versorger mit Überschuss für den Tank.
 2. **Wasser aus einer Kolonie mit kleinem Lager kam nie los** (behoben). Der Vorrat für einen Tag war so groß wie das Lager. Deckt die Erzeugung den Verbrauch, genügt jetzt das halbe Lager.
 3. **Welten ohne Eisenerz sterben mit und ohne Aufgabe auf dieselbe Größe zurück** (niedrig, aus Ticket 348). 150 Eisenerz bleiben liegen, weil ein Versorger 100 kostet und der Gouverneur nur die Hälfte ausgeben darf.
+
+4. **Mit großen Transportern kam nach drei Tagen nichts mehr an** (behoben, aus der QA). Sie warteten auf einen halb vollen Laderaum, so viel gibt das Lager der Kolonie nie her. Die Grenze richtet sich jetzt danach, was möglich ist.
 
 ### Nicht geprüft
 

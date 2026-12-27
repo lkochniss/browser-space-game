@@ -33,6 +33,9 @@ readonly class TradeRouteLoadPlanner
     /** T-349: Eine Tagesmenge hat Zeit. Mit volleren Schiffen kostet sie den Startplaneten weniger Vorrat für die Flüge. */
     private const MIN_DAILY_LOAD = 0.5;
 
+    /** T-349: Ab dieser Stunde des Spieltags (UTC) genügt `MIN_LOAD`: was bis dahin nicht zusammenkam, wird heute nicht mehr viel mehr. */
+    private const DAILY_LAST_HOURS = 18;
+
     public function __construct(private PopulationConsumptionConfig $consumption)
     {
     }
@@ -157,11 +160,42 @@ readonly class TradeRouteLoadPlanner
             $blockers,
             self::volumeOf($amounts),
             // Eine Zielmenge unter der Grenze würde sonst nie geliefert.
-            $route->isSingleTrip() ? 0.0 : min(($route->isDaily() ? self::MIN_DAILY_LOAD : self::MIN_LOAD) * $route->getBoundShip()->getCargoVolumeCapacity(), $goal),
+            match (true) {
+                $route->isSingleTrip() => 0.0,
+                $route->isDaily() => min($this->dailyMinimum($route, $now, $forTank), $goal),
+                default => min(self::MIN_LOAD * $route->getBoundShip()->getCargoVolumeCapacity(), $goal),
+            },
             $isUrgent,
             $hold,
             $stuck,
         );
+    }
+
+    /**
+     * T-349: Startgrenze einer Route mit Tagesmenge in m³: die Hälfte dessen, was überhaupt zusammenkommen kann. Gemessen nur am Laderaum
+     * führe ein großes Schiff nie, wenn das Lager der Quelle über dem Mindestbestand weniger fasst.
+     *
+     * @param array<string, int> $forTank
+     */
+    private function dailyMinimum(TradeRoute $route, DateTimeImmutable $now, array $forTank): float
+    {
+        $good = $route->getOutboundGoods()[0];
+        $type = $good->resource;
+        $volume = ResourceVolumeConfig::getMultiForResource($type);
+        [$source, $target] = [$route->getSourcePlanet(), $route->getTargetPlanet()];
+        $landing = $target->getCargoLanding($now);
+
+        // So viel liegt an der Quelle höchstens: weiter füllt die Produktion das Lager nicht.
+        $stock = $source->getResourceAmount($type);
+        $most = max($stock, min($source->getStorageLimitQuantity($type, $now), $stock + $source->maxAddableQuantity($type, PHP_INT_MAX, $now)));
+        $most = max(0, $most - (int) $good->reserve - ($forTank[$type->value] ?? 0)) + $route->getBoundShip()->getCargo()->getResource($type);
+        $most = min((float) $route->getBoundShip()->getCargoVolumeCapacity(), $most * $volume);
+
+        // Verbrauch schafft am Ziel wieder Platz. Für jede kleine Lücke zu starten kostete mehr Vorrat, als es bringt.
+        $least = self::MIN_LOAD * min($most, $landing->cargoFor($target->getStorageCapacityQuantity($type, $now)) * $volume);
+        $room = $landing->cargoFor($target->maxAddableQuantity($type, PHP_INT_MAX, $now)) * $volume;
+
+        return $now->getTimestamp() % 86_400 >= self::DAILY_LAST_HOURS * 3600 ? $least : max($least, self::MIN_DAILY_LOAD * min($most, $room));
     }
 
     private function isShort(Planet $planet, ResourceType $type): bool

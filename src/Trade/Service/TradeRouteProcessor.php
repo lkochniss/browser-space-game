@@ -242,12 +242,16 @@ readonly class TradeRouteProcessor
 
     /**
      * Hinfracht, mit der das Schiff am Ziel liegen bleibt, weil sie jetzt nicht ganz von Bord kann. Leer, wenn die Route weiterfährt:
-     * alles geht ab, oder am Ziel wird ein anderer Versorger knapp, dann holt sie ihn mit dem Rest an Bord.
+     * alles geht ab, oder am Ziel wird ein anderer Versorger knapp, dann holt sie ihn mit dem Rest an Bord. T-349: Eine auslaufende Route
+     * wartet nie, sie bringt den Rest nach Hause.
      *
      * @return list<ResourceType>
      */
     private function restAtTarget(TradeRoute $route, \DateTimeImmutable $now): array
     {
+        if ($route->isEnding()) {
+            return [];
+        }
         $ship = $route->getBoundShip();
         $target = $route->getTargetPlanet();
         $rest = array_values(array_filter(
