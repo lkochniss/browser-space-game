@@ -78,10 +78,12 @@ Ein Planet je Typ; ein Altstand mit lebensfeindlicher Kolonie.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-27 15:56 · created as Draft
 - 2026-12-27 16:06 · Draft → Blocked
 - 2026-12-27 21:02 · Blocked → Ready · 341 done
+- 2026-12-27 22:02 · base 1e48b26, branch wip/338
+- 2026-12-27 22:02 · Ready → In Progress · delivery started

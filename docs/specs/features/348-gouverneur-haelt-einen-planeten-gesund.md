@@ -80,9 +80,10 @@ Kolonie mit Raumhafen, Akademie und Offiziersquartiere auf der Heimat, freier Tr
 
 ## Status
 
-`Blocked`
+`Ready`
 
 ## Progress Log
 
 - 2026-12-27 20:26 · created as Draft
 - 2026-12-27 20:26 · Draft → Blocked
+- 2026-12-27 22:02 · Blocked → Ready · 044 done
