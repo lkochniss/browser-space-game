@@ -43,11 +43,11 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Zuerst Tests, die ohne die Änderung fehlschlagen.
-- [ ] Abflug 10 Minuten nach Start schreibt den Ertrag gut und verbraucht den Vorrat wie ein Stopp (Test).
-- [ ] Erneuter Start auf dasselbe Ziel ändert nichts, auf ein anderes rechnet er vorher ab (Test).
-- [ ] Ein Test simuliert einen parallelen Tick beim Stopp und beweist, dass nichts doppelt gebucht wird (schlägt ohne refresh fehl).
-- [ ] Volle Suite grün; Referenz und Wiki beschreiben den Stand.
+- [x] Zuerst Tests, die ohne die Änderung fehlschlagen.
+- [x] Abflug 10 Minuten nach Start schreibt den Ertrag gut und verbraucht den Vorrat wie ein Stopp (Test).
+- [x] Erneuter Start auf dasselbe Ziel ändert nichts, auf ein anderes rechnet er vorher ab (Test).
+- [x] Ein Test simuliert einen parallelen Tick beim Stopp und beweist, dass nichts doppelt gebucht wird (schlägt ohne refresh fehl).
+- [x] Volle Suite grün; Referenz und Wiki beschreiben den Stand.
 
 ## Manual Verification
 
@@ -70,7 +70,7 @@ Wie in SalvageCommandTest.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -80,6 +80,8 @@ Wie in SalvageCommandTest.
 - 2026-12-27 · qa · fit · hard: Wartende Flotten im Welt-Tick
 - 2026-12-27 · dev · pitfall · clone Ship teilt das ShipCargo-Embeddable: Probelaeufe ueber Ship::detachedCopy(); em->refresh in fremd gerufenen Services erst nach flush.
 - 2026-12-27 · dev · fit · hard: Projektion bis Routensuche und Vorschau
+- 2026-12-27 · qa · aha · Altes src/ gegen neue Tests: git archive ins Scratchpad und als /var/www/html mounten (vendor read-only dazu).
+- 2026-12-27 · qa · fit · hard: Tick, Vorschau, Flush/Refresh
 
 ## Progress Log
 
@@ -91,3 +93,5 @@ Wie in SalvageCommandTest.
 - 2026-12-27 18:06 · REJECTED by qa (1/2) · Wartende Flotte mit Berger: jeder Abflugversuch rechnet ab und zieht Tankvorrat, obwohl der Abflug scheitert
 - 2026-12-27 18:06 · In QA → In Progress · rework loop 1/2
 - 2026-12-27 18:11 · In Progress → In QA
+- 2026-12-27 18:14 · In QA → In Acceptance · QA pass: 2028 PHP, 42 JS
+- 2026-12-27 18:14 · In Acceptance → Done

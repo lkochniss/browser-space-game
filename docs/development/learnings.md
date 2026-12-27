@@ -433,3 +433,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 342 | sonnet | qa | fit | Ship | hard: Wartende Flotten im Welt-Tick |
 | 2026-12-27 | 342 | sonnet | dev | pitfall | Ship | clone Ship teilt das ShipCargo-Embeddable: Probelaeufe ueber Ship::detachedCopy(); em->refresh in fremd gerufenen Services erst nach flush. |
 | 2026-12-27 | 342 | sonnet | dev | fit | Ship | hard: Projektion bis Routensuche und Vorschau |
+| 2026-12-27 | 342 | sonnet | qa | aha | Ship | Altes src/ gegen neue Tests: git archive ins Scratchpad und als /var/www/html mounten (vendor read-only dazu). |
+| 2026-12-27 | 342 | sonnet | qa | fit | Ship | hard: Tick, Vorschau, Flush/Refresh |
