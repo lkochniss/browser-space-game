@@ -26,7 +26,7 @@ schlägt bei direkten Änderungen in `src/` fehl. Details: [resources.md](refere
 
 ### Kommazahlen runden nur über Rounding
 
-Auf- und Abrunden von Produkten mit Kommazahlen (Verbrauch, Kosten, Dauer) läuft über `App\Common\ValueObject\Rounding::ceil()` und `::floor()`, nie direkt über `ceil()`/`floor()` (T-325: `100 * (0.1 * 1.5)` ergab 15,000000000000002 und damit 16 statt 15).
+Wo das Ergebnis eines Produkts mit Kommazahlen auf- oder abgerundet wird und der Gleitkommarest es um eins verschieben kann (Verbrauch, Kosten, Dauer, Volumensummen), läuft das über `App\Common\ValueObject\Rounding::ceil()` und `::floor()`; neue Stellen nehmen immer `Rounding` (T-325: `100 * (0.1 * 1.5)` ergab 15,000000000000002 und damit 16 statt 15).
 
 ### Ein Spieler, später viele
 

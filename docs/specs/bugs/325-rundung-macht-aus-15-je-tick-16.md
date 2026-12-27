@@ -82,6 +82,8 @@ Wüstenplanet
 - 2026-12-27 · tester · pitfall · Lagervolumen summiert je StorageKind: Rest-Faelle brauchen ein Paar gleicher Art (1 Kupfer- + 12 Alubarren).
 - 2026-12-27 · tester · fit · easy: Fixtures suchen
 - 2026-12-27 · doc · fit · easy: drei kleine Edits
+- 2026-12-27 · qa · aha · Python-Floats = PHP-Doubles: fractions.Fraction liefert den exakten Vergleich fuer Rundungsformeln.
+- 2026-12-27 · qa · fit · right: alle Rundungsstellen geprueft
 
 ## Progress Log
 

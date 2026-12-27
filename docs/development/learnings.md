@@ -403,3 +403,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 325 | sonnet | tester | pitfall | - | Lagervolumen summiert je StorageKind: Rest-Faelle brauchen ein Paar gleicher Art (1 Kupfer- + 12 Alubarren). |
 | 2026-12-27 | 325 | sonnet | tester | fit | - | easy: Fixtures suchen |
 | 2026-12-27 | 325 | sonnet | doc | fit | - | easy: drei kleine Edits |
+| 2026-12-27 | 325 | sonnet | qa | aha | - | Python-Floats = PHP-Doubles: fractions.Fraction liefert den exakten Vergleich fuer Rundungsformeln. |
+| 2026-12-27 | 325 | sonnet | qa | fit | - | right: alle Rundungsstellen geprueft |
