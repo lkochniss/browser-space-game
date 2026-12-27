@@ -75,9 +75,11 @@ Zwei Stopp-Kandidaten mit unterschiedlicher Dauer und Vorrat
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-25 11:57 · created as Draft
 - 2026-12-25 11:57 · Draft → Ready · mit User besprochen
+- 2026-12-27 14:08 · base d33bcca, branch wip/332
+- 2026-12-27 14:08 · Ready → In Progress · delivery started
