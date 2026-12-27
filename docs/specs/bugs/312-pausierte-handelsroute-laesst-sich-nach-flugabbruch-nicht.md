@@ -73,7 +73,7 @@ Pausierte Route, Flotte an einem dritten eigenen Planeten
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -90,3 +90,4 @@ Pausierte Route, Flotte an einem dritten eigenen Planeten
 - 2026-12-27 14:21 · Draft → Ready · PO 2026-12-27: mit User besprochen
 - 2026-12-27 16:16 · base 278f8f4, branch wip/312
 - 2026-12-27 16:16 · Ready → In Progress · delivery started
+- 2026-12-27 16:29 · In Progress → In QA
