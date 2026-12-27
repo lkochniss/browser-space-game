@@ -77,7 +77,7 @@ Je ein Planet pro Typ; ein Altstand ohne die neuen Vorkommen.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -94,3 +94,4 @@ Je ein Planet pro Typ; ein Altstand ohne die neuen Vorkommen.
 - 2026-12-27 18:14 · base 9670c24, branch wip/339
 - 2026-12-27 18:14 · Ready → In Progress · delivery started
 - 2026-12-27 18:35 · PO: AC4 battleship/carrier prices accepted as code and test, combat ships have no UI. Level-1 refinery stop goes to 344. Refund of unpaid shield modules on old shields accepted.
+- 2026-12-27 18:46 · In Progress → In QA
