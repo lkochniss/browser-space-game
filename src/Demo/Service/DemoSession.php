@@ -28,6 +28,7 @@ use App\POI\Model\DebrisField;
 use App\POI\Model\Wormhole;
 use App\POI\Repository\PoiRepository;
 use App\POI\ValueObject\PoiId;
+use App\Governor\Model\GovernorPost;
 use App\Research\Model\QueuedResearch;
 use App\Resource\Model\ResourceDeposit;
 use App\Resource\Service\PopulationConsumptionConfig;
@@ -202,6 +203,7 @@ readonly class DemoSession
             $upgrade();
         }
         $this->addMissingResearchQueue();
+        $this->addMissingGovernorPosts();
 
         $player = $this->playerRepository->findAll()[0] ?? null;
         if ($player !== null) {
@@ -347,6 +349,19 @@ readonly class DemoSession
             $this->flatWorkers->releaseSurplus();
             $this->em->flush();
         });
+    }
+
+    /** T-348: Ohne die Tabelle hat noch niemand einen Gouverneur eingesetzt. */
+    private function addMissingGovernorPosts(): void
+    {
+        if (!$this->mayChangeSchema()) {
+            return;
+        }
+
+        $metadata = $this->em->getClassMetadata(GovernorPost::class);
+        if (!$this->em->getConnection()->createSchemaManager()->tablesExist([$metadata->getTableName()])) {
+            (new SchemaTool($this->em))->createSchema([$metadata]);
+        }
     }
 
     /**
@@ -709,6 +724,7 @@ readonly class DemoSession
         if ($this->mayChangeSchema()) {
             $optional[] = $this->em->getClassMetadata(WorldTicks::class)->getTableName();
             $optional[] = $this->em->getClassMetadata(QueuedResearch::class)->getTableName();
+            $optional[] = $this->em->getClassMetadata(GovernorPost::class)->getTableName();
         }
 
         $missing = [];

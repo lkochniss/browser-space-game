@@ -15,6 +15,10 @@ use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FleetId;
 use App\Fleet\ValueObject\FleetRefusal;
 use App\GameState\ValueObject\ObjectLabel;
+use App\Governor\Exception\GovernorPostRefusedException;
+use App\Governor\ValueObject\GovernorBlocker;
+use App\Governor\ValueObject\GovernorBlockerReason;
+use App\Governor\ValueObject\GovernorPostRefusal;
 use App\Planet\Exception as Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
@@ -74,7 +78,7 @@ readonly class RefusalText
 
     public function for(DomainException $e): string
     {
-        $text = $this->building($e) ?? $this->research($e) ?? $this->ship($e) ?? $this->flight($e) ?? $this->colony($e) ?? $this->crew($e) ?? $this->probeAndSalvage($e) ?? $this->trade($e) ?? $this->common($e);
+        $text = $this->building($e) ?? $this->research($e) ?? $this->ship($e) ?? $this->flight($e) ?? $this->colony($e) ?? $this->crew($e) ?? $this->probeAndSalvage($e) ?? $this->trade($e) ?? $this->governor($e) ?? $this->common($e);
         if ($text === null) {
             $this->logger->warning('No refusal text for {class}: {message}', ['class' => $e::class, 'message' => $e->getMessage(), 'exception' => $e]);
         }
@@ -91,8 +95,55 @@ readonly class RefusalText
             TradeRoutePauseReason::PLANET_LOST => 'Der Planet gehört dir nicht mehr. Dort wird nichts geladen und nichts entladen.',
             TradeRoutePauseReason::DRIVE_MISSING => 'Für diesen Flug fehlt dir ein Antrieb für Reisen in andere Systeme.',
             TradeRoutePauseReason::OUT_OF_RANGE => 'Das Ziel ist zu weit entfernt, und kein Zwischenstopp schließt die Lücke.',
+            TradeRoutePauseReason::GOVERNOR => 'Am Start werden Wasser, Nahrung oder Sauerstoff knapp, und jeder Flug verbraucht davon. Der Gouverneur setzt die Route fort, sobald der Vorrat reicht. Hast du ihn abberufen, setz sie selbst fort.',
             TradeRoutePauseReason::ERROR => 'Die Route konnte nicht weiterfahren. Setz sie fort, um es noch einmal zu versuchen.',
             null => 'Die Route ist pausiert.',
+        };
+    }
+
+    /** T-348: Was einen Gouverneur aufhält und was hilft. */
+    public function forGovernor(GovernorBlocker $blocker): string
+    {
+        $resource = $blocker->resource?->getLabel() ?? '';
+        $project = $blocker->project;
+        $name = $project === null ? '' : sprintf(
+            '%s Stufe %d%s',
+            $project->type->getLabel(),
+            $project->level(),
+            $project->storageKind === null ? '' : sprintf(' (%s)', $project->storageKind->getLabel()),
+        );
+        $text = match ($blocker->reason) {
+            GovernorBlockerReason::SAVING => sprintf(
+                '%s wartet auf %s: %d von %d.',
+                $name, $resource, $blocker->limit, $blocker->required,
+            ),
+            GovernorBlockerReason::STORAGE_TOO_SMALL => sprintf(
+                '%s braucht %d %s im Lager, es sammelt höchstens %d. Baue selbst oder vergrößere das %s.',
+                $name, $blocker->required, $resource, $blocker->limit, $blocker->resource?->getStorageKind()->getLabel() ?? 'Lager',
+            ),
+            GovernorBlockerReason::RESERVED => sprintf('%s wartet: Er legt %s für Wichtigeres zurück, zum Beispiel für Versorger.', $name, $resource),
+            GovernorBlockerReason::NO_WORKERS => sprintf(
+                '%s wartet auf freie Einwohner: %d von %d.',
+                $name, $blocker->limit, $blocker->required,
+            ),
+            GovernorBlockerReason::NO_TRANSPORTER => sprintf('%s wird auf einem anderen Planeten gebraucht, aber hier liegt kein leerer Transporter ohne Flotte und Route.', $resource),
+            GovernorBlockerReason::REFUSED => trim(sprintf('%s: %s', $name === '' ? $resource : $name, $blocker->cause === null ? self::FALLBACK : $this->for($blocker->cause))),
+        };
+
+        return sprintf('%s: %s', $blocker->need->getLabel(), $text);
+    }
+
+    private function governor(DomainException $e): ?string
+    {
+        if (!$e instanceof GovernorPostRefusedException) {
+            return null;
+        }
+
+        return match ($e->refusal) {
+            GovernorPostRefusal::NOT_A_GOVERNOR => 'Nur ein Gouverneur kann einen Planeten führen.',
+            GovernorPostRefusal::HOME_PLANET => 'Deine Heimat führst du selbst. Gouverneure gibt es nur auf Kolonien.',
+            GovernorPostRefusal::PLANET_TAKEN => 'Dieser Planet hat schon einen Gouverneur.',
+            GovernorPostRefusal::NOT_IN_OFFICE => 'Dieser Gouverneur führt gerade keinen Planeten.',
         };
     }
 
@@ -426,14 +477,15 @@ readonly class RefusalText
     private function crew(DomainException $e): ?string
     {
         return match (true) {
-            $e instanceof Crew\CrewNotFoundException => 'Diesen Captain gibt es nicht.',
-            $e instanceof Crew\CrewNotIdleException => 'Dieser Captain ist gerade nicht frei.',
+            $e instanceof Crew\CrewNotFoundException => 'Dieses Mitglied des Kaders gibt es nicht.',
+            $e instanceof Crew\CrewNotIdleException => sprintf('Dieser %s ist gerade nicht frei.', $e->crew->getType()->getLabel()),
             $e instanceof Crew\CrewCapReachedException => sprintf(
-                'Die Höchstzahl an Captains ist erreicht (%d von %d). Ein %s schafft mehr Plätze.',
+                'Dein Kader ist voll (%d von %d). Ein %s schafft mehr Plätze.',
                 $e->current,
                 $e->cap,
                 BuildingType::OFFICER_QUARTERS->getLabel(),
             ),
+            $e instanceof Crew\NotACaptainException => 'Das geht nur mit einem Captain.',
             $e instanceof Crew\MissingAcademyException => sprintf('Dafür fehlt eine fertige %s.', BuildingType::ACADEMY->getLabel()),
             $e instanceof Crew\ShipAlreadyHasCaptainException => sprintf('%s hat schon einen Captain.', $this->shipName($e->shipId)),
             $e instanceof Crew\BoostCooldownActiveException => sprintf('Der Boost für diesen Captain ist noch %d Sekunden gesperrt.', $e->secondsLeft),

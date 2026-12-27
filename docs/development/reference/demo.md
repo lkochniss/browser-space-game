@@ -31,7 +31,7 @@ Spielständen von vor T-199 fehlt die Tabelle `world_clock`, vor T-209 `world_ti
 (leer: die Wartezeit beginnt bei 0), vor T-261 `buildings.demolish_at` und `buildings.paid_levels`
 (leer: kein Abriss, keine Stufe gilt als bezahlt), vor T-303 die Tabelle `research_queue`, vor T-312
 `trade_routes.resend_fleet` (bestehende Routen starten mit 0), vor T-341 `trade_routes.outbound_goods` und `return_goods` (aus der festen
-Menge wird die Zielmenge, Mindestbestand 0, die vier alten Spalten fallen weg), vor T-338 `planets.oxygen_grant`. `DemoSession::findPlayer()` ergänzt alles, der
+Menge wird die Zielmenge, Mindestbestand 0, die vier alten Spalten fallen weg), vor T-338 `planets.oxygen_grant`, vor T-348 die Tabelle `governor_posts`. `DemoSession::findPlayer()` ergänzt alles, der
 Spielstand bleibt erhalten. Lagerhäuser werden zu Depots, deren Stufen als Schüttgutlager zählen. Bestände bleiben,
 auch über der neuen Grenze, ebenso zu viele belegte Bauplätze. Heimat alter
 Schiffe ist der Liegeplatz mit Raumwerft, sonst der Startplanet. Passagiere gelten als dort gebunden, außer der
@@ -277,6 +277,22 @@ Beendete Routen stehen nicht in der Liste. Die Konsole hat keine Entsprechung.
   ungültigen Wert, den der Service ablehnt.
 - Ein abgelehntes Formular kommt mit Status 422 und allen Eingaben zurück, ohne Countdown: dessen Neuladen schickte das Formular noch einmal ab.
 - Fremde und unbekannte IDs ergeben 404, eine fremde Quelle im GET zeigt die eigene Vorgabe.
+
+## Web: Kader und Gouverneure (T-348)
+
+Seite `/crew` (`GovernorController`, Template `templates/crew/index.html.twig`) und der Abschnitt Gouverneur auf jeder Karte einer Kolonie
+(`templates/home/_governor.html.twig`, nicht auf der Heimat). Regeln in [governor.md](governor.md). Die Konsole hat keine Entsprechung.
+
+| Route | Name | Command bzw. Service |
+|-------|------|----------------------|
+| `GET /crew` | `crew` | liest `GovernorOverviewService::crew()` |
+| `POST /crew/governors` | `governor_train` | `StartCrewTrainingCommand` mit `GOVERNOR` |
+| `POST /planets/{id}/governor` (`governor`) | `governor_assign` | `AssignGovernorCommand` |
+| `POST /planets/{id}/governor/recall` | `governor_recall` | `RecallGovernorCommand` |
+
+- Die Karte zeigt, woran er baut, was ihn aufhält und seine letzten 5 Taten mit Uhrzeit.
+- Fehlen Akademie oder Platz, ist der Knopf gesperrt und der Grund steht daneben.
+- Fremde und unbekannte IDs ergeben 404, die Heimat eine Fehlermeldung.
 
 ## Demo-Buff (T-082b + T-082e)
 

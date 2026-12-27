@@ -1,0 +1,214 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Controller;
+
+use App\Building\ValueObject\BuildingType;
+use App\Common\Service\AdjustableClock;
+use App\Crew\Model\Crew;
+use App\Crew\ValueObject\CrewStatus;
+use App\Demo\Service\DemoSession;
+use App\Governor\Model\GovernorPost;
+use App\Planet\Model\Planet;
+use App\Planet\ValueObject\PlanetId;
+use App\Player\Model\Player;
+use App\Player\ValueObject\PlayerId;
+use App\Resource\ValueObject\ResourceType;
+use App\Tests\Governor\GovernedColonies;
+use App\Tick\Service\TimeAdvanceService;
+use DateTimeImmutable;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
+
+/** T-348: Seite Kader und der Gouverneur auf der Karte eines Planeten. */
+final class GovernorPageTest extends WebTestCase
+{
+    use GovernedColonies;
+
+    private KernelBrowser $client;
+    private EntityManagerInterface $em;
+    private Player $player;
+    private Planet $home;
+
+    protected function setUp(): void
+    {
+        $this->client = static::createClient();
+        $this->client->disableReboot();
+        self::getContainer()->get(AdjustableClock::class)->reset(new DateTimeImmutable('2030-01-01 12:00:00'));
+        $this->em = self::getContainer()->get(EntityManagerInterface::class);
+        $this->player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
+        $this->home = $this->player->getPlanets()->first();
+    }
+
+    // --- Ausbilden -----------------------------------------------------------
+
+    public function test_training_names_what_is_missing(): void
+    {
+        $crawler = $this->client->request('GET', '/crew');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame('Kader', $crawler->filter('[data-nav] [aria-current]')->text());
+        self::assertCount(1, $crawler->filter('[data-no-crew]'));
+        self::assertStringContainsString('Akademie', $crawler->filter('[data-blocker]')->text());
+        self::assertCount(1, $crawler->filter('[data-train-governor] button[disabled]'));
+
+        $this->built($this->people(), BuildingType::ACADEMY);
+        self::assertStringContainsString('Offiziersquartier', $this->client->request('GET', '/crew')->filter('[data-blocker]')->text());
+        // Auch ohne Knopf sagt die Aktion, woran es liegt.
+        self::assertStringContainsString('Offiziersquartier', $this->post('/crew/governors')->filter('[data-flash="error"]')->text());
+    }
+
+    public function test_a_governor_is_trained_and_free_afterwards(): void
+    {
+        $this->built($this->people(), BuildingType::ACADEMY);
+        $this->built($this->home, BuildingType::OFFICER_QUARTERS);
+        $crawler = $this->client->request('GET', '/crew');
+        self::assertSame('1 h', $crawler->filter('[data-duration]')->text());
+
+        $this->client->submit($crawler->filter('[data-train-governor] form')->form());
+        self::assertResponseRedirects('/crew', 303);
+        $crawler = $this->client->followRedirect();
+
+        self::assertCount(1, $crawler->filter('[data-flash="success"]'));
+        self::assertSame(['1', '5'], [$crawler->filter('[data-crew-used]')->text(), $crawler->filter('[data-crew-cap]')->text()]);
+        self::assertSame('In Ausbildung', $crawler->filter('[data-crew] [data-status]')->text());
+        self::assertCount(1, $crawler->filter('[data-crew] [data-remaining]'));
+
+        $this->advance(3600);
+        self::assertSame('Frei', $this->client->request('GET', '/crew')->filter('[data-crew] [data-status]')->text());
+    }
+
+    // --- Einsetzen und abberufen ---------------------------------------------
+
+    public function test_assign_and_recall_on_the_planet_card(): void
+    {
+        $colony = $this->colony($this->player);
+        self::assertStringContainsString('Kein Gouverneur frei', $this->card($colony)->text());
+        $governor = $this->governor($this->player);
+
+        $this->client->submit($this->card($colony)->filter('[data-assign]')->form());
+        self::assertResponseRedirects('/', 303);
+        $crawler = $this->client->followRedirect();
+
+        self::assertCount(1, $crawler->filter('[data-flash="success"]'));
+        self::assertCount(1, $this->posts());
+        self::assertStringStartsWith('Gouverneur #', $this->card($colony)->filter('[data-name]')->text());
+        self::assertCount(1, $this->card($colony)->filter('[data-no-report]'));
+        $place = $this->client->request('GET', '/crew')->filter('[data-crew] a[data-place]');
+        self::assertSame('/#governor-' . $colony->getId(), $place->attr('href'));
+
+        $this->client->submit($this->card($colony)->filter('[data-recall]')->form());
+        $this->client->followRedirect();
+        self::assertSame([], $this->posts());
+        self::assertSame(CrewStatus::IDLE, $this->em->find(Crew::class, $governor->getId())->getStatus());
+        self::assertCount(1, $this->card($colony)->filter('[data-assign]'));
+    }
+
+    public function test_the_home_planet_has_no_governor(): void
+    {
+        $governor = $this->governor($this->player);
+        self::assertCount(0, $this->client->request('GET', '/')->filter('[data-governor]'));
+
+        $crawler = $this->post('/planets/' . $this->home->getId() . '/governor', ['governor' => (string) $governor->getId()]);
+
+        self::assertStringContainsString('Heimat', $crawler->filter('[data-flash="error"]')->text());
+        self::assertSame([], $this->posts());
+    }
+
+    public function test_foreign_and_unknown_ids_are_not_found_and_the_token_is_required(): void
+    {
+        $colony = $this->colony($this->player);
+        $other = new Player(PlayerId::generate());
+        $this->em->persist($other);
+        $foreign = $this->governor($other);
+        $mine = $this->governor($this->player);
+        $this->token();
+
+        foreach ([[$colony->getId(), $foreign->getId()], [$colony->getId(), 'quatsch'], [PlanetId::generate(), $mine->getId()]] as [$planet, $governor]) {
+            $this->client->request('POST', "/planets/$planet/governor", ['_token' => $this->token(), 'governor' => (string) $governor]);
+            self::assertResponseStatusCodeSame(404);
+        }
+        $this->client->request('POST', "/planets/{$colony->getId()}/governor/recall", ['_token' => $this->token()]);
+        self::assertResponseStatusCodeSame(404);
+        foreach (['/crew/governors', "/planets/{$colony->getId()}/governor", "/planets/{$colony->getId()}/governor/recall"] as $url) {
+            $this->client->request('POST', $url, ['governor' => (string) $mine->getId()]);
+            self::assertResponseStatusCodeSame(403);
+        }
+        self::assertSame([], $this->posts());
+    }
+
+    // --- Bericht -------------------------------------------------------------
+
+    public function test_the_card_shows_what_he_did_and_what_blocks_him(): void
+    {
+        $colony = $this->colony($this->player, stock: ['iron_ore' => 260, 'food' => 2000, 'water' => 0]);
+        $this->built($colony, BuildingType::HUB);
+        $this->govern($colony);
+
+        $this->advance(900);
+
+        $card = $this->card($colony);
+        self::assertStringContainsString('Wasseraufbereitung Stufe 1', $card->filter('[data-running]')->text());
+        self::assertStringContainsString('Versorgung: Wasseraufbereitung Stufe 1 begonnen.', $card->filter('[data-deed]')->text());
+        self::assertMatchesRegularExpression('/^\d\d\.01\.2030 \d\d:\d\d /', $card->filter('[data-deed]')->text());
+        self::assertCount(0, $card->filter('[data-blocker]'));
+
+        $this->em->find(Planet::class, $colony->getId())->getResource(ResourceType::IRON_ORE)->setAmount(80);
+        $this->em->flush();
+        $this->advance(900);
+
+        $card = $this->card($colony);
+        self::assertCount(0, $card->filter('[data-running]'));
+        self::assertStringContainsString('Eisenerz: 80 von', $card->filter('[data-blocker]')->first()->text());
+        self::assertLessThanOrEqual(4, $card->filter('[data-blocker]')->count());
+    }
+
+    public function test_a_colony_without_the_coal_for_its_first_hub_says_so(): void
+    {
+        $colony = $this->colony($this->player, stock: ['iron_ore' => 300, 'coal' => 24, 'food' => 2000, 'water' => 2000]);
+        $this->govern($colony);
+
+        self::assertStringContainsString('Strom: Hub Stufe 1 wartet auf Kohle: 24 von 25.', $this->card($colony)->filter('[data-blocker]')->first()->text());
+    }
+
+    private function people(): Planet
+    {
+        $this->home->getPopulation()->setCap(1000);
+        $this->home->getPopulation()->grow(500);
+
+        return $this->home;
+    }
+
+    private function card(Planet $planet): Crawler
+    {
+        return $this->client->request('GET', '/')->filter(sprintf('[data-planet="%s"] [data-governor]', $planet->getId()));
+    }
+
+    private function token(): string
+    {
+        return (string) $this->client->request('GET', '/crew')->filter('input[name="_token"]')->attr('value');
+    }
+
+    /** @param array<string, string> $fields */
+    private function post(string $url, array $fields = []): Crawler
+    {
+        $this->client->request('POST', $url, ['_token' => $this->token(), ...$fields]);
+        self::assertResponseStatusCodeSame(303);
+
+        return $this->client->followRedirect();
+    }
+
+    /** @return list<GovernorPost> */
+    private function posts(): array
+    {
+        return $this->em->getRepository(GovernorPost::class)->findAll();
+    }
+
+    private function advance(int $seconds): void
+    {
+        self::getContainer()->get(TimeAdvanceService::class)->advance($this->player->getId(), $seconds);
+    }
+}

@@ -7,7 +7,7 @@ description: "Setup, Befehle, Projektregeln, Projektkarte"
 # Handbuch
 
 Browser-Weltraumspiel (Aufbau, Forschung, Flotten). PHP 8.2+ und Symfony 7.3. Spiellogik und eine
-Konsolen-Demo gibt es, das Web-Frontend besteht aus der Statusseite mit Bauen, Ausbauen, Abbrechen und Vorspulen der Zeit, der Forschungsseite (Starten, Vormerken) und der Seite Schiffe (Schiffe bauen, Flotten bilden, fliegen, abbrechen und auflösen) sowie der Galaxie-Seite (entdeckte Systeme ansehen, Planeten kolonisieren, Kolonieflüge abbrechen) und der Seite Handel (Handelsrouten anlegen, pausieren, fortsetzen, beenden).
+Konsolen-Demo gibt es, das Web-Frontend besteht aus der Statusseite mit Bauen, Ausbauen, Abbrechen und Vorspulen der Zeit, der Forschungsseite (Starten, Vormerken) und der Seite Schiffe (Schiffe bauen, Flotten bilden, fliegen, abbrechen und auflösen) sowie der Galaxie-Seite (entdeckte Systeme ansehen, Planeten kolonisieren, Kolonieflüge abbrechen) und der Seite Handel (Handelsrouten anlegen, pausieren, fortsetzen, beenden) und der Seite Kader (Gouverneure ausbilden).
 
 ## Projektregeln
 
@@ -150,12 +150,13 @@ Secrets gehören nicht ins Repo (es ist öffentlich): lokale Werte in `.env.loca
 |------|--------|
 | `src/<Domain>/` | Domänen mit `Command/`, `Service/`, `Model/`, `Repository/`, `ValueObject/`, `Exception/` |
 | `src/Tick/Service/` | `TimeAdvanceService`: Zeit vorspulen, einziger Einstieg für Konsole und Web |
+| `src/Governor/` | Gouverneure: bauen und verschiffen im Welt-Tick für Kolonien ([governor.md](reference/governor.md)) |
 | `src/Tick/` | Welt-Ticks mit Nachholen, Hintergrundlauf (`app:world:advance`), Weltsperre für Aktionen, Tick-Engine und Processors |
 | `src/GameState/Service/` | Lesende Status-Services für Konsole und Web (`PlayerStatusService`); `RefusalText`: die einzige Stelle, die Ablehnungen für Web und Konsole in deutsche Sätze übersetzt ([Regeln](frontend-guideline.md#ablehnungen-und-fehlertexte)) |
 | `src/GameState/` | Spielstand-Kontext (Player + Uhr) und View-Objekte |
 | `src/Demo/Service/` | `DemoSession`: Demo-Spieler, Reset, Demo-Buff |
 | `src/Demo/` | Konsolen-Demo |
-| `src/Controller/` | Web-Controller, dünn (`HomeController` für `/`, `ResearchController` für `/research`, `FleetController` für `/fleets`, `GalaxyController` für `/galaxy`, `TradeController` für `/trade`, dazu Bau- und Zeit-Controller) |
+| `src/Controller/` | Web-Controller, dünn (`HomeController` für `/`, `ResearchController` für `/research`, `FleetController` für `/fleets`, `GalaxyController` für `/galaxy`, `TradeController` für `/trade`, `GovernorController` für `/crew`, dazu Bau- und Zeit-Controller) |
 | `assets/` | `app.js`, `styles/app.css` (Tailwind), Stimulus-Controller in `controllers/`; Pakete in `importmap.php` |
 | `tests/` | PHPUnit, je Domäne; `tests/js/` Node-Tests für reine JavaScript-Module; `tests/Playthrough/` Spielszenarien auf Abruf |
 | `migrations/` | Doctrine-Migrationen |

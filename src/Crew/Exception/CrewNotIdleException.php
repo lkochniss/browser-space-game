@@ -12,7 +12,7 @@ use DomainException;
  */
 final class CrewNotIdleException extends DomainException
 {
-    public function __construct(Crew $crew)
+    public function __construct(public readonly Crew $crew)
     {
         parent::__construct(sprintf(
             'Crew %s ist nicht IDLE (aktuell: %s).',

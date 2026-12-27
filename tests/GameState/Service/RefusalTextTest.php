@@ -18,6 +18,12 @@ use App\Fleet\ValueObject\FleetId;
 use App\Fleet\ValueObject\FleetRefusal;
 use App\GameState\Service\RefusalText;
 use App\GameState\ValueObject\ObjectLabel;
+use App\Governor\Exception\GovernorPostRefusedException;
+use App\Governor\ValueObject\GovernorBlocker;
+use App\Governor\ValueObject\GovernorBlockerReason;
+use App\Governor\ValueObject\GovernorNeed;
+use App\Governor\ValueObject\GovernorPostRefusal;
+use App\Governor\ValueObject\GovernorProject;
 use App\Planet\Exception as Planet;
 use App\Planet\ValueObject\PlanetId;
 use App\Planet\ValueObject\StorageTooSmall;
@@ -34,6 +40,7 @@ use App\Research\Service\ResearchTree;
 use App\Research\ValueObject\ResearchId;
 use App\Resource\Exception as Stock;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use App\Ship\Exception as Ship;
 use App\Ship\Model\Ship as ShipModel;
 use App\Ship\ValueObject\PropulsionType;
@@ -80,6 +87,22 @@ final class RefusalTextTest extends IntegrationTestCase
         // Ohne eigene Klasse geworfen: hat nie einen Text.
         DomainException::class => ['src/Battle/Service/StartBattleCommandService.php'],
     ];
+
+    public function test_every_reason_that_holds_a_governor_up_has_its_own_text(): void
+    {
+        $project = new GovernorProject(BuildingType::DEPOT, storageKind: StorageKind::BULK);
+        $texts = self::getContainer()->get(RefusalText::class);
+        $seen = array_map(static fn (GovernorBlockerReason $reason): string => $texts->forGovernor(new GovernorBlocker(
+            GovernorNeed::STORAGE, $reason, $project, ResourceType::IRON_ORE, 200, 150, new Crew\MissingAcademyException(),
+        )), GovernorBlockerReason::cases());
+
+        self::assertSame($seen, array_unique($seen));
+        self::assertSame('Lager: Depot Stufe 1 (Schüttgutlager) wartet auf Eisenerz: 150 von 200.', $seen[0]);
+        self::assertSame('Lager: Depot Stufe 1 (Schüttgutlager): Dafür fehlt eine fertige Akademie.', end($seen));
+        foreach ($seen as $text) {
+            self::assertStringEndsWith('.', $text);
+        }
+    }
 
     public function test_every_domain_exception_has_a_text_or_is_unreachable(): void
     {
@@ -339,9 +362,14 @@ final class RefusalTextTest extends IntegrationTestCase
             [new Stock\InsufficientStockException('iron_bar', 5, 3), 'Zu wenig Eisenbarren: 5 nötig, 3 vorhanden.'],
             [new Stock\InsufficientStockException('population', 5, 3), 'Zu wenig Bevölkerung: 5 nötig, 3 vorhanden.'],
             [new Stock\UnknownResourceVolumeException(ResourceType::WATER), 'Für Wasser ist kein Lagervolumen festgelegt.'],
-            [new Crew\CrewNotFoundException(CrewId::generate()), 'Diesen Captain gibt es nicht.'],
+            [new Crew\CrewNotFoundException(CrewId::generate()), 'Dieses Mitglied des Kaders gibt es nicht.'],
             [new Crew\CrewNotIdleException($captain), 'Dieser Captain ist gerade nicht frei.'],
-            [new Crew\CrewCapReachedException(2, 3), 'Die Höchstzahl an Captains ist erreicht (2 von 3). Ein Offiziersquartier schafft mehr Plätze.'],
+            [new Crew\CrewCapReachedException(2, 3), 'Dein Kader ist voll (2 von 3). Ein Offiziersquartier schafft mehr Plätze.'],
+            [new GovernorPostRefusedException(GovernorPostRefusal::NOT_A_GOVERNOR), 'Nur ein Gouverneur kann einen Planeten führen.'],
+            [new GovernorPostRefusedException(GovernorPostRefusal::HOME_PLANET), 'Deine Heimat führst du selbst. Gouverneure gibt es nur auf Kolonien.'],
+            [new GovernorPostRefusedException(GovernorPostRefusal::PLANET_TAKEN), 'Dieser Planet hat schon einen Gouverneur.'],
+            [new GovernorPostRefusedException(GovernorPostRefusal::NOT_IN_OFFICE), 'Dieser Gouverneur führt gerade keinen Planeten.'],
+            [new Crew\NotACaptainException($captain), 'Das geht nur mit einem Captain.'],
             [new Crew\MissingAcademyException(), 'Dafür fehlt eine fertige Akademie.'],
             [new Crew\ShipAlreadyHasCaptainException($shipId), "$name hat schon einen Captain."],
             [new Crew\BoostCooldownActiveException($captain, 3600), 'Der Boost für diesen Captain ist noch 3600 Sekunden gesperrt.'],

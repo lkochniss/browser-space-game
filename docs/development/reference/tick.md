@@ -232,6 +232,7 @@ Alle Services laufen im `WorldTickService`, nicht im Command, und bekommen die S
 | `ResearchQueueService::startNext()` | ja, nach dem Tick: ein wartender Eintrag wird neu versucht (T-303) |
 | `CrewTrainingCompletionService::runTick()` | ja |
 | `TradeRouteProcessor::runTick()` | ja, nur im Tick, nach Ankünften, Bergung und fälligen Bauten (T-290) |
+| `GovernorStewardService::runTickForPlayer()` | ja, nur im Tick, als letzter Schritt je Spieler ([governor.md](governor.md#ein-tick), T-348) |
 
 ## SoftCap-Hooks (T-151)
 

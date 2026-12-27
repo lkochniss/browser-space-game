@@ -18,6 +18,8 @@ enum TradeRoutePauseReason: string
     case PLANET_LOST = 'planet_lost';
     case DRIVE_MISSING = 'drive_missing';
     case OUT_OF_RANGE = 'out_of_range';
+    /** T-348: Dem Planeten des Gouverneurs werden die Versorger knapp, die Route verbraucht dort Vorrat. Er setzt sie selbst fort. */
+    case GOVERNOR = 'governor';
     /** Unerwarteter Fehler, Einzelheiten stehen im Log. */
     case ERROR = 'error';
 

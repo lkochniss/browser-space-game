@@ -47,9 +47,10 @@ Die Seite zeigt je Route, ob sie läuft, wartet oder pausiert, auf welcher Etapp
 - **Fortsetzen** schickt die Flotte, wenn nötig, erst zum Ziel der laufenden Etappe.
 - **Beenden** gibt das Schiff frei, wenn es auf einem deiner Planeten liegt. Sonst bleibt es in seiner Flotte, bis du sie auf einem deiner Planeten auflöst.
 
-Von selbst pausiert eine Route, wenn ihre Flotte nicht ankommt, etwa nach einem Abbruch, wenn der Planet dir nicht mehr gehört oder der Flug nicht mehr möglich ist. Schickst du die Flotte weg, während sie an der Quelle wartet, pausiert die Route nicht: Sie wartet, bis du die Flotte auf der Seite Schiffe zurückschickst.
+Von selbst pausiert eine Route, wenn ihre Flotte nicht ankommt, etwa nach einem Abbruch, wenn der Planet dir nicht mehr gehört oder der Flug nicht mehr möglich ist. Auch ein [[Gouverneur]] hält Routen an, die er selbst angelegt hat, wenn auf seiner Kolonie die Versorgung knapp wird. Schickst du die Flotte weg, während sie an der Quelle wartet, pausiert die Route nicht: Sie wartet, bis du die Flotte auf der Seite Schiffe zurückschickst.
 
 ## Siehe auch
 
+- [[Gouverneur]]: legt von seiner Kolonie aus selbst Routen an
 - [[Flotte]]: wie die Flotte einer Route auf Abbruch und Fortsetzen reagiert
 - [[Raumhafen]]: was beim Entladen auf einem Planeten ankommt

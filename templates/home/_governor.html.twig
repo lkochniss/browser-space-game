@@ -1,0 +1,55 @@
+{# T-348: Der Gouverneur einer Kolonie aus `GovernorStatus`, oder das Formular zum Einsetzen. #}
+<section id="governor-{{ planetId }}" class="space-y-2" data-governor>
+    <h3 class="font-semibold">Gouverneur</h3>
+    {% if governor is null %}
+        {% if idle is empty %}
+            <p class="text-sm text-muted" data-no-governor>Kein Gouverneur frei. <a href="{{ path('crew') }}">Im Kader ausbilden</a></p>
+        {% else %}
+            <form method="post" action="{{ path('governor_assign', {planetId: planetId}) }}" class="flex flex-wrap items-end gap-2 text-sm" data-assign>
+                <input type="hidden" name="_token" value="{{ csrfToken }}">
+                <label class="max-w-full">Freier Gouverneur
+                    <select class="field max-w-full" name="governor">
+                        {% for id, name in idle %}
+                            <option value="{{ id }}">{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <button type="submit" class="btn">Einsetzen</button>
+            </form>
+        {% endif %}
+    {% else %}
+        <p><span data-name>{{ governor.name }}</span></p>
+        {% if governor.running is not null %}
+            <p class="text-sm" data-running>Baut gerade: {{ governor.running }}, Restzeit: {% include '_remaining.html.twig' with {seconds: governor.remainingSeconds, label: governor.remainingLabel} only %}</p>
+        {% elseif governor.blockers is empty %}
+            <p class="text-sm text-muted" data-content>Nichts blockiert ihn. Er schaut jeden Tick nach.</p>
+        {% endif %}
+        {% if governor.blockers is not empty %}
+            <div class="text-sm">
+                <p>Das hält ihn auf:</p>
+                <ul class="list-disc space-y-1 pl-5">
+                    {% for blocker in governor.blockers %}
+                        <li class="text-warning" data-blocker>{{ blocker }}</li>
+                    {% endfor %}
+                </ul>
+                <p class="text-muted">Er gibt je Bau höchstens die Hälfte eines Bestands aus, nur der erste Hub darf alles kosten. Du kannst mehr herbringen oder selbst bauen.</p>
+            </div>
+        {% endif %}
+        <div class="text-sm">
+            <p>Zuletzt:</p>
+            {% if governor.report is empty %}
+                <p class="text-muted" data-no-report>Noch nichts getan.</p>
+            {% else %}
+                <ul class="list-disc space-y-1 pl-5">
+                    {% for entry in governor.report %}
+                        <li data-deed><span class="text-muted">{{ entry.at }}</span> {{ entry.text }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+        <form method="post" action="{{ path('governor_recall', {planetId: planetId}) }}" data-recall>
+            <input type="hidden" name="_token" value="{{ csrfToken }}">
+            <button type="submit" class="btn">Abberufen</button>
+        </form>
+    {% endif %}
+</section>

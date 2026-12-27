@@ -135,6 +135,7 @@ readonly class PlayerStatusService
             ),
             supplyWarnings: $this->supplyForecast->getWarnings($planet, $now),
             supplyPercent: $this->renewables->getPercentByBuilding($planet->getType()),
+            isHome: $planet->isHomePlanet(),
         );
     }
 

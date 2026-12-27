@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\GameState\ValueObject;
 
 use App\Common\ValueObject\AbstractUuid;
+use App\Crew\Model\Crew;
 use App\Fleet\Model\Fleet;
 use App\Fleet\ValueObject\FlightSegment;
 use App\Fleet\ValueObject\FlightSegmentKind;
@@ -65,6 +66,11 @@ final class ObjectLabel
     public static function fleet(Fleet $fleet): string
     {
         return sprintf('Flotte %s', self::short($fleet->getId()));
+    }
+
+    public static function crew(Crew $crew): string
+    {
+        return sprintf('%s %s', $crew->getType()->getLabel(), self::short($crew->getId()));
     }
 
     private static function short(AbstractUuid $id): string

@@ -8,6 +8,7 @@ use App\Common\Service\Randomizer;
 use App\Crew\Service\CrewTrainingCompletionService;
 use App\Discovery\Service\TelescopeDiscoveryService;
 use App\Fleet\Service\FleetArrivalService;
+use App\Governor\Service\GovernorStewardService;
 use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
@@ -48,6 +49,7 @@ readonly class WorldTickService
         private ResearchQueueService $researchQueue,
         private ConstructionCompletionProcessor $constructionCompletion,
         private TradeRouteProcessor $tradeRoutes,
+        private GovernorStewardService $governors,
     ) {
     }
 
@@ -154,6 +156,8 @@ readonly class WorldTickService
                 $counts['systems'] += $reportFor === null || $player->getId()->equals($reportFor) ? $discovered : 0;
                 // T-303: Der Tick kann gebracht haben, worauf ein vorgemerkter Eintrag wartet.
                 $this->researchQueue->startNext($player, $at, $at);
+                // T-348: Zuletzt, wie ein Spieler, der nach dem Tick auf seine Kolonien schaut.
+                $this->governors->runTickForPlayer($player, $at);
             }
         } finally {
             $this->randomizer->useSeed(null);

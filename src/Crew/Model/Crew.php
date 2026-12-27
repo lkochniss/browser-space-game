@@ -158,6 +158,12 @@ class Crew
         $this->status = CrewStatus::ASSIGNED;
     }
 
+    /** T-348: Gouverneur im Amt. Auf welchem Planeten, steht in `GovernorPost`. */
+    public function takeOffice(): void
+    {
+        $this->status = CrewStatus::ASSIGNED;
+    }
+
     public function unassign(): void
     {
         $this->assignedShip = null;

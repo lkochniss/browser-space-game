@@ -1,0 +1,194 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\GameState\Service;
+
+use App\Common\Interface\ClockInterface;
+use App\Crew\Exception\CrewCapReachedException;
+use App\Crew\Exception\MissingAcademyException;
+use App\Crew\Model\Crew;
+use App\Crew\Repository\CrewRepository;
+use App\Crew\ValueObject\CrewStatus;
+use App\Crew\ValueObject\CrewType;
+use App\GameState\ValueObject\CrewMemberStatus;
+use App\GameState\ValueObject\DurationLabel;
+use App\GameState\ValueObject\GovernorStatus;
+use App\GameState\ValueObject\ObjectLabel;
+use App\Governor\Model\GovernorPost;
+use App\Governor\Repository\GovernorPostRepository;
+use App\Governor\Service\GovernorExportPlanner;
+use App\Governor\Service\GovernorStewardService;
+use App\Governor\ValueObject\GovernorBlocker;
+use App\Governor\ValueObject\GovernorDeed;
+use App\Governor\ValueObject\GovernorPlan;
+use App\Planet\Model\Planet;
+use App\Player\Model\Player;
+use App\Resource\ValueObject\ResourceType;
+use DateTimeImmutable;
+
+/** T-348: Gouverneure und Kader für die Web-Seiten. Nur lesend, die Gründe kommen aus derselben Planung wie im Welt-Tick. */
+readonly class GovernorOverviewService
+{
+    /** Das Wichtigste reicht: ist es behoben, rückt das Nächste nach. */
+    private const BLOCKERS_SHOWN = 3;
+
+    public function __construct(
+        private CrewRepository $crew,
+        private GovernorPostRepository $posts,
+        private GovernorStewardService $steward,
+        private GovernorExportPlanner $exports,
+        private RefusalText $refusals,
+        private ClockInterface $clock,
+    ) {
+    }
+
+    /** @return array<string, GovernorStatus> Planeten-ID => Gouverneur im Amt */
+    public function governors(Player $player): array
+    {
+        $now = $this->clock->now();
+        $posts = $this->posts->findByPlayer($player);
+        $plans = $this->steward->plansFor($posts, $now);
+
+        $governors = [];
+        foreach ($posts as $post) {
+            $planet = $post->getPlanet();
+            $project = $post->getRunningProject($now);
+            $governors[(string) $planet->getId()] = new GovernorStatus(
+                id: (string) $post->getGovernor()->getId(),
+                name: ObjectLabel::crew($post->getGovernor()),
+                running: $project === null ? null : sprintf('%s Stufe %d', $project->getType()->getLabel(), $project->getLevel()),
+                remainingSeconds: $project === null ? null : DurationLabel::secondsUntil($project->getFinishedAt(), $now),
+                report: array_map(
+                    fn (GovernorDeed $deed): array => ['at' => $deed->at()->format('d.m.Y H:i'), 'text' => $this->describe($deed, $player)],
+                    $post->getReport(),
+                ),
+                blockers: $this->blockers($post, $plans, $now),
+            );
+        }
+
+        return $governors;
+    }
+
+    /** @return array<string, string> Crew-ID => Name der freien Gouverneure */
+    public function idleGovernors(Player $player): array
+    {
+        $idle = [];
+        foreach ($this->crew->findIdleByPlayer($player) as $crew) {
+            if ($crew->getType() === CrewType::GOVERNOR) {
+                $idle[(string) $crew->getId()] = ObjectLabel::crew($crew);
+            }
+        }
+        asort($idle);
+
+        return $idle;
+    }
+
+    /** @return list<CrewMemberStatus> alle Lebenden, Gouverneure zuerst */
+    public function crew(Player $player): array
+    {
+        $now = $this->clock->now();
+        $posts = [];
+        foreach ($this->posts->findByPlayer($player) as $post) {
+            $posts[(string) $post->getGovernor()->getId()] = $post->getPlanet();
+        }
+        $members = [];
+        foreach ($this->crew->findByPlayer($player) as $crew) {
+            if ($crew->getStatus() !== CrewStatus::DEAD) {
+                $members[] = $this->member($crew, $posts[(string) $crew->getId()] ?? null, $now);
+            }
+        }
+        usort($members, static fn (CrewMemberStatus $a, CrewMemberStatus $b): int => strcmp($b->name, $a->name));
+
+        return $members;
+    }
+
+    /** Warum sich gerade kein Gouverneur ausbilden lässt, NULL wenn es geht. */
+    public function trainingBlocker(Player $player): ?string
+    {
+        $now = $this->clock->now();
+        $alive = $this->crew->countAliveByPlayer($player);
+        $cap = $player->getCrewCap($now);
+
+        return match (true) {
+            !$player->hasAnyAcademy($now) => $this->refusals->for(new MissingAcademyException()),
+            $alive >= $cap => $this->refusals->for(new CrewCapReachedException($alive, $cap)),
+            default => null,
+        };
+    }
+
+    public function trainingDuration(Player $player): string
+    {
+        return DurationLabel::fromSeconds(CrewType::GOVERNOR->getTrainingDurationSeconds(
+            $this->crew->countAliveByPlayerAndType($player, CrewType::GOVERNOR),
+        ));
+    }
+
+    private function member(Crew $crew, ?Planet $planet, DateTimeImmutable $now): CrewMemberStatus
+    {
+        $ship = $crew->getAssignedShip();
+
+        return new CrewMemberStatus(
+            id: (string) $crew->getId(),
+            name: ObjectLabel::crew($crew),
+            status: match ($crew->getStatus()) {
+                CrewStatus::TRAINING => 'In Ausbildung',
+                CrewStatus::IDLE => 'Frei',
+                CrewStatus::ASSIGNED => 'Eingesetzt',
+                CrewStatus::DEAD => 'Tot',
+            },
+            place: match (true) {
+                $planet !== null => ObjectLabel::planet($planet),
+                $ship !== null => ObjectLabel::ship($ship),
+                default => null,
+            },
+            planetId: $planet === null ? null : (string) $planet->getId(),
+            remainingSeconds: $crew->getStatus() === CrewStatus::TRAINING ? DurationLabel::secondsUntil($crew->getTrainingFinishedAt(), $now) : null,
+        );
+    }
+
+    /**
+     * @param array<string, GovernorPlan> $plans
+     *
+     * @return list<string>
+     */
+    private function blockers(GovernorPost $post, array $plans, DateTimeImmutable $now): array
+    {
+        if ($post->getPlanet()->getPopulation()->getTotal() === 0) {
+            return ['Hier lebt niemand, für den er etwas tun könnte.'];
+        }
+        $blockers = array_slice($plans[(string) $post->getPlanet()->getId()]->blockers, 0, self::BLOCKERS_SHOWN);
+        $export = $this->exports->find($post, $plans, $now);
+        if ($export instanceof GovernorBlocker) {
+            $blockers[] = $export;
+        }
+
+        return array_map($this->refusals->forGovernor(...), $blockers);
+    }
+
+    private function describe(GovernorDeed $deed, Player $player): string
+    {
+        if ($deed->building !== null) {
+            return sprintf(
+                '%s: %s Stufe %d%s begonnen.',
+                $deed->need->getLabel(),
+                $deed->building->getLabel(),
+                $deed->level,
+                $deed->storageKind === null ? '' : sprintf(' (%s)', $deed->storageKind->getLabel()),
+            );
+        }
+        $target = 'einem Planeten, der dir nicht mehr gehört';
+        foreach ($player->getPlanets() as $planet) {
+            if ((string) $planet->getId() === $deed->targetPlanetId) {
+                $target = ObjectLabel::planet($planet);
+            }
+        }
+
+        return sprintf(
+            '%s: Handelsroute nach %s angelegt (%s).',
+            $deed->need->getLabel(),
+            $target,
+            implode(', ', array_map(static fn (ResourceType $type): string => $type->getLabel(), $deed->goods)),
+        );
+    }
+}

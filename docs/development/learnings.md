@@ -489,3 +489,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 340 | opus | dev | fit | Planet | right: Ertrag und Durchsatz trennen |
 | 2026-12-27 | 241 | sonnet | qa | pitfall | Resource | yieldInTick() haengt an der Tick-Nummer: wer nur an Glueckstakten produzieren laesst (Lagergrenze), verdoppelt die Ausbeute (351). |
 | 2026-12-27 | 340 | opus | qa | fit | Planet | right: Bauregeln, Rundung |
+| 2026-12-27 | 348 | opus | dev | pitfall | Crew | Automatik: nur selbst Gefoerdertes ist Ueberschuss; Route nicht auf 100 % fuellen; vor Schiffsbindung Tank pruefen; im Tick erzeugte IDs deterministisch (uuid5 aus Post, Art, Tickzeit). |
+| 2026-12-27 | 348 | opus | dev | gap | Crew | Ticket nannte Ausbildungszeit und den Konflikt Halbregel/erstes Kraftwerk nicht. |
+| 2026-12-27 | 348 | opus | dev | fit | Crew | hard: Planer brauchte mehrere 30-Tage-Laeufe |

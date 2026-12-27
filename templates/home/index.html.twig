@@ -18,6 +18,6 @@
         <p class="text-sm text-muted">Alle 15 Minuten Spielzeit läuft ein Produktions-Tick: +1 h bringt 4 Ticks, +1 Tag 96. Ticks laufen auch, wenn du nicht spielst. Noch offene holt das Vorspulen nach. Bauzeiten laufen mit der Uhr.</p>
     </section>
     {% for planet in status.planets %}
-        {% include 'home/_planet.html.twig' with {planet: planet, options: options[planet.id], csrfToken: csrfToken, storageKinds: storageKinds} only %}
+        {% include 'home/_planet.html.twig' with {planet: planet, options: options[planet.id], csrfToken: csrfToken, storageKinds: storageKinds, governor: governors[planet.id] ?? null, idleGovernors: idleGovernors} only %}
     {% endfor %}
 {% endblock %}

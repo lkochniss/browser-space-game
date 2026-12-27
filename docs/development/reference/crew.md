@@ -1,6 +1,6 @@
 ---
 title: "Crew (T-104a Foundation)"
-date: 2026-12-24
+date: 2026-12-27
 description: "Ist-Stand: Crew (T-104a Foundation)"
 ---
 
@@ -14,6 +14,7 @@ Officer-Quarters cappt die Gesamtzahl.
 | Type | Foundation | Folge |
 |------|------------|-------|
 | `CAPTAIN` | T-104a Done | Skill-Trees → T-104b |
+| `GOVERNOR` | T-348 Done, führt eine Kolonie ([governor.md](governor.md)). XP, Level und Boost wirken bei ihm nicht | Effizienz → T-254 |
 | `ENGINEER` | — | T-194 |
 | `DIPLOMAT` | — | T-194 |
 | `SPY` | — | T-131 |
@@ -29,7 +30,7 @@ TRAINING → IDLE → ASSIGNED → IDLE → DEAD
 |--------|--------|
 | `TRAINING` | Wallclock-Akademie; `trainingFinishedAt` ≤ now → IDLE |
 | `IDLE` | Verfügbar, ohne Ship; zählt zum Cap |
-| `ASSIGNED` | Auf Ship; Stats-Multiplier `1 + 0.03 × level` aktiv |
+| `ASSIGNED` | Captain auf Ship; Stats-Multiplier `1 + 0.03 × level` aktiv. Gouverneur im Amt (T-348), ohne Ship |
 | `DEAD` | Permanente nach Schiff-Loss; zählt NICHT mehr im Cap |
 
 ## Cap-Mechanik
@@ -37,7 +38,7 @@ TRAINING → IDLE → ASSIGNED → IDLE → DEAD
 - `OFFICER_QUARTERS` Building: **5 Crew-Slots / Level** (multi-instance, Slot-2)
 - `Player::getCrewCap($now)` summiert über alle Officer-Quarters mit `getEffectiveLevel($now)` (T-236: Neubau 0, Ausbau alte Stufe) auf
   allen Planeten
-- Cap deckt ALLE Crew-Types (Captain heute, T-194 Engineer/Diplomat shared)
+- Cap deckt ALLE Crew-Types (Captain und Gouverneur heute, T-194 Engineer/Diplomat shared)
 
 ## Training
 
@@ -47,6 +48,7 @@ TRAINING → IDLE → ASSIGNED → IDLE → DEAD
 3. Cap-Check via `getCrewCap()` (Q3 ohne Type-Differenzierung)
 4. Duration = `CrewType::getTrainingDurationSeconds(existingCountOfType)`:
    - Captain: `3600 × 2^count` (60min × 2^N)
+   - Gouverneur (T-348): `3600 × (count + 1)`, er wird je Kolonie gebraucht
 5. Crew::startTraining → Status TRAINING, finishedAt fixed
 
 `CrewTrainingCompletionService::runTick()` (global, vom Tick-Loop gerufen):
@@ -71,6 +73,8 @@ L1=0, L2=100, L3=250, L4=500, L5=1000, L6=1750, L7=2500, L8=3250, L9=4000, L10=5
 - `crew.assignToShip($ship)` → Status ASSIGNED
 
 `UnassignCrewCommand(crewId)`: Status → IDLE, assignedShip = null.
+
+Zuweisen, Abziehen und Boosten lehnen alle anderen Typen mit `NotACaptainException` ab (T-348). Gouverneure setzt `AssignGovernorCommand` ein ([governor.md](governor.md#amt)).
 
 ## Stats-Multiplier auf Ship
 
@@ -103,6 +107,10 @@ T-103 Battle-Resolver implementiert den Roll; T-104a stellt `markDead()` API.
 
 Beide multi-instance — Player kann Capacity skalieren.
 
+## Web
+
+Seite Kader `/crew` (T-348): Liste, belegte Plätze, Gouverneure ausbilden ([demo.md](demo.md#web-kader-und-gouverneure-t-348)). Captains bildet nur die Konsole aus.
+
 ## Demo-CLI Actions
 
 - `Crew: Train Captain` — startet Training (Akademie-/Cap-Check)
@@ -117,7 +125,7 @@ Beide multi-instance — Player kann Capacity skalieren.
 - `src/Crew/Repository/CrewRepository.php`
 - `src/Crew/Service/{StartCrewTraining,CrewTrainingCompletion,AssignCrew,BoostCrew}CommandService.php`
 - `src/Crew/Command/{StartCrewTraining,AssignCrew,UnassignCrew,BoostCrew}Command(+Handler).php`
-- `src/Crew/Exception/{CrewCapReached,MissingAcademy,CrewNotFound,CrewNotIdle,ShipAlreadyHasCaptain,BoostCooldownActive}Exception.php`
+- `src/Crew/Exception/{CrewCapReached,MissingAcademy,CrewNotFound,CrewNotIdle,ShipAlreadyHasCaptain,BoostCooldownActive,NotACaptain}Exception.php`
 - `src/Common/Doctrine/Type/CrewIdType.php`
 - `migrations/Version20260623000001.php` (crew table)
 

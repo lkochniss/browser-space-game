@@ -33,6 +33,7 @@ use App\Trade\Repository\TradeRouteRepository;
 use App\Trade\ValueObject\RouteGood;
 use App\Trade\ValueObject\TradeRouteId;
 use App\Trade\ValueObject\TradeRouteRefusal;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -63,7 +64,8 @@ readonly class CreateTradeRouteCommandService
     }
 
     /**
-     * T-341
+     * T-341. Zeit und IDs gibt nur der Welt-Tick vor (T-348): dort steht die Uhr schon am Ende des Sprungs, und zufällige IDs
+     * änderten die Reihenfolge der Routen.
      *
      * @param list<RouteGood> $outbound
      * @param list<RouteGood> $return
@@ -75,8 +77,11 @@ readonly class CreateTradeRouteCommandService
         PlanetId $targetId,
         array $outbound,
         array $return,
+        ?DateTimeImmutable $now = null,
+        ?TradeRouteId $routeId = null,
+        ?FleetId $fleetId = null,
     ): TradeRoute {
-        [$player, $source, $target, $ship] = $this->resolveAndValidate($playerId, $shipId, $sourceId, $targetId);
+        [$player, $source, $target, $ship] = $this->resolveAndValidate($playerId, $shipId, $sourceId, $targetId, $now);
         $this->assertGoods($outbound, $return);
         if ($ship->getCargoVolumeCapacity() <= 0) {
             throw new InvalidTradeRouteException(TradeRouteRefusal::CARGO_TOO_SMALL);
@@ -84,7 +89,7 @@ readonly class CreateTradeRouteCommandService
         $this->assertReachable($player, $source, $target, $ship);
 
         $route = TradeRoute::createFixed(
-            id: TradeRouteId::generate(),
+            id: $routeId ?? TradeRouteId::generate(),
             owner: $player,
             source: $source,
             target: $target,
@@ -93,7 +98,7 @@ readonly class CreateTradeRouteCommandService
             return: $this->withReserves($return, $target),
         );
 
-        return $this->save($route);
+        return $this->save($route, $fleetId);
     }
 
     public function createSingleTrip(
@@ -129,7 +134,7 @@ readonly class CreateTradeRouteCommandService
     /**
      * @return array{Player, Planet, Planet, Ship}
      */
-    private function resolveAndValidate(PlayerId $playerId, ShipId $shipId, PlanetId $sourceId, PlanetId $targetId): array
+    private function resolveAndValidate(PlayerId $playerId, ShipId $shipId, PlanetId $sourceId, PlanetId $targetId, ?DateTimeImmutable $now = null): array
     {
         $player = $this->playerRepo->find($playerId) ?? throw new PlayerNotFoundException($playerId);
         $source = $this->planetRepo->find($sourceId) ?? throw new PlanetNotFoundException($sourceId);
@@ -149,7 +154,7 @@ readonly class CreateTradeRouteCommandService
         if (!$ship->isTransport()) {
             throw new InvalidTradeRouteException(TradeRouteRefusal::NOT_A_TRANSPORT);
         }
-        if (!$ship->isReady($this->clock->now())) {
+        if (!$ship->isReady($now ?? $this->clock->now())) {
             throw new ShipNotReadyException($shipId);
         }
         if ($ship->getFleet() !== null || $this->routeRepo->findByShip($ship) !== null) {
@@ -213,9 +218,9 @@ readonly class CreateTradeRouteCommandService
         );
     }
 
-    private function save(TradeRoute $route): TradeRoute
+    private function save(TradeRoute $route, ?FleetId $fleetId = null): TradeRoute
     {
-        $this->bindShipToRouteFleet($route->getBoundShip(), $route->getSourcePlanet(), $route->getOwner());
+        $this->bindShipToRouteFleet($route->getBoundShip(), $route->getSourcePlanet(), $route->getOwner(), $fleetId);
         $this->em->persist($route);
         $this->em->flush();
 
@@ -237,10 +242,10 @@ readonly class CreateTradeRouteCommandService
         }
     }
 
-    private function bindShipToRouteFleet(Ship $ship, Planet $source, Player $player): void
+    private function bindShipToRouteFleet(Ship $ship, Planet $source, Player $player, ?FleetId $fleetId): void
     {
         $fleet = new Fleet(
-            id: FleetId::generate(),
+            id: $fleetId ?? FleetId::generate(),
             player: $player,
             status: FleetStatus::DOCKED,
             originPlanet: $source,

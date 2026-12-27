@@ -26,6 +26,7 @@ Integer-ID), gelesen und geschrieben per DBAL in `StoredClock` und `WorldTickSto
 | `building_id` | `BuildingIdType` | `Building\ValueObject\BuildingId` |
 | `resource_id` | `ResourceIdType` | `Resource\ValueObject\ResourceId` |
 | `resource_deposit_id` | `ResourceDepositIdType` | `Resource\ValueObject\ResourceDepositId` |
+| `governor_post_id` | `GovernorPostIdType` | `Governor\ValueObject\GovernorPostId` |
 
 Registriert in `config/packages/doctrine.yaml` (`dbal.types`).
 

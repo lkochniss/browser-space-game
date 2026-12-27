@@ -162,6 +162,7 @@ Den deutschen Satz liefert `RefusalText::forPausedRoute()`.
 | `PLANET_LOST` | Flotte liegt richtig, der Planet gehört dem Spieler nicht mehr |
 | `DRIVE_MISSING` | Flug in ein anderes System ohne passenden Antrieb |
 | `OUT_OF_RANGE` | Sprungweite oder Tank reicht nicht, auch nicht mit Zwischenstopps |
+| `GOVERNOR` | T-348: Der [Gouverneur](governor.md#eigene-routen) der Quelle hält seine Route an, weil dort ein Versorger knapp ist. Er setzt sie selbst fort |
 | `ERROR` | unerwarteter Fehler, Einzelheiten im Log |
 
 ## Fleet-Binding
@@ -200,6 +201,8 @@ Ship-Lock-Validation:
 - Einzelfahrt: Frachtvolumen des Schiffs reicht für die Menge
 - Das Ziel ist mit diesem Schiff erreichbar (T-290), Route wie bei jedem Flug über `FlightRouter`. Sonst `InterSystemTravelLockedException`,
   `JumpRangeExceededException` oder `FlightOutOfRangeException`. Fehlt nur Vorrat, wird die Route angelegt und wartet am Start
+
+Gouverneure (T-348) rufen `createFixed()` im Welt-Tick mit Tick-Zeit und festen IDs für Route und Flotte auf.
 
 Exceptions: `InvalidTradeRouteException` (Grund in `TradeRouteRefusal`), `ShipAlreadyBoundException`,
 `TradeRouteNotFoundException`.

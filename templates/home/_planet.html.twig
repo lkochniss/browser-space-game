@@ -41,6 +41,10 @@
         </div>
     </dl>
 
+    {% if not planet.home %}
+        {% include 'home/_governor.html.twig' with {planetId: planet.id, governor: governor, idle: idleGovernors, csrfToken: csrfToken} only %}
+    {% endif %}
+
     <div class="overflow-x-auto">
         {# T-310: enger, damit "je Tick" bei 360 px ohne seitliches Rollen sichtbar ist. #}
         <table class="max-sm:[&_td]:pr-0 max-sm:[&_td]:pl-2 max-sm:[&_th]:pr-0 max-sm:[&_th]:pl-2 max-sm:[&_th:first-child]:pl-0">

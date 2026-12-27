@@ -16,6 +16,7 @@ use App\Building\Exception\PlanetSlotsFullException;
 use App\Building\Exception\SpaceportNotNeededException;
 use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingCost;
+use App\Building\ValueObject\BuildingId;
 use App\Building\ValueObject\BuildingType;
 use App\Building\ValueObject\IndustrialComplexRefusal;
 use App\Common\Interface\ClockInterface;
@@ -81,10 +82,19 @@ readonly class BuildBuildingCommandService
         }
         $this->completion->complete([$planet]);
 
+        return $this->buildAt($planet, $type, $storageKind, $this->clock->now());
+    }
+
+    /**
+     * T-348: Derselbe Bau zu einer gegebenen Zeit, im Welt-Tick steht die Uhr schon am Ende des Sprungs. Fällige Bauten müssen verbucht sein.
+     *
+     * @param BuildingId|null $id im Tick eine feste, sonst ergäbe ein langer Sprung andere IDs als viele kurze
+     */
+    public function buildAt(Planet $planet, BuildingType $type, ?StorageKind $storageKind, DateTimeImmutable $now, ?BuildingId $id = null): Building
+    {
         $this->checkUnlock($planet, $type);
         $type->assertStorageKind($storageKind);
 
-        $now = $this->clock->now();
         $this->assertBuildable($planet, $type, $now);
         $cost = $this->costConfig->getCost($type);
 
@@ -93,7 +103,7 @@ readonly class BuildBuildingCommandService
 
         $duration = $this->getDurationSeconds($planet, $type, $now);
 
-        $building = Building::createNewBuilding($type, $storageKind);
+        $building = Building::createNewBuilding($type, $storageKind, $id);
         $building->recordPaidLevel();
         $building->setFinishedAt($now->add(new DateInterval(sprintf('PT%dS', $duration))));
         // T-068: Defense-Buildings starten mit voller HP (Stub für non-Defense).
@@ -116,11 +126,11 @@ readonly class BuildBuildingCommandService
      * T-200: Warum `$type` hier gerade nicht gebaut werden kann, `null` wenn es geht. Ändert
      * nichts. Die Lagerart beim Depot wählt erst der Bau selbst.
      */
-    public function findBlocker(Planet $planet, BuildingType $type): ?DomainException
+    public function findBlocker(Planet $planet, BuildingType $type, ?DateTimeImmutable $now = null): ?DomainException
     {
         try {
             $this->checkUnlock($planet, $type);
-            $this->assertBuildable($planet, $type, $this->clock->now());
+            $this->assertBuildable($planet, $type, $now ?? $this->clock->now());
         } catch (DomainException $e) {
             return $e;
         }

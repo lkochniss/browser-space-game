@@ -82,6 +82,12 @@ Kolonie mit Raumhafen, Akademie und Offiziersquartiere auf der Heimat, freier Tr
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-27 · dev · pitfall · Automatik: nur selbst Gefoerdertes ist Ueberschuss; Route nicht auf 100 % fuellen; vor Schiffsbindung Tank pruefen; im Tick erzeugte IDs deterministisch (uuid5 aus Post, Art, Tickzeit).
+- 2026-12-27 · dev · gap · Ticket nannte Ausbildungszeit und den Konflikt Halbregel/erstes Kraftwerk nicht.
+- 2026-12-27 · dev · fit · hard: Planer brauchte mehrere 30-Tage-Laeufe
+
 ## Progress Log
 
 - 2026-12-27 20:26 · created as Draft
@@ -89,3 +95,4 @@ Kolonie mit Raumhafen, Akademie und Offiziersquartiere auf der Heimat, freier Tr
 - 2026-12-27 22:02 · Blocked → Ready · 044 done
 - 2026-12-27 23:00 · base 75dc92f, branch wip/348
 - 2026-12-27 23:00 · Ready → In Progress · delivery started
+- 2026-12-27 23:46 · PO: erstes Kraftwerk darf den ganzen Bestand kosten; Ausbildung 1 h je Gouverneur+1, Routen pausieren bei Eigenbedarf und Weiterlaufen nach Abberufen akzeptiert.

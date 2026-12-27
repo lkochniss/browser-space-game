@@ -2155,7 +2155,10 @@ class InteractiveDemoCommand extends Command
     {
         $io->section('Captain assignen');
 
-        $idleCrew = $this->crewRepository->findIdleByPlayer($player);
+        $idleCrew = array_values(array_filter(
+            $this->crewRepository->findIdleByPlayer($player),
+            fn ($c) => $c->getType() === \App\Crew\ValueObject\CrewType::CAPTAIN,
+        ));
         if ($idleCrew === []) {
             $io->warning('Kein IDLE-Captain verfügbar.');
             return true;
@@ -2208,7 +2211,8 @@ class InteractiveDemoCommand extends Command
         $crewList = $this->crewRepository->findByPlayer($player);
         $eligible = array_values(array_filter(
             $crewList,
-            fn ($c) => $c->getStatus() !== \App\Crew\ValueObject\CrewStatus::DEAD
+            fn ($c) => $c->getType() === \App\Crew\ValueObject\CrewType::CAPTAIN
+                   && $c->getStatus() !== \App\Crew\ValueObject\CrewStatus::DEAD
                    && $c->getStatus() !== \App\Crew\ValueObject\CrewStatus::TRAINING,
         ));
         if ($eligible === []) {

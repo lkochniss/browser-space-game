@@ -76,10 +76,10 @@ class Building
     }
 
     /** Ohne $storageKind zählt die erste Stufe eines Depots als Schüttgutlager. */
-    public static function createNewBuilding(BuildingType $type, ?StorageKind $storageKind = null): self
+    public static function createNewBuilding(BuildingType $type, ?StorageKind $storageKind = null, ?BuildingId $id = null): self
     {
         $building = new self(
-            BuildingId::generate(),
+            $id ?? BuildingId::generate(),
             $type,
             1
         );

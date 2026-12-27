@@ -1,0 +1,42 @@
+{# T-348: Der Kader. Einsetzen und abberufen geht auf der Karte des Planeten. #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Kader · Browser Space Game{% endblock %}
+
+{% block body %}
+    <h1>Kader</h1>
+    <section class="card space-y-3">
+        <p>Plätze: <span data-crew-used>{{ members|length }}</span>/<span data-crew-cap>{{ cap }}</span></p>
+        {% if members is empty %}
+            <p class="text-sm text-muted" data-no-crew>Noch niemand ausgebildet.</p>
+        {% else %}
+            <ul class="space-y-2">
+                {% for member in members %}
+                    <li class="rounded-md border border-line p-3" data-crew="{{ member.id }}">
+                        <p class="font-semibold" data-name>{{ member.name }}</p>
+                        <p class="text-sm">
+                            <span data-status>{{ member.status }}</span>{% if member.place is not null %}: {% if member.planetId is not null %}<a href="{{ path('home') }}#governor-{{ member.planetId }}" data-place>{{ member.place }}</a>{% else %}<span data-place>{{ member.place }}</span>{% endif %}{% endif %}
+                        </p>
+                        {% if member.remainingSeconds is not null %}
+                            <p class="text-sm text-muted">
+                                {% if member.remainingSeconds > 0 %}Restzeit: {% include '_remaining.html.twig' with {seconds: member.remainingSeconds, label: member.remainingLabel} only %}{% else %}Fertig beim nächsten Vorspulen{% endif %}
+                            </p>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+    <section class="card space-y-2" data-train-governor>
+        <h2>Gouverneur ausbilden</h2>
+        <p class="text-sm text-muted">Ein Gouverneur hält eine Kolonie am Leben: Er baut bei Bedarf Strom, Versorger, Wohnraum, Lager und Minen und schickt Überschuss zu deinen anderen Planeten. Du setzt ihn auf der Karte des Planeten ein, einen je Kolonie.</p>
+        <p class="text-sm">Dauer: <span data-duration>{{ trainingDuration }}</span></p>
+        <form method="post" action="{{ path('governor_train') }}">
+            <input type="hidden" name="_token" value="{{ csrfToken }}">
+            <button type="submit" class="btn"{% if trainingBlocker is not null %} disabled aria-describedby="train-blocker"{% endif %}>Ausbilden</button>
+        </form>
+        {% if trainingBlocker is not null %}
+            <p id="train-blocker" class="text-sm text-warning" data-blocker>{{ trainingBlocker }}</p>
+        {% endif %}
+    </section>
+{% endblock %}

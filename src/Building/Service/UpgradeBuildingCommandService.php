@@ -56,9 +56,14 @@ readonly class UpgradeBuildingCommandService
             throw new BuildingNotFoundException($planetId, $buildingId);
         }
 
+        return $this->upgradeAt($planet, $building, $storageKind, $this->clock->now());
+    }
+
+    /** T-348: Derselbe Ausbau zu einer gegebenen Zeit, siehe `BuildBuildingCommandService::buildAt()`. */
+    public function upgradeAt(Planet $planet, Building $building, ?StorageKind $storageKind, DateTimeImmutable $now): Building
+    {
         $building->getType()->assertStorageKind($storageKind);
 
-        $now = $this->clock->now();
         $this->assertUpgradable($planet, $building, $now);
         $cost = $this->costConfig->getCost($building->getType(), $building->getLevel());
         $duration = $this->getDurationSeconds($planet, $building, $now);
@@ -81,10 +86,10 @@ readonly class UpgradeBuildingCommandService
     }
 
     /** T-200: Warum der Ausbau gerade nicht geht, `null` wenn er geht. Ändert nichts. */
-    public function findBlocker(Planet $planet, Building $building): ?DomainException
+    public function findBlocker(Planet $planet, Building $building, ?DateTimeImmutable $now = null): ?DomainException
     {
         try {
-            $this->assertUpgradable($planet, $building, $this->clock->now());
+            $this->assertUpgradable($planet, $building, $now ?? $this->clock->now());
         } catch (DomainException $e) {
             return $e;
         }

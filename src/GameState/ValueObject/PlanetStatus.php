@@ -43,7 +43,14 @@ readonly class PlanetStatus
         public array $supplyWarnings,
         /** @var array<string, int> T-338: BuildingType-Wert der Versorger => Ertrag in Prozent auf diesem Planetentyp */
         public array $supplyPercent,
+        /** T-348: Die Heimat bekommt keinen Gouverneur. */
+        public bool $isHome,
     ) {
+    }
+
+    public function isHome(): bool
+    {
+        return $this->isHome;
     }
 
     public function isPowerLow(): bool

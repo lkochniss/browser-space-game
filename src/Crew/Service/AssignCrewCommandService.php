@@ -6,6 +6,7 @@ namespace App\Crew\Service;
 
 use App\Crew\Exception\CrewNotFoundException;
 use App\Crew\Exception\CrewNotIdleException;
+use App\Crew\Exception\NotACaptainException;
 use App\Crew\Exception\ShipAlreadyHasCaptainException;
 use App\Crew\Model\Crew;
 use App\Crew\Repository\CrewRepository;
@@ -36,6 +37,9 @@ readonly class AssignCrewCommandService
         $crew = $this->crewRepository->find($crewId);
         if ($crew === null) {
             throw new CrewNotFoundException($crewId);
+        }
+        if ($crew->getType() !== CrewType::CAPTAIN) {
+            throw new NotACaptainException($crew);
         }
         if ($crew->getStatus() !== CrewStatus::IDLE) {
             throw new CrewNotIdleException($crew);

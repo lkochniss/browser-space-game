@@ -7,9 +7,11 @@ namespace App\Crew\Service;
 use App\Common\Interface\ClockInterface;
 use App\Crew\Exception\BoostCooldownActiveException;
 use App\Crew\Exception\CrewNotFoundException;
+use App\Crew\Exception\NotACaptainException;
 use App\Crew\Model\Crew;
 use App\Crew\Repository\CrewRepository;
 use App\Crew\ValueObject\CrewId;
+use App\Crew\ValueObject\CrewType;
 use App\Resource\Exception\InsufficientPlayerResourcesException;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
@@ -42,6 +44,10 @@ readonly class BoostCrewCommandService
         $crew = $this->crewRepository->find($crewId);
         if ($crew === null) {
             throw new CrewNotFoundException($crewId);
+        }
+        // T-348: Erfahrung wirkt nur beim Captain, der Gouverneur bekäme für die Rohstoffe nichts.
+        if ($crew->getType() !== CrewType::CAPTAIN) {
+            throw new NotACaptainException($crew);
         }
 
         $now = $this->clock->now();

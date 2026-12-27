@@ -37,10 +37,9 @@ readonly class SupplyForecastService
         $warnings = [];
         foreach ($this->consumption->getSupplies($planet->getType()) as $resource) {
             $output = $this->production->getOutputPerTick($planet, $resource, $now);
-            $demand = $this->consumption->getDemandPerTick($resource, $planet->getType(), $population->getTotal());
             $capDemand = $this->consumption->getDemandPerTick($resource, $planet->getType(), $population->getCap());
 
-            $ticksLeft = $this->ticksLeft($planet, $resource, $output, $demand, $now);
+            $ticksLeft = $this->ticksLeft($planet, $resource, $now);
             $capNotCovered = $output < $capDemand;
 
             if ($ticksLeft !== null || $capNotCovered) {
@@ -57,16 +56,20 @@ readonly class SupplyForecastService
      *
      * @return int|null Ticks, in denen die Bevölkerung noch voll versorgt ist, `null` ab WARNING_TICKS
      */
-    private function ticksLeft(
-        Planet $planet,
-        ResourceType $resource,
-        int $output,
-        int $demand,
-        DateTimeImmutable $now,
-    ): ?int {
+    public function ticksLeft(Planet $planet, ResourceType $resource, DateTimeImmutable $now): ?int
+    {
+        $demand = $this->consumption->getDemandPerTick($resource, $planet->getType(), $planet->getPopulation()->getTotal());
         $initial = $planet->getResourceAmount($resource);
+        if ($initial >= $demand * self::WARNING_TICKS) {
+            return null;
+        }
+        $output = $this->production->getOutputPerTick($planet, $resource, $now);
         $limit = $planet->getStorageLimitQuantity($resource, $now);
         $free = $planet->maxAddableQuantity($resource, PHP_INT_MAX, $now);
+        // T-348: Trägt die Produktion den Verbrauch und passt er ins Lager, geht der Vorrat nie aus. Die Gouverneure fragen das jeden Tick.
+        if ($output >= $demand && min($limit, $free + $initial) >= $demand) {
+            return null;
+        }
 
         $stock = $initial;
         for ($tick = 0; $tick < self::WARNING_TICKS; $tick++) {

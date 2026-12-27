@@ -18,7 +18,7 @@ Nicht jede Welt versorgt ihre [[Bevölkerung]] gleich gut. Der Typ bestimmt, wie
 | Vulkanwelt | 50 % | 25 % | 50 % | ja | 25 |
 | Wüstenwelt | 25 % | 50 % | 75 % | ja | 13 |
 
-Der Anteil steht auf der Planetenkarte an jedem Versorger und in der Bauliste. Feindliche Welten brauchen mehr Stufen oder regelmäßige Lieferungen, siehe [[Handel]]. Von selbst stirbt keine Kolonie mit je einem Versorger aus, sie schrumpft nur auf die Zahl in der letzten Spalte.
+Der Anteil steht auf der Planetenkarte an jedem Versorger und in der Bauliste. Feindliche Welten brauchen mehr Stufen oder regelmäßige Lieferungen, siehe [[Handel]]. Von selbst stirbt keine Kolonie mit je einem Versorger aus, sie schrumpft nur auf die Zahl in der letzten Spalte. Ein [[Gouverneur]] baut die Versorger für dich.
 
 ## Spielstart
 
