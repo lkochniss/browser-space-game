@@ -434,6 +434,49 @@ final class FleetPageTest extends WebTestCase
         self::assertSame([], $this->fleet($fleetId)->getRouteStops());
     }
 
+    /** T-332: Gewählt sind drei Stopps, a geht unterwegs verloren: von dort aus geht es über b weiter. */
+    public function test_the_page_says_that_the_chosen_route_was_dropped_until_the_next_start(): void
+    {
+        $rich = $this->addPlanet(1002, $this->player());
+        $this->stock($rich, 900);
+        $this->stock($this->bId, 900);
+        $this->em()->flush();
+        $fleetId = $this->addFleet();
+        $this->bus()->dispatch(new MoveFleetCommand(
+            new FleetId($fleetId),
+            new PlanetId($this->targetId),
+            stops: [new PlanetId($rich), new PlanetId($this->aId), new PlanetId($this->bId)],
+        ));
+        self::assertCount(0, $this->fleetBox($this->page(), $fleetId)->filter('[data-route-changed]'));
+        $a = $this->planet($this->aId);
+        $a->getPlayer()?->getPlanets()->removeElement($a);
+        $a->setPlayer(null);
+        $this->em()->flush();
+
+        $this->arriveLeg($fleetId);
+
+        self::assertSame(
+            'Die gewählte Route ging nicht mehr. Die Flotte hat einen anderen Weg genommen.',
+            $this->fleetBox($this->page(), $fleetId)->filter('[data-route-changed]')->text(),
+        );
+        while (!$this->fleet($fleetId)->isDocked()) {
+            $this->arriveLeg($fleetId);
+        }
+        self::assertSame($this->targetId, (string) $this->fleet($fleetId)->getOriginPlanet()?->getId());
+        self::assertCount(1, $this->fleetBox($this->page(), $fleetId)->filter('[data-route-changed]'));
+
+        $this->stock($this->targetId, 1000);
+        $this->em()->flush();
+        $this->move($fleetId, $this->bId);
+        self::assertCount(0, $this->fleetBox($this->page(), $fleetId)->filter('[data-route-changed]'));
+    }
+
+    private function arriveLeg(string $fleetId): void
+    {
+        $this->clock()->reset($this->fleet($fleetId)->getArrivedAt());
+        self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets();
+    }
+
     /** @return iterable<string, array{bool, int}> */
     public static function tankChoices(): iterable
     {

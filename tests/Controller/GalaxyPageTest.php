@@ -251,6 +251,52 @@ final class GalaxyPageTest extends WebTestCase
         self::assertSame((string) $this->onlyFleet()->getId(), (string) $this->ship($escortId)->getFleet()?->getId());
     }
 
+    /** T-332: Beide Stopps in `near` können tanken. Der äußere ist schneller, der innere hat mehr Vorrat. */
+    public function test_a_colony_route_is_chosen_on_the_page_and_flown(): void
+    {
+        $fast = $this->addPlanet($this->nearSystemId, $this->player());
+        $rich = $this->addPlanet($this->nearSystemId, $this->player());
+        foreach ([$fast => [6, 200], $rich => [2, 900]] as $id => [$orbit, $stock]) {
+            $this->planet($id)->setOrbit($orbit);
+            foreach (Ship::TANK_RESOURCES as $type) {
+                $this->planet($id)->ensureResource($type)->setAmount($stock);
+            }
+        }
+        $this->em()->flush();
+        $ship = $this->addColonyShip();
+
+        $crawler = $this->preview($ship, $this->farId);
+
+        $routes = $crawler->filter('[data-routes] [data-route]');
+        self::assertSame(
+            ['Schnellste, Wenigste Stopps', 'Größter Überschuss'],
+            $routes->filter('[data-route-names]')->each(static fn (Crawler $names): string => $names->text()),
+        );
+        $radios = $routes->filter('input[name="stops"]');
+        self::assertSame([$fast, $rich], $radios->each(static fn (Crawler $radio): string => $radio->attr('value')));
+        // Die Wahl steht über dem Formular und gehört über `form` dazu.
+        self::assertSame('colony-start', $radios->first()->attr('form'));
+        self::assertMatchesRegularExpression('/^(\d+) Wasser, \1 Nahrung, \1 Sauerstoff$/', $routes->last()->filter('[data-stop-refuels]')->text());
+        $form = $crawler->filter('[data-confirm]')->form();
+        self::assertSame($fast, $form['stops']->getValue());
+
+        $values = $form->getPhpValues();
+        $before = $this->snapshot();
+        $this->client->request('POST', $form->getUri(), ['stops' => $rich . ',' . $rich] + $values);
+        $this->assertRefused('Die gewählte Route geht nicht mehr.', $before);
+        $this->client->request('POST', $form->getUri(), ['stops' => 'x'] + $values);
+        self::assertResponseStatusCodeSame(400);
+        self::assertSame($before, $this->snapshot());
+
+        $form['stops']->select($rich);
+        $this->client->submit($form);
+
+        self::assertResponseRedirects('/galaxy', 303);
+        self::assertSame($rich, (string) $this->onlyFleet()->getTargetPlanet()?->getId());
+        self::assertSame($this->farId, (string) $this->onlyFleet()->getRouteDestination()?->getId());
+        self::assertSame([], $this->onlyFleet()->getRouteStops());
+    }
+
     /** T-328: Auch ein untergeschobener Begleiter eines anderen Spielers ist eine fremde ID. */
     public function test_a_foreign_or_unknown_escort_id_is_404_and_changes_nothing(): void
     {
