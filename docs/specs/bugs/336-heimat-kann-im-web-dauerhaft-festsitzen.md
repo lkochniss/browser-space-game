@@ -78,13 +78,16 @@ Heimat mit vollen Bauplätzen ohne Lagerhaus
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-27 · dev · gap · Ticket sagte nur 'Grenzen zeigen'; ohne Web-Aktion zum Setzen waere die Abhilfe nicht ausfuehrbar.
 - 2026-12-27 · dev · pitfall · DetailsIdTest listet alle details-IDs der Statusseite; RefusalTextTest nutzt deutsche Labels.
 - 2026-12-27 · dev · fit · right: vorhandene Muster
+- 2026-12-27 · doc · fit · right: klare Seitenliste
+- 2026-12-27 · tester · pitfall · Eisenerz braucht mehr als 1 m3, Grenze liegt weit unter Prozent x Kapazitaet; Kohlemine braucht Forschung. Altcode-Gegenprobe mit Base-Hash, nicht HEAD.
+- 2026-12-27 · tester · fit · right: Sackgassenzustand nachgebaut
 
 ## Progress Log
 
@@ -94,3 +97,4 @@ Heimat mit vollen Bauplätzen ohne Lagerhaus
 - 2026-12-27 15:30 · base 4ce66c1, branch wip/336
 - 2026-12-27 15:30 · Ready → In Progress · delivery started
 - 2026-12-27 15:38 · dev done: Abriss und Lagergrenzen im Web, 1846 gruen
+- 2026-12-27 15:44 · In Progress → In QA

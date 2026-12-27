@@ -358,3 +358,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 336 | sonnet | dev | gap | building | Ticket sagte nur 'Grenzen zeigen'; ohne Web-Aktion zum Setzen waere die Abhilfe nicht ausfuehrbar. |
 | 2026-12-27 | 336 | sonnet | dev | pitfall | building | DetailsIdTest listet alle details-IDs der Statusseite; RefusalTextTest nutzt deutsche Labels. |
 | 2026-12-27 | 336 | sonnet | dev | fit | building | right: vorhandene Muster |
+| 2026-12-27 | 336 | sonnet | doc | fit | building | right: klare Seitenliste |
+| 2026-12-27 | 336 | sonnet | tester | pitfall | building | Eisenerz braucht mehr als 1 m3, Grenze liegt weit unter Prozent x Kapazitaet; Kohlemine braucht Forschung. Altcode-Gegenprobe mit Base-Hash, nicht HEAD. |
+| 2026-12-27 | 336 | sonnet | tester | fit | building | right: Sackgassenzustand nachgebaut |
