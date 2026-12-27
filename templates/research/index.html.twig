@@ -29,13 +29,14 @@
     </section>
 
     <section class="card">
+        {# Unter 640 px ist jede Zeile eine Karte (T-323): kein seitliches Rollen, die Spaltenköpfe stehen als Text vor den Werten. #}
         <div class="overflow-x-auto">
-            <table>
-                <caption class="text-left font-semibold">Forschungen</caption>
-                <thead>
+            <table class="max-sm:block">
+                <caption class="text-left font-semibold max-sm:mb-3 max-sm:block">Forschungen</caption>
+                <thead class="max-sm:hidden">
                     <tr><th scope="col">Name</th><th scope="col">Stufe</th><th scope="col">Kosten</th><th scope="col">Dauer</th><th scope="col">Zustand</th></tr>
                 </thead>
-                <tbody>
+                <tbody class="max-sm:block max-sm:space-y-3">
                     {% for option in research.options %}
                         {# Zuerst das sofort Startbare. Weicht die nächste vormerkbare Stufe ab, steht sie darunter. #}
                         {% set plans = [] %}
@@ -45,13 +46,14 @@
                         {% if option.queue is not null and (plans is empty or option.queue.targetLevel != option.start.targetLevel) %}
                             {% set plans = plans|merge([option.queue]) %}
                         {% endif %}
-                        <tr data-research="{{ option.slug }}" data-state="{{ option.getState() }}">
-                            <th scope="row">
-                                <span data-name>{{ option.name }}</span>
+                        <tr class="max-sm:block max-sm:rounded-md max-sm:border max-sm:border-line max-sm:p-3" data-research="{{ option.slug }}" data-state="{{ option.getState() }}">
+                            <th scope="row" class="max-sm:block max-sm:border-0 max-sm:p-0 max-sm:pb-2">
+                                <span class="max-sm:text-base max-sm:text-ink" data-name>{{ option.name }}</span>
                                 <span class="block font-normal">{{ option.description }}</span>
                             </th>
-                            <td data-level>{{ option.level }}</td>
-                            <td>
+                            <td class="max-sm:block max-sm:border-0 max-sm:px-0 max-sm:py-1 max-sm:before:text-muted max-sm:before:content-['Stufe:_']" data-level>{{ option.level }}</td>
+                            {# Ohne Angebot (höchste Stufe, nur laufend) stünde auf der Karte nur die Beschriftung. #}
+                            <td class="max-sm:block max-sm:border-0 max-sm:px-0 max-sm:py-1 max-sm:before:block max-sm:before:text-muted max-sm:before:content-['Kosten'] {{ plans is empty ? 'max-sm:hidden' }}">
                                 {% for plan in plans %}
                                     <p data-cost="{{ plan.targetLevel }}">
                                         Stufe {{ plan.targetLevel }}:
@@ -62,12 +64,12 @@
                                     {% endfor %}
                                 {% endfor %}
                             </td>
-                            <td>
+                            <td class="max-sm:block max-sm:border-0 max-sm:px-0 max-sm:py-1 max-sm:before:block max-sm:before:text-muted max-sm:before:content-['Dauer'] {{ plans is empty ? 'max-sm:hidden' }}">
                                 {% for plan in plans %}
                                     <p data-duration="{{ plan.targetLevel }}">{{ plan.durationLabel }}</p>
                                 {% endfor %}
                             </td>
-                            <td class="space-y-1">
+                            <td class="space-y-1 max-sm:block max-sm:border-0 max-sm:px-0 max-sm:py-1">
                                 {% if option.runningLevel is not null %}
                                     <p data-running>Läuft: Stufe {{ option.runningLevel }},
                                         {% if option.remainingLabel is same as('') %}

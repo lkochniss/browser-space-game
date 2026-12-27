@@ -389,3 +389,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 312 | sonnet | doc | fit | - | easy: trade.md und Wiki |
 | 2026-12-27 | 312 | sonnet | qa | pitfall | - | TradeRoute::resume() macht aus SINGLE_TRIP ACTIVE (240); Routen-UI (341) muss den Modus erhalten und waitingCause() anzeigen. |
 | 2026-12-27 | 312 | sonnet | qa | fit | - | right: Flag und Altstand geprueft |
+| 2026-12-27 | 323 | sonnet | dev | aha | - | Tabelle zu Karten nur mit max-sm:block und before:content; Twig-Zelle mit Leerraum ist nicht :empty, leere Zellen in Twig ausblenden. |
+| 2026-12-27 | 323 | sonnet | dev | fit | - | right: ein Template |
+| 2026-12-27 | 323 | sonnet | po | gap | - | Forschungsbeschreibungen mischen Englisch (Iron-Smelter, Telescope, Shipyard): bei 280 mitnehmen. |

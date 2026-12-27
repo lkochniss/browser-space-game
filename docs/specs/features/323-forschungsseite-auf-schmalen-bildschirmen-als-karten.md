@@ -66,6 +66,12 @@ None
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-27 · dev · aha · Tabelle zu Karten nur mit max-sm:block und before:content; Twig-Zelle mit Leerraum ist nicht :empty, leere Zellen in Twig ausblenden.
+- 2026-12-27 · dev · fit · right: ein Template
+- 2026-12-27 · po · gap · Forschungsbeschreibungen mischen Englisch (Iron-Smelter, Telescope, Shipyard): bei 280 mitnehmen.
+
 ## Progress Log
 
 - 2026-12-25 06:04 · created as Draft
