@@ -417,3 +417,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 280 | sonnet | tester | aha | - | CommandBus-Wrapper mit Hook vor dem Dispatch erzeugt echte Ablehnungen, die das Konsolenmenue sonst wegfiltert (RefusalConsoleTest::play). |
 | 2026-12-27 | 280 | sonnet | tester | fit | - | right: ein Hook noetig |
 | 2026-12-27 | 280 | sonnet | doc | fit | - | easy: vier Edits |
+| 2026-12-27 | 280 | sonnet | qa | pitfall | - | Die Konsole hat eigene Meldungen als Literale in InteractiveDemoCommand; RefusalTextTest sieht sie nicht. |
+| 2026-12-27 | 280 | sonnet | qa | fit | - | right: Muster passt |

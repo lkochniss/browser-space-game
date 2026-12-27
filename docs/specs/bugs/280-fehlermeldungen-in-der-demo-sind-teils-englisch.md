@@ -45,10 +45,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt.
-- [ ] Jede `DomainException`-Klasse unter `src/`, die aus Web oder Konsole erreichbar ist, liefert über `RefusalText` einen deutschen Text (Test über alle Klassen, eine neue ohne Text lässt ihn fehlschlagen).
-- [ ] Kein Text enthält interne Namen (`snake_case`), Klassennamen oder UUIDs (Test).
-- [ ] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
+- [x] Zuerst ein Test, der ohne die Änderung fehlschlägt.
+- [x] Jede `DomainException`-Klasse unter `src/`, die aus Web oder Konsole erreichbar ist, liefert über `RefusalText` einen deutschen Text (Test über alle Klassen, eine neue ohne Text lässt ihn fehlschlagen).
+- [x] Kein Text enthält interne Namen (`snake_case`), Klassennamen oder UUIDs (Test).
+- [x] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
 
 ## Manual Verification
 
@@ -72,7 +72,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -81,6 +81,8 @@ None
 - 2026-12-27 · tester · aha · CommandBus-Wrapper mit Hook vor dem Dispatch erzeugt echte Ablehnungen, die das Konsolenmenue sonst wegfiltert (RefusalConsoleTest::play).
 - 2026-12-27 · tester · fit · right: ein Hook noetig
 - 2026-12-27 · doc · fit · easy: vier Edits
+- 2026-12-27 · qa · pitfall · Die Konsole hat eigene Meldungen als Literale in InteractiveDemoCommand; RefusalTextTest sieht sie nicht.
+- 2026-12-27 · qa · fit · right: Muster passt
 
 ## Progress Log
 
@@ -91,3 +93,5 @@ None
 - 2026-12-27 17:04 · base 6bd3014, branch wip/280
 - 2026-12-27 17:04 · Ready → In Progress · delivery started
 - 2026-12-27 17:13 · In Progress → In QA
+- 2026-12-27 17:15 · In QA → In Acceptance · QA pass: 1992 PHP, 42 JS
+- 2026-12-27 17:15 · In Acceptance → Done
