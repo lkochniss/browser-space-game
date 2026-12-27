@@ -388,7 +388,7 @@ Vorrat: Wasser, Nahrung und Sauerstoff für alle Flüge (je so viel), aus Tanks 
 | 7 | Erdähnlich, Eiswelt, Ozeanwelt | 53 / 103 | 53 / 104 | 53 / 103 | 343 | 598 | 343 | 3 / 7 / 3 |
 | 8 | Wüstenwelt, Eiswelt, Wüstenwelt | 59 / 135 | 60 / 137 | 59 / 135 | 375 | 630 | 375 | 3 / 7 / 3 |
 
-**Woran es hing** (Ticks je Spiel, Mittel über beide Ziele):
+**Woran es hing** (Ticks je Spiel, Summe über S3 und S4, gemittelt über die Spiele):
 
 | Grund | A | B | C |
 |---|---|---|---|
@@ -408,7 +408,7 @@ Vorrat: Wasser, Nahrung und Sauerstoff für alle Flüge (je so viel), aus Tanks 
 
 ### Was die Szenarien zeigen
 
-- **Begleitung bringt Reichweite, keine Zeit.** Mit Transporter geht S3 immer direkt (17 statt 19 Ticks Flug) und S4, bevor S3 steht. Trotzdem
+- **Begleitung bringt Reichweite, keine Zeit.** Mit Transporter ist S3 immer direkt erreichbar (Median 17 statt 19 Ticks Flug) und S4, bevor S3 steht. Trotzdem
   ist B 2 bis 3 Ticks langsamer: Gewartet wird auf Wasser und Nahrung der Siedler, nicht auf die Reichweite. Dafür kostet B fast das Doppelte
   an Vorrat, 80 Barren je Flug und 4 Aktionen mehr.
 - **Von Hand lohnt sich, wenn es geht.** In den 3 Galaxien mit Flug von Hand steht S4 21 bis 46 Ticks früher: Planet 2 hat die Vorräte schon,
@@ -418,7 +418,7 @@ Vorrat: Wasser, Nahrung und Sauerstoff für alle Flüge (je so viel), aus Tanks 
 
 ### Befunde nach Schwere
 
-1. **Heimat ohne Ausweg im Web** (hoch). Mit HQ Stufe 3 und 24 von 24 belegten Plätzen, ohne Depot und Werft, geht nichts mehr: HQ Stufe 4 kostet
+1. **Heimat ohne Ausweg im Web** (hoch). Mit HQ Stufe 3 und 24 von 24 belegten Plätzen, ohne Depot und Werft, geht außer Bauabbrüchen (Rückerstattung auch über die Grenze) nichts mehr: HQ Stufe 4 kostet
    1600 Eisenerz und 800 Kohle, die Grenzen lagen bei 1001 und 508. Gegenprobe über 4000 Ticks: unverändert. Abriss und Lagergrenzen gibt es
    nur in der Konsole, dort hilft ein Abriss. Ohne Werft gibt es im Web nie ein Kolonieschiff.
 2. **Kolonieschiff wartet ewig auf Wasser, das Lager scheint zu reichen** (hoch). Eine Wüstenwelt im Heimatsystem braucht 3075 Wasser, das Lager
