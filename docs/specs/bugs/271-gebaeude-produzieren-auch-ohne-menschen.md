@@ -79,9 +79,11 @@ Kolonie mit Minen, deren Bevölkerung unter dem Bedarf liegt
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-24 14:30 · created as Draft
 - 2026-12-27 14:21 · Draft → Ready · PO 2026-12-27: mit User besprochen
+- 2026-12-27 17:16 · base 86116fa, branch wip/271
+- 2026-12-27 17:16 · Ready → In Progress · delivery started
