@@ -10,9 +10,12 @@ use App\Common\Model\WorldClock;
 use App\Demo\Exception\OutdatedSaveException;
 use App\Faction\Service\FactionSeedService;
 use App\Fleet\Exception\InterSystemTravelLockedException;
+use App\Fleet\Model\Fleet;
 use App\Fleet\Service\FlightPlanner;
+use App\Fleet\ValueObject\ColonyFlight;
 use App\Planet\Command\ClaimStartPlanetCommand;
 use App\Planet\Model\Planet;
+use App\Planet\Service\ColonizePlanetCommandService;
 use App\Planet\Service\HomeSystemPlanetService;
 use App\Planet\ValueObject\PlanetId;
 use App\Planet\ValueObject\PlanetType;
@@ -27,6 +30,7 @@ use App\POI\Repository\PoiRepository;
 use App\POI\ValueObject\PoiId;
 use App\Research\Model\QueuedResearch;
 use App\Resource\Model\ResourceDeposit;
+use App\Resource\Service\PopulationConsumptionConfig;
 use App\Resource\Service\ResourceProductionConfig;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
@@ -72,7 +76,7 @@ readonly class DemoSession
             'route_stops' => 'CLOB',
             'route_changed' => 'BOOLEAN',
         ],
-        'planets' => ['orbit' => 'INTEGER'],
+        'planets' => ['orbit' => 'INTEGER', self::OXYGEN_MARKER => 'INTEGER'],
         'solar_systems' => ['position_x' => 'INTEGER', 'position_y' => 'INTEGER'],
     ];
 
@@ -81,6 +85,9 @@ readonly class DemoSession
 
     /** T-333: Fehlt diese Spalte von `fleets`, ist der Spielstand älter als die Wege zu den Systemrändern. */
     private const RIM_MARKER = 'origin_rim_id';
+
+    /** T-338: Fehlt diese Spalte von `planets`, ist der Spielstand älter als der Sauerstoffverbrauch der Bevölkerung. */
+    private const OXYGEN_MARKER = 'oxygen_grant';
 
     /** T-257: Spalten von `buildings`, die Spielständen von vorher fehlen dürfen. */
     private const ADDED_BUILDING_COLUMNS = [
@@ -123,6 +130,7 @@ readonly class DemoSession
         private string $kernelEnv,
         private ConstructionCompletionService $construction,
         private RequestStack $requests,
+        private PopulationConsumptionConfig $consumption,
         private StockLedger $stock = new StockLedger(),
     ) {
     }
@@ -175,11 +183,18 @@ readonly class DemoSession
             $this->addMissingSystemPositions();
             $this->addMissingOrbits();
         };
-        if ($this->mayChangeSchema() && $this->missingColumns('fleets', [self::DRIVES_MARKER => '', self::RIM_MARKER => '']) !== []) {
-            // Spalten und Tanks gemeinsam, sonst bliebe nach einem Abbruch das Auffüllen aus.
-            $this->em->getConnection()->transactional(function () use ($upgrade): void {
+        $needsTanks = $this->mayChangeSchema() && $this->missingColumns('fleets', [self::DRIVES_MARKER => '', self::RIM_MARKER => '']) !== [];
+        $needsOxygen = $this->mayChangeSchema() && $this->missingColumns('planets', [self::OXYGEN_MARKER => '']) !== [];
+        if ($needsTanks || $needsOxygen) {
+            // Spalten und Vorräte gemeinsam, sonst blieben sie nach einem Abbruch aus.
+            $this->em->getConnection()->transactional(function () use ($upgrade, $needsTanks, $needsOxygen): void {
                 $upgrade();
-                $this->refillTanksAwayFromHome();
+                if ($needsTanks) {
+                    $this->refillTanksAwayFromHome();
+                }
+                if ($needsOxygen) {
+                    $this->grantOxygen();
+                }
             });
         } else {
             $upgrade();
@@ -601,6 +616,34 @@ readonly class DemoSession
         $this->em->flush();
     }
 
+    /**
+     * T-338: Einmal je Spielstand. Kolonien ohne Atemluft und Kolonieschiffe auf dem Weg dorthin bekommen den Sauerstoff, den eine
+     * Gründung heute mitbringt: ohne ihn stürbe die Bevölkerung ab dem nächsten Tick.
+     */
+    private function grantOxygen(): void
+    {
+        $needOf = function (Planet $planet): int {
+            $demand = $this->consumption->getDemandPerTick(ResourceType::OXYGEN, $planet->getType(), $planet->getPopulation()->getCap());
+
+            return $demand * ColonizePlanetCommandService::PROVISION_TICKS;
+        };
+        foreach ($this->em->getRepository(Planet::class)->findAll() as $planet) {
+            $amount = $planet->getPlayer() === null ? 0 : $needOf($planet);
+            if ($amount > 0) {
+                $this->stock->grantColonyStock($planet, ResourceType::OXYGEN, $amount);
+                $planet->setOxygenGrant($amount);
+            }
+        }
+        foreach ($this->em->getRepository(Fleet::class)->findBy(['colonyFlight' => ColonyFlight::OUTBOUND]) as $fleet) {
+            $ship = $fleet->getColonyShip();
+            $target = $fleet->getDestination();
+            if ($ship !== null && $target instanceof Planet && $needOf($target) > 0) {
+                $this->stock->grantColonySupplies($ship, ResourceType::OXYGEN, $needOf($target));
+            }
+        }
+        $this->em->flush();
+    }
+
     /** T-283: In Spielständen von vorher besteht das Heimatsystem nur aus dem Startplaneten. */
     private function addMissingHomeSystemPlanets(): void
     {
@@ -641,7 +684,7 @@ readonly class DemoSession
 
     /**
      * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
-     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209) und Forschungs-Warteschlange (T-303) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312, T-240, T-290, T-341 (Handelsrouten) und T-333 (Flotten, Planeten).
+     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209) und Forschungs-Warteschlange (T-303) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312, T-240, T-290, T-341 (Handelsrouten) , T-333 (Flotten, Planeten) und T-338 (Planeten).
      *
      * @throws OutdatedSaveException
      */

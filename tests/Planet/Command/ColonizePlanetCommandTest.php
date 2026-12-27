@@ -131,6 +131,8 @@ final class ColonizePlanetCommandTest extends IntegrationTestCase
         foreach ([ResourceType::WATER, ResourceType::FOOD] as $type) {
             $home->getResource($type)->setAmount(3075);
         }
+        $home->ensureResource(ResourceType::OXYGEN)->setAmount(2000);
+        $home->getResource(ResourceType::IRON_ORE)->setAmount(800);
         $this->em->flush();
         $this->colonize($ship, $target);
 
@@ -138,6 +140,8 @@ final class ColonizePlanetCommandTest extends IntegrationTestCase
             $this->bus->dispatch(new BuildBuildingCommand($target->getId(), $type));
         }
         $time = self::getContainer()->get(TimeAdvanceService::class);
+        $time->advance($player->getId(), 7200);
+        $this->bus->dispatch(new BuildBuildingCommand($target->getId(), BuildingType::ATMOSPHERIC_PROCESSOR));
         for ($i = 0; $i < 1000; $i++) {
             $time->advance($player->getId(), 900);
             if (self::getContainer()->has('doctrine.debug_data_holder')) {
@@ -147,7 +151,7 @@ final class ColonizePlanetCommandTest extends IntegrationTestCase
         $this->em->clear();
 
         $colony = $this->em->find(Planet::class, $target->getId());
-        self::assertCount(3, $colony->getBuildings());
+        self::assertCount(4, $colony->getBuildings());
         self::assertGreaterThan(0, $colony->getPopulation()->getTotal());
     }
 

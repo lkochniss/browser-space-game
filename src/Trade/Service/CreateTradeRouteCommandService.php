@@ -199,7 +199,7 @@ readonly class CreateTradeRouteCommandService
     }
 
     /**
-     * Ohne Angabe bleiben Wasser und Nahrung für `TradeRouteLoadPlanner::SUPPLY_TICKS` Ticks am Startplaneten, sonst nichts.
+     * Ohne Angabe bleiben Wasser, Nahrung und (ohne Atemluft) Sauerstoff für `TradeRouteLoadPlanner::SUPPLY_TICKS` Ticks am Startplaneten, sonst nichts.
      *
      * @param list<RouteGood> $goods
      *

@@ -646,6 +646,8 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         // Die Werft kostet mehr Eisenerz, als die Vorgabe-Grenze bei sechs Rohstoffen zulässt
         $this->setStorageLimit($player, ResourceType::IRON_ORE, 25);
         $this->build($player, BuildingType::SHIPYARD);
+        // T-338: Siedler ohne Atemluft nehmen Sauerstoff für zwei Tage mit
+        $this->build($player, BuildingType::ATMOSPHERIC_PROCESSOR);
         // Versorgung über den Verbrauch am Bevölkerungslimit heben: sonst sind keine 50 Leute frei
         // für die Besatzung
         $this->upgrade($player, BuildingType::AGRI_DOME);
@@ -687,10 +689,10 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         self::assertGreaterThan(0, $colony->getPopulation()->getTotal());
         // T-227, T-320: Vorräte für 192 Ticks, auch wenn die Kolonie bis zum Bevölkerungslimit wächst. Der Tick
         // der Ankunft hat schon verbraucht
-        foreach ([ResourceType::WATER, ResourceType::FOOD] as $resource) {
+        foreach ([ResourceType::WATER, ResourceType::FOOD, ResourceType::OXYGEN] as $resource) {
             $perTick = (int) ceil($colony->getPopulation()->getCap() * 0.1
                 * $colony->getType()->getConsumptionMultiplier($resource));
-            self::assertGreaterThanOrEqual(191 * $perTick, $colony->getResource($resource)->getAmount());
+            self::assertGreaterThanOrEqual(191 * $perTick, $colony->getResourceAmount($resource));
         }
 
         $this->tick($this->reload($player), 100);
@@ -918,15 +920,20 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $this->retry($player, 'create fleet', function () use ($bus, $player, &$shipId, &$fleetId): void {
             $fleetId = $bus->dispatch(new CreateFleetCommand($player->getId(), [$shipId]))->getId();
         });
+        $oxygen = $this->em->find(Planet::class, $colonyId)->ensureResource(ResourceType::OXYGEN);
+        $breath = $oxygen->getAmount();
+        $oxygen->setAmount(0);
+        $this->em->flush();
         $bus->dispatch(new LoadCargoCommand($shipId, [ResourceType::COAL->value => 10]));
         $bus->dispatch(new MoveFleetCommand($fleetId, $colonyId));
         $this->tick($player, 2);
 
-        self::assertSame(0, $this->em->find(Planet::class, $colonyId)->getResourceAmount(ResourceType::OXYGEN));
         $ship = $this->em->find(Ship::class, $shipId);
         self::assertSame((string) $colonyId, (string) $ship->getPlanet()?->getId());
         // T-306: Hinflug verbraucht, der Rückweg ist noch im Tank
         self::assertSame(2, $ship->getTankTicks());
+        $this->em->find(Planet::class, $colonyId)->getResource(ResourceType::OXYGEN)->setAmount($breath);
+        $this->em->flush();
         $coal = $this->em->find(Planet::class, $colonyId)->getResourceAmount(ResourceType::COAL);
         $bus->dispatch(new UnloadCargoCommand($shipId, [ResourceType::COAL->value => 10]));
         // T-331: Die Kolonie hat keinen Raumhafen, 2 von 10 gehen verloren.

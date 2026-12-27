@@ -4,6 +4,22 @@
 - Mit der Zeit kann ein Spieler zuerst sein [[Sonnensystem]] erkunden und später auch in andere System aufbrechen
 - Wenn man neue Planeten besiedeln möchte, müssen diese zuerst mit einer [[Sonde]] erforsch werden und dann mit einem [[Kolonisationsschiff]] bevölkert werden.
 
+## Leben auf fremden Welten
+
+Nicht jede Welt versorgt ihre [[Bevölkerung]] gleich gut. Der Typ bestimmt, wie viel die Versorgungsgebäude liefern und ob Einwohner [[Sauerstoff]] brauchen:
+
+| Planetentyp | [[Wasser]] | [[Nahrung]] | [[Sauerstoff]] | Einwohner brauchen Sauerstoff | je ein Versorger Stufe 1 trägt |
+|-------------|--------|---------|------------|------|------|
+| Erdähnlich | 100 % | 100 % | 100 % | nein | 100 |
+| Ozeanwelt | 100 % | 100 % | 100 % | nein | 120 |
+| Karge Welt | 50 % | 50 % | 50 % | ja | 30 |
+| Gasriese | 50 % | 25 % | 100 % | ja | 30 |
+| Eiswelt | 100 % | 25 % | 50 % | ja | 25 |
+| Vulkanwelt | 50 % | 25 % | 50 % | ja | 25 |
+| Wüstenwelt | 25 % | 50 % | 75 % | ja | 13 |
+
+Der Anteil steht auf der Planetenkarte an jedem Versorger und in der Bauliste. Feindliche Welten brauchen mehr Stufen oder regelmäßige Lieferungen, siehe [[Handel]]. Von selbst stirbt keine Kolonie mit je einem Versorger aus, sie schrumpft nur auf die Zahl in der letzten Spalte.
+
 ## Spielstart
 
 Im [[Sonnensystem]] des Heimatplaneten liegen drei freie Planeten zum Besiedeln, mindestens zwei davon mit [[Eisenerz]].

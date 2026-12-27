@@ -51,19 +51,19 @@ Implementiert via `PopulationConsumptionProcessor` (`src/Tick/Processor/Populati
 |--------|------|
 | Wasser per capita / Tick | 0.1 |
 | Nahrung per capita / Tick | 0.1 |
+| Sauerstoff per capita / Tick (T-338) | 0.1, nur auf Typen [ohne Atemluft](planets.md#versorgung-je-typ-t-338) |
 | Wachstumsrate (logistic) | r = 0.1 |
 | Wachstumsformel | `delta = max(1, round(r * P * (1 - P/cap)))` unter dem Limit, sonst 0 (T-285) |
 | Mangel → Tote / Tick (T-265) | `max(1, floor(total × 0.01 × Fehlanteil))`, siehe [Hunger](#hunger-t-265) |
-| Fehlanteil | `max(Fehlmenge / Bedarf)` über W und F, zählt also nicht doppelt |
+| Fehlanteil | `max(Fehlmenge / Bedarf)` über Wasser, Nahrung und Sauerstoff, zählt also nicht doppelt |
 | Tot-Reihenfolge | free first, dann assigned (`Population::kill`) |
 | Mangel + Wachstum | Mangel stoppt Wachstum (early return nach kill) |
-| Sauerstoff | NICHT in T-005 — kommt mit T-008 (Planet-Typen) |
 | Type-Multiplier (T-008) | `effPerCap = baseCap × planet.type.getConsumptionMultiplier(resource)` |
 
 ### Hunger (T-265)
 
 Die Sterberate (0,01) steht in `PopulationConsumptionConfig::getStarvationRate()`. Aus leerem Lager ohne
-Versorger (Terran):
+Versorger (Terran, Sauerstoffmangel wirkt auf den anderen Typen genauso):
 
 | Start | Ticks bis 0 |
 |-------|-------------|
@@ -74,19 +74,22 @@ Versorger (Terran):
 Bei teilweisem Mangel sinkt die Bevölkerung nur bis zu dem Stand, dessen Bedarf die Versorgung deckt.
 Schiffe essen hier nicht mit: sie haben einen eigenen [Tank](ships.md#tank-und-reichweite-t-287).
 
-`PopulationConsumptionConfig` als injizierbarer Service. Reihenfolge im TickEngine: Produktion vor Verbrauch, siehe [tick.md](tick.md#tick-reihenfolge-ist-stand).
+`PopulationConsumptionConfig` als injizierbarer Service. `getSupplies(PlanetType)` nennt die Güter, die Einwohner dort verbrauchen;
+Verbrauch, Neusiedler, Warnung und Vorräte des Kolonieschiffs laufen alle über diese Liste. Reihenfolge im TickEngine: Produktion vor Verbrauch, siehe [tick.md](tick.md#tick-reihenfolge-ist-stand).
 
 ### Planet-Type Consumption-Multiplier (T-008)
 
-| Type | Wasser | Nahrung |
-|------|--------|---------|
-| TERRAN | 1.0 | 1.0 |
-| BARREN | 1.0 | 1.5 |
-| ICE | 0.5 | 1.2 |
-| GAS_GIANT | 1.0 | 1.0 |
-| OCEAN | 0.5 | 1.0 |
-| VOLCANIC | 1.3 | 1.2 |
-| DESERT | 1.5 | 1.5 |
+| Type | Wasser | Nahrung | Sauerstoff (T-338) |
+|------|--------|---------|--------------------|
+| TERRAN | 1.0 | 1.0 | 0.0 |
+| BARREN | 1.0 | 1.5 | 1.0 |
+| ICE | 0.5 | 1.2 | 1.0 |
+| GAS_GIANT | 1.0 | 1.0 | 1.0 |
+| OCEAN | 0.5 | 1.0 | 0.0 |
+| VOLCANIC | 1.3 | 1.2 | 1.0 |
+| DESERT | 1.5 | 1.5 | 1.0 |
+
+Wie viel die Versorger je Typ liefern, steht in [planets.md](planets.md#versorgung-je-typ-t-338).
 
 ## Neue Siedler auf der Heimat (T-260)
 
@@ -102,7 +105,7 @@ Kolonien bleiben bei 0, bis jemand Menschen hinbringt.
 - Der Zähler steht in `planets.resettlement_wait_ticks` (`NULL` = 0) und wird gelöscht, sobald ein Tick
   Einwohner sieht oder die Siedler eintreffen. 96 Ticks sind ein
   Spieltag, egal in wie vielen Sprüngen (T-209).
-- Wasser und Nahrung zählen getrennt als versorgt, wenn Vorrat > 0 oder Ertrag je Tick > 0 ist.
+- Wasser und Nahrung (ohne Atemluft auch Sauerstoff) zählen getrennt als versorgt, wenn Vorrat > 0 oder Ertrag je Tick > 0 ist.
 - Die Wartezeit pausiert (Zähler bleibt), solange ein Gut unversorgt ist und dafür ein Versorger im Bau steht.
 - Steht für ein unversorgtes Gut gar kein Versorger (oder liefert er nichts), läuft die Wartezeit, und die
   Siedler bringen für **dieses Gut** den Notvorrat mit. Ein Gut mit Vorrat oder Ertrag bekommt nichts.
@@ -116,8 +119,8 @@ Kolonien bleiben bei 0, bis jemand Menschen hinbringt.
 
 Das Wachstum läuft auch ohne ausreichende Versorger weiter. `SupplyForecastService`
 (`src/GameState/Service/`, nur lesend) warnt vorher; das Ergebnis steht in `PlanetStatus::$supplyWarnings`
-(`SupplyWarning`: `resource`, `ticksLeft`, `capNotCovered`). Je Planet und für Wasser und Nahrung getrennt,
-höchstens ein Eintrag je Gut:
+(`SupplyWarning`: `resource`, `ticksLeft`, `capNotCovered`). Je Planet und für Wasser, Nahrung und,
+wo Einwohner ihn atmen, Sauerstoff (T-338) getrennt, höchstens ein Eintrag je Gut:
 
 | Auslöser | Bedingung |
 |----------|-----------|
@@ -128,12 +131,12 @@ höchstens ein Eintrag je Gut:
   Laufende Bauten zählen nicht.
 - Schiffe zählen nicht mit: im Hafen verbrauchen sie nichts (T-287).
 - Die Vorschau rechnet Tick für Tick wie die TickEngine, mit Grenze je Rohstoff und Lagerplatz.
-- Planeten ohne Bevölkerung warnen nicht. Sauerstoff wird nicht gewarnt.
+- Planeten ohne Bevölkerung warnen nicht.
 - Bedarf und Ertrag kommen aus denselben Methoden wie im Tick
   (`PopulationConsumptionConfig::getDemandPerTick`, `RenewableProductionConfig::getOutputPerTick`).
 
 Anzeige: Konsolen-`Status` (je Planet), nach `Tick Forward` und auf der Web-Startseite
-(`[data-supply-warning="water|food"][data-warning-kind="stock|cap"]`). Ein neuer Start warnt sofort,
+(`[data-supply-warning="water|food|oxygen"][data-warning-kind="stock|cap"]`). Ein neuer Start warnt sofort,
 dass Versorger fehlen (HUB-Grenze). Die Warnung zum Vorrat kommt, sobald er bei der gewachsenen Bevölkerung keine 96 Ticks mehr reicht (T-305).
 
 ## Cap-Berechnung (T-006)

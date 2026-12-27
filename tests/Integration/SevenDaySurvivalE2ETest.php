@@ -168,7 +168,7 @@ final class SevenDaySurvivalE2ETest extends IntegrationTestCase
 
             return null;
         }
-        // T-320: the colony takes two days of water and food along, home has to produce a surplus.
+        // T-320: the colony takes two days of water, food and (without air) oxygen along, home has to produce a surplus.
         $this->ensure(BuildingType::WATER_RECLAIMER, 4);
         $this->ensure(BuildingType::AGRI_DOME, 4);
         $target = $this->targetInHomeSystem();
@@ -195,7 +195,7 @@ final class SevenDaySurvivalE2ETest extends IntegrationTestCase
 
     private function playColony(PlanetId $colonyId): void
     {
-        foreach ([BuildingType::WATER_RECLAIMER, BuildingType::AGRI_DOME, BuildingType::HUB] as $type) {
+        foreach ([BuildingType::WATER_RECLAIMER, BuildingType::AGRI_DOME, BuildingType::HUB, BuildingType::ATMOSPHERIC_PROCESSOR] as $type) {
             $colony = $this->ownPlanet($colonyId);
             if ($colony !== null && $this->buildings($colony, $type) === []) {
                 $this->act(new BuildBuildingCommand($colonyId, $type));

@@ -41,6 +41,8 @@ readonly class PlanetStatus
         public array $storageLimits,
         /** @var list<SupplyWarning> T-259 */
         public array $supplyWarnings,
+        /** @var array<string, int> T-338: BuildingType-Wert der Versorger => Ertrag in Prozent auf diesem Planetentyp */
+        public array $supplyPercent,
     ) {
     }
 

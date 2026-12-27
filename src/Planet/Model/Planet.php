@@ -103,6 +103,13 @@ class Planet
     #[ORM\Column(name: 'orbit', type: 'integer', nullable: true)]
     private ?int $orbit = null;
 
+    /**
+     * T-338: Einmalig geschenkter Sauerstoff einer Kolonie, die vor dem Sauerstoffverbrauch gegründet wurde, sonst NULL.
+     * Fehlt die Spalte, steht das Geschenk noch aus (`DemoSession`).
+     */
+    #[ORM\Column(name: 'oxygen_grant', type: 'integer', nullable: true)]
+    private ?int $oxygenGrant = null;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\Column(type: PlanetIdType::NAME)]
@@ -161,6 +168,16 @@ class Planet
     public function getOrbit(): ?int
     {
         return $this->orbit;
+    }
+
+    public function getOxygenGrant(): ?int
+    {
+        return $this->oxygenGrant;
+    }
+
+    public function setOxygenGrant(int $amount): void
+    {
+        $this->oxygenGrant = $amount;
     }
 
     public function setOrbit(int $orbit): void

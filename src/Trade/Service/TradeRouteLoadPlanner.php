@@ -34,7 +34,7 @@ readonly class TradeRouteLoadPlanner
     {
     }
 
-    /** Bedarf der Einwohner für SUPPLY_TICKS. Sauerstoff verbrauchen sie nicht. */
+    /** Bedarf der Einwohner für SUPPLY_TICKS. Sauerstoff verbrauchen sie nur ohne Atemluft (T-338). */
     public function supplyNeed(Planet $planet, ResourceType $type): int
     {
         return self::SUPPLY_TICKS * $this->consumption->getDemandPerTick($type, $planet->getType(), $planet->getPopulation()->getTotal());

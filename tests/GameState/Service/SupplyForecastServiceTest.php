@@ -142,8 +142,9 @@ final class SupplyForecastServiceTest extends IntegrationTestCase
     public function test_storage_limit_below_demand_warns_with_zero_ticks(): void
     {
         $planet = $this->planet(170, type: PlanetType::DESERT, food: 1500, buildings: [
-            [BuildingType::HUB, 1], [BuildingType::WATER_RECLAIMER, 4], [BuildingType::AGRI_DOME, 3],
+            [BuildingType::HUB, 1], [BuildingType::WATER_RECLAIMER, 12], [BuildingType::AGRI_DOME, 5], [BuildingType::ATMOSPHERIC_PROCESSOR, 5],
         ]);
+        $planet->ensureResource(ResourceType::OXYGEN)->setAmount(500);
         $planet->setStorageLimitPercent(ResourceType::WATER, 1);
         $this->em->flush();
         self::assertSame(21, $planet->getStorageLimitQuantity(ResourceType::WATER, $this->now));
@@ -177,14 +178,15 @@ final class SupplyForecastServiceTest extends IntegrationTestCase
     public function test_planet_type_multiplies_the_demand_today_and_at_the_cap(): void
     {
         $desert = $this->planet(90, type: PlanetType::DESERT, water: 1120, food: 1120);
-        self::assertSame(['water' => [80, true], 'food' => [80, true]], $this->warnings($desert));
+        self::assertSame(['water' => [80, true], 'food' => [80, true], 'oxygen' => [0, true]], $this->warnings($desert));
 
         $ice = $this->planet(90, type: PlanetType::ICE, water: 400, food: 1200);
-        self::assertSame(['water' => [80, true], 'food' => [null, true]], $this->warnings($ice));
+        $ice->ensureResource(ResourceType::OXYGEN)->setAmount(720);
+        self::assertSame(['water' => [80, true], 'food' => [null, true], 'oxygen' => [80, true]], $this->warnings($ice));
 
-        // Wasser L2 (20) deckt Terran an der Grenze 200, nicht die Wüste.
+        // Je Stufe 2,5 Wasser, 6 Nahrung und 4,5 Sauerstoff (T-338): Nahrung und Sauerstoff decken die Grenze 200, Wasser nicht.
         $desertCap = $this->planet(50, type: PlanetType::DESERT, water: 1500, food: 1500, buildings: [
-            [BuildingType::HUB, 1], [BuildingType::WATER_RECLAIMER, 2], [BuildingType::AGRI_DOME, 3],
+            [BuildingType::HUB, 1], [BuildingType::WATER_RECLAIMER, 11], [BuildingType::AGRI_DOME, 5], [BuildingType::ATMOSPHERIC_PROCESSOR, 5],
         ]);
         self::assertSame(['water' => [null, true]], $this->warnings($desertCap));
     }

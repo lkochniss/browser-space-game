@@ -370,9 +370,9 @@ bei Ankunft.
 `Ship.colonySupplies`, getrennt von Fracht und Tank, ohne Volumen-Grenze (`StockLedger::loadColonySupplies()`). Fehlt etwas,
 wirft die Aktion `InsufficientColonyProvisionsException`; Tankbedarf aus demselben Bestand ist mitgerechnet. Die Fracht an Bord
 zählt nicht:
-- **Vorräte** (T-227, T-320): Wasser und Nahrung für 192 Ticks (2 Tage). Je Rohstoff
+- **Vorräte** (T-227, T-320): Wasser, Nahrung und auf Typen ohne Atemluft Sauerstoff (T-338) für 192 Ticks (2 Tage). Je Rohstoff
   `Rounding::ceil(Bevölkerungslimit des Ziels × 0.1 × Verbrauchsfaktor des Planetentyps) × 192`, bei Limit 100 also
-  Wasser 960 bis 2880, Nahrung 1920 bis 2880 (T-325: Obergrenze 2880 statt 3072, `Rounding` schneidet den Gleitkomma-Rest ab). Der Abflugplanet zahlt alles, auch den zweiten Tag
+  Wasser 960 bis 2880, Nahrung 1920 bis 2880, Sauerstoff 0 oder 1920 (T-325: Obergrenze 2880 statt 3072, `Rounding` schneidet den Gleitkomma-Rest ab). Der Abflugplanet zahlt alles, auch den zweiten Tag
 - **Lager zu klein** (T-320, T-337): Die nötige Menge muss zugleich im Lager ihrer Art am Abflugplaneten liegen können.
   Das Lager ist die volle Kapazität (`Planet::getStorageCapacityQuantity()`, ohne die Grenze des Spielers), abzüglich des
   Verbrauchs eines Ticks: Die Bevölkerung trinkt und isst nach der Produktion (`PopulationConsumptionConfig::getDemandPerTick()`
@@ -383,19 +383,19 @@ zählt nicht:
   auch für nahe Ziele, weil der Tank aus demselben Bestand kommt: Ein Flug über 2 Schritte (höchstens 104
   von der Heimat, 115 zwischen innersten Bahnen) zu einer Kolonie mit 1920 Vorräten passt ins Grundlager von 2100 (T-333). Wüsten, Ödland und
   Vulkanwelten brauchen ein Depot. Web und Konsole zeigen den Text aus `RefusalText`
-- **Ohne Besuch** (T-320): Ohne Besuch beginnt der Mangel auf Wüsten-, Ödland- und Vulkanplaneten nach 148 bis 160 Ticks
-  (37 bis 40 Stunden), auf den anderen Typen erst nach über 2 Tagen. Wer einmal am Tag hineinschaut, kommt rechtzeitig.
+- **Ohne Besuch** (T-320, T-338): Mit je einem Versorger Stufe 1 beginnt der Mangel auf Typen ohne Atemluft nach 113 bis 129 Ticks
+  (28 bis 32 Stunden, `ColonySuppliesTwoDaysTest`), auf TERRAN und OCEAN erst nach über 2 Tagen. Wer einmal am Tag hineinschaut, kommt rechtzeitig.
   Ursache: Der Vorrat rechnet mit Limit 100, der HUB hebt es auf 200
 - **Baumaterial** (T-227): die Neubaukosten von HUB, Wasseraufbereiter und Agrarkuppel aus `BuildingCostConfig`
-  (heute 250 Eisenerz, 25 Kohle). Die drei sind
+  (heute 250 Eisenerz, 25 Kohle), auf Typen ohne Atemluft dazu ein Atmosphärenprozessor (100 Eisenerz, T-338). Die ersten drei sind
   ohne Forschung baubar, belegen 3 Bauplätze und 3 Plätze der Bauschleife und binden 10 Einwohner (der HUB keine, T-285); der HUB
   liefert den Strom. Eine Stufe 1 trägt das Wachstum bis zum neuen Limit (200) nicht: die Bevölkerung
-  schrumpft auf das, was der knappere Versorger ernährt (Wasser 10, Nahrung 12 je Tick, geteilt durch
-  0.1 × Verbrauchsfaktor: Terran 100, je nach Typ rund 66 bis 120)
+  schrumpft auf das, was der knappste Versorger ernährt (13 bis 120, siehe
+  [Versorgung je Typ](planets.md#versorgung-je-typ-t-338))
 - **Zusatzeisen** (T-284): dazu 50 Eisenerz für die erste Eisenmine, bei ICE und OCEAN weitere 100,
-  GAS_GIANT 200, DESERT 400. Eisen insgesamt also 300 (TERRAN, BARREN,
-  VOLCANIC), 400, 500 oder 700. Am Startplaneten liegt die Vorgabe-Grenze für Eisenerz bei 400: für
-  Gasriese und Wüste muss der Spieler sie anheben
+  GAS_GIANT 200, DESERT 400. Eisen insgesamt also 300 (TERRAN), 400 (OCEAN, BARREN,
+  VOLCANIC), 500 (ICE), 600 (GAS_GIANT) oder 800 (DESERT). Auf der Heimat passt das in die Vorgabe-Grenze (35 %, gut 900 Eisenerz, T-318).
+  Startet das Schiff von einer Kolonie (25 %, gut 600), muss der Spieler sie für die Wüste anheben
 
 **Ankunft** (`ColonyFlightService::arrive()`, gerufen von `FleetArrivalService`): Player.claimPlanet, Vorräte ins Lager,
 Besatzung und Passagiere ziehen von ihren Heimatplaneten um, Schiff und Flotte werden entfernt. Die Vorräte kommen ganz an, auch
@@ -430,7 +430,7 @@ Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorr
 | `LoadNotAtOwnStockException` | Laden: Planet oder Station des Schiffs gehört nicht dem Besitzer des Schiffs (T-291, `LoadCargoCommandService`). Nichts ändert sich |
 | `InsufficientCargoException` | Entladen: Rohstoff oder Bevölkerung an Bord reicht nicht (`UnloadCargoCommandService`) |
 | `PlanetStorageFullException` | Entladen im Web: Menge passt nicht ins Lager des Planeten, wird vorab abgelehnt (T-327, `UnloadStorageCheck::assertFits()`) |
-| `InsufficientColonyProvisionsException` | Kolonisation: Abflugplanet hat zu wenig Wasser, Nahrung oder Baumaterial (T-227); `tooSmall` nennt Rohstoffe, die das Lager nach Verbrauch nicht zugleich fasst (T-320, T-337, `StorageTooSmall`) |
+| `InsufficientColonyProvisionsException` | Kolonisation: Abflugplanet hat zu wenig Wasser, Nahrung, Sauerstoff oder Baumaterial (T-227); `tooSmall` nennt Rohstoffe, die das Lager nach Verbrauch nicht zugleich fasst (T-320, T-337, `StorageTooSmall`) |
 | `RouteUnavailableException` | Gewählte Route (T-332) beim Start nicht mehr möglich, z. B. ein Stopp gehört nicht mehr dem Spieler oder hat keinen Vorrat für ein Kolonieschiff. Nichts ändert sich, der Spieler wählt neu |
 | `StopoverSuppliesMissingException` | Kolonieschiff-Start: an einem Stopp der schnellsten Route fehlt Tank oder Bestand, und keine andere versorgte Route existiert (T-317). `tooSmall` (T-337) nennt Rohstoffe, die der Stopp nach Verbrauch nicht zugleich fasst; die Meldung nennt dann das Depot |
 | `ColonyFlightAlreadyUnderwayException` | Ein eigenes Kolonieschiff fliegt schon zu diesem Planeten (T-294) |

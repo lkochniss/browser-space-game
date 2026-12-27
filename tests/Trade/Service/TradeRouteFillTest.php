@@ -20,6 +20,7 @@ use App\GameState\Service\RefusalText;
 use App\Planet\Command\ColonizePlanetCommand;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
+use App\Planet\ValueObject\PlanetType;
 use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\ValueObject\ResourceType;
@@ -698,6 +699,40 @@ final class TradeRouteFillTest extends IntegrationTestCase
         self::assertSame([$need, 0, 0], array_map(static fn (RouteGood $good): ?int => $good->reserve, $goods));
     }
 
+    /** T-338: Ohne Atemluft bleibt auch Sauerstoff für einen Tag, sonst erstickt die Quelle an ihrer eigenen Route. */
+    public function test_the_default_reserve_covers_oxygen_where_people_breathe_it(): void
+    {
+        $gasGiant = $this->addPlanet(PlanetType::GAS_GIANT);
+        $gasGiant->getPopulation()->grow(100);
+        $goods = $this->route(
+            [new RouteGood(ResourceType::COAL, 5)],
+            [new RouteGood(ResourceType::OXYGEN, 1000)],
+            target: $gasGiant,
+        )->getReturnGoods();
+
+        self::assertSame(960, $goods[0]->reserve);
+    }
+
+    /** T-338: Knapper Sauerstoff macht eine kleine Fahrt so dringend wie knappes Wasser. */
+    public function test_a_shortage_of_oxygen_starts_a_small_trip_only_where_people_breathe_it(): void
+    {
+        foreach ([[PlanetType::GAS_GIANT, true], [PlanetType::OCEAN, false]] as [$type, $starts]) {
+            $target = $this->addPlanet($type);
+            $target->getPopulation()->grow(20);
+            foreach ([ResourceType::WATER, ResourceType::FOOD] as $supply) {
+                $this->stock($target, $supply, 1000);
+            }
+            $target->addBuilding(Building::createNewBuilding(BuildingType::SPACEPORT));
+            $this->stock($this->home(), ResourceType::OXYGEN, 30);
+            $route = $this->route([new RouteGood(ResourceType::OXYGEN, 1000, 0)], target: $target);
+
+            $this->advance();
+
+            self::assertSame($starts, $this->reload($route)->getCurrentLeg() === TradeRouteLeg::GOING_TO_TARGET, $type->value);
+            $this->stock($this->home(), ResourceType::OXYGEN, 0);
+        }
+    }
+
     // --- Beendete Route ----------------------------------------------------
 
     public function test_a_colony_ship_with_an_ended_route_can_still_found_a_colony(): void
@@ -776,9 +811,9 @@ final class TradeRouteFillTest extends IntegrationTestCase
         return $ship;
     }
 
-    private function addPlanet(): Planet
+    private function addPlanet(PlanetType $type = PlanetType::TERRAN): Planet
     {
-        $planet = Planet::generatePlanet(PlanetId::generate());
+        $planet = Planet::generatePlanet(PlanetId::generate(), $type);
         $this->em->find(Player::class, $this->playerId)->claimPlanet($planet);
         $this->home()->getSolarSystem()->addPlanet($planet);
         $this->em->persist($planet);

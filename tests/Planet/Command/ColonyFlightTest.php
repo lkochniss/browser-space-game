@@ -364,6 +364,8 @@ final class ColonyFlightTest extends IntegrationTestCase
         foreach ([ResourceType::WATER, ResourceType::FOOD] as $type) {
             $this->setStock($this->home, $type, 4000);
         }
+        $this->setStock($this->home, ResourceType::OXYGEN, 2500);
+        $this->setStock($this->home, ResourceType::IRON_ORE, 800);
         $ship = $this->colonyShip($this->home);
         $fleet = $this->colonize($ship, $target);
         $this->clock->advanceSeconds(240);
@@ -382,7 +384,7 @@ final class ColonyFlightTest extends IntegrationTestCase
             self::assertSame($atHome + 2880, $this->home->getResourceAmount($type) + $ship->getColonySupply($type));
         }
         // Eisen hat Platz und kommt ganz zurück.
-        self::assertSame($iron + 700, $this->stock($this->home)['iron_ore']);
+        self::assertSame($iron + 800, $this->stock($this->home)['iron_ore']);
         self::assertSame(0, $ship->getColonySupply(ResourceType::IRON_ORE));
 
         // Was an Bord blieb, zählt beim nächsten Start: die Kolonie bekommt den vollen Vorrat.

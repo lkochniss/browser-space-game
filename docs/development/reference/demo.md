@@ -31,11 +31,17 @@ Spielständen von vor T-199 fehlt die Tabelle `world_clock`, vor T-209 `world_ti
 (leer: die Wartezeit beginnt bei 0), vor T-261 `buildings.demolish_at` und `buildings.paid_levels`
 (leer: kein Abriss, keine Stufe gilt als bezahlt), vor T-303 die Tabelle `research_queue`, vor T-312
 `trade_routes.resend_fleet` (bestehende Routen starten mit 0), vor T-341 `trade_routes.outbound_goods` und `return_goods` (aus der festen
-Menge wird die Zielmenge, Mindestbestand 0, die vier alten Spalten fallen weg). `DemoSession::findPlayer()` ergänzt alles, der
+Menge wird die Zielmenge, Mindestbestand 0, die vier alten Spalten fallen weg), vor T-338 `planets.oxygen_grant`. `DemoSession::findPlayer()` ergänzt alles, der
 Spielstand bleibt erhalten. Lagerhäuser werden zu Depots, deren Stufen als Schüttgutlager zählen. Bestände bleiben,
 auch über der neuen Grenze, ebenso zu viele belegte Bauplätze. Heimat alter
 Schiffe ist der Liegeplatz mit Raumwerft, sonst der Startplanet. Passagiere gelten als dort gebunden, außer der
 Spielstand enthält eine Station: dann ist ihre Herkunft unbekannt und sie bleiben ungebunden.
+
+**Sauerstoff für alte Kolonien (T-338):** Fehlt `planets.oxygen_grant`, bekommt jede eigene Kolonie ohne Atemluft einmal Sauerstoff für 192 Ticks,
+gerechnet mit ihrem Bevölkerungslimit (Limit 200: 3840), auch über das Lager hinaus. Kolonieschiffe auf dem Hinweg zu so einer Welt bekommen 1920 zu den
+Vorräten ihrer Siedler. Spalte und Gutschrift entstehen in einer Transaktion, deshalb gibt es sie genau einmal. Die Spalte hält die
+gutgeschriebene Menge fest (`NULL`: keine). In MySQL macht `Version20261227000006` dasselbe. Der Hintergrund-Lauf rüstet nicht nach: Ein alter
+Spielstand tickt dort erst wieder, wenn Web oder Konsole ihn einmal geladen haben.
 
 Kleine Transporter mit 100 m³ (gebaut vor T-329) bekommen beim Laden 200 m³ (`DemoSession::enlargeSmallTransporters()`, nur wenn
 es solche Schiffe gibt und die Änderung am Schema erlaubt ist). Die Migration `Version20261224000012` tut dasselbe für die echte Datenbank.

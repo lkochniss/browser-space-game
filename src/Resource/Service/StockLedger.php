@@ -373,6 +373,21 @@ class StockLedger implements ResetInterface
         }
     }
 
+    /** T-338: Einmalig für alte Spielstände: ein Vorrat wie bei einer Gründung, auch über die Lagergrenze hinaus. */
+    public function grantColonyStock(Planet $colony, ResourceType $type, int $amount): void
+    {
+        $this->requireNonNegative($amount);
+        $stock = $colony->ensureResource($type);
+        $stock->setAmount($stock->getAmount() + $amount);
+    }
+
+    /** T-338: Einmalig für alte Spielstände: ein Vorrat der Siedler, der beim Abflug noch nicht nötig war. */
+    public function grantColonySupplies(Ship $ship, ResourceType $type, int $amount): void
+    {
+        $this->requireNonNegative($amount);
+        $ship->setColonySupply($type, $ship->getColonySupply($type) + $amount);
+    }
+
     public function loadFromStation(SpaceStation $station, Ship $ship, ResourceType $type, int $amount): void
     {
         $this->requireAvailable($type->value, $amount, $station->getStorage()->getResource($type));

@@ -20,7 +20,7 @@ Im Web auf der Seite Handel. Du wählst:
 | Zielmenge | Bis zu diesem Bestand füllt die Route den Planeten auf, zu dem sie die Ware bringt |
 | Mindestbestand | So viel bleibt dort liegen, wo die Ware geladen wird |
 
-Lässt du den Mindestbestand leer, bleibt bei Wasser und Nahrung, was die Einwohner in einem Tag (96 [[Tick]]s) verbrauchen, bei allem anderen nichts. Der Wert steht dann fest. Wächst die [[Bevölkerung]] stark, leg die Route mit einem höheren neu an.
+Lässt du den Mindestbestand leer, bleibt bei Wasser, Nahrung und auf [[Planet|Welten ohne Atemluft]] Sauerstoff, was die Einwohner in einem Tag (96 [[Tick]]s) verbrauchen, bei allem anderen nichts. Der Wert steht dann fest. Wächst die [[Bevölkerung]] stark, leg die Route mit einem höheren neu an.
 
 Eine Route geht nur zu einem Ziel, das dein Schiff erreichen kann, notfalls mit Zwischenstopps auf deinen Planeten.
 
@@ -29,7 +29,7 @@ Eine Route geht nur zu einem Ziel, das dein Schiff erreichen kann, notfalls mit 
 Mit jedem Tick schaut die Route, was am Ziel bis zur Zielmenge fehlt und was an der Quelle über dem Mindestbestand liegt. Sie startet, wenn
 
 - mindestens 10 % des Laderaums zusammenkommen, für die Hinfahrt oder für die Rückfahrt, oder
-- am Ziel Wasser oder Nahrung für weniger als einen Tag reicht. Dann fährt sie auch mit wenig.
+- am Ziel Wasser, Nahrung oder, wo Einwohner ihn atmen, Sauerstoff für weniger als einen Tag reicht. Dann fährt sie auch mit wenig.
 
 Sonst wartet sie. Beim Warten verbraucht das Schiff keinen Vorrat. Ist die ganze Zielmenge kleiner als 10 % des Laderaums, startet sie, sobald alles beisammen ist.
 

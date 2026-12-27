@@ -188,6 +188,10 @@ abstract class ScriptPlayer
         yield $this->build($colony, BuildingType::HUB);
         yield $this->build($colony, BuildingType::WATER_RECLAIMER);
         yield $this->build($colony, BuildingType::AGRI_DOME);
+        if (!$colony->getType()->hasBreathableAir()) {
+            // T-338: the settlers bring the iron for it.
+            yield $this->build($colony, BuildingType::ATMOSPHERIC_PROCESSOR);
+        }
         if ($this->hasIron($colony)) {
             yield $this->build($colony, BuildingType::IRON_MINE);
         }
@@ -312,7 +316,7 @@ abstract class ScriptPlayer
     }
 
     /**
-     * Water and food. Urgent: what lies in store does not last until well after the next visit.
+     * Water, food and, where people breathe it or home fills colony ships with it, oxygen. Urgent: what lies in store does not last until well after the next visit.
      *
      * @return iterable<string>
      */
@@ -322,17 +326,31 @@ abstract class ScriptPlayer
         $cap = max($planet->getPopulation()->getCap(), $planet->getPopulation()->getTotal());
         // Home fills the colony ships.
         $surplus = $planet->isHomePlanet() ? ($this->journal->has('home1') ? 40 : 20) : $this->colonySurplus($planet);
-        foreach ([[ResourceType::WATER, BuildingType::WATER_RECLAIMER, 10], [ResourceType::FOOD, BuildingType::AGRI_DOME, 12]] as [$resource, $type, $rate]) {
+        $entries = (new RenewableProductionConfig())->entries();
+        if (!$planet->isHomePlanet()) {
+            // T-338: The planet type decides what is short, so the weakest supplier comes first.
+            $share = fn (array $entry): float => $entry['baseRate'] * $planet->getType()->getSupplyPercent($entry['resource'])
+                * array_sum(array_map(static fn (Building $b): int => $b->getLevel(), $this->buildings($planet, $entry['building'])))
+                / max(1, (new PopulationConsumptionConfig())->getDemandPerTick($entry['resource'], $planet->getType(), $cap));
+            usort($entries, static fn (array $a, array $b): int => $share($a) <=> $share($b));
+        }
+        foreach ($entries as ['resource' => $resource, 'building' => $type, 'baseRate' => $rate]) {
+            // An air breathing colony only fills tanks with it, one processor is enough for that (see `colonyPlan()`).
+            $breathes = $planet->getType()->getConsumptionMultiplier($resource) > 0.0;
+            if (!$breathes && !$planet->isHomePlanet()) {
+                continue;
+            }
+            $extra = $breathes ? $surplus : intdiv($surplus, 2);
             $demand = (new PopulationConsumptionConfig())->getDemandPerTick($resource, $planet->getType(), $cap);
             $producers = $this->buildings($planet, $type);
-            $output = $rate * array_sum(array_map(static fn (Building $b): int => $b->getLevel(), $producers));
+            $output = intdiv($rate * $planet->getType()->getSupplyPercent($resource) * array_sum(array_map(static fn (Building $b): int => $b->getLevel(), $producers)), 100);
             if ($urgent) {
                 $lacking = $demand - (new RenewableProductionConfig())->getOutputPerTick($planet, $resource, $now);
                 $lasts = $lacking <= 0 ? PHP_INT_MAX : intdiv($planet->getResourceAmount($resource), $lacking);
                 if ($output >= $demand || $lasts > 25) {
                     continue;
                 }
-            } elseif ($output >= $demand + $surplus) {
+            } elseif ($output >= $demand + $extra) {
                 continue;
             }
             $lowest = 0;
@@ -355,7 +373,7 @@ abstract class ScriptPlayer
     /** Called before everything else: what `colonize()` needs on a colony is not spent there. */
     abstract protected function reserve(): void;
 
-    /** Water and food per tick a colony is to produce beyond its own demand. */
+    /** Supplies per tick a colony is to produce beyond its own demand. */
     abstract protected function colonySurplus(Planet $colony): int;
 
     /** Ships that are done abroad. */

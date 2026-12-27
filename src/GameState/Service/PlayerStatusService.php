@@ -19,6 +19,7 @@ use App\Player\Exception\PlayerNotFoundException;
 use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
+use App\Resource\Service\RenewableProductionConfig;
 use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StorageKind;
 use App\Tick\Service\TickPreviewService;
@@ -39,6 +40,7 @@ readonly class PlayerStatusService
         private SupplyForecastService $supplyForecast,
         private TickPreviewService $tickPreview,
         private Workforce $workforce,
+        private RenewableProductionConfig $renewables,
     ) {
     }
 
@@ -132,6 +134,7 @@ readonly class PlayerStatusService
                 ResourceType::cases(),
             ),
             supplyWarnings: $this->supplyForecast->getWarnings($planet, $now),
+            supplyPercent: $this->renewables->getPercentByBuilding($planet->getType()),
         );
     }
 

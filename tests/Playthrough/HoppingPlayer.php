@@ -75,8 +75,8 @@ final class HoppingPlayer extends ScriptPlayer
         }
         $provisions = $this->provisions($ship, $target);
         $isStocked = $this->buildings($stop, BuildingType::ATMOSPHERIC_PROCESSOR) !== [];
-        foreach ([ResourceType::WATER, ResourceType::FOOD] as $type) {
-            $isStocked = $isStocked && $stop->getResourceAmount($type) >= $provisions[$type->value] + (int) $this->direct($ship, $stop, $target)?->supplies();
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $isStocked = $isStocked && $stop->getResourceAmount($type) >= ($provisions[$type->value] ?? 0) + (int) $this->direct($ship, $stop, $target)?->supplies();
         }
         // While water, food or oxygen are short, the colony spends its iron on them, else the ship would wait forever.
         if ($isStocked || !$this->hasIronMine($stop)) {
@@ -472,7 +472,7 @@ final class HoppingPlayer extends ScriptPlayer
             $system->getPlanets()->toArray(),
             static fn (Planet $planet): bool => $planet->getPlayer() === null && !in_array($planet, $except, true),
         ));
-        $need = static fn (Planet $p): float => $p->getType()->getConsumptionMultiplier(ResourceType::WATER) + $p->getType()->getConsumptionMultiplier(ResourceType::FOOD);
+        $need = static fn (Planet $p): float => array_sum(array_map($p->getType()->getConsumptionMultiplier(...), Ship::TANK_RESOURCES));
         usort($free, static fn (Planet $a, Planet $b): int => $need($a) <=> $need($b));
 
         return $free;

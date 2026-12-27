@@ -69,7 +69,7 @@ final class ColonySuppliesTwoDaysTest extends IntegrationTestCase
         $ship->setFinishedAt($this->clock->now()->modify('-1 hour'));
         $this->shipId = $ship->getId();
         $this->em->persist($ship);
-        foreach (['oxygen' => 500, 'iron_ore' => 2000, 'coal' => 500] as $resource => $amount) {
+        foreach (['oxygen' => 2500, 'iron_ore' => 2000, 'coal' => 500] as $resource => $amount) {
             $this->stock($this->homeId, ResourceType::from($resource), $amount);
         }
     }
@@ -237,9 +237,12 @@ final class ColonySuppliesTwoDaysTest extends IntegrationTestCase
         }
     }
 
-    /** AC5: echte Spielschleife, bei Ankunft bauen, dann 144 Ticks ohne Besuch. */
+    /**
+     * T-320: echte Spielschleife, bei Ankunft bauen, dann 144 Ticks ohne Besuch. T-338: ohne Atemluft tragen die eigenen Versorger
+     * weniger, dort hält der Vorrat 110 Ticks: ein Besuch am Tag (96) kommt weiter rechtzeitig.
+     */
     #[DataProvider('everyType')]
-    public function test_colony_has_no_shortage_for_144_ticks_without_a_visit(PlanetType $type, PlanetSize $size): void
+    public function test_colony_has_no_shortage_for_more_than_a_day_without_a_visit(PlanetType $type, PlanetSize $size): void
     {
         $this->provisions(4000);
         $target = $this->target($type, $size);
@@ -249,19 +252,27 @@ final class ColonySuppliesTwoDaysTest extends IntegrationTestCase
         self::assertNotNull($this->planet($target)->getPlayer(), 'angekommen');
 
         $this->buildSupply($target);
+        if (!$type->hasBreathableAir()) {
+            // Die Bauschlange fasst drei: nach dem ersten fertigen Bau der vierte.
+            $this->tick(4);
+            $this->bus->dispatch(new BuildBuildingCommand($target, BuildingType::ATMOSPHERIC_PROCESSOR));
+        }
         $population = $this->planet($target)->getPopulation()->getTotal();
-        for ($tick = 1; $tick <= 144; $tick++) {
+        for ($tick = 1; $tick <= ($type->hasBreathableAir() ? 144 : 110); $tick++) {
             $this->tick(1);
             $colony = $this->planet($target);
             // Nach dem Verbrauch ist noch etwas da: der Tick hatte genug.
             self::assertGreaterThan(0, $colony->getResourceAmount(ResourceType::WATER), 'water, tick ' . $tick);
             self::assertGreaterThan(0, $colony->getResourceAmount(ResourceType::FOOD), 'food, tick ' . $tick);
+            if (!$type->hasBreathableAir()) {
+                self::assertGreaterThan(0, $colony->getResourceAmount(ResourceType::OXYGEN), 'oxygen, tick ' . $tick);
+            }
             self::assertGreaterThanOrEqual($population, $colony->getPopulation()->getTotal(), 'tick ' . $tick);
             $population = $colony->getPopulation()->getTotal();
         }
 
         $colony = $this->planet($target);
-        self::assertCount(3, $colony->getBuildings());
+        self::assertCount($type->hasBreathableAir() ? 3 : 4, $colony->getBuildings());
         foreach ($colony->getBuildings() as $building) {
             self::assertTrue($building->isReady($this->clock->now()), $building->getType()->value);
         }

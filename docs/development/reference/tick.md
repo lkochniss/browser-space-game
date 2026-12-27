@@ -179,13 +179,13 @@ nichts, Flüge und Bergungen zahlen aus dem [Tank](ships.md#tank-und-reichweite-
 | 60 | `RenewableProductionProcessor` | Wasser, Nahrung, Sauerstoff |
 | 50 | `ResourceProductionProcessor` | Mining |
 | 40 | `RefinementProductionProcessor` | alle Refinery-Rezepte |
-| 30 | `PopulationConsumptionProcessor` | Verbrauch Wasser und Nahrung, Wachstum |
+| 30 | `PopulationConsumptionProcessor` | Verbrauch Wasser, Nahrung und (ohne Atemluft) Sauerstoff, Wachstum |
 | 15 | `ResettlementProcessor` | Neue Siedler auf der Heimat mit 0 Einwohnern ([population.md](population.md#neue-siedler-auf-der-heimat-t-260)) |
 | 10 | `RecyclingProcessor` | DEBRIS zu Rohstoffen |
 
 Folgen:
 
-- Was in diesem Tick produziert wird, kann im selben Tick verbraucht werden (Wasser, Nahrung) bzw. verarbeitet
+- Was in diesem Tick produziert wird, kann im selben Tick verbraucht werden (Wasser, Nahrung, Sauerstoff) bzw. verarbeitet
   werden (Erze). Erzeugnisse aus diesem Tick bleiben für die nächste Stufe gesperrt (Snapshot, T-067).
 - Die Produktion bucht vor dem Verbrauch. Ist das Lager ihrer Art voll oder die Grenze des Rohstoffs erreicht (T-257), pausiert sie (Vorkommen und Zutaten bleiben),
   der Bestand liegt nach dem Tick um den Verbrauch unter voll. Nur beim Recycling verfällt Überschuss, ihn

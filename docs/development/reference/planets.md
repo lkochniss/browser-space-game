@@ -23,7 +23,7 @@ Planet (Entity)
 
 ## PlanetType (T-008)
 
-7 Typen mit Wirkung auf Renewable-Verbrauch und Deposit-Generierung.
+7 Typen mit Wirkung auf Verbrauch, Ertrag der Versorger und Vorkommen.
 
 | Type | W-Verbrauch | F-Verbrauch | Vorkommen |
 |------|-------------|-------------|-----------|
@@ -37,6 +37,26 @@ Planet (Entity)
 
 `PlanetType::getConsumptionMultiplier(ResourceType)` → multipliziert in `PopulationConsumptionProcessor`.
 `PlanetType::generateDeposits(PlanetSize)` → liefert finale Deposit-Map (mit Size-Multi).
+
+### Versorgung je Typ (T-338)
+
+| Type | Ertrag Wasser | Ertrag Nahrung | Ertrag Sauerstoff | Sauerstoff-Verbrauch | Einwohner je Versorger Stufe 1 |
+|------|---------------|----------------|-------------------|----------------------|-------------------------------|
+| `TERRAN` | 100 % | 100 % | 100 % | – | 100 (Wasser) |
+| `OCEAN` | 100 % | 100 % | 100 % | – | 120 (Nahrung) |
+| `BARREN` | 50 % | 50 % | 50 % | 0.1 | 30 (Sauerstoff) |
+| `GAS_GIANT` | 50 % | 25 % | 100 % | 0.1 | 30 (Nahrung) |
+| `VOLCANIC` | 50 % | 25 % | 50 % | 0.1 | 25 (Nahrung) |
+| `ICE` | 100 % | 25 % | 50 % | 0.1 | 25 (Nahrung) |
+| `DESERT` | 25 % | 50 % | 75 % | 0.1 | 13 (Wasser) |
+
+- `getSupplyPercent(ResourceType)`: Anteil des Grundertrags, für alle anderen Rohstoffe 100. Gerechnet in
+  [`RenewableProductionConfig`](resources.md#renewable-production-t-097a).
+- `hasBreathableAir()`: nur `TERRAN` und `OCEAN`. Auf allen anderen Typen liefert
+  `getConsumptionMultiplier(OXYGEN)` 1.0, dort sonst 0.0.
+- Die letzte Spalte ist der Stand, auf den eine Kolonie mit je einem Versorger schrumpft, in Klammern das knappste Gut.
+- Die Regeln gelten auch für bestehende Kolonien. Alte Spielstände bekommen einmal Sauerstoff
+  ([demo.md](demo.md#aufbau-und-schutz-des-spielstands-t-250)).
 
 ## PlanetSize (T-008)
 

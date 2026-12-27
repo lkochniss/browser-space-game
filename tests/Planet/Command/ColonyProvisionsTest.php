@@ -41,6 +41,8 @@ final class ColonyProvisionsTest extends IntegrationTestCase
     /** HUB 50 + Wasseraufbereiter 100 + Farm 100 + Zusatz 50 (T-284) Eisen, HUB 25 Kohle. */
     private const IRON = 300;
     private const COAL = 25;
+    /** T-338: dazu ein Atmosphärenprozessor, wo es keine Atemluft gibt. */
+    private const HOSTILE_IRON = 400;
 
     private ?SolarSystem $system = null;
 
@@ -48,26 +50,26 @@ final class ColonyProvisionsTest extends IntegrationTestCase
      * Wasser und Nahrung: 192 Ticks (T-320) bei 100 Einwohnern, Verbrauch je Tick wie im Tick-Processor
      * (Faktor 1,5 ergibt genau 15, T-325).
      *
-     * T-284: Eisen mit dem Zusatz je Typ.
+     * T-284: Eisen mit dem Zusatz je Typ. T-338: Ohne Atemluft 1920 Sauerstoff und 100 Eisen für den Atmosphärenprozessor.
      *
-     * @return iterable<string, array{PlanetType, int, int, int}>
+     * @return iterable<string, array{PlanetType, int, int, int, int}>
      */
     public static function amountsPerPlanetType(): iterable
     {
-        yield 'terran' => [PlanetType::TERRAN, 1920, 1920, 300];
-        yield 'barren' => [PlanetType::BARREN, 1920, 2880, 300];
-        yield 'ice' => [PlanetType::ICE, 960, 2304, 400];
-        yield 'gas giant' => [PlanetType::GAS_GIANT, 1920, 1920, 500];
-        yield 'ocean' => [PlanetType::OCEAN, 960, 1920, 400];
-        yield 'volcanic' => [PlanetType::VOLCANIC, 2496, 2304, 300];
-        yield 'desert' => [PlanetType::DESERT, 2880, 2880, 700];
+        yield 'terran' => [PlanetType::TERRAN, 1920, 1920, 300, 0];
+        yield 'barren' => [PlanetType::BARREN, 1920, 2880, 400, 1920];
+        yield 'ice' => [PlanetType::ICE, 960, 2304, 500, 1920];
+        yield 'gas giant' => [PlanetType::GAS_GIANT, 1920, 1920, 600, 1920];
+        yield 'ocean' => [PlanetType::OCEAN, 960, 1920, 400, 0];
+        yield 'volcanic' => [PlanetType::VOLCANIC, 2496, 2304, 400, 1920];
+        yield 'desert' => [PlanetType::DESERT, 2880, 2880, 800, 1920];
     }
 
     #[DataProvider('amountsPerPlanetType')]
-    public function test_moves_exact_amounts_from_home_to_colony(PlanetType $type, int $water, int $food, int $iron): void
+    public function test_moves_exact_amounts_from_home_to_colony(PlanetType $type, int $water, int $food, int $iron, int $oxygen): void
     {
         $player = $this->player();
-        $home = $this->ownPlanet($player, $this->stock(3700, 3600, 777, 77) + ['copper_ore' => 40]);
+        $home = $this->ownPlanet($player, $this->stock(3700, 3600, 877, 77) + ['copper_ore' => 40, 'oxygen' => 2000]);
         $target = $this->freePlanet($type);
         $ship = $this->colonyShip($home);
         $this->em->flush();
@@ -75,29 +77,34 @@ final class ColonyProvisionsTest extends IntegrationTestCase
         $this->colonize($ship->getId(), $target->getId());
 
         $this->assertStock(
-            $this->stock(3700 - $water, 3600 - $food, 777 - $iron, 77 - self::COAL) + ['copper_ore' => 40],
+            $this->stock(3700 - $water, 3600 - $food, 877 - $iron, 77 - self::COAL) + ['copper_ore' => 40, 'oxygen' => 2000 - $oxygen],
             $home->getId(),
         );
-        $this->assertStock($this->stock($water, $food, $iron, self::COAL), $target->getId());
+        $this->assertStock($this->stock($water, $food, $iron, self::COAL) + ($oxygen > 0 ? ['oxygen' => $oxygen] : []), $target->getId());
     }
 
     /**
-     * T-264: Ränder der Spanne "etwa 65 bis 120" (docs/wiki/Kolonisationsschiff.md): Wüste hat den
-     * höchsten Verbrauch (Wasser begrenzt, 66), Ozean den niedrigsten (Nahrung begrenzt, 120).
+     * T-264, T-338: So viele Einwohner tragen je ein Versorger der Stufe 1 (docs/wiki/Kolonisationsschiff.md). Keine Kolonie stirbt
+     * aus. Der Ertrag je Tick ist abgerundet: 2 Wasser in der Wüste tragen 13.
      *
      * @return iterable<string, array{PlanetType, int, int}>
      */
-    public static function capacityExtremes(): iterable
+    public static function capacityPerPlanetType(): iterable
     {
-        yield 'desert' => [PlanetType::DESERT, 66, 700];
+        yield 'terran' => [PlanetType::TERRAN, 100, 300];
         yield 'ocean' => [PlanetType::OCEAN, 120, 400];
+        yield 'barren' => [PlanetType::BARREN, 30, 400];
+        yield 'gas giant' => [PlanetType::GAS_GIANT, 30, 600];
+        yield 'volcanic' => [PlanetType::VOLCANIC, 25, 400];
+        yield 'ice' => [PlanetType::ICE, 25, 500];
+        yield 'desert' => [PlanetType::DESERT, 13, 800];
     }
 
-    #[DataProvider('capacityExtremes')]
+    #[DataProvider('capacityPerPlanetType')]
     public function test_colony_with_one_supplier_each_levels_off_at_its_capacity(PlanetType $type, int $capacity, int $iron): void
     {
         $player = $this->player();
-        $home = $this->ownPlanet($player, $this->stock(3100, 3100, $iron, self::COAL));
+        $home = $this->ownPlanet($player, $this->stock(3100, 3100, $iron, self::COAL) + ['oxygen' => 1920]);
         $target = $this->freePlanet($type);
         $ship = $this->colonyShip($home);
         $this->em->flush();
@@ -110,6 +117,11 @@ final class ColonyProvisionsTest extends IntegrationTestCase
         }
 
         $time = self::getContainer()->get(TimeAdvanceService::class);
+        $time->advance($playerId, 7200);
+        if (!$type->hasBreathableAir()) {
+            // Allein vom mitgebrachten Material
+            $bus->dispatch(new BuildBuildingCommand($targetId, BuildingType::ATMOSPHERIC_PROCESSOR));
+        }
         $late = [];
         for ($tick = 1; $tick <= 700; $tick++) {
             $time->advance($playerId, 900);
@@ -124,6 +136,7 @@ final class ColonyProvisionsTest extends IntegrationTestCase
 
         // Wachstum und Mangel pendeln um die Grenze, darum der Mittelwert über 100 Ticks
         self::assertEqualsWithDelta($capacity, array_sum($late) / count($late), 6);
+        self::assertGreaterThan(0, min($late));
     }
 
     /** T-284: Wer die Farm vor der Mine baut, behält genug Eisen für die Mine. */
@@ -151,15 +164,15 @@ final class ColonyProvisionsTest extends IntegrationTestCase
     public function test_exactly_the_required_stock_is_enough(): void
     {
         $player = $this->player();
-        $home = $this->ownPlanet($player, $this->stock(2496, 2304, self::IRON, self::COAL));
+        $home = $this->ownPlanet($player, $this->stock(2496, 2304, self::HOSTILE_IRON, self::COAL) + ['oxygen' => 1920]);
         $target = $this->freePlanet(PlanetType::VOLCANIC);
         $ship = $this->colonyShip($home);
         $this->em->flush();
 
         $this->colonize($ship->getId(), $target->getId());
 
-        $this->assertStock($this->stock(0, 0, 0, 0), $home->getId());
-        $this->assertStock($this->stock(2496, 2304, self::IRON, self::COAL), $target->getId());
+        $this->assertStock($this->stock(0, 0, 0, 0) + ['oxygen' => 0], $home->getId());
+        $this->assertStock($this->stock(2496, 2304, self::HOSTILE_IRON, self::COAL) + ['oxygen' => 1920], $target->getId());
     }
 
     /**
@@ -169,7 +182,8 @@ final class ColonyProvisionsTest extends IntegrationTestCase
     {
         yield 'water' => [ResourceType::WATER, 2496];
         yield 'food' => [ResourceType::FOOD, 2304];
-        yield 'iron' => [ResourceType::IRON_ORE, self::IRON];
+        yield 'oxygen' => [ResourceType::OXYGEN, 1920];
+        yield 'iron' => [ResourceType::IRON_ORE, self::HOSTILE_IRON];
         yield 'coal' => [ResourceType::COAL, self::COAL];
     }
 
@@ -177,7 +191,7 @@ final class ColonyProvisionsTest extends IntegrationTestCase
     public function test_one_unit_short_rejects_and_changes_nothing(ResourceType $short, int $required): void
     {
         $player = $this->player();
-        $stock = $this->stock(2496, 2304, self::IRON, self::COAL);
+        $stock = $this->stock(2496, 2304, self::HOSTILE_IRON, self::COAL) + ['oxygen' => 1920];
         $stock[$short->value] = $required - 1;
         $home = $this->ownPlanet($player, $stock);
         $target = $this->freePlanet(PlanetType::VOLCANIC);

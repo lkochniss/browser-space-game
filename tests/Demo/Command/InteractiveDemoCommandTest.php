@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Demo\Command;
 
+use App\Planet\ValueObject\PlanetType;
+use App\Planet\ValueObject\PlanetId;
 use App\Building\Command\BuildBuildingCommand;
 use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingType;
@@ -459,7 +461,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
         $home = $player->getPlanets()->first();
         // T-320: genug für jeden Planetentyp, auch über das Grundlager hinaus.
-        foreach (['water' => 3100, 'food' => 3100, 'iron_ore' => 900, 'coal' => 300] as $resource => $amount) {
+        foreach (['water' => 3100, 'food' => 3100, 'oxygen' => 2000, 'iron_ore' => 900, 'coal' => 300] as $resource => $amount) {
             $home->ensureResource(ResourceType::from($resource))->setAmount($amount);
         }
         $ship = new Ship(ShipId::generate(), ShipType::COLONY_SHIP, 0);
@@ -491,6 +493,25 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $ship = $this->em->find(Ship::class, $ship->getId());
         self::assertSame((string) $home->getId(), (string) $ship->getPlanet()?->getId());
         self::assertNull($ship->getFleet());
+    }
+
+    /** T-338: gleiche Angaben wie die Statusseite im Web. */
+    public function test_status_shows_the_supply_factor_and_warns_of_missing_oxygen(): void
+    {
+        $player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
+        $planet = Planet::generatePlanet(PlanetId::generate(), PlanetType::DESERT);
+        $player->getPlanets()->first()->getSolarSystem()->addPlanet($planet);
+        $player->claimPlanet($planet);
+        $planet->addBuilding(Building::createNewBuilding(BuildingType::WATER_RECLAIMER));
+        $planet->getPopulation()->grow(50);
+        $this->em->persist($planet);
+        $this->em->flush();
+
+        $output = $this->play(new DemoActionLogger($this->tmpDir), ['Status', 'Quit']);
+
+        self::assertStringContainsString('water_reclaimer L1 (ready) [Ertrag 25 %]', $output);
+        self::assertStringContainsString('hub L1 (ready),', $output);
+        self::assertStringContainsString('WARNUNG Sauerstoff: Vorrat und Produktion reichen noch 0 Ticks.', $output);
     }
 
     /**

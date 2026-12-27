@@ -80,6 +80,11 @@ Ein Planet je Typ; ein Altstand mit lebensfeindlicher Kolonie.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-27 · dev · pitfall · Tests mit zufaelligem Planetentyp: ein gruener Lauf beweist wenig; PopulationConsumptionConfig::getSupplies(type) ist die eine Verbrauchsliste.
+- 2026-12-27 · dev · fit · hard: Gruendung, Altstaende, Handel, Playthrough
+
 ## Progress Log
 
 - 2026-12-27 15:56 · created as Draft
@@ -87,3 +92,4 @@ Ein Planet je Typ; ein Altstand mit lebensfeindlicher Kolonie.
 - 2026-12-27 21:02 · Blocked → Ready · 341 done
 - 2026-12-27 22:02 · base 1e48b26, branch wip/338
 - 2026-12-27 22:02 · Ready → In Progress · delivery started
+- 2026-12-27 22:38 · PO: 100 Eisen fuer den Atmosphaerenprozessor akzeptiert; Gruendungsvorrat bleibt bei Limit-100-Formel; Galaxie 2/4 (A/C ohne S4, mit Transporter loesbar) ist gewollter Handelsdruck, kommt in den Nachtbericht; kuerzere 2-Tage-Spanne auf feindlichen Typen ebenso.

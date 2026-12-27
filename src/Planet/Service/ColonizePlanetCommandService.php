@@ -59,15 +59,15 @@ use DomainException;
  * - T-317: jeder Zwischenstopp hat beim Start genug zum Nachtanken
  * - T-332: eine gewählte Route ebenso, sonst Ablehnung
  * - T-328: Begleiter sind fertige Transporter am selben Planeten, in keiner Handelsroute
- * - T-227, T-284, T-320: der Abflugplanet gibt Wasser und Nahrung für PROVISION_TICKS Ticks, das Baumaterial der
+ * - T-227, T-284, T-320, T-338: der Abflugplanet gibt Wasser, Nahrung und (ohne Atemluft am Ziel) Sauerstoff für PROVISION_TICKS Ticks, das Baumaterial der
  *   SUPPLY_BUILDINGS und Zusatzeisen ab. Was nach einem Abbruch noch an Bord ist, zählt mit
  *
  * Out-of-Scope: Erkundungs-Check (T-087), Planet-Abandon (T-101b Folge).
  */
 readonly class ColonizePlanetCommandService
 {
-    /** T-227, T-320: Für so viele Ticks (2 Tage) nimmt das Schiff Wasser und Nahrung mit. */
-    private const PROVISION_TICKS = 192;
+    /** T-227, T-320: Für so viele Ticks (2 Tage) nimmt das Schiff mit, was die Siedler verbrauchen. */
+    public const PROVISION_TICKS = 192;
 
     /** T-284: Reicht für die erste Eisenmine nach den Versorgern. */
     private const EXTRA_IRON = 50;
@@ -362,11 +362,15 @@ readonly class ColonizePlanetCommandService
     private function provisionsFor(Planet $target): array
     {
         $provisions = [];
-        foreach ([ResourceType::WATER, ResourceType::FOOD] as $type) {
+        foreach ($this->consumption->getSupplies($target->getType()) as $type) {
             $demand = $this->consumption->getDemandPerTick($type, $target->getType(), $target->getPopulation()->getCap());
             $provisions[$type->value] = $demand * self::PROVISION_TICKS;
         }
-        foreach (self::SUPPLY_BUILDINGS as $building) {
+        // T-338: Ohne Atemluft auch das Material für den Atmosphärenprozessor, Eisen gibt es dort oft nicht.
+        $buildings = $target->getType()->hasBreathableAir()
+            ? self::SUPPLY_BUILDINGS
+            : [...self::SUPPLY_BUILDINGS, BuildingType::ATMOSPHERIC_PROCESSOR];
+        foreach ($buildings as $building) {
             foreach ($this->buildingCosts->getCost($building)->resources as $resource => $amount) {
                 $provisions[$resource] = ($provisions[$resource] ?? 0) + $amount;
             }

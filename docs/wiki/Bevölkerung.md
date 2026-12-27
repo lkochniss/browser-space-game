@@ -14,16 +14,16 @@ Jedes Gebäude bindet für seine Stufen Arbeitskräfte aus der Bevölkerung. Die
 
 ## Versorgungswarnung
 
-Die Bevölkerung wächst auch dann bis zur Grenze, wenn die Versorger dafür nicht reichen. Deshalb warnt das Spiel vorher, für [[Wasser]] und [[Nahrung]] getrennt:
+Die Bevölkerung wächst auch dann bis zur Grenze, wenn die Versorger dafür nicht reichen. Deshalb warnt das Spiel vorher, für [[Wasser]], [[Nahrung]] und auf Welten ohne Atemluft [[Sauerstoff]] getrennt:
 
 - Vorrat und Produktion reichen keine 96 [[Tick]]s (einen Spieltag) mehr. Die Warnung nennt, wie viele noch bleiben.
 - Die fertigen Versorger könnten die Bevölkerung an der Grenze des Planeten nicht ernähren.
 
-Gerechnet wird mit dem heutigen Stand: Gebäude im Bau zählen noch nicht, angedockte [[Raumschiff]]e essen und trinken mit. Die Warnung steht im Status, erscheint nach dem Vorspulen und auf der Startseite. Gleich zu Spielbeginn ist die zweite zu sehen, weil noch keine Versorger stehen.
+Gerechnet wird mit dem heutigen Stand: Gebäude im Bau zählen noch nicht, angedockte [[Raumschiff]]e verbrauchen nichts. Die Warnung steht im Status, erscheint nach dem Vorspulen und auf der Startseite. Gleich zu Spielbeginn ist die zweite zu sehen, weil noch keine Versorger stehen.
 
 ## Hunger
 
-Hunger wirkt langsam. Fehlt Wasser oder Nahrung, stirbt je [[Tick]] höchstens ein Hundertstel der Bevölkerung, mindestens aber ein Mensch. Fehlt nur ein Teil des Bedarfs, sterben entsprechend weniger. Fehlt beides, zählt der größere Mangel, die Toten werden nicht doppelt gezählt. Die Bevölkerung sinkt nur so weit, bis die vorhandene Versorgung für alle reicht.
+Hunger wirkt langsam. Fehlt Wasser, Nahrung oder auf [[Planet|Welten ohne Atemluft]] Sauerstoff, stirbt je [[Tick]] höchstens ein Hundertstel der Bevölkerung, mindestens aber ein Mensch. Fehlt nur ein Teil des Bedarfs, sterben entsprechend weniger. Fehlt mehreres, zählt der größte Mangel, die Toten werden nicht doppelt gezählt. Die Bevölkerung sinkt nur so weit, bis die vorhandene Versorgung für alle reicht.
 
 Ohne jeden Nachschub und mit leerem Lager hält eine Kolonie mit 200 Einwohnern etwa zwei Tage durch (rund 200 Ticks). Kleine Kolonien sind früher leer: 50 Einwohner nach etwa 12 Stunden, weil immer mindestens einer stirbt. Auf dem Startplaneten reicht der Vorrat ohne Versorger einen Spieltag (96 Ticks), erst danach beginnt der Hunger.
 

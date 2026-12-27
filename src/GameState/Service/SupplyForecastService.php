@@ -12,7 +12,7 @@ use App\Resource\ValueObject\ResourceType;
 use DateTimeImmutable;
 
 /**
- * T-259: Versorgungswarnung für Wasser und Nahrung beim heutigen Stand (Bevölkerung, fertige
+ * T-259: Versorgungswarnung für Wasser, Nahrung und, wo ihn die Bevölkerung verbraucht (T-338), Sauerstoff beim heutigen Stand (Bevölkerung, fertige
  * Gebäude bleiben gleich). Schiffe zählen nicht, im Hafen verbrauchen sie nichts (T-287). Nur lesend.
  */
 readonly class SupplyForecastService
@@ -35,7 +35,7 @@ readonly class SupplyForecastService
         }
 
         $warnings = [];
-        foreach ([ResourceType::WATER, ResourceType::FOOD] as $resource) {
+        foreach ($this->consumption->getSupplies($planet->getType()) as $resource) {
             $output = $this->production->getOutputPerTick($planet, $resource, $now);
             $demand = $this->consumption->getDemandPerTick($resource, $planet->getType(), $population->getTotal());
             $capDemand = $this->consumption->getDemandPerTick($resource, $planet->getType(), $population->getCap());

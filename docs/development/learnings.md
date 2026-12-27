@@ -481,3 +481,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 044 | opus | dev | fit | Tick | right: Sperren und veraltete Entities |
 | 2026-12-27 | 044 | opus | qa | pitfall | Tick | PHP-Image stoppt mit SIGQUIT: Startskripte muessen QUIT mit abfangen; app:demo:run --no-interaction endet nie. |
 | 2026-12-27 | 044 | opus | qa | fit | Tick | right: Sperren, SQLite |
+| 2026-12-27 | 338 | opus | dev | pitfall | Resource | Tests mit zufaelligem Planetentyp: ein gruener Lauf beweist wenig; PopulationConsumptionConfig::getSupplies(type) ist die eine Verbrauchsliste. |
+| 2026-12-27 | 338 | opus | dev | fit | Resource | hard: Gruendung, Altstaende, Handel, Playthrough |

@@ -46,7 +46,7 @@ use Symfony\Component\DomCrawler\Crawler;
 final class GalaxyPageTest extends WebTestCase
 {
     private const NOW = '2030-01-01 12:00:00';
-    private const SUPPLIES = ['water' => 4000, 'food' => 4000, 'oxygen' => 500, 'iron_ore' => 700, 'coal' => 100];
+    private const SUPPLIES = ['water' => 4000, 'food' => 4000, 'oxygen' => 2500, 'iron_ore' => 800, 'coal' => 100];
 
     use CountdownAssertion;
 
@@ -156,8 +156,9 @@ final class GalaxyPageTest extends WebTestCase
         self::assertSame('13', $preview->filter('[data-ticks]')->text());
         self::assertSame('99', $preview->filter('[data-supplies]')->text());
         self::assertCount(0, $preview->filter('[data-stops]'));
-        // Wüstenwelt: 1,5-facher Verbrauch (je Tick aufgerundet) und 400 Eisen mehr als eine Erdähnliche (1920/1920/300/25).
-        self::assertSame(['25', '2880', '2880', '700'], $this->sorted($preview->filter('[data-provisions] [data-required]')));
+        // Wüstenwelt: 1,5-facher Verbrauch (je Tick aufgerundet) und 400 Eisen mehr als eine Erdähnliche (1920/1920/300/25),
+        // dazu Sauerstoff und Eisen für einen Atmosphärenprozessor (T-338).
+        self::assertSame(['1920', '25', '2880', '2880', '800'], $this->sorted($preview->filter('[data-provisions] [data-required]')));
         self::assertSame($before, $this->snapshot());
 
         $this->client->submit($preview->filter('[data-confirm]')->form());

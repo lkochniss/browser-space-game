@@ -8,7 +8,6 @@ use App\Common\Service\SoftCapConfig;
 use App\Planet\Model\Planet;
 use App\Resource\Service\PopulationConsumptionConfig;
 use App\Resource\Service\StockLedger;
-use App\Resource\ValueObject\ResourceType;
 use App\Tick\Interface\TickProcessorInterface;
 use DateTimeImmutable;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
@@ -32,21 +31,17 @@ readonly class PopulationConsumptionProcessor implements TickProcessorInterface
             return;
         }
 
-        $waterNeeded = $this->config->getDemandPerTick(ResourceType::WATER, $planet->getType(), $total);
-        $foodNeeded = $this->config->getDemandPerTick(ResourceType::FOOD, $planet->getType(), $total);
+        // Der Mangel zählt nicht mehrfach: es gilt der größte fehlende Anteil.
+        $missingShare = 0.0;
+        foreach ($this->config->getSupplies($planet->getType()) as $resource) {
+            $needed = $this->config->getDemandPerTick($resource, $planet->getType(), $total);
+            $consumed = $this->stock->consume($planet, $resource, $needed);
+            if ($consumed < $needed) {
+                $missingShare = max($missingShare, ($needed - $consumed) / $needed);
+            }
+        }
 
-        $waterShortage = max(0, $waterNeeded - $planet->getResourceAmount(ResourceType::WATER));
-        $foodShortage = max(0, $foodNeeded - $planet->getResourceAmount(ResourceType::FOOD));
-
-        $this->stock->consume($planet, ResourceType::WATER, $waterNeeded);
-        $this->stock->consume($planet, ResourceType::FOOD, $foodNeeded);
-
-        if ($waterShortage > 0 || $foodShortage > 0) {
-            // Wasser und Nahrung zählen nicht doppelt: es gilt der größere fehlende Anteil.
-            $missingShare = max(
-                $waterNeeded > 0 ? $waterShortage / $waterNeeded : 0.0,
-                $foodNeeded > 0 ? $foodShortage / $foodNeeded : 0.0,
-            );
+        if ($missingShare > 0.0) {
             $this->stock->killPopulation($planet, $this->calculateDeaths($total, $missingShare));
             return;
         }

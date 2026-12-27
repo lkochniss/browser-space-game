@@ -111,10 +111,11 @@ Fracht der Route, die an der Quelle nicht von Bord kann (Lager voll, kein Raumha
 
 - die Hin- oder die Rückfracht füllt mindestens 10 % des Laderaums. Ist das ganze Ziel kleiner als 10 %, genügt die ganze Zielmenge
 - in dieser Fracht ist ein Versorger, der dort für weniger als `SUPPLY_TICKS` = 96 Ticks reicht (`supplyNeed()`). Sauerstoff
-  verbrauchen Einwohner nicht, er ist nie knapp
+  zählt nur, wo Einwohner ihn atmen (T-338), auf TERRAN und OCEAN ist er nie knapp
 
-**Mindestbestand:** Ohne Angabe der Bedarf der Einwohner für 96 Ticks am Ladeort (Wasser, Nahrung), sonst 0. Er wird beim Anlegen
-festgeschrieben und wächst nicht mit der Bevölkerung.
+**Mindestbestand:** Ohne Angabe der Bedarf der Einwohner für 96 Ticks am Ladeort (Wasser, Nahrung, ohne Atemluft auch Sauerstoff,
+T-338), sonst 0. Er wird beim Anlegen festgeschrieben und wächst nicht mit der Bevölkerung. Routen von vor T-338 behalten für
+Sauerstoff 0: Holen sie ihn von einer Welt ohne Atemluft, muss man sie neu anlegen.
 
 **Heimflug:** Am Ziel tankt das Schiff nur für den Rückweg (`FlightRoute::withoutWayBack()`): sonst nähme die Route der Kolonie, was sie bringt.
 

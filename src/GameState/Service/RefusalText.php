@@ -109,7 +109,7 @@ readonly class RefusalText
             TradeRouteWaitReason::SUPPLIES => $wait->cause === null ? 'Der Flotte fehlt Vorrat für den Flug.' : $this->for($wait->cause),
             TradeRouteWaitReason::NOTHING_TO_LOAD => $this->blockedGoods($wait->load),
             TradeRouteWaitReason::TOO_LITTLE => sprintf(
-                'Die Fahrt lohnt sich noch nicht: %d m³ sind lieferbar, die Route startet ab %d m³ oder wenn am Ziel Wasser oder Nahrung knapp wird. %s',
+                'Die Fahrt lohnt sich noch nicht: %d m³ sind lieferbar, die Route startet ab %d m³ oder wenn am Ziel Wasser, Nahrung oder Sauerstoff knapp wird. %s',
                 (int) Rounding::floor($wait->load?->volume ?? 0.0),
                 (int) Rounding::ceil($wait->load?->minimum ?? 0.0),
                 $this->blockedGoods($wait->load),

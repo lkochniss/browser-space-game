@@ -21,9 +21,14 @@ enum PlanetType: string
     /**
      * Multiplier on per-capita Renewable consumption.
      * 1.0 = neutral. >1 = Malus (mehr Verbrauch). <1 = Bonus (weniger Verbrauch).
+     * T-338: Sauerstoff 0.0, wo es Atemluft gibt.
      */
     public function getConsumptionMultiplier(ResourceType $resource): float
     {
+        if ($resource === ResourceType::OXYGEN) {
+            return $this->hasBreathableAir() ? 0.0 : 1.0;
+        }
+
         $multipliers = match ($this) {
             self::TERRAN => [],
             self::DESERT => [
@@ -48,6 +53,38 @@ enum PlanetType: string
         };
 
         return $multipliers[$resource->value] ?? 1.0;
+    }
+
+    /** T-338: Ohne Atemluft verbraucht die Bevölkerung Sauerstoff. Ohne `default`: ein neuer Typ muss sich entscheiden. */
+    public function hasBreathableAir(): bool
+    {
+        return match ($this) {
+            self::TERRAN, self::OCEAN => true,
+            self::DESERT, self::ICE, self::VOLCANIC, self::BARREN, self::GAS_GIANT => false,
+        };
+    }
+
+    /**
+     * T-338: So viel Prozent ihres Ertrags liefern Wasseraufbereitung, Agrarkuppel und Atmosphärenprozessor auf diesem
+     * Planetentyp. Bewusst nirgends 0: fällt eine Handelsroute aus, soll die Kolonie nicht aussterben.
+     */
+    public function getSupplyPercent(ResourceType $resource): int
+    {
+        [$water, $food, $oxygen] = match ($this) {
+            self::TERRAN, self::OCEAN => [100, 100, 100],
+            self::DESERT => [25, 50, 75],
+            self::ICE => [100, 25, 50],
+            self::VOLCANIC => [50, 25, 50],
+            self::BARREN => [50, 50, 50],
+            self::GAS_GIANT => [50, 25, 100],
+        };
+
+        return match ($resource) {
+            ResourceType::WATER => $water,
+            ResourceType::FOOD => $food,
+            ResourceType::OXYGEN => $oxygen,
+            default => 100,
+        };
     }
 
     /**

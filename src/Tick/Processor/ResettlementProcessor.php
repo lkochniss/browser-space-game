@@ -15,7 +15,7 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
 /**
  * T-260: Steht der Heimatplanet bei 0 Einwohnern, treffen nach der Wartezeit neue Siedler ein.
- * Für Wasser und Nahrung ohne Vorrat und ohne Ertrag bringen sie einen Notvorrat mit.
+ * Für Versorgungsgüter, die sie dort verbrauchen, ohne Vorrat und ohne Ertrag bringen sie einen Notvorrat mit.
  *
  * Läuft nach dem Verbrauch: die Angekommenen essen erst ab dem nächsten Tick.
  */
@@ -26,8 +26,6 @@ readonly class ResettlementProcessor implements TickProcessorInterface
     public const SETTLERS = 50;
     /** So viele Ticks ernährt der Notvorrat die Angekommenen, ohne Wachstum gerechnet. */
     public const EMERGENCY_SUPPLY_TICKS = 96;
-
-    private const SUPPLIES = [ResourceType::WATER, ResourceType::FOOD];
 
     public function __construct(
         private PopulationConsumptionConfig $consumption,
@@ -45,7 +43,8 @@ readonly class ResettlementProcessor implements TickProcessorInterface
             $planet->resetResettlementWait();
             return;
         }
-        foreach (self::SUPPLIES as $resource) {
+        $supplies = $this->consumption->getSupplies($planet->getType());
+        foreach ($supplies as $resource) {
             if ($this->isSupplyUnderConstruction($planet, $resource, $now)) {
                 return;
             }
@@ -56,7 +55,7 @@ readonly class ResettlementProcessor implements TickProcessorInterface
             return;
         }
 
-        foreach (self::SUPPLIES as $resource) {
+        foreach ($supplies as $resource) {
             if (!$this->isSupplied($planet, $resource, $now)) {
                 $demand = $this->consumption->getDemandPerTick($resource, $planet->getType(), self::SETTLERS);
                 $this->stock->credit($planet, $resource, $demand * self::EMERGENCY_SUPPLY_TICKS, $now);

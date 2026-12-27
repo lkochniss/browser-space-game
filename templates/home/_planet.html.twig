@@ -134,6 +134,9 @@
                     <tr data-building="{{ building.id }}">
                         <th scope="row">
                             <span data-name>{{ building.type.label }}</span>
+                            {% if planet.supplyPercent[building.type.value] is defined %}
+                                <span class="block text-sm font-normal text-muted" data-supply-percent="{{ planet.supplyPercent[building.type.value] }}">Ertrag hier: {{ planet.supplyPercent[building.type.value] }} %</span>
+                            {% endif %}
                             {% for kind in building.storageKinds %}
                                 <span class="block text-muted">{{ kind.label }}</span>
                             {% endfor %}
@@ -196,6 +199,9 @@
             {% for option in options.builds %}
                 <li class="py-3" data-option="{{ option.type.value }}">
                     <h3 class="font-medium">{{ option.type.label }}</h3>
+                    {% if planet.supplyPercent[option.type.value] is defined %}
+                        <p class="text-sm text-muted" data-supply-percent="{{ planet.supplyPercent[option.type.value] }}">Ertrag hier: {{ planet.supplyPercent[option.type.value] }} %</p>
+                    {% endif %}
                     {% include 'home/_build_option.html.twig' with {
                         option: option,
                         action: path('building_build', {planetId: planet.id}),

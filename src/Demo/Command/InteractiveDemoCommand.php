@@ -520,11 +520,12 @@ class InteractiveDemoCommand extends Command
                 foreach ($planet->buildings as $b) {
                     $kinds = array_map(static fn (StorageKind $kind): string => $kind->getLabel(), $b->storageKinds);
                     $bLines[] = sprintf(
-                        '%s L%d%s (%s)',
+                        '%s L%d%s (%s)%s',
                         $b->type->value,
                         $b->level,
                         $kinds === [] ? '' : sprintf(' [%s]', implode(', ', $kinds)),
                         $b->demolishAt !== null ? 'demolishing' : ($b->ready ? 'ready' : 'building'),
+                        isset($planet->supplyPercent[$b->type->value]) ? sprintf(' [Ertrag %d %%]', $planet->supplyPercent[$b->type->value]) : '',
                     );
                 }
                 $io->text('  Buildings: ' . implode(', ', $bLines));
@@ -1869,7 +1870,7 @@ class InteractiveDemoCommand extends Command
     private function showSupplyWarnings(SymfonyStyle $io, PlanetStatus $planet, string $where = ''): void
     {
         foreach ($planet->supplyWarnings as $warning) {
-            $good = $warning->resource === ResourceType::WATER ? 'Wasser' : 'Nahrung';
+            $good = $warning->resource->getLabel();
             if ($warning->ticksLeft !== null) {
                 $io->text(sprintf('  <fg=red>WARNUNG %s%s: Vorrat und Produktion reichen noch %d Ticks.</>', $good, $where, $warning->ticksLeft));
             }

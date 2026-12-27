@@ -202,7 +202,7 @@ final class Journal
     private function isShort(Planet $planet): bool
     {
         $people = $planet->getPopulation()->getTotal();
-        foreach ([ResourceType::WATER, ResourceType::FOOD] as $resource) {
+        foreach ((new PopulationConsumptionConfig())->getSupplies($planet->getType()) as $resource) {
             $demand = (new PopulationConsumptionConfig())->getDemandPerTick($resource, $planet->getType(), $people);
             $output = (new RenewableProductionConfig())->getOutputPerTick($planet, $resource, $this->game->now());
             if ($planet->getResourceAmount($resource) === 0 && $output < $demand) {
