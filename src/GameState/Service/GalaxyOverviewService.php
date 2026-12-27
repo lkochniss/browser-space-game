@@ -7,12 +7,11 @@ namespace App\GameState\Service;
 use App\Common\Interface\ClockInterface;
 use App\Discovery\Repository\PlayerSystemDiscoveryRepository;
 use App\Fleet\Repository\FleetRepository;
+use App\Fleet\ValueObject\FlightRoute;
 use App\Fleet\ValueObject\FlightSegment;
 use App\GameState\ValueObject\ColonyPreview;
 use App\GameState\ValueObject\ColonyProvision;
-use App\GameState\ValueObject\DurationLabel;
 use App\GameState\ValueObject\FlightPreview;
-use App\GameState\ValueObject\FlightSegmentView;
 use App\GameState\ValueObject\FlightTargets;
 use App\GameState\ValueObject\GalaxyOverview;
 use App\GameState\ValueObject\GalaxyPlanet;
@@ -121,21 +120,16 @@ readonly class GalaxyOverviewService
             );
         }
 
-        return new ColonyPreview(
-            $preview->cause !== null ? null : new FlightPreview(
-                DurationLabel::fromSeconds((int) $preview->durationSeconds),
-                (int) $preview->ticks,
-                (int) $preview->supplies,
-                array_map(ObjectLabel::planet(...), $preview->stops),
-                FleetOverviewService::byLabel($preview->cargoUse),
-                segments: array_map(
-                    fn (FlightSegment $segment): FlightSegmentView => FlightSegmentView::of(
-                        $segment,
-                        !$segment->to instanceof SolarSystem || ($owner !== null && $this->discoveries->isDiscovered($owner, $segment->to)),
-                    ),
-                    $preview->segments,
-                ),
+        $routes = $preview->cause !== null ? [] : array_map(
+            fn (FlightRoute $route): FlightPreview => $this->fleetOverview->flightPreview(
+                $route,
+                fn (FlightSegment $segment): bool => !$segment->to instanceof SolarSystem || ($owner !== null && $this->discoveries->isDiscovered($owner, $segment->to)),
             ),
+            $this->colonize->suggestions($ship->getId(), $target->getId(), $escortIds),
+        );
+
+        return new ColonyPreview(
+            $routes,
             $preview->cause === null ? null : $this->refusals->for($preview->cause),
             $provisions,
         );

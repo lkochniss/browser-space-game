@@ -11,6 +11,9 @@ use App\Fleet\Service\DriveService;
 use App\Fleet\Service\FleetRouteService;
 use App\Fleet\ValueObject\Drives;
 use App\Fleet\ValueObject\FlightRoute;
+use App\Fleet\ValueObject\FlightSegment;
+use App\Fleet\ValueObject\RouteName;
+use App\Fleet\ValueObject\StopRefuel;
 use App\GameState\ValueObject\CargoItem;
 use App\GameState\ValueObject\DurationLabel;
 use App\GameState\ValueObject\FleetOverview;
@@ -22,6 +25,7 @@ use App\GameState\ValueObject\HomeDistance;
 use App\GameState\ValueObject\ObjectLabel;
 use App\GameState\ValueObject\PlanetShips;
 use App\GameState\ValueObject\ShipStatus;
+use App\GameState\ValueObject\StopView;
 use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Player\Model\Player;
@@ -31,6 +35,7 @@ use App\Ship\Repository\ShipRepository;
 use App\Ship\ValueObject\FleetSupplies;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
+use Closure;
 use DateTimeImmutable;
 
 /**
@@ -94,16 +99,22 @@ readonly class FleetOverviewService
         return $this->ship($ship, $this->drives->drivesOf($player), $this->clock->now());
     }
 
-    public function flightPreview(FlightRoute $route): FlightPreview
+    /** @param (Closure(FlightSegment): bool)|null $isKnown ob der Name des Systems dastehen darf, NULL: immer */
+    public function flightPreview(FlightRoute $route, ?Closure $isKnown = null): FlightPreview
     {
         return new FlightPreview(
             DurationLabel::fromSeconds($route->seconds()),
             $route->ticks(),
             $route->supplies(),
-            array_map(ObjectLabel::planet(...), $route->stops()),
+            array_map(static fn (StopRefuel $stop): StopView => new StopView(ObjectLabel::planet($stop->planet), self::byLabel($stop->amounts), $stop->isShort()), $route->refuels),
             self::byLabel($route->cargoUse),
             self::byLabel($route->cargoHome),
-            array_map(FlightSegmentView::of(...), $route->segments()),
+            array_map(
+                static fn (FlightSegment $segment): FlightSegmentView => FlightSegmentView::of($segment, $isKnown === null || $isKnown($segment)),
+                $route->segments(),
+            ),
+            array_map(static fn (RouteName $name): string => $name->getLabel(), $route->names),
+            $route->stopIds(),
         );
     }
 
@@ -190,6 +201,7 @@ readonly class FleetOverviewService
             $fleet->getColonyFlight(),
             $fleet->isAtRim(),
             $this->routes->canLeaveRim($fleet, $now),
+            $fleet->isRouteChanged(),
         );
     }
 

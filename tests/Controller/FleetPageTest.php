@@ -396,6 +396,44 @@ final class FleetPageTest extends WebTestCase
         self::assertSame('in_transit', $this->fleetBox($crawler, $fleetId)->attr('data-state'));
     }
 
+    /** T-332: Der innere Planet neben Stopp A ist langsamer, hat aber mehr Vorrat. */
+    public function test_the_chosen_route_is_flown_and_an_impossible_one_refused(): void
+    {
+        $rich = $this->addPlanet(1002, $this->player());
+        $this->planet($rich)->setOrbit(1);
+        $this->stock($rich, 900);
+        $this->em()->flush();
+        $fleetId = $this->addFleet();
+
+        $crawler = $this->preview($fleetId, $this->bId);
+
+        $routes = $crawler->filter('[data-routes] [data-route]');
+        self::assertCount(2, $routes);
+        self::assertSame(
+            ['Schnellste, Wenigste Stopps', 'Größter Überschuss'],
+            $routes->filter('[data-route-names]')->each(static fn (Crawler $names): string => $names->text()),
+        );
+        self::assertSame([$this->aId, $rich], $routes->filter('input[name="stops"]')->each(static fn (Crawler $radio): string => $radio->attr('value')));
+        self::assertMatchesRegularExpression('/^(\d+) Wasser, \1 Nahrung, \1 Sauerstoff$/', $routes->last()->filter('[data-stop-refuels]')->text());
+        $form = $crawler->filter('[data-confirm]')->form();
+        self::assertSame($this->aId, $form['stops']->getValue());
+
+        // Unmögliche und kaputte Stopps ändern nichts.
+        $values = $form->getPhpValues();
+        $this->client->request('POST', $form->getUri(), ['stops' => $this->targetId . ',' . $this->targetId] + $values);
+        self::assertStringContainsString('Die gewählte Route geht nicht mehr.', $this->client->followRedirect()->filter('[data-flash="error"]')->text());
+        $this->client->request('POST', $form->getUri(), ['stops' => 'x'] + $values);
+        self::assertResponseStatusCodeSame(400);
+        self::assertTrue($this->fleet($fleetId)->isDocked());
+
+        $form['stops']->select($rich);
+        $this->client->submit($form);
+
+        self::assertResponseRedirects('/fleets', 303);
+        self::assertSame($rich, (string) $this->fleet($fleetId)->getTargetPlanet()?->getId());
+        self::assertSame([], $this->fleet($fleetId)->getRouteStops());
+    }
+
     /** @return iterable<string, array{bool, int}> */
     public static function tankChoices(): iterable
     {

@@ -1,0 +1,26 @@
+{# T-332: Route wählen, im Formular des Starts oder mit dessen ID in `formId`. `routes`: Liste von `FlightPreview`, die schnellste zuerst. Bei nur einer gibt es nichts zu wählen. #}
+{% if routes|length > 1 %}
+    <fieldset class="min-w-0 space-y-3" data-routes>
+        <legend>Route wählen</legend>
+        {% for route in routes %}
+            <div class="space-y-3 rounded-md border border-line p-3" data-route>
+                <label class="flex items-start gap-3">
+                    <input class="mt-1" type="radio" name="stops"{% if formId is not null %} form="{{ formId }}"{% endif %} value="{{ route.stopIds|join(',') }}"{{ loop.first ? ' checked' }}>
+                    <span class="min-w-0">
+                        <span class="font-medium" data-route-names>{{ route.names|join(', ') }}</span>
+                        <span class="block text-sm text-muted">{{ route.durationLabel }}, {{ route.stops is empty ? 'ohne Zwischenstopp' : route.stops|length ~ (route.stops|length == 1 ? ' Zwischenstopp' : ' Zwischenstopps') }}</span>
+                    </span>
+                </label>
+                {% include 'fleet/_flight_preview.html.twig' with {preview: route} only %}
+            </div>
+        {% endfor %}
+        <p class="text-sm text-muted">Größter Überschuss: Der knappste Stopp behält nach dem Tanken am meisten Vorrat. Deine Wahl gilt für den ganzen Flug. Geht sie unterwegs nicht mehr, sucht die Flotte eine andere Route.</p>
+    </fieldset>
+{% else %}
+    <div class="space-y-3" data-route>
+        {% if routes[0].stops is not empty %}
+            <p class="font-medium" data-route-names>{{ routes[0].names|join(', ') }}</p>
+        {% endif %}
+        {% include 'fleet/_flight_preview.html.twig' with {preview: routes[0]} only %}
+    </div>
+{% endif %}

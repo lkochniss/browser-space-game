@@ -13,11 +13,15 @@ use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FleetId;
 use App\Fleet\ValueObject\FlightRoute;
 use App\Planet\Exception\PlanetNotFoundException;
+use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
 use App\Resource\ValueObject\ResourceType;
+use App\Ship\Exception\FlightOutOfRangeException;
+use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Service\ShipTankService;
 use App\SolarSystem\Exception\SolarSystemNotFoundException;
+use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\Repository\SolarSystemRepository;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use Doctrine\ORM\EntityManagerInterface;
@@ -45,14 +49,16 @@ readonly class MoveFleetCommandService
         private SolarSystemRepository $systems,
         private ClockInterface $clock,
         private FleetRouteService $routes,
+        private FlightRouter $router,
         private ShipTankService $tanks,
     ) {
     }
 
-    public function __invoke(FleetId $fleetId, PlanetId|SolarSystemId $targetId, bool $fullTank = false): Fleet
+    /** @param list<PlanetId>|null $stops T-332: gewählte Stopps, siehe `MoveFleetCommand` */
+    public function __invoke(FleetId $fleetId, PlanetId|SolarSystemId $targetId, bool $fullTank = false, ?array $stops = null): Fleet
     {
-        [$fleet, $route] = $this->plan($fleetId, $targetId);
-        $this->routes->launch($fleet, $route, $this->clock->now(), $fullTank);
+        [$fleet, $route] = $this->plan($fleetId, $targetId, $stops);
+        $this->routes->launch($fleet, $route, $this->clock->now(), $fullTank, chosen: $stops !== null);
         // T-307: Ein Kolonieschiff, das an einem Zwischenstopp wartete, fliegt jetzt als normale Flotte.
         $fleet->setColonyFlight(null);
 
@@ -65,6 +71,39 @@ readonly class MoveFleetCommandService
     public function preview(FleetId $fleetId, PlanetId|SolarSystemId $targetId): FlightRoute
     {
         [$fleet, $route] = $this->plan($fleetId, $targetId);
+        $this->assertCanStart($fleet, $route);
+
+        return $this->tanks->withSupplyUse($fleet->getShips(), $fleet->getOrigin(), $fleet->getPlayer(), $route);
+    }
+
+    /**
+     * T-332: Die Routen zur Wahl, die schnellste zuerst. Wirft dieselben Ablehnungen wie der Start ohne Wahl, ohne etwas zu ändern.
+     *
+     * @return non-empty-list<FlightRoute>
+     */
+    public function suggestions(FleetId $fleetId, PlanetId|SolarSystemId $targetId): array
+    {
+        [$fleet, $target] = $this->find($fleetId, $targetId);
+        $routes = $this->router->suggestions($fleet->getShips(), $fleet->getOrigin(), $target, $fleet->getPlayer(), $fleet->getMinSpeed());
+        $this->assertCanStart($fleet, $routes[0]);
+
+        return array_values(array_filter($routes, function (FlightRoute $route) use ($fleet): bool {
+            try {
+                $this->assertCanStart($fleet, $route);
+            } catch (FlightOutOfRangeException|InsufficientShipSuppliesException) {
+                return false;
+            }
+
+            return true;
+        }));
+    }
+
+    /**
+     * @throws FlightOutOfRangeException
+     * @throws InsufficientShipSuppliesException
+     */
+    private function assertCanStart(Fleet $fleet, FlightRoute $route): void
+    {
         $this->tanks->assertCovered(
             $fleet->getShips(),
             $fleet->getOrigin(),
@@ -73,8 +112,6 @@ readonly class MoveFleetCommandService
             $route->firstReserve(),
             $route->laterCargo,
         );
-
-        return $this->tanks->withCargoUse($fleet->getShips(), $fleet->getOrigin(), $fleet->getPlayer(), $route);
     }
 
     /** T-306: Was der Start dem Abflugplaneten für die Tanks der Flotte nähme, reichte der Bestand. */
@@ -92,8 +129,23 @@ readonly class MoveFleetCommandService
         );
     }
 
-    /** @return array{Fleet, FlightRoute} */
-    private function plan(FleetId $fleetId, PlanetId|SolarSystemId $targetId): array
+    /**
+     * @param list<PlanetId>|null $stops
+     *
+     * @return array{Fleet, FlightRoute}
+     */
+    private function plan(FleetId $fleetId, PlanetId|SolarSystemId $targetId, ?array $stops = null): array
+    {
+        [$fleet, $target] = $this->find($fleetId, $targetId);
+
+        // T-307: Von Hand geschickt fliegt auch ein wartendes Kolonieschiff als normale Flotte, mit Heimweg.
+        return [$fleet, $stops === null
+            ? $this->routes->routeFor($fleet, $target, oneWay: false)
+            : $this->routes->chosenRouteFor($fleet, $target, array_map(strval(...), $stops))];
+    }
+
+    /** @return array{Fleet, Planet|SolarSystem} */
+    private function find(FleetId $fleetId, PlanetId|SolarSystemId $targetId): array
     {
         $fleet = $this->fleetRepository->find($fleetId);
         if ($fleet === null) {
@@ -114,7 +166,6 @@ readonly class MoveFleetCommandService
             throw new SameOriginAndTargetException($targetId);
         }
 
-        // T-307: Von Hand geschickt fliegt auch ein wartendes Kolonieschiff als normale Flotte, mit Heimweg.
-        return [$fleet, $this->routes->routeFor($fleet, $target, oneWay: false)];
+        return [$fleet, $target];
     }
 }

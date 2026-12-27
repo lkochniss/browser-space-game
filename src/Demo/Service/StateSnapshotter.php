@@ -155,6 +155,8 @@ readonly class StateSnapshotter
                 'target_planet' => (string) ($f->getTargetPlanet()?->getId() ?? ''),
                 'target_rim' => $f->getTarget() instanceof SolarSystem ? (string) $f->getTarget()->getId() : '',
                 'route_destination' => (string) ($f->getRouteDestination()?->getId() ?? ''),
+                'route_stops' => $f->getRouteStops(),
+                'route_changed' => $f->isRouteChanged(),
                 'colony_flight' => $f->getColonyFlight()?->value,
                 'arrived_at' => $f->getArrivedAt()?->format(\DateTimeInterface::ATOM),
                 'ship_ids' => $shipIds,

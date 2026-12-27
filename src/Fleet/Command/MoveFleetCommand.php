@@ -18,11 +18,14 @@ class MoveFleetCommand implements CommandInterface
     /**
      * @param PlanetId|SolarSystemId $targetId T-333: ein System steht für seinen Rand
      * @param bool $fullTank T-306: ganz volltanken, für weitere Ziele ohne eigenen Planeten dazwischen
+     * @param list<PlanetId>|null $stops T-332: gewählte Zwischenstopps in Flugrichtung, leer für den direkten Flug. NULL: die schnellste Route,
+     *                                   an jedem Stopp neu gesucht
      */
     public function __construct(
         public FleetId $fleetId,
         public PlanetId|SolarSystemId $targetId,
         public bool $fullTank = false,
+        public ?array $stops = null,
     ) {
     }
 }

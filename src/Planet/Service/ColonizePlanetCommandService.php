@@ -8,6 +8,7 @@ use App\Building\Service\BuildingCostConfig;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\ClockInterface;
 use App\Fleet\Exception\InvalidFleetCompositionException;
+use App\Fleet\Exception\RouteUnavailableException;
 use App\Fleet\Model\Fleet;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\Service\FleetRouteService;
@@ -57,6 +58,7 @@ use DomainException;
  * - T-101: Planeten-Limit, Kolonieschiffe auf dem Hinweg zählen mit
  * - anderes System: Forschung `ftl_hyperdrive` und jeder Sprung in Sprungweite (T-295, T-333); der Tank muss nur für den Hinweg reichen
  * - T-317: jeder Zwischenstopp hat beim Start genug zum Nachtanken
+ * - T-332: eine gewählte Route ebenso, sonst Ablehnung
  * - T-328: Begleiter sind fertige Transporter am selben Planeten, in keiner Handelsroute
  * - T-227, T-284, T-320: der Abflugplanet gibt Wasser und Nahrung für PROVISION_TICKS Ticks, das Baumaterial der
  *   SUPPLY_BUILDINGS und Zusatzeisen ab. Was nach einem Abbruch noch an Bord ist, zählt mit
@@ -92,10 +94,13 @@ readonly class ColonizePlanetCommandService
     ) {
     }
 
-    /** @param list<ShipId> $escortIds T-328: Transporter am selben Planeten */
-    public function __invoke(ShipId $shipId, PlanetId $targetPlanetId, array $escortIds = []): Fleet
+    /**
+     * @param list<ShipId>        $escortIds T-328: Transporter am selben Planeten
+     * @param list<PlanetId>|null $stops     T-332: gewählte Stopps, NULL: die schnellste versorgte Route
+     */
+    public function __invoke(ShipId $shipId, PlanetId $targetPlanetId, array $escortIds = [], ?array $stops = null): Fleet
     {
-        [$ships, $port, $player, $route, $provisions] = $this->plan($shipId, $targetPlanetId, $escortIds);
+        [$ships, $port, $player, $route, $provisions] = $this->plan($shipId, $targetPlanetId, $escortIds, $stops);
         $ship = $ships[0];
 
         $this->stock->loadColonySupplies($port, $ship, $provisions);
@@ -115,7 +120,7 @@ readonly class ColonizePlanetCommandService
             $fleet->attachShip($member);
         }
         // Getankt wird nur für den Hinweg: der Rest ginge mit dem Schiff verloren.
-        $this->routes->launch($fleet, $route, $this->clock->now());
+        $this->routes->launch($fleet, $route, $this->clock->now(), chosen: $stops !== null);
 
         $this->em->persist($fleet);
         $this->em->flush();
@@ -157,13 +162,38 @@ readonly class ColonizePlanetCommandService
     }
 
     /**
-     * Prüft alles vor der ersten Änderung.
+     * T-332: Die Routen zur Wahl, nur versorgte, die schnellste zuerst. Wirft dieselben Ablehnungen wie der Start, ohne etwas zu ändern.
      *
      * @param list<ShipId> $escortIds
      *
-     * @return array{non-empty-list<Ship>, Planet, Player, FlightRoute, array<string, int>} Kolonieschiff und Begleiter, Abflugplanet, Spieler, Route, Vorräte und Material
+     * @return non-empty-list<FlightRoute>
      */
-    private function plan(ShipId $shipId, PlanetId $targetPlanetId, array $escortIds): array
+    public function suggestions(ShipId $shipId, PlanetId $targetPlanetId, array $escortIds = []): array
+    {
+        [$ships, $port, $player, , , $toLoad, $target] = $this->plan($shipId, $targetPlanetId, $escortIds);
+        $routes = $this->router->suggestions($ships, $port, $target, $player, $this->speedOf($ships), $toLoad);
+
+        return array_values(array_filter($routes, function (FlightRoute $route) use ($ships, $port, $player, $toLoad): bool {
+            try {
+                $this->assertStocked($ships, $port, $player, $route, $toLoad);
+            } catch (DomainException) {
+                return false;
+            }
+
+            return true;
+        }));
+    }
+
+    /**
+     * Prüft alles vor der ersten Änderung.
+     *
+     * @param list<ShipId>        $escortIds
+     * @param list<PlanetId>|null $stops
+     *
+     * @return array{non-empty-list<Ship>, Planet, Player, FlightRoute, array<string, int>, array<string, int>, Planet} Kolonieschiff und Begleiter,
+     *         Abflugplanet, Spieler, Route, Vorräte und Material, was davon noch zu laden ist, Ziel
+     */
+    private function plan(ShipId $shipId, PlanetId $targetPlanetId, array $escortIds, ?array $stops = null): array
     {
         $ship = $this->shipRepository->find($shipId);
         if ($ship === null) {
@@ -224,7 +254,28 @@ readonly class ColonizePlanetCommandService
         }
 
         // T-307: notfalls über eigene Planeten. T-317: nur über solche, die das Schiff jetzt betanken können.
-        $route = $this->router->suppliedRoute($ships, $port, $target, $player, $this->speedOf($ships), reserved: $toLoad);
+        if ($stops === null) {
+            $route = $this->router->suppliedRoute($ships, $port, $target, $player, $this->speedOf($ships), reserved: $toLoad);
+        } else {
+            $places = $this->routes->ownStops($player, array_map(strval(...), $stops)) ?? throw new RouteUnavailableException();
+            $route = $this->router->via($ships, $port, $places, $target, $player, $this->speedOf($ships), oneWay: true, supplied: true, reserved: $toLoad)
+                ?? throw new RouteUnavailableException();
+        }
+        $this->assertStocked($ships, $port, $player, $route, $toLoad);
+
+        $route = $this->tanks->withSupplyUse($ships, $port, $player, $route, $toLoad);
+
+        return [$ships, $port, $player, $route, $provisions, $toLoad, $target];
+    }
+
+    /**
+     * Ob der Abflugplanet Tank und Ladung für diese Route hat.
+     *
+     * @param non-empty-list<Ship> $ships
+     * @param array<string, int>   $toLoad ResourceType-Wert => Menge für die Kolonie
+     */
+    private function assertStocked(array $ships, Planet $port, Player $player, FlightRoute $route, array $toLoad): void
+    {
         $supplies = $route->first()->flight->supplies();
         $this->tanks->assertCovered($ships, $port, $player, $supplies, laterCargo: $route->laterCargo);
         $forTanks = $this->tanks->stockNeed($ships, $player, $supplies, laterCargo: $route->laterCargo);
@@ -248,10 +299,6 @@ readonly class ColonizePlanetCommandService
         if ($short !== null) {
             throw new InsufficientColonyProvisionsException(...$short, tooSmall: $tooSmall);
         }
-
-        $route = $this->tanks->withCargoUse($ships, $port, $player, $route, $toLoad);
-
-        return [$ships, $port, $player, $route, $provisions];
     }
 
     /**

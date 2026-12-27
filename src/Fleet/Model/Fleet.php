@@ -85,6 +85,19 @@ class Fleet
     #[ORM\Column(name: 'route_full_tank', type: 'boolean', nullable: true)]
     private ?bool $routeFullTank = null;
 
+    /**
+     * T-332: IDs der gewählten Stopps, die nach dem Ziel der laufenden Etappe noch kommen. NULL: nichts gewählt, an jedem Stopp
+     * zählt die beste Route.
+     *
+     * @var list<string>|null
+     */
+    #[ORM\Column(name: 'route_stops', type: 'json', nullable: true)]
+    private ?array $routeStops = null;
+
+    /** T-332: Die gewählte Route ging auf dem letzten Flug nicht mehr. Bleibt nach der Ankunft stehen, bis die Flotte neu startet. */
+    #[ORM\Column(name: 'route_changed', type: 'boolean', nullable: true)]
+    private ?bool $routeChanged = null;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\Column(type: FleetIdType::NAME)]
@@ -149,12 +162,14 @@ class Fleet
         $this->consumptionPermille = $consumptionPermille;
     }
 
-    public function followRoute(Planet|SolarSystem $destination, int $leg, int $legs, bool $fullTank): void
+    /** @param list<string>|null $stops T-332: gewählte Stopps nach dieser Etappe, NULL: nichts gewählt */
+    public function followRoute(Planet|SolarSystem $destination, int $leg, int $legs, bool $fullTank, ?array $stops = null): void
     {
         [$this->routeDestination, $this->routeRim] = self::split($destination);
         $this->routeLeg = $leg;
         $this->routeLegs = $legs;
         $this->routeFullTank = $fullTank;
+        $this->routeStops = $stops;
     }
 
     public function endRoute(): void
@@ -164,6 +179,25 @@ class Fleet
         $this->routeLeg = null;
         $this->routeLegs = null;
         $this->routeFullTank = null;
+        $this->routeStops = null;
+    }
+
+    /** @return list<string>|null T-332: Planeten-IDs der gewählten Stopps, die noch kommen, NULL: nichts gewählt */
+    public function getRouteStops(): ?array
+    {
+        return $this->routeStops;
+    }
+
+    /** T-332 */
+    public function isRouteChanged(): bool
+    {
+        return $this->routeChanged ?? false;
+    }
+
+    /** T-332 */
+    public function setRouteChanged(bool $changed): void
+    {
+        $this->routeChanged = $changed;
     }
 
     public function getRouteDestination(): Planet|SolarSystem|null

@@ -14,11 +14,15 @@ use App\Ship\ValueObject\ShipId;
  */
 class ColonizePlanetCommand implements CommandInterface
 {
-    /** @param list<ShipId> $escortIds T-328: Transporter, die mitfliegen und an der Kolonie bleiben */
+    /**
+     * @param list<ShipId>        $escortIds T-328: Transporter, die mitfliegen und an der Kolonie bleiben
+     * @param list<PlanetId>|null $stops     T-332: gewählte Zwischenstopps wie in `MoveFleetCommand`
+     */
     public function __construct(
         public ShipId $shipId,
         public PlanetId $targetPlanetId,
         public array $escortIds = [],
+        public ?array $stops = null,
     ) {
     }
 }

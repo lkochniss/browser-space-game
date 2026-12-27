@@ -236,6 +236,7 @@ readonly class RefusalText
                 $this->fleet($e->fleetId),
             ),
             $e instanceof SolarSystemNotFoundException => 'Dieses Sonnensystem gibt es nicht.',
+            $e instanceof Fleet\RouteUnavailableException => 'Die gewählte Route geht nicht mehr. Öffne die Vorschau neu und wähle eine andere.',
             $e instanceof Fleet\NoFlightToAbortException => 'Diese Flotte ist auf keinem Flug, der sich jetzt abbrechen lässt.',
             $e instanceof Fleet\FleetNotFoundException => 'Diese Flotte gibt es nicht.',
             default => null,

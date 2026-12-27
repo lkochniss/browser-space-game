@@ -21,6 +21,7 @@ final readonly class FleetStatusView
      * @param string|null       $legTarget      Ziel der laufenden Etappe
      * @param int|null          $remainingSeconds Restzeit der laufenden Etappe, 0 wenn sie schon vorbei ist, NULL angedockt
      * @param int|null          $leg            Nummer der Etappe, NULL bei direkten Flügen
+     * @param bool              $routeChanged   T-332: die gewählte Route ging auf dem letzten Flug nicht mehr
      * @param string|null       $waitingReason  NULL: sie fliegt mit dem nächsten Tick weiter
      */
     public function __construct(
@@ -41,6 +42,7 @@ final readonly class FleetStatusView
         public ?ColonyFlight $colonyFlight,
         public bool $atRim = false,
         public bool $canLeaveRim = false,
+        public bool $routeChanged = false,
     ) {
     }
 

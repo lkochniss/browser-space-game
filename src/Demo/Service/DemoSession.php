@@ -68,6 +68,8 @@ readonly class DemoSession
             self::RIM_MARKER => 'CHAR(36)',
             'target_rim_id' => 'CHAR(36)',
             'route_rim_id' => 'CHAR(36)',
+            'route_stops' => 'CLOB',
+            'route_changed' => 'BOOLEAN',
         ],
         'planets' => ['orbit' => 'INTEGER'],
         'solar_systems' => ['position_x' => 'INTEGER', 'position_y' => 'INTEGER'],
