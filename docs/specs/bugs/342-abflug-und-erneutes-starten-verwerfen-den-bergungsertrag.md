@@ -70,12 +70,14 @@ Wie in SalvageCommandTest.
 
 ## Status
 
-`In QA`
+`In Progress`
 
 ## Learnings
 
 - 2026-12-27 · dev · pitfall · continueRoute und retreat verwarfen den Ertrag auch; Exception in wrapInTransaction schliesst den EntityManager, daher erst pruefen, dann abrechnen.
 - 2026-12-27 · dev · fit · right: Tankreihenfolge und Ablehnungen
+- 2026-12-27 · qa · pitfall · FleetRouteService::launch() ist auch die Wiederholschleife wartender Flotten: jede Nebenwirkung vor fillForDeparture wiederholt sich je Tick.
+- 2026-12-27 · qa · fit · hard: Wartende Flotten im Welt-Tick
 
 ## Progress Log
 
@@ -84,3 +86,5 @@ Wie in SalvageCommandTest.
 - 2026-12-27 17:58 · base 40e4ff6, branch wip/342
 - 2026-12-27 17:58 · Ready → In Progress · delivery started
 - 2026-12-27 18:02 · In Progress → In QA
+- 2026-12-27 18:06 · REJECTED by qa (1/2) · Wartende Flotte mit Berger: jeder Abflugversuch rechnet ab und zieht Tankvorrat, obwohl der Abflug scheitert
+- 2026-12-27 18:06 · In QA → In Progress · rework loop 1/2

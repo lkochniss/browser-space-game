@@ -429,3 +429,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 271 | opus | qa | fit | - | right: Hunger- und Altstandfaelle |
 | 2026-12-27 | 342 | sonnet | dev | pitfall | Ship | continueRoute und retreat verwarfen den Ertrag auch; Exception in wrapInTransaction schliesst den EntityManager, daher erst pruefen, dann abrechnen. |
 | 2026-12-27 | 342 | sonnet | dev | fit | Ship | right: Tankreihenfolge und Ablehnungen |
+| 2026-12-27 | 342 | sonnet | qa | pitfall | Ship | FleetRouteService::launch() ist auch die Wiederholschleife wartender Flotten: jede Nebenwirkung vor fillForDeparture wiederholt sich je Tick. |
+| 2026-12-27 | 342 | sonnet | qa | fit | Ship | hard: Wartende Flotten im Welt-Tick |
