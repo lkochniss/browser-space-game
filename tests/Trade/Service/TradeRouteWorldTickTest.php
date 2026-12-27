@@ -27,6 +27,7 @@ use App\POI\ValueObject\PoiId;
 use App\Research\Model\PlayerResearch;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use App\Ship\Command\StartSalvageCommand;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
@@ -171,6 +172,35 @@ final class TradeRouteWorldTickTest extends IntegrationTestCase
             self::assertGreaterThan(2, $route->getTripCounter());
         }
         self::assertNotSame($this->comparable($save)['pois'], $atOnce['pois']);
+    }
+
+    /** Der Abriss des Depots an der Quelle wird zwischen zwei Ticks fällig: der Überschuss verfällt, bevor die Route lädt, nicht danach. */
+    public function test_storage_lost_by_a_demolition_between_two_ticks_expires_before_the_route_loads(): void
+    {
+        $colony = $this->colony();
+        $base = $colony->maxAddableQuantity(ResourceType::COAL, PHP_INT_MAX, $this->clock->now());
+        $depot = Building::createNewBuilding(BuildingType::DEPOT, StorageKind::BULK);
+        $depot->startDemolition($this->clock->now()->modify('+2000 seconds'));
+        $colony->addBuilding($depot);
+        // Nach der ersten Ladung liegen 100 mehr da, als ohne Depot passen.
+        $colony->ensureResource(ResourceType::COAL)->setAmount($base + 150);
+        $ship = $this->ship();
+        $ship->setPlanet($colony);
+        $this->em->flush();
+        // Abflug in Tick 1, am Ziel in Tick 2, zurück und neu beladen in Tick 3.
+        $route = $this->bus->dispatch(new CreateFixedRouteCommand($this->playerId, $ship->getId(), $this->colonyId, $this->homeId, ResourceType::COAL, 50));
+        $save = $this->dump();
+        $start = $this->clock->now();
+
+        $this->advance(3 * self::TICK);
+        $atOnce = $this->comparable($this->dump());
+        self::assertSame([$base - 50, 50, 2], [$this->colony()->getResourceAmount(ResourceType::COAL), $this->coalAboard($route), $this->reload($route)->getTripCounter()]);
+        $this->restore($save, $start);
+        foreach ([self::TICK, self::TICK, 200, 700] as $seconds) {
+            $this->advance($seconds);
+        }
+
+        self::assertSame($atOnce, $this->comparable($this->dump()));
     }
 
     /** Ohne die Tick-Zeit flöge die Flotte erst zur Zeit der Uhr los und käme im selben Sprung nie an. */
