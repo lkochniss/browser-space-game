@@ -6,6 +6,7 @@ namespace App\GameState\Service;
 
 use App\Building\Exception as Building;
 use App\Building\ValueObject\BuildingType;
+use App\Building\ValueObject\IndustrialComplexRefusal;
 use App\Common\Exception\InvalidTimeAdvanceException;
 use App\Common\ValueObject\Rounding;
 use App\Crew\Exception as Crew;
@@ -203,6 +204,15 @@ readonly class RefusalText
                 $e->maxLevel,
             ),
             $e instanceof Building\SpaceportNotNeededException => 'Dein Heimatplanet hat schon einen Raumhafen, du brauchst dort keinen zu bauen.',
+            $e instanceof Building\IndustrialComplexSiteException => match ($e->refusal) {
+                IndustrialComplexRefusal::HOME_PLANET => 'Der Industriekomplex geht nur auf einer Kolonie, nicht auf deinem Heimatplaneten.',
+                IndustrialComplexRefusal::NEEDS_SPACEPORT => 'Der Industriekomplex braucht einen fertigen Raumhafen auf dem Planeten.',
+                IndustrialComplexRefusal::HAS_MINES => 'Neben dem Industriekomplex gibt es keine Minen. Reiß erst alle Minen auf dem Planeten ab.',
+            },
+            $e instanceof Building\MineOnIndustrialWorldException => sprintf(
+                '%s geht hier nicht: Auf einem Planeten mit Industriekomplex gibt es keine Minen.',
+                $e->type->getLabel(),
+            ),
             $e instanceof Building\PlanetSlotsFullException => sprintf(
                 'Zu wenig Bauplätze: %d von %d belegt, der Bau braucht %d. Bau vorhandene Gebäude aus oder besiedle einen größeren Planeten.',
                 $e->used,
@@ -224,6 +234,8 @@ readonly class RefusalText
             $e instanceof Building\BuildingBeingDemolishedException => sprintf('%s wird gerade abgerissen.', $e->type->getLabel()),
             $e instanceof Building\BuildingNotDemolishableException => match ($e->type) {
                 BuildingType::HQ => sprintf('%s lässt sich nicht abreißen.', $e->type->getLabel()),
+                BuildingType::SPACEPORT => 'Raumhafen lässt sich nicht abreißen, solange auf dem Planeten ein Industriekomplex steht.',
+                BuildingType::IRON_MINE => 'Eisenmine lässt sich nicht abreißen: Es ist die letzte wirkende. Nur eine Kolonie mit fertigem Raumhafen kommt ohne aus.',
                 default => sprintf('%s lässt sich nicht abreißen: Ein Planet braucht mindestens ein wirkendes Gebäude dieser Art.', $e->type->getLabel()),
             },
             $e instanceof Building\BuildingNotInProgressException => 'Das Gebäude ist schon fertig. Abbrechen geht nur, solange ein Bau oder Ausbau läuft.',

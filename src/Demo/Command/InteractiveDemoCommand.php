@@ -851,6 +851,9 @@ class InteractiveDemoCommand extends Command
                     $bt->value,
                     $bt->isMaxLevel(1) ? '' : ' — verwende Upgrade',
                 );
+            } elseif (($siteBlocker = $this->buildService->findSiteBlocker($planet, $bt, $this->clock->now())) !== null) {
+                // T-340: Minen und Industriekomplex schließen sich aus
+                $choices[$bt->value] = sprintf('🔒 %s (%s) — %s', $bt->value, $costStr, $this->refusals->for($siteBlocker));
             } else {
                 $sizeNote = $bt->getSlotSize() > 1 ? sprintf(', %d slots', $bt->getSlotSize()) : '';
                 $choices[$bt->value] = sprintf('%s (%s%s)', $bt->value, $costStr, $sizeNote);

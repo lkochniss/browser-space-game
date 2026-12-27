@@ -33,6 +33,9 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
  * Komma verteilt sich auf die Ticks (`TickLength::unitsInTick()`), sonst hätten Anlagen mit 1 Einheit je Tick
  * nichts davon. T-271, T-344: Arbeiterquote und
  * Stromanteil gehen in dieselbe Rechnung, sonst ständen sie bei jedem Mangel still.
+ *
+ * T-340: Der Industriekomplex erhöht den Durchsatz ebenso, der Einsatz wächst mit. T-241: Kulturzentrum und Planetentyp
+ * erhöhen dagegen nur den Ertrag, der Einsatz bleibt.
  */
 #[AsTaggedItem(priority: 40)]
 readonly class RefinementProductionProcessor implements TickProcessorInterface
@@ -76,9 +79,10 @@ readonly class RefinementProductionProcessor implements TickProcessorInterface
                 continue;
             }
 
-            $throughput ??= $this->research?->multiplierOf($planet->getPlayer()) ?? 1.0;
+            $throughput ??= ($this->research?->multiplierOf($planet->getPlayer()) ?? 1.0) * $planet->getIndustryMultiplier($now);
             // T-065, T-344: Power-Throttle wirkt vor der Input-Begrenzung, abgerundet wird erst je Tick.
-            $desiredOutput = TickLength::unitsInTick($desiredOutput * $powerThrottle * $throughput * $workforceRatio, $now);
+            $perTick = $desiredOutput * $powerThrottle * $throughput * $workforceRatio;
+            $desiredOutput = TickLength::unitsInTick($perTick, $now);
 
             $maxByInputs = $this->maxOutputByAvailableInputs($planet, $recipe, $refinedSnapshot);
 
@@ -89,7 +93,14 @@ readonly class RefinementProductionProcessor implements TickProcessorInterface
             }
 
             // T-213: ohne Platz für das Ergebnis pausiert die Hütte, der Einsatz bleibt.
-            $refined = $this->stock->refine($planet, $recipe, $actualOutput, $now);
+            $bonus = $planet->getEffectiveRefinementMultiplier($recipe->output, $now);
+            $refined = $this->stock->refine(
+                $planet,
+                $recipe,
+                $actualOutput,
+                $now,
+                static fn (int $units): int => TickLength::yieldInTick($units, $perTick, $bonus, $now),
+            );
             $this->lowerSnapshot($recipe, $refined, $refinedSnapshot);
         }
     }

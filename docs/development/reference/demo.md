@@ -299,6 +299,12 @@ Beendete Routen stehen nicht in der Liste. Die Konsole hat keine Entsprechung.
 
 → Salvage / Travel / Recycling sind sofort testbar ohne Pop-Hunger-Tod.
 
+## Industriekomplex (T-340)
+
+- Web: Bauoption mit Kosten und Sperrgrund (Heimat, fehlender Raumhafen, Minen). Auf einer Industriewelt sind alle Minen mit Grund gesperrt,
+  der Raumhafen lässt sich nicht abreißen
+- Konsole Bauen: dieselben Gründe hinter 🔒 im Menü. Wählen lässt sich der Eintrag, die Aktion lehnt mit demselben Satz ab
+
 ## Raumhafen (T-331)
 
 - Web: Der Raumhafen steht in den Bauoptionen wie andere Gebäude, mit Kosten und Bauzeit. Auf der Heimat ist er gesperrt

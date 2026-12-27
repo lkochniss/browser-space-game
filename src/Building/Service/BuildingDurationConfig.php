@@ -87,6 +87,9 @@ class BuildingDurationConfig
 
         // T-331: Raumhafen (30min)
         BuildingType::SPACEPORT->value => 1800,
+
+        // T-340: Industriekomplex (60min, wie Raumwerft)
+        BuildingType::INDUSTRIAL_COMPLEX->value => 3600,
     ];
 
     /**

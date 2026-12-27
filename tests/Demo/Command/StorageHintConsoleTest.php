@@ -93,6 +93,19 @@ final class StorageHintConsoleTest extends IntegrationTestCase
         self::assertStringContainsString('transport_large (1000 iron_bar, 200 aluminum_ore, 25 titanium_bar, 100 pop, 120min', $output);
     }
 
+    /** T-340 */
+    public function test_the_building_menu_says_why_the_industrial_complex_does_not_go_here(): void
+    {
+        $this->em->persist(\App\Research\Model\PlayerResearch::generate($this->planet->getPlayer(), 'metallurgy'));
+        $this->em->flush();
+
+        $output = $this->play(['Build Building', 'industrial_complex', 'Quit']);
+
+        $reason = 'Der Industriekomplex geht nur auf einer Kolonie, nicht auf deinem Heimatplaneten.';
+        self::assertStringContainsString('🔒 industrial_complex (500 iron_bar, 200 silicon, 30 pop) — ' . $reason, $output);
+        self::assertStringContainsString('Fehler: ' . $reason, $output);
+    }
+
     /** T-339 */
     public function test_the_building_menu_shows_the_shield_module_price_of_the_planetary_shield(): void
     {

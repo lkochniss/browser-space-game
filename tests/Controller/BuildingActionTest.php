@@ -159,6 +159,46 @@ final class BuildingActionTest extends WebTestCase
         self::assertSame($after, $state());
     }
 
+    /** T-340 */
+    public function test_a_colony_becomes_an_industrial_world_and_then_offers_no_mine(): void
+    {
+        $token = $this->token();
+        $colony = \App\Planet\Model\Planet::generatePlanet(PlanetId::generate());
+        $this->planet()->getSolarSystem()->addPlanet($colony);
+        $player = self::getContainer()->get(DemoSession::class)->findPlayer();
+        $player->claimPlanet($colony);
+        $colony->ensureResource(ResourceType::IRON_BAR)->setAmount(500);
+        $colony->ensureResource(ResourceType::SILICON)->setAmount(200);
+        $colony->ensureResource(ResourceType::IRON_ORE)->setAmount(200);
+        $colony->getPopulation()->grow(50);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $em->persist($colony);
+        $em->persist(\App\Research\Model\PlayerResearch::generate($player, 'metallurgy'));
+        $em->flush();
+        $id = $colony->getId();
+        $url = sprintf('/planets/%s/buildings', $id);
+        $blocker = fn (string $type): string => $this->client->request('GET', '/')
+            ->filter(sprintf('#build-%s [data-option="%s"] [data-blocker]', $id, $type))->text('');
+
+        self::assertStringContainsString('braucht einen fertigen Raumhafen', $blocker('industrial_complex'));
+
+        $em->find(Planet::class, $id)->addBuilding(\App\Building\Model\Building::createNewBuilding(BuildingType::SPACEPORT));
+        $em->flush();
+        self::assertSame('', $blocker('industrial_complex'));
+        $this->post($url, ['_token' => $token, 'type' => 'industrial_complex']);
+        self::assertCount(1, $this->client->followRedirect()->filter('[data-flash="success"]'));
+
+        self::assertStringContainsString('gibt es keine Minen', $blocker('iron_mine'));
+        $this->post($url, ['_token' => $token, 'type' => 'iron_mine']);
+        self::assertStringContainsString('Eisenmine geht hier nicht', $this->client->followRedirect()->filter('[data-flash="error"]')->text());
+        self::assertStringContainsString(
+            'solange auf dem Planeten ein Industriekomplex steht',
+            $this->client->request('GET', '/')->filter('[data-demolish] [data-blocker]')->reduce(
+                static fn (Crawler $c): bool => str_contains($c->text(), 'Raumhafen lässt'),
+            )->text(''),
+        );
+    }
+
     /** T-331 */
     public function test_the_home_planet_offers_no_spaceport_and_a_post_is_refused(): void
     {

@@ -190,10 +190,17 @@ class StockLedger implements ResetInterface
      * Verhüttet höchstens $units Einheiten und nur so viele, wie danach ins Lager passen.
      * Der Platz, den der Einsatz freigibt, zählt mit. Ohne Platz wird nichts verbraucht.
      *
-     * @return int die tatsächlich erzeugten Einheiten
+     * @param (callable(int): int)|null $yieldOf T-241: Ertrag aus so vielen bezahlten Einheiten, ohne Angabe 1:1
+     *
+     * @return int die tatsächlich bezahlten Einheiten
      */
-    public function refine(Planet $planet, RefinementRecipe $recipe, int $units, ?DateTimeImmutable $now): int
-    {
+    public function refine(
+        Planet $planet,
+        RefinementRecipe $recipe,
+        int $units,
+        ?DateTimeImmutable $now,
+        ?callable $yieldOf = null,
+    ): int {
         $this->requireNonNegative($units);
         foreach ($recipe->iterateInputs() as [$input, $perUnit]) {
             $this->requireAvailable($input->value, $perUnit * $units, $planet->getResourceAmount($input));
@@ -203,12 +210,15 @@ class StockLedger implements ResetInterface
             foreach ($recipe->iterateInputs() as [$input, $perUnit]) {
                 $this->debit($planet, $input, $perUnit * $units);
             }
-            if ($planet->maxProducibleQuantity($recipe->output, $units, $now) === $units) {
+            $yield = $yieldOf === null ? $units : $yieldOf($units);
+            if ($planet->maxProducibleQuantity($recipe->output, $yield, $now) === $yield) {
                 if ($units < $wanted) {
                     $this->recordPause($planet, $recipe->output, $now);
                 }
 
-                return $this->produce($planet, $recipe->output, $units, $now);
+                $this->produce($planet, $recipe->output, $yield, $now);
+
+                return $units;
             }
             foreach ($recipe->iterateInputs() as [$input, $perUnit]) {
                 $resource = $planet->getResource($input);

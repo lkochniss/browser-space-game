@@ -123,7 +123,7 @@ final class DemolishActionTest extends WebTestCase
     {
         yield 'HQ' => [BuildingType::HQ, 'Hauptquartier lässt sich nicht abreißen'];
         yield 'letzter Hub' => [BuildingType::HUB, 'mindestens ein wirkendes Gebäude'];
-        yield 'letzte Eisenmine' => [BuildingType::IRON_MINE, 'mindestens ein wirkendes Gebäude'];
+        yield 'letzte Eisenmine' => [BuildingType::IRON_MINE, 'Es ist die letzte wirkende'];
     }
 
     #[DataProvider('keptBuildings')]

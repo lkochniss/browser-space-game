@@ -301,6 +301,15 @@ class BuildingCostConfig
                 ],
                 populationCost: 10,
             ),
+
+            // T-340: Barren und Silizium kommen über den Raumhafen, den er voraussetzt.
+            BuildingType::INDUSTRIAL_COMPLEX->value => new BuildingCost(
+                resources: [
+                    ResourceType::IRON_BAR->value => 500,
+                    ResourceType::SILICON->value => 200,
+                ],
+                populationCost: 30,
+            ),
         ];
 
         $this->upgradeCosts = [

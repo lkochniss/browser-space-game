@@ -78,7 +78,12 @@ class ResearchTree
         $this->register(new ResearchNode(
             slug: 'metallurgy',
             name: 'Metallurgie',
-            description: sprintf('Schaltet %s und %s frei.', BuildingType::IRON_SMELTER->getLabel(), BuildingType::CONSTRUCTION_YARD->getLabel()),
+            description: sprintf(
+                'Schaltet %s, %s und %s frei.',
+                BuildingType::IRON_SMELTER->getLabel(),
+                BuildingType::CONSTRUCTION_YARD->getLabel(),
+                BuildingType::INDUSTRIAL_COMPLEX->getLabel(),
+            ),
             baseDurationSeconds: 480,
             maxLevel: 1,
             prerequisites: [

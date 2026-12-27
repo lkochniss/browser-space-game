@@ -33,4 +33,23 @@ final class TickLength
 
         return intdiv($millionths * ($tick + 1), 1_000_000) - intdiv($millionths * $tick, 1_000_000);
     }
+
+    /**
+     * T-241: Ertrag aus `$units` Einheiten, die bei `$perTick` je Tick anfallen, mal `$factor`. Gezählt wird nach den
+     * verarbeiteten Einheiten, nicht nach Ticks: sonst träfe eine Anlage, die nur jeden zweiten Tick läuft, den Bonus
+     * immer oder nie. Weicht `$units` vom Soll ab (Einsatz oder Platz knapp), zählt der Tick.
+     */
+    public static function yieldInTick(int $units, float $perTick, float $factor, ?DateTimeImmutable $now): int
+    {
+        if ($factor === 1.0) {
+            return $units;
+        }
+        if ($now === null || $units !== self::unitsInTick($perTick, $now)) {
+            return self::unitsInTick($units * $factor, $now);
+        }
+        $done = intdiv((int) round($perTick * 1_000_000) * intdiv($now->getTimestamp(), self::SECONDS), 1_000_000);
+        $millionths = (int) round($factor * 1_000_000);
+
+        return intdiv($millionths * ($done + $units), 1_000_000) - intdiv($millionths * $done, 1_000_000);
+    }
 }

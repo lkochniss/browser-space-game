@@ -96,6 +96,9 @@ enum BuildingType: string
     // T-331: Raumhafen. Ohne ihn landen nur Grundstoffe, mit Verlust (`CargoLanding`). Die Heimat braucht keinen.
     case SPACEPORT = 'spaceport';
 
+    // T-340: Macht eine Kolonie zur Industriewelt: Raffinerien verarbeiten mehr, Minen gehen dort nicht.
+    case INDUSTRIAL_COMPLEX = 'industrial_complex';
+
     /** T-257: 1.000 m³ auf 2 Bauplätzen, je Bauplatz so viel wie das frühere Lagerhaus. */
     public const DEPOT_VOLUME_PER_LEVEL = 1000;
 
@@ -128,7 +131,8 @@ enum BuildingType: string
             self::TEMPLE,
             self::PLANETARY_SHIELD,
             self::SENSOR_ARRAY,
-            self::SPACEPORT => true,
+            self::SPACEPORT,
+            self::INDUSTRIAL_COMPLEX => true,
             default => false,
         };
     }
@@ -136,7 +140,11 @@ enum BuildingType: string
     /** T-331: Höchste Stufe, `null` = ohne Grenze. */
     public function getMaxLevel(): ?int
     {
-        return $this === self::SPACEPORT ? 1 : null;
+        return match ($this) {
+            self::SPACEPORT => 1,
+            self::INDUSTRIAL_COMPLEX => 4,
+            default => null,
+        };
     }
 
     public function isMaxLevel(int $level): bool
@@ -144,9 +152,27 @@ enum BuildingType: string
         return $this->getMaxLevel() !== null && $level >= $this->getMaxLevel();
     }
 
+    /** T-340: Fördert aus einem Vorkommen. */
+    public function isMine(): bool
+    {
+        return match ($this) {
+            self::IRON_MINE,
+            self::COAL_MINE,
+            self::COPPER_MINE,
+            self::SILICON_MINE,
+            self::ALUMINUM_MINE,
+            self::TITANIUM_MINE,
+            self::URANIUM_MINE,
+            self::PLASTIC_RESIN_MINE,
+            self::TRITIUM_MINE => true,
+            default => false,
+        };
+    }
+
     public function getSlotSize(): int
     {
         return match ($this) {
+            self::INDUSTRIAL_COMPLEX => 6,
             self::HQ,
             self::RESEARCH_LAB,
             self::SHIPYARD => 3,
@@ -372,6 +398,7 @@ enum BuildingType: string
             self::SENSOR_ARRAY          => 'Sensorphalanx',
             self::AA_BATTERY            => 'Flugabwehrbatterie',
             self::SPACEPORT             => 'Raumhafen',
+            self::INDUSTRIAL_COMPLEX    => 'Industriekomplex',
         };
     }
 }

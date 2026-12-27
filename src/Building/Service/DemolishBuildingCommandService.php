@@ -85,8 +85,11 @@ readonly class DemolishBuildingCommandService
         if (!$building->isReady($now)) {
             return new BuildingUnderConstructionException($type, $buildingId);
         }
-        $onlyOneOfItsKind = in_array($type, self::KEEP_ONE, true) && !$this->hasOtherWorking($planet, $building, $now);
-        if ($type === BuildingType::HQ || $onlyOneOfItsKind) {
+        $keepOne = in_array($type, self::KEEP_ONE, true) && !$this->mayLoseLastIronMine($planet, $type, $now);
+        $onlyOneOfItsKind = $keepOne && !$this->hasOtherWorking($planet, $building, $now);
+        // T-340: Ohne Raumhafen landen keine Barren, und ein Teil der Rohstoffe ginge verloren.
+        $neededByComplex = $type === BuildingType::SPACEPORT && $planet->hasBuildingOfType(BuildingType::INDUSTRIAL_COMPLEX);
+        if ($type === BuildingType::HQ || $onlyOneOfItsKind || $neededByComplex) {
             return new BuildingNotDemolishableException($type);
         }
 
@@ -108,6 +111,12 @@ readonly class DemolishBuildingCommandService
         $buildDuration = $this->durationConfig->getDurationSeconds($type, $building->getLevel() - 1) / $speedMulti;
 
         return (int) max(1, round($buildDuration / 2));
+    }
+
+    /** T-340: Eine Kolonie mit Raumhafen bekommt ihr Eisen per Schiff. Die Heimat bleibt die Quelle, die nie versiegt. */
+    private function mayLoseLastIronMine(Planet $planet, BuildingType $type, DateTimeImmutable $now): bool
+    {
+        return $type === BuildingType::IRON_MINE && !$planet->isHomePlanet() && $planet->hasSpaceport($now);
     }
 
     /** Ein Gebäude im Neubau oder Abriss zählt nicht: der Neubau ließe sich noch abbrechen. */

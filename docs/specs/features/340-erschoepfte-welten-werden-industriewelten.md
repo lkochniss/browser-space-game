@@ -76,6 +76,11 @@ Heimat und Kolonie mit und ohne Raumhafen, mit letzter Eisenmine.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-27 · dev · pitfall · Bonus auf Raffinerie-Ausstoss nie nach Tick-Nummer verteilen: TickLength::yieldInTick(); neue Unlock-Eintraege auch in die Forschungsbeschreibung; BuildBuildingCommandService::findSiteBlocker() ist die Stelle fuer Bauplatzregeln.
+- 2026-12-27 · dev · fit · right: Ertrag und Durchsatz trennen
+
 ## Progress Log
 
 - 2026-12-27 15:56 · created as Draft
@@ -83,3 +88,4 @@ Heimat und Kolonie mit und ohne Raumhafen, mit letzter Eisenmine.
 - 2026-12-27 21:02 · Blocked → Ready · 341 done
 - 2026-12-27 22:45 · base 5f88ebb, branch wip/340
 - 2026-12-27 22:45 · Ready → In Progress · delivery started
+- 2026-12-27 22:57 · PO: 0 Strom und 120 s Bauzeit akzeptiert; Kulturbonus (mehr Ausbeute) und Komplex (mehr Durchsatz) multiplizieren; winzige Planeten ohne Platz sind ok.

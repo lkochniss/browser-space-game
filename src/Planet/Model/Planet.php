@@ -43,6 +43,9 @@ class Planet
     /** T-319: Zusätzliche Bauplätze des Heimatplaneten. */
     private const HOME_SLOT_BONUS = 4;
 
+    /** T-340: Mehr Durchsatz aller Raffinerien je Stufe des Industriekomplexes. */
+    private const INDUSTRY_BONUS_PER_LEVEL = 0.25;
+
     /** @var Collection<int, Building> */
     #[ORM\OneToMany(
         targetEntity: Building::class,
@@ -406,6 +409,24 @@ class Planet
     public function hasSpaceport(?DateTimeImmutable $now = null): bool
     {
         return $this->isHomePlanet || $this->getHighestEffectiveLevel(BuildingType::SPACEPORT, $now) > 0;
+    }
+
+    /** T-340: Steht hier eine Mine? Auch im Bau oder Abriss. */
+    public function hasMine(): bool
+    {
+        foreach ($this->buildings as $building) {
+            if ($building->getType()->isMine()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** T-340: Durchsatz der Raffinerien durch den Industriekomplex, ohne ihn 1.0. Der Einsatz wächst mit. */
+    public function getIndustryMultiplier(?DateTimeImmutable $now = null): float
+    {
+        return 1.0 + self::INDUSTRY_BONUS_PER_LEVEL * $this->getHighestEffectiveLevel(BuildingType::INDUSTRIAL_COMPLEX, $now);
     }
 
     public function getCargoLanding(?DateTimeImmutable $now = null): CargoLanding
@@ -846,6 +867,7 @@ class Planet
         return $this->effectiveBonus($this->type->getMiningBonus($resource)) * $this->getCulturalCenterMultiplier($now);
     }
 
+    /** T-241: Mehr Ertrag der Raffinerien aus demselben Einsatz, wie bei den Minen. */
     public function getEffectiveRefinementMultiplier(ResourceType $resource, ?DateTimeImmutable $now = null): float
     {
         return $this->effectiveBonus($this->type->getRefinementBonus($resource)) * $this->getCulturalCenterMultiplier($now);

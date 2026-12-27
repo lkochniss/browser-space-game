@@ -8,6 +8,7 @@ use App\Battle\Exception as Battle;
 use App\Building\Exception as Building;
 use App\Building\ValueObject\BuildingId;
 use App\Building\ValueObject\BuildingType;
+use App\Building\ValueObject\IndustrialComplexRefusal;
 use App\Common\Exception\InvalidTimeAdvanceException;
 use App\Crew\Exception as Crew;
 use App\Crew\ValueObject\CrewId;
@@ -221,6 +222,12 @@ final class RefusalTextTest extends IntegrationTestCase
             [new Building\BuildingBeingDemolishedException(BuildingType::HUB, $building), 'Hub wird gerade abgerissen.'],
             [new Building\BuildingNotDemolishableException(BuildingType::HQ), 'Hauptquartier lässt sich nicht abreißen.'],
             [new Building\BuildingNotDemolishableException(BuildingType::HUB), 'Hub lässt sich nicht abreißen: Ein Planet braucht mindestens ein wirkendes Gebäude dieser Art.'],
+            [new Building\BuildingNotDemolishableException(BuildingType::IRON_MINE), 'Eisenmine lässt sich nicht abreißen: Es ist die letzte wirkende. Nur eine Kolonie mit fertigem Raumhafen kommt ohne aus.'],
+            [new Building\BuildingNotDemolishableException(BuildingType::SPACEPORT), 'Raumhafen lässt sich nicht abreißen, solange auf dem Planeten ein Industriekomplex steht.'],
+            [new Building\IndustrialComplexSiteException(IndustrialComplexRefusal::HOME_PLANET), 'Der Industriekomplex geht nur auf einer Kolonie, nicht auf deinem Heimatplaneten.'],
+            [new Building\IndustrialComplexSiteException(IndustrialComplexRefusal::NEEDS_SPACEPORT), 'Der Industriekomplex braucht einen fertigen Raumhafen auf dem Planeten.'],
+            [new Building\IndustrialComplexSiteException(IndustrialComplexRefusal::HAS_MINES), 'Neben dem Industriekomplex gibt es keine Minen. Reiß erst alle Minen auf dem Planeten ab.'],
+            [new Building\MineOnIndustrialWorldException(BuildingType::COAL_MINE), 'Kohlemine geht hier nicht: Auf einem Planeten mit Industriekomplex gibt es keine Minen.'],
             [new Planet\InvalidStorageLimitException(101), 'Eine Lagergrenze liegt zwischen 0 und 100 %.'],
             [new Building\BuildingNotInProgressException($building), 'Das Gebäude ist schon fertig. Abbrechen geht nur, solange ein Bau oder Ausbau läuft.'],
             [new Building\BuildingNotFoundException($planetId, $building), 'Dieses Gebäude gibt es auf dem Planeten nicht.'],

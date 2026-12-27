@@ -74,7 +74,13 @@ Der Start-Planet hat Eisen-, Kohle-, Kupfer-, Silizium-, Aluminium-, Titan- und 
 - Strommangel (T-344): Durchsatz × [Stromanteil](buildings.md), gemeinsam mit Quote und Fördertechnik vor der Verteilung auf die Ticks.
   Eine Anlage mit 1 Einheit je Tick liefert bei 50 % Strom jeden zweiten Tick
 - [Arbeiterquote](population.md#arbeiterquote-t-271) (T-271): Durchsatz × Quote, bei 0 keine Verarbeitung. Der Einsatz sinkt nur anteilig mit
-- Inputs anteilig debitiert pro produzierter Output-Einheit
+- [Industriekomplex](buildings.md#industriekomplex-t-340) (T-340): Durchsatz × (1 + 0,25 × Stufe) aller Raffinerien des Planeten, vor der
+  Verteilung auf die Ticks. Der Einsatz wächst mit
+- Kulturzentrum und Planetentyp (`Planet::getEffectiveRefinementMultiplier()`, T-241) erhöhen dagegen nur den Ertrag: 100 bezahlte Einheiten
+  ergeben mit Kulturzentrum Stufe 10 120 Stück. Den Bruchteil verteilt `TickLength::yieldInTick()` nach der Zahl der verarbeiteten
+  Einheiten, damit auch eine Anlage, die nur jeden zweiten Tick läuft, genau den Bonus bekommt
+- `StockLedger::refine()` bucht den Einsatz je bezahlter Einheit und den Ertrag aus `$yieldOf`. Passt der ganze Ertrag nicht ins Lager,
+  sinkt die Menge, bis er passt
 - Output-Resource via `Planet::ensureResource()` lazy auto-created
 - Multiple Smelter stacken
 

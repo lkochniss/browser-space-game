@@ -49,6 +49,9 @@ class BuildingUnlockConfig
 
             // T-064b → T-172 Rename: construction_yard via metallurgy
             BuildingType::CONSTRUCTION_YARD->value => ['slug' => 'metallurgy', 'level' => 1],
+
+            // T-340
+            BuildingType::INDUSTRIAL_COMPLEX->value => ['slug' => 'metallurgy', 'level' => 1],
         ];
     }
 

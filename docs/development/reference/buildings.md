@@ -8,7 +8,7 @@ description: "Ist-Stand: Buildings"
 
 ## BuildingTypes
 
-40 Typen, aus `BuildingCostConfig`, `BuildingDurationConfig`, `BuildingType` und `BuildingUnlockConfig` (Stand 2026-12-27).
+41 Typen, aus `BuildingCostConfig`, `BuildingDurationConfig`, `BuildingType` und `BuildingUnlockConfig` (Stand 2026-12-27).
 
 | Type | Kosten (L1) | Pop | Bauzeit L1 | Slots | Unique | Strom je Lvl | Lager m³/Lvl | Forschung |
 |------|-------------|-----|------------|-------|--------|--------------|--------------|-----------|
@@ -51,9 +51,10 @@ description: "Ist-Stand: Buildings"
 | `DEFENSE_TURRET` | 300 STEEL, 150 IRON_BAR | 15 | 50 s | 1 | nein | -30 | 0 | frei |
 | `SENSOR_ARRAY` | 250 IRON_BAR, 80 CHIP | 15 | 60 s | 2 | ja | -20 | 0 | frei |
 | `AA_BATTERY` | 250 STEEL, 100 IRON_BAR | 15 | 50 s | 1 | nein | -40 | 0 | frei |
-| `SPACEPORT` | 500 IRON_ORE, 100 COAL | 10 | 1800 s | 2 | ja | 0 | 0 | frei |
+| `SPACEPORT` | 500 IRON_ORE, 100 COAL | 10 | 60 s | 2 | ja | 0 | 0 | frei |
+| `INDUSTRIAL_COMPLEX` | 500 IRON_BAR, 200 SILICON | 30 | 120 s | 6 | ja | 0 | 0 | `metallurgy` 1 |
 
-Pop-Cap je Level: `HQ` +25, `HUB` +100, `HOSPITAL` +20. `CULTURAL_CENTER` +2 %/Level auf Mining und Refinement (max. +20 %).
+Pop-Cap je Level: `HQ` +25, `HUB` +100, `HOSPITAL` +20. `CULTURAL_CENTER` +2 %/Level auf Mining und Refinement (max. +20 %), der Einsatz der Raffinerien bleibt dabei gleich (T-241).
 `TEMPLE` hat noch keinen Effekt. Strom erzeugt nur `HUB` (`50 + 25 × Level`).
 
 Kosten skalieren mit `2^aktuellesLevel` (ab Level 20 zusätzlich Kosten-Soft-Cap). Die Spalte Pop gilt für jede Stufe (T-304).
@@ -100,8 +101,10 @@ Upgrades skalieren von einer eigenen Basis (200 IRON_ORE, 100 SILICON, 50 COPPER
 | `BuildingNotFoundException` | BuildingId nicht auf gefundenem Planet |
 | `BuildingUnderConstructionException` | Ausbau eines Gebäudes, das noch gebaut oder ausgebaut wird (T-232) |
 | `InvalidStorageKindException` | Depot ohne Lagerart, oder Lagerart bei einem anderen Gebäude (T-257) |
-| `BuildingMaxLevelReachedException` | Ausbau über die höchste Stufe (`BuildingType::getMaxLevel()`, T-331). Heute nur der Raumhafen mit Stufe 1 |
+| `BuildingMaxLevelReachedException` | Ausbau über die höchste Stufe (`BuildingType::getMaxLevel()`, T-331): Raumhafen 1, Industriekomplex 4 |
 | `SpaceportNotNeededException` | Raumhafen auf der Heimat: sie zählt schon als Raumhafen (T-331) |
+| `IndustrialComplexSiteException` | Industriekomplex auf der Heimat, ohne fertigen Raumhafen oder neben einer Mine (T-340) |
+| `MineOnIndustrialWorldException` | Mine neben einem Industriekomplex (T-340) |
 
 Alle extenden `\DomainException`. Failing Validation → kein State-Change (Pre-Check vor Mutation).
 
@@ -128,7 +131,7 @@ Source-of-Truth. `BuildBuildingCommandService` validiert vor Cost-Check und wirf
 | Forschung | Unlocks |
 |-----------|---------|
 | `basic_mining` | COAL_MINE, COPPER_MINE |
-| `metallurgy` | IRON_SMELTER, CONSTRUCTION_YARD |
+| `metallurgy` | IRON_SMELTER, CONSTRUCTION_YARD, INDUSTRIAL_COMPLEX |
 | `astronomy` | TELESCOPE, PROBE_LAB |
 | `shipbuilding` | SHIPYARD |
 | `advanced_mining` | SILICON_MINE, ALUMINUM_MINE, TITANIUM_MINE, URANIUM_MINE |
@@ -150,11 +153,34 @@ Tier-Mapping: research.md.
 
 ## Raumhafen (T-331)
 
-- Kosten 500 `IRON_ORE`, 100 `COAL`, 10 Pop, Bauzeit 1800 s, 2 Slots, kein Strom, keine Forschung, kein Lager
+- Kosten 500 `IRON_ORE`, 100 `COAL`, 10 Pop, Bauzeit 60 s, 2 Slots, kein Strom, keine Forschung, kein Lager
 - Höchste Stufe 1: Ausbau wird mit `BuildingMaxLevelReachedException` abgelehnt, und die Konsole sowie `BuildOptionService` bieten keinen Ausbau an
 - Heimat: `Planet::hasSpaceport()` ist auf dem Heimatplaneten immer wahr (auch in alten Spielständen). Der Neubau dort wirft `SpaceportNotNeededException`
 - Ohne Raumhafen landen nur Grundstoffe, mit Verlust: [Entladen auf einem Planeten](ships.md#entladen-auf-einem-planeten-t-213)
 - Zählt erst, wenn fertig: ein Neubau oder Ausbau in der Bauschlange hat keine Wirkung
+
+## Industriekomplex (T-340)
+
+Macht eine Kolonie zur Industriewelt: Alle Raffinerien (Rezepte aus `RefinementConfig`) verarbeiten dort mehr, Minen gibt es nicht.
+
+- Werte in der Tabelle [BuildingTypes](#buildingtypes). Höchste Stufe 4, kein Strom, kein Lager
+- Wirkung: `Planet::getIndustryMultiplier($now)` = 1 + 0,25 × wirksame Stufe, auf den Durchsatz. Der Einsatz wächst mit
+  ([Refinement](resources.md#refinement-mechanik-t-003)). Recycling und Versorger sind keine Raffinerien und bekommen nichts
+- Seine 30 Arbeiter je Stufe zählen zum Bedarf der [Arbeiterquote](population.md#arbeiterquote-t-271)
+- Vorkommen bleiben liegen. Nach dem Abriss lassen sie sich wieder abbauen
+
+| Regel | Umsetzung |
+|-------|-----------|
+| Nur auf einer Kolonie mit fertigem Raumhafen und ohne Minen | `BuildBuildingCommandService::findSiteBlocker()`, `IndustrialComplexSiteException` mit `IndustrialComplexRefusal`. Eine Mine im Bau oder Abriss zählt noch als Mine (`Planet::hasMine()`, `BuildingType::isMine()`) |
+| Keine Mine daneben | dieselbe Methode, `MineOnIndustrialWorldException`. Der Komplex zählt vom Baubeginn bis zum Ende seines Abrisses |
+| Raumhafen bleibt, solange der Komplex steht | `DemolishBuildingCommandService::findBlocker()`, `BuildingNotDemolishableException` |
+| Letzte Eisenmine | auf einer Kolonie mit fertigem Raumhafen abreißbar, sonst und auf der Heimat geschützt |
+
+Sackgassen: Der Komplex lässt sich immer abreißen und sein Neubau abbrechen. Eine Kolonie ohne Mine bekommt Eisen von der Heimat, deren
+letzte Eisenmine nie weg kann. Fehlt der Einsatz, pausieren die Raffinerien, verloren geht nichts. Auf einem Planeten der Größe TINY
+(8 Plätze) passt neben Komplex und Raumhafen nichts mehr.
+
+Die Konsole zeigt im Baumenü bei gesperrten Einträgen (Komplex und Minen) 🔒 mit dem Grund, das Web denselben Satz aus `RefusalText`.
 
 ## Lager je Art (T-257)
 
@@ -327,7 +353,7 @@ Mining/Refinement/Renewable-Production proportional.
 | `CONSTRUCTION_YARD` | 0 | 8 |
 | Lab-Trio (Research/Probe/Telescope) | 0 | 10 |
 | `SHIPYARD` | 0 | 15 |
-| `ACADEMY` / `OFFICER_QUARTERS` | 0 | 0 |
+| `ACADEMY` / `OFFICER_QUARTERS` / `SPACEPORT` / `INDUSTRIAL_COMPLEX` | 0 | 0 |
 | `SENSOR_ARRAY` (T-068) | 0 | 20 |
 | `DEFENSE_TURRET` (T-068) | 0 | 30 |
 | `AA_BATTERY` (T-068) | 0 | 40 |
@@ -344,7 +370,7 @@ ratio = min(1.0, produced / max(1, consumed))
 Bei `consumed = 0` → ratio = 1.0. Drosselung wirkt auf:
 
 - `ResourceProductionProcessor` (Mining) — ganze Menge bei voller Versorgung × `ratio`, der Bruchteil verteilt sich über die Ticks (T-344)
-- `RefinementProductionProcessor` — `recipe.outputAmount × level × ratio`, der Bruchteil verteilt sich über die Ticks (`TickLength::unitsInTick()`, T-344)
+- `RefinementProductionProcessor` — `recipe.outputAmount × level × ratio` (dazu Fördertechnik, Arbeiterquote und Industriekomplex), der Bruchteil verteilt sich über die Ticks (`TickLength::unitsInTick()`, T-344)
 - `RenewableProductionProcessor` — `produced = floor(totalLevel × baseRate × ratio)`
 
 Strategic-Unique-Buildings (Shipyard/Lab/etc.) konsumieren weiter, drosseln aber
@@ -392,6 +418,7 @@ Die tatsächliche Reihenfolge steht in [tick.md](tick.md#tick-reihenfolge-ist-st
 | `PLANETARY_SHIELD` (T-068) | 2 | +5000 Shield-HP/Lvl |
 | `SENSOR_ARRAY` (T-068) | 2 | +1 Sensor-Range/Lvl |
 | `SPACEPORT` (T-331) | 2 | Einmal je Planet, Stufe 1; die Heimat braucht keinen |
+| `INDUSTRIAL_COMPLEX` (T-340) | 6 | Industriewelt, höchstens Stufe 4 |
 
 > T-182: UNIVERSITY entfernt — war Wort-Mix-Up mit RESEARCH_LAB. Lab ist die
 > einzige Forschungs-Einrichtung; +RP-Output-Multi (T-186) gestrichen.
@@ -459,7 +486,7 @@ Refund-Rate ist hardcoded 50% — zukünftig via Logistics-Forschung anhebbar (T
 | Ende | Fällig ab der Abriss-Zeit. Verbucht wird es beim nächsten Laden des Spielstands, vor einer Bauaktion, im Tick oder nach dem letzten Tick des Vorspulens (T-313, [Bauabschluss](tick.md#bauabschluss-ohne-tick-t-313)). `ConstructionCompletionProcessor` entfernt das Gebäude, gibt die Bevölkerung frei und erstattet je Rohstoff die Hälfte (abgerundet) aller bezahlten Stufen; die Lagergrenze gilt ohne das Gebäude |
 | Lagerverlust | Was ohne das Gebäude nicht mehr passt, verfällt am Ende (`StockLedger::expireOverCapacity`, höchstens das Volumen dieses Gebäudes, größte Bestände zuerst). Hinweis über `pullOverflow()`, auch für verfallene Erstattung; Web auf jeder Seite, Konsole vor dem Menüpunkt |
 | Bezahlte Stufen | `Building::paidLevels` zählt Neubau und Ausbau. Gratis-Stufen (Startgebäude) erstatten nichts und binden keine Bevölkerung. Spielstände von vorher gelten als unbezahlt |
-| Abgelehnt | HQ; HUB ohne zweiten wirkenden HUB, Eisenmine ohne zweite wirkende Eisenmine (`BuildingNotDemolishableException`); Bau oder Ausbau läuft (`BuildingUnderConstructionException`); Abriss läuft (`BuildingBeingDemolishedException`, auch beim Ausbau); volle Bauschlange |
+| Abgelehnt | HQ; HUB ohne zweiten wirkenden HUB, Eisenmine ohne zweite wirkende Eisenmine (außer auf einer Kolonie mit fertigem Raumhafen, T-340), Raumhafen neben einem Industriekomplex (`BuildingNotDemolishableException`); Bau oder Ausbau läuft (`BuildingUnderConstructionException`); Abriss läuft (`BuildingBeingDemolishedException`, auch beim Ausbau); volle Bauschlange |
 | Web (T-336) | `DemolishBuildingCommandService::findBlocker()` ist die gemeinsame Sperrprüfung von Konsole und Web; ändert nichts. Die Web-Seite fragt sie je fertigem Gebäude ab (`BuildOptionService`, `DemolishOption`) und zeigt Sperre und Rückgabe. Die Rückgabe rechnet `DemolitionRefund::of()` für Gutschrift und Anzeige gleich, `getDurationSeconds()` liefert die Dauer |
 
 Ein Abriss lässt sich nicht abbrechen.
@@ -508,6 +535,7 @@ Build- und Upgrade-Service multiplizieren alle drei zusammen.
 
 Player kann so eine **Industrie-Welt** spezialisieren: Construction-Yard L5 = ×1.61
 nur auf diesem Planeten, kombiniert mit Forschung × Planet-Type-Bonus.
+Mehr Verarbeitung bringt der [Industriekomplex](#industriekomplex-t-340).
 
 ## Vorschau (T-200)
 

@@ -485,3 +485,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 338 | opus | dev | fit | Resource | hard: Gruendung, Altstaende, Handel, Playthrough |
 | 2026-12-27 | 338 | opus | qa | pitfall | Resource | Einmalige Vorraete: Marker-Spalte innerhalb der Transaktion erneut pruefen; generatePlanet() hat keine Vorkommen (falsches Aussterben in Probes). |
 | 2026-12-27 | 338 | opus | qa | fit | Resource | right: Altstaende, Langlauf |
+| 2026-12-27 | 340 | opus | dev | pitfall | Planet | Bonus auf Raffinerie-Ausstoss nie nach Tick-Nummer verteilen: TickLength::yieldInTick(); neue Unlock-Eintraege auch in die Forschungsbeschreibung; BuildBuildingCommandService::findSiteBlocker() ist die Stelle fuer Bauplatzregeln. |
+| 2026-12-27 | 340 | opus | dev | fit | Planet | right: Ertrag und Durchsatz trennen |

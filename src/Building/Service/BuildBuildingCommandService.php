@@ -7,14 +7,17 @@ namespace App\Building\Service;
 use App\Building\Exception\BuildingLockedException;
 use App\Building\Exception\BuildQueueFullException;
 use App\Building\Exception\BuildingAlreadyExistsException;
+use App\Building\Exception\IndustrialComplexSiteException;
 use App\Building\Exception\InsufficientPopulationException;
 use App\Building\Exception\InsufficientResourcesException;
+use App\Building\Exception\MineOnIndustrialWorldException;
 use App\Building\Exception\PlanetNotFoundException;
 use App\Building\Exception\PlanetSlotsFullException;
 use App\Building\Exception\SpaceportNotNeededException;
 use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingCost;
 use App\Building\ValueObject\BuildingType;
+use App\Building\ValueObject\IndustrialComplexRefusal;
 use App\Common\Interface\ClockInterface;
 use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
@@ -125,6 +128,29 @@ readonly class BuildBuildingCommandService
         return null;
     }
 
+    /**
+     * T-340: Minen und Industriekomplex schließen sich aus, der Komplex braucht dazu eine Kolonie mit fertigem
+     * Raumhafen. Gebäude im Bau und im Abriss zählen als vorhanden.
+     */
+    public function findSiteBlocker(Planet $planet, BuildingType $type, DateTimeImmutable $now): ?DomainException
+    {
+        if ($type->isMine() && $planet->hasBuildingOfType(BuildingType::INDUSTRIAL_COMPLEX)) {
+            return new MineOnIndustrialWorldException($type);
+        }
+        if ($type !== BuildingType::INDUSTRIAL_COMPLEX) {
+            return null;
+        }
+
+        $refusal = match (true) {
+            $planet->isHomePlanet() => IndustrialComplexRefusal::HOME_PLANET,
+            !$planet->hasSpaceport($now) => IndustrialComplexRefusal::NEEDS_SPACEPORT,
+            $planet->hasMine() => IndustrialComplexRefusal::HAS_MINES,
+            default => null,
+        };
+
+        return $refusal === null ? null : new IndustrialComplexSiteException($refusal);
+    }
+
     /** Bauzeit eines Neubaus auf diesem Planeten, mit allen Boni. */
     public function getDurationSeconds(Planet $planet, BuildingType $type, DateTimeImmutable $now): int
     {
@@ -148,6 +174,11 @@ readonly class BuildBuildingCommandService
         // T-171 Uniqueness-Check
         if ($type->isUnique() && $planet->hasBuildingOfType($type)) {
             throw new BuildingAlreadyExistsException($type);
+        }
+
+        $siteBlocker = $this->findSiteBlocker($planet, $type, $now);
+        if ($siteBlocker !== null) {
+            throw $siteBlocker;
         }
 
         // T-171 + T-172 Slot-Cap-Check (effektiver Cap inkl. HQ-Bonus)

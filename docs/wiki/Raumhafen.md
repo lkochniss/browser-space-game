@@ -7,8 +7,10 @@ Die Regel gilt für jedes Entladen auf dem Planeten, auch für Handelsrouten. Ni
 Der Heimatplanet hat immer einen Raumhafen, ohne Bau und ohne Kosten. Auf anderen Planeten baust du ihn einmal:
 
 - Kosten: 500 [[Eisenerz]] und 100 [[Kohle]], dazu 10 [[Bevölkerung]]
-- Bauzeit: 30 Minuten
+- Bauzeit: 1 Minute
 - Bauplätze: 2, kein Strom
 - Nur einmal je Planet, und er lässt sich nicht ausbauen
+
+Ein fertiger Raumhafen ist auch die Voraussetzung für eine [[Industriewelt]]. Solange dort der Industriekomplex steht, lässt er sich nicht abreißen.
 
 Solange der Raumhafen im Bau ist, zählt er noch nicht. Die Werte sind ein erster Vorschlag und können sich ändern.

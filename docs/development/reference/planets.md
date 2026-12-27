@@ -160,7 +160,8 @@ Andere Types: 0 (Tuning-Punkt).
 
 ### Refinement-Boni
 
-Heute alle Types 0 (Tuning-Punkt für späteres Balancing).
+Heute alle Types 0 (Tuning-Punkt für späteres Balancing). Ein Wert würde im `RefinementProductionProcessor` auf den Ertrag wirken,
+nicht auf den Einsatz (T-241).
 
 ### Effective-Multiplier-Helper auf Planet
 
