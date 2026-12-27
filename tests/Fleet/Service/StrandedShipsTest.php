@@ -12,16 +12,21 @@ use App\Fleet\Command\CreateFleetCommand;
 use App\Fleet\Command\DisbandFleetCommand;
 use App\Fleet\Command\MoveFleetCommand;
 use App\Fleet\Exception\FleetNotAtOwnPlanetException;
+use App\Fleet\Exception\InterSystemTravelLockedException;
+use App\Fleet\Exception\JumpRangeExceededException;
 use App\Fleet\Model\Fleet;
 use App\Fleet\Service\FleetArrivalService;
+use App\GameState\Service\RefusalText;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
+use App\Research\Model\PlayerResearch;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Command\LoadCargoCommand;
 use App\Ship\Command\UnloadCargoCommand;
+use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Exception\UnloadNotAtOwnPlanetException;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
@@ -31,6 +36,8 @@ use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Trade\Command\CancelRouteCommand;
 use App\Trade\Command\CreateFixedRouteCommand;
+use App\Trade\Command\PauseRouteCommand;
+use App\Trade\Command\ResumeRouteCommand;
 use App\Trade\Model\TradeRoute;
 use App\Trade\Service\TradeRouteProcessor;
 use App\Trade\ValueObject\TradeRouteLeg;
@@ -249,6 +256,187 @@ final class StrandedShipsTest extends IntegrationTestCase
         self::assertSame(30, $target->getResourceAmount(ResourceType::IRON_ORE));
         self::assertSame(0, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
         self::assertSame(TradeRouteStatus::ACTIVE, $route->getStatus());
+    }
+
+    /** T-312: Das Erz an Bord kommt an, die Kohle am Liegeplatz bleibt liegen: unterwegs lädt und entlädt die Route nichts. */
+    #[DataProvider('elsewhere')]
+    public function test_resuming_flies_the_fleet_from_elsewhere_to_the_leg_destination_with_its_cargo(string $place): void
+    {
+        [$ship, $route, $target, $fleet] = $this->pausedElsewhere($place);
+        $port = $this->places[$place];
+        $target->ensureResource(ResourceType::IRON_ORE)->setAmount(0);
+        $port->ensureResource(ResourceType::COAL)->setAmount(50);
+        $target->ensureResource(ResourceType::COAL)->setAmount(50);
+        $this->em->flush();
+
+        $this->bus->dispatch(new ResumeRouteCommand($route->getId()));
+
+        self::assertSame([TradeRouteStatus::ACTIVE, true], [$route->getStatus(), $route->isResendingFleet()]);
+
+        $this->processor()->runTick();
+
+        self::assertTrue($fleet->isInTransit());
+        self::assertSame($target, $fleet->getDestination());
+        self::assertSame(
+            [TradeRouteStatus::ACTIVE, TradeRouteLeg::GOING_TO_TARGET, false],
+            [$route->getStatus(), $route->getCurrentLeg(), $route->isResendingFleet()],
+        );
+        self::assertSame(
+            [30, 0, 0, 50, 50],
+            [
+                $ship->getCargo()->getResource(ResourceType::IRON_ORE),
+                $ship->getCargo()->getResource(ResourceType::COAL),
+                $target->getResourceAmount(ResourceType::IRON_ORE),
+                $port->getResourceAmount(ResourceType::COAL),
+                $target->getResourceAmount(ResourceType::COAL),
+            ],
+        );
+
+        $this->arrive($fleet);
+        $this->processor()->runTick();
+
+        self::assertSame(30, $target->getResourceAmount(ResourceType::IRON_ORE));
+        self::assertSame(0, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
+    }
+
+    /** Auf dem Rückweg umgeleitet: das Ziel der Etappe ist der Start der Route, nicht ihr Ziel. */
+    public function test_resuming_on_the_way_back_flies_to_the_source(): void
+    {
+        [$ship, $route, $target] = $this->waitingAtTarget();
+        $target->ensureResource(ResourceType::COAL)->setAmount(10);
+        $this->em->flush();
+        $this->processor()->runTick();
+        self::assertSame(TradeRouteLeg::GOING_TO_SOURCE, $route->getCurrentLeg());
+        $fleet = $ship->getFleet();
+        $this->arrive($fleet);
+        $this->fly($fleet, $this->places['own']);
+        $this->processor()->runTick();
+        self::assertSame(TradeRouteStatus::PAUSED, $route->getStatus());
+
+        $this->bus->dispatch(new ResumeRouteCommand($route->getId()));
+        $this->processor()->runTick();
+
+        self::assertSame($this->home, $fleet->getDestination());
+        self::assertSame(TradeRouteLeg::GOING_TO_SOURCE, $route->getCurrentLeg());
+        self::assertSame(10, $ship->getCargo()->getResource(ResourceType::COAL));
+
+        $this->arrive($fleet);
+        $this->processor()->runTick();
+
+        self::assertSame(10, $this->home->getResourceAmount(ResourceType::COAL));
+        self::assertSame(TradeRouteStatus::ACTIVE, $route->getStatus());
+    }
+
+    public function test_a_resumed_route_waits_for_missing_supplies_without_loss_and_then_flies(): void
+    {
+        [$ship, $route, $target, $fleet] = $this->pausedElsewhere('own');
+        $port = $this->places['own'];
+        $ship->setSupplies(0, 0, 0);
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $port->ensureResource($type)->setAmount(0);
+        }
+        $this->em->flush();
+
+        $this->bus->dispatch(new ResumeRouteCommand($route->getId()));
+        $this->processor()->runTick();
+        $this->processor()->runTick();
+
+        self::assertSame([TradeRouteStatus::ACTIVE, true], [$route->getStatus(), $route->isResendingFleet()]);
+        self::assertTrue($fleet->isDocked());
+        self::assertSame($port, $ship->getPlanet());
+        self::assertSame(30, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertInstanceOf(InsufficientShipSuppliesException::class, $this->processor()->waitingCause($route));
+
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $port->ensureResource($type)->setAmount(300);
+        }
+        $this->em->flush();
+        self::assertNull($this->processor()->waitingCause($route));
+        $this->processor()->runTick();
+
+        self::assertTrue($fleet->isInTransit());
+        self::assertSame($target, $fleet->getDestination());
+        self::assertSame([TradeRouteStatus::ACTIVE, false], [$route->getStatus(), $route->isResendingFleet()]);
+        self::assertSame(30, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
+    }
+
+    /** @return iterable<string, array{bool, class-string<\DomainException>, string}> */
+    public static function outOfReach(): iterable
+    {
+        yield 'kein Hyperantrieb' => [false, InterSystemTravelLockedException::class, 'Flüge in andere Systeme brauchen die Forschung'];
+        yield 'außer Sprungweite' => [true, JumpRangeExceededException::class, 'Das Ziel ist 10 Schritte entfernt'];
+    }
+
+    /** @param class-string<\DomainException> $refusal */
+    #[DataProvider('outOfReach')]
+    public function test_resuming_is_refused_in_german_when_the_leg_destination_is_out_of_reach(bool $ftl, string $refusal, string $text): void
+    {
+        [, $route] = $this->pausedElsewhere('own');
+        // Der Liegeplatz rückt in ein fernes System: von dort ist das Ziel nicht mehr erreichbar.
+        $far = new SolarSystem(SolarSystemId::generate(), 'Fern');
+        $this->system->placeAt(0, 0);
+        $far->placeAt(10, 0);
+        $far->addPlanet($this->places['own']);
+        $this->em->persist($far);
+        if ($ftl) {
+            $this->em->persist(PlayerResearch::generate($this->player, 'ftl_hyperdrive', 1));
+        }
+        $this->em->flush();
+        $before = $this->snapshot();
+
+        try {
+            $this->bus->dispatch(new ResumeRouteCommand($route->getId()));
+            self::fail('Fortsetzen muss abgelehnt werden');
+        } catch (\DomainException $e) {
+            self::assertInstanceOf($refusal, $e);
+            self::assertStringContainsString($text, self::getContainer()->get(RefusalText::class)->for($e));
+        }
+
+        $this->em->flush();
+        self::assertSame($before, $this->snapshot());
+        self::assertSame([TradeRouteStatus::PAUSED, false], [$route->getStatus(), $route->isResendingFleet()]);
+    }
+
+    /** @return iterable<string, array{bool}> Pause erst, wenn die Flotte am Ziel wartet (sonst noch im Flug dorthin) */
+    public static function onCourse(): iterable
+    {
+        yield 'im Flug zum Ziel' => [false];
+        yield 'liegt am Ziel' => [true];
+    }
+
+    #[DataProvider('onCourse')]
+    public function test_resuming_a_fleet_on_course_does_not_resend_it(bool $arrived): void
+    {
+        if ($arrived) {
+            [$ship, $route] = $this->waitingAtTarget();
+        } else {
+            $ship = $this->ship();
+            $route = $this->route($ship);
+            $this->processor()->runTick();
+            self::assertTrue($ship->getFleet()->isInTransit());
+        }
+        $this->bus->dispatch(new PauseRouteCommand($route->getId()));
+
+        $this->bus->dispatch(new ResumeRouteCommand($route->getId()));
+
+        self::assertSame([TradeRouteStatus::ACTIVE, false], [$route->getStatus(), $route->isResendingFleet()]);
+    }
+
+    /** @return array{Ship, TradeRoute, Planet, Fleet} Die wartende Route ist pausiert, die Flotte liegt mit 30 Erz an `$place` */
+    private function pausedElsewhere(string $place): array
+    {
+        [$ship, $route, $target] = $this->waitingAtTarget();
+        $fleet = $ship->getFleet();
+        $this->fly($fleet, $this->places[$place]);
+        $this->processor()->runTick();
+        self::assertSame(TradeRouteStatus::PAUSED, $route->getStatus());
+
+        return [$ship, $route, $target, $fleet];
+    }
+
+    private function processor(): TradeRouteProcessor
+    {
+        return self::getContainer()->get(TradeRouteProcessor::class);
     }
 
     /**

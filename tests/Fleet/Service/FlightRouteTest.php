@@ -44,6 +44,8 @@ use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tick\Service\TimeAdvanceService;
 use App\Trade\Command\CreateFixedRouteCommand;
+use App\Trade\Command\PauseRouteCommand;
+use App\Trade\Command\ResumeRouteCommand;
 use App\Trade\Service\TradeRouteProcessor;
 use App\Trade\ValueObject\TradeRouteLeg;
 use App\Trade\ValueObject\TradeRouteStatus;
@@ -614,6 +616,83 @@ final class FlightRouteTest extends IntegrationTestCase
         $processor->runTick();
         self::assertSame(TradeRouteStatus::ACTIVE, $route->getStatus());
         self::assertNotSame(TradeRouteLeg::GOING_TO_TARGET, $route->getCurrentLeg());
+    }
+
+    /** @return iterable<string, array{int, bool}> Sekunden bis zum Abbruch, Fortsetzen noch während des abgebrochenen Flugs */
+    public static function resumeAfterAbort(): iterable
+    {
+        yield 'umgekehrt, noch unterwegs' => [1350, true];
+        yield 'bis zum Stopp, noch unterwegs' => [8000, true];
+        yield 'umgekehrt und gelandet' => [1350, false];
+        yield 'am Stopp gelandet' => [8000, false];
+    }
+
+    /** T-312 */
+    #[DataProvider('resumeAfterAbort')]
+    public function test_a_resumed_trade_route_reaches_its_target_after_an_aborted_flight(int $after, bool $inFlight): void
+    {
+        $a = $this->planet(2, $this->player);
+        $target = $this->planet(4, $this->player);
+        $this->supply($a);
+        $this->supply($target);
+        $this->set($target, ResourceType::COAL, 0);
+        $ship = $this->ship(ShipType::TRANSPORT_LARGE);
+        $route = $this->bus->dispatch(new CreateFixedRouteCommand(
+            $this->player->getId(), $ship->getId(), $this->home->getId(), $target->getId(), ResourceType::COAL, 10,
+        ));
+        $processor = self::getContainer()->get(TradeRouteProcessor::class);
+        $processor->runTick();
+        $fleet = $ship->getFleet();
+        self::assertSame($a, $fleet->getTargetPlanet());
+        $this->clock->advanceSeconds($after);
+        $this->abort($fleet);
+        $end = $fleet->getTargetPlanet();
+        if ($inFlight) {
+            // Sonst pausiert die Route erst nach der Landung.
+            $this->bus->dispatch(new PauseRouteCommand($route->getId()));
+        } else {
+            $this->arriveLeg($fleet);
+            $processor->runTick();
+            self::assertSame(TradeRouteStatus::PAUSED, $route->getStatus());
+        }
+
+        $this->bus->dispatch(new ResumeRouteCommand($route->getId()));
+
+        if ($inFlight) {
+            $processor->runTick();
+            self::assertSame([TradeRouteStatus::ACTIVE, true], [$route->getStatus(), $route->isResendingFleet()]);
+            self::assertSame($end, $fleet->getDestination());
+            $this->arriveLeg($fleet);
+        }
+        $processor->runTick();
+
+        self::assertTrue($fleet->isInTransit());
+        self::assertSame($target, $fleet->getDestination());
+        self::assertSame(
+            [TradeRouteStatus::ACTIVE, TradeRouteLeg::GOING_TO_TARGET, false],
+            [$route->getStatus(), $route->getCurrentLeg(), $route->isResendingFleet()],
+        );
+        // Die Fracht ist noch an Bord und wurde nicht ein zweites Mal geladen.
+        self::assertSame(
+            [10, 90, 0],
+            [$ship->getCargo()->getResource(ResourceType::COAL), $this->home->getResourceAmount(ResourceType::COAL), $target->getResourceAmount(ResourceType::COAL)],
+        );
+
+        while ($fleet->isInTransit() && $ship->getPlanet() !== $target) {
+            $this->arriveLeg($fleet);
+        }
+        $processor->runTick();
+
+        // T-331: Ohne Raumhafen kommen von 10 nur 8 an.
+        self::assertSame([0, 8], [$ship->getCargo()->getResource(ResourceType::COAL), $target->getResourceAmount(ResourceType::COAL)]);
+    }
+
+    /** T-312: Wie bei jeder neuen Spalte: ein vorhandener Spielstand der Demo wird nachgerüstet, nicht verworfen. */
+    public function test_a_save_without_the_resend_column_still_loads(): void
+    {
+        $this->em->getConnection()->executeStatement('ALTER TABLE trade_routes DROP COLUMN resend_fleet');
+
+        self::assertNotNull(self::getContainer()->get(DemoSession::class)->findPlayer());
     }
 
     public function test_a_save_without_the_route_columns_is_upgraded_and_its_flight_still_arrives(): void
