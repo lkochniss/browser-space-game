@@ -82,6 +82,7 @@ use App\Ship\Command\LoadCargoCommand;
 use App\Ship\Command\StartSalvageCommand;
 use App\Ship\Command\StopSalvageCommand;
 use App\Ship\Command\UnloadCargoCommand;
+use App\Ship\Exception\LoadNotAtOwnStockException;
 use App\Ship\Exception\UnloadNotAtOwnPlanetException;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\Service\ShipCostConfig;
@@ -288,7 +289,7 @@ class InteractiveDemoCommand extends Command
             } catch (Throwable $e) {
                 $error = implode(' ', [$e->getMessage(), ...$this->storageHints($e)]);
                 // T-335: Diese Ablehnungen stehen auch hier auf Deutsch, das Log behält die Meldung mit der ID.
-                $message = [sprintf('Error: %s', $e instanceof FleetNotAtOwnPlanetException || $e instanceof UnloadNotAtOwnPlanetException
+                $message = [sprintf('Error: %s', $e instanceof FleetNotAtOwnPlanetException || $e instanceof UnloadNotAtOwnPlanetException || $e instanceof LoadNotAtOwnStockException
                     ? $this->refusals->for($e)
                     : $error)];
                 $origin = $this->unexpectedOrigin($e);

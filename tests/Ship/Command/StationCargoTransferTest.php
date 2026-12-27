@@ -174,6 +174,8 @@ final class StationCargoTransferTest extends IntegrationTestCase
             populationAssigned: 0,
             cargoVolumeCapacity: 1000,
         );
+        // T-291: Der Heimatplanet macht das Schiff zu dem des Spielers.
+        $ship->setPlanet($planet);
         $ship->setStation($station);
         if ($shipIronBar > 0) {
             $ship->loadResourceCargo(ResourceType::IRON_BAR, $shipIronBar);

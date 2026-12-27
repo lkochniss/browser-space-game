@@ -277,6 +277,7 @@ final class RefusalTextTest extends IntegrationTestCase
             [new Ship\ShipNotReadyException($shipId), "$name ist noch im Bau."],
             [new Ship\ShipNotDockedException($shipId), "$name liegt an keinem Planeten."],
             [new Ship\SpaceportRequiredException(ResourceType::IRON_BAR), 'Eisenbarren bleibt an Bord: Ohne fertigen Raumhafen lassen sich hier nur Wasser, Nahrung, Sauerstoff, Erze, Kohle und andere geförderte Rohstoffe entladen.'],
+            [new Ship\LoadNotAtOwnStockException($shipId), "$name liegt an keinem deiner Planeten und an keiner deiner Raumstationen. Laden geht nur dort."],
             [new Ship\UnloadNotAtOwnPlanetException($shipId), "$name liegt auf keinem deiner Planeten. Entladen geht nur dort."],
             [new Fleet\EmptyFleetException(), 'Wähle mindestens ein Schiff für die Flotte.'],
             [new Fleet\InvalidFleetCompositionException('x', FleetRefusal::PLAYER_NOT_FOUND), 'Diesen Spieler gibt es nicht.'],

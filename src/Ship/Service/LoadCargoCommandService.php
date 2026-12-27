@@ -10,6 +10,7 @@ use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Exception\InsufficientPopulationException;
 use App\Ship\Exception\InsufficientResourcesException;
+use App\Ship\Exception\LoadNotAtOwnStockException;
 use App\Ship\Exception\ShipCargoOverflowException;
 use App\Ship\Exception\ShipNotDockedException;
 use App\Ship\Exception\ShipNotFoundException;
@@ -23,6 +24,8 @@ use Doctrine\ORM\EntityManagerInterface;
  * T-015 / T-178 Cargo-Load.
  *
  * Lädt Resources + Pop vom dockedAt-Planet ODER Station ins Schiff.
+ *
+ * T-291: Planet oder Station müssen dem Besitzer des Schiffs gehören.
  *
  * Seit T-178 (volume-based): Jedes Schiff kann laden (kein Transport-Filter).
  * Volume-Cap-Check via `Ship::cargoVolumeCapacity` + `ResourceVolumeConfig`.
@@ -56,6 +59,11 @@ readonly class LoadCargoCommandService
         $station = $ship->getStation();
         if ($planet === null && $station === null) {
             throw new ShipNotDockedException($shipId);
+        }
+        $owner = $ship->getOwner() ?? $planet?->getPlayer();
+        $sourceOwner = $station !== null ? $station->getOwner() : $planet->getPlayer();
+        if ($owner === null || $sourceOwner?->getId()->equals($owner->getId()) !== true) {
+            throw new LoadNotAtOwnStockException($shipId);
         }
 
         $requestedVolume = $this->calculateVolume($resources, $popCount);

@@ -197,6 +197,10 @@ readonly class RefusalText
             $e instanceof Ship\ShipNotFoundException => 'Dieses Schiff gibt es nicht.',
             $e instanceof Ship\ShipNotReadyException => sprintf('%s ist noch im Bau.', $this->shipName($e->shipId)),
             $e instanceof Ship\ShipNotDockedException => sprintf('%s liegt an keinem Planeten.', $this->shipName($e->shipId)),
+            $e instanceof Ship\LoadNotAtOwnStockException => sprintf(
+                '%s liegt an keinem deiner Planeten und an keiner deiner Raumstationen. Laden geht nur dort.',
+                $this->shipName($e->shipId),
+            ),
             $e instanceof Ship\UnloadNotAtOwnPlanetException => sprintf('%s liegt auf keinem deiner Planeten. Entladen geht nur dort.', $this->shipName($e->shipId)),
             $e instanceof Ship\SpaceportRequiredException => sprintf(
                 '%s bleibt an Bord: Ohne fertigen %s lassen sich hier nur Wasser, Nahrung, Sauerstoff, Erze, Kohle und andere geförderte Rohstoffe entladen.',

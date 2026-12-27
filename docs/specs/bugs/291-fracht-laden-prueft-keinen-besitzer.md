@@ -74,6 +74,12 @@ Schiff an freiem und an fremdem Planeten mit Bestand
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-27 · dev · pitfall · RefusalTextTest verlangt fuer jede neue Domain-Exception Text und Fall; Schiffe nur mit setStation() haben keinen Besitzer.
+- 2026-12-27 · dev · gap · Commands tragen keinen handelnden Spieler (Bau, Upgrade, Laden); fuer Mehrspieler eigenes Ticket.
+- 2026-12-27 · dev · fit · right: ein Guard plus Meldung
+
 ## Progress Log
 
 - 2026-12-24 18:21 · created as Draft

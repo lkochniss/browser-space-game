@@ -373,3 +373,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 337 | opus | tester | fit | fleet | right: Fixtures brauchten Rechnung |
 | 2026-12-27 | 337 | opus | doc | fit | fleet | right: Wartepfad falsch gelesen, korrigiert |
 | 2026-12-27 | 337 | opus | qa | fit | fleet | right: Wartepfade und Grenzfaelle geprueft |
+| 2026-12-27 | 291 | sonnet | dev | pitfall | - | RefusalTextTest verlangt fuer jede neue Domain-Exception Text und Fall; Schiffe nur mit setStation() haben keinen Besitzer. |
+| 2026-12-27 | 291 | sonnet | dev | gap | - | Commands tragen keinen handelnden Spieler (Bau, Upgrade, Laden); fuer Mehrspieler eigenes Ticket. |
+| 2026-12-27 | 291 | sonnet | dev | fit | - | right: ein Guard plus Meldung |
