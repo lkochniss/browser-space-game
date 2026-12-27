@@ -77,7 +77,7 @@ Graceful stops (kein State-Change, kein Throw):
   am Ziel, und lädt in jedem Tick nach, sobald Platz ist. Erst wenn die Hinfracht ganz abgeladen ist, zählt der Trip, die Route fährt
   zurück bzw. die Einzelfahrt endet. Ohne Raumhafen geht eine Teilmenge nur in ganzen Fünfern ab (`CargoLanding::wholeLots()`,
   4 kommen an): häppchenweises Nachladen verliert so nicht mehr als die 20 % aus T-331. Gilt nur für das Ziel: passt die Rückfracht an der Quelle nicht, läuft die Route weiter
-  und der Rest bleibt an Bord. Ausnahme (T-341): Wird am Ziel ein anderer Versorger der Route knapp, der an der Quelle liegt, fährt sie
+  und der Rest bleibt an Bord. Ausnahme (T-341): Wird am Ziel ein anderer Versorger der Route knapp, von dem die nächste Fahrt etwas brächte, fährt sie
   mit dem Rest zurück und holt ihn (`TradeRouteLoadPlanner::isTargetShort()`), was zu viel ist, lädt sie dort ab. Solange die Route an der Quelle liegt, versucht sie jeden Tick, ihn abzuladen (T-290)
 - Laden füllt bis zur geplanten Menge auf, was schon an Bord ist, zählt mit (T-290): Reste wachsen nicht von Fahrt zu Fahrt
 - Raumhafen (T-331): Das Ziel nimmt die Fracht nicht an (kein Raumhafen, Rohstoff landet nicht), Route wartet am Start, ohne zu laden
@@ -103,6 +103,9 @@ Graceful stops (kein State-Change, kein Throw):
 
 Passt nicht alles in den Laderaum: zuerst Wasser, Nahrung und Sauerstoff, dann Listenreihenfolge. Reicht er nicht einmal für die Versorger,
 teilen sie ihn im Verhältnis ihrer Mengen. Ohne Raumhafen am Ziel gehen nur ganze Fünfer mit (`CargoLanding::wholeLots()`).
+
+Fracht der Route, die an der Quelle nicht von Bord kann (Lager voll, kein Raumhafen) und am Ziel nicht gebraucht wird, belegt den Laderaum
+(`RouteLoad::$stuck`). Geladen wird nur in den Rest. Bleibt nichts Nützliches, startet die Route nicht und nennt `HOLD_FULL`.
 
 **Start** (`isWorthTheTrip()`), eins davon genügt:
 
@@ -131,9 +134,9 @@ weiter. Den Satz liefert `RefusalText::forWaitingRoute()`.
 | `FLEET_AWAY` | Route in AT_SOURCE, die Flotte liegt woanders. Sie wartet, bis der Spieler sie zurückschickt |
 | `FLEET_UNDERWAY` | Die Flotte ist auf einem anderen Flug |
 | `SUPPLIES` | Vorrat für den Flug fehlt, auch an einem Zwischenstopp |
-| `NOTHING_TO_LOAD` | Keine Ware lieferbar, je Ware ein `RouteGoodBlocker` (Zielmenge erreicht, Lager voll, Raumhafen fehlt, Quelle leer) |
+| `NOTHING_TO_LOAD` | Keine Ware lieferbar, je Ware ein `RouteGoodBlocker` (Zielmenge erreicht, Lager voll, Raumhafen fehlt, Quelle leer, ohne Raumhafen weniger als ein Los von 5) |
 | `TOO_LITTLE` | Weniger als die Startgrenze |
-| `HOLD_FULL` | Andere Fracht belegt den Laderaum |
+| `HOLD_FULL` | Fracht belegt den Laderaum: fremde oder eigene, die nicht von Bord kann (dann mit Ware und Menge) |
 | `UNLOAD_STORAGE_FULL`, `UNLOAD_NEEDS_SPACEPORT` | Das Schiff wartet mit Fracht an Bord |
 
 ## Pausengründe (T-290)

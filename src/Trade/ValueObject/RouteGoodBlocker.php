@@ -10,6 +10,8 @@ enum RouteGoodBlocker
     case TARGET_FILLED;
     case TARGET_STORAGE_FULL;
     case NEEDS_SPACEPORT;
+    /** Ohne Raumhafen am Ziel landen nur ganze Fünfer, so viel ist nicht zu liefern. */
+    case LESS_THAN_A_LOT;
     /** An der Quelle liegt nicht mehr als Mindestbestand und Tankbedarf. */
     case SOURCE_EMPTY;
 }

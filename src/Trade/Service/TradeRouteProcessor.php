@@ -213,7 +213,7 @@ readonly class TradeRouteProcessor
             $this->aboard($ship, $route->getOutboundGoods()),
             static fn (ResourceType $type): bool => $target->getUnloadableQuantity($type, $ship->getCargo()->getResource($type), $now) <= 0,
         ));
-        if ($stuck !== [] && ($route->isSingleTrip() || !$this->planner->isTargetShort($route))) {
+        if ($stuck !== [] && ($route->isSingleTrip() || !$this->planner->isTargetShort($route, $now))) {
             return self::cannotUnload(TradeRouteWaitReason::UNLOAD_NEEDS_SPACEPORT, $this->refused($target, $ship, $route->getOutboundGoods(), $now))
                 ?? self::cannotUnload(TradeRouteWaitReason::UNLOAD_STORAGE_FULL, $stuck);
         }
@@ -283,16 +283,21 @@ readonly class TradeRouteProcessor
                 }
                 $this->unloadLeftReturnCargo($route, $ship, $now);
                 // Erst die billige Prüfung: geplant wird nur ein Flug, der sich lohnen kann.
-                $load = $this->planner->plan($route, true, $now, $this->departures->lastTankDemands($fleet, $route->getTargetPlanet()));
+                $tank = $this->departures->lastTankDemands($fleet, $route->getTargetPlanet());
+                $load = $this->planner->plan($route, true, $now, $tank);
+                if ($this->aboard($ship, $route->getOutboundGoods()) !== []) {
+                    $this->unloadSurplus($route, $load, $now);
+                    // Was jetzt noch an Bord ist, bleibt: nur der übrige Laderaum zählt.
+                    $load = $this->planner->plan($route, true, $now, $tank, canUnload: false);
+                }
                 if (!$this->planner->isWorthTheTrip($route, $load, $now)) {
                     return;
                 }
-                $this->unloadSurplus($route, $load, $now);
                 $flight = $this->departures->prepare($fleet, $route->getTargetPlanet(), $now);
                 if ($flight === null) {
                     return;
                 }
-                $load = $this->planner->plan($route, true, $now, $this->departures->tankDemands($flight));
+                $load = $this->planner->plan($route, true, $now, $this->departures->tankDemands($flight), canUnload: false);
                 if (!$this->planner->isWorthTheTrip($route, $load, $now)) {
                     return;
                 }
@@ -323,7 +328,7 @@ readonly class TradeRouteProcessor
                 $this->unloadGoods($route->getTargetPlanet(), $ship, $route->getOutboundGoods(), $now);
                 // T-240: Kein Platz oder kein Raumhafen → die Route wartet mit dem Rest an Bord, die Fahrt ist noch nicht vollendet.
                 // T-341: Außer am Ziel wird ein anderer Versorger knapp: dann fährt sie mit dem Rest zurück und holt ihn.
-                if ($this->aboard($ship, $route->getOutboundGoods()) !== [] && ($route->isSingleTrip() || !$this->planner->isTargetShort($route))) {
+                if ($this->aboard($ship, $route->getOutboundGoods()) !== [] && ($route->isSingleTrip() || !$this->planner->isTargetShort($route, $now))) {
                     return;
                 }
                 $route->recordOutboundDelivery($now);

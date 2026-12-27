@@ -91,6 +91,8 @@ Zwei eigene Planeten mit Raumhafen, ein Transportschiff; ein Altstand mit fester
 - 2026-12-27 · dev · fit · hard: Flugplanung, Altstaende, Zeitbudget
 - 2026-12-27 · qa · pitfall · TradeRouteLoadPlanner::hold() rechnet Restfracht als frei; load() klemmt still auf 0: immer 'Rest an Bord + Quelle voll' testen.
 - 2026-12-27 · qa · fit · hard: Planer/Prozessor/Cache
+- 2026-12-27 · dev · aha · Lademenge: planen, entladen, mit canUnload=false neu planen; freier Laderaum zieht ab, was wirklich nicht entladbar ist.
+- 2026-12-27 · dev · fit · hard: Laden, Entladen, Lagergrenzen
 
 ## Progress Log
 

@@ -115,7 +115,7 @@ readonly class RefusalText
                 (int) Rounding::ceil($wait->load?->minimum ?? 0.0),
                 $this->blockedGoods($wait->load),
             ),
-            TradeRouteWaitReason::HOLD_FULL => 'Der Laderaum ist mit anderer Fracht belegt. Entlade sie auf der Seite Schiffe.',
+            TradeRouteWaitReason::HOLD_FULL => $this->fullHold($wait->load),
             TradeRouteWaitReason::UNLOAD_STORAGE_FULL => sprintf('Kein Platz im Lager für %s. Das Schiff wartet mit dem Rest an Bord.', $resources),
             TradeRouteWaitReason::UNLOAD_NEEDS_SPACEPORT => sprintf(
                 'Ohne fertigen %s lässt sich hier nicht entladen: %s. Das Schiff wartet mit der Fracht an Bord.',
@@ -123,6 +123,21 @@ readonly class RefusalText
                 $resources,
             ),
         };
+    }
+
+    private function fullHold(?RouteLoad $load): string
+    {
+        $stuck = [];
+        foreach ($load->stuck ?? [] as $resource => $amount) {
+            $stuck[] = sprintf('%d %s', $amount, self::resourceName($resource));
+        }
+
+        return $stuck === []
+            ? 'Der Laderaum ist mit anderer Fracht belegt. Entlade sie auf der Seite Schiffe.'
+            : sprintf(
+                'Fracht an Bord blockiert den Laderaum: %s. Am Ziel ist dafür kein Bedarf oder kein Platz, und am Start lässt sie sich nicht entladen, weil das Lager voll ist oder ein Raumhafen fehlt. Schaff dort Platz, dann geht es weiter.',
+                implode(', ', $stuck),
+            );
     }
 
     private function blockedGoods(?RouteLoad $load): string
@@ -133,6 +148,7 @@ readonly class RefusalText
                 RouteGoodBlocker::TARGET_FILLED => 'Zielmenge erreicht',
                 RouteGoodBlocker::TARGET_STORAGE_FULL => 'kein Platz im Lager am Ziel',
                 RouteGoodBlocker::NEEDS_SPACEPORT => sprintf('am Ziel fehlt ein fertiger %s', BuildingType::SPACEPORT->getLabel()),
+                RouteGoodBlocker::LESS_THAN_A_LOT => 'es sind weniger als 5 Stück zu liefern, und ohne fertigen Raumhafen am Ziel landen nur ganze Fünfer',
                 RouteGoodBlocker::SOURCE_EMPTY => 'am Start liegt nicht mehr als der Mindestbestand und der Vorrat für den Flug',
             });
         }

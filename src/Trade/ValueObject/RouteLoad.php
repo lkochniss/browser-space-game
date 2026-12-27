@@ -14,6 +14,7 @@ final readonly class RouteLoad
      * @param float                           $minimum  m³, ab denen die Route startet
      * @param bool                            $isUrgent am Ziel ist ein Versorger knapp, und von ihm ist etwas lieferbar
      * @param float                           $hold     m³ Laderaum, die diese Richtung nutzen kann
+     * @param array<string, int>              $stuck    ResourceType-Wert => Menge an Bord, die nicht gebraucht wird und nicht von Bord kann
      */
     public function __construct(
         public array $amounts,
@@ -22,6 +23,7 @@ final readonly class RouteLoad
         public float $minimum,
         public bool $isUrgent,
         public float $hold,
+        public array $stuck = [],
     ) {
     }
 

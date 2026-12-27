@@ -240,6 +240,174 @@ final class TradeRouteFillTest extends IntegrationTestCase
         self::assertSame(3, $this->colony()->getResourceAmount(ResourceType::CHIP));
     }
 
+    // --- Fracht, die nicht von Bord kann ------------------------------------
+
+    /** QA-Fund: Eisenbarren, die nirgends mehr ins Lager passen, hielten den Laderaum besetzt, und das Schiff pendelte leer. */
+    public function test_stuck_cargo_never_shuttles_and_the_route_says_why(): void
+    {
+        $this->stock($this->home(), ResourceType::IRON_BAR, 500);
+        $colony = $this->colony();
+        $colony->getPopulation()->grow(20);
+        $this->stock($colony, ResourceType::WATER, 1000);
+        $route = $this->route([new RouteGood(ResourceType::IRON_BAR, 5000, 0), new RouteGood(ResourceType::WATER, 300, 0)]);
+        $this->advance();
+        self::assertSame(133, $this->aboard($route, ResourceType::IRON_BAR));
+
+        $this->fill($this->home(), ResourceType::IRON_BAR);
+        $this->fill($this->colony(), ResourceType::IRON_BAR);
+        $this->stock($this->colony(), ResourceType::WATER, 10);
+        $this->stock($this->colony(), ResourceType::FOOD, 1500);
+        $this->advance(6);
+        $trips = $this->reload($route)->getTripCounter();
+        $this->advance(10);
+
+        self::assertSame($trips, $this->reload($route)->getTripCounter(), 'keine Leerfahrten');
+        $wait = $this->waiting($route);
+        self::assertNotNull($wait);
+        self::assertStringContainsString('Eisenbarren', self::getContainer()->get(RefusalText::class)->forWaitingRoute($wait));
+
+        // Sobald daheim Platz ist, lädt es ab und holt das Wasser.
+        $this->stock($this->home(), ResourceType::IRON_BAR, 0);
+        $this->stock($this->home(), ResourceType::WATER, 1000);
+        $this->advance(4);
+        self::assertGreaterThan(50, $this->colony()->getResourceAmount(ResourceType::WATER));
+    }
+
+    /** Dasselbe an der Quelle: dort liegt das Schiff schon mit den Barren. */
+    public function test_a_hold_blocked_at_the_source_waits_there(): void
+    {
+        $this->colony()->getPopulation()->grow(20);
+        $this->stock($this->colony(), ResourceType::WATER, 0);
+        $ship = $this->ship();
+        $ship->getCargo()->loadResource(ResourceType::IRON_BAR, 133);
+        $this->fill($this->home(), ResourceType::IRON_BAR);
+        $this->fill($this->colony(), ResourceType::IRON_BAR);
+        $route = $this->route([new RouteGood(ResourceType::IRON_BAR, 5000, 0), new RouteGood(ResourceType::WATER, 300, 0)], ship: $ship);
+
+        $this->advance(3);
+
+        self::assertSame([TradeRouteLeg::AT_SOURCE, 0], [$this->reload($route)->getCurrentLeg(), $this->reload($route)->getTripCounter()]);
+        $wait = $this->waiting($route);
+        self::assertSame(TradeRouteWaitReason::HOLD_FULL, $wait?->reason);
+        self::assertStringContainsString('133 Eisenbarren', self::getContainer()->get(RefusalText::class)->forWaitingRoute($wait));
+    }
+
+    /** Teilweise blockiert: der freie Rest fährt mit dem Knappen. */
+    public function test_the_free_rest_of_a_blocked_hold_is_used(): void
+    {
+        $this->colony()->getPopulation()->grow(20);
+        $this->stock($this->colony(), ResourceType::WATER, 0);
+        $ship = $this->ship();
+        $ship->getCargo()->loadResource(ResourceType::IRON_BAR, 100);
+        $this->fill($this->home(), ResourceType::IRON_BAR);
+        $this->fill($this->colony(), ResourceType::IRON_BAR);
+        $route = $this->route([new RouteGood(ResourceType::IRON_BAR, 5000, 0), new RouteGood(ResourceType::WATER, 300, 0)], ship: $ship);
+
+        $this->advance();
+
+        self::assertSame(TradeRouteLeg::GOING_TO_TARGET, $this->reload($route)->getCurrentLeg());
+        self::assertSame([100, 50], [$this->aboard($route, ResourceType::IRON_BAR), $this->aboard($route, ResourceType::WATER)]);
+    }
+
+    public function test_surplus_is_unloaded_at_the_source_before_departure(): void
+    {
+        $this->stock($this->colony(), ResourceType::WATER, 0);
+        $this->stock($this->colony(), ResourceType::IRON_BAR, 90);
+        $ship = $this->ship();
+        $ship->getCargo()->loadResource(ResourceType::IRON_BAR, 133);
+        $this->em->flush();
+        $route = $this->route([new RouteGood(ResourceType::IRON_BAR, 100, 0), new RouteGood(ResourceType::WATER, 150, 0)], ship: $ship);
+
+        $this->advance();
+
+        self::assertSame([10, 150], [$this->aboard($route, ResourceType::IRON_BAR), $this->aboard($route, ResourceType::WATER)]);
+        self::assertSame(123, $this->home()->getResourceAmount(ResourceType::IRON_BAR));
+    }
+
+    public function test_foreign_cargo_fills_the_hold(): void
+    {
+        $this->stock($this->home(), ResourceType::IRON_BAR, 500);
+        $ship = $this->ship();
+        $ship->getCargo()->loadResource(ResourceType::WATER, 190);
+        $this->em->flush();
+        $route = $this->route([new RouteGood(ResourceType::IRON_BAR, 500, 0)], ship: $ship);
+
+        $this->advance();
+
+        self::assertSame(TradeRouteLeg::AT_SOURCE, $this->reload($route)->getCurrentLeg());
+        $wait = $this->waiting($route);
+        self::assertSame(TradeRouteWaitReason::HOLD_FULL, $wait?->reason);
+        self::assertStringContainsString('Entlade sie auf der Seite Schiffe', self::getContainer()->get(RefusalText::class)->forWaitingRoute($wait));
+    }
+
+    public function test_a_full_storage_on_arrival_is_the_reason_at_the_target(): void
+    {
+        $this->stock($this->home(), ResourceType::IRON_BAR, 500);
+        $route = $this->route([new RouteGood(ResourceType::IRON_BAR, 500, 0)]);
+        $this->advance();
+        $this->fill($this->colony(), ResourceType::IRON_BAR);
+
+        $this->advance(2);
+
+        self::assertSame(TradeRouteLeg::AT_TARGET, $this->reload($route)->getCurrentLeg());
+        self::assertEquals([TradeRouteWaitReason::UNLOAD_STORAGE_FULL, [ResourceType::IRON_BAR]], [$this->waiting($route)?->reason, $this->waiting($route)?->resources]);
+    }
+
+    public function test_a_lost_spaceport_is_the_reason_at_the_target(): void
+    {
+        $this->stock($this->home(), ResourceType::IRON_BAR, 500);
+        $route = $this->route([new RouteGood(ResourceType::IRON_BAR, 500, 0)]);
+        $this->advance();
+        foreach ($this->colony()->getBuildings()->toArray() as $building) {
+            if ($building->getType() === BuildingType::SPACEPORT) {
+                $this->em->getConnection()->executeStatement("DELETE FROM buildings WHERE type = 'spaceport' AND planet_id = (SELECT target_planet_id FROM trade_routes)");
+            }
+        }
+        $this->em->clear();
+
+        $this->advance(2);
+
+        self::assertEquals([TradeRouteWaitReason::UNLOAD_NEEDS_SPACEPORT, [ResourceType::IRON_BAR]], [$this->waiting($route)?->reason, $this->waiting($route)?->resources]);
+    }
+
+    /** Die Hinfracht ist geliefert, am Ziel wartet Rückfracht. */
+    public function test_return_cargo_alone_starts_a_trip(): void
+    {
+        $this->stock($this->colony(), ResourceType::IRON_BAR, 100);
+        $this->stock($this->colony(), ResourceType::COAL, 100);
+        $route = $this->route([new RouteGood(ResourceType::IRON_BAR, 100, 0)], [new RouteGood(ResourceType::COAL, 60, 0)]);
+
+        $this->advance(3);
+
+        self::assertSame(60, $this->home()->getResourceAmount(ResourceType::COAL));
+        // Beide Seiten versorgt: jetzt wartet sie.
+        self::assertSame(TradeRouteLeg::AT_SOURCE, $this->reload($route)->getCurrentLeg());
+    }
+
+    #[DataProvider('smallTargets')]
+    public function test_a_target_below_one_lot_without_a_spaceport_names_the_real_reason(int $target, int $landed): void
+    {
+        $bare = $this->addPlanet();
+        $this->stock($this->home(), ResourceType::IRON_ORE, 100);
+        $route = $this->route([new RouteGood(ResourceType::IRON_ORE, $target, 0)], target: $bare);
+
+        $this->advance(3);
+
+        self::assertSame($landed, $this->em->find(Planet::class, $bare->getId())->getResourceAmount(ResourceType::IRON_ORE));
+        $wait = $this->waiting($route);
+        self::assertSame(TradeRouteWaitReason::NOTHING_TO_LOAD, $wait?->reason);
+        self::assertStringContainsString('ganze Fünfer', self::getContainer()->get(RefusalText::class)->forWaitingRoute($wait));
+    }
+
+    /** @return iterable<string, array{int, int}> */
+    public static function smallTargets(): iterable
+    {
+        yield 'eins' => [1, 0];
+        yield 'vier' => [4, 0];
+        // Ein Los kommt an, danach fehlt nur noch eins.
+        yield 'fünf' => [5, 4];
+    }
+
     // --- Wartegründe -------------------------------------------------------
 
     public function test_a_route_whose_fleet_was_sent_away_says_where_it_must_go(): void
@@ -440,6 +608,11 @@ final class TradeRouteFillTest extends IntegrationTestCase
     {
         $planet->ensureResource($type)->setAmount($amount);
         $this->em->flush();
+    }
+
+    private function fill(Planet $planet, ResourceType $type): void
+    {
+        $this->stock($planet, $type, $planet->getResourceAmount($type) + $planet->maxAddableQuantity($type, PHP_INT_MAX, $this->clock->now()));
     }
 
     private function waiting(TradeRoute $route): ?TradeRouteWait

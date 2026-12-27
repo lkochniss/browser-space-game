@@ -464,3 +464,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 341 | opus | dev | fit | Trade | hard: Flugplanung, Altstaende, Zeitbudget |
 | 2026-12-27 | 341 | opus | qa | pitfall | Trade | TradeRouteLoadPlanner::hold() rechnet Restfracht als frei; load() klemmt still auf 0: immer 'Rest an Bord + Quelle voll' testen. |
 | 2026-12-27 | 341 | opus | qa | fit | Trade | hard: Planer/Prozessor/Cache |
+| 2026-12-27 | 341 | opus | dev | aha | Trade | Lademenge: planen, entladen, mit canUnload=false neu planen; freier Laderaum zieht ab, was wirklich nicht entladbar ist. |
+| 2026-12-27 | 341 | opus | dev | fit | Trade | hard: Laden, Entladen, Lagergrenzen |

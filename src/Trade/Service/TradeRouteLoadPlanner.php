@@ -49,14 +49,16 @@ readonly class TradeRouteLoadPlanner
         return $outbound->isWorthTheTrip() || $this->plan($route, false, $now)->isWorthTheTrip();
     }
 
-    /** Ein Versorger der Hinfracht ist am Ziel knapp, und an der Quelle liegt etwas davon. */
-    public function isTargetShort(TradeRoute $route): bool
+    /**
+     * Ein Versorger der Hinfracht ist am Ziel knapp, und die nächste Fahrt brächte etwas davon. Belegt Fracht, die auch an der Quelle
+     * nicht von Bord kann, den Laderaum, brächte sie nichts: dann lohnt der Heimweg nicht.
+     */
+    public function isTargetShort(TradeRoute $route, DateTimeImmutable $now): bool
     {
-        foreach ($route->getOutboundGoods() as $good) {
-            if ($this->isShort($route->getTargetPlanet(), $good->resource)
-                && $route->getSourcePlanet()->getResourceAmount($good->resource) > $good->reserve
-                && $route->getBoundShip()->getCargo()->getResource($good->resource) === 0
-            ) {
+        $cargo = $route->getBoundShip()->getCargo();
+        foreach (array_keys($this->plan($route, true, $now)->amounts) as $value) {
+            $type = ResourceType::from($value);
+            if ($cargo->getResource($type) === 0 && self::isSupply($type) && $this->isShort($route->getTargetPlanet(), $type)) {
                 return true;
             }
         }
@@ -67,8 +69,9 @@ readonly class TradeRouteLoadPlanner
     /**
      * @param bool               $outbound Hinfracht, sonst Rückfracht
      * @param array<string, int> $forTank  ResourceType-Wert => Menge, die der Tank noch vom Startplaneten braucht. Er geht vor
+     * @param bool               $canUnload FALSE: was an der Quelle von Bord kann, ist schon abgeladen, der Rest bleibt
      */
-    public function plan(TradeRoute $route, bool $outbound, DateTimeImmutable $now, array $forTank = []): RouteLoad
+    public function plan(TradeRoute $route, bool $outbound, DateTimeImmutable $now, array $forTank = [], bool $canUnload = true): RouteLoad
     {
         [$from, $to] = $outbound
             ? [$route->getSourcePlanet(), $route->getTargetPlanet()]
@@ -103,6 +106,10 @@ readonly class TradeRouteLoadPlanner
                     continue;
                 }
             }
+            if (!$route->isSingleTrip() && $landing->wholeLots($wanted) === 0) {
+                $blockers[$type->value] = RouteGoodBlocker::LESS_THAN_A_LOT;
+                continue;
+            }
             $spare = max(0, $from->getResourceAmount($type) - (int) $good->reserve - ($forTank[$type->value] ?? 0));
             $amount = min($wanted, $cargo->getResource($type) + $spare);
             if ($amount <= 0) {
@@ -116,11 +123,21 @@ readonly class TradeRouteLoadPlanner
                 if (!$route->isSingleTrip()) {
                     $room[$type->getStorageKind()->value] -= $landing->landed($type, $amount) * $volume;
                 }
+            } else {
+                $blockers[$type->value] = RouteGoodBlocker::LESS_THAN_A_LOT;
             }
         }
 
-        $hold = $this->hold($route, $goods);
-        $amounts = self::fit($amounts, $hold);
+        $staying = $this->staying($route, $outbound, $now, $canUnload);
+        // Was an Bord bleibt und hier nicht gebraucht wird, belegt den Laderaum.
+        $stuck = [];
+        foreach ($staying as $value => $amount) {
+            $stuck[$value] = max(0, $amount - ($amounts[$value] ?? 0));
+        }
+        $stuck = array_filter($stuck);
+        $free = max(0.0, $this->hold($route));
+        $hold = max(0.0, $free - self::volumeOf($stuck));
+        $amounts = self::fit($amounts, $free, $staying);
         if (!$route->isSingleTrip()) {
             $amounts = array_filter(array_map($landing->wholeLots(...), $amounts));
         }
@@ -138,6 +155,7 @@ readonly class TradeRouteLoadPlanner
             $route->isSingleTrip() ? 0.0 : min(self::MIN_LOAD * $route->getBoundShip()->getCargoVolumeCapacity(), $goal),
             $isUrgent,
             $hold,
+            $stuck,
         );
     }
 
@@ -146,20 +164,71 @@ readonly class TradeRouteLoadPlanner
         return $planet->getResourceAmount($type) < $this->supplyNeed($planet, $type);
     }
 
-    /**
-     * Laderaum ohne fremde Fracht und Passagiere. Fracht dieser Richtung zählt als frei, sie steckt schon in den Mengen.
-     *
-     * @param list<RouteGood> $goods
-     */
-    private function hold(TradeRoute $route, array $goods): float
+    /** Laderaum ohne Passagiere und Fracht, die nicht zur Route gehört. */
+    private function hold(TradeRoute $route): float
     {
         $ship = $route->getBoundShip();
         $hold = (float) ($ship->getCargoVolumeCapacity() - $ship->getCargoVolumeUsed());
-        foreach ($goods as $good) {
-            $hold += $ship->getCargo()->getResource($good->resource) * ResourceVolumeConfig::getMultiForResource($good->resource);
+        foreach (self::cargoOf($route) as $value => $amount) {
+            $hold += $amount * ResourceVolumeConfig::getMultiForResource(ResourceType::from($value));
         }
 
-        return max(0.0, min($hold, (float) $ship->getCargoVolumeCapacity()));
+        return min($hold, (float) $ship->getCargoVolumeCapacity());
+    }
+
+    /**
+     * Fracht der Route, die beim Abflug noch an Bord ist, auch wenn sie nicht gebraucht wird. An der Quelle lädt die Route ab, was dort
+     * Platz findet, am Ziel vor der Rückfahrt nichts mehr.
+     *
+     * @return array<string, int> ResourceType-Wert => Menge
+     */
+    private function staying(TradeRoute $route, bool $outbound, DateTimeImmutable $now, bool $canUnload): array
+    {
+        $cargo = self::cargoOf($route);
+        if (!$outbound || !$canUnload || $route->isSingleTrip()) {
+            return $cargo;
+        }
+        $source = $route->getSourcePlanet();
+        foreach ($cargo as $value => $amount) {
+            $unloadable = $source->getUnloadableQuantity(ResourceType::from($value), $amount, $now);
+            $cargo[$value] = $amount - ($unloadable < $amount ? $source->getCargoLanding($now)->wholeLots($unloadable) : $amount);
+        }
+
+        return array_filter($cargo);
+    }
+
+    /** @return array<string, int> ResourceType-Wert => Menge an Bord, von allen Waren der Route */
+    private static function cargoOf(TradeRoute $route): array
+    {
+        $cargo = [];
+        foreach ([...$route->getOutboundGoods(), ...$route->getReturnGoods()] as $good) {
+            $cargo[$good->resource->value] = $route->getBoundShip()->getCargo()->getResource($good->resource);
+        }
+
+        return array_filter($cargo);
+    }
+
+    /**
+     * Verteilt den Laderaum. Was an Bord bleibt, hat seinen Platz sicher, der Rest geht an die übrigen Waren (`share()`).
+     *
+     * @param array<string, int> $amounts gewünschte Mengen, Versorger zuerst
+     * @param array<string, int> $staying was in jedem Fall an Bord bleibt
+     *
+     * @return array<string, int>
+     */
+    private static function fit(array $amounts, float $hold, array $staying): array
+    {
+        $kept = [];
+        do {
+            $shared = self::share(array_diff_key($amounts, $kept), max(0.0, $hold - self::volumeOf($kept)));
+            $below = array_filter($staying, static fn (int $amount, string $value): bool => !isset($kept[$value]) && $amount > ($shared[$value] ?? 0), ARRAY_FILTER_USE_BOTH);
+            $kept += $below;
+        } while ($below !== []);
+        foreach ($kept as $value => $amount) {
+            $shared[$value] = min($amount, $amounts[$value] ?? 0);
+        }
+
+        return array_filter($shared);
     }
 
     /**
@@ -170,7 +239,7 @@ readonly class TradeRouteLoadPlanner
      *
      * @return array<string, int>
      */
-    private static function fit(array $amounts, float $hold): array
+    private static function share(array $amounts, float $hold): array
     {
         $supplies = array_filter($amounts, static fn (string $value): bool => self::isSupply(ResourceType::from($value)), ARRAY_FILTER_USE_KEY);
         $needed = self::volumeOf($supplies);
