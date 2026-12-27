@@ -49,13 +49,13 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Mit zwei möglichen Stopps (einer näher, einer mit mehr Vorrat) zeigt die Vorschau beide Routen mit Dauer und Tankmengen, in Web und Konsole (Test).
-- [ ] Die gewählte Route wird geflogen, auch nach dem Neuberechnen am Stopp (Test).
-- [ ] Ohne Auswahl verhält sich der Start wie heute (bestehende Tests).
-- [ ] Wird ein gewählter Stopp unmöglich, fliegt die Flotte eine andere Route und die Anzeige nennt das (Test).
-- [ ] Kolonieschiffe bekommen nur Routen, deren Stopps genug haben (Test).
-- [ ] Bei 360 px ist die Wahl ohne seitliches Rollen bedienbar.
-- [ ] `fleets.md` und Wiki beschreiben die Wahl.
+- [x] Mit zwei möglichen Stopps (einer näher, einer mit mehr Vorrat) zeigt die Vorschau beide Routen mit Dauer und Tankmengen, in Web und Konsole (Test).
+- [x] Die gewählte Route wird geflogen, auch nach dem Neuberechnen am Stopp (Test).
+- [x] Ohne Auswahl verhält sich der Start wie heute (bestehende Tests).
+- [x] Wird ein gewählter Stopp unmöglich, fliegt die Flotte eine andere Route und die Anzeige nennt das (Test).
+- [x] Kolonieschiffe bekommen nur Routen, deren Stopps genug haben (Test).
+- [x] Bei 360 px ist die Wahl ohne seitliches Rollen bedienbar.
+- [x] `fleets.md` und Wiki beschreiben die Wahl.
 
 ## Manual Verification
 
@@ -79,7 +79,7 @@ Zwei Stopp-Kandidaten mit unterschiedlicher Dauer und Vorrat
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -102,3 +102,5 @@ Zwei Stopp-Kandidaten mit unterschiedlicher Dauer und Vorrat
 - 2026-12-27 14:08 · Ready → In Progress · delivery started
 - 2026-12-27 14:24 · dev done: suggestions/via, Wahl gespeichert, 1743 gruen
 - 2026-12-27 14:32 · In Progress → In QA
+- 2026-12-27 14:36 · In QA → In Acceptance · QA pass: 1794 PHP, 42 JS
+- 2026-12-27 14:36 · In Acceptance → Done
