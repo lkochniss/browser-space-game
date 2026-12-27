@@ -425,7 +425,151 @@ final class ResearchPageTest extends WebTestCase
         self::assertCount($crawler->filter('table')->count(), $crawler->filter('div.overflow-x-auto > table'));
     }
 
+    // --- T-323: Karten unter 640 px -----------------------------------------
+
+    public function test_narrow_screens_turn_the_table_into_one_bordered_card_per_research(): void
+    {
+        $crawler = $this->page();
+
+        $table = $crawler->filter('[data-research]')->first()->closest('table');
+        self::assertNotNull($table);
+        self::assertContains('max-sm:block', $this->classes($table));
+        self::assertContains('max-sm:block', $this->classes($table->filter('caption')));
+        self::assertContains('max-sm:hidden', $this->classes($table->filter('thead')));
+        self::assertContains('max-sm:block', $this->classes($table->filter('tbody')));
+
+        $rows = $crawler->filter('tr[data-research]');
+        self::assertCount(count(self::getContainer()->get(ResearchTree::class)->all()), $rows);
+        $rows->each(function (Crawler $row): void {
+            $slug = (string) $row->attr('data-research');
+            foreach (['max-sm:block', 'max-sm:border', 'max-sm:border-line', 'max-sm:p-3'] as $class) {
+                self::assertContains($class, $this->classes($row), $slug);
+            }
+            // Jede Zelle untereinander, sonst bleibt die Karte breiter als der Schirm.
+            self::assertCount(5, $row->children(), $slug);
+            $row->children()->each(fn (Crawler $cell) => self::assertContains('max-sm:block', $this->classes($cell), $slug));
+        });
+    }
+
+    public function test_every_value_on_a_card_carries_its_column_name(): void
+    {
+        $this->addLab(1);
+
+        $cells = $this->row($this->page(), 'metallurgy')->children();
+
+        self::assertNotNull($cells->eq(1)->attr('data-level'));
+        self::assertContains("max-sm:before:content-['Stufe:_']", $this->classes($cells->eq(1)));
+        // Die Beschriftung muss an der Zelle mit dem passenden Wert hängen.
+        self::assertCount(1, $cells->eq(2)->filter('[data-cost]'));
+        self::assertContains("max-sm:before:content-['Kosten']", $this->classes($cells->eq(2)));
+        self::assertCount(1, $cells->eq(3)->filter('[data-duration]'));
+        self::assertContains("max-sm:before:content-['Dauer']", $this->classes($cells->eq(3)));
+    }
+
+    public function test_the_card_hides_cost_and_duration_only_when_there_is_no_plan(): void
+    {
+        $this->addLab(2);
+        // Höchste Stufe ohne Angebot.
+        $this->research('basic_mining', 1);
+        // Laufend mit weiterer Stufe: das Angebot zum Vormerken bleibt sichtbar.
+        $this->research('mining_efficiency', 1);
+        $this->running('mining_efficiency', 2, 814);
+
+        $crawler = $this->page();
+
+        $this->assertCostAndDurationHidden(true, $this->row($crawler, 'basic_mining'));
+        $this->assertCostAndDurationHidden(false, $this->row($crawler, 'mining_efficiency'));
+        // Möglich und gesperrt: beide haben ein Angebot.
+        $this->assertCostAndDurationHidden(false, $this->row($crawler, 'metallurgy'));
+        $this->assertCostAndDurationHidden(false, $this->row($crawler, 'astronomy'));
+    }
+
+    public function test_the_card_hides_cost_and_duration_while_the_last_level_runs(): void
+    {
+        $this->addLab(1);
+        // Nicht "max": wer nur nach dem Zustand ausblendet, lässt hier leere Beschriftungen stehen.
+        $this->running('basic_mining', 1, 240);
+
+        $row = $this->row($this->page(), 'basic_mining');
+
+        self::assertSame('running', $row->attr('data-state'));
+        $this->assertCostAndDurationHidden(true, $row);
+    }
+
+    public function test_the_card_layout_applies_below_640_px_only(): void
+    {
+        $this->addLab(1);
+        $this->research('basic_mining', 1);
+
+        $crawler = $this->page();
+
+        $elements = $crawler->filter('table, table caption, table thead, table tbody, table tr, table th, table td');
+        self::assertGreaterThan(0, $elements->count());
+        $elements->each(function (Crawler $element): void {
+            // Ohne Präfix würde die Klasse auch die Tabelle ab 640 px verändern.
+            self::assertSame([], array_values(array_intersect(
+                ['block', 'hidden', 'flex', 'grid', 'border', 'border-0', 'p-0', 'p-3', 'px-0', 'py-1'],
+                $this->classes($element),
+            )), $element->nodeName());
+        });
+    }
+
+    public function test_lock_reasons_and_queue_stay_visible_on_narrow_screens(): void
+    {
+        $this->addLab(1);
+        $this->research('basic_mining', 1);
+        $this->running('metallurgy', 1, 480);
+        $this->queued('mining_efficiency', 1);
+        $this->setResource(ResourceType::COAL, 0);
+
+        $crawler = $this->page();
+
+        foreach ([
+            '[data-research="astronomy"] [data-queue-blocker], [data-research="astronomy"] [data-blocker]',
+            '[data-research="metallurgy"] [data-running]',
+            '[data-research="mining_efficiency"] [data-queued]',
+            '[data-research="basic_mining"] [data-blocker]',
+            '[data-queue-entry="mining_efficiency"] [data-name]',
+        ] as $selector) {
+            $this->assertNotHidden($crawler, $selector);
+        }
+
+        // Den Wartegrund nennt die Warteschlange nur, wenn nichts läuft.
+        $this->em()->getConnection()->executeStatement('DELETE FROM active_research');
+        $this->em()->clear();
+        $this->assertNotHidden($this->page(), '[data-queue-entry="mining_efficiency"] [data-blocker]');
+    }
+
     // --- Helfer ------------------------------------------------------------
+
+    /** @return list<string> */
+    private function classes(Crawler $element): array
+    {
+        self::assertGreaterThan(0, $element->count());
+
+        return preg_split('/\s+/', (string) $element->attr('class'), -1, PREG_SPLIT_NO_EMPTY);
+    }
+
+    private function assertNotHidden(Crawler $crawler, string $selector): void
+    {
+        $element = $crawler->filter($selector);
+        self::assertGreaterThan(0, $element->count(), $selector);
+        for ($node = $element->getNode(0); $node instanceof \DOMElement; $node = $node->parentNode) {
+            $classes = explode(' ', $node->getAttribute('class'));
+            self::assertNotContains('hidden', $classes, $selector);
+            self::assertNotContains('max-sm:hidden', $classes, $selector);
+        }
+    }
+
+    private function assertCostAndDurationHidden(bool $hidden, Crawler $row): void
+    {
+        $slug = (string) $row->attr('data-research');
+        foreach ([2 => '[data-cost]', 3 => '[data-duration]'] as $index => $value) {
+            $cell = $row->children()->eq($index);
+            self::assertSame($hidden, $cell->filter($value)->count() === 0, $slug);
+            self::assertSame($hidden, in_array('max-sm:hidden', $this->classes($cell), true), $slug);
+        }
+    }
 
     private function page(): Crawler
     {
