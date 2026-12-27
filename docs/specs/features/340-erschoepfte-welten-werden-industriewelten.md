@@ -11,7 +11,7 @@ description: "Ein Planet ohne lohnende Vorkommen bekommt als Industriewelt einen
 - **Type**: Feature
 - **Epic**: None
 - **Domain**: Planet
-- **Blocked By**: 290
+- **Blocked By**: 290, 341
 - **Dev Model**: opus
 
 ## Summary

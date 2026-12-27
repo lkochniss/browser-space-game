@@ -11,12 +11,12 @@ description: "Weder Web noch Konsole zeigen Handelsrouten; ohne Oberfläche kann
 - **Type**: Feature
 - **Epic**: None
 - **Domain**: Trade
-- **Blocked By**: None
-- **Dev Model**: sonnet
+- **Blocked By**: 290
+- **Dev Model**: opus
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Eine Seite "Handel" im Web: Routen zwischen eigenen Planeten anlegen, ihren Zustand sehen und steuern. Eine Route füllt das Ziel bis zu eingestellten Mengen auf, mit mehreren Waren je Richtung und einem Mindestbestand an der Quelle.
 
 ## Context
 
@@ -24,26 +24,52 @@ Keine Oberfläche ruft die Routen-Commands auf ([Handel](../../development/refer
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### 2026-12-27 · Ziel auffüllen
+Je Ware eine Zielmenge; geladen wird nur, was am Ziel fehlt, höchstens eine Schiffsladung (User). Verworfen: feste Menge; beides wählbar.
+
+### 2026-12-27 · Mehrere Waren
+Bis zu 3 Waren je Richtung (User). Verworfen: eine je Richtung.
+
+### 2026-12-27 · Mindestbestand an der Quelle
+Je Ware ein Bestand, der an der Quelle bleibt; Vorgabe bei Wasser, Nahrung, Sauerstoff der Bedarf von 96 Ticks, sonst 0 (User).
+
+### 2026-12-27 · Eigene Seite
+Menüpunkt "Handel" mit Liste, Zustand, Wartegrund, Anlegen, Pause, Fortsetzen, Beenden (User). Verworfen: auf der Schiffsseite.
+
+### 2026-12-27 · Wann gefahren wird
+(PO) Die Route startet, wenn die lieferbare Menge mindestens 10 % der Schiffsladung ist, oder wenn am Ziel ein Versorger unter dem Bedarf von 96 Ticks liegt und etwas lieferbar ist. Sonst wartet sie und nennt den Grund. Reicht die Ladung nicht für alle Waren, gehen Versorger vor, dann in Listenreihenfolge. Bestehende Routen mit fester Menge werden zu Routen mit dieser Menge als Zielmenge. Das Web legt nur Dauerrouten an.
+
+### Dev-Modell
+opus: Schemaänderung mit Altständen, neue Ladelogik, neue Seite.
+
+### Dev-Hinweise
+`TradeRouteProcessor::waitingCause()` anzeigen (312). Modus beim Fortsetzen erhalten (240). Raumhafen-Regeln (331) und Tankbedarf (287) gelten weiter. Neue Spalten brauchen einen Eintrag in `DemoSession`. Tabellen auf 360 px als Karten (323).
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Die Seite "Handel" legt eine Route mit Quelle, Ziel, freiem Transportschiff und bis zu 3 Waren je Richtung samt Zielmenge und Mindestbestand an; ungültige Eingaben werden mit deutschem Grund abgelehnt (Test).
+- [ ] Eine Route lädt je Ware höchstens "Zielmenge minus Bestand am Ziel" und lässt an der Quelle den Mindestbestand liegen (Test).
+- [ ] Sie startet erst ab 10 % der Ladung oder bei knappem Versorger am Ziel; sonst wartet sie (Test beider Grenzen).
+- [ ] Die Liste zeigt je Route Zustand, Etappe und Wartegrund; Pause, Fortsetzen und Beenden wirken (Test).
+- [ ] Ein bestehender Spielstand mit fester Route lädt und fährt weiter (Test).
+- [ ] Die Seite ist bei 360 px ohne seitliches Rollen bedienbar (Screenshot bei der Abnahme).
+- [ ] Ein Spiellauf zeigt eine Kolonie, die allein über eine Route mit Wasser und Nahrung versorgt wird.
+- [ ] Volle Suite grün; Referenz und Spielerwiki beschreiben den Stand.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Handel zwischen Spielern | später |
+| Automatisch angelegte Routen | 095 |
 
 ## Affected Tests
 
@@ -52,8 +78,13 @@ Keine Oberfläche ruft die Routen-Commands auf ([Handel](../../development/refer
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Zwei eigene Planeten mit Raumhafen, ein Transportschiff; ein Altstand mit fester Route.
+
+## Status
+
+`Blocked`
 
 ## Progress Log
 
 - 2026-12-27 16:20 · created as Draft
+- 2026-12-27 18:16 · Draft → Blocked

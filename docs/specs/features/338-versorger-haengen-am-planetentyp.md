@@ -11,7 +11,7 @@ description: "Wasser, Nahrung und Sauerstoff werden je nach Planetentyp stark re
 - **Type**: Feature
 - **Epic**: None
 - **Domain**: Resource
-- **Blocked By**: 290
+- **Blocked By**: 290, 341
 - **Dev Model**: opus
 
 ## Summary
