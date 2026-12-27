@@ -494,3 +494,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 348 | opus | dev | fit | Crew | hard: Planer brauchte mehrere 30-Tage-Laeufe |
 | 2026-12-28 | 348 | opus | qa | pitfall | Crew | TradeRoute::pause() ignoriert einen zweiten Grund: die Pause des Spielers muss die der Automatik ueberschreiben; 30-Tage-Laeufe auch mit winzigen Planeten. |
 | 2026-12-28 | 348 | opus | qa | fit | Crew | hard: lange Simulationen |
+| 2026-12-28 | 349 | opus | dev | pitfall | Crew | Schiffstanks zehren vom Kolonievorrat (Deadlock mit Routenpause); Reserve kann groesser als das Depot sein; AdjustableClock::advance statt reset im Test. |
+| 2026-12-28 | 349 | opus | dev | fit | Crew | hard: Planer, Handel, mehrtaegige Laeufe |

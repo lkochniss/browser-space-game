@@ -18,6 +18,7 @@ use App\Trade\ValueObject\TradeRoutePauseReason;
 use App\Trade\ValueObject\TradeRouteStatus;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
+use LogicException;
 
 /**
  * T-110 TradeRoute: bindet ein Schiff an eine Auto-Transport-Schleife
@@ -67,6 +68,15 @@ class TradeRoute
     #[ORM\Column(name: 'outbound_delivered', type: 'boolean', options: ['default' => false])]
     private bool $outboundDelivered = false;
 
+    /**
+     * T-349: NULL, außer bei Routen mit Tagesmenge: dort ist die Zielmenge der einzigen Ware die Menge je Tag, die am Ziel ankommen soll,
+     * egal was dort liegt. Gezählt wird, was landet, am letzten Liefertag und am Tag davor.
+     *
+     * @var array{day: int, landed: int, before: int}|null
+     */
+    #[ORM\Column(name: 'daily', type: 'json', nullable: true)]
+    private ?array $daily = null;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\Column(type: TradeRouteIdType::NAME)]
@@ -106,6 +116,15 @@ class TradeRoute
         $route = new self($id, $owner, $source, $target, $ship);
         $route->outboundGoods = self::store($outbound);
         $route->returnGoods = self::store($return);
+
+        return $route;
+    }
+
+    /** T-349: Bringt je Spieltag höchstens `$good->target` ans Ziel. */
+    public static function createDaily(TradeRouteId $id, Player $owner, Planet $source, Planet $target, Ship $ship, RouteGood $good): self
+    {
+        $route = self::createFixed($id, $owner, $source, $target, $ship, [$good]);
+        $route->daily = ['day' => 0, 'landed' => 0, 'before' => 0];
 
         return $route;
     }
@@ -235,9 +254,68 @@ class TradeRoute
         $this->resendFleet = $resendFleet;
     }
 
-    /** T-290: Pausiert sie schon, bleibt der erste Grund stehen. */
+    public function isDaily(): bool
+    {
+        return $this->daily !== null;
+    }
+
+    /** T-349: Eine Route mit Tagesmenge 0 läuft aus: sie fliegt noch nach Hause und endet dort. */
+    public function isEnding(): bool
+    {
+        return $this->daily !== null && $this->outboundGoods[0]['target'] === 0;
+    }
+
+    /** T-349: Ändert Tagesmenge und Mindestbestand einer Route mit Tagesmenge. */
+    public function setDailyAmount(int $perDay, ?int $reserve = null): void
+    {
+        if ($this->daily === null) {
+            throw new LogicException('Trade route has no daily amount');
+        }
+        $good = RouteGood::fromArray($this->outboundGoods[0]);
+        $this->outboundGoods = self::store([new RouteGood($good->resource, $perDay, $reserve ?? $good->reserve)]);
+    }
+
+    /** T-349: Zählt, was am Ziel angekommen ist. */
+    public function recordLanded(int $amount, DateTimeImmutable $now): void
+    {
+        if ($this->daily === null || $amount === 0) {
+            return;
+        }
+        $this->daily = ['day' => self::dayOf($now), 'landed' => $this->getLandedToday($now) + $amount, 'before' => $this->getLandedYesterday($now)];
+    }
+
+    /** T-349: Eine neue Route für dieselbe Aufgabe zählt weiter, sonst käme an diesem Tag mehr als die Tagesmenge. */
+    public function continueCountOf(self $route): void
+    {
+        $this->daily = $route->daily;
+    }
+
+    /** T-349: Am laufenden Spieltag angekommen. Ein Spieltag sind 96 Ticks ab Mitternacht UTC. */
+    public function getLandedToday(DateTimeImmutable $now): int
+    {
+        return $this->daily !== null && $this->daily['day'] === self::dayOf($now) ? $this->daily['landed'] : 0;
+    }
+
+    public function getLandedYesterday(DateTimeImmutable $now): int
+    {
+        return match (self::dayOf($now) - ($this->daily['day'] ?? 0)) {
+            0 => $this->daily['before'],
+            1 => $this->daily['landed'],
+            default => 0,
+        };
+    }
+
+    private static function dayOf(DateTimeImmutable $now): int
+    {
+        return intdiv($now->getTimestamp(), 86_400);
+    }
+
+    /** T-290: Pausiert sie schon, bleibt der erste Grund stehen. T-349: Nur die Pause des Spielers löst die des Gouverneurs ab, sonst setzte er sie fort. */
     public function pause(TradeRoutePauseReason $reason): void
     {
+        if ($reason === TradeRoutePauseReason::PLAYER && $this->status === TradeRouteStatus::PAUSED && $this->pauseReason === TradeRoutePauseReason::GOVERNOR) {
+            $this->pauseReason = $reason;
+        }
         if (!$this->status->isRunning()) {
             return;
         }

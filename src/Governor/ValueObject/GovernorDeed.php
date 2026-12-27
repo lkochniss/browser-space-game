@@ -30,11 +30,11 @@ final readonly class GovernorDeed
         return new self($at->getTimestamp(), $need, $project->type, $project->level(), $project->storageKind);
     }
 
-    public static function route(DateTimeImmutable $at, GovernorExport $export): self
+    public static function route(DateTimeImmutable $at, GovernorExport $export, GovernorNeed $need = GovernorNeed::EXPORT): self
     {
         return new self(
             $at->getTimestamp(),
-            GovernorNeed::EXPORT,
+            $need,
             targetPlanetId: (string) $export->target->getId(),
             goods: array_map(static fn ($good): ResourceType => $good->resource, $export->goods),
         );

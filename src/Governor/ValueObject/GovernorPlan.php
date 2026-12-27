@@ -10,12 +10,16 @@ final readonly class GovernorPlan
     /**
      * @param list<GovernorBlocker> $blockers
      * @param array<string, int>    $missing  ResourceType-Wert => Bestand, auf den er wartet
+     * @param list<GovernorBlocker> $taskBlockers T-349: was seine Aufgabe aufhält
+     * @param array<string, int>    $reserved T-349: ResourceType-Wert => Bestand, der für Überleben und Aufgabe hier bleibt
      */
     public function __construct(
         public array $blockers = [],
         public array $missing = [],
         public ?GovernorNeed $need = null,
         public ?GovernorProject $project = null,
+        public array $taskBlockers = [],
+        public array $reserved = [],
     ) {
     }
 

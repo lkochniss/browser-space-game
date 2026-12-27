@@ -18,22 +18,27 @@ use App\GameState\Service\GovernorOverviewService;
 use App\GameState\Service\RefusalText;
 use App\GameState\ValueObject\ObjectLabel;
 use App\Governor\Command\AssignGovernorCommand;
+use App\Governor\Command\ClearGovernorTaskCommand;
 use App\Governor\Command\RecallGovernorCommand;
+use App\Governor\Command\SetGovernorTaskCommand;
+use App\Governor\Model\GovernorPost;
 use App\Governor\Repository\GovernorPostRepository;
 use App\Planet\Model\Planet;
 use App\Player\Model\Player;
+use App\Resource\ValueObject\ResourceType;
 use DomainException;
 use Ramsey\Uuid\Uuid;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Throwable;
 
 /**
- * T-348: Der Kader, und Gouverneure ausbilden, einsetzen und abberufen. Fremde und unbekannte IDs ergeben 404.
+ * T-348: Der Kader, und Gouverneure ausbilden, einsetzen und abberufen. T-349: Ihre Aufgaben. Fremde und unbekannte IDs ergeben 404.
  */
 final class GovernorController extends AbstractController
 {
@@ -94,13 +99,45 @@ final class GovernorController extends AbstractController
     public function recall(Request $request, string $planetId): Response
     {
         $player = $this->player($request);
-        $post = $this->posts->findByPlanet($this->ownPlanet($player, $planetId))
-            ?? throw $this->createNotFoundException('Dieser Planet hat keinen Gouverneur.');
+        $post = $this->postOn($player, $planetId);
 
         return $this->run(
             new RecallGovernorCommand($player->getId(), $post->getGovernor()->getId()),
-            sprintf('%s ist abberufen und wieder frei. Sein laufender Bau und seine Handelsrouten bleiben.', ObjectLabel::crew($post->getGovernor())),
+            sprintf('%s ist abberufen und wieder frei. Sein laufender Bau und seine Handelsrouten bleiben, eine Aufgabe ist gelöscht.', ObjectLabel::crew($post->getGovernor())),
         );
+    }
+
+    #[Route('/planets/{planetId}/governor/task', name: 'governor_task', requirements: ['planetId' => Requirement::UUID], methods: ['POST'])]
+    public function task(Request $request, string $planetId): Response
+    {
+        $player = $this->player($request);
+        $post = $this->postOn($player, $planetId);
+        $target = $this->ownPlanet($player, $request->request->getString('target'));
+        $resource = ResourceType::tryFrom($request->request->getString('resource')) ?? throw new BadRequestHttpException('Unbekannter Rohstoff.');
+        // Was keine ganze Zahl ist, lehnt die Aufgabe als Menge ab.
+        $perDay = filter_var(trim($request->request->getString('per_day')), FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE) ?? 0;
+
+        return $this->run(
+            new SetGovernorTaskCommand($player->getId(), $post->getGovernor()->getId(), $target->getId(), $resource, $perDay),
+            sprintf('Aufgabe gespeichert: je Tag %d %s nach %s. Er beginnt mit dem nächsten Tick.', $perDay, $resource->getLabel(), ObjectLabel::planet($target)),
+        );
+    }
+
+    #[Route('/planets/{planetId}/governor/task/delete', name: 'governor_task_delete', requirements: ['planetId' => Requirement::UUID], methods: ['POST'])]
+    public function deleteTask(Request $request, string $planetId): Response
+    {
+        $player = $this->player($request);
+
+        return $this->run(
+            new ClearGovernorTaskCommand($player->getId(), $this->postOn($player, $planetId)->getGovernor()->getId()),
+            'Aufgabe gelöscht. Ist sein Schiff noch unterwegs, fliegt es nach Hause und ist dann frei.',
+        );
+    }
+
+    private function postOn(Player $player, string $planetId): GovernorPost
+    {
+        return $this->posts->findByPlanet($this->ownPlanet($player, $planetId))
+            ?? throw $this->createNotFoundException('Dieser Planet hat keinen Gouverneur.');
     }
 
     private function run(CommandInterface $command, string $success, string $route = 'home'): Response

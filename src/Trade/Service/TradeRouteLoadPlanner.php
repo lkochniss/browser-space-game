@@ -30,6 +30,9 @@ readonly class TradeRouteLoadPlanner
     /** Ab diesem Anteil des Laderaums lohnt sich eine Fahrt. */
     private const MIN_LOAD = 0.1;
 
+    /** T-349: Eine Tagesmenge hat Zeit. Mit volleren Schiffen kostet sie den Startplaneten weniger Vorrat für die Flüge. */
+    private const MIN_DAILY_LOAD = 0.5;
+
     public function __construct(private PopulationConsumptionConfig $consumption)
     {
     }
@@ -89,10 +92,12 @@ readonly class TradeRouteLoadPlanner
                 $blockers[$type->value] = RouteGoodBlocker::NEEDS_SPACEPORT;
                 continue;
             }
-            $goal += ($route->isSingleTrip() ? $good->target : $landing->wholeLots($good->target)) * $volume;
-            $wanted = $route->isSingleTrip() ? $good->target : $good->target - $to->getResourceAmount($type);
+            // T-349: Was heute noch ankommen darf, samt dem, was beim Eintritt verloren geht.
+            $ordered = $route->isDaily() ? $landing->cargoFor(max(0, $good->target - $route->getLandedToday($now))) : $good->target;
+            $goal += ($route->isSingleTrip() ? $ordered : $landing->wholeLots($ordered)) * $volume;
+            $wanted = $route->isSingleTrip() || $route->isDaily() ? $ordered : $ordered - $to->getResourceAmount($type);
             if ($wanted <= 0) {
-                $blockers[$type->value] = RouteGoodBlocker::TARGET_FILLED;
+                $blockers[$type->value] = $route->isDaily() ? RouteGoodBlocker::DAY_DONE : RouteGoodBlocker::TARGET_FILLED;
                 continue;
             }
             if (!$route->isSingleTrip()) {
@@ -152,7 +157,7 @@ readonly class TradeRouteLoadPlanner
             $blockers,
             self::volumeOf($amounts),
             // Eine Zielmenge unter der Grenze würde sonst nie geliefert.
-            $route->isSingleTrip() ? 0.0 : min(self::MIN_LOAD * $route->getBoundShip()->getCargoVolumeCapacity(), $goal),
+            $route->isSingleTrip() ? 0.0 : min(($route->isDaily() ? self::MIN_DAILY_LOAD : self::MIN_LOAD) * $route->getBoundShip()->getCargoVolumeCapacity(), $goal),
             $isUrgent,
             $hold,
             $stuck,

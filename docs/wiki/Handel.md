@@ -1,6 +1,6 @@
 ---
 title: "Handel"
-date: 2026-12-27
+date: 2026-12-28
 description: "Spielersicht: Handelsrouten zwischen deinen eigenen Planeten, Stand heute"
 ---
 
@@ -43,7 +43,7 @@ Sonst wartet sie. Beim Warten verbraucht das Schiff keinen Vorrat. Ist die ganze
 
 Die Seite zeigt je Route, ob sie läuft, wartet oder pausiert, auf welcher Etappe das Schiff ist und warum es nicht weitergeht.
 
-- **Pausieren** hält die Route an. Ein laufender Flug geht noch bis zu seinem Ziel.
+- **Pausieren** hält die Route an. Ein laufender Flug geht noch bis zu seinem Ziel. Hat ein Gouverneur sie schon angehalten, kannst du sie trotzdem pausieren: Dann fährt sie erst weiter, wenn du es willst.
 - **Fortsetzen** schickt die Flotte, wenn nötig, erst zum Ziel der laufenden Etappe.
 - **Beenden** gibt das Schiff frei, wenn es auf einem deiner Planeten liegt. Sonst bleibt es in seiner Flotte, bis du sie auf einem deiner Planeten auflöst.
 
@@ -51,6 +51,6 @@ Von selbst pausiert eine Route, wenn ihre Flotte nicht ankommt, etwa nach einem 
 
 ## Siehe auch
 
-- [[Gouverneur]]: legt von seiner Kolonie aus selbst Routen an
+- [[Gouverneur]]: legt von seiner Kolonie aus selbst Routen an. Routen seiner Aufgabe haben statt der Zielmenge eine Menge je Tag: Sie liefern sie jeden Tag, egal was am Ziel liegt
 - [[Flotte]]: wie die Flotte einer Route auf Abbruch und Fortsetzen reagiert
 - [[Raumhafen]]: was beim Entladen auf einem Planeten ankommt

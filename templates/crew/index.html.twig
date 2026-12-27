@@ -29,7 +29,7 @@
     </section>
     <section class="card space-y-2" data-train-governor>
         <h2>Gouverneur ausbilden</h2>
-        <p class="text-sm text-muted">Ein Gouverneur hält eine Kolonie am Leben: Er baut bei Bedarf Strom, Versorger, Wohnraum, Lager und Minen und schickt Überschuss zu deinen anderen Planeten. Du setzt ihn auf der Karte des Planeten ein, einen je Kolonie.</p>
+        <p class="text-sm text-muted">Ein Gouverneur hält eine Kolonie am Leben: Er baut bei Bedarf Strom, Versorger, Wohnraum, Lager und Minen und schickt Überschuss zu deinen anderen Planeten. Du kannst ihm auch auftragen, jeden Tag eine feste Menge zu liefern. Du setzt ihn auf der Karte des Planeten ein, einen je Kolonie.</p>
         <p class="text-sm">Dauer: <span data-duration>{{ trainingDuration }}</span></p>
         <form method="post" action="{{ path('governor_train') }}">
             <input type="hidden" name="_token" value="{{ csrfToken }}">

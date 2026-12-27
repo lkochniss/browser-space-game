@@ -30,6 +30,7 @@ zwischen zwei eigenen Planeten.
 | `outboundDelivered` (Spalte `outbound_delivered`) | T-290: Die Hinfracht dieser Runde ist abgeladen und gezählt. Verhindert, dass Warten am Ziel weiterzählt. Wird beim Abflug vom Ziel gelöscht (`startReturn()`) |
 | `singleTrip` (Spalte `single_trip`) | T-240: Art der Route. Bleibt beim Pausieren erhalten, `resume()` stellt daraus `SINGLE_TRIP` oder `ACTIVE` wieder her |
 | `resendFleet` (Spalte `resend_fleet`) | T-312: Route fortgesetzt, die Flotte muss noch zum Ziel der laufenden Etappe. Wird gelöscht, sobald die Flotte dort ist |
+| `daily` (JSON, nullable) | T-349: nur bei [Routen mit Tagesmenge](#routen-mit-tagesmenge-t-349): `day`, `landed`, `before`, was am letzten Liefertag und am Tag davor ankam |
 
 ## Trip-Modi
 
@@ -125,6 +126,17 @@ Sauerstoff 0: Holen sie ihn von einer Welt ohne Atemluft, muss man sie neu anleg
 sich bei Flügen ohne Zwischenstopp den Bedarf. Eine wartende Route sucht den Weg erst neu, wenn der Bestand reicht oder sich Forschung,
 Planeten, Tank oder Fracht ändern. 672 Ticks mit 10 Routen dauern so unter 10 s, davon rund 5,5 s ohne jede Route.
 
+## Routen mit Tagesmenge (T-349)
+
+Nur [Gouverneure](governor.md#aufgabe-liefern-t-349) legen sie an (`CreateTradeRouteCommandService::createDaily()`). Eine Ware, keine Rückfracht, `isDaily()` ist wahr.
+
+- **Zielmenge** heißt hier: so viel darf je Spieltag (96 Ticks ab Mitternacht UTC) am Ziel ankommen, egal was dort liegt. Gezählt wird beim Abladen nach dem Verlust ohne Raumhafen
+  (`recordLanded()`), geladen höchstens der Rest des Tages. So kommt auch über Mitternacht nie mehr an.
+- **Start** ab 50 % des Laderaums oder mit dem ganzen Rest des Tages, dazu wie immer bei knappem Versorger am Ziel. Vollere Schiffe sparen der Quelle Vorrat.
+- Ist die Menge erreicht, wartet sie mit `RouteGoodBlocker::DAY_DONE`.
+- **Tagesmenge 0** (`isEnding()`): die Route läuft aus. Das Schiff lädt nichts mehr, fliegt nach Hause, und die Route endet dort (`EndTradeRouteService::phaseOut()`).
+- Eine neue Route für dieselbe Strecke und Ware zählt weiter, was die alte heute gebracht hat (`continueCountOf()`).
+
 ## Wartegründe (T-341)
 
 `TradeRouteProcessor::waiting()` nennt für eine laufende Route den Grund, ohne etwas zu ändern (`TradeRouteWait`), NULL heißt: sie macht
@@ -144,7 +156,7 @@ Hinfracht am Ziel abgeworfen, zählt die Fahrt als Lieferung, eine Einzelfahrt e
 | `FLEET_AWAY` | Route in AT_SOURCE, die Flotte liegt woanders. Sie wartet, bis der Spieler sie zurückschickt |
 | `FLEET_UNDERWAY` | Die Flotte ist auf einem anderen Flug |
 | `SUPPLIES` | Vorrat für den Flug fehlt, auch an einem Zwischenstopp |
-| `NOTHING_TO_LOAD` | Keine Ware lieferbar, je Ware ein `RouteGoodBlocker` (Zielmenge erreicht, Lager voll, Raumhafen fehlt, Quelle leer, ohne Raumhafen weniger als ein Los von 5) |
+| `NOTHING_TO_LOAD` | Keine Ware lieferbar, je Ware ein `RouteGoodBlocker` (Zielmenge erreicht, Tagesmenge erreicht, Lager voll, Raumhafen fehlt, Quelle leer, ohne Raumhafen weniger als ein Los von 5) |
 | `TOO_LITTLE` | Weniger als die Startgrenze |
 | `HOLD_FULL` | Fracht belegt den Laderaum: fremde oder eigene, die nicht von Bord kann (dann mit Ware und Menge) |
 | `UNLOAD_STORAGE_FULL` | Am Ziel passt nicht die ganze Fracht ins Lager. Auch, wenn es häppchenweise abladen kann, weil Verbrauch Platz schafft |
@@ -152,7 +164,7 @@ Hinfracht am Ziel abgeworfen, zählt die Fahrt als Lieferung, eine Einzelfahrt e
 
 ## Pausengründe (T-290)
 
-`TradeRoute::pause()` verlangt einen Grund. Pausiert die Route schon, bleibt der erste stehen. `resume()` und `cancel()` löschen ihn.
+`TradeRoute::pause()` verlangt einen Grund. Pausiert die Route schon, bleibt der erste stehen. Ausnahme (T-349): `PLAYER` löst `GOVERNOR` ab, sonst setzte der Gouverneur fort, was der Spieler angehalten hat. Die Seite Handel bietet deshalb auch dann „Pausieren“ an. `resume()` und `cancel()` löschen ihn.
 Den deutschen Satz liefert `RefusalText::forPausedRoute()`.
 
 | Grund | Wann |
@@ -187,7 +199,7 @@ Ship-Lock-Validation:
 | `CreateSingleTripCommand` | Erzeugt SINGLE_TRIP-Route + Solo-Fleet |
 | `PauseRouteCommand` | status → PAUSED |
 | `ResumeRouteCommand` | PAUSED → ACTIVE bzw. SINGLE_TRIP, je nach Art der Route (sonst No-op, T-240). Liegt die Flotte abseits der Etappe, wird `resendFleet` gesetzt (T-312) |
-| `CancelRouteCommand` | terminal; detached Ship + cleanup Fleet |
+| `CancelRouteCommand` | terminal; detached Ship + cleanup Fleet (`EndTradeRouteService::end()`) |
 
 ## Validation (Create)
 
@@ -202,7 +214,7 @@ Ship-Lock-Validation:
 - Das Ziel ist mit diesem Schiff erreichbar (T-290), Route wie bei jedem Flug über `FlightRouter`. Sonst `InterSystemTravelLockedException`,
   `JumpRangeExceededException` oder `FlightOutOfRangeException`. Fehlt nur Vorrat, wird die Route angelegt und wartet am Start
 
-Gouverneure (T-348) rufen `createFixed()` im Welt-Tick mit Tick-Zeit und festen IDs für Route und Flotte auf.
+Gouverneure (T-348) rufen `createFixed()` und `createDaily()` (T-349) im Welt-Tick mit Tick-Zeit und festen IDs für Route und Flotte auf.
 
 Exceptions: `InvalidTradeRouteException` (Grund in `TradeRouteRefusal`), `ShipAlreadyBoundException`,
 `TradeRouteNotFoundException`.
@@ -220,7 +232,7 @@ Exceptions: `InvalidTradeRouteException` (Grund in `TradeRouteRefusal`), `ShipAl
 
 - `src/Trade/Model/TradeRoute.php`
 - `src/Trade/ValueObject/{TradeRouteId,TradeRouteStatus,TradeRouteLeg,TradeRoutePauseReason,TradeRouteRefusal,TradeRouteWait,TradeRouteWaitReason,RouteGood,RouteGoodBlocker,RouteLoad}.php`
-- `src/Trade/Service/{CreateTradeRouteCommandService,TradeRouteProcessor,TradeRouteLoadPlanner,TradeRouteDepartures}.php`
+- `src/Trade/Service/{CreateTradeRouteCommandService,TradeRouteProcessor,TradeRouteLoadPlanner,TradeRouteDepartures,EndTradeRouteService}.php`
 - `src/Trade/Command/{Create*,Pause,Resume,Cancel}*.php`
 - `src/Trade/Repository/TradeRouteRepository.php`
 - `src/Trade/Exception/*.php`
@@ -229,6 +241,7 @@ Exceptions: `InvalidTradeRouteException` (Grund in `TradeRouteRefusal`), `ShipAl
 - Migration `Version20261227000003` (`trade_routes.single_trip`, T-240)
 - Migration `Version20261227000004` (`trade_routes.pause_reason`, `trade_routes.outbound_delivered`, T-290)
 - Migration `Version20261227000005` (`outbound_goods`, `return_goods` statt fester Mengen, T-341: aus der Menge wird die Zielmenge, Mindestbestand 0)
+- Migration `Version20261228000001` (`trade_routes.daily`, T-349)
 
 ## Cross-Domain
 

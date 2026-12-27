@@ -72,6 +72,11 @@ Zwei Kolonien, eine mit Vorkommen.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-28 · dev · pitfall · Schiffstanks zehren vom Kolonievorrat (Deadlock mit Routenpause); Reserve kann groesser als das Depot sein; AdjustableClock::advance statt reset im Test.
+- 2026-12-28 · dev · fit · hard: Planer, Handel, mehrtaegige Laeufe
+
 ## Progress Log
 
 - 2026-12-27 20:26 · created as Draft
@@ -80,3 +85,4 @@ Zwei Kolonien, eine mit Vorkommen.
 - 2026-12-28 00:00 · Blocked → Ready · 348 done
 - 2026-12-28 00:00 · base e6cc7fd, branch wip/349
 - 2026-12-28 00:00 · Ready → In Progress · delivery started
+- 2026-12-28 00:36 · PO: Menge = was ankommt, je UTC-Tag; Route laeuft nach Abberufen weiter; akzeptiert.

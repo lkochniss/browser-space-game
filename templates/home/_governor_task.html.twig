@@ -1,0 +1,56 @@
+{# T-349: Die Lieferaufgabe eines Gouverneurs aus `GovernorStatus`: Stand, Gründe und Formular zum Anlegen oder Ändern. #}
+{% set task = governor.task %}
+<div class="space-y-2 text-sm" data-task-area>
+    <h4 class="font-semibold">Aufgabe</h4>
+    {% if task is not null %}
+        <div data-task>
+            <p>Je Tag <span data-per-day>{{ task.perDay }}</span> <span data-resource>{{ task.resourceLabel }}</span> nach <span data-target>{{ task.target }}</span></p>
+            <p>Angekommen: heute <span data-today>{{ task.today }}</span>, gestern <span data-yesterday>{{ task.yesterday }}</span> von {{ task.perDay }}{% if task.isReached %} <span class="text-success" data-reached>✓ Ziel erreicht</span>{% endif %}</p>
+            {% if task.reasons is not empty %}
+                <p>Das hält die Lieferung auf:</p>
+                <ul class="list-disc space-y-1 pl-5">
+                    {% for reason in task.reasons %}
+                        <li class="text-warning" data-task-reason>{{ reason }}</li>
+                    {% endfor %}
+                </ul>
+            {% elseif not task.isReached %}
+                <p class="text-muted" data-task-working>Er arbeitet daran.</p>
+            {% endif %}
+            <p class="text-muted">Ein Tag sind 96 Ticks und beginnt um 0 Uhr UTC. Mehr als die Tagesmenge liefert er nicht.</p>
+        </div>
+    {% endif %}
+    {% if governor.targets is empty %}
+        <p class="text-muted" data-no-task-targets>Für eine Lieferung brauchst du einen zweiten Planeten.</p>
+    {% else %}
+        <details id="governor-task-{{ planetId }}">
+            <summary>{{ task is null ? 'Lieferung auftragen' : 'Aufgabe ändern' }}</summary>
+            <form method="post" action="{{ path('governor_task', {planetId: planetId}) }}" class="mt-2 flex flex-wrap items-end gap-2" data-task-form>
+                <input type="hidden" name="_token" value="{{ csrfToken }}">
+                <label class="min-w-0 max-w-full">Rohstoff
+                    <select class="field w-full" name="resource">
+                        {% for value, label in governor.goods %}
+                            <option value="{{ value }}"{{ task is not null and value is same as(task.resource) ? ' selected' }}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="min-w-0 max-w-full">Zielplanet
+                    <select class="field w-full" name="target">
+                        {% for id, name in governor.targets %}
+                            <option value="{{ id }}"{{ task is not null and id is same as(task.targetId) ? ' selected' }}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="min-w-0 max-w-full">Menge je Tag
+                    <input class="field w-full" type="number" name="per_day" min="4" max="1000000" step="1" required value="{{ task is null ? '' : task.perDay }}">
+                </label>
+                <button type="submit" class="btn">{{ task is null ? 'Aufgabe geben' : 'Ändern' }}</button>
+            </form>
+        </details>
+    {% endif %}
+    {% if task is not null %}
+        <form method="post" action="{{ path('governor_task_delete', {planetId: planetId}) }}" data-task-delete>
+            <input type="hidden" name="_token" value="{{ csrfToken }}">
+            <button type="submit" class="btn">Aufgabe löschen</button>
+        </form>
+    {% endif %}
+</div>

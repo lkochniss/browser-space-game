@@ -62,14 +62,21 @@ readonly class GovernorPostService
 
     public function recall(PlayerId $playerId, CrewId $governorId): Crew
     {
-        $governor = $this->governor($playerId, $governorId);
-        $post = $this->posts->findByGovernor($governor) ?? throw new GovernorPostRefusedException(GovernorPostRefusal::NOT_IN_OFFICE);
+        $post = $this->postOf($playerId, $governorId);
+        $governor = $post->getGovernor();
 
         $governor->unassign();
         $this->em->remove($post);
         $this->em->flush();
 
         return $governor;
+    }
+
+    /** T-349: Das Amt dieses Gouverneurs. */
+    public function postOf(PlayerId $playerId, CrewId $governorId): GovernorPost
+    {
+        return $this->posts->findByGovernor($this->governor($playerId, $governorId))
+            ?? throw new GovernorPostRefusedException(GovernorPostRefusal::NOT_IN_OFFICE);
     }
 
     private function governor(PlayerId $playerId, CrewId $id): Crew

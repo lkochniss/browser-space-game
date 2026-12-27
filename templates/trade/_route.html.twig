@@ -33,13 +33,13 @@
             <table class="max-sm:block" data-goods="{{ direction.key }}">
                 <caption class="text-left text-sm font-medium max-sm:mb-2 max-sm:block">{{ direction.name }}</caption>
                 <thead class="max-sm:hidden">
-                    <tr><th scope="col">Ware</th><th scope="col">{{ route.isSingleTrip ? 'Menge' : 'Zielmenge' }}</th><th scope="col">Bestand dort</th><th scope="col">Mindestbestand</th><th scope="col">Bestand am Ladeort</th></tr>
+                    <tr><th scope="col">Ware</th><th scope="col">{{ route.isDaily ? 'Menge je Tag' : (route.isSingleTrip ? 'Menge' : 'Zielmenge') }}</th><th scope="col">Bestand dort</th><th scope="col">Mindestbestand</th><th scope="col">Bestand am Ladeort</th></tr>
                 </thead>
                 <tbody class="max-sm:block max-sm:space-y-2">
                     {% for good in direction.goods %}
                         <tr class="max-sm:block max-sm:rounded-md max-sm:border max-sm:border-line max-sm:p-3">
                             <th scope="row" class="max-sm:block max-sm:border-0 max-sm:p-0 max-sm:pb-1" data-resource>{{ good.resource }}</th>
-                            <td class="max-sm:block max-sm:border-0 max-sm:px-0 max-sm:py-1 max-sm:before:text-muted {{ route.isSingleTrip ? "max-sm:before:content-['Menge:_']" : "max-sm:before:content-['Zielmenge:_']" }}" data-goal>{{ good.target }}</td>
+                            <td class="max-sm:block max-sm:border-0 max-sm:px-0 max-sm:py-1 max-sm:before:text-muted {{ route.isDaily ? "max-sm:before:content-['Menge_je_Tag:_']" : (route.isSingleTrip ? "max-sm:before:content-['Menge:_']" : "max-sm:before:content-['Zielmenge:_']") }}" data-goal>{{ good.target }}</td>
                             <td class="max-sm:block max-sm:border-0 max-sm:px-0 max-sm:py-1 max-sm:before:text-muted max-sm:before:content-['Bestand_dort:_']" data-stock-to>{{ good.stockTo }}</td>
                             <td class="max-sm:block max-sm:border-0 max-sm:px-0 max-sm:py-1 max-sm:before:text-muted max-sm:before:content-['Mindestbestand:_']" data-reserve>{{ good.reserve }}</td>
                             <td class="max-sm:block max-sm:border-0 max-sm:px-0 max-sm:py-1 max-sm:before:text-muted max-sm:before:content-['Bestand_am_Ladeort:_']" data-stock-from>{{ good.stockFrom }}</td>
@@ -56,7 +56,8 @@
                 <input type="hidden" name="_token" value="{{ csrfToken }}">
                 <button type="submit" class="btn">Fortsetzen</button>
             </form>
-        {% else %}
+        {% endif %}
+        {% if route.canPause %}
             <form method="post" action="{{ path('trade_pause', {routeId: route.id}) }}" data-pause>
                 <input type="hidden" name="_token" value="{{ csrfToken }}">
                 <button type="submit" class="btn">Pausieren</button>
