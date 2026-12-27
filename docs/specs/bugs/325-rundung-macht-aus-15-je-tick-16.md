@@ -45,10 +45,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt.
-- [ ] 100 Einwohner mit Faktor 1,5 verbrauchen 15 je Tick; Kolonievorrat für 192 Ticks ist 2880 statt 3072 (Test).
-- [ ] 101 Einwohner verbrauchen weiter aufgerundet 16 (Test).
-- [ ] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
+- [x] Zuerst ein Test, der ohne die Änderung fehlschlägt.
+- [x] 100 Einwohner mit Faktor 1,5 verbrauchen 15 je Tick; Kolonievorrat für 192 Ticks ist 2880 statt 3072 (Test).
+- [x] 101 Einwohner verbrauchen weiter aufgerundet 16 (Test).
+- [x] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
 
 ## Manual Verification
 
@@ -72,7 +72,7 @@ Wüstenplanet
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -93,3 +93,5 @@ Wüstenplanet
 - 2026-12-27 16:41 · Ready → In Progress · delivery started
 - 2026-12-27 16:47 · AC2 numbers corrected: 192 ticks since T-320, so 2880 instead of 3072 (PO)
 - 2026-12-27 16:49 · In Progress → In QA
+- 2026-12-27 16:55 · In QA → In Acceptance · QA pass: 1967 PHP, 42 JS
+- 2026-12-27 16:55 · In Acceptance → Done
