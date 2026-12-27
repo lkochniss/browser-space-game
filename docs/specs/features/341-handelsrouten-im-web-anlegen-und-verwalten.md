@@ -82,7 +82,7 @@ Zwei eigene Planeten mit Raumhafen, ein Transportschiff; ein Altstand mit fester
 
 ## Status
 
-`In QA`
+`In Progress`
 
 ## Learnings
 
@@ -93,6 +93,7 @@ Zwei eigene Planeten mit Raumhafen, ein Transportschiff; ein Altstand mit fester
 - 2026-12-27 · qa · fit · hard: Planer/Prozessor/Cache
 - 2026-12-27 · dev · aha · Lademenge: planen, entladen, mit canUnload=false neu planen; freier Laderaum zieht ab, was wirklich nicht entladbar ist.
 - 2026-12-27 · dev · fit · hard: Laden, Entladen, Lagergrenzen
+- 2026-12-27 · qa · pitfall · waiting() leitet die Bedingungen von advance() nach: jede Abweichung (wholeLots) wird stilles 'Laeuft'. Praedikat teilen; ohne Raumhafen mit Lagerrest != Vielfaches von 4 testen.
 
 ## Progress Log
 
@@ -108,3 +109,5 @@ Zwei eigene Planeten mit Raumhafen, ein Transportschiff; ein Altstand mit fester
 - 2026-12-27 20:30 · REJECTED by qa (1/2) · Route pendelt endlos mit unentladbarer Restfracht, Kolonie verhungert, Seite zeigt 'Laeuft'
 - 2026-12-27 20:30 · In QA → In Progress · rework loop 1/2
 - 2026-12-27 20:36 · In Progress → In QA
+- 2026-12-27 20:46 · REJECTED by qa (2/2) · Stilles Warten am Ziel ohne Raumhafen bei 1-4 entladbaren Einheiten, Seite zeigt 'Laeuft'
+- 2026-12-27 20:46 · In QA → In Progress · rework loop 2/2

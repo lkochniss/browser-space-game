@@ -466,3 +466,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 341 | opus | qa | fit | Trade | hard: Planer/Prozessor/Cache |
 | 2026-12-27 | 341 | opus | dev | aha | Trade | Lademenge: planen, entladen, mit canUnload=false neu planen; freier Laderaum zieht ab, was wirklich nicht entladbar ist. |
 | 2026-12-27 | 341 | opus | dev | fit | Trade | hard: Laden, Entladen, Lagergrenzen |
+| 2026-12-27 | 341 | opus | qa | pitfall | Trade | waiting() leitet die Bedingungen von advance() nach: jede Abweichung (wholeLots) wird stilles 'Laeuft'. Praedikat teilen; ohne Raumhafen mit Lagerrest != Vielfaches von 4 testen. |
