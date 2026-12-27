@@ -440,3 +440,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 339 | opus | tester | pitfall | Resource | HoppingPlayer: reserve() kann den Ueberlebensbau am Stopp sperren, launch() rechnet Eskort-Tanks nicht: 'nie S3' ist kein Beweis fuer eine Sackgasse. |
 | 2026-12-27 | 339 | opus | tester | fit | Resource | right: Playthrough nachgespielt |
 | 2026-12-27 | 339 | opus | doc | fit | Resource | right: viele Seiten |
+| 2026-12-27 | 339 | opus | qa | aha | Resource | Altstand-Nachtrag mit NOT EXISTS je (Typ, Rohstoff) wie DemoSession::addMissingTypeDeposits kopieren. |
+| 2026-12-27 | 339 | opus | qa | fit | Resource | right: Altstaende und Kosten |

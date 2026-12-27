@@ -48,12 +48,12 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Neue Ozeanwelten haben Kunstharz-, neue Eis- und Vulkanwelten Tritiumvorkommen (Test je Typ).
-- [ ] Ein neuer erdähnlicher Planet hat Aluminium, Titan und Uran mit Basisförderung × 35.040 × Größe, aber kein Kunstharz und Tritium (Test).
-- [ ] Bestehende Spielstände bekommen die neuen Vorkommen genau einmal; die Heimat nichts doppelt (Test).
-- [ ] Die Preise aus Decisions "Abnehmer" gelten, in Web und Konsole sichtbar (Test).
-- [ ] Mit den neuen Vorkommen reicht die Vorgabe-Grenze weiter für jede Forschung, die heute ohne Anpassen bezahlbar ist (Test).
-- [ ] Volle Suite grün; Referenz und Spielerwiki beschreiben den Stand.
+- [x] Neue Ozeanwelten haben Kunstharz-, neue Eis- und Vulkanwelten Tritiumvorkommen (Test je Typ).
+- [x] Ein neuer erdähnlicher Planet hat Aluminium, Titan und Uran mit Basisförderung × 35.040 × Größe, aber kein Kunstharz und Tritium (Test).
+- [x] Bestehende Spielstände bekommen die neuen Vorkommen genau einmal; die Heimat nichts doppelt (Test).
+- [x] Die Preise aus Decisions "Abnehmer" gelten, in Web und Konsole sichtbar (Test).
+- [x] Mit den neuen Vorkommen reicht die Vorgabe-Grenze weiter für jede Forschung, die heute ohne Anpassen bezahlbar ist (Test).
+- [x] Volle Suite grün; Referenz und Spielerwiki beschreiben den Stand.
 
 ## Manual Verification
 
@@ -77,7 +77,7 @@ Je ein Planet pro Typ; ein Altstand ohne die neuen Vorkommen.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -86,6 +86,8 @@ Je ein Planet pro Typ; ein Altstand ohne die neuen Vorkommen.
 - 2026-12-27 · tester · pitfall · HoppingPlayer: reserve() kann den Ueberlebensbau am Stopp sperren, launch() rechnet Eskort-Tanks nicht: 'nie S3' ist kein Beweis fuer eine Sackgasse.
 - 2026-12-27 · tester · fit · right: Playthrough nachgespielt
 - 2026-12-27 · doc · fit · right: viele Seiten
+- 2026-12-27 · qa · aha · Altstand-Nachtrag mit NOT EXISTS je (Typ, Rohstoff) wie DemoSession::addMissingTypeDeposits kopieren.
+- 2026-12-27 · qa · fit · right: Altstaende und Kosten
 
 ## Progress Log
 
@@ -95,3 +97,5 @@ Je ein Planet pro Typ; ein Altstand ohne die neuen Vorkommen.
 - 2026-12-27 18:14 · Ready → In Progress · delivery started
 - 2026-12-27 18:35 · PO: AC4 battleship/carrier prices accepted as code and test, combat ships have no UI. Level-1 refinery stop goes to 344. Refund of unpaid shield modules on old shields accepted.
 - 2026-12-27 18:46 · In Progress → In QA
+- 2026-12-27 18:49 · In QA → In Acceptance · QA pass: 2039 PHP, 42 JS
+- 2026-12-27 18:49 · In Acceptance → Done
