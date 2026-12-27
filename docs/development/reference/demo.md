@@ -192,6 +192,7 @@ vorbereiten und starten, Flotten auflösen. Alles über dieselben Commands wie d
   `BuildShipCommandService::findBlocker()`. Bei fehlenden Rohstoffen folgt der Lagerplatz-Hinweis aus `ShipOptionService`.
 - Ziele sind Planeten und je System der "Rand des Systems" (T-333). Eine Flotte am Rand hat statt "Auflösen" einen Hinweis und den
   Knopf "Zum nächsten eigenen Planeten" (Route `fleet_abort`). Liegt eine Flotte mit Schiffen auf einem fremden oder freien Planeten, zeigt die Seite statt "Auflösen" einen Hinweis (T-335, `data-disband-blocked`).
+- Die Vorschau zeigt bis zu drei Routen als Radio-Gruppe `stops` (T-332, [Routen zur Wahl](fleets.md#routenvorschläge-zur-wahl-t-332)), Vorauswahl die schnellste. `POST /fleets/{fleetId}/move` reicht die Wahl als `stops` weiter.
 - Die Flugvorschau (`GET`) zeigt die Abschnitte mit Dauer und Verbrauch (T-333), Stopps, Dauer, Verbrauch und bei Transportern den
   [Anteil aus der Fracht](fleets.md#versorgung-durch-transporter-t-328) (bis zum Ziel und für den Rückweg) aus `MoveFleetCommandService::preview()`. Wird die
   Route abgelehnt, steht der Grund auf der Seite.
@@ -273,7 +274,7 @@ und Kolonieflüge abbrechen. Dieselben Commands wie die Konsole, die Vorschau li
 | Upgrade Building | `UpgradeBuildingCommand`, beim Depot mit Frage nach der Lagerart (T-257) |
 | Build Ship | `BuildShipCommand` mit Shipyard-Pre-Check |
 | Build Probe | `BuildProbeCommand` mit Probe-Lab-Pre-Check |
-| Create/Move/Disband Fleet | `Create/Move/DisbandFleetCommand`. Status zeigt je Schiff, auch unterwegs, Inhalt und Größe des Tanks (`tank 62 of 120`). Move fragt, ob der Tank ganz gefüllt werden soll (Vorgabe nein, T-306). Liegt das Ziel außer Reichweite, zeigt Move vor dem Start Stopps, Dauer und Verbrauch (`MoveFleetCommandService::preview()`, samt Anteil aus der Fracht der Transporter, T-328) und fragt, ob der Flug über die Stopps starten soll (T-307). Status zeigt die laufende Etappe bzw. den Grund des Wartens. Ziele sind auch die Ränder ("rim of …"), Move listet vor dem Start alle Abschnitte mit Dauer und Verbrauch (T-333) |
+| Create/Move/Disband Fleet | `Create/Move/DisbandFleetCommand`. Status zeigt je Schiff, auch unterwegs, Inhalt und Größe des Tanks (`tank 62 of 120`). Move fragt, ob der Tank ganz gefüllt werden soll (Vorgabe nein, T-306). Liegt das Ziel außer Reichweite, zeigt Move vor dem Start Stopps, Dauer und Verbrauch (`MoveFleetCommandService::preview()`, samt Anteil aus der Fracht der Transporter, T-328) und fragt, ob der Flug über die Stopps starten soll (T-307). Gibt es mehrere Routen (T-332), fragt Move nach der Route mit Stopps und Mengen je Stopp, Vorgabe die schnellste. Status zeigt die laufende Etappe bzw. den Grund des Wartens. Ziele sind auch die Ränder ("rim of …"), Move listet vor dem Start alle Abschnitte mit Dauer und Verbrauch (T-333) |
 | Abort Flight (T-307) | `AbortFlightCommand`: listet Flotten mit Route sowie am oder auf dem Weg zum oder vom Rand (T-333), Ziel je Eintrag. Ohne solche Flotte Hinweis auf Abort Colony Flight. Ergebnis: Flotte bleibt am Start, oder erreicht den nächsten eigenen Planeten. Siehe [Zwischenstopps](fleets.md#abbruch-t-307) |
 | Load/Unload Cargo | `Load/UnloadCargoCommand` |
 | Start/Stop Salvage | `Start/StopSalvageCommand` (polymorph: Asteroid + Debris) |

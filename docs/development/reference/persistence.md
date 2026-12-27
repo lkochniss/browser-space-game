@@ -61,6 +61,7 @@ bin/console doctrine:migrations:migrate
 
 | Migration | Inhalt |
 |-----------|--------|
+| `Version20261227000001` | `fleets.route_stops` (json, NULL ohne Wahl), `fleets.route_changed` (boolean), T-332 |
 | `Version20261225000001` | `fleets.origin_rim_id`, `target_rim_id`, `route_rim_id` (FK auf `solar_systems`, Index), `planets.orbit` |
 | `Version20261225000002` | Umlaufbahnen für vorhandene Planeten; Flotten an oder auf dem Weg zu nicht eigenen Planeten bekommen 54 von jedem Vorrat in den Tank |
 | `Version20261225000003` | entfernt `fleets.last_own_planet_id`. Eigene Migration, sonst hielte Doctrine Löschen plus Anlegen für ein Umbenennen |

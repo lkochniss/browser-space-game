@@ -70,3 +70,16 @@ allein weiter, du musst sie nicht von Hand weiterschicken. Das gilt auch für [[
   nächsten eigenen Planeten, am Start oder am Ziel der laufenden Etappe, je nachdem, was näher ist. Der Rückweg dauert so lange wie der
   bisherige Flug. Eine [[Handel]]-Route mit dieser Flotte pausiert danach.
   Auch ein Flug zu oder von einem Rand lässt sich abbrechen, die Flotte kehrt dann zum Start um. Nur wer von einem fremden oder freien Planeten zum Rand fliegt, kann erst dort umkehren.
+
+## Routen zur Wahl
+
+Führt eine Reise über Stopps, schlägt dir das Spiel bis zu drei Routen vor. Die schnellste ist vorausgewählt. Gleiche Routen erscheinen nur einmal.
+
+- **Schnellste:** kürzeste Reisezeit, bei Gleichstand die mit weniger Stopps.
+- **Größter Überschuss:** Der knappste Stopp behält nach dem Tanken den meisten Vorrat. Dafür darf die Route höchstens 2 Stopps mehr haben als die mit den wenigsten.
+- **Wenigste Stopps:** die Route mit der kleinsten Zahl an Stopps.
+- Je Stopp siehst du Name, Planetentyp und die getankte Menge für die ganze Flotte, mit dem Vorrat von heute.
+- Deine Wahl gilt für den ganzen Flug, auch nach jedem Stopp.
+- Ist die gewählte Route beim Start nicht möglich, wird der Flug abgelehnt, und du wählst neu.
+- Wird sie unterwegs unmöglich, fliegt die Flotte eine andere Route. Das Spiel sagt dir, dass es so ist.
+- Gibt es nur eine Route, wird nicht gefragt.
