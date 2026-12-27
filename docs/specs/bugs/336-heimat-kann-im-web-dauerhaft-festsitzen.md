@@ -74,10 +74,12 @@ Heimat mit vollen Bauplätzen ohne Lagerhaus
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-27 15:23 · created as Draft
 - 2026-12-27 15:23 · Draft → Ready · PO: Sackgasse aus T-330
 - 2026-12-27 15:30 · QA 330: Bauabbruch erstattet ueber die Lagergrenze (moeglicher Umweg und Exploit): pruefen
+- 2026-12-27 15:30 · base 4ce66c1, branch wip/336
+- 2026-12-27 15:30 · Ready → In Progress · delivery started
