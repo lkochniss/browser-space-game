@@ -9,37 +9,65 @@ description: "Tick-Scheduler als Wecker für advanceTo"
 - **Type**: Feature
 - **Epic**: Web Layer & Auth
 - **Domain**: Tick
-- **Blocked By**: 210
+- **Blocked By**: 341
 - **FX**: No
 - **MIG**: No
+- **Dev Model**: opus
 
 ## Summary
 
-Tick-Scheduler als Wecker für advanceTo.
+Ein Hintergrundlauf bucht fällige Ticks, auch wenn kein Spieler etwas tut: eingestellte Handelsrouten und die Produktion laufen bei Abwesenheit weiter.
 
 ## Context
 
-Der Scheduler ruft nur `advanceTo(now)` auf; die Welt führt eine Tick-Nummer, kein `lastTickAt` je System. Zeitmodell: [Architektur-Review](../../development/architecture-review-2026-12-24.md).
+Heute bucht nur ein Zeitsprung (Web-Knöpfe, Konsole "Tick Forward") die Ticks; ein Seitenaufruf allein tut nichts. `TimeAdvanceService` ist der einzige Aufrufer von `WorldTickService::advanceTo()`. Referenz: [Tick](../../development/reference/tick.md), [Architektur-Review](../../development/architecture-review-2026-12-24.md). `advanceTo()` wertet Teleskop und Forschung nur für den übergebenen Spieler aus, der Lauf muss alle Spieler bedienen.
 
 ## Decisions
 
-Vorschläge stehen im Context und in den Fragen, entschieden wird im Refinement.
+### 2026-12-27 · Routen laufen auch bei abwesenden Spielern
+Eingestellte Routen laufen ohne Spieleraktion (User). Dafür der Hintergrundlauf; Verbrauch und Hunger laufen dabei ebenfalls in Echtzeit weiter.
+
+### 2026-12-27 · Form
+(PO) Command `app:world:advance`, mit `--loop=<Sekunden>` als Dauerläufer; die Demo startet ihn neben dem Webserver. Kein Pausenschalter in diesem Ticket. Ein Fehler in einem Lauf beendet die Schleife nicht.
+
+### Dev-Modell
+opus: Nebenläufigkeit zwischen Lauf, Web und Konsole auf SQLite.
 
 ## Open Questions
 
-- Kann die Welt pausiert werden? Empfehlung: ja, Fälligkeiten verschieben sich.
+None
 
 ## Acceptance Criteria
 
-- [ ] Ein Command ruft `advanceTo(now)` auf und ist per Cron oder Messenger startbar
-- [ ] Zwei gleichzeitige Läufe verarbeiten keinen Tick doppelt (Test)
-- [ ] Nach Ausfall werden verpasste Ticks nachgeholt (Test)
-- [ ] Seitenaufrufe starten keinen Lauf
+- [ ] `app:world:advance` bucht alle fälligen Ticks bis jetzt, ohne die Weltuhr vorzustellen (Test).
+- [ ] Ohne Spieleraktion liefert eine eingestellte Handelsroute nach Ablauf der Zeit ihre Ware (Test).
+- [ ] Forschung und Teleskop werden für alle Spieler verarbeitet (Test mit zwei Spielern).
+- [ ] Zwei gleichzeitige Läufe, auch Lauf und Web-Aktion, verarbeiten keinen Tick doppelt und enden ohne Fehlerseite (Test).
+- [ ] Nach einem Ausfall werden verpasste Ticks nachgeholt, auch mehr als 768 über mehrere Durchläufe (Test).
+- [ ] Mit `--loop` läuft der Command weiter, auch wenn ein Durchlauf fehlschlägt, und protokolliert den Fehler (Test).
+- [ ] Die Demo startet den Lauf mit; Handbuch oder README nennt den Befehl.
+- [ ] Volle Suite grün; Referenz und Spielerwiki sagen, dass die Welt bei Abwesenheit weiterläuft.
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+| Welt pausieren | eigenes Ticket, falls gewünscht |
+| Messenger, Cron-Einrichtung auf einem Server | Deploy |
+
+## Fixtures Needed
+
+Spielstand mit zwei Kolonien und einer Route; Uhr ohne Zeitsprung weitergestellt.
 
 ## Status
 
-`Draft`
+`Blocked`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · für die erste Web-Demo überarbeitet
+- 2026-12-27 20:12 · Draft → Blocked
