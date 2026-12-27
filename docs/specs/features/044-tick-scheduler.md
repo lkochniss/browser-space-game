@@ -30,6 +30,9 @@ Eingestellte Routen laufen ohne Spieleraktion (User). Dafür der Hintergrundlauf
 ### 2026-12-27 · Form
 (PO) Command `app:world:advance`, mit `--loop=<Sekunden>` als Dauerläufer; die Demo startet ihn neben dem Webserver. Kein Pausenschalter in diesem Ticket. Ein Fehler in einem Lauf beendet die Schleife nicht.
 
+### 2026-12-27 · Zielbild
+Das Spiel läuft im Browser mit einer Serverzeit für alle (User). Routen und später Gouverneure automatisieren den Spielbetrieb. Der Lauf ist dafür die Grundlage; Zeitsprünge bleiben vorerst als Testwerkzeug.
+
 ### Dev-Modell
 opus: Nebenläufigkeit zwischen Lauf, Web und Konsole auf SQLite.
 
