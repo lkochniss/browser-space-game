@@ -218,12 +218,12 @@ readonly class RefusalText
                 $e->reserve > 0 ? sprintf(', davon %d für den Rückweg zu deinem nächsten Planeten', $e->reserve) : '',
                 self::amounts($e->missing),
                 $e->canRefuel && $e->reserve === 0 ? '' : ' Schiffe tanken nur auf deinen eigenen Planeten.',
-            ),
+            ) . self::tooSmall($e->tooSmall),
             $e instanceof Fleet\StopoverSuppliesMissingException => sprintf(
                 'Auf dem Zwischenstopp %s kann das Schiff nicht genug tanken. Es fehlt: %s. Bring zuerst Vorräte dorthin, keine andere Route hat genug.',
                 ObjectLabel::planet($e->planet),
                 self::amounts($e->missing),
-            ),
+            ) . self::tooSmall($e->tooSmall),
             $e instanceof Ship\FlightOutOfRangeException => sprintf(
                 'Der Flug braucht je %d Wasser, Nahrung und Sauerstoff%s, der Tank (%s) fasst aber nur je %d, und keiner deiner Planeten passt als Zwischenstopp.%s',
                 $e->supplies,
@@ -267,16 +267,7 @@ readonly class RefusalText
                 $e->required,
                 $e->resource->getLabel(),
                 $e->available,
-            ) . implode('', array_map(
-                static fn (StorageTooSmall $storage): string => sprintf(
-                    ' Das Lager ist zu klein: %s fasst höchstens %d %s, nötig sind %d. Baue dort ein Depot dieser Art oder baue es aus.',
-                    $storage->resource->getStorageKind()->getLabel(),
-                    $storage->storable,
-                    $storage->resource->getLabel(),
-                    $storage->required,
-                ),
-                $e->tooSmall,
-            )),
+            ) . self::tooSmall($e->tooSmall),
             $e instanceof Planet\PlanetCapReachedException => sprintf(
                 'Dein Planeten-Limit ist erreicht (%d von %d). Die Forschung %s erhöht es.',
                 $e->current,
@@ -404,6 +395,26 @@ readonly class RefusalText
     private static function tooFewPeople(int $required, int $free): string
     {
         return sprintf('Zu wenig freie Bevölkerung: %d nötig, %d frei.', $required, $free);
+    }
+
+    /**
+     * T-320, T-337: Warten hilft nicht, nur ein Depot.
+     *
+     * @param list<StorageTooSmall> $tooSmall
+     */
+    private static function tooSmall(array $tooSmall): string
+    {
+        return implode('', array_map(
+            static fn (StorageTooSmall $storage): string => sprintf(
+                ' Das Lager ist zu klein: %s fasst höchstens %d %s%s, nötig sind %d. Baue dort ein Depot dieser Art oder baue es aus.',
+                $storage->resource->getStorageKind()->getLabel(),
+                $storage->storable,
+                $storage->resource->getLabel(),
+                $storage->isDueToConsumption() ? sprintf(', davon verbraucht die Bevölkerung je Tick %d', $storage->consumption) : '',
+                $storage->required,
+            ),
+            $tooSmall,
+        ));
     }
 
     /** @param array<string, int> $missing ResourceType-Wert => Menge */

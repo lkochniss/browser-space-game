@@ -99,6 +99,41 @@ final class ColonySuppliesTwoDaysTest extends IntegrationTestCase
         $this->assertTooSmall($target, []);
     }
 
+    /**
+     * T-337: Der Wassertank fasst 3100, nach dem Verbrauch eines Ticks bleiben mit 380 Einwohnern höchstens 3062. Der Bedarf
+     * von 3075 wäre nie da. Mit 250 Einwohnern bleiben genau 3075, dann hilft Warten.
+     */
+    public function test_refusal_names_the_storage_when_only_the_consumption_keeps_the_stock_below_the_need(): void
+    {
+        $this->provisions(1000);
+        $target = $this->target(PlanetType::DESERT);
+        $this->bus->dispatch(new BuildBuildingCommand($this->homeId, BuildingType::DEPOT, StorageKind::WATER_TANK));
+        $this->clock->advanceSeconds(86_400);
+        $this->upgradeDepot(StorageKind::COLD_STORAGE);
+        $this->upgradeDepot(StorageKind::COLD_STORAGE);
+
+        $this->people(250);
+        $this->assertTooSmall($target, []);
+        $this->people(251);
+        $this->assertTooSmall($target, [[ResourceType::WATER, 3075, 3100]]);
+        $this->people(380);
+        $this->stock($this->homeId, ResourceType::WATER, 3062);
+        $text = $this->assertTooSmall($target, [[ResourceType::WATER, 3075, 3100]]);
+        self::assertStringContainsString('fasst höchstens 3100 Wasser, davon verbraucht die Bevölkerung je Tick 38, nötig sind 3075. Baue dort ein Depot', $text);
+
+        $this->stock($this->homeId, ResourceType::WATER, 3075);
+        self::assertStringNotContainsString('Wassertank', $this->assertTooSmall($target, []), 'es liegt genug da');
+    }
+
+    private function people(int $total): void
+    {
+        $population = $this->planet($this->homeId)->getPopulation();
+        $population->setCap(400);
+        (new StockLedger())->growPopulation($this->planet($this->homeId), $total - $population->getTotal());
+        self::assertSame($total, $population->getTotal());
+        $this->em->flush();
+    }
+
     private function upgradeDepot(StorageKind $kind): void
     {
         // Frisches Baumaterial, die Kosten steigen je Stufe.

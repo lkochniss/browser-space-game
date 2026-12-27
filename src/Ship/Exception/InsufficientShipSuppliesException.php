@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Ship\Exception;
 
+use App\Planet\ValueObject\StorageTooSmall;
 use DomainException;
 
 /**
@@ -14,12 +15,14 @@ final class InsufficientShipSuppliesException extends DomainException
     /**
      * @param array<string, int> $missing  ResourceType-Wert => fehlende Menge
      * @param int                $supplies nötig je Wasser, Nahrung und Sauerstoff
+     * @param list<StorageTooSmall> $tooSmall T-337: Rohstoffe, deren Menge am Liegeplatz nie zugleich liegt
      */
     public function __construct(
         public readonly array $missing,
         public readonly int $supplies,
         public readonly bool $canRefuel,
         public readonly int $reserve = 0,
+        public readonly array $tooSmall = [],
     ) {
         $parts = [];
         foreach ($missing as $resource => $amount) {
@@ -31,6 +34,6 @@ final class InsufficientShipSuppliesException extends DomainException
             $reserve > 0 ? sprintf(' including %d for the way back to your nearest planet', $reserve) : '',
             implode(', ', $parts),
             $canRefuel && $reserve === 0 ? '' : ' (ships refuel only at your own planets)',
-        ));
+        ) . StorageTooSmall::describe($tooSmall));
     }
 }

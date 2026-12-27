@@ -363,3 +363,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 336 | sonnet | tester | fit | building | right: Sackgassenzustand nachgebaut |
 | 2026-12-27 | 336 | sonnet | qa | fit | building | right: Exploits geprueft |
 | 2026-12-27 | 336 | sonnet | qa | aha | building | findBlocker() im Command-Service plus ein Rechner fuer Anzeige und Gutschrift: Muster fuer Konsolenaktionen im Web. |
+| 2026-12-27 | 337 | opus | dev | pitfall | fleet | Meldung muss den Verbrauch nennen, nicht nur frueher ausloesen; sonst widerspricht sie sich (3100 fasst, 3075 noetig). |
+| 2026-12-27 | 337 | opus | dev | aha | fleet | Kann dieser Planet so viel je halten: neue Pruefungen gehoeren in StorageRoomService::tooSmall. |
+| 2026-12-27 | 337 | opus | dev | gap | fleet | Ticket sagt Lagerhaus/Lagergrenze, im Code Depot und volle Kapazitaet; Prozentgrenze des Spielers bleibt ohne Hinweis. |
+| 2026-12-27 | 337 | opus | dev | fit | fleet | right: Alle Wartepfade finden brauchte Urteil |

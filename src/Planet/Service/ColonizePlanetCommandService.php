@@ -33,7 +33,6 @@ use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\ColonyFlightPreview;
 use App\Planet\ValueObject\PlanetId;
 use App\Planet\ValueObject\PlanetType;
-use App\Planet\ValueObject\StorageTooSmall;
 use App\Player\Model\Player;
 use App\Resource\Service\PopulationConsumptionConfig;
 use App\Resource\Service\StockLedger;
@@ -88,6 +87,7 @@ readonly class ColonizePlanetCommandService
         private FlightRouter $router,
         private FleetRouteService $routes,
         private ShipTankService $tanks,
+        private StorageRoomService $storageRoom,
         private StockLedger $stock,
         private PopulationConsumptionConfig $consumption,
         private BuildingCostConfig $buildingCosts,
@@ -281,7 +281,7 @@ readonly class ColonizePlanetCommandService
         $forTanks = $this->tanks->stockNeed($ships, $player, $supplies, laterCargo: $route->laterCargo);
 
         $short = null;
-        $tooSmall = [];
+        $needed = [];
         foreach ($toLoad as $resource => $amount) {
             $type = ResourceType::from($resource);
             // Tank und Vorräte kommen aus demselben Bestand.
@@ -291,13 +291,10 @@ readonly class ColonizePlanetCommandService
                 continue;
             }
             $short ??= [$type, $required, $available];
-            $storable = $port->getStorageCapacityQuantity($type, $this->clock->now());
-            if ($storable < $required) {
-                $tooSmall[] = new StorageTooSmall($type, $required, $storable);
-            }
+            $needed[$resource] = $required;
         }
         if ($short !== null) {
-            throw new InsufficientColonyProvisionsException(...$short, tooSmall: $tooSmall);
+            throw new InsufficientColonyProvisionsException(...$short, tooSmall: $this->storageRoom->tooSmall($port, $needed));
         }
     }
 

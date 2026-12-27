@@ -18,6 +18,7 @@ use App\Fleet\Service\FleetRouteService;
 use App\Fleet\Service\MoveFleetCommandService;
 use App\Fleet\ValueObject\ColonyFlight;
 use App\Fleet\ValueObject\FleetId;
+use App\GameState\Service\RefusalText;
 use App\Planet\Command\AbortColonyFlightCommand;
 use App\Planet\Command\ColonizePlanetCommand;
 use App\Planet\Exception\ColonyFlightAlreadyUnderwayException;
@@ -25,13 +26,16 @@ use App\Planet\Exception\PlanetCapReachedException;
 use App\Planet\Model\Planet;
 use App\Planet\Service\ColonizePlanetCommandService;
 use App\Planet\ValueObject\PlanetId;
+use App\Planet\ValueObject\StorageTooSmall;
 use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
 use App\Research\Model\PlayerResearch;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Exception\FlightOutOfRangeException;
+use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Model\Ship;
+use App\Ship\Service\ShipTankService;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
@@ -665,6 +669,65 @@ final class FlightRouteTest extends IntegrationTestCase
         $fleet = $this->colonize($ship, $target);
         $this->arriveLeg($fleet);
         self::assertTrue($fleet->isInTransit(), 'genau genug: kein Warten');
+    }
+
+    /**
+     * T-337: Der Stopp muss 36 mittlere Transporter je 54 und dem Kolonieschiff 78 Wasser geben, zusammen 2022. Der Wassertank fasst 2100.
+     * Mit 780 Einwohnern bleiben nach einem Tick genau 2022, mit 781 nur 2021: dann hilft kein Warten, nur ein Depot.
+     */
+    public function test_a_stop_and_a_berth_whose_population_drinks_too_much_name_the_depot(): void
+    {
+        $a = $this->planet(2, $this->player);
+        $this->supply($a);
+        $this->tankStock($a, 2100);
+        $this->tankStock($this->home, 10_000);
+        $target = $this->planet(4);
+        $ship = $this->ship(ShipType::COLONY_SHIP);
+        $escorts = [];
+        for ($i = 0; $i < 36; ++$i) {
+            $escorts[] = $this->ship(ShipType::TRANSPORT_MEDIUM)->getId();
+        }
+        $this->set($a, ResourceType::WATER, 2021);
+        $service = self::getContainer()->get(ColonizePlanetCommandService::class);
+        $refusals = self::getContainer()->get(RefusalText::class);
+
+        $this->people($a, 780);
+        $cause = $service->preview($ship->getId(), $target->getId(), $escorts)->cause;
+        self::assertInstanceOf(StopoverSuppliesMissingException::class, $cause);
+        self::assertSame([['water' => 1], []], [$cause->missing, $cause->tooSmall]);
+        self::assertStringNotContainsString('Depot', $refusals->for($cause));
+
+        $this->people($a, 781);
+        $cause = $service->preview($ship->getId(), $target->getId(), $escorts)->cause;
+        self::assertInstanceOf(StopoverSuppliesMissingException::class, $cause);
+        self::assertEquals([new StorageTooSmall(ResourceType::WATER, 2022, 2100, 79)], $cause->tooSmall);
+        self::assertStringContainsString('holds at most 2100 water and the population consumes 79 of it every tick, 2022 needed', $cause->getMessage());
+        self::assertStringContainsString('davon verbraucht die Bevölkerung je Tick 79, nötig sind 2022. Baue dort ein Depot', $refusals->for($cause));
+
+        // Dieselbe Regel am Liegeplatz: 18 leere Tanks zu je 113.
+        $ships = array_map(static fn (): Ship => new Ship(ShipId::generate(), ShipType::TRANSPORT_LARGE, 0), range(1, 18));
+        $tanks = self::getContainer()->get(ShipTankService::class);
+        $this->set($a, ResourceType::WATER, 2033);
+        foreach ([[660, []], [661, [new StorageTooSmall(ResourceType::WATER, 2034, 2100, 67)]]] as [$people, $expected]) {
+            $a->getPopulation()->kill($a->getPopulation()->getTotal());
+            $this->people($a, $people);
+            try {
+                $tanks->assertCovered($ships, $a, $this->player, 113);
+                self::fail('2033 von 2034 Wasser');
+            } catch (InsufficientShipSuppliesException $e) {
+                self::assertSame(['water' => 1], $e->missing);
+                self::assertEquals($expected, $e->tooSmall);
+                self::assertSame($expected !== [], str_contains($refusals->for($e), 'Baue dort ein Depot'));
+            }
+        }
+    }
+
+    private function people(Planet $planet, int $total): void
+    {
+        $planet->getPopulation()->setCap(2000);
+        (new StockLedger())->growPopulation($planet, $total - $planet->getPopulation()->getTotal());
+        self::assertSame($total, $planet->getPopulation()->getTotal());
+        $this->em->flush();
     }
 
     /**

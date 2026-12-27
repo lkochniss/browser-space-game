@@ -75,6 +75,13 @@ Wüstenkolonie-Ziel und Heimat mit einem Wasserlager
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-27 · dev · pitfall · Meldung muss den Verbrauch nennen, nicht nur frueher ausloesen; sonst widerspricht sie sich (3100 fasst, 3075 noetig).
+- 2026-12-27 · dev · aha · Kann dieser Planet so viel je halten: neue Pruefungen gehoeren in StorageRoomService::tooSmall.
+- 2026-12-27 · dev · gap · Ticket sagt Lagerhaus/Lagergrenze, im Code Depot und volle Kapazitaet; Prozentgrenze des Spielers bleibt ohne Hinweis.
+- 2026-12-27 · dev · fit · right: Alle Wartepfade finden brauchte Urteil
+
 ## Progress Log
 
 - 2026-12-27 15:23 · created as Draft

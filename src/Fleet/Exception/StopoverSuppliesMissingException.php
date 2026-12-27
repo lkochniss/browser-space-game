@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Fleet\Exception;
 
 use App\Planet\Model\Planet;
+use App\Planet\ValueObject\StorageTooSmall;
 use DomainException;
 
 /**
@@ -13,11 +14,13 @@ use DomainException;
 final class StopoverSuppliesMissingException extends DomainException
 {
     /**
-     * @param array<string, int> $missing ResourceType-Wert => fehlende Menge
+     * @param array<string, int>    $missing  ResourceType-Wert => fehlende Menge
+     * @param list<StorageTooSmall> $tooSmall T-337: Rohstoffe, deren Menge an diesem Stopp nie zugleich liegt
      */
     public function __construct(
         public readonly Planet $planet,
         public readonly array $missing,
+        public readonly array $tooSmall = [],
     ) {
         $parts = [];
         foreach ($missing as $resource => $amount) {
@@ -28,6 +31,6 @@ final class StopoverSuppliesMissingException extends DomainException
             $planet->getId(),
             $planet->getSolarSystem()?->getName() ?? 'unknown system',
             implode(', ', $parts),
-        ));
+        ) . StorageTooSmall::describe($tooSmall));
     }
 }

@@ -13,6 +13,7 @@ use App\Fleet\ValueObject\FlightPlan;
 use App\Fleet\ValueObject\FlightRoute;
 use App\Fleet\ValueObject\RouteName;
 use App\Planet\Model\Planet;
+use App\Planet\Service\StorageRoomService;
 use App\Player\Model\Player;
 use App\Ship\Exception\FlightOutOfRangeException;
 use App\Ship\Exception\InsufficientShipSuppliesException;
@@ -49,6 +50,7 @@ readonly class FlightRouter
         private FlightPlanner $planner,
         private DriveService $drives,
         private ShipTankService $tanks,
+        private StorageRoomService $storageRoom,
     ) {
     }
 
@@ -536,11 +538,20 @@ readonly class FlightRouter
     {
         $from = $origin;
         foreach ($legs as $leg) {
-            $supplies = $fly($supplies, $from, $leg->target, $leg->flight->supplies());
+            $before = $supplies;
+            $used = $leg->flight->supplies();
+            $supplies = $fly($before, $from, $leg->target, $used);
             $missing = $supplies->missing();
             // Von einem Rand aus ist die erste Etappe mit der ganzen Fracht schon geprüft, dort fehlt hier nie etwas.
             if ($from instanceof Planet && $missing !== []) {
-                return new StopoverSuppliesMissingException($from, $missing);
+                // T-337: Was volle Tanks nicht lösen (Fracht aufgebraucht), löst auch ein Depot nicht.
+                $refuelable = array_diff_key($before->fly($used)->missing(), $before->refuel(null, $used)->fly($used)->missing());
+
+                return new StopoverSuppliesMissingException(
+                    $from,
+                    $missing,
+                    $this->storageRoom->tooSmall($from, array_intersect_key($refuelable, $missing)),
+                );
             }
             $from = $leg->target;
         }

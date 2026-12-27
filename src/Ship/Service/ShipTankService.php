@@ -10,6 +10,7 @@ use App\Fleet\ValueObject\FlightLeg;
 use App\Fleet\ValueObject\FlightRoute;
 use App\Fleet\ValueObject\StopRefuel;
 use App\Planet\Model\Planet;
+use App\Planet\Service\StorageRoomService;
 use App\Player\Model\Player;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
@@ -31,7 +32,7 @@ readonly class ShipTankService
     /** T-306: So lange kann ein Bergungsschiff nach dem Tanken arbeiten, den Rückweg nicht mitgezählt. */
     public const SALVAGE_TICKS = 48;
 
-    public function __construct(private StockLedger $stock, private DriveService $drives)
+    public function __construct(private StockLedger $stock, private DriveService $drives, private StorageRoomService $storageRoom)
     {
     }
 
@@ -51,13 +52,17 @@ readonly class ShipTankService
 
         $stock = $this->stockOf($port, $owner);
         $missing = [];
-        foreach ($this->stockNeed($ships, $owner, $supplies, $reserve, $laterCargo) as $resource => $amount) {
+        $needed = $this->stockNeed($ships, $owner, $supplies, $reserve, $laterCargo);
+        foreach ($needed as $resource => $amount) {
             if ($amount > ($stock[$resource] ?? 0)) {
                 $missing[$resource] = $amount - ($stock[$resource] ?? 0);
             }
         }
         if ($missing !== []) {
-            throw new InsufficientShipSuppliesException($missing, $supplies + $reserve, $this->ownPort($port, $owner) !== null, $reserve);
+            $source = $this->ownPort($port, $owner);
+            $tooSmall = $source === null ? [] : $this->storageRoom->tooSmall($source, array_intersect_key($needed, $missing));
+
+            throw new InsufficientShipSuppliesException($missing, $supplies + $reserve, $source !== null, $reserve, $tooSmall);
         }
     }
 
