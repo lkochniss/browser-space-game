@@ -82,7 +82,7 @@ Zwei eigene Planeten mit Raumhafen, ein Transportschiff; ein Altstand mit fester
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -107,3 +107,4 @@ Zwei eigene Planeten mit Raumhafen, ein Transportschiff; ein Altstand mit fester
 - 2026-12-27 20:26 · In Progress → In QA
 - 2026-12-27 20:30 · REJECTED by qa (1/2) · Route pendelt endlos mit unentladbarer Restfracht, Kolonie verhungert, Seite zeigt 'Laeuft'
 - 2026-12-27 20:30 · In QA → In Progress · rework loop 1/2
+- 2026-12-27 20:36 · In Progress → In QA
