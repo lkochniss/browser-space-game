@@ -188,6 +188,8 @@ readonly class DemoSession
         if ($needsTanks || $needsOxygen) {
             // Spalten und Vorräte gemeinsam, sonst blieben sie nach einem Abbruch aus.
             $this->em->getConnection()->transactional(function () use ($upgrade, $needsTanks, $needsOxygen): void {
+                // T-338: Hat ein gleichzeitiger Aufruf die Spalte inzwischen angelegt, gibt es keinen zweiten Vorrat.
+                $needsOxygen = $needsOxygen && $this->missingColumns('planets', [self::OXYGEN_MARKER => '']) !== [];
                 $upgrade();
                 if ($needsTanks) {
                     $this->refillTanksAwayFromHome();
@@ -684,7 +686,7 @@ readonly class DemoSession
 
     /**
      * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
-     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209) und Forschungs-Warteschlange (T-303) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312, T-240, T-290, T-341 (Handelsrouten) , T-333 (Flotten, Planeten) und T-338 (Planeten).
+     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209) und Forschungs-Warteschlange (T-303) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312, T-240, T-290, T-341 (Handelsrouten), T-333 (Flotten, Planeten) und T-338 (Planeten).
      *
      * @throws OutdatedSaveException
      */

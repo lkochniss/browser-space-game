@@ -84,6 +84,8 @@ Ein Planet je Typ; ein Altstand mit lebensfeindlicher Kolonie.
 
 - 2026-12-27 · dev · pitfall · Tests mit zufaelligem Planetentyp: ein gruener Lauf beweist wenig; PopulationConsumptionConfig::getSupplies(type) ist die eine Verbrauchsliste.
 - 2026-12-27 · dev · fit · hard: Gruendung, Altstaende, Handel, Playthrough
+- 2026-12-27 · qa · pitfall · Einmalige Vorraete: Marker-Spalte innerhalb der Transaktion erneut pruefen; generatePlanet() hat keine Vorkommen (falsches Aussterben in Probes).
+- 2026-12-27 · qa · fit · right: Altstaende, Langlauf
 
 ## Progress Log
 

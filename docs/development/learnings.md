@@ -483,3 +483,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 044 | opus | qa | fit | Tick | right: Sperren, SQLite |
 | 2026-12-27 | 338 | opus | dev | pitfall | Resource | Tests mit zufaelligem Planetentyp: ein gruener Lauf beweist wenig; PopulationConsumptionConfig::getSupplies(type) ist die eine Verbrauchsliste. |
 | 2026-12-27 | 338 | opus | dev | fit | Resource | hard: Gruendung, Altstaende, Handel, Playthrough |
+| 2026-12-27 | 338 | opus | qa | pitfall | Resource | Einmalige Vorraete: Marker-Spalte innerhalb der Transaktion erneut pruefen; generatePlanet() hat keine Vorkommen (falsches Aussterben in Probes). |
+| 2026-12-27 | 338 | opus | qa | fit | Resource | right: Altstaende, Langlauf |
