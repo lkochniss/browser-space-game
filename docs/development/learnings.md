@@ -444,3 +444,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 339 | opus | qa | fit | Resource | right: Altstaende und Kosten |
 | 2026-12-27 | 344 | sonnet | dev | pitfall | Tick | Neue Produzenten: alle Drosselungen in TickLength::unitsInTick(), nie vorher abrunden (Minen und Raffinerien hatten beide den Fehler). |
 | 2026-12-27 | 344 | sonnet | dev | fit | Tick | right: klein, zwei Prozessoren |
+| 2026-12-27 | 344 | sonnet | qa | aha | Tick | Neue Tests gegen alten Code: src/ ins Scratchpad kopieren, alte Dateien per git show einsetzen, read-only ueber /var/www/html/src mounten; halfPoweredPlanet() gibt exakt 50 % Strom. |
+| 2026-12-27 | 344 | sonnet | qa | fit | Tick | right: klein |

@@ -43,10 +43,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt.
-- [ ] Eine Raffinerie mit 1 Einheit je Tick liefert bei 50 % Strom in 4 Ticks 2 Einheiten und verbraucht den Einsatz dazu (Test).
-- [ ] Der Seed-Test vergleicht mindestens drei Seeds und verlangt, dass einer abweicht (Test, 200 Läufe ohne Fehlschlag).
-- [ ] Volle Suite grün; Referenzseite beschreibt den Stand.
+- [x] Zuerst ein Test, der ohne die Änderung fehlschlägt.
+- [x] Eine Raffinerie mit 1 Einheit je Tick liefert bei 50 % Strom in 4 Ticks 2 Einheiten und verbraucht den Einsatz dazu (Test).
+- [x] Der Seed-Test vergleicht mindestens drei Seeds und verlangt, dass einer abweicht (Test, 200 Läufe ohne Fehlschlag).
+- [x] Volle Suite grün; Referenzseite beschreibt den Stand.
 
 ## Manual Verification
 
@@ -69,12 +69,14 @@ Planet mit Raffinerie und Stromanteil 50 %.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-27 · dev · pitfall · Neue Produzenten: alle Drosselungen in TickLength::unitsInTick(), nie vorher abrunden (Minen und Raffinerien hatten beide den Fehler).
 - 2026-12-27 · dev · fit · right: klein, zwei Prozessoren
+- 2026-12-27 · qa · aha · Neue Tests gegen alten Code: src/ ins Scratchpad kopieren, alte Dateien per git show einsetzen, read-only ueber /var/www/html/src mounten; halfPoweredPlanet() gibt exakt 50 % Strom.
+- 2026-12-27 · qa · fit · right: klein
 
 ## Progress Log
 
@@ -84,3 +86,5 @@ Planet mit Raffinerie und Stromanteil 50 %.
 - 2026-12-27 18:49 · Ready → In Progress · delivery started
 - 2026-12-27 19:08 · PO: Minen haben denselben Fehler, mit im Ticket (Titel: kleine Anlagen).
 - 2026-12-27 19:08 · In Progress → In QA
+- 2026-12-27 19:16 · In QA → In Acceptance · QA pass: 2041 PHP, 42 JS
+- 2026-12-27 19:16 · In Acceptance → Done
