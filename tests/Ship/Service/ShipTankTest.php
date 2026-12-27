@@ -37,6 +37,7 @@ use App\Trade\Command\CancelRouteCommand;
 use App\Trade\Command\CreateFixedRouteCommand;
 use App\Trade\Model\TradeRoute;
 use App\Trade\Service\TradeRouteProcessor;
+use App\Trade\ValueObject\RouteGood;
 use App\Trade\ValueObject\TradeRouteLeg;
 use App\Trade\ValueObject\TradeRouteStatus;
 use DateTimeImmutable;
@@ -605,8 +606,7 @@ final class ShipTankTest extends IntegrationTestCase
             shipId: $ship->getId(),
             sourcePlanetId: $this->home->getId(),
             targetPlanetId: $this->target->getId(),
-            outboundResource: $resource,
-            outboundQty: $quantity,
+            outbound: [new RouteGood($resource, $quantity, 0)],
         ));
     }
 

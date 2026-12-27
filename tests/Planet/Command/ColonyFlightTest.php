@@ -37,9 +37,10 @@ use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\Trade\BindsRoutes;
 use App\Tick\Service\TimeAdvanceService;
-use App\Trade\Command\CreateFixedRouteCommand;
 use App\Trade\Exception\ShipAlreadyBoundException;
+use App\Trade\ValueObject\RouteGood;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -48,6 +49,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 final class ColonyFlightTest extends IntegrationTestCase
 {
+    use BindsRoutes;
+
     private const LOAD = ['water' => 1920, 'food' => 1920, 'iron_ore' => 300, 'coal' => 25];
 
     private CommandBusInterface $bus;
@@ -455,14 +458,7 @@ final class ColonyFlightTest extends IntegrationTestCase
         $this->assertRejected(ColonyShipNotDockedException::class, $ship, $target);
 
         $ship->setPlanet($this->home);
-        $this->bus->dispatch(new CreateFixedRouteCommand(
-            playerId: $this->player->getId(),
-            shipId: $ship->getId(),
-            sourcePlanetId: $this->home->getId(),
-            targetPlanetId: $this->planet(0, $this->player)->getId(),
-            outboundResource: ResourceType::COAL,
-            outboundQty: 1,
-        ));
+        $this->bindRoute($ship, $this->home, $this->planet(0, $this->player), new RouteGood(ResourceType::COAL, 1, 0));
         $this->assertRejected(ShipAlreadyBoundException::class, $ship, $target);
     }
 

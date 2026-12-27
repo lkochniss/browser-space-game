@@ -13,10 +13,10 @@ use App\Demo\Service\DemoSession;
 use App\Fleet\Command\MoveFleetCommand;
 use App\Fleet\Exception\InterSystemTravelLockedException;
 use App\Fleet\Exception\JumpRangeExceededException;
-use App\Fleet\Model\Fleet;
+use App\Fleet\Service\FleetRouteService;
 use App\Fleet\Service\MoveFleetCommandService;
 use App\Fleet\ValueObject\FleetId;
-use App\Fleet\ValueObject\FlightRoute;
+use App\Fleet\ValueObject\PreparedFlight;
 use App\GameState\Service\RefusalText;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
@@ -25,6 +25,7 @@ use App\Player\ValueObject\PlayerId;
 use App\POI\Model\AsteroidField;
 use App\POI\ValueObject\PoiId;
 use App\Research\Model\PlayerResearch;
+use App\Research\Repository\PlayerResearchRepository;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StorageKind;
@@ -36,6 +37,7 @@ use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tests\Tick\WorldSnapshots;
+use App\Tests\Trade\BindsRoutes;
 use App\Tick\Service\TimeAdvanceService;
 use App\Trade\Command\CancelRouteCommand;
 use App\Trade\Command\CreateFixedRouteCommand;
@@ -44,7 +46,10 @@ use App\Trade\Command\PauseRouteCommand;
 use App\Trade\Command\ResumeRouteCommand;
 use App\Trade\Model\TradeRoute;
 use App\Trade\Repository\TradeRouteRepository;
+use App\Trade\Service\TradeRouteDepartures;
+use App\Trade\Service\TradeRouteLoadPlanner;
 use App\Trade\Service\TradeRouteProcessor;
+use App\Trade\ValueObject\RouteGood;
 use App\Trade\ValueObject\TradeRouteLeg;
 use App\Trade\ValueObject\TradeRoutePauseReason;
 use App\Trade\ValueObject\TradeRouteStatus;
@@ -58,6 +63,7 @@ use Psr\Log\NullLogger;
  */
 final class TradeRouteWorldTickTest extends IntegrationTestCase
 {
+    use BindsRoutes;
     use WorldSnapshots;
 
     private const TICK = 900;
@@ -96,7 +102,8 @@ final class TradeRouteWorldTickTest extends IntegrationTestCase
 
     public function test_a_route_flies_unloads_and_returns_through_world_ticks_alone(): void
     {
-        $route = $this->fixed($this->ship(), 50);
+        // 90 m³ fassen 50 Kohle.
+        $route = $this->fixed($this->ship(cargo: 90), 300);
 
         $legs = [];
         for ($tick = 0; $tick < 12; ++$tick) {
@@ -149,13 +156,13 @@ final class TradeRouteWorldTickTest extends IntegrationTestCase
         foreach ([ResourceType::COAL, ...Ship::TANK_RESOURCES] as $type) {
             $this->home()->ensureResource($type)->setAmount(2000);
         }
-        $this->fixed($this->ship(), 50, ResourceType::IRON_ORE, 20);
-        $this->fixed($this->ship(), 30);
+        $this->fixed($this->ship(cargo: 100), 1500, ResourceType::IRON_ORE, 2000);
+        $this->fixed($this->ship(cargo: 60), 1500);
         $miner = $this->ship(ShipType::SALVAGE, 5000);
         $field = new AsteroidField(PoiId::generate(), $this->home()->getSolarSystem(), 'Feld', [ResourceType::COPPER_ORE->value => 4000]);
         $this->em->persist($field);
         $this->em->flush();
-        $this->fixed($miner, 20);
+        $this->bindRoute($miner, $this->home(), $this->colony(), new RouteGood(ResourceType::WATER, 900, 0));
         $this->bus->dispatch(new StartSalvageCommand($miner->getId(), $field->getId(), ResourceType::COPPER_ORE));
         $save = $this->dump();
         $start = $this->clock->now();
@@ -184,11 +191,11 @@ final class TradeRouteWorldTickTest extends IntegrationTestCase
         $colony->addBuilding($depot);
         // Nach der ersten Ladung liegen 100 mehr da, als ohne Depot passen.
         $colony->ensureResource(ResourceType::COAL)->setAmount($base + 150);
-        $ship = $this->ship();
+        $ship = $this->ship(cargo: 90);
         $ship->setPlanet($colony);
         $this->em->flush();
         // Abflug in Tick 1, am Ziel in Tick 2, zurück und neu beladen in Tick 3.
-        $route = $this->bus->dispatch(new CreateFixedRouteCommand($this->playerId, $ship->getId(), $this->colonyId, $this->homeId, ResourceType::COAL, 50));
+        $route = $this->bus->dispatch(new CreateFixedRouteCommand($this->playerId, $ship->getId(), $this->colonyId, $this->homeId, [new RouteGood(ResourceType::COAL, 1000, 0)]));
         $save = $this->dump();
         $start = $this->clock->now();
 
@@ -216,9 +223,11 @@ final class TradeRouteWorldTickTest extends IntegrationTestCase
 
     public function test_at_a_full_target_the_fleet_waits_with_its_cargo_and_burns_no_supplies(): void
     {
-        $this->fillColony();
         $route = $this->fixed($this->ship(), 50);
-        $this->advance(6 * self::TICK);
+        $this->advance(self::TICK);
+        // T-341: Voll wird es erst unterwegs, vorher hätte die Route nicht geladen.
+        $this->fillColony();
+        $this->advance(5 * self::TICK);
         $route = $this->reload($route);
         self::assertSame([TradeRouteLeg::AT_TARGET, 0], [$route->getCurrentLeg(), $route->getTripCounter()]);
         $tank = $route->getBoundShip()->getTankTicks();
@@ -240,24 +249,19 @@ final class TradeRouteWorldTickTest extends IntegrationTestCase
         self::assertSame([TradeRouteLeg::GOING_TO_SOURCE, 1], [$this->reload($route)->getCurrentLeg(), $this->reload($route)->getTripCounter()]);
     }
 
-    public function test_waiting_for_return_cargo_counts_the_delivery_once(): void
+    /** T-341: Warten auf Rückfracht hielte die nächste Lieferung auf. */
+    public function test_missing_return_cargo_does_not_hold_the_route_at_the_target(): void
     {
-        $route = $this->fixed($this->ship(), 50, ResourceType::IRON_ORE, 20);
-        $this->advance(10 * self::TICK);
-        $route = $this->reload($route);
-        self::assertSame([TradeRouteLeg::AT_TARGET, 1, 0], [$route->getCurrentLeg(), $route->getTripCounter(), $this->coalAboard($route)]);
-        $deliveredAt = $route->getLastTripAt();
-
-        $this->advance(10 * self::TICK);
-        self::assertSame(1, $this->reload($route)->getTripCounter());
-        self::assertEquals($deliveredAt, $this->reload($route)->getLastTripAt());
-
-        $this->colony()->ensureResource(ResourceType::IRON_ORE)->setAmount(20);
+        $route = $this->fixed($this->ship(), 50, ResourceType::IRON_ORE, 5000);
+        $this->colony()->ensureResource(ResourceType::IRON_ORE)->setAmount(0);
         $this->em->flush();
+
         $this->advance(6 * self::TICK);
-        // Rückfahrt und die nächste Hinfahrt zählen wieder, jede einmal.
+
+        // Hin und zurück, dann ist die Zielmenge erreicht.
         $route = $this->reload($route);
-        self::assertSame([TradeRouteLeg::AT_TARGET, 3], [$route->getCurrentLeg(), $route->getTripCounter()]);
+        self::assertSame([TradeRouteLeg::AT_SOURCE, 2, 0], [$route->getCurrentLeg(), $route->getTripCounter(), $this->coalAboard($route)]);
+        self::assertSame(50, $this->colony()->getResourceAmount(ResourceType::COAL));
     }
 
     public function test_waiting_for_supplies_at_the_target_counts_the_delivery_once(): void
@@ -280,36 +284,63 @@ final class TradeRouteWorldTickTest extends IntegrationTestCase
     /** Auch ein Umweg des Spielers macht aus einer Lieferung keine zwei. */
     public function test_a_delivery_is_not_counted_again_after_the_fleet_was_sent_away_and_back(): void
     {
-        $route = $this->fixed($this->ship(), 50, ResourceType::IRON_ORE, 20);
-        $this->advance(6 * self::TICK);
-        $fleet = $this->reload($route)->getBoundShip()->getFleet();
-        $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), $this->homeId));
+        $route = $this->fixed($this->ship(), 50);
+        $this->advance(self::TICK);
+        $this->reload($route)->getBoundShip()->setSupplies(0, 0, 0);
+        $this->setColonySupplies(0);
+        $this->advance(5 * self::TICK);
+        // Geliefert, ohne Vorrat für den Heimweg.
+        self::assertSame([TradeRouteLeg::AT_TARGET, 1], [$this->reload($route)->getCurrentLeg(), $this->reload($route)->getTripCounter()]);
+        $this->setColonySupplies(500);
+        $this->bus->dispatch(new MoveFleetCommand($this->reload($route)->getBoundShip()->getFleet()->getId(), $this->homeId));
         $this->advance(6 * self::TICK);
         self::assertSame(TradeRoutePauseReason::FLEET_ELSEWHERE, $this->reload($route)->getPauseReason());
 
         $this->bus->dispatch(new ResumeRouteCommand($route->getId()));
         $this->advance(6 * self::TICK);
 
+        // Zum Ziel und zurück: gezählt wird nur noch die Rückkehr.
         $route = $this->reload($route);
-        self::assertSame([TradeRouteStatus::ACTIVE, TradeRouteLeg::AT_TARGET, 1], [$route->getStatus(), $route->getCurrentLeg(), $route->getTripCounter()]);
+        self::assertSame([TradeRouteStatus::ACTIVE, TradeRouteLeg::AT_SOURCE, 2], [$route->getStatus(), $route->getCurrentLeg(), $route->getTripCounter()]);
         self::assertNull($route->getPauseReason());
+    }
+
+    private function setColonySupplies(int $amount): void
+    {
+        foreach (Ship::TANK_RESOURCES as $supply) {
+            $this->colony()->ensureResource($supply)->setAmount($amount);
+        }
+        $this->em->flush();
     }
 
     /** Sonst sammelt sich liegen gebliebene Rückfracht an, bis keine Hinfracht mehr passt. */
     public function test_left_return_cargo_does_not_pile_up_and_is_unloaded_when_there_is_room(): void
     {
         $this->colony()->ensureResource(ResourceType::IRON_BAR)->setAmount(500);
-        $home = $this->home();
-        $stock = $home->ensureResource(ResourceType::IRON_BAR);
-        $stock->setAmount($stock->getAmount() + $home->maxAddableQuantity(ResourceType::IRON_BAR, PHP_INT_MAX, $this->clock->now()));
-        $this->em->flush();
-        $route = $this->fixed($this->ship(), 50, ResourceType::IRON_BAR, 20);
+        $this->fillHomeWithBars(20);
+        $route = $this->fixed($this->ship(cargo: 90), 400, ResourceType::IRON_BAR, 5000);
+        $this->advance(2 * self::TICK);
+        self::assertSame(20, $this->reload($route)->getBoundShip()->getCargo()->getResource(ResourceType::IRON_BAR));
 
         for ($tick = 0; $tick < 30; ++$tick) {
+            $this->fillHomeWithBars(0);
             $this->advance(self::TICK);
-            self::assertLessThanOrEqual(20, $this->reload($route)->getBoundShip()->getCargo()->getResource(ResourceType::IRON_BAR));
+            self::assertSame(20, $this->reload($route)->getBoundShip()->getCargo()->getResource(ResourceType::IRON_BAR));
         }
         self::assertGreaterThan(4, $this->reload($route)->getTripCounter());
+
+        $this->home()->ensureResource(ResourceType::IRON_BAR)->setAmount(0);
+        $this->em->flush();
+        $this->advance(2 * self::TICK);
+        self::assertGreaterThanOrEqual(20, $this->home()->getResourceAmount(ResourceType::IRON_BAR));
+    }
+
+    private function fillHomeWithBars(int $room): void
+    {
+        $home = $this->home();
+        $stock = $home->ensureResource(ResourceType::IRON_BAR);
+        $stock->setAmount(max(0, $stock->getAmount() + $home->maxAddableQuantity(ResourceType::IRON_BAR, PHP_INT_MAX, $this->clock->now()) - $room));
+        $this->em->flush();
     }
 
     public function test_return_cargo_left_on_board_is_unloaded_while_the_route_waits_at_the_source(): void
@@ -343,7 +374,7 @@ final class TradeRouteWorldTickTest extends IntegrationTestCase
         $before = $this->dump();
 
         foreach ([
-            new CreateFixedRouteCommand($this->playerId, $ship->getId(), $this->homeId, $this->colonyId, ResourceType::COAL, 50),
+            new CreateFixedRouteCommand($this->playerId, $ship->getId(), $this->homeId, $this->colonyId, [new RouteGood(ResourceType::COAL, 50, 0)]),
             new CreateSingleTripCommand($this->playerId, $ship->getId(), $this->homeId, $this->colonyId, ResourceType::COAL, 50),
         ] as $command) {
             try {
@@ -383,7 +414,7 @@ final class TradeRouteWorldTickTest extends IntegrationTestCase
     {
         $second = $this->planetInHomeSystem();
         $stuck = $this->fixed($this->ship(), 50);
-        $running = $this->bus->dispatch(new CreateFixedRouteCommand($this->playerId, $this->ship()->getId(), $this->homeId, $second->getId(), ResourceType::COAL, 50));
+        $running = $this->bus->dispatch(new CreateFixedRouteCommand($this->playerId, $this->ship()->getId(), $this->homeId, $second->getId(), [new RouteGood(ResourceType::COAL, 50, 0)]));
         $this->moveColonyFarAway($ftl);
 
         $this->advance(self::TICK);
@@ -405,21 +436,31 @@ final class TradeRouteWorldTickTest extends IntegrationTestCase
             {
             }
 
-            public function __invoke(FleetId $fleetId, PlanetId|SolarSystemId $targetId, bool $fullTank = false, ?array $stops = null, ?DateTimeImmutable $now = null): Fleet
+            public function planFlight(FleetId $fleetId, PlanetId $targetId, DateTimeImmutable $now, bool $forWayBack = true): PreparedFlight
             {
-                return $fleetId->equals($this->failsFor)
-                    ? throw new \RuntimeException('kaputt')
-                    : $this->real->__invoke($fleetId, $targetId, $fullTank, $stops, $now);
+                return $this->real->planFlight($fleetId, $targetId, $now, $forWayBack);
             }
 
-            public function preview(FleetId $fleetId, PlanetId|SolarSystemId $targetId, ?DateTimeImmutable $now = null): FlightRoute
+            public function assertReady(PreparedFlight $flight): void
             {
-                return $this->real->preview($fleetId, $targetId, $now);
+                $this->real->assertReady($flight);
+            }
+
+            public function tankDemand(PreparedFlight $flight, ResourceType $type): int
+            {
+                return $this->real->tankDemand($flight, $type);
+            }
+
+            public function launch(PreparedFlight $flight): void
+            {
+                $flight->fleet->getId()->equals($this->failsFor) ? throw new \RuntimeException('kaputt') : $this->real->launch($flight);
             }
         };
         $container = self::getContainer();
         $processor = new TradeRouteProcessor(
             $this->em, $container->get(TradeRouteRepository::class), $moveFleet, $container->get(ClockInterface::class), new StockLedger(), new NullLogger(),
+            $container->get(TradeRouteLoadPlanner::class), $container->get(FleetRouteService::class),
+            new TradeRouteDepartures($moveFleet, $container->get(PlayerResearchRepository::class)),
         );
 
         $processor->runTick();
@@ -509,7 +550,7 @@ final class TradeRouteWorldTickTest extends IntegrationTestCase
     private function fixed(Ship $ship, int $qty, ?ResourceType $return = null, ?int $returnQty = null): TradeRoute
     {
         return $this->bus->dispatch(new CreateFixedRouteCommand(
-            $this->playerId, $ship->getId(), $this->homeId, $this->colonyId, ResourceType::COAL, $qty, $return, $returnQty,
+            $this->playerId, $ship->getId(), $this->homeId, $this->colonyId, [new RouteGood(ResourceType::COAL, $qty, 0)], $return === null ? [] : [new RouteGood($return, $returnQty, 0)],
         ));
     }
 

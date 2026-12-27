@@ -34,6 +34,7 @@ use App\Trade\Command\CreateFixedRouteCommand;
 use App\Trade\Command\CreateSingleTripCommand;
 use App\Trade\Model\TradeRoute;
 use App\Trade\Repository\TradeRouteRepository;
+use App\Trade\ValueObject\RouteGood;
 use App\Trade\ValueObject\TradeRouteStatus;
 use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
@@ -158,7 +159,7 @@ final class TradeRouteWorldTickGapTest extends IntegrationTestCase
         $stock->setAmount($stock->getAmount() + $colony->maxAddableQuantity(ResourceType::FOOD, PHP_INT_MAX, $this->clock->now()));
         $this->home()->ensureResource(ResourceType::FOOD)->setAmount(900);
         $this->em->flush();
-        $this->route(ResourceType::FOOD, 80);
+        $this->route(ResourceType::FOOD, 5000);
         $this->route(ResourceType::COAL, 30);
     }
 
@@ -194,7 +195,7 @@ final class TradeRouteWorldTickGapTest extends IntegrationTestCase
         $depot->setFinishedAt($this->clock->now()->modify('+4000 seconds'));
         $colony->addBuilding($depot);
         $this->em->flush();
-        $this->route(ResourceType::COAL, 50);
+        $this->route(ResourceType::COAL, 5000);
     }
 
     /**
@@ -269,7 +270,7 @@ final class TradeRouteWorldTickGapTest extends IntegrationTestCase
         $before = $this->dump();
 
         foreach ([
-            new CreateFixedRouteCommand($this->playerId, $ship->getId(), $this->homeId, $this->colonyId, ResourceType::COAL, 50),
+            new CreateFixedRouteCommand($this->playerId, $ship->getId(), $this->homeId, $this->colonyId, [new RouteGood(ResourceType::COAL, 50, 0)]),
             new CreateSingleTripCommand($this->playerId, $ship->getId(), $this->homeId, $this->colonyId, ResourceType::COAL, 50),
         ] as $command) {
             try {
@@ -332,7 +333,7 @@ final class TradeRouteWorldTickGapTest extends IntegrationTestCase
             $this->em->flush();
         }
 
-        return $this->bus->dispatch(new CreateFixedRouteCommand($this->playerId, $ship->getId(), $this->homeId, $this->colonyId, $type, $qty));
+        return $this->bus->dispatch(new CreateFixedRouteCommand($this->playerId, $ship->getId(), $this->homeId, $this->colonyId, [new RouteGood($type, $qty, 0)]));
     }
 
     private function home(): Planet

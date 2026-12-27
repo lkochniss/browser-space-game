@@ -84,6 +84,12 @@ Zwei eigene Planeten mit Raumhafen, ein Transportschiff; ein Altstand mit fester
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-27 · dev · pitfall · 422-Antworten ohne Countdown (sonst Doppel-Submit); wartende Routen nicht je Tick neu suchen (TradeRouteDepartures); Demo-Heimat hat anfangs kein Wasser/Nahrung.
+- 2026-12-27 · dev · gap · Ticket schwieg zu Zielen unter 10 % Laderaum, fehlender Rueckfracht und Versorgern, die nicht alle passen.
+- 2026-12-27 · dev · fit · hard: Flugplanung, Altstaende, Zeitbudget
+
 ## Progress Log
 
 - 2026-12-27 16:20 · created as Draft
@@ -93,3 +99,4 @@ Zwei eigene Planeten mit Raumhafen, ein Transportschiff; ein Altstand mit fester
 - 2026-12-27 19:55 · Blocked → Ready · 290 done
 - 2026-12-27 19:55 · base fc24aaa, branch wip/341
 - 2026-12-27 19:55 · Ready → In Progress · delivery started
+- 2026-12-27 20:26 · PO: Auslegungen des Dev akzeptiert; Extremfall 10 pendelnde Kleinschiffe 16,8 s je 7 Tage akzeptiert, der Hintergrundlauf (044) macht lange Nachholen selten.

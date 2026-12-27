@@ -1,0 +1,84 @@
+{# T-341: Neue Route aus `TradeRouteOptions`. `rejected`: Eingaben eines abgelehnten Versuchs. #}
+<section class="card space-y-4" data-create-route>
+    <h2>Neue Route</h2>
+
+    {% if options.targets is empty %}
+        <p class="text-sm text-muted" data-no-targets>Eine Route verbindet zwei deiner Planeten. Gründe zuerst eine Kolonie auf der Seite <a href="{{ path('galaxy') }}">Galaxie</a>.</p>
+    {% else %}
+        <form method="get" action="{{ path('trade') }}" class="flex flex-wrap items-end gap-2" data-source-form>
+            <label class="min-w-0 space-y-1">
+                <span class="block text-sm text-muted">Quelle</span>
+                <select name="source" class="field w-full">
+                    {% for id, name in options.sources %}
+                        <option value="{{ id }}"{{ id is same as(options.sourceId) ? ' selected' }}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button type="submit" class="btn">Quelle wählen</button>
+        </form>
+
+        {% if options.ships is empty %}
+            <p class="text-sm text-muted" data-no-ships>An dieser Quelle liegt kein freier Transporter. Baue einen auf der Seite <a href="{{ path('fleets') }}">Schiffe</a> oder löse dort seine Flotte auf.</p>
+        {% else %}
+            <form method="post" action="{{ path('trade_create') }}" class="space-y-4" data-route-form>
+                <input type="hidden" name="_token" value="{{ csrfToken }}">
+                <input type="hidden" name="source" value="{{ options.sourceId }}">
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <label class="min-w-0 space-y-1">
+                        <span class="block text-sm text-muted">Ziel</span>
+                        <select name="target" class="field w-full" required>
+                            {% for id, name in options.targets %}
+                                <option value="{{ id }}"{{ rejected is not null and id is same as(rejected.target) ? ' selected' }}>{{ name }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label class="min-w-0 space-y-1">
+                        <span class="block text-sm text-muted">Schiff</span>
+                        <select name="ship" class="field w-full" required>
+                            {% for id, name in options.ships %}
+                                <option value="{{ id }}"{{ rejected is not null and id is same as(rejected.ship) ? ' selected' }}>{{ name }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                </div>
+
+                {% for direction in [{key: 'outbound', name: 'Hinfahrt'}, {key: 'return', name: 'Rückfahrt (freiwillig)'}] %}
+                    <fieldset class="space-y-2" data-direction="{{ direction.key }}">
+                        <legend class="font-medium">{{ direction.name }}</legend>
+                        {% for index in 0..(options.maxGoods - 1) %}
+                            {% set row = rejected is not null ? (rejected[direction.key][index] ?? null) : null %}
+                            <div class="grid gap-2 border-t border-line pt-2 sm:grid-cols-3" data-row>
+                                <label class="min-w-0 space-y-1">
+                                    <span class="block text-sm text-muted">Ware {{ index + 1 }}</span>
+                                    <select name="{{ direction.key }}[{{ index }}][resource]" class="field w-full">
+                                        <option value="">Keine</option>
+                                        {% for good in options.goods %}
+                                            <option value="{{ good.value }}"{{ row is not null and good.value is same as(row.resource) ? ' selected' }}>{{ good.label }}{{ direction.key is same as('outbound') ? ' (' ~ good.stock ~ ')' }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </label>
+                                <label class="min-w-0 space-y-1">
+                                    <span class="block text-sm text-muted">Zielmenge</span>
+                                    <input type="text" inputmode="numeric" name="{{ direction.key }}[{{ index }}][target]" value="{{ row.target ?? '' }}" class="field w-full">
+                                </label>
+                                <label class="min-w-0 space-y-1">
+                                    <span class="block text-sm text-muted">Mindestbestand (leer: Vorgabe)</span>
+                                    <input type="text" inputmode="numeric" name="{{ direction.key }}[{{ index }}][reserve]" value="{{ row.reserve ?? '' }}" class="field w-full">
+                                </label>
+                            </div>
+                        {% endfor %}
+                    </fieldset>
+                {% endfor %}
+
+                <div class="space-y-1 text-sm text-muted">
+                    <p>Zielmenge: bis zu diesem Bestand füllt die Route den Planeten auf, zu dem sie die Ware bringt. In Klammern steht der Bestand der Quelle.</p>
+                    <p>Mindestbestand: so viel bleibt dort, wo die Ware geladen wird. Vorgabe ist bei Wasser und Nahrung der Bedarf der Einwohner für einen Tag, sonst 0.
+                        {%- if options.reserves is not empty %} An dieser Quelle: <span data-default-reserves>{% for name, amount in options.reserves %}{{ loop.first ? '' : ', ' }}{{ amount }} {{ name }}{% endfor %}</span>.{% endif %}
+                    </p>
+                    <p>Das Schiff tankt für den Flug aus dem Bestand der Quelle, auch unter den Mindestbestand.</p>
+                </div>
+                <button type="submit" class="btn">Route anlegen</button>
+            </form>
+        {% endif %}
+    {% endif %}
+</section>

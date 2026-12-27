@@ -21,10 +21,8 @@ class CreateFixedRouteCommandHandler implements CommandHandlerInterface
             $command->shipId,
             $command->sourcePlanetId,
             $command->targetPlanetId,
-            $command->outboundResource,
-            $command->outboundQty,
-            $command->returnResource,
-            $command->returnQty,
+            $command->outbound,
+            $command->return,
         );
     }
 }

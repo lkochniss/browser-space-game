@@ -459,3 +459,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 290 | opus | qa | pitfall | - | TradeRouteProcessor plant je Abflug 2-3 Mal und flusht: 20 Routen machen aus einem 7-Tage-Nachholen 75 s statt 2,5 s. findByShip() ueberspringt CANCELLED-Routen, deren bound_ship_id bleibt Pflicht. |
 | 2026-12-27 | 290 | opus | qa | gap | - | Kein Zeitbudget fuer langes Nachholen festgelegt. |
 | 2026-12-27 | 290 | opus | qa | fit | - | right: opus passend |
+| 2026-12-27 | 341 | opus | dev | pitfall | Trade | 422-Antworten ohne Countdown (sonst Doppel-Submit); wartende Routen nicht je Tick neu suchen (TradeRouteDepartures); Demo-Heimat hat anfangs kein Wasser/Nahrung. |
+| 2026-12-27 | 341 | opus | dev | gap | Trade | Ticket schwieg zu Zielen unter 10 % Laderaum, fehlender Rueckfracht und Versorgern, die nicht alle passen. |
+| 2026-12-27 | 341 | opus | dev | fit | Trade | hard: Flugplanung, Altstaende, Zeitbudget |

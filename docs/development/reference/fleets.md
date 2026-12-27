@@ -281,7 +281,7 @@ Treibstoff-Multiplier ×5 (T-066), Nebel-Detection-Hook (T-074).
 - `src/Fleet/Service/FleetRouteService.php` (Tanken, Start, Weiterflug, Warten, Verlust, Abbruch; T-307; `routeFor()` wählt Kolonie-Routen nach T-317)
 - `src/Fleet/Service/FlightRouter.php` (Routensuche über eigene Planeten; T-307; `suppliedRoute()` für Kolonieschiffe, T-317)
 - `src/Fleet/Exception/StopoverSuppliesMissingException.php` (Kolonieschiff-Start ohne versorgte Route, T-317)
-- `src/Fleet/Service/MoveFleetCommandService.php` (`preview()` für Konsole und Web-Vorschau, `suggestions()` T-332)
+- `src/Fleet/Service/MoveFleetCommandService.php` (`planFlight()`, `assertReady()`, `tankDemand()` und `launch()` für Handelsrouten, die zwischen Planen und Start laden, T-341; `preview()` für Konsole und Web-Vorschau, `suggestions()` T-332)
 - `src/Fleet/ValueObject/RouteName.php` (Schnellste, Größter Überschuss, Wenigste Stopps; T-332), `src/Fleet/ValueObject/StopRefuel.php` (T-332)
 - `src/Fleet/Exception/RouteUnavailableException.php` (gewählte Route beim Start unmöglich, T-332)
 - `src/Controller/ChosenStops.php` (Formularfeld `stops`, T-332)

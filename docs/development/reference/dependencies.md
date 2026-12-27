@@ -35,7 +35,7 @@ Ship → ShipCargo (Embeddable, volume-based, T-178)
 Ship.cargoVolumeCapacity → ShipCargoVolumeConfig (per ShipType + ShipClass+Mk)
 LoadCargoCommand / UnloadCargoCommand → all Ships (kein Transport-Filter)
 SalvageProcessor → Ship.maxAddableResource (volume-aware extract-cap)
-TradeRouteProcessor / CreateTradeRouteCommandService → volume-based check
+TradeRouteLoadPlanner / CreateTradeRouteCommandService → volume-based check
 SpaceStation.storage bleibt CargoManifest (units) bis T-183
 ```
 

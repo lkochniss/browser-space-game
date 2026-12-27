@@ -95,12 +95,14 @@ readonly class DemoSession
         'resettlement_wait_ticks' => 'INTEGER',
     ];
 
-    /** T-312, T-240, T-290: Spalten von `trade_routes`, die Spielständen von vorher fehlen dürfen, samt Vorgabe. */
+    /** T-312, T-240, T-290, T-341: Spalten von `trade_routes`, die Spielständen von vorher fehlen dürfen, samt Vorgabe. */
     private const ADDED_TRADE_ROUTE_COLUMNS = [
         'resend_fleet' => 'BOOLEAN NOT NULL DEFAULT 0',
         'single_trip' => 'BOOLEAN NOT NULL DEFAULT 0',
         'pause_reason' => 'VARCHAR(32) DEFAULT NULL',
         'outbound_delivered' => 'BOOLEAN NOT NULL DEFAULT 0',
+        'outbound_goods' => "CLOB NOT NULL DEFAULT '[]'",
+        'return_goods' => "CLOB NOT NULL DEFAULT '[]'",
     ];
 
     public function __construct(
@@ -433,13 +435,35 @@ readonly class DemoSession
         if (!$this->mayChangeSchema()) {
             return;
         }
-        foreach ($this->missingColumns('trade_routes', self::ADDED_TRADE_ROUTE_COLUMNS) as $column => $definition) {
-            $this->em->getConnection()->executeStatement(sprintf('ALTER TABLE trade_routes ADD COLUMN %s %s', $column, $definition));
-            if ('single_trip' === $column) {
-                // T-240: Laufende Einzelfahrten behalten ihren Modus.
-                $this->em->getConnection()->executeStatement("UPDATE trade_routes SET single_trip = 1 WHERE status = 'single_trip'");
-            }
+        $missing = $this->missingColumns('trade_routes', self::ADDED_TRADE_ROUTE_COLUMNS);
+        if ($missing === []) {
+            return;
         }
+
+        $connection = $this->em->getConnection();
+        // Spalten und Inhalt gemeinsam, sonst führe eine Route nach einem Abbruch ohne Waren weiter.
+        $connection->transactional(function () use ($connection, $missing): void {
+            foreach ($missing as $column => $definition) {
+                $connection->executeStatement(sprintf('ALTER TABLE trade_routes ADD COLUMN %s %s', $column, $definition));
+            }
+            if (isset($missing['single_trip'])) {
+                // T-240: Laufende Einzelfahrten behalten ihren Modus.
+                $connection->executeStatement("UPDATE trade_routes SET single_trip = 1 WHERE status = 'single_trip'");
+            }
+            $fixed = ['outbound_resource' => '', 'outbound_qty' => '', 'return_resource' => '', 'return_qty' => ''];
+            if (isset($missing['outbound_goods']) && $this->missingColumns('trade_routes', $fixed) === []) {
+                // T-341: Aus der festen Menge wird die Zielmenge. Die alten Spalten müssen weg: ohne Vorgabe ließe sich keine Route anlegen.
+                $connection->executeStatement(<<<'SQL'
+                    UPDATE trade_routes SET
+                        outbound_goods = json_array(json_object('resource', outbound_resource, 'target', outbound_qty, 'reserve', 0)),
+                        return_goods = CASE WHEN return_resource IS NULL OR return_qty IS NULL THEN '[]'
+                            ELSE json_array(json_object('resource', return_resource, 'target', return_qty, 'reserve', 0)) END
+                    SQL);
+                foreach (array_keys($fixed) as $column) {
+                    $connection->executeStatement(sprintf('ALTER TABLE trade_routes DROP COLUMN %s', $column));
+                }
+            }
+        });
     }
 
     private function addMissingNullColumns(): void
@@ -617,7 +641,7 @@ readonly class DemoSession
 
     /**
      * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
-     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209) und Forschungs-Warteschlange (T-303) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312 (Handelsrouten) und T-333 (Flotten, Planeten).
+     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209) und Forschungs-Warteschlange (T-303) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312, T-240, T-290, T-341 (Handelsrouten) und T-333 (Flotten, Planeten).
      *
      * @throws OutdatedSaveException
      */

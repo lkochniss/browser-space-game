@@ -6,7 +6,7 @@ description: "Regeln für das Web-Frontend mit Twig und Stimulus"
 
 # Frontend-Guideline
 
-Regeln für das Web-Frontend. Gebaut sind die Startseite (`HomeController`), die Forschungsseite (`ResearchController`, `/research`), die Seite Schiffe und Flotten (`FleetController`, `/fleets`) und die Galaxie-Seite (`GalaxyController`, `/galaxy`), dazu Layout
+Regeln für das Web-Frontend. Gebaut sind die Startseite (`HomeController`), die Forschungsseite (`ResearchController`, `/research`), die Seite Schiffe und Flotten (`FleetController`, `/fleets`), die Galaxie-Seite (`GalaxyController`, `/galaxy`) und die Seite Handel (`TradeController`, `/trade`), dazu Layout
 `templates/base.html.twig`, Flash-Partial. Stack: Symfony AssetMapper mit Importmap,
 `symfonycasts/tailwind-bundle` (Version in `config/packages/symfonycasts_tailwind.yaml`) und StimulusBundle.
 Befehle im [Handbuch](HANDBOOK.md#befehle).
@@ -76,7 +76,8 @@ Text ergänzen.
   ausdrücklich aktualisieren.
 - Dynamisch eingefügte Zeilen über `<name>TargetConnected` initialisieren.
 - Enter in einem Feld innerhalb eines Formulars sendet das Formular. Bei Such- oder Filterfeldern abfangen.
-- Nach einem abgelehnten Submit ist der JavaScript-Zustand weg. Eingaben aus dem Request wieder rendern.
+- Nach einem abgelehnten Submit ist der JavaScript-Zustand weg. Eingaben aus dem Request wieder rendern (Status 422). Auf dieser Antwort
+  keinen Countdown zeigen: sein Neuladen schickte das Formular noch einmal ab (Vorlage: `templates/trade/`).
 - Timer und Event-Listener in `disconnect()` wieder entfernen.
 - Controller lassen sich ohne installierte Pakete nur mit einem Resolve-Hook importieren, der
   `@hotwired/stimulus` ersetzt (`tests/js/countdown-controller.test.mjs`). Logik auslagern (siehe oben).

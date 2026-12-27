@@ -11,6 +11,7 @@ use App\Player\Model\Player;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
 use App\Trade\Repository\TradeRouteRepository;
+use App\Trade\ValueObject\RouteGood;
 use App\Trade\ValueObject\TradeRouteId;
 use App\Trade\ValueObject\TradeRouteLeg;
 use App\Trade\ValueObject\TradeRoutePauseReason;
@@ -21,8 +22,8 @@ use Doctrine\ORM\Mapping as ORM;
 /**
  * T-110 TradeRoute: bindet ein Schiff an eine Auto-Transport-Schleife
  * zwischen zwei eigenen Planeten. Fixed-Route loopt source→target→source
- * mit konfigurierbarer Outbound + Return-Cargo; Single-Trip endet nach
- * dem ersten Outbound-Unload.
+ * und füllt beide Enden mit bis zu drei Waren je Richtung auf (T-341);
+ * Single-Trip liefert eine feste Menge und endet danach.
  *
  * `currentLeg` ist der State-Machine-Marker für `TradeRouteProcessor`.
  */
@@ -30,17 +31,13 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'trade_routes')]
 class TradeRoute
 {
-    #[ORM\Column(name: 'outbound_resource', type: 'string', length: 32, enumType: ResourceType::class)]
-    private ResourceType $outboundResource;
+    /** @var list<array{resource: string, target: int, reserve: int}> T-341: siehe `RouteGood` */
+    #[ORM\Column(name: 'outbound_goods', type: 'json')]
+    private array $outboundGoods = [];
 
-    #[ORM\Column(name: 'outbound_qty', type: 'integer')]
-    private int $outboundQty;
-
-    #[ORM\Column(name: 'return_resource', type: 'string', length: 32, enumType: ResourceType::class, nullable: true)]
-    private ?ResourceType $returnResource = null;
-
-    #[ORM\Column(name: 'return_qty', type: 'integer', nullable: true)]
-    private ?int $returnQty = null;
+    /** @var list<array{resource: string, target: int, reserve: int}> */
+    #[ORM\Column(name: 'return_goods', type: 'json')]
+    private array $returnGoods = [];
 
     #[ORM\Column(name: 'status', type: 'string', length: 16, enumType: TradeRouteStatus::class)]
     private TradeRouteStatus $status = TradeRouteStatus::ACTIVE;
@@ -93,23 +90,22 @@ class TradeRoute
     ) {
     }
 
+    /**
+     * @param list<RouteGood> $outbound
+     * @param list<RouteGood> $return
+     */
     public static function createFixed(
         TradeRouteId $id,
         Player $owner,
         Planet $source,
         Planet $target,
         Ship $ship,
-        ResourceType $outboundResource,
-        int $outboundQty,
-        ?ResourceType $returnResource = null,
-        ?int $returnQty = null,
+        array $outbound,
+        array $return = [],
     ): self {
         $route = new self($id, $owner, $source, $target, $ship);
-        $route->outboundResource = $outboundResource;
-        $route->outboundQty = $outboundQty;
-        $route->returnResource = $returnResource;
-        $route->returnQty = $returnQty;
-        $route->status = TradeRouteStatus::ACTIVE;
+        $route->outboundGoods = self::store($outbound);
+        $route->returnGoods = self::store($return);
 
         return $route;
     }
@@ -124,14 +120,21 @@ class TradeRoute
         int $qty,
     ): self {
         $route = new self($id, $owner, $source, $target, $ship);
-        $route->outboundResource = $resource;
-        $route->outboundQty = $qty;
-        $route->returnResource = null;
-        $route->returnQty = null;
+        $route->outboundGoods = self::store([new RouteGood($resource, $qty, 0)]);
         $route->status = TradeRouteStatus::SINGLE_TRIP;
         $route->singleTrip = true;
 
         return $route;
+    }
+
+    /**
+     * @param list<RouteGood> $goods
+     *
+     * @return list<array{resource: string, target: int, reserve: int}>
+     */
+    private static function store(array $goods): array
+    {
+        return array_map(static fn (RouteGood $good): array => $good->toArray(), $goods);
     }
 
     public function getId(): TradeRouteId
@@ -159,29 +162,22 @@ class TradeRoute
         return $this->boundShip;
     }
 
-    public function getOutboundResource(): ResourceType
+    /** @return list<RouteGood> */
+    public function getOutboundGoods(): array
     {
-        return $this->outboundResource;
+        return array_map(RouteGood::fromArray(...), $this->outboundGoods);
     }
 
-    public function getOutboundQty(): int
+    /** @return list<RouteGood> */
+    public function getReturnGoods(): array
     {
-        return $this->outboundQty;
+        return array_map(RouteGood::fromArray(...), $this->returnGoods);
     }
 
-    public function getReturnResource(): ?ResourceType
+    /** T-240: Liefert einmal ihre feste Menge. Bleibt beim Pausieren erhalten. */
+    public function isSingleTrip(): bool
     {
-        return $this->returnResource;
-    }
-
-    public function getReturnQty(): ?int
-    {
-        return $this->returnQty;
-    }
-
-    public function hasReturn(): bool
-    {
-        return $this->returnResource !== null && $this->returnQty !== null;
+        return $this->singleTrip;
     }
 
     public function getStatus(): TradeRouteStatus

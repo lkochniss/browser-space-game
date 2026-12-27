@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Handel · Browser Space Game{% endblock %}
+
+{% block body %}
+    <h1>Handel</h1>
+    {# Oben: das Formular steht unter allen Routen, dort sähe man den Grund erst nach langem Rollen. #}
+    {% if rejected is not null %}
+        <p class="notice notice-error" role="alert" data-rejection><strong>Fehler:</strong> {{ rejected.error }}</p>
+    {% endif %}
+
+    <section class="space-y-3" data-routes>
+        <h2>Handelsrouten</h2>
+        {% if routes is empty %}
+            <p class="text-sm text-muted" data-no-routes>Keine Handelsrouten. Eine Route füllt einen deiner Planeten von einem anderen aus auf, von allein und immer wieder.</p>
+        {% else %}
+            <ul class="space-y-3">
+                {% for route in routes %}
+                    {% include 'trade/_route.html.twig' with {route: route, live: rejected is null, csrfToken: csrfToken} only %}
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+
+    {% if options is not null %}
+        {% include 'trade/_create.html.twig' with {options: options, rejected: rejected, csrfToken: csrfToken} only %}
+    {% endif %}
+{% endblock %}

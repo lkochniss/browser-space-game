@@ -19,7 +19,7 @@ Vision. Vision-Konzepte liegen unter `/docs/*.md` (Obsidian-Notes, DE).
 | [ships.md](ships.md) | Ship | 6 ShipTypes + 15 Combat-Klassen, Bau (Shipyard-Gate), Tank und Reichweite, Cargo, Salvage (polymorph), Colonize |
 | [crew.md](crew.md) | Crew | T-104a Foundation: Captain, Akademie/Officer-Quarters, Wallclock-Training, XP-Level-Up, Assign, Permadeath |
 | [combat.md](combat.md) | Battle | T-103 Foundation Battle-Resolver — Round-Engine, Captain-Stats + Permadeath, Planet-Defense-Konsum |
-| [trade.md](trade.md) | Trade | T-110 Foundation Auto-Transport-Routes — Fixed-Route + Single-Trip + State-Machine |
+| [trade.md](trade.md) | Trade | T-110 Auto-Transport-Routes, füllen das Ziel auf (T-341) — Fixed-Route + Single-Trip + State-Machine |
 | [fleets.md](fleets.md) | Fleet | DOCKED ↔ IN_TRANSIT, Create/Move/Disband, FleetArrivalService (Tick-Resolver), Travel-Speed |
 | [poi.md](poi.md) | POI | STI-Foundation + 5 Subtypes (Asteroid/Debris/Nebula/Wormhole/Station), SalvageableField-Interface |
 | [probes.md](probes.md) | Probe | 3 ProbeTypes + ProbeLab-Gate; Foundation, Effekte folgen mit T-018/T-027/T-087 |
@@ -45,7 +45,7 @@ was implementiert ist.
 | `Battle/` | [combat.md](combat.md) |
 | `Building/` | [buildings.md](buildings.md) |
 | `Common/` | [persistence.md](persistence.md), [tick.md](tick.md) |
-| `Controller/` | Web: `HomeController` (Startseite `/`), `BuildingController`, `TimeController`, `GalaxyController` (`/galaxy`, siehe [demo.md](demo.md)); weitere Seiten nach [Guideline](../frontend-guideline.md) |
+| `Controller/` | Web: `HomeController` (Startseite `/`), `BuildingController`, `TimeController`, `GalaxyController` (`/galaxy`) und `TradeController` (`/trade`), siehe [demo.md](demo.md); weitere Seiten nach [Guideline](../frontend-guideline.md) |
 | `Crew/` | [crew.md](crew.md) |
 | `DataFixtures/` | [persistence.md](persistence.md) |
 | `Demo/` | [demo.md](demo.md) |

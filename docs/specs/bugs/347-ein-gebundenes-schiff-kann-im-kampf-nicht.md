@@ -79,3 +79,4 @@ SQLite mit `PRAGMA foreign_keys=ON`.
 - 2026-12-27 19:38 · created as Draft
 - 2026-12-27 19:55 · Auch Koloniegruendung entfernt ein Schiff (ColonyFlightService) mit beendeter Route.
 - 2026-12-27 20:14 · Draft → Ready · refined by PO
+- 2026-12-27 20:26 · Aus 341: BattleResolver ca. Zeile 191 loescht Schiffe ohne ihre Routen; TradeRouteRepository::removeOf() nutzen.

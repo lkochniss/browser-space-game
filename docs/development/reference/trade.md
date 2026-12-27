@@ -9,8 +9,8 @@ description: "Ist-Stand: Trade"
 T-110 Foundation Auto-Transport zwischen eigenen Planeten via TradeRoutes.
 Cross-Player-Trade (Auction-House) = T-111, kein Scope hier.
 
-Stand (T-290): Routen laufen in jedem [Welt-Tick](tick.md#welt-ticks-t-209) und nur dort. Weder Web noch Konsole können sie bisher
-anlegen oder anzeigen (Web: T-341).
+Stand (T-290): Routen laufen in jedem [Welt-Tick](tick.md#welt-ticks-t-209) und nur dort. Angelegt und
+verwaltet werden sie auf der Web-Seite [Handel](demo.md#web-handel-t-341) (T-341), die Konsole kennt sie nicht.
 
 ## TradeRoute-Entity
 
@@ -22,8 +22,7 @@ zwischen zwei eigenen Planeten.
 | `owner: Player` | Player (intra-player) |
 | `sourcePlanet`, `targetPlanet: Planet` | Endpunkte |
 | `boundShip: Ship` | gebundenes Schiff (1:1) |
-| `outboundResource`, `outboundQty` | Hinflug-Cargo |
-| `returnResource?`, `returnQty?` | Rückflug-Cargo (NULL = One-Way Fixed) |
+| `outboundGoods`, `returnGoods` (JSON) | T-341: je Richtung bis zu 3 `RouteGood` (Ware, Zielmenge, Mindestbestand). Rückfracht darf leer sein. Eine Einzelfahrt hat genau eine Ware mit fester Menge |
 | `status: TradeRouteStatus` | ACTIVE / SINGLE_TRIP / PAUSED / CANCELLED |
 | `currentLeg: TradeRouteLeg` | AT_SOURCE / GOING_TO_TARGET / AT_TARGET / GOING_TO_SOURCE |
 | `lastTripAt`, `tripCounter` | History. Jede Lieferung am Ziel und jede Rückkehr zählt einmal, eine volle Runde also 2 |
@@ -36,7 +35,7 @@ zwischen zwei eigenen Planeten.
 
 | Modus | Verhalten |
 |-------|-----------|
-| `ACTIVE` (Fixed-Route) | source→target→source-Loop bis Cancel. Return optional |
+| `ACTIVE` (Fixed-Route) | source→target→source-Loop bis Cancel. Füllt das Ziel auf ([Füllen](#was-eine-route-lädt-t-341)), Rückfracht optional |
 | `SINGLE_TRIP` | One-Way source→target. Ship bleibt am Target. Route auto-cancels nach Outbound-Delivery |
 | `PAUSED` | Processor skipped. Ship parkt an aktuellem Planeten oder bleibt in Transit (kein Halt mitten im Flug) |
 | `CANCELLED` | Terminal. Ship aus Fleet entfernt + Solo-Fleet gelöscht, aber nur, wenn die Flotte an einem eigenen Planeten liegt (T-335). Sonst bleibt das Schiff in seiner Flotte |
@@ -47,20 +46,20 @@ zwischen zwei eigenen Planeten.
 Bergung und fälligem Bauabschluss, vor Produktion und Verbrauch: was eine Route abliefert, zählt schon in diesem Tick.
 Pro Tick + Route: Loop bis State stabil (max 5 Iterations/Route). Reihenfolge der Routen: nach ID.
 
-- **Tick-Zeit:** `$now` geht bis in `MoveFleetCommandService` (`__invoke`, `preview`, `tankDemand`) durch. Beim Nachholen steht die Uhr
+- **Tick-Zeit:** `$now` geht bis in `MoveFleetCommandService` (`planFlight`, `launch`) durch. Beim Nachholen steht die Uhr
   schon am Ende des Sprungs. Darum ergibt ein Sprung über N Ticks denselben Stand wie N einzelne.
 - **Fehler:** Eine Exception pausiert nur ihre Route, die übrigen und der Tick laufen weiter. Unerwartete stehen im Log. Ausnahme: Hat
   ein Datenbankfehler den `EntityManager` geschlossen, wird sie weitergeworfen und der Tick zurückgerollt.
 
 ```
-AT_SOURCE        → load outbound + MoveFleet → GOING_TO_TARGET
+AT_SOURCE        → lohnt sich die Fahrt? sonst warten (T-341)
+                   load outbound + MoveFleet → GOING_TO_TARGET
 GOING_TO_TARGET  → wait for Fleet.DOCKED at target
 AT_TARGET        → unload outbound (nur, wenn die Flotte am eigenen Ziel liegt, T-335)
                    Fracht noch an Bord → bleibt in AT_TARGET (T-240)
                    alles abgeladen → recordOutboundDelivery (einmal je Lieferung, T-290)
                    Single-Trip → CANCEL
-                   has return → load return + Move → GOING_TO_SOURCE
-                   no return → Move empty → GOING_TO_SOURCE
+                   Rückfracht laden, was da ist, sonst leer → Move → GOING_TO_SOURCE (T-341)
 GOING_TO_SOURCE  → wait for Fleet.DOCKED at source
                    unload return (if any) → AT_SOURCE → loop
 ```
@@ -71,15 +70,16 @@ Transitions chainen wenn alle Bedingungen erfüllt sind.
 
 Graceful stops (kein State-Change, kein Throw):
 
-- Source-Resource leer → Route bleibt in AT_SOURCE
+- Fahrt lohnt sich nicht (T-341) → Route bleibt in AT_SOURCE, ohne zu laden
 - Tank und Bestand decken den Flug nicht (T-287) → Route wartet in AT_SOURCE bzw. AT_TARGET, ohne zu laden. Ist die
   Fracht Wasser, Nahrung oder Sauerstoff, geht der [Bedarf](ships.md#tank-und-reichweite-t-287) des Tanks vor
 - Target-Volume voll (T-240) → abgeladen wird, was passt, der Rest bleibt an Bord. Die Route wartet in AT_TARGET, die Flotte liegt
   am Ziel, und lädt in jedem Tick nach, sobald Platz ist. Erst wenn die Hinfracht ganz abgeladen ist, zählt der Trip, die Route fährt
   zurück bzw. die Einzelfahrt endet. Ohne Raumhafen geht eine Teilmenge nur in ganzen Fünfern ab (`CargoLanding::wholeLots()`,
   4 kommen an): häppchenweises Nachladen verliert so nicht mehr als die 20 % aus T-331. Gilt nur für das Ziel: passt die Rückfracht an der Quelle nicht, läuft die Route weiter
-  und der Rest bleibt an Bord. Solange die Route an der Quelle liegt, versucht sie jeden Tick, ihn abzuladen (T-290)
-- Laden füllt bis zur eingestellten Menge auf, was schon an Bord ist, zählt mit (T-290): Reste wachsen nicht von Fahrt zu Fahrt
+  und der Rest bleibt an Bord. Ausnahme (T-341): Wird am Ziel ein anderer Versorger der Route knapp, der an der Quelle liegt, fährt sie
+  mit dem Rest zurück und holt ihn (`TradeRouteLoadPlanner::isTargetShort()`), was zu viel ist, lädt sie dort ab. Solange die Route an der Quelle liegt, versucht sie jeden Tick, ihn abzuladen (T-290)
+- Laden füllt bis zur geplanten Menge auf, was schon an Bord ist, zählt mit (T-290): Reste wachsen nicht von Fahrt zu Fahrt
 - Raumhafen (T-331): Das Ziel nimmt die Fracht nicht an (kein Raumhafen, Rohstoff landet nicht), Route wartet am Start, ohne zu laden
 - Rückfracht, die die Quelle nicht annimmt → wird am Ziel nicht geladen, das Schiff fliegt leer zurück und die Fracht bleibt dort liegen
 - Raumhafen verschwindet erst während der Fahrt → am Ziel bzw. bei der Rückkehr wird nichts entladen, die Route wartet, die Fracht bleibt an Bord
@@ -89,9 +89,52 @@ Graceful stops (kein State-Change, kein Throw):
   liegt und der Vorrat für den Flug reicht, schickt der Processor sie zum Ziel der Etappe. Reicht der Vorrat nicht, wartet die Route
   (`waitingCause()` nennt den Grund)
 - Quelle gehört dem Spieler nicht mehr (T-290) → kein Laden, `PAUSED` mit `PLANET_LOST`
-- Return-Resource am Target leer → Route bleibt in AT_TARGET
 - Flotte liegt nicht am Ziel, obwohl die Route dort wartet (T-335: der Spieler hat sie woanders hingeschickt) → kein Entladen. Im Flug
   bleibt die Route in AT_TARGET, liegt die Flotte woanders ohne Route, `PAUSED`
+
+## Was eine Route lädt (T-341)
+
+`TradeRouteLoadPlanner::plan()` rechnet je Richtung die Mengen beim Abflug aus (`RouteLoad`), ohne etwas zu ändern. Je Ware das Kleinste aus:
+
+- Zielmenge minus Bestand am Ziel. Was andere Routen gerade bringen, zählt nicht mit
+- freier Lagerplatz am Ziel, Waren derselben Lagerart teilen ihn sich
+- Bestand an der Quelle minus Mindestbestand minus [Tankbedarf](ships.md#tank-und-reichweite-t-287). Der Tank geht vor und darf den
+  Mindestbestand unterschreiten
+
+Passt nicht alles in den Laderaum: zuerst Wasser, Nahrung und Sauerstoff, dann Listenreihenfolge. Reicht er nicht einmal für die Versorger,
+teilen sie ihn im Verhältnis ihrer Mengen. Ohne Raumhafen am Ziel gehen nur ganze Fünfer mit (`CargoLanding::wholeLots()`).
+
+**Start** (`isWorthTheTrip()`), eins davon genügt:
+
+- die Hin- oder die Rückfracht füllt mindestens 10 % des Laderaums. Ist das ganze Ziel kleiner als 10 %, genügt die ganze Zielmenge
+- in dieser Fracht ist ein Versorger, der dort für weniger als `SUPPLY_TICKS` = 96 Ticks reicht (`supplyNeed()`). Sauerstoff
+  verbrauchen Einwohner nicht, er ist nie knapp
+
+**Mindestbestand:** Ohne Angabe der Bedarf der Einwohner für 96 Ticks am Ladeort (Wasser, Nahrung), sonst 0. Er wird beim Anlegen
+festgeschrieben und wächst nicht mit der Bevölkerung.
+
+**Heimflug:** Am Ziel tankt das Schiff nur für den Rückweg (`FlightRoute::withoutWayBack()`): sonst nähme die Route der Kolonie, was sie bringt.
+
+**Einzelfahrten** laden ihre feste Menge, ohne Startgrenze, Mindestbestand und Blick auf das Ziel.
+
+**Planung je Abflug:** `TradeRouteDepartures` plant jeden Flug einmal (`MoveFleetCommandService::planFlight()`, dann `launch()`) und merkt
+sich bei Flügen ohne Zwischenstopp den Bedarf. Eine wartende Route sucht den Weg erst neu, wenn der Bestand reicht oder sich Forschung,
+Planeten, Tank oder Fracht ändern. 672 Ticks mit 10 Routen dauern so unter 10 s, davon rund 5,5 s ohne jede Route.
+
+## Wartegründe (T-341)
+
+`TradeRouteProcessor::waiting()` nennt für eine laufende Route den Grund, ohne etwas zu ändern (`TradeRouteWait`), NULL heißt: sie macht
+weiter. Den Satz liefert `RefusalText::forWaitingRoute()`.
+
+| Grund | Wann |
+|-------|------|
+| `FLEET_AWAY` | Route in AT_SOURCE, die Flotte liegt woanders. Sie wartet, bis der Spieler sie zurückschickt |
+| `FLEET_UNDERWAY` | Die Flotte ist auf einem anderen Flug |
+| `SUPPLIES` | Vorrat für den Flug fehlt, auch an einem Zwischenstopp |
+| `NOTHING_TO_LOAD` | Keine Ware lieferbar, je Ware ein `RouteGoodBlocker` (Zielmenge erreicht, Lager voll, Raumhafen fehlt, Quelle leer) |
+| `TOO_LITTLE` | Weniger als die Startgrenze |
+| `HOLD_FULL` | Andere Fracht belegt den Laderaum |
+| `UNLOAD_STORAGE_FULL`, `UNLOAD_NEEDS_SPACEPORT` | Das Schiff wartet mit Fracht an Bord |
 
 ## Pausengründe (T-290)
 
@@ -113,6 +156,9 @@ Beim Route-Create wird das Schiff in eine **dedizierte Solo-Fleet** gewrappt
 (direkt im Service ohne `CreateFleetCommand`-Validation-Stack). Cancel-Route
 detached das Ship aus dieser Fleet, aber nur, wenn die Fleet an einem eigenen Planeten liegt (T-335). Im Flug und am [Systemrand](fleets.md#abschnitte-und-systemrand-t-333) bleibt die Fleet, damit das Schiff ankommt; auf fremdem oder freiem Planeten bleibt sie, damit das Schiff nicht festsitzt. Ist die Fleet danach leer, wird sie removed. An einem eigenen Planeten danach auflösen.
 
+Die Zeile einer beendeten Route bleibt und zeigt weiter auf das Schiff. Verschwindet das Schiff bei einer Koloniegründung, löscht `TradeRouteRepository::removeOf()`
+seine Routen mit (T-341), MySQL lehnte das Löschen sonst ab.
+
 Ship-Lock-Validation:
 
 - `Ship.getFleet() === null` (kein Manual-Move parallel)
@@ -122,7 +168,7 @@ Ship-Lock-Validation:
 
 | Command | Effekt |
 |---------|--------|
-| `CreateFixedRouteCommand` | Erzeugt ACTIVE-Route + Solo-Fleet |
+| `CreateFixedRouteCommand(playerId, shipId, sourceId, targetId, outbound, return = [])` | Erzeugt ACTIVE-Route + Solo-Fleet. `outbound` und `return` sind Listen von `RouteGood` |
 | `CreateSingleTripCommand` | Erzeugt SINGLE_TRIP-Route + Solo-Fleet |
 | `PauseRouteCommand` | status → PAUSED |
 | `ResumeRouteCommand` | PAUSED → ACTIVE bzw. SINGLE_TRIP, je nach Art der Route (sonst No-op, T-240). Liegt die Flotte abseits der Etappe, wird `resendFleet` gesetzt (T-312) |
@@ -134,12 +180,14 @@ Ship-Lock-Validation:
 - Source.player == playerId && Target.player == playerId
 - Ship.player == playerId
 - Ship.getFleet() === null (kein Double-Binding)
-- Ship docked an Source
-- Frachtvolumen des Schiffs reicht für outboundQty
+- Ship docked an Source, fertig gebaut (`ShipNotReadyException`) und ein Transporter (T-341). Ältere Routen anderer Schiffe laufen weiter
+- 1 bis 3 Waren hin, 0 bis 3 zurück, keine doppelt, keine in beide Richtungen (T-341)
+- Zielmenge ab 1, Mindestbestand ab 0, beide höchstens 1.000.000.000 (T-341)
+- Einzelfahrt: Frachtvolumen des Schiffs reicht für die Menge
 - Das Ziel ist mit diesem Schiff erreichbar (T-290), Route wie bei jedem Flug über `FlightRouter`. Sonst `InterSystemTravelLockedException`,
   `JumpRangeExceededException` oder `FlightOutOfRangeException`. Fehlt nur Vorrat, wird die Route angelegt und wartet am Start
 
-Exceptions: `InvalidTradeRouteException`, `ShipAlreadyBoundException`,
+Exceptions: `InvalidTradeRouteException` (Grund in `TradeRouteRefusal`), `ShipAlreadyBoundException`,
 `TradeRouteNotFoundException`.
 
 ## Out of Scope (Folge-Tickets)
@@ -154,8 +202,8 @@ Exceptions: `InvalidTradeRouteException`, `ShipAlreadyBoundException`,
 ## Files
 
 - `src/Trade/Model/TradeRoute.php`
-- `src/Trade/ValueObject/{TradeRouteId,TradeRouteStatus,TradeRouteLeg,TradeRoutePauseReason}.php`
-- `src/Trade/Service/{CreateTradeRouteCommandService,TradeRouteProcessor}.php`
+- `src/Trade/ValueObject/{TradeRouteId,TradeRouteStatus,TradeRouteLeg,TradeRoutePauseReason,TradeRouteRefusal,TradeRouteWait,TradeRouteWaitReason,RouteGood,RouteGoodBlocker,RouteLoad}.php`
+- `src/Trade/Service/{CreateTradeRouteCommandService,TradeRouteProcessor,TradeRouteLoadPlanner,TradeRouteDepartures}.php`
 - `src/Trade/Command/{Create*,Pause,Resume,Cancel}*.php`
 - `src/Trade/Repository/TradeRouteRepository.php`
 - `src/Trade/Exception/*.php`
@@ -163,6 +211,7 @@ Exceptions: `InvalidTradeRouteException`, `ShipAlreadyBoundException`,
 - Migration `Version20261227000002` (`trade_routes.resend_fleet`, T-312)
 - Migration `Version20261227000003` (`trade_routes.single_trip`, T-240)
 - Migration `Version20261227000004` (`trade_routes.pause_reason`, `trade_routes.outbound_delivered`, T-290)
+- Migration `Version20261227000005` (`outbound_goods`, `return_goods` statt fester Mengen, T-341: aus der Menge wird die Zielmenge, Mindestbestand 0)
 
 ## Cross-Domain
 

@@ -50,6 +50,7 @@ use App\Trade\Command\CreateFixedRouteCommand;
 use App\Trade\Command\PauseRouteCommand;
 use App\Trade\Command\ResumeRouteCommand;
 use App\Trade\Service\TradeRouteProcessor;
+use App\Trade\ValueObject\RouteGood;
 use App\Trade\ValueObject\TradeRouteLeg;
 use App\Trade\ValueObject\TradeRouteStatus;
 use DateTimeImmutable;
@@ -592,9 +593,10 @@ final class FlightRouteTest extends IntegrationTestCase
         $target = $this->planet(4, $this->player);
         $this->supply($a);
         $this->supply($target);
+        $this->set($target, ResourceType::COAL, 0);
         $ship = $this->ship(ShipType::TRANSPORT_LARGE);
         $route = $this->bus->dispatch(new CreateFixedRouteCommand(
-            $this->player->getId(), $ship->getId(), $this->home->getId(), $target->getId(), ResourceType::COAL, 10,
+            $this->player->getId(), $ship->getId(), $this->home->getId(), $target->getId(), [new RouteGood(ResourceType::COAL, 10, 0)],
         ));
         $processor = self::getContainer()->get(TradeRouteProcessor::class);
         $processor->runTick();
@@ -641,7 +643,7 @@ final class FlightRouteTest extends IntegrationTestCase
         $this->set($target, ResourceType::COAL, 0);
         $ship = $this->ship(ShipType::TRANSPORT_LARGE);
         $route = $this->bus->dispatch(new CreateFixedRouteCommand(
-            $this->player->getId(), $ship->getId(), $this->home->getId(), $target->getId(), ResourceType::COAL, 10,
+            $this->player->getId(), $ship->getId(), $this->home->getId(), $target->getId(), [new RouteGood(ResourceType::COAL, 10, 0)],
         ));
         $processor = self::getContainer()->get(TradeRouteProcessor::class);
         $processor->runTick();
@@ -719,7 +721,7 @@ final class FlightRouteTest extends IntegrationTestCase
             $this->player->getId(), $this->ship(ShipType::TRANSPORT_LARGE)->getId(), $this->home->getId(), $target->getId(), ResourceType::IRON_ORE, 10,
         ));
         $fixed = $bus->dispatch(new CreateFixedRouteCommand(
-            $this->player->getId(), $this->ship(ShipType::TRANSPORT_LARGE)->getId(), $this->home->getId(), $target->getId(), ResourceType::IRON_ORE, 10,
+            $this->player->getId(), $this->ship(ShipType::TRANSPORT_LARGE)->getId(), $this->home->getId(), $target->getId(), [new RouteGood(ResourceType::IRON_ORE, 10, 0)],
         ));
         $connection = $this->em->getConnection();
         $connection->executeStatement('ALTER TABLE trade_routes DROP COLUMN single_trip');

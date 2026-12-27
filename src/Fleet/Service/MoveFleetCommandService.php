@@ -12,6 +12,7 @@ use App\Fleet\Model\Fleet;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FleetId;
 use App\Fleet\ValueObject\FlightRoute;
+use App\Fleet\ValueObject\PreparedFlight;
 use App\Planet\Exception\PlanetNotFoundException;
 use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
@@ -132,18 +133,45 @@ readonly class MoveFleetCommandService
         );
     }
 
-    /** T-306: Was der Start dem Abflugplaneten für die Tanks der Flotte nähme, reichte der Bestand. */
-    public function tankDemand(FleetId $fleetId, PlanetId|SolarSystemId $targetId, ResourceType $type, ?DateTimeImmutable $now = null): int
+    /**
+     * T-341: Plant einen Flug, ohne etwas zu ändern. Ob der Vorrat reicht, prüft `assertReady()`. Danach darf der Aufrufer Fracht
+     * laden, solange er dem Planeten `tankDemand()` lässt, und mit `launch()` starten.
+     *
+     * @param bool $forWayBack ob der Start auch für den Rückweg tankt, wenn der Bestand reicht
+     */
+    public function planFlight(FleetId $fleetId, PlanetId $targetId, DateTimeImmutable $now, bool $forWayBack = true): PreparedFlight
     {
-        [$fleet, $route, $ships] = $this->plan($fleetId, $targetId, $now ?? $this->clock->now());
+        [$fleet, $route, $ships] = $this->plan($fleetId, $targetId, $now);
 
+        return new PreparedFlight($fleet, $forWayBack ? $route : $route->withoutWayBack(), $ships, $now);
+    }
+
+    /**
+     * @throws FlightOutOfRangeException
+     * @throws InsufficientShipSuppliesException
+     */
+    public function assertReady(PreparedFlight $flight): void
+    {
+        $this->assertCanStart($flight->fleet, $flight->ships, $flight->route);
+    }
+
+    /** T-341: Startet ohne neue Planung. Speichert nicht selbst. */
+    public function launch(PreparedFlight $flight): void
+    {
+        $this->routes->launch($flight->fleet, $flight->route, $flight->at);
+        $flight->fleet->setColonyFlight(null);
+    }
+
+    /** T-306: Was der Start dem Abflugplaneten für die Tanks der Flotte nähme, reichte der Bestand. */
+    public function tankDemand(PreparedFlight $flight, ResourceType $type): int
+    {
         return $this->tanks->demandOf(
-            $ships,
-            $fleet->getPlayer(),
+            $flight->ships,
+            $flight->fleet->getPlayer(),
             $type,
-            $route->first()->flight->supplies(),
-            $route->firstReserve(),
-            $route->firstTopUp(),
+            $flight->route->first()->flight->supplies(),
+            $flight->route->firstReserve(),
+            $flight->route->firstTopUp(),
         );
     }
 

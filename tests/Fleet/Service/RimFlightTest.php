@@ -32,6 +32,7 @@ use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Trade\Command\CancelRouteCommand;
 use App\Trade\Command\CreateFixedRouteCommand;
+use App\Trade\ValueObject\RouteGood;
 use DateTimeImmutable;
 
 /**
@@ -195,7 +196,7 @@ final class RimFlightTest extends IntegrationTestCase
         $target = $this->planet(1, $this->player);
         $ship = $this->ship(ShipType::TRANSPORT_LARGE);
         $route = $this->bus->dispatch(new CreateFixedRouteCommand(
-            $this->player->getId(), $ship->getId(), $this->home->getId(), $target->getId(), ResourceType::WATER, 10,
+            $this->player->getId(), $ship->getId(), $this->home->getId(), $target->getId(), [new RouteGood(ResourceType::WATER, 10, 0)],
         ));
         $fleet = $ship->getFleet();
         $this->move($fleet, $this->systems[1]);

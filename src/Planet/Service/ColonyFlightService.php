@@ -15,6 +15,7 @@ use App\Planet\Exception\NoColonyFlightException;
 use App\Planet\Model\Planet;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\Service\StockLedger;
+use App\Trade\Repository\TradeRouteRepository;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -33,6 +34,7 @@ readonly class ColonyFlightService
         private StockLedger $stock,
         private ClockInterface $clock,
         private FleetRouteService $routes,
+        private TradeRouteRepository $tradeRoutes,
     ) {
     }
 
@@ -117,6 +119,7 @@ readonly class ColonyFlightService
         $player->recordPlanetColonized();
 
         $fleet->detachShip($ship);
+        $this->tradeRoutes->removeOf($ship);
         $this->em->remove($ship);
         // T-328: Die Begleiter bleiben mit ihrer restlichen Fracht an der Kolonie.
         foreach ($fleet->getShips()->toArray() as $escort) {

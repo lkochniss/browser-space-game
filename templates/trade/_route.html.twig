@@ -1,0 +1,67 @@
+{# T-341: Eine Route aus `TradeRouteView`. `live`: ohne Countdown nach einer Ablehnung, sein Neuladen schickte das Formular noch einmal ab. #}
+<li class="card space-y-3" data-route="{{ route.id }}" data-state="{{ route.state }}">
+    <div class="space-y-1">
+        <h3 class="font-semibold"><span data-source>{{ route.source }}</span> → <span data-target>{{ route.target }}</span></h3>
+        <p class="text-sm text-muted">
+            Schiff: {% if route.fleetId is not null %}<a href="{{ path('fleets') }}#fleet-{{ route.fleetId }}" data-ship>{{ route.ship }}</a>{% else %}<span data-ship>{{ route.ship }}</span>{% endif %}{{ route.isSingleTrip ? ', Einmalfahrt' }}
+        </p>
+        <p>
+            <span data-state-label>{{ route.state is same as('paused') ? 'Pausiert' : (route.state is same as('waiting') ? 'Wartet' : 'Läuft') }}</span>,
+            Etappe: <span data-leg>{{ route.leg }}</span>
+        </p>
+        {% if route.remainingSeconds is not null %}
+            {% if route.remainingLabel is same as('') %}
+                <p class="text-sm text-muted" data-arrived>Ankunft beim nächsten Vorspulen</p>
+            {% elseif live %}
+                <p class="text-sm text-muted">Restzeit: {% include '_remaining.html.twig' with {seconds: route.remainingSeconds, label: route.remainingLabel} only %}</p>
+            {% else %}
+                <p class="text-sm text-muted">Restzeit: {{ route.remainingLabel }}</p>
+            {% endif %}
+        {% endif %}
+        {% if route.reason is not null %}
+            <p class="text-warning" data-reason>{{ route.reason }}</p>
+        {% endif %}
+        <p class="text-sm text-muted">Fahrten: <span data-trips>{{ route.deliveries }}</span></p>
+    </div>
+
+    {% for direction in [{key: 'outbound', name: 'Hinfahrt', goods: route.outbound}, {key: 'return', name: 'Rückfahrt', goods: route.return}] %}
+        {% if direction.goods is not empty %}
+            {# Unter 640 px ist jede Zeile eine Karte (T-323). #}
+            <table class="max-sm:block" data-goods="{{ direction.key }}">
+                <caption class="text-left text-sm font-medium max-sm:mb-2 max-sm:block">{{ direction.name }}</caption>
+                <thead class="max-sm:hidden">
+                    <tr><th scope="col">Ware</th><th scope="col">{{ route.isSingleTrip ? 'Menge' : 'Zielmenge' }}</th><th scope="col">Bestand dort</th><th scope="col">Mindestbestand</th><th scope="col">Bestand am Ladeort</th></tr>
+                </thead>
+                <tbody class="max-sm:block max-sm:space-y-2">
+                    {% for good in direction.goods %}
+                        <tr class="max-sm:block max-sm:rounded-md max-sm:border max-sm:border-line max-sm:p-3">
+                            <th scope="row" class="max-sm:block max-sm:border-0 max-sm:p-0 max-sm:pb-1" data-resource>{{ good.resource }}</th>
+                            <td class="max-sm:block max-sm:border-0 max-sm:px-0 max-sm:py-1 max-sm:before:text-muted {{ route.isSingleTrip ? "max-sm:before:content-['Menge:_']" : "max-sm:before:content-['Zielmenge:_']" }}" data-goal>{{ good.target }}</td>
+                            <td class="max-sm:block max-sm:border-0 max-sm:px-0 max-sm:py-1 max-sm:before:text-muted max-sm:before:content-['Bestand_dort:_']" data-stock-to>{{ good.stockTo }}</td>
+                            <td class="max-sm:block max-sm:border-0 max-sm:px-0 max-sm:py-1 max-sm:before:text-muted max-sm:before:content-['Mindestbestand:_']" data-reserve>{{ good.reserve }}</td>
+                            <td class="max-sm:block max-sm:border-0 max-sm:px-0 max-sm:py-1 max-sm:before:text-muted max-sm:before:content-['Bestand_am_Ladeort:_']" data-stock-from>{{ good.stockFrom }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    {% endfor %}
+
+    <div class="flex flex-wrap gap-2">
+        {% if route.state is same as('paused') %}
+            <form method="post" action="{{ path('trade_resume', {routeId: route.id}) }}" data-resume>
+                <input type="hidden" name="_token" value="{{ csrfToken }}">
+                <button type="submit" class="btn">Fortsetzen</button>
+            </form>
+        {% else %}
+            <form method="post" action="{{ path('trade_pause', {routeId: route.id}) }}" data-pause>
+                <input type="hidden" name="_token" value="{{ csrfToken }}">
+                <button type="submit" class="btn">Pausieren</button>
+            </form>
+        {% endif %}
+        <form method="post" action="{{ path('trade_cancel', {routeId: route.id}) }}" data-cancel>
+            <input type="hidden" name="_token" value="{{ csrfToken }}">
+            <button type="submit" class="btn">Beenden</button>
+        </form>
+    </div>
+</li>

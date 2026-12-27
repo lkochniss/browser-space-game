@@ -6,26 +6,48 @@ description: "Spielersicht: Handelsrouten zwischen deinen eigenen Planeten, Stan
 
 # Handel
 
-Eine Handelsroute schickt ein [[Raumschiff]] dauerhaft zwischen zwei deinen Planeten hin und her. Das Schiff fährt Fracht von der einen Seite zur anderen und, wenn du willst, eine Rückfracht zurück. Eine Route gehört immer zu genau einem Schiff, und das Schiff bleibt an sie gebunden, solange die Route läuft.
+Eine Handelsroute füllt einen deiner Planeten von einem anderen aus auf, von allein und immer wieder. So versorgst du eine neue Kolonie mit [[Wasser]] und [[Nahrung]], ohne jeden Flug selbst zu starten. Eine Route gehört immer zu genau einem [[Transportschiff]], und das Schiff bleibt an sie gebunden, solange die Route besteht.
 
-## Stand heute
+## Route anlegen
 
-| Was | Stand |
-|-----|-------|
-| Route anlegen | Im Web noch nicht möglich |
-| Automatische Fahrt | Eine angelegte Route fährt von allein: mit jedem [[Tick]] lädt sie, fliegt los oder lädt ab |
-| Pausieren und Fortsetzen | Eine Route pausiert, wenn ihre [[Flotte]] nicht am Ziel ankommt, etwa nach einem Abbruch, wenn der Planet dir nicht mehr gehört oder der Flug nicht mehr möglich ist. Sie merkt sich den Grund. Fortsetzen schickt die Flotte zum Ziel der laufenden Etappe. Eine Einmalfahrt bleibt dabei eine Einmalfahrt |
+Im Web auf der Seite Handel. Du wählst:
 
-## Was eine Route tut
+| Angabe | Bedeutung |
+|--------|-----------|
+| Quelle und Ziel | Zwei deiner eigenen Planeten |
+| Schiff | Ein fertiger Transporter ohne [[Flotte]], der an der Quelle liegt |
+| Waren | Bis zu 3 für die Hinfahrt und bis zu 3 für die Rückfahrt. Dieselbe Ware geht nur in eine Richtung |
+| Zielmenge | Bis zu diesem Bestand füllt die Route den Planeten auf, zu dem sie die Ware bringt |
+| Mindestbestand | So viel bleibt dort liegen, wo die Ware geladen wird |
 
-- **Hinfahrt:** Das Schiff lädt die Fracht am Start und fliegt zum Ziel.
-- **Entladen:** Am Ziel geht die Fracht an den Planeten, soweit dort Platz ist. Ist das Lager voll, wartet das Schiff dort mit dem Rest an Bord und lädt ab, sobald wieder Platz ist (ohne [[Raumhafen]] in Schritten von 5 Stück Fracht, damit beim Nachladen nicht mehr verloren geht). Erst dann fliegt es zurück.
-- **Rückfahrt:** Ist eine Rückfracht gesetzt, nimmt das Schiff sie mit. Ohne Rückfracht fliegt es leer zurück. Passt die Rückfracht am Start nicht ganz ins Lager, bleibt der Rest an Bord und die Route läuft weiter. Beim nächsten Mal lädt sie nur so viel nach, bis die eingestellte Menge wieder an Bord ist.
-- **Einmalfahrt:** Eine Route ohne Rückweg endet nach der Lieferung.
+Lässt du den Mindestbestand leer, bleibt bei Wasser und Nahrung, was die Einwohner in einem Tag (96 [[Tick]]s) verbrauchen, bei allem anderen nichts. Der Wert steht dann fest. Wächst die [[Bevölkerung]] stark, leg die Route mit einem höheren neu an.
 
-Wartet die Route, etwa weil die Quelle leer ist oder der Vorrat nicht reicht, lädt sie nichts und fährt nicht los. Beim Warten verbraucht das Schiff keinen Vorrat.
+Eine Route geht nur zu einem Ziel, das dein Schiff erreichen kann, notfalls mit Zwischenstopps auf deinen Planeten.
 
-Eine Route geht nur zu einem Ziel, das dein Schiff erreichen kann, notfalls mit Zwischenstopps auf deinen Planeten. Liegt es zu weit weg, lässt sie sich nicht anlegen. Geladen und entladen wird nur auf deinen eigenen Planeten.
+## Wann sie fährt
+
+Mit jedem Tick schaut die Route, was am Ziel bis zur Zielmenge fehlt und was an der Quelle über dem Mindestbestand liegt. Sie startet, wenn
+
+- mindestens 10 % des Laderaums zusammenkommen, für die Hinfahrt oder für die Rückfahrt, oder
+- am Ziel Wasser oder Nahrung für weniger als einen Tag reicht. Dann fährt sie auch mit wenig.
+
+Sonst wartet sie. Beim Warten verbraucht das Schiff keinen Vorrat. Ist die ganze Zielmenge kleiner als 10 % des Laderaums, startet sie, sobald alles beisammen ist.
+
+- **Laderaum:** Wasser, Nahrung und [[Sauerstoff]] gehen vor, danach zählt die Reihenfolge deiner Liste. Passen nicht einmal die Vorräte ganz hinein, kommt von jedem ein Teil mit.
+- **Vorrat für den Flug:** Den tankt das Schiff an der Quelle zusätzlich, auch unter den Mindestbestand. Am Ziel nimmt es nur, was es für den Heimweg braucht.
+- **Volles Lager:** Mehr, als am Ziel ins Lager passt, lädt die Route nicht. Wird es erst unterwegs voll, wartet das Schiff dort mit dem Rest an Bord und lädt ab, sobald wieder Platz ist. Fehlt am Ziel inzwischen ein anderer Vorrat, fährt es mit dem Rest zurück und holt ihn.
+- **Ohne [[Raumhafen]] am Ziel:** Es landen nur Grundstoffe, und davon 80 %. Geladen wird in Schritten von 5 Stück. Waren, die dort gar nicht landen, bleiben an der Quelle.
+- **Rückfahrt:** Das Schiff nimmt mit, was am Ziel über dem Mindestbestand liegt. Ist nichts da, fliegt es leer zurück.
+
+## Ansehen, pausieren, beenden
+
+Die Seite zeigt je Route, ob sie läuft, wartet oder pausiert, auf welcher Etappe das Schiff ist und warum es nicht weitergeht.
+
+- **Pausieren** hält die Route an. Ein laufender Flug geht noch bis zu seinem Ziel.
+- **Fortsetzen** schickt die Flotte, wenn nötig, erst zum Ziel der laufenden Etappe.
+- **Beenden** gibt das Schiff frei, wenn es auf einem deiner Planeten liegt. Sonst bleibt es in seiner Flotte, bis du sie auf einem deiner Planeten auflöst.
+
+Von selbst pausiert eine Route, wenn ihre Flotte nicht ankommt, etwa nach einem Abbruch, wenn der Planet dir nicht mehr gehört oder der Flug nicht mehr möglich ist. Schickst du die Flotte weg, während sie an der Quelle wartet, pausiert die Route nicht: Sie wartet, bis du die Flotte auf der Seite Schiffe zurückschickst.
 
 ## Siehe auch
 

@@ -30,7 +30,8 @@ Spielständen von vor T-199 fehlt die Tabelle `world_clock`, vor T-209 `world_ti
 `planets.storage_limits` (leer: es gelten die Vorgaben), vor T-260 `planets.resettlement_wait_ticks`
 (leer: die Wartezeit beginnt bei 0), vor T-261 `buildings.demolish_at` und `buildings.paid_levels`
 (leer: kein Abriss, keine Stufe gilt als bezahlt), vor T-303 die Tabelle `research_queue`, vor T-312
-`trade_routes.resend_fleet` (bestehende Routen starten mit 0). `DemoSession::findPlayer()` ergänzt alles, der
+`trade_routes.resend_fleet` (bestehende Routen starten mit 0), vor T-341 `trade_routes.outbound_goods` und `return_goods` (aus der festen
+Menge wird die Zielmenge, Mindestbestand 0, die vier alten Spalten fallen weg). `DemoSession::findPlayer()` ergänzt alles, der
 Spielstand bleibt erhalten. Lagerhäuser werden zu Depots, deren Stufen als Schüttgutlager zählen. Bestände bleiben,
 auch über der neuen Grenze, ebenso zu viele belegte Bauplätze. Heimat alter
 Schiffe ist der Liegeplatz mit Raumwerft, sonst der Startplanet. Passagiere gelten als dort gebunden, außer der
@@ -250,6 +251,24 @@ und Kolonieflüge abbrechen. Dieselben Commands wie die Konsole, die Vorschau li
 - Anders als die Konsole: Deren Menü `Colonize Planet` listet alle Planeten ohne Sichtbarkeitsprüfung
   (siehe [discovery.md](discovery.md#demo-integration)).
 
+## Web: Handel (T-341)
+
+Seite `/trade` (`TradeController`, Templates `templates/trade/`). [Handelsrouten](trade.md) ansehen, anlegen, pausieren, fortsetzen, beenden.
+Beendete Routen stehen nicht in der Liste. Die Konsole hat keine Entsprechung.
+
+| Route | Name | Command bzw. Service |
+|-------|------|----------------------|
+| `GET /trade` (`source`) | `trade` | liest `TradeOverviewService` (`TradeRouteView`, `TradeRouteOptions`) |
+| `POST /trade` (`source`, `target`, `ship`, `outbound[i][resource\|target\|reserve]`, `return[i][...]`) | `trade_create` | `CreateFixedRouteCommand`. Nur dauerhafte Routen |
+| `POST /trade/{routeId}/pause`, `/resume`, `/cancel` | `trade_pause`, `trade_resume`, `trade_cancel` | `PauseRouteCommand`, `ResumeRouteCommand`, `CancelRouteCommand` |
+
+- Je Route: Zustand (`running`, `waiting`, `paused`), Etappe, Restzeit, Warte- oder Pausengrund, je Ware Zielmenge, Mindestbestand und beide Bestände.
+- Die Quelle wird vor dem Rest gewählt (GET): sie bestimmt die freien Transporter und die gezeigten Bestände. Ohne Wahl die erste mit freiem Transporter.
+- Leerer Mindestbestand heißt Vorgabe. Leere Zeilen zählen nicht. `RouteGoodsInput` macht aus einer Eingabe, die keine ganze Zahl ist, einen
+  ungültigen Wert, den der Service ablehnt.
+- Ein abgelehntes Formular kommt mit Status 422 und allen Eingaben zurück, ohne Countdown: dessen Neuladen schickte das Formular noch einmal ab.
+- Fremde und unbekannte IDs ergeben 404, eine fremde Quelle im GET zeigt die eigene Vorgabe.
+
 ## Demo-Buff (T-082b + T-082e)
 
 `DemoSession::applyDemoBuff()` nach jedem Neuanlegen des Spielers:
@@ -391,6 +410,7 @@ globale Tick-Services in einem Schritt ausführt.
 - `src/Controller/ResearchController.php` (T-314: Forschungsseite), `src/GameState/Service/ResearchOptionService.php` (Forschung für die Seite)
 - `src/Controller/FleetController.php` (T-315: Seite Schiffe und Flotten), `templates/fleet/` (Seite und Partials)
 - `src/Controller/GalaxyController.php` (T-316: Seite Galaxie, Kolonisieren, Kolonieflug abbrechen), `templates/galaxy/` (Seite und Partials)
+- `src/Controller/{TradeController,RouteGoodsInput}.php`, `src/GameState/Service/TradeOverviewService.php`, `templates/trade/` (T-341: Seite Handel)
 - `templates/home/index.html.twig`, `templates/base.html.twig` (Layout), `templates/_nav.html.twig` (Navigation)
 - `src/Tick/Service/TimeAdvanceService.php` (T-198: Zeit vorspulen, einziger Einstieg für Konsole und Web)
 - `src/GameState/Service/PlayerStatusService.php` (T-198: Status-Daten als View-Objekte)

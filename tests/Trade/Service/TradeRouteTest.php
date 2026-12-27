@@ -24,6 +24,7 @@ use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\Trade\BindsRoutes;
 use App\Trade\Command\CancelRouteCommand;
 use App\Trade\Command\CreateFixedRouteCommand;
 use App\Trade\Command\CreateSingleTripCommand;
@@ -34,6 +35,7 @@ use App\Trade\Exception\ShipAlreadyBoundException;
 use App\Trade\Model\TradeRoute;
 use App\Trade\Repository\TradeRouteRepository;
 use App\Trade\Service\TradeRouteProcessor;
+use App\Trade\ValueObject\RouteGood;
 use App\Trade\ValueObject\TradeRouteLeg;
 use App\Trade\ValueObject\TradeRouteStatus;
 use DateTimeImmutable;
@@ -41,6 +43,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 final class TradeRouteTest extends IntegrationTestCase
 {
+    use BindsRoutes;
+
     private CommandBusInterface $bus;
     private TradeRouteProcessor $processor;
     private AdjustableClock $clock;
@@ -64,8 +68,7 @@ final class TradeRouteTest extends IntegrationTestCase
             shipId: $ship->getId(),
             sourcePlanetId: $source->getId(),
             targetPlanetId: $target->getId(),
-            outboundResource: ResourceType::IRON_ORE,
-            outboundQty: 50,
+            outbound: [new RouteGood(ResourceType::IRON_ORE, 50, 0)],
         ));
 
         self::assertInstanceOf(TradeRoute::class, $route);
@@ -99,8 +102,7 @@ final class TradeRouteTest extends IntegrationTestCase
             shipId: $ship->getId(),
             sourcePlanetId: $source->getId(),
             targetPlanetId: $target->getId(),
-            outboundResource: ResourceType::IRON_ORE,
-            outboundQty: 50,
+            outbound: [new RouteGood(ResourceType::IRON_ORE, 50, 0)],
         ));
 
         $this->expectException(ShipAlreadyBoundException::class);
@@ -109,8 +111,7 @@ final class TradeRouteTest extends IntegrationTestCase
             shipId: $ship->getId(),
             sourcePlanetId: $source->getId(),
             targetPlanetId: $target->getId(),
-            outboundResource: ResourceType::IRON_ORE,
-            outboundQty: 50,
+            outbound: [new RouteGood(ResourceType::IRON_ORE, 50, 0)],
         ));
     }
 
@@ -124,8 +125,7 @@ final class TradeRouteTest extends IntegrationTestCase
             shipId: $ship->getId(),
             sourcePlanetId: $source->getId(),
             targetPlanetId: $source->getId(),
-            outboundResource: ResourceType::IRON_ORE,
-            outboundQty: 50,
+            outbound: [new RouteGood(ResourceType::IRON_ORE, 50, 0)],
         ));
     }
 
@@ -137,8 +137,7 @@ final class TradeRouteTest extends IntegrationTestCase
             shipId: $ship->getId(),
             sourcePlanetId: $source->getId(),
             targetPlanetId: $target->getId(),
-            outboundResource: ResourceType::IRON_ORE,
-            outboundQty: 50,
+            outbound: [new RouteGood(ResourceType::IRON_ORE, 50, 0)],
         ));
 
         $this->processor->runTick();
@@ -194,10 +193,8 @@ final class TradeRouteTest extends IntegrationTestCase
             shipId: $ship->getId(),
             sourcePlanetId: $source->getId(),
             targetPlanetId: $target->getId(),
-            outboundResource: ResourceType::IRON_ORE,
-            outboundQty: 50,
-            returnResource: ResourceType::COAL,
-            returnQty: 30,
+            outbound: [new RouteGood(ResourceType::IRON_ORE, 50, 0)],
+            return: [new RouteGood(ResourceType::COAL, 30, 0)],
         ));
 
         // Outbound trip
@@ -207,6 +204,10 @@ final class TradeRouteTest extends IntegrationTestCase
         $this->processor->runTick(); // AT_TARGET → unload + load return + move
         $this->em->refresh($route);
         self::assertSame(TradeRouteLeg::GOING_TO_SOURCE, $route->getCurrentLeg());
+
+        // T-341: Das Ziel verbraucht alles, sonst wäre die Zielmenge erreicht und die Route wartete.
+        $target->getResource(ResourceType::IRON_ORE)->setAmount(0);
+        $this->em->flush();
 
         // Return trip arrival — Loop läuft direkt in nächste Outbound-Leg
         $this->clock->advanceSeconds(100_000);
@@ -224,8 +225,7 @@ final class TradeRouteTest extends IntegrationTestCase
         self::assertSame(30, $source->getResource(ResourceType::COAL)->getAmount());
         // Source IRON_ORE = 1000 - 50 (Outbound-1) - 50 (Outbound-2 nach Reload) = 900
         self::assertSame(900, $source->getResource(ResourceType::IRON_ORE)->getAmount());
-        // Target hat 50 IRON_ORE (Outbound-1 delivered)
-        self::assertSame(50, $target->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(0, $target->getResource(ResourceType::IRON_ORE)->getAmount());
         // 2 Leg-Completions registered (Outbound + Return)
         self::assertSame(2, $route->getTripCounter());
     }
@@ -238,8 +238,7 @@ final class TradeRouteTest extends IntegrationTestCase
             shipId: $ship->getId(),
             sourcePlanetId: $source->getId(),
             targetPlanetId: $target->getId(),
-            outboundResource: ResourceType::IRON_ORE,
-            outboundQty: 50,
+            outbound: [new RouteGood(ResourceType::IRON_ORE, 50, 0)],
         ));
         $this->bus->dispatch(new PauseRouteCommand($route->getId()));
 
@@ -258,8 +257,7 @@ final class TradeRouteTest extends IntegrationTestCase
             shipId: $ship->getId(),
             sourcePlanetId: $source->getId(),
             targetPlanetId: $target->getId(),
-            outboundResource: ResourceType::IRON_ORE,
-            outboundQty: 50,
+            outbound: [new RouteGood(ResourceType::IRON_ORE, 50, 0)],
         ));
         $this->bus->dispatch(new PauseRouteCommand($route->getId()));
         $this->bus->dispatch(new ResumeRouteCommand($route->getId()));
@@ -276,8 +274,7 @@ final class TradeRouteTest extends IntegrationTestCase
             shipId: $ship->getId(),
             sourcePlanetId: $source->getId(),
             targetPlanetId: $target->getId(),
-            outboundResource: ResourceType::IRON_ORE,
-            outboundQty: 50,
+            outbound: [new RouteGood(ResourceType::IRON_ORE, 50, 0)],
         ));
         $fleet = $ship->getFleet();
 
@@ -303,8 +300,7 @@ final class TradeRouteTest extends IntegrationTestCase
             shipId: $ship->getId(),
             sourcePlanetId: $source->getId(),
             targetPlanetId: $target->getId(),
-            outboundResource: ResourceType::IRON_ORE,
-            outboundQty: 50,
+            outbound: [new RouteGood(ResourceType::IRON_ORE, 50, 0)],
         ));
 
         $this->processor->runTick();
@@ -373,10 +369,8 @@ final class TradeRouteTest extends IntegrationTestCase
             shipId: $ship->getId(),
             sourcePlanetId: $source->getId(),
             targetPlanetId: $target->getId(),
-            outboundResource: ResourceType::IRON_ORE,
-            outboundQty: 50,
-            returnResource: ResourceType::COAL,
-            returnQty: 30,
+            outbound: [new RouteGood(ResourceType::IRON_ORE, 50, 0)],
+            return: [new RouteGood(ResourceType::COAL, 30, 0)],
         ));
 
         $this->processor->runTick();
@@ -466,7 +460,7 @@ final class TradeRouteTest extends IntegrationTestCase
         $this->em->flush();
         $route = $this->bus->dispatch(new CreateFixedRouteCommand(
             $player->getId(), $ship->getId(), $source->getId(), $target->getId(),
-            ResourceType::IRON_ORE, 50, ResourceType::IRON_BAR, 30,
+            [new RouteGood(ResourceType::IRON_ORE, 50, 0)], [new RouteGood(ResourceType::IRON_BAR, 30, 0)],
         ));
 
         $this->flyLeg();
@@ -476,6 +470,7 @@ final class TradeRouteTest extends IntegrationTestCase
         self::assertSame(0, $ship->getCargo()->getTotalUnits());
         self::assertSame(40, $target->getResourceAmount(ResourceType::IRON_BAR));
 
+        $target->getResource(ResourceType::IRON_ORE)->setAmount(0);
         $this->clock->advanceSeconds(100_000);
         $this->arrival->resolveArrivedFleets();
         $this->processor->runTick();
@@ -492,7 +487,7 @@ final class TradeRouteTest extends IntegrationTestCase
         $this->em->flush();
         $route = $this->bus->dispatch(new CreateFixedRouteCommand(
             $player->getId(), $ship->getId(), $source->getId(), $target->getId(),
-            ResourceType::IRON_ORE, 50, ResourceType::IRON_BAR, 30,
+            [new RouteGood(ResourceType::IRON_ORE, 50, 0)], [new RouteGood(ResourceType::IRON_BAR, 30, 0)],
         ));
 
         $this->flyLeg();
@@ -523,7 +518,7 @@ final class TradeRouteTest extends IntegrationTestCase
         $this->em->persist($ship);
         $this->em->persist($field);
         $this->em->flush();
-        $this->bus->dispatch(new CreateFixedRouteCommand($player->getId(), $ship->getId(), $source->getId(), $target->getId(), ResourceType::IRON_ORE, 50));
+        $this->bindRoute($ship, $source, $target, new RouteGood(ResourceType::IRON_ORE, 50, 0));
         $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $field->getId(), ResourceType::COPPER_ORE));
         $this->clock->advanceSeconds(120);
 
@@ -575,13 +570,16 @@ final class TradeRouteTest extends IntegrationTestCase
         [$player, $source, $target, $ship] = $this->seedTwoPlanetSetup();
         $stock = $target->ensureResource(ResourceType::IRON_ORE);
         $full = $target->maxAddableQuantity(ResourceType::IRON_ORE, PHP_INT_MAX, $this->clock->now());
-        $stock->setAmount($full - $room);
-        $this->em->flush();
         $route = $this->bus->dispatch(new CreateFixedRouteCommand(
-            $player->getId(), $ship->getId(), $source->getId(), $target->getId(), ResourceType::IRON_ORE, 50,
+            $player->getId(), $ship->getId(), $source->getId(), $target->getId(), [new RouteGood(ResourceType::IRON_ORE, 50, 0)],
         ));
 
-        $this->flyLeg();
+        $this->processor->runTick();
+        // T-341: Voll wird es erst unterwegs, vorher hätte die Route nur geladen, was passt.
+        $stock->setAmount($full - $room);
+        $this->clock->advanceSeconds(100_000);
+        $this->arrival->resolveArrivedFleets();
+        $this->processor->runTick();
         $this->processor->runTick();
 
         self::assertSame([TradeRouteStatus::ACTIVE, TradeRouteLeg::AT_TARGET, 0], [$route->getStatus(), $route->getCurrentLeg(), $route->getTripCounter()]);

@@ -37,6 +37,7 @@ use App\Fleet\ValueObject\FleetRefusal;
 use App\GameState\Service\FleetOverviewService;
 use App\Trade\Command\CreateFixedRouteCommand;
 use App\Trade\Exception\ShipAlreadyBoundException;
+use App\Trade\ValueObject\RouteGood;
 use PHPUnit\Framework\Attributes\DataProvider;
 use DateTimeImmutable;
 
@@ -426,7 +427,7 @@ final class EscortSupplyTest extends IntegrationTestCase
             'building' => $bad->setFinishedAt($this->clock->now()->modify('+1 hour')),
             'flying' => $this->move($this->bus->dispatch(new CreateFleetCommand($this->player->getId(), [$bad->getId(), $this->ship(ShipType::GENERIC)->getId()])), $other),
             'unknown' => $badId = ShipId::generate(),
-            'route' => $this->bus->dispatch(new CreateFixedRouteCommand($this->player->getId(), $bad->getId(), $this->home->getId(), $other->getId(), ResourceType::IRON_ORE, 10)),
+            'route' => $this->bus->dispatch(new CreateFixedRouteCommand($this->player->getId(), $bad->getId(), $this->home->getId(), $other->getId(), [new RouteGood(ResourceType::IRON_ORE, 10, 0)])),
         };
         $this->em->flush();
         $state = fn (): array => [

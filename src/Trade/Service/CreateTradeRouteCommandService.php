@@ -4,18 +4,25 @@ declare(strict_types=1);
 
 namespace App\Trade\Service;
 
+use App\Common\Interface\ClockInterface;
+use App\Common\ValueObject\Rounding;
 use App\Fleet\Model\Fleet;
 use App\Fleet\Service\FlightRouter;
 use App\Fleet\ValueObject\FleetId;
 use App\Fleet\ValueObject\FleetStatus;
+use App\Planet\Exception\PlanetNotFoundException;
 use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
+use App\Player\Exception\PlayerNotFoundException;
 use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
+use App\Resource\Service\ResourceVolumeConfig;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Exception\InsufficientShipSuppliesException;
+use App\Ship\Exception\ShipNotFoundException;
+use App\Ship\Exception\ShipNotReadyException;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\ValueObject\ShipId;
@@ -23,7 +30,9 @@ use App\Trade\Exception\InvalidTradeRouteException;
 use App\Trade\Exception\ShipAlreadyBoundException;
 use App\Trade\Model\TradeRoute;
 use App\Trade\Repository\TradeRouteRepository;
+use App\Trade\ValueObject\RouteGood;
 use App\Trade\ValueObject\TradeRouteId;
+use App\Trade\ValueObject\TradeRouteRefusal;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -36,6 +45,11 @@ use Doctrine\ORM\EntityManagerInterface;
  */
 readonly class CreateTradeRouteCommandService
 {
+    public const MAX_GOODS = 3;
+
+    /** Größer als jedes Lager, klein genug zum Rechnen. */
+    public const MAX_AMOUNT = 1_000_000_000;
+
     public function __construct(
         private EntityManagerInterface $em,
         private PlayerRepository $playerRepo,
@@ -43,27 +57,31 @@ readonly class CreateTradeRouteCommandService
         private ShipRepository $shipRepo,
         private TradeRouteRepository $routeRepo,
         private FlightRouter $router,
+        private TradeRouteLoadPlanner $planner,
+        private ClockInterface $clock,
     ) {
     }
 
+    /**
+     * T-341
+     *
+     * @param list<RouteGood> $outbound
+     * @param list<RouteGood> $return
+     */
     public function createFixed(
         PlayerId $playerId,
         ShipId $shipId,
         PlanetId $sourceId,
         PlanetId $targetId,
-        ResourceType $outboundResource,
-        int $outboundQty,
-        ?ResourceType $returnResource,
-        ?int $returnQty,
+        array $outbound,
+        array $return,
     ): TradeRoute {
-        [$player, $source, $target, $ship] = $this->resolveAndValidate(
-            $playerId,
-            $shipId,
-            $sourceId,
-            $targetId,
-            $outboundResource,
-            $outboundQty,
-        );
+        [$player, $source, $target, $ship] = $this->resolveAndValidate($playerId, $shipId, $sourceId, $targetId);
+        $this->assertGoods($outbound, $return);
+        if ($ship->getCargoVolumeCapacity() <= 0) {
+            throw new InvalidTradeRouteException(TradeRouteRefusal::CARGO_TOO_SMALL);
+        }
+        $this->assertReachable($player, $source, $target, $ship);
 
         $route = TradeRoute::createFixed(
             id: TradeRouteId::generate(),
@@ -71,17 +89,11 @@ readonly class CreateTradeRouteCommandService
             source: $source,
             target: $target,
             ship: $ship,
-            outboundResource: $outboundResource,
-            outboundQty: $outboundQty,
-            returnResource: $returnResource,
-            returnQty: $returnQty,
+            outbound: $this->withReserves($outbound, $source),
+            return: $this->withReserves($return, $target),
         );
 
-        $this->bindShipToRouteFleet($ship, $source, $player);
-        $this->em->persist($route);
-        $this->em->flush();
-
-        return $route;
+        return $this->save($route);
     }
 
     public function createSingleTrip(
@@ -92,14 +104,14 @@ readonly class CreateTradeRouteCommandService
         ResourceType $resource,
         int $qty,
     ): TradeRoute {
-        [$player, $source, $target, $ship] = $this->resolveAndValidate(
-            $playerId,
-            $shipId,
-            $sourceId,
-            $targetId,
-            $resource,
-            $qty,
-        );
+        [$player, $source, $target, $ship] = $this->resolveAndValidate($playerId, $shipId, $sourceId, $targetId);
+        $this->assertGoods([new RouteGood($resource, $qty)], []);
+        // Eine Einzelfahrt liefert die ganze Menge auf einmal.
+        $neededVolume = (int) Rounding::ceil($qty * ResourceVolumeConfig::getMultiForResource($resource));
+        if ($ship->getCargoVolumeCapacity() < $neededVolume) {
+            throw new InvalidTradeRouteException(TradeRouteRefusal::CARGO_TOO_SMALL);
+        }
+        $this->assertReachable($player, $source, $target, $ship);
 
         $route = TradeRoute::createSingleTrip(
             id: TradeRouteId::generate(),
@@ -111,69 +123,103 @@ readonly class CreateTradeRouteCommandService
             qty: $qty,
         );
 
-        $this->bindShipToRouteFleet($ship, $source, $player);
-        $this->em->persist($route);
-        $this->em->flush();
-
-        return $route;
+        return $this->save($route);
     }
 
     /**
      * @return array{Player, Planet, Planet, Ship}
      */
-    private function resolveAndValidate(
-        PlayerId $playerId,
-        ShipId $shipId,
-        PlanetId $sourceId,
-        PlanetId $targetId,
-        ResourceType $outboundResource,
-        int $outboundQty,
-    ): array {
-        $player = $this->playerRepo->find($playerId);
-        if ($player === null) {
-            throw new \DomainException(sprintf('Player %s not found', $playerId));
-        }
-
-        $source = $this->planetRepo->find($sourceId)
-            ?? throw new \DomainException(sprintf('Source-Planet %s not found', $sourceId));
-        $target = $this->planetRepo->find($targetId)
-            ?? throw new \DomainException(sprintf('Target-Planet %s not found', $targetId));
+    private function resolveAndValidate(PlayerId $playerId, ShipId $shipId, PlanetId $sourceId, PlanetId $targetId): array
+    {
+        $player = $this->playerRepo->find($playerId) ?? throw new PlayerNotFoundException($playerId);
+        $source = $this->planetRepo->find($sourceId) ?? throw new PlanetNotFoundException($sourceId);
+        $target = $this->planetRepo->find($targetId) ?? throw new PlanetNotFoundException($targetId);
 
         if ($sourceId->equals($targetId)) {
-            throw InvalidTradeRouteException::sameSourceAndTarget();
+            throw new InvalidTradeRouteException(TradeRouteRefusal::SAME_PLANET);
         }
-        if ($source->getPlayer()?->getId()->equals($playerId) !== true) {
-            throw InvalidTradeRouteException::planetNotOwnedByPlayer((string) $sourceId);
-        }
-        if ($target->getPlayer()?->getId()->equals($playerId) !== true) {
-            throw InvalidTradeRouteException::planetNotOwnedByPlayer((string) $targetId);
+        if (!$source->isOwnedBy($player) || !$target->isOwnedBy($player)) {
+            throw new InvalidTradeRouteException(TradeRouteRefusal::PLANET_NOT_OWNED);
         }
 
-        $ship = $this->shipRepo->find($shipId)
-            ?? throw new \DomainException(sprintf('Ship %s not found', $shipId));
-
-        if ($ship->getFleet() !== null) {
+        $ship = $this->shipRepo->find($shipId);
+        if ($ship === null || ($ship->getOwner() ?? $player) !== $player) {
+            throw new ShipNotFoundException($shipId);
+        }
+        if (!$ship->isTransport()) {
+            throw new InvalidTradeRouteException(TradeRouteRefusal::NOT_A_TRANSPORT);
+        }
+        if (!$ship->isReady($this->clock->now())) {
+            throw new ShipNotReadyException($shipId);
+        }
+        if ($ship->getFleet() !== null || $this->routeRepo->findByShip($ship) !== null) {
             throw new ShipAlreadyBoundException($shipId);
         }
-        if ($this->routeRepo->findByShip($ship) !== null) {
-            throw new ShipAlreadyBoundException($shipId);
+        if ($ship->getPlanet() !== $source) {
+            throw new InvalidTradeRouteException(TradeRouteRefusal::SHIP_NOT_DOCKED);
         }
-        if ($ship->getPlanet()?->getId()->equals($sourceId) !== true) {
-            throw InvalidTradeRouteException::shipNotDocked();
-        }
-
-        // T-110/T-178 Cargo-Volume-Check: outboundQty × ResourceVolumeConfig-Multi
-        // muss in Ship-Volume passen (m³-basiert seit T-178).
-        $neededVolume = (int) ceil(
-            $outboundQty * \App\Resource\Service\ResourceVolumeConfig::getMultiForResource($outboundResource),
-        );
-        if ($ship->getCargoVolumeCapacity() < $neededVolume) {
-            throw InvalidTradeRouteException::shipCargoTooSmall($neededVolume, $ship->getCargoVolumeCapacity());
-        }
-
-        $this->assertReachable($player, $source, $target, $ship);
 
         return [$player, $source, $target, $ship];
+    }
+
+    /**
+     * @param list<RouteGood> $outbound
+     * @param list<RouteGood> $return
+     */
+    private function assertGoods(array $outbound, array $return): void
+    {
+        if ($outbound === []) {
+            throw new InvalidTradeRouteException(TradeRouteRefusal::NO_GOODS);
+        }
+        $outboundTypes = [];
+        foreach ([$outbound, $return] as $goods) {
+            if (count($goods) > self::MAX_GOODS) {
+                throw new InvalidTradeRouteException(TradeRouteRefusal::TOO_MANY_GOODS);
+            }
+            $types = [];
+            foreach ($goods as $good) {
+                $type = $good->resource;
+                if (in_array($type, $types, true)) {
+                    throw new InvalidTradeRouteException(TradeRouteRefusal::DUPLICATE_GOOD, $type);
+                }
+                // Hin und her gefahren kostet sie nur Vorrat.
+                if (in_array($type, $outboundTypes, true)) {
+                    throw new InvalidTradeRouteException(TradeRouteRefusal::SAME_GOOD_BOTH_WAYS, $type);
+                }
+                if ($good->target < 1 || $good->target > self::MAX_AMOUNT) {
+                    throw new InvalidTradeRouteException(TradeRouteRefusal::INVALID_TARGET, $type);
+                }
+                if ($good->reserve !== null && ($good->reserve < 0 || $good->reserve > self::MAX_AMOUNT)) {
+                    throw new InvalidTradeRouteException(TradeRouteRefusal::INVALID_RESERVE, $type);
+                }
+                $types[] = $type;
+            }
+            $outboundTypes = $types;
+        }
+    }
+
+    /**
+     * Ohne Angabe bleiben Wasser und Nahrung für `TradeRouteLoadPlanner::SUPPLY_TICKS` Ticks am Startplaneten, sonst nichts.
+     *
+     * @param list<RouteGood> $goods
+     *
+     * @return list<RouteGood>
+     */
+    private function withReserves(array $goods, Planet $from): array
+    {
+        return array_map(
+            fn (RouteGood $good): RouteGood => $good->withReserve($good->reserve ?? $this->planner->supplyNeed($from, $good->resource)),
+            $goods,
+        );
+    }
+
+    private function save(TradeRoute $route): TradeRoute
+    {
+        $this->bindShipToRouteFleet($route->getBoundShip(), $route->getSourcePlanet(), $route->getOwner());
+        $this->em->persist($route);
+        $this->em->flush();
+
+        return $route;
     }
 
     /**

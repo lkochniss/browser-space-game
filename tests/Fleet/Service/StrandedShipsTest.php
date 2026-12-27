@@ -40,6 +40,7 @@ use App\Trade\Command\PauseRouteCommand;
 use App\Trade\Command\ResumeRouteCommand;
 use App\Trade\Model\TradeRoute;
 use App\Trade\Service\TradeRouteProcessor;
+use App\Trade\ValueObject\RouteGood;
 use App\Trade\ValueObject\TradeRouteLeg;
 use App\Trade\ValueObject\TradeRouteStatus;
 use DateTimeImmutable;
@@ -452,12 +453,13 @@ final class StrandedShipsTest extends IntegrationTestCase
         foreach (Ship::TANK_RESOURCES as $type) {
             $target->ensureResource($type)->setAmount(300);
         }
-        $target->ensureResource(ResourceType::IRON_ORE)->setAmount(2480);
         $this->em->flush();
         $ship = $this->ship();
         $route = $this->route($ship, $target, ResourceType::COAL);
         $processor = self::getContainer()->get(TradeRouteProcessor::class);
         $processor->runTick();
+        // T-341: Vor dem Abflug hätte die Route nur geladen, was passt.
+        $target->ensureResource(ResourceType::IRON_ORE)->setAmount(2480);
         $this->arrive($ship->getFleet());
         $processor->runTick();
         self::assertSame(TradeRouteLeg::AT_TARGET, $route->getCurrentLeg());
@@ -470,7 +472,7 @@ final class StrandedShipsTest extends IntegrationTestCase
     {
         return $this->bus->dispatch(new CreateFixedRouteCommand(
             $this->player->getId(), $ship->getId(), $this->home->getId(), ($target ?? $this->places['own'])->getId(),
-            ResourceType::IRON_ORE, 50, $return, $return === null ? null : 10,
+            [new RouteGood(ResourceType::IRON_ORE, 50, 0)], $return === null ? [] : [new RouteGood($return, 10, 0)],
         ));
     }
 

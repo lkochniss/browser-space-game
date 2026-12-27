@@ -44,6 +44,8 @@ use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tick\Exception\TickAlreadyProcessedException;
 use App\Trade\Exception as Trade;
+use App\Trade\ValueObject\TradeRouteId;
+use App\Trade\ValueObject\TradeRouteRefusal;
 use DomainException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RecursiveDirectoryIterator;
@@ -75,14 +77,8 @@ final class RefusalTextTest extends IntegrationTestCase
         Ship\ShipClassResearchNotMetException::class => ['src/Ship/Service/BuildShipCommandService.php'],
         Ship\ShipBlueprintNotFoundException::class => ['src/Ship/Service/ShipBlueprintRegistry.php'],
         Ship\NotATransportShipException::class => [],
-        Trade\InvalidTradeRouteException::class => ['src/Trade/Service/CreateTradeRouteCommandService.php'],
-        Trade\TradeRouteNotFoundException::class => [
-            'src/Trade/Command/CancelRouteCommandHandler.php',
-            'src/Trade/Command/PauseRouteCommandHandler.php',
-            'src/Trade/Command/ResumeRouteCommandHandler.php',
-        ],
         // Ohne eigene Klasse geworfen: hat nie einen Text.
-        DomainException::class => ['src/Battle/Service/StartBattleCommandService.php', 'src/Trade/Service/CreateTradeRouteCommandService.php'],
+        DomainException::class => ['src/Battle/Service/StartBattleCommandService.php'],
     ];
 
     public function test_every_domain_exception_has_a_text_or_is_unreachable(): void
@@ -317,6 +313,19 @@ final class RefusalTextTest extends IntegrationTestCase
             [new Planet\ShipNotFoundException($shipId), 'Dieses Schiff gibt es nicht.'],
             [new Planet\PlanetNotFoundException($planetId), 'Diesen Planeten gibt es nicht.'],
             [new Trade\ShipAlreadyBoundException($shipId), 'Dieses Schiff gehört schon zu einer Handelsroute oder Flotte.'],
+            [new Trade\TradeRouteNotFoundException(TradeRouteId::generate()), 'Diese Handelsroute gibt es nicht.'],
+            [new Trade\InvalidTradeRouteException(TradeRouteRefusal::SAME_PLANET), 'Quelle und Ziel müssen verschiedene Planeten sein.'],
+            [new Trade\InvalidTradeRouteException(TradeRouteRefusal::PLANET_NOT_OWNED), 'Eine Handelsroute verbindet nur deine eigenen Planeten.'],
+            [new Trade\InvalidTradeRouteException(TradeRouteRefusal::SHIP_NOT_DOCKED), 'Das Schiff liegt nicht an der Quelle der Route.'],
+            [new Trade\InvalidTradeRouteException(TradeRouteRefusal::NOT_A_TRANSPORT), 'Handelsrouten fahren nur Transporter.'],
+            [new Trade\InvalidTradeRouteException(TradeRouteRefusal::CARGO_TOO_SMALL), 'Der Laderaum des Schiffs ist zu klein für diese Menge.'],
+            [new Trade\InvalidTradeRouteException(TradeRouteRefusal::NO_GOODS), 'Wähle mindestens eine Ware für die Hinfahrt.'],
+            [new Trade\InvalidTradeRouteException(TradeRouteRefusal::GOOD_MISSING), 'Wähle zu jeder Menge eine Ware.'],
+            [new Trade\InvalidTradeRouteException(TradeRouteRefusal::TOO_MANY_GOODS), 'Eine Route trägt höchstens 3 Waren je Richtung.'],
+            [new Trade\InvalidTradeRouteException(TradeRouteRefusal::DUPLICATE_GOOD, ResourceType::WATER), 'Wasser steht in derselben Richtung doppelt.'],
+            [new Trade\InvalidTradeRouteException(TradeRouteRefusal::SAME_GOOD_BOTH_WAYS, ResourceType::WATER), 'Wasser kann nicht hin und zurück fahren. Wähle eine Richtung.'],
+            [new Trade\InvalidTradeRouteException(TradeRouteRefusal::INVALID_TARGET, ResourceType::WATER), 'Wasser: Die Zielmenge muss eine ganze Zahl ab 1 sein.'],
+            [new Trade\InvalidTradeRouteException(TradeRouteRefusal::INVALID_RESERVE, ResourceType::WATER), 'Wasser: Der Mindestbestand muss eine ganze Zahl ab 0 sein.'],
 
             [new Player\PlayerNotFoundException(PlayerId::generate()), 'Diesen Spieler gibt es nicht.'],
             [new Stock\InsufficientStockException('iron_bar', 5, 3), 'Zu wenig Eisenbarren: 5 nötig, 3 vorhanden.'],

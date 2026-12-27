@@ -7,6 +7,7 @@ namespace App\GameState\Service;
 use App\Building\Exception as Building;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Exception\InvalidTimeAdvanceException;
+use App\Common\ValueObject\Rounding;
 use App\Crew\Exception as Crew;
 use App\Fleet\Exception as Fleet;
 use App\Fleet\Repository\FleetRepository;
@@ -35,8 +36,16 @@ use App\SolarSystem\Exception\SolarSystemNotFoundException;
 use App\SolarSystem\Repository\SolarSystemRepository;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tick\Exception\TickAlreadyProcessedException;
+use App\Trade\Exception\InvalidTradeRouteException;
 use App\Trade\Exception\ShipAlreadyBoundException;
+use App\Trade\Exception\TradeRouteNotFoundException;
+use App\Trade\Service\CreateTradeRouteCommandService;
+use App\Trade\ValueObject\RouteGoodBlocker;
+use App\Trade\ValueObject\RouteLoad;
 use App\Trade\ValueObject\TradeRoutePauseReason;
+use App\Trade\ValueObject\TradeRouteRefusal;
+use App\Trade\ValueObject\TradeRouteWait;
+use App\Trade\ValueObject\TradeRouteWaitReason;
 use DomainException;
 use Psr\Log\LoggerInterface;
 
@@ -65,7 +74,7 @@ readonly class RefusalText
 
     public function for(DomainException $e): string
     {
-        $text = $this->building($e) ?? $this->research($e) ?? $this->ship($e) ?? $this->flight($e) ?? $this->colony($e) ?? $this->crew($e) ?? $this->probeAndSalvage($e) ?? $this->common($e);
+        $text = $this->building($e) ?? $this->research($e) ?? $this->ship($e) ?? $this->flight($e) ?? $this->colony($e) ?? $this->crew($e) ?? $this->probeAndSalvage($e) ?? $this->trade($e) ?? $this->common($e);
         if ($text === null) {
             $this->logger->warning('No refusal text for {class}: {message}', ['class' => $e::class, 'message' => $e->getMessage(), 'exception' => $e]);
         }
@@ -84,6 +93,76 @@ readonly class RefusalText
             TradeRoutePauseReason::OUT_OF_RANGE => 'Das Ziel ist zu weit entfernt, und kein Zwischenstopp schließt die Lücke.',
             TradeRoutePauseReason::ERROR => 'Die Route konnte nicht weiterfahren. Setz sie fort, um es noch einmal zu versuchen.',
             null => 'Die Route ist pausiert.',
+        };
+    }
+
+    /** T-341: Warum eine laufende Handelsroute wartet und was hilft. */
+    public function forWaitingRoute(TradeRouteWait $wait): string
+    {
+        $resources = implode(', ', array_map(static fn (ResourceType $type): string => $type->getLabel(), $wait->resources));
+
+        return match ($wait->reason) {
+            TradeRouteWaitReason::FLEET_AWAY => sprintf(
+                'Die Flotte liegt nicht am Start der Route. Schick sie auf der Seite Schiffe nach %s, dann läuft die Route weiter.',
+                $wait->planet === null ? 'dort' : ObjectLabel::planet($wait->planet),
+            ),
+            TradeRouteWaitReason::FLEET_UNDERWAY => 'Die Flotte ist noch unterwegs. Die Route macht weiter, sobald sie am richtigen Planeten liegt.',
+            TradeRouteWaitReason::SUPPLIES => $wait->cause === null ? 'Der Flotte fehlt Vorrat für den Flug.' : $this->for($wait->cause),
+            TradeRouteWaitReason::NOTHING_TO_LOAD => $this->blockedGoods($wait->load),
+            TradeRouteWaitReason::TOO_LITTLE => sprintf(
+                'Die Fahrt lohnt sich noch nicht: %d m³ sind lieferbar, die Route startet ab %d m³ oder wenn am Ziel Wasser oder Nahrung knapp wird. %s',
+                (int) Rounding::floor($wait->load?->volume ?? 0.0),
+                (int) Rounding::ceil($wait->load?->minimum ?? 0.0),
+                $this->blockedGoods($wait->load),
+            ),
+            TradeRouteWaitReason::HOLD_FULL => 'Der Laderaum ist mit anderer Fracht belegt. Entlade sie auf der Seite Schiffe.',
+            TradeRouteWaitReason::UNLOAD_STORAGE_FULL => sprintf('Kein Platz im Lager für %s. Das Schiff wartet mit dem Rest an Bord.', $resources),
+            TradeRouteWaitReason::UNLOAD_NEEDS_SPACEPORT => sprintf(
+                'Ohne fertigen %s lässt sich hier nicht entladen: %s. Das Schiff wartet mit der Fracht an Bord.',
+                BuildingType::SPACEPORT->getLabel(),
+                $resources,
+            ),
+        };
+    }
+
+    private function blockedGoods(?RouteLoad $load): string
+    {
+        $lines = [];
+        foreach ($load?->blockers ?? [] as $resource => $blocker) {
+            $lines[] = sprintf('%s: %s.', self::resourceName($resource), match ($blocker) {
+                RouteGoodBlocker::TARGET_FILLED => 'Zielmenge erreicht',
+                RouteGoodBlocker::TARGET_STORAGE_FULL => 'kein Platz im Lager am Ziel',
+                RouteGoodBlocker::NEEDS_SPACEPORT => sprintf('am Ziel fehlt ein fertiger %s', BuildingType::SPACEPORT->getLabel()),
+                RouteGoodBlocker::SOURCE_EMPTY => 'am Start liegt nicht mehr als der Mindestbestand und der Vorrat für den Flug',
+            });
+        }
+
+        return implode(' ', $lines);
+    }
+
+    private function trade(DomainException $e): ?string
+    {
+        if ($e instanceof TradeRouteNotFoundException) {
+            return 'Diese Handelsroute gibt es nicht.';
+        }
+        if (!$e instanceof InvalidTradeRouteException) {
+            return null;
+        }
+        $good = $e->resource?->getLabel() ?? 'Die Ware';
+
+        return match ($e->refusal) {
+            TradeRouteRefusal::SAME_PLANET => 'Quelle und Ziel müssen verschiedene Planeten sein.',
+            TradeRouteRefusal::PLANET_NOT_OWNED => 'Eine Handelsroute verbindet nur deine eigenen Planeten.',
+            TradeRouteRefusal::SHIP_NOT_DOCKED => 'Das Schiff liegt nicht an der Quelle der Route.',
+            TradeRouteRefusal::NOT_A_TRANSPORT => 'Handelsrouten fahren nur Transporter.',
+            TradeRouteRefusal::CARGO_TOO_SMALL => 'Der Laderaum des Schiffs ist zu klein für diese Menge.',
+            TradeRouteRefusal::NO_GOODS => 'Wähle mindestens eine Ware für die Hinfahrt.',
+            TradeRouteRefusal::GOOD_MISSING => 'Wähle zu jeder Menge eine Ware.',
+            TradeRouteRefusal::TOO_MANY_GOODS => sprintf('Eine Route trägt höchstens %d Waren je Richtung.', CreateTradeRouteCommandService::MAX_GOODS),
+            TradeRouteRefusal::DUPLICATE_GOOD => sprintf('%s steht in derselben Richtung doppelt.', $good),
+            TradeRouteRefusal::SAME_GOOD_BOTH_WAYS => sprintf('%s kann nicht hin und zurück fahren. Wähle eine Richtung.', $good),
+            TradeRouteRefusal::INVALID_TARGET => sprintf('%s: Die Zielmenge muss eine ganze Zahl ab 1 sein.', $good),
+            TradeRouteRefusal::INVALID_RESERVE => sprintf('%s: Der Mindestbestand muss eine ganze Zahl ab 0 sein.', $good),
         };
     }
 
