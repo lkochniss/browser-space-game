@@ -1855,7 +1855,7 @@ class InteractiveDemoCommand extends Command
             $result->crewTrained,
         ));
         if ($result->ticksPending > 0) {
-            $io->warning(sprintf('Es stehen noch %d Ticks aus. Das nächste Vorspulen holt sie nach.', $result->ticksPending));
+            $io->warning(sprintf('Es stehen noch %d Ticks aus. Der Hintergrundlauf oder das nächste Vorspulen holt sie nach.', $result->ticksPending));
         }
         foreach ($this->statusService->getStatus($player->getId())->planets as $planet) {
             $this->showSupplyWarnings($io, $planet, sprintf(' (Planet %s in %s)', $planet->id, $planet->systemName ?? '<no-system>'));

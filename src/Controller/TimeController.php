@@ -58,7 +58,7 @@ final class TimeController extends AbstractController
             $this->addFlash('success', $this->summary($step, $result));
             if ($result->ticksPending > 0) {
                 $this->addFlash('info', sprintf(
-                    'Es stehen noch %d Ticks aus. Das nächste Vorspulen holt sie nach.',
+                    'Es stehen noch %d Ticks aus. Der Hintergrundlauf oder das nächste Vorspulen holt sie nach.',
                     $result->ticksPending,
                 ));
             }

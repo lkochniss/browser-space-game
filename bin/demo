@@ -6,7 +6,7 @@ export APP_ENV=demo
 
 (
     # Endet der Lauf unerwartet, startet er neu. Fehler in einem Durchlauf fängt er selbst ab.
-    trap 'kill "$child" 2>/dev/null; exit 0' INT TERM
+    trap 'kill "$child" 2>/dev/null; exit 0' INT TERM QUIT
     while :; do
         php bin/console app:world:advance --loop="${WORLD_LOOP:-5}" &
         child=$!
@@ -20,7 +20,7 @@ loop=$!
 php -S "0.0.0.0:${PORT:-8000}" -t public public/index.php &
 web=$!
 
-trap 'kill "$loop" "$web" 2>/dev/null; wait; exit 0' INT TERM
+trap 'kill "$loop" "$web" 2>/dev/null; wait; exit 0' INT TERM QUIT
 wait "$web"
 status=$?
 kill "$loop" 2>/dev/null

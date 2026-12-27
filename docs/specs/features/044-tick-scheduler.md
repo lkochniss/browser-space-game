@@ -75,6 +75,8 @@ Spielstand mit zwei Kolonien und einer Route; Uhr ohne Zeitsprung weitergestellt
 - 2026-12-27 · dev · pitfall · SQLite-Transaktionen mit Schreiben beginnen (claim/lock); Doctrine schreibt absolute Bestaende: jede Aktion unter WorldLock, in der Konsole ueber InteractiveDemoCommand::dispatch().
 - 2026-12-27 · dev · gap · Ticket nannte nur doppelte Ticks; verlorene Aenderungen durch Web/Konsole waren der groessere Teil.
 - 2026-12-27 · dev · fit · right: Sperren und veraltete Entities
+- 2026-12-27 · qa · pitfall · PHP-Image stoppt mit SIGQUIT: Startskripte muessen QUIT mit abfangen; app:demo:run --no-interaction endet nie.
+- 2026-12-27 · qa · fit · right: Sperren, SQLite
 
 ## Progress Log
 
@@ -85,3 +87,4 @@ Spielstand mit zwei Kolonien und einer Route; Uhr ohne Zeitsprung weitergestellt
 - 2026-12-27 21:20 · Ready → In Progress · delivery started
 - 2026-12-27 21:47 · PO: nach Countdown kann die Seite einen Flug bis 5 s lang noch als laufend zeigen; akzeptiert.
 - 2026-12-27 21:47 · In Progress → In QA
+- 2026-12-27 22:00 · PO nach QA: QUIT im Startskript abgefangen, Meldung zum Nachholen angepasst. Nit DemoSession-Upgrade (Lesen vor Schreiben) bleibt.

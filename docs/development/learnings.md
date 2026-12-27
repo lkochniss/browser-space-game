@@ -479,3 +479,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 044 | opus | dev | pitfall | Tick | SQLite-Transaktionen mit Schreiben beginnen (claim/lock); Doctrine schreibt absolute Bestaende: jede Aktion unter WorldLock, in der Konsole ueber InteractiveDemoCommand::dispatch(). |
 | 2026-12-27 | 044 | opus | dev | gap | Tick | Ticket nannte nur doppelte Ticks; verlorene Aenderungen durch Web/Konsole waren der groessere Teil. |
 | 2026-12-27 | 044 | opus | dev | fit | Tick | right: Sperren und veraltete Entities |
+| 2026-12-27 | 044 | opus | qa | pitfall | Tick | PHP-Image stoppt mit SIGQUIT: Startskripte muessen QUIT mit abfangen; app:demo:run --no-interaction endet nie. |
+| 2026-12-27 | 044 | opus | qa | fit | Tick | right: Sperren, SQLite |
