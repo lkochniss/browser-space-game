@@ -72,7 +72,7 @@ Wüstenplanet
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -90,3 +90,4 @@ Wüstenplanet
 - 2026-12-27 16:41 · base 1b5412b, branch wip/325
 - 2026-12-27 16:41 · Ready → In Progress · delivery started
 - 2026-12-27 16:47 · AC2 numbers corrected: 192 ticks since T-320, so 2880 instead of 3072 (PO)
+- 2026-12-27 16:49 · In Progress → In QA
