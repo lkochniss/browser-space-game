@@ -80,9 +80,11 @@ None
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-25 11:55 · created as Draft
 - 2026-12-25 11:55 · Draft → Ready · mit User besprochen
+- 2026-12-27 14:37 · base fbd9e2c, branch wip/331
+- 2026-12-27 14:37 · Ready → In Progress · delivery started
