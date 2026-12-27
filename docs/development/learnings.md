@@ -361,3 +361,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 336 | sonnet | doc | fit | building | right: klare Seitenliste |
 | 2026-12-27 | 336 | sonnet | tester | pitfall | building | Eisenerz braucht mehr als 1 m3, Grenze liegt weit unter Prozent x Kapazitaet; Kohlemine braucht Forschung. Altcode-Gegenprobe mit Base-Hash, nicht HEAD. |
 | 2026-12-27 | 336 | sonnet | tester | fit | building | right: Sackgassenzustand nachgebaut |
+| 2026-12-27 | 336 | sonnet | qa | fit | building | right: Exploits geprueft |
+| 2026-12-27 | 336 | sonnet | qa | aha | building | findBlocker() im Command-Service plus ein Rechner fuer Anzeige und Gutschrift: Muster fuer Konsolenaktionen im Web. |

@@ -50,12 +50,12 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt.
-- [ ] Jedes in der Konsole abreißbare Gebäude lässt sich im Web mit Rückfrage abreißen; Regeln und Rückgabe sind dieselben (Test).
-- [ ] Aus dem Stand HQ 3, 24/24 Bauplätze, ohne Lagerhaus und Werft kommt man nur mit Web-Aktionen zu einem Lagerhaus und danach zu HQ 4 (Test).
-- [ ] Übersteigen Kosten die Lagergrenze, nennt die Seite Grenze und Abhilfe (Test).
-- [ ] Bei 360 px bedienbar.
-- [ ] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
+- [x] Zuerst ein Test, der ohne die Änderung fehlschlägt.
+- [x] Jedes in der Konsole abreißbare Gebäude lässt sich im Web mit Rückfrage abreißen; Regeln und Rückgabe sind dieselben (Test).
+- [x] Aus dem Stand HQ 3, 24/24 Bauplätze, ohne Lagerhaus und Werft kommt man nur mit Web-Aktionen zu einem Lagerhaus und danach zu HQ 4 (Test).
+- [x] Übersteigen Kosten die Lagergrenze, nennt die Seite Grenze und Abhilfe (Test).
+- [x] Bei 360 px bedienbar.
+- [x] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
 
 ## Manual Verification
 
@@ -79,7 +79,7 @@ Heimat mit vollen Bauplätzen ohne Lagerhaus
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -89,6 +89,8 @@ Heimat mit vollen Bauplätzen ohne Lagerhaus
 - 2026-12-27 · doc · fit · right: klare Seitenliste
 - 2026-12-27 · tester · pitfall · Eisenerz braucht mehr als 1 m3, Grenze liegt weit unter Prozent x Kapazitaet; Kohlemine braucht Forschung. Altcode-Gegenprobe mit Base-Hash, nicht HEAD.
 - 2026-12-27 · tester · fit · right: Sackgassenzustand nachgebaut
+- 2026-12-27 · qa · fit · right: Exploits geprueft
+- 2026-12-27 · qa · aha · findBlocker() im Command-Service plus ein Rechner fuer Anzeige und Gutschrift: Muster fuer Konsolenaktionen im Web.
 
 ## Progress Log
 
@@ -99,3 +101,5 @@ Heimat mit vollen Bauplätzen ohne Lagerhaus
 - 2026-12-27 15:30 · Ready → In Progress · delivery started
 - 2026-12-27 15:38 · dev done: Abriss und Lagergrenzen im Web, 1846 gruen
 - 2026-12-27 15:44 · In Progress → In QA
+- 2026-12-27 15:46 · In QA → In Acceptance · QA pass: 1906 PHP, 42 JS
+- 2026-12-27 15:46 · In Acceptance → Done
