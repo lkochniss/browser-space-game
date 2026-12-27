@@ -52,13 +52,13 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Auflösen einer Flotte auf einem fremden oder freien Planeten wird mit deutschem Text abgelehnt und ändert nichts, in Web und Konsole (Test).
-- [ ] Ein Schiff lässt sich dort nicht aus der Flotte nehmen (Test).
-- [ ] Entladen auf einem nicht eigenen Planeten wird vom Command abgelehnt und ändert nichts (Test).
-- [ ] Auf eigenen Planeten funktionieren Auflösen und Entladen wie bisher (Test).
-- [ ] Jeder weitere Weg zu einem Schiff ohne Flotte auf nicht eigenem Planeten ist geprüft und gesperrt oder im Ticket begründet.
-- [ ] Eine Handelsroute entlädt nur, wenn das Schiff wirklich am Ziel liegt, auch nachdem der Spieler die Flotte woandershin geschickt hat (Test).
-- [ ] `fleets.md` und Wiki nennen die Regel.
+- [x] Auflösen einer Flotte auf einem fremden oder freien Planeten wird mit deutschem Text abgelehnt und ändert nichts, in Web und Konsole (Test).
+- [x] Ein Schiff lässt sich dort nicht aus der Flotte nehmen (Test).
+- [x] Entladen auf einem nicht eigenen Planeten wird vom Command abgelehnt und ändert nichts (Test).
+- [x] Auf eigenen Planeten funktionieren Auflösen und Entladen wie bisher (Test).
+- [x] Jeder weitere Weg zu einem Schiff ohne Flotte auf nicht eigenem Planeten ist geprüft und gesperrt oder im Ticket begründet.
+- [x] Eine Handelsroute entlädt nur, wenn das Schiff wirklich am Ziel liegt, auch nachdem der Spieler die Flotte woandershin geschickt hat (Test).
+- [x] `fleets.md` und Wiki nennen die Regel.
 
 ## Manual Verification
 
@@ -82,7 +82,7 @@ Eine Flotte auf einem freien Planeten
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -91,6 +91,8 @@ Eine Flotte auf einem freien Planeten
 - 2026-12-25 · doc · fit · right: Sätze per grep finden
 - 2026-12-27 · tester · pitfall · Konsolentests mit falscher setInputs-Folge laufen endlos (EOF liefert Default Status): Einzeldatei mit timeout im Container; docker compose run nach Abbruch mit docker stop beenden.
 - 2026-12-27 · tester · fit · right: Konsolen-Endlosschleife gefunden
+- 2026-12-27 · qa · pitfall · Wiki-Aenderung in docs/wiki/Flotte.md verschluckte den Umbruch zum naechsten Punkt, md_lint merkt es nicht: Wiki-Hunks im Diff lesen.
+- 2026-12-27 · qa · fit · right: Entlade- und Ausklinkwege geprueft
 
 ## Progress Log
 
@@ -100,3 +102,5 @@ Eine Flotte auf einem freien Planeten
 - 2026-12-25 13:53 · Ready → In Progress · delivery started
 - 2026-12-25 13:59 · dev done: Fleet::isAtOwnPlanet; disband, unload, trade cancel/unload guarded; 1715 green; outside scope: LoadCargoCommand without owner check, resume() of single trip
 - 2026-12-27 14:05 · In Progress → In QA
+- 2026-12-27 14:08 · In QA → In Acceptance · QA pass: 1733 PHP, 42 JS
+- 2026-12-27 14:08 · In Acceptance → Done
