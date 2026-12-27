@@ -266,6 +266,7 @@ Mk II = Base × 1.5, Mk III = Base × 2.25 (analog T-102 Stats-Scaling).
 - `LoadCargoCommand` / `UnloadCargoCommand` akzeptieren **jede** Ship-ID
   (kein Transport-Filter mehr — Combat-Schiffe können Salvage/Munition tragen)
 - Volume-Cap-Check via `Ship::canAddResource(type, qty)` bzw. `canAddPop(qty)`
+- Laden nur von eigenen Planeten und eigenen Stationen (T-291, `LoadCargoCommandService`): Planet oder Station muss dem Besitzer des Schiffs gehören, sonst `LoadNotAtOwnStockException`. Fremde und freie Planeten geben nichts ab
 - Web (T-327): Rohstoffe laden und entladen auf der Seite [Schiffe](demo.md#web-schiffe-und-flotten-t-315), Route
   `POST /ships/{shipId}/cargo` mit denselben Commands. Bevölkerung nur über die Konsole. Während des Flugs geht nichts
   (`ShipNotDockedException`), und im Web wird Entladen abgelehnt, bevor etwas verfällt
@@ -397,6 +398,7 @@ Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorr
 | `SalvageTargetNotInSystemException` | Ship ist nicht im POI-System |
 | `CargoCapacityExceededException` | Station-Storage Load > free units (T-015b/Station-Pfad) |
 | `ShipCargoOverflowException` | Ship-Volume-Cap überschritten (T-178) |
+| `LoadNotAtOwnStockException` | Laden: Planet oder Station des Schiffs gehört nicht dem Besitzer des Schiffs (T-291, `LoadCargoCommandService`). Nichts ändert sich |
 | `InsufficientCargoException` | Entladen: Rohstoff oder Bevölkerung an Bord reicht nicht (`UnloadCargoCommandService`) |
 | `PlanetStorageFullException` | Entladen im Web: Menge passt nicht ins Lager des Planeten, wird vorab abgelehnt (T-327, `UnloadStorageCheck::assertFits()`) |
 | `InsufficientColonyProvisionsException` | Kolonisation: Abflugplanet hat zu wenig Wasser, Nahrung oder Baumaterial (T-227); `tooSmall` nennt Rohstoffe, die das Lager nach Verbrauch nicht zugleich fasst (T-320, T-337, `StorageTooSmall`) |

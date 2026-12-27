@@ -376,3 +376,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 291 | sonnet | dev | pitfall | - | RefusalTextTest verlangt fuer jede neue Domain-Exception Text und Fall; Schiffe nur mit setStation() haben keinen Besitzer. |
 | 2026-12-27 | 291 | sonnet | dev | gap | - | Commands tragen keinen handelnden Spieler (Bau, Upgrade, Laden); fuer Mehrspieler eigenes Ticket. |
 | 2026-12-27 | 291 | sonnet | dev | fit | - | right: ein Guard plus Meldung |
+| 2026-12-27 | 291 | sonnet | tester | aha | - | DBAL-Snapshot aller Tabellen vor/nach (mit flush) beweist 'keine Zeile geaendert' (LoadCargoOwnershipTest::snapshot). |
+| 2026-12-27 | 291 | sonnet | tester | fit | - | right: vier Orte, zwei Frachtarten |
+| 2026-12-27 | 291 | sonnet | doc | fit | - | easy: drei kleine Edits |

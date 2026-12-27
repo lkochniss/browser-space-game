@@ -96,7 +96,7 @@ dafür: Flotte DOCKED und ihr `originPlanet` gehört dem Spieler. Einen eigenen 
 | Handelsroute entlädt am Ziel | nur wenn die Flotte dort liegt | kein Entladen, siehe [Trade](trade.md#state-machine-traderouteprocessor) |
 | Kolonieflug endet am Stopp | Schiffe verlassen die Flotte | Flotte bleibt bestehen (`ColonyFlightService::settleAt()`) |
 
-Die Ablehnungen nennt die Konsole auf Deutsch aus `RefusalText` (Auflösen und Entladen), die Web-Seite über dieselbe Stelle.
+Die Ablehnungen nennt die Konsole auf Deutsch aus `RefusalText` (Auflösen, Entladen und Laden), die Web-Seite über dieselbe Stelle.
 Die Flottenseite zeigt statt des Knopfs "Auflösen" einen Hinweis, wenn Schiffe auf einem fremden oder freien Planeten liegen.
 
 ## FleetArrivalService (Tick-Loop)

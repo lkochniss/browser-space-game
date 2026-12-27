@@ -79,6 +79,9 @@ Schiff an freiem und an fremdem Planeten mit Bestand
 - 2026-12-27 · dev · pitfall · RefusalTextTest verlangt fuer jede neue Domain-Exception Text und Fall; Schiffe nur mit setStation() haben keinen Besitzer.
 - 2026-12-27 · dev · gap · Commands tragen keinen handelnden Spieler (Bau, Upgrade, Laden); fuer Mehrspieler eigenes Ticket.
 - 2026-12-27 · dev · fit · right: ein Guard plus Meldung
+- 2026-12-27 · tester · aha · DBAL-Snapshot aller Tabellen vor/nach (mit flush) beweist 'keine Zeile geaendert' (LoadCargoOwnershipTest::snapshot).
+- 2026-12-27 · tester · fit · right: vier Orte, zwei Frachtarten
+- 2026-12-27 · doc · fit · easy: drei kleine Edits
 
 ## Progress Log
 
