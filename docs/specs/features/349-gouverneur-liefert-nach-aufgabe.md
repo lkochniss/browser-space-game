@@ -70,7 +70,7 @@ Zwei Kolonien, eine mit Vorkommen.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -86,3 +86,4 @@ Zwei Kolonien, eine mit Vorkommen.
 - 2026-12-28 00:00 · base e6cc7fd, branch wip/349
 - 2026-12-28 00:00 · Ready → In Progress · delivery started
 - 2026-12-28 00:36 · PO: Menge = was ankommt, je UTC-Tag; Route laeuft nach Abberufen weiter; akzeptiert.
+- 2026-12-28 00:36 · In Progress → In QA
