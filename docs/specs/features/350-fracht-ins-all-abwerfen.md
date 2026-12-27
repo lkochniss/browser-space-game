@@ -68,7 +68,7 @@ Schiff mit Fracht; blockierte Route aus `TradeRouteFillTest`.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -84,3 +84,4 @@ Schiff mit Fracht; blockierte Route aus `TradeRouteFillTest`.
 - 2026-12-27 21:02 · base de139f5, branch wip/350
 - 2026-12-27 21:02 · Ready → In Progress · delivery started
 - 2026-12-27 21:14 · PO: Schutz der Fracht, die als Flugvorrat der laufenden Etappe (und des Rueckwegs) dient, akzeptiert; 'jederzeit' gilt fuer alles andere.
+- 2026-12-27 21:14 · In Progress → In QA
