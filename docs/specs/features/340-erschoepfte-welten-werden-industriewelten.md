@@ -74,9 +74,10 @@ Heimat und Kolonie mit und ohne Raumhafen, mit letzter Eisenmine.
 
 ## Status
 
-`Blocked`
+`Ready`
 
 ## Progress Log
 
 - 2026-12-27 15:56 · created as Draft
 - 2026-12-27 16:06 · Draft → Blocked
+- 2026-12-27 21:02 · Blocked → Ready · 341 done
