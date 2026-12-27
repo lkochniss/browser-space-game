@@ -82,7 +82,7 @@ Zwei eigene Planeten mit Raumhafen, ein Transportschiff; ein Altstand mit fester
 
 ## Status
 
-`Blocked`
+`In Progress`
 
 ## Progress Log
 
@@ -90,3 +90,6 @@ Zwei eigene Planeten mit Raumhafen, ein Transportschiff; ein Altstand mit fester
 - 2026-12-27 18:16 · Draft → Blocked
 - 2026-12-27 19:38 · Aus 290: Anlegen muss Schiff im Bau und Mengen <= 0 ablehnen; Route wartet ohne Grund, wenn die Flotte an der Quelle weggeschickt wurde (waitingCause). Aus 240: UnloadStorageCheck rundet bei Kleinstmengen.
 - 2026-12-27 19:55 · Aus 290-QA: Flug je Abflug nur einmal planen; Zeitbudget: 7 Tage (672 Ticks) mit 10 Routen unter 10 s (heute ca. 30 s hochgerechnet). Schiff mit beendeter Route darf nicht kolonisieren, ohne die Routenzeile zu loesen (ColonyFlightService, sonst haengt unter MySQL der Tick).
+- 2026-12-27 19:55 · Blocked → Ready · 290 done
+- 2026-12-27 19:55 · base fc24aaa, branch wip/341
+- 2026-12-27 19:55 · Ready → In Progress · delivery started
