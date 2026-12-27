@@ -395,3 +395,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 323 | sonnet | tester | aha | - | Layout-Tests: class-Attribut aufsplitten (classes()/assertNotHidden() in ResearchPageTest), sonst passt 'block' auf 'max-sm:block'. |
 | 2026-12-27 | 323 | sonnet | tester | fit | - | easy: Klassen-Assertions |
 | 2026-12-27 | 323 | sonnet | doc | fit | - | easy: vier Saetze |
+| 2026-12-27 | 323 | sonnet | qa | aha | - | Tabellen-Stile in app.css liegen in @layer base, max-sm-Utilities ueberschreiben sie ohne !important. |
+| 2026-12-27 | 323 | sonnet | qa | fit | - | easy: ein Template |

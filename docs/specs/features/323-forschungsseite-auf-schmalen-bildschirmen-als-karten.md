@@ -37,10 +37,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Bei 360 px zeigt jede Forschung Name, Stufe, Kosten, Dauer und Knöpfe ohne seitliches Rollen (Screenshot des PO und Test auf die Klassen).
-- [ ] Ab 640 px bleibt die Tabelle wie bisher.
-- [ ] Sperrgründe und Warteschlange bleiben sichtbar (Test).
-- [ ] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
+- [x] Bei 360 px zeigt jede Forschung Name, Stufe, Kosten, Dauer und Knöpfe ohne seitliches Rollen (Screenshot des PO und Test auf die Klassen).
+- [x] Ab 640 px bleibt die Tabelle wie bisher.
+- [x] Sperrgründe und Warteschlange bleiben sichtbar (Test).
+- [x] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
 
 ## Manual Verification
 
@@ -64,7 +64,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -74,6 +74,8 @@ None
 - 2026-12-27 · tester · aha · Layout-Tests: class-Attribut aufsplitten (classes()/assertNotHidden() in ResearchPageTest), sonst passt 'block' auf 'max-sm:block'.
 - 2026-12-27 · tester · fit · easy: Klassen-Assertions
 - 2026-12-27 · doc · fit · easy: vier Saetze
+- 2026-12-27 · qa · aha · Tabellen-Stile in app.css liegen in @layer base, max-sm-Utilities ueberschreiben sie ohne !important.
+- 2026-12-27 · qa · fit · easy: ein Template
 
 ## Progress Log
 
@@ -82,3 +84,5 @@ None
 - 2026-12-27 16:33 · base 85bf7d1, branch wip/323
 - 2026-12-27 16:33 · Ready → In Progress · delivery started
 - 2026-12-27 16:38 · In Progress → In QA
+- 2026-12-27 16:41 · In QA → In Acceptance · QA pass: 1946 PHP, 42 JS
+- 2026-12-27 16:41 · In Acceptance → Done
