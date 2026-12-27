@@ -25,7 +25,7 @@
             <dt class="text-sm text-muted">Strom (erzeugt/Bedarf)</dt>
             <dd><span data-power-produced>{{ planet.powerProduced }}</span>/<span data-power-consumed>{{ planet.powerConsumed }}</span></dd>
             {% if planet.powerLow %}
-                <dd class="text-sm text-warning" data-power-low>Strommangel: Produktion bei {{ (planet.powerRatio * 100)|round(0, 'floor') }} %</dd>
+                <dd class="text-sm text-warning" data-power-low>Strommangel: Produktion bei {{ (planet.powerRatio * 100)|round(6)|round(0, 'floor') }} %</dd>
             {% endif %}
         </div>
         <div>

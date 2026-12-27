@@ -74,25 +74,23 @@ final class ColonySuppliesTwoDaysTest extends IntegrationTestCase
         }
     }
 
-    /** AC4: Desert braucht 3072 + 3 im Tank, Wassertank und Kühllager fassen je 2100. */
+    /** AC4: Desert braucht 2880 + 3 im Tank, Wassertank und Kühllager fassen je 2100. */
     public function test_refusal_names_too_small_storage_until_a_finished_depot_makes_room(): void
     {
         $this->provisions(1000);
         $target = $this->target(PlanetType::DESERT);
 
-        $this->assertTooSmall($target, [[ResourceType::WATER, 3075, 2100], [ResourceType::FOOD, 3075, 2100]]);
+        $this->assertTooSmall($target, [[ResourceType::WATER, 2883, 2100], [ResourceType::FOOD, 2883, 2100]]);
 
         $this->bus->dispatch(new BuildBuildingCommand($this->homeId, BuildingType::DEPOT, StorageKind::WATER_TANK));
         // Ein Depot im Bau fasst noch nichts.
-        $this->assertTooSmall($target, [[ResourceType::WATER, 3075, 2100], [ResourceType::FOOD, 3075, 2100]]);
+        $this->assertTooSmall($target, [[ResourceType::WATER, 2883, 2100], [ResourceType::FOOD, 2883, 2100]]);
 
         $this->clock->advanceSeconds(86_400);
         // Eine Stufe (+1000 m³) reicht für das Wasser (3100), beim Kühllager (1,2 m³ je Nahrung) noch nicht.
-        $text = $this->assertTooSmall($target, [[ResourceType::FOOD, 3075, 2100]]);
+        $text = $this->assertTooSmall($target, [[ResourceType::FOOD, 2883, 2100]]);
         self::assertStringNotContainsString('Wassertank', $text);
 
-        $this->upgradeDepot(StorageKind::COLD_STORAGE);
-        $this->assertTooSmall($target, [[ResourceType::FOOD, 3075, 2933]]);
         $this->upgradeDepot(StorageKind::COLD_STORAGE);
 
         // Lager reicht, nur der Bestand fehlt: Ablehnung ohne Lagersatz.
@@ -100,8 +98,8 @@ final class ColonySuppliesTwoDaysTest extends IntegrationTestCase
     }
 
     /**
-     * T-337: Der Wassertank fasst 3100, nach dem Verbrauch eines Ticks bleiben mit 380 Einwohnern höchstens 3062. Der Bedarf
-     * von 3075 wäre nie da. Mit 250 Einwohnern bleiben genau 3075, dann hilft Warten.
+     * T-337: Der Wassertank fasst 3100, nach dem Verbrauch eines Ticks bleiben mit 2300 Einwohnern höchstens 2870. Der Bedarf
+     * von 2883 wäre nie da. Mit 2170 Einwohnern bleiben genau 2883, dann hilft Warten.
      */
     public function test_refusal_names_the_storage_when_only_the_consumption_keeps_the_stock_below_the_need(): void
     {
@@ -112,23 +110,23 @@ final class ColonySuppliesTwoDaysTest extends IntegrationTestCase
         $this->upgradeDepot(StorageKind::COLD_STORAGE);
         $this->upgradeDepot(StorageKind::COLD_STORAGE);
 
-        $this->people(250);
+        $this->people(2170);
         $this->assertTooSmall($target, []);
-        $this->people(251);
-        $this->assertTooSmall($target, [[ResourceType::WATER, 3075, 3100]]);
-        $this->people(380);
-        $this->stock($this->homeId, ResourceType::WATER, 3062);
-        $text = $this->assertTooSmall($target, [[ResourceType::WATER, 3075, 3100]]);
-        self::assertStringContainsString('fasst höchstens 3100 Wasser, davon verbraucht die Bevölkerung je Tick 38, nötig sind 3075. Baue dort ein Depot', $text);
+        $this->people(2171);
+        $this->assertTooSmall($target, [[ResourceType::WATER, 2883, 3100]]);
+        $this->people(2300);
+        $this->stock($this->homeId, ResourceType::WATER, 2870);
+        $text = $this->assertTooSmall($target, [[ResourceType::WATER, 2883, 3100]]);
+        self::assertStringContainsString('fasst höchstens 3100 Wasser, davon verbraucht die Bevölkerung je Tick 230, nötig sind 2883. Baue dort ein Depot', $text);
 
-        $this->stock($this->homeId, ResourceType::WATER, 3075);
+        $this->stock($this->homeId, ResourceType::WATER, 2883);
         self::assertStringNotContainsString('Wassertank', $this->assertTooSmall($target, []), 'es liegt genug da');
     }
 
     private function people(int $total): void
     {
         $population = $this->planet($this->homeId)->getPopulation();
-        $population->setCap(400);
+        $population->setCap(2500);
         (new StockLedger())->growPopulation($this->planet($this->homeId), $total - $population->getTotal());
         self::assertSame($total, $population->getTotal());
         $this->em->flush();
@@ -158,7 +156,7 @@ final class ColonySuppliesTwoDaysTest extends IntegrationTestCase
     /** @return iterable<string, array{PlanetType, list<ResourceType>}> */
     public static function overfull(): iterable
     {
-        // Ödland: nur Nahrung (3072) über dem Grundlager, Wasser (1920) passt. Wüste: beides.
+        // Ödland: nur Nahrung (2880) über dem Grundlager, Wasser (1920) passt. Wüste: beides.
         yield 'barren' => [PlanetType::BARREN, [ResourceType::FOOD]];
         yield 'desert' => [PlanetType::DESERT, [ResourceType::WATER, ResourceType::FOOD]];
     }

@@ -7,6 +7,7 @@ namespace App\Planet\Model;
 use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Doctrine\Type\PlanetIdType;
+use App\Common\ValueObject\Rounding;
 use App\Planet\Exception\InvalidStorageLimitException;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\CargoLanding;
@@ -573,7 +574,7 @@ class Planet
             }
         }
 
-        return (int) ceil($volume);
+        return (int) Rounding::ceil($volume);
     }
 
     public function getStorageVolumeFree(StorageKind $kind, ?DateTimeImmutable $now = null): int

@@ -7,6 +7,7 @@ namespace App\Battle\Service;
 use App\Battle\Model\Battle;
 use App\Battle\ValueObject\BattleStatus;
 use App\Common\Interface\ClockInterface;
+use App\Common\ValueObject\Rounding;
 use App\Crew\Repository\CrewRepository;
 use App\Fleet\Model\Fleet;
 use App\Planet\Model\Planet;
@@ -248,7 +249,7 @@ readonly class BattleResolver
         $captain = $this->crewRepo->findByAssignedShip($ship);
         $multi = $captain?->getStatsMultiplier() ?? 1.0;
 
-        return (int) floor($base * $multi);
+        return (int) Rounding::floor($base * $multi);
     }
 
     private function finishBattle(Battle $battle, BattleStatus $status): void

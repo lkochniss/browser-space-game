@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Ship\ValueObject;
 
+use App\Common\ValueObject\Rounding;
 use App\Resource\Service\ResourceVolumeConfig;
 use App\Resource\ValueObject\ResourceType;
 use Doctrine\ORM\Mapping as ORM;
@@ -94,7 +95,7 @@ class ShipCargo
         }
         $volume += $this->popCount * ResourceVolumeConfig::getPopMulti();
 
-        return (int) ceil($volume);
+        return (int) Rounding::ceil($volume);
     }
 
     public function loadResource(ResourceType $type, int $amount): void

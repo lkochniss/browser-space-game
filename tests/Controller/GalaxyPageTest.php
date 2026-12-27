@@ -156,7 +156,7 @@ final class GalaxyPageTest extends WebTestCase
         self::assertSame('99', $preview->filter('[data-supplies]')->text());
         self::assertCount(0, $preview->filter('[data-stops]'));
         // Wüstenwelt: 1,5-facher Verbrauch (je Tick aufgerundet) und 400 Eisen mehr als eine Erdähnliche (1920/1920/300/25).
-        self::assertSame(['25', '3072', '3072', '700'], $this->sorted($preview->filter('[data-provisions] [data-required]')));
+        self::assertSame(['25', '2880', '2880', '700'], $this->sorted($preview->filter('[data-provisions] [data-required]')));
         self::assertSame($before, $this->snapshot());
 
         $this->client->submit($preview->filter('[data-confirm]')->form());
@@ -168,8 +168,8 @@ final class GalaxyPageTest extends WebTestCase
         self::assertSame(ColonyFlight::OUTBOUND, $fleet->getColonyFlight());
         self::assertSame($this->desertId, (string) $fleet->getTargetPlanet()?->getId());
         self::assertSame((string) $fleet->getId(), (string) $this->ship($ship)->getFleet()?->getId());
-        // 3072 Vorräte und 99 im Tank.
-        self::assertSame(4000 - 3072 - 99, $this->planet($this->homeId)->getResourceAmount(ResourceType::WATER));
+        // 2880 Vorräte und 99 im Tank.
+        self::assertSame(4000 - 2880 - 99, $this->planet($this->homeId)->getResourceAmount(ResourceType::WATER));
     }
 
     public function test_preview_lists_the_stopover_of_a_far_target(): void
@@ -324,7 +324,7 @@ final class GalaxyPageTest extends WebTestCase
         self::assertResponseIsSuccessful();
     }
 
-    /** T-320 AC4: die Wüste in `near` braucht 3072 + 99 im Tank, das Grundlager fasst 2100. */
+    /** T-320 AC4: die Wüste in `near` braucht 2880 + 99 im Tank, das Grundlager fasst 2100. */
     public function test_a_target_needing_more_than_the_storage_holds_says_so_in_preview_and_on_start(): void
     {
         foreach ([ResourceType::WATER, ResourceType::FOOD] as $type) {
@@ -332,14 +332,14 @@ final class GalaxyPageTest extends WebTestCase
         }
         $this->em()->flush();
         $ship = $this->addColonyShip();
-        $message = 'Das Lager ist zu klein: Wassertank fasst höchstens 2100 Wasser, nötig sind 3171.';
+        $message = 'Das Lager ist zu klein: Wassertank fasst höchstens 2100 Wasser, nötig sind 2979.';
         $token = $this->token();
         $before = $this->snapshot();
 
         $refusal = $this->preview($ship, $this->desertId)->filter('[data-refusal]')->text();
 
         self::assertStringContainsString($message, $refusal);
-        self::assertStringContainsString('Kühllager fasst höchstens 2100 Nahrung, nötig sind 3171.', $refusal);
+        self::assertStringContainsString('Kühllager fasst höchstens 2100 Nahrung, nötig sind 2979.', $refusal);
         self::assertSame($before, $this->snapshot());
 
         $this->client->request('POST', '/galaxy/colonize', ['_token' => $token, 'ship' => $ship, 'target' => $this->desertId]);

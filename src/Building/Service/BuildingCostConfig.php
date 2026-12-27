@@ -7,6 +7,7 @@ namespace App\Building\Service;
 use App\Building\ValueObject\BuildingCost;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Service\SoftCapConfig;
+use App\Common\ValueObject\Rounding;
 use App\Resource\ValueObject\ResourceType;
 use LogicException;
 
@@ -338,7 +339,7 @@ class BuildingCostConfig
 
         $scaledResources = [];
         foreach ($base->resources as $resourceTypeValue => $amount) {
-            $scaledResources[$resourceTypeValue] = (int) ceil($amount * $multiplier);
+            $scaledResources[$resourceTypeValue] = (int) Rounding::ceil($amount * $multiplier);
         }
 
         return new BuildingCost(

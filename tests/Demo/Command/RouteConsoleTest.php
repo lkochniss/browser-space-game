@@ -306,7 +306,7 @@ final class RouteConsoleTest extends IntegrationTestCase
         self::assertNotNull($escort->getFleet());
     }
 
-    /** T-320 AC4: 3072 Vorräte und der Tank passen nicht in 2000. */
+    /** T-320 AC4: 2880 Vorräte und der Tank passen nicht in 2000. */
     public function test_a_colony_target_needing_more_than_the_storage_holds_says_so(): void
     {
         foreach (['water' => 2000, 'food' => 2000, 'oxygen' => 500, 'iron_ore' => 900, 'coal' => 100] as $resource => $amount) {

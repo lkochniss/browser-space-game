@@ -46,7 +46,7 @@ None
 ## Acceptance Criteria
 
 - [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt.
-- [ ] 100 Einwohner mit Faktor 1,5 verbrauchen 15 je Tick; Kolonievorrat für 192 Ticks ist 1440 statt 1536 (Test).
+- [ ] 100 Einwohner mit Faktor 1,5 verbrauchen 15 je Tick; Kolonievorrat für 192 Ticks ist 2880 statt 3072 (Test).
 - [ ] 101 Einwohner verbrauchen weiter aufgerundet 16 (Test).
 - [ ] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
 
@@ -74,9 +74,16 @@ Wüstenplanet
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-27 · dev · aha · ceil/floor auf Float-Produkten nur ueber App\Common\ValueObject\Rounding; provisionsFor hatte die Verbrauchsformel doppelt.
+- 2026-12-27 · po · gap · AC-Zahlen stammten von vor T-320 (96 statt 192 Ticks): Zahlen im Ticket gegen Code pruefen.
+- 2026-12-27 · dev · fit · right: numerische Suche ueber alle Stellen
+
 ## Progress Log
 
 - 2026-12-25 06:30 · created as Draft
 - 2026-12-27 14:21 · Draft → Ready · PO 2026-12-27: mit User besprochen
 - 2026-12-27 16:41 · base 1b5412b, branch wip/325
 - 2026-12-27 16:41 · Ready → In Progress · delivery started
+- 2026-12-27 16:47 · AC2 numbers corrected: 192 ticks since T-320, so 2880 instead of 3072 (PO)

@@ -346,9 +346,9 @@ final class ColonyFlightTest extends IntegrationTestCase
     /** @return iterable<string, array{int, int, int}> Bestand bei Rückkehr, Bestand danach, noch an Bord */
     public static function roomAtHome(): iterable
     {
-        // Grundlager 2100, Wüstenvorrat 3072.
-        yield 'room for 100' => [2000, 2100, 2972];
-        yield 'already over the limit' => [2500, 2500, 3072];
+        // Grundlager 2100, Wüstenvorrat 2880.
+        yield 'room for 100' => [2000, 2100, 2780];
+        yield 'already over the limit' => [2500, 2500, 2880];
     }
 
     /** T-320 AC3 */
@@ -376,7 +376,7 @@ final class ColonyFlightTest extends IntegrationTestCase
         foreach ([ResourceType::WATER, ResourceType::FOOD] as $type) {
             self::assertSame($after, $this->home->getResourceAmount($type), $type->value);
             self::assertSame($aboard, $ship->getColonySupply($type), $type->value);
-            self::assertSame($atHome + 3072, $this->home->getResourceAmount($type) + $ship->getColonySupply($type));
+            self::assertSame($atHome + 2880, $this->home->getResourceAmount($type) + $ship->getColonySupply($type));
         }
         // Eisen hat Platz und kommt ganz zurück.
         self::assertSame($iron + 700, $this->stock($this->home)['iron_ore']);
@@ -384,11 +384,11 @@ final class ColonyFlightTest extends IntegrationTestCase
 
         // Was an Bord blieb, zählt beim nächsten Start: die Kolonie bekommt den vollen Vorrat.
         $second = $this->colonize($ship, $target);
-        self::assertSame(3072, $ship->getColonySupply(ResourceType::WATER));
-        self::assertSame(3072, $ship->getColonySupply(ResourceType::FOOD));
+        self::assertSame(2880, $ship->getColonySupply(ResourceType::WATER));
+        self::assertSame(2880, $ship->getColonySupply(ResourceType::FOOD));
         $this->arrive($second);
-        self::assertSame(3072, $target->getResourceAmount(ResourceType::WATER));
-        self::assertSame(3072, $target->getResourceAmount(ResourceType::FOOD));
+        self::assertSame(2880, $target->getResourceAmount(ResourceType::WATER));
+        self::assertSame(2880, $target->getResourceAmount(ResourceType::FOOD));
     }
 
     /** Die Heimat (0) reicht bis 2, die Kolonie dort bis 4. */

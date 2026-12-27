@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tick\Processor;
 
+use App\Common\ValueObject\Rounding;
 use App\Planet\Model\Planet;
 use App\Resource\Service\MiningResearch;
 use App\Resource\Service\RefinementConfig;
@@ -63,7 +64,7 @@ readonly class RefinementProductionProcessor implements TickProcessorInterface
             // T-062: Ein Neubau hat Stufe 0 und erzeugt nichts.
 
             // T-065: Power-Throttle wirkt vor der Input-Begrenzung.
-            $desiredOutput = (int) floor($recipe->outputAmount * $building->getEffectiveLevel($now) * $powerThrottle);
+            $desiredOutput = (int) Rounding::floor($recipe->outputAmount * $building->getEffectiveLevel($now) * $powerThrottle);
             if ($desiredOutput <= 0) {
                 continue;
             }

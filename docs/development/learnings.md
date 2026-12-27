@@ -397,3 +397,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 323 | sonnet | doc | fit | - | easy: vier Saetze |
 | 2026-12-27 | 323 | sonnet | qa | aha | - | Tabellen-Stile in app.css liegen in @layer base, max-sm-Utilities ueberschreiben sie ohne !important. |
 | 2026-12-27 | 323 | sonnet | qa | fit | - | easy: ein Template |
+| 2026-12-27 | 325 | sonnet | dev | aha | - | ceil/floor auf Float-Produkten nur ueber App\Common\ValueObject\Rounding; provisionsFor hatte die Verbrauchsformel doppelt. |
+| 2026-12-27 | 325 | sonnet | po | gap | - | AC-Zahlen stammten von vor T-320 (96 statt 192 Ticks): Zahlen im Ticket gegen Code pruefen. |
+| 2026-12-27 | 325 | sonnet | dev | fit | - | right: numerische Suche ueber alle Stellen |

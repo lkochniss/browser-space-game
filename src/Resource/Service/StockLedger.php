@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Resource\Service;
 
+use App\Common\ValueObject\Rounding;
 use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
@@ -101,7 +102,7 @@ class StockLedger implements ResetInterface
                 return;
             }
             $multi = ResourceVolumeConfig::getMultiForResource($stock->getType());
-            $lost = min($stock->getAmount(), (int) ceil($excess / $multi));
+            $lost = min($stock->getAmount(), (int) Rounding::ceil($excess / $multi));
             $stock->setAmount($stock->getAmount() - $lost);
             $this->recordOverflow($planet, $stock->getType(), $lost);
         }

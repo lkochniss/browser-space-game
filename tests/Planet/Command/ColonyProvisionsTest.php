@@ -46,7 +46,7 @@ final class ColonyProvisionsTest extends IntegrationTestCase
 
     /**
      * Wasser und Nahrung: 192 Ticks (T-320) bei 100 Einwohnern, Verbrauch je Tick wie im Tick-Processor
-     * (bei Faktor 1,5 rundet dieser 15,000000000000002 auf 16).
+     * (Faktor 1,5 ergibt genau 15, T-325).
      *
      * T-284: Eisen mit dem Zusatz je Typ.
      *
@@ -55,12 +55,12 @@ final class ColonyProvisionsTest extends IntegrationTestCase
     public static function amountsPerPlanetType(): iterable
     {
         yield 'terran' => [PlanetType::TERRAN, 1920, 1920, 300];
-        yield 'barren' => [PlanetType::BARREN, 1920, 3072, 300];
+        yield 'barren' => [PlanetType::BARREN, 1920, 2880, 300];
         yield 'ice' => [PlanetType::ICE, 960, 2304, 400];
         yield 'gas giant' => [PlanetType::GAS_GIANT, 1920, 1920, 500];
         yield 'ocean' => [PlanetType::OCEAN, 960, 1920, 400];
         yield 'volcanic' => [PlanetType::VOLCANIC, 2496, 2304, 300];
-        yield 'desert' => [PlanetType::DESERT, 3072, 3072, 700];
+        yield 'desert' => [PlanetType::DESERT, 2880, 2880, 700];
     }
 
     #[DataProvider('amountsPerPlanetType')]

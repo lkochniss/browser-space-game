@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Ship\Service;
 
 use App\Common\Interface\ClockInterface;
+use App\Common\ValueObject\Rounding;
 use App\Resource\Service\ResourceVolumeConfig;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
@@ -162,7 +163,7 @@ readonly class LoadCargoCommandService
         }
         $volume += max(0, $popCount) * ResourceVolumeConfig::getPopMulti();
 
-        return (int) ceil($volume);
+        return (int) Rounding::ceil($volume);
     }
 
     private function getResourceAmount(\App\Planet\Model\Planet $planet, ResourceType $type): int

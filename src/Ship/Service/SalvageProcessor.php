@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Ship\Service;
 
 use App\Common\Interface\ClockInterface;
+use App\Common\ValueObject\Rounding;
 use App\Fleet\Exception\InterSystemTravelLockedException;
 use App\Fleet\Service\FlightPlanner;
 use App\POI\Model\SalvageableField;
@@ -101,7 +102,7 @@ readonly class SalvageProcessor
 
         $deltaMinutes = $deltaSeconds / 60.0;
         $rate = $ship->getType()->getSalvageRatePerMinute();
-        $extractable = (int) floor($deltaMinutes * $rate);
+        $extractable = (int) Rounding::floor($deltaMinutes * $rate);
 
         if ($extractable <= 0) {
             // Noch kein voller Unit-Tick erreicht — überspring, kein lastTick-Update.

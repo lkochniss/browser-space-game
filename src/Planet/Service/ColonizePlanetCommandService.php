@@ -355,7 +355,7 @@ readonly class ColonizePlanetCommandService
 
     /**
      * Vorräte: bemessen am Bevölkerungslimit des Ziels: die Kolonie wächst vom ersten Tick an.
-     * Gerechnet wie in `PopulationConsumptionProcessor`.
+     * Derselbe Bedarf je Tick wie in `PopulationConsumptionProcessor`.
      *
      * @return array<string, int> ResourceType-Wert => Menge
      */
@@ -363,10 +363,8 @@ readonly class ColonizePlanetCommandService
     {
         $provisions = [];
         foreach ([ResourceType::WATER, ResourceType::FOOD] as $type) {
-            $perCapita = $this->consumption->getPerCapita($type)
-                * $target->getType()->getConsumptionMultiplier($type);
-            $provisions[$type->value] = (int) ceil($target->getPopulation()->getCap() * $perCapita)
-                * self::PROVISION_TICKS;
+            $demand = $this->consumption->getDemandPerTick($type, $target->getType(), $target->getPopulation()->getCap());
+            $provisions[$type->value] = $demand * self::PROVISION_TICKS;
         }
         foreach (self::SUPPLY_BUILDINGS as $building) {
             foreach ($this->buildingCosts->getCost($building)->resources as $resource => $amount) {

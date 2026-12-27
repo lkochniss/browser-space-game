@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Research\Service;
 
+use App\Common\ValueObject\Rounding;
 use App\Research\Model\ResearchNode;
 
 /**
@@ -59,7 +60,7 @@ class ResearchDurationConfig
         $levelMultiplier = $this->levelMultiplier($node, $targetLevel);
         $labSpeed = pow(1.18, $effectiveLabLevel - 1);
 
-        return (int) min(self::MAX_DURATION_SECONDS, ceil($node->baseDurationSeconds * $levelMultiplier / $labSpeed));
+        return (int) min(self::MAX_DURATION_SECONDS, Rounding::ceil($node->baseDurationSeconds * $levelMultiplier / $labSpeed));
     }
 
     /**
@@ -88,7 +89,7 @@ class ResearchDurationConfig
         $scaled = [];
         foreach ($node->resourceCostBase as $resourceVal => $amount) {
             // T-297: Bei sehr hohen Stufen sättigen statt überzulaufen.
-            $units = ceil($amount * $levelMultiplier * $costMultiplier);
+            $units = Rounding::ceil($amount * $levelMultiplier * $costMultiplier);
             $scaled[$resourceVal] = $units >= PHP_INT_MAX ? PHP_INT_MAX : (int) $units;
         }
 

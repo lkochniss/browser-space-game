@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Resource\Service;
 
 use App\Building\ValueObject\BuildingType;
+use App\Common\ValueObject\Rounding;
 use App\Planet\Model\Planet;
 use App\Resource\ValueObject\ResourceType;
 use DateTimeImmutable;
@@ -50,7 +51,7 @@ class RenewableProductionConfig
                     $totalLevel += $building->getEffectiveLevel($now);
                 }
             }
-            $output += (int) floor($totalLevel * $entry['baseRate'] * $planet->getPowerThrottleRatio($now));
+            $output += (int) Rounding::floor($totalLevel * $entry['baseRate'] * $planet->getPowerThrottleRatio($now));
         }
 
         return $output;
