@@ -246,6 +246,19 @@ final class FleetPageTest extends WebTestCase
         self::assertSame('Gesperrt: Zu wenig Eisenbarren: 80 nötig, 79 vorhanden.', $option->filter('[data-blocker]')->text());
     }
 
+    /** T-339: Titanbarren statt Titanerz. */
+    public function test_the_large_transporter_shows_its_price_with_25_titanium_bars(): void
+    {
+        $this->addShipyard();
+
+        $option = $this->page()->filter(sprintf('[data-planet="%s"] [data-option="transport_large"]', $this->homeId));
+
+        self::assertStringContainsString(
+            'Kosten: 1000 Eisenbarren, 200 Aluminiumerz, 25 Titanbarren, 100 Bevölkerung.',
+            $option->filter('[data-cost]')->text(),
+        );
+    }
+
     public function test_building_a_ship_creates_it_and_pays_its_cost(): void
     {
         $this->addShipyard();

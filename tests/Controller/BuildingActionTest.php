@@ -52,6 +52,14 @@ final class BuildingActionTest extends WebTestCase
         self::assertGreaterThan(0, $crawler->filter('[data-option="depot"] select[name="storage_kind"]')->count());
     }
 
+    /** T-339 */
+    public function test_the_planetary_shield_shows_its_shield_module_price(): void
+    {
+        $cost = $this->client->request('GET', '/')->filter('[data-option="planetary_shield"] [data-cost]')->text();
+
+        self::assertStringContainsString('Kosten: 800 Stahl, 100 Chip, 50 Verbundstoff, 20 Schildmodul, 40 Bevölkerung.', $cost);
+    }
+
     public function test_build_upgrade_and_cancel_change_the_game_state(): void
     {
         $crawler = $this->client->request('GET', '/');

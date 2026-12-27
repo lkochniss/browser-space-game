@@ -83,6 +83,24 @@ final class StorageHintConsoleTest extends IntegrationTestCase
         self::assertStringContainsString('colony_ship (150 iron_bar, 50 pop, 60min', $output);
     }
 
+    /** T-339 */
+    public function test_the_ship_menu_shows_the_large_transporter_price_with_titanium_bars(): void
+    {
+        $this->addReady(BuildingType::SHIPYARD);
+
+        $output = $this->play(['Build Ship', 'generic', 'Quit']);
+
+        self::assertStringContainsString('transport_large (1000 iron_bar, 200 aluminum_ore, 25 titanium_bar, 100 pop, 120min', $output);
+    }
+
+    /** T-339 */
+    public function test_the_building_menu_shows_the_shield_module_price_of_the_planetary_shield(): void
+    {
+        $output = $this->play(['Build Building', 'iron_mine', 'Quit']);
+
+        self::assertMatchesRegularExpression('/planetary_shield \(800 steel, 100 chip, 50 composite, 20 shield_module, 40 pop[,)]/u', $output);
+    }
+
     public function test_the_building_and_upgrade_menus_mark_and_name_the_depot_when_the_kind_is_too_small(): void
     {
         $hq = null;
