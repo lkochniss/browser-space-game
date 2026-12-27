@@ -282,7 +282,7 @@ class ResearchTree
             resourceCostBase: [
                 ResourceType::IRON_BAR->value => 500,
                 ResourceType::URANIUM_ORE->value => 150,
-                ResourceType::TITANIUM_ORE->value => 100,
+                ResourceType::TITANIUM_BAR->value => 50, // T-339
             ],
             requiredLabLevel: 3,
         ));
@@ -298,7 +298,7 @@ class ResearchTree
             ],
             resourceCostBase: [
                 ResourceType::URANIUM_ORE->value => 300,
-                ResourceType::TITANIUM_ORE->value => 400,
+                ResourceType::TITANIUM_BAR->value => 200, // T-339
             ],
             requiredLabLevel: 3,
         ));

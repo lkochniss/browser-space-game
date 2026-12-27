@@ -81,6 +81,7 @@ class ShipBlueprintRegistry
                 ResourceType::CHIP->value => 500,
                 ResourceType::COMPOSITE->value => 200,
                 ResourceType::HULL_PLATE->value => 50,
+                ResourceType::SHIELD_MODULE->value => 100, // T-339
             ],
         );
 
@@ -97,6 +98,7 @@ class ShipBlueprintRegistry
                 ResourceType::CHIP->value => 400,
                 ResourceType::COMPOSITE->value => 150,
                 ResourceType::HULL_PLATE->value => 30,
+                ResourceType::SHIELD_MODULE->value => 80, // T-339
             ],
         );
     }

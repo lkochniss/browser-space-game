@@ -51,17 +51,29 @@ enum PlanetType: string
     }
 
     /**
-     * @return list<ResourceType> Rohstoffe, die dieser Planetentyp als Vorkommen hat.
+     * T-339: Erdähnliche Planeten haben von diesen Erzen nur ein Zehntel eines normalen Vorkommens.
+     *
+     * @return list<ResourceType>
+     */
+    public function getSmallDepositResources(): array
+    {
+        return $this === self::TERRAN
+            ? [ResourceType::ALUMINUM_ORE, ResourceType::TITANIUM_ORE, ResourceType::URANIUM_ORE]
+            : [];
+    }
+
+    /**
+     * @return list<ResourceType> Rohstoffe, die dieser Planetentyp als normales Vorkommen hat.
      */
     private function getDepositResources(): array
     {
         return match ($this) {
             self::TERRAN => [ResourceType::IRON_ORE, ResourceType::COAL],
             self::BARREN => [ResourceType::IRON_ORE, ResourceType::COPPER_ORE],
-            self::ICE => [ResourceType::SILICON],
+            self::ICE => [ResourceType::SILICON, ResourceType::TRITIUM_ORE],
             self::GAS_GIANT => [],
-            self::OCEAN => [ResourceType::ALUMINUM_ORE],
-            self::VOLCANIC => [ResourceType::URANIUM_ORE, ResourceType::IRON_ORE],
+            self::OCEAN => [ResourceType::ALUMINUM_ORE, ResourceType::PLASTIC_RESIN],
+            self::VOLCANIC => [ResourceType::URANIUM_ORE, ResourceType::IRON_ORE, ResourceType::TRITIUM_ORE],
             self::DESERT => [ResourceType::SILICON, ResourceType::TITANIUM_ORE],
         };
     }
@@ -75,6 +87,9 @@ enum PlanetType: string
         $result = [];
         foreach ($this->getDepositResources() as $resource) {
             $result[$resource->value] = $config->getDepositAmount($resource);
+        }
+        foreach ($this->getSmallDepositResources() as $resource) {
+            $result[$resource->value] = $config->getSmallDepositAmount($resource);
         }
 
         return $result;

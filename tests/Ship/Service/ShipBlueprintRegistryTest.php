@@ -74,6 +74,17 @@ final class ShipBlueprintRegistryTest extends TestCase
         );
     }
 
+    /** T-339 */
+    public function test_capital_ships_need_shield_modules(): void
+    {
+        $modules = static fn (ShipClass $class): ?int => (new ShipBlueprintRegistry())->get($class)->buildCost[ResourceType::SHIELD_MODULE->value] ?? null;
+
+        self::assertSame(100, $modules(ShipClass::BATTLESHIP_MK1));
+        self::assertSame(80, $modules(ShipClass::CARRIER_MK1));
+        self::assertSame(300, $modules(ShipClass::BATTLESHIP_MK2));
+        self::assertNull($modules(ShipClass::CRUISER_MK1));
+    }
+
     public function test_escape_pod_chance_per_family(): void
     {
         $reg = new ShipBlueprintRegistry();

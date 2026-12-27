@@ -64,7 +64,8 @@ final class ShipCostConfigTest extends TestCase
 
         self::assertSame(1000, $cost[ResourceType::IRON_BAR->value]);
         self::assertSame(200, $cost[ResourceType::ALUMINUM_ORE->value]);
-        self::assertSame(50, $cost[ResourceType::TITANIUM_ORE->value]);
+        self::assertSame(25, $cost[ResourceType::TITANIUM_BAR->value]); // T-339
+        self::assertArrayNotHasKey(ResourceType::TITANIUM_ORE->value, $cost);
         self::assertSame(100, $config->getPopulationCost(ShipType::TRANSPORT_LARGE));
         self::assertSame(7200, $config->getDurationSeconds(ShipType::TRANSPORT_LARGE));
     }

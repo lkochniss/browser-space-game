@@ -267,6 +267,7 @@ class BuildingCostConfig
                     ResourceType::STEEL->value => 800,
                     ResourceType::CHIP->value => 100,
                     ResourceType::COMPOSITE->value => 50,
+                    ResourceType::SHIELD_MODULE->value => 20, // T-339
                 ],
                 populationCost: 40,
             ),

@@ -15,6 +15,7 @@ use App\Planet\Command\ClaimStartPlanetCommand;
 use App\Planet\Model\Planet;
 use App\Planet\Service\HomeSystemPlanetService;
 use App\Planet\ValueObject\PlanetId;
+use App\Planet\ValueObject\PlanetType;
 use App\Player\Exception\PlayerNotFoundException;
 use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
@@ -165,6 +166,7 @@ readonly class DemoSession
             $this->addMissingNullColumns();
             $this->addMissingHomeSystemPlanets();
             $this->addMissingHomeUranium();
+            $this->addMissingTypeDeposits();
             $this->addMissingSystemPositions();
             $this->addMissingOrbits();
         };
@@ -463,6 +465,42 @@ readonly class DemoSession
                 $amount = (new ResourceProductionConfig())->getSmallDepositAmount(ResourceType::URANIUM_ORE);
                 $this->stock->createDeposit($home, ResourceType::URANIUM_ORE, $amount);
                 $changed = true;
+            }
+        }
+        if ($changed) {
+            $this->em->flush();
+        }
+    }
+
+    /**
+     * T-339: Neue Vorkommen je Planetentyp, einmal je Planet. Auch ein leeres Vorkommen bleibt als Zeile stehen
+     * und zählt. Der Startplanet hat seine eigene Ausstattung.
+     */
+    private function addMissingTypeDeposits(): void
+    {
+        if (!$this->mayChangeSchema()) {
+            return;
+        }
+
+        $changed = false;
+        foreach ([
+            [PlanetType::TERRAN, PlanetType::TERRAN->getSmallDepositResources()],
+            [PlanetType::OCEAN, [ResourceType::PLASTIC_RESIN]],
+            [PlanetType::ICE, [ResourceType::TRITIUM_ORE]],
+            [PlanetType::VOLCANIC, [ResourceType::TRITIUM_ORE]],
+        ] as [$type, $resources]) {
+            foreach ($resources as $resource) {
+                /** @var list<Planet> $planets */
+                $planets = $this->em->createQuery(sprintf(
+                    'SELECT p FROM %s p WHERE p.isHomePlanet = false AND p.type = :type AND NOT EXISTS
+                        (SELECT d.id FROM %s d WHERE d.planet = p AND d.resourceType = :resource)',
+                    Planet::class,
+                    ResourceDeposit::class,
+                ))->setParameters(['type' => $type->value, 'resource' => $resource->value])->getResult();
+                foreach ($planets as $planet) {
+                    $this->stock->createDeposit($planet, $resource, $type->generateDeposits($planet->getSize())[$resource->value]);
+                    $changed = true;
+                }
             }
         }
         if ($changed) {

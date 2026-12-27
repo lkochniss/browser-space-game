@@ -100,6 +100,17 @@ final class BuildingCostConfigTest extends TestCase
         self::assertSame(30, $cost->populationCost);
     }
 
+    /** T-339 */
+    public function test_planetary_shield_needs_shield_modules(): void
+    {
+        self::assertSame([
+            ResourceType::STEEL->value => 800,
+            ResourceType::CHIP->value => 100,
+            ResourceType::COMPOSITE->value => 50,
+            ResourceType::SHIELD_MODULE->value => 20,
+        ], (new BuildingCostConfig())->getCost(BuildingType::PLANETARY_SHIELD)->resources);
+    }
+
     public function test_probe_lab_cost_at_level_0(): void
     {
         $config = new BuildingCostConfig();

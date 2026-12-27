@@ -6,6 +6,9 @@ namespace App\Tests\Planet\Model;
 
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
+use App\Planet\ValueObject\PlanetSize;
+use App\Planet\ValueObject\PlanetType;
+use App\Research\Service\ResearchTree;
 use App\Resource\Model\ResourceDeposit;
 use App\Resource\ValueObject\ResourceType;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -102,9 +105,65 @@ final class StorageLimitDefaultTest extends TestCase
         self::assertSame(14, $planet->getStorageLimitPercent(ResourceType::COAL));
     }
 
+    /** T-339: Die kleinen Vorkommen nehmen Eisen und Kohle nichts weg. */
+    public function test_a_terran_colony_keeps_its_iron_and_coal_limit(): void
+    {
+        $planet = $this->planetWithTypeDeposits(PlanetType::TERRAN);
+
+        self::assertSame(
+            [25, 25, 16, 16, 16],
+            array_map($planet->getStorageLimitPercent(...), [
+                ResourceType::IRON_ORE, ResourceType::COAL,
+                ResourceType::ALUMINUM_ORE, ResourceType::TITANIUM_ORE, ResourceType::URANIUM_ORE,
+            ]),
+        );
+    }
+
+    /** T-339: Vor den neuen Vorkommen galten auf jedem Planetentyp 25 %. */
+    public function test_no_planet_type_lowers_the_default_of_its_normal_deposits(): void
+    {
+        foreach (PlanetType::cases() as $type) {
+            $planet = $this->planetWithTypeDeposits($type);
+            $sum = 0;
+            foreach (array_keys($type->getBaseDeposits()) as $value) {
+                $resource = ResourceType::from($value);
+                $sum += $planet->getStorageLimitPercent($resource);
+                if (!in_array($resource, $type->getSmallDepositResources(), true)) {
+                    self::assertSame(25, $planet->getStorageLimitPercent($resource), $type->value . ' ' . $value);
+                }
+            }
+            self::assertLessThanOrEqual(100, $sum, $type->value);
+        }
+    }
+
+    /** T-339: Auch ohne Depot und auf der Heimat reicht die Vorgabe für die neuen Barren-Preise. */
+    public function test_titanium_bars_for_warp_and_jump_drive_fit_the_default_limit(): void
+    {
+        $planet = $this->planetWith(...array_slice(self::BULK, 0, 7));
+        $planet->markAsHome();
+        $tree = new ResearchTree();
+
+        foreach (['ftl_warp' => 50, 'ftl_jumpdrive' => 200] as $slug => $bars) {
+            self::assertSame($bars, $tree->get($slug)->resourceCostBase[ResourceType::TITANIUM_BAR->value]);
+            self::assertArrayNotHasKey(ResourceType::TITANIUM_ORE->value, $tree->get($slug)->resourceCostBase);
+            self::assertGreaterThanOrEqual($bars, $planet->getStorageLimitQuantity(ResourceType::TITANIUM_BAR));
+        }
+    }
+
+    private function planetWithTypeDeposits(PlanetType $type): Planet
+    {
+        $planet = Planet::generatePlanet(PlanetId::generate(), $type);
+        foreach ($type->generateDeposits(PlanetSize::MEDIUM) as $value => $amount) {
+            $planet->addDeposit(ResourceDeposit::generateDepositWithAmount(ResourceType::from($value), $amount));
+        }
+
+        return $planet;
+    }
+
     private function planetWith(ResourceType ...$types): Planet
     {
-        $planet = Planet::generatePlanet(PlanetId::generate());
+        // Kein Typ mit kleinen Vorkommen (T-339): hier zählen alle Erze gleich.
+        $planet = Planet::generatePlanet(PlanetId::generate(), PlanetType::BARREN);
         foreach ($types as $type) {
             $planet->addDeposit(ResourceDeposit::generateDepositWithAmount($type, 1000));
         }

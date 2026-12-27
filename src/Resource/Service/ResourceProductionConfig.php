@@ -10,7 +10,7 @@ class ResourceProductionConfig
 {
     /** T-255: Ein Vorkommen reicht für so viele Ticks Basisförderung (2 Jahre bei Mine Stufe 5). */
     private const DEPOSIT_BASE_TICKS = 350_400;
-    /** T-262: Kleines Vorkommen am Start, ein Zehntel davon (0,2 Jahre bei Mine Stufe 5). */
+    /** T-262, T-339: Kleines Vorkommen auf dem Startplaneten und auf erdähnlichen Planeten, ein Zehntel davon (0,2 Jahre bei Mine Stufe 5). */
     private const SMALL_DEPOSIT_BASE_TICKS = 35_040;
 
     private array $baseProduction = [
@@ -42,7 +42,7 @@ class ResourceProductionConfig
         return (int) ($this->getBaseProduction($resource) * self::DEPOSIT_BASE_TICKS);
     }
 
-    /** T-262: Menge eines kleinen Vorkommens auf dem Startplaneten. */
+    /** T-262, T-339: Menge eines kleinen Vorkommens (mittelgroßer Planet). */
     public function getSmallDepositAmount(ResourceType $resource): int
     {
         return (int) ($this->getBaseProduction($resource) * self::SMALL_DEPOSIT_BASE_TICKS);

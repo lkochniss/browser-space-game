@@ -59,7 +59,7 @@ class ShipCostConfig
                 'resources' => [
                     ResourceType::IRON_BAR->value => 1000,
                     ResourceType::ALUMINUM_ORE->value => 200,
-                    ResourceType::TITANIUM_ORE->value => 50,
+                    ResourceType::TITANIUM_BAR->value => 25, // T-339
                 ],
                 'populationCost' => 100,
                 'durationSeconds' => 7200, // 120min — Heavy-Hauler

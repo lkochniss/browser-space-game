@@ -22,6 +22,7 @@ use App\Planet\ValueObject\PlanetType;
 use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
 use App\Research\Model\PlayerResearch;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
@@ -821,6 +822,10 @@ final class GalaxyPageTest extends WebTestCase
         $planet = Planet::generatePlanet(PlanetId::generate(), $type, $size);
         // Sonst würfelt der Spielstand die Umlaufbahn beim ersten Laden aus (T-333).
         $planet->setOrbit(4);
+        // Sonst ergänzt der Spielstand die Vorkommen des Typs beim ersten Laden (T-339).
+        foreach ($type->generateDeposits($size) as $resource => $amount) {
+            (new StockLedger())->createDeposit($planet, ResourceType::from($resource), $amount);
+        }
         $this->em()->find(SolarSystem::class, new SolarSystemId($systemId))->addPlanet($planet);
         $owner?->claimPlanet($planet);
         $this->em()->persist($planet);

@@ -79,9 +79,15 @@ Je ein Planet pro Typ; ein Altstand ohne die neuen Vorkommen.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-27 · dev · pitfall · Neue Vorkommen ziehen Zufalls-IDs: Playthrough-Seeds ergeben andere Galaxien; Terran ist Fixture-Default, neue Vorkommen aendern Lagergrenzen in fremden Tests.
+- 2026-12-27 · dev · fit · right: Lager, Altstaende, Kostenkette
+
 ## Progress Log
 
 - 2026-12-27 15:56 · created as Draft
 - 2026-12-27 16:06 · Draft → Ready · refined with user
 - 2026-12-27 18:14 · base 9670c24, branch wip/339
 - 2026-12-27 18:14 · Ready → In Progress · delivery started
+- 2026-12-27 18:35 · PO: AC4 battleship/carrier prices accepted as code and test, combat ships have no UI. Level-1 refinery stop goes to 344. Refund of unpaid shield modules on old shields accepted.

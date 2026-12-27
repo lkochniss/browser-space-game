@@ -37,6 +37,9 @@ class Planet
     /** T-292: Im Grundlager genau die 80 Uranerz, die `ftl_hyperdrive` kostet. */
     private const HOME_URANIUM_LIMIT_PERCENT = 4;
 
+    /** T-339: Je kleinem Vorkommen erdähnlicher Planeten. Drei davon lassen Eisen und Kohle ihre 25 %. */
+    private const SMALL_DEPOSIT_LIMIT_PERCENT = 16;
+
     /** T-319: Zusätzliche Bauplätze des Heimatplaneten. */
     private const HOME_SLOT_BONUS = 4;
 
@@ -615,7 +618,8 @@ class Planet
      * T-257: Vom Spieler gesetzte Grenze, sonst die Vorgabe der Lagerart. T-262: Im Schüttgutlager
      * sinkt die Vorgabe so weit, dass die Vorkommen des Planeten zusammen höchstens 100 % belegen.
      * T-292: Das kleine Uranvorkommen der Heimat bekommt einen festen kleinen Anteil, damit es den
-     * übrigen Erzen kaum Platz nimmt.
+     * übrigen Erzen kaum Platz nimmt. T-339: Ebenso die kleinen Vorkommen erdähnlicher Planeten,
+     * damit die Vorgabe der übrigen Erze nicht unter das sinkt, was ohne sie gälte.
      */
     public function getStorageLimitPercent(ResourceType $type): int
     {
@@ -629,20 +633,27 @@ class Planet
             return $default;
         }
 
+        $small = [];
+        if ($this->isHomePlanet) {
+            $small[ResourceType::URANIUM_ORE->value] = self::HOME_URANIUM_LIMIT_PERCENT;
+        } else {
+            foreach ($this->type->getSmallDepositResources() as $resource) {
+                $small[$resource->value] = self::SMALL_DEPOSIT_LIMIT_PERCENT;
+            }
+        }
+
         $deposits = 0;
-        $reserved = 0;
+        $reserved = [];
         foreach ($this->resourceDeposits as $deposit) {
-            if ($this->isHomePlanet && $deposit->getResourceType() === ResourceType::URANIUM_ORE) {
-                $reserved = self::HOME_URANIUM_LIMIT_PERCENT;
+            $value = $deposit->getResourceType()->value;
+            if (isset($small[$value])) {
+                $reserved[$value] = $small[$value];
             } elseif ($deposit->getResourceType()->getStorageKind() === $kind) {
                 $deposits++;
             }
         }
-        if ($reserved > 0 && $type === ResourceType::URANIUM_ORE) {
-            return $reserved;
-        }
 
-        return min($default, intdiv(100 - $reserved, max(1, $deposits)));
+        return $reserved[$type->value] ?? min($default, intdiv(100 - array_sum($reserved), max(1, $deposits)));
     }
 
     public function hasCustomStorageLimit(ResourceType $type): bool

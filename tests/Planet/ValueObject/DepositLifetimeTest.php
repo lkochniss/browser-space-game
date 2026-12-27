@@ -36,12 +36,16 @@ final class DepositLifetimeTest extends TestCase
 
     /** Mittlerer Planet: Basisförderung je Tick × 350.400, bewusst ausgeschrieben */
     private const MEDIUM = [
-        'terran' => ['iron_ore' => 5_256_000, 'coal' => 5_256_000],
+        'terran' => [
+            'iron_ore' => 5_256_000, 'coal' => 5_256_000,
+            // T-339: Basisförderung × 35.040
+            'aluminum_ore' => 280_320, 'titanium_ore' => 140_160, 'uranium_ore' => 70_080,
+        ],
         'barren' => ['iron_ore' => 5_256_000, 'copper_ore' => 2_803_200],
-        'ice' => ['silicon' => 2_102_400],
+        'ice' => ['silicon' => 2_102_400, 'tritium_ore' => 1_051_200],
         'gas_giant' => [],
-        'ocean' => ['aluminum_ore' => 2_803_200],
-        'volcanic' => ['uranium_ore' => 700_800, 'iron_ore' => 5_256_000],
+        'ocean' => ['aluminum_ore' => 2_803_200, 'plastic_resin' => 1_752_000],
+        'volcanic' => ['uranium_ore' => 700_800, 'iron_ore' => 5_256_000, 'tritium_ore' => 1_051_200],
         'desert' => ['silicon' => 2_102_400, 'titanium_ore' => 1_401_600],
     ];
 
@@ -81,6 +85,9 @@ final class DepositLifetimeTest extends TestCase
     {
         foreach ($type->generateDeposits(PlanetSize::MEDIUM) as $resourceValue => $amount) {
             $resource = ResourceType::from($resourceValue);
+            if (in_array($resource, $type->getSmallDepositResources(), true)) {
+                continue;
+            }
             $perTick = $this->minedInOneTick($resource, $amount, level: 5);
 
             self::assertGreaterThan(0, $perTick, $resourceValue);
@@ -110,6 +117,8 @@ final class DepositLifetimeTest extends TestCase
             'aluminum_ore' => BuildingType::ALUMINUM_MINE,
             'titanium_ore' => BuildingType::TITANIUM_MINE,
             'uranium_ore' => BuildingType::URANIUM_MINE,
+            'plastic_resin' => BuildingType::PLASTIC_RESIN_MINE,
+            'tritium_ore' => BuildingType::TRITIUM_MINE,
         ][$resource->value];
         $planet = Planet::generatePlanet(PlanetId::generate(), PlanetType::TERRAN, PlanetSize::MEDIUM);
         (new Player(PlayerId::generate()))->claimPlanet($planet);

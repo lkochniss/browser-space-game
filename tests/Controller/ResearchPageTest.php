@@ -95,6 +95,9 @@ final class ResearchPageTest extends WebTestCase
         $row = $this->row($crawler, 'metallurgy');
         self::assertSame('Stufe 1: 200 Eisenerz, 100 Kohle', $row->filter('[data-cost="1"]')->text());
         self::assertSame('6 min 47 s', $row->filter('[data-duration="1"]')->text());
+        // T-339
+        self::assertSame('Stufe 1: 500 Eisenbarren, 150 Uranerz, 50 Titanbarren', $this->row($crawler, 'ftl_warp')->filter('[data-cost="1"]')->text());
+        self::assertSame('Stufe 1: 300 Uranerz, 200 Titanbarren', $this->row($crawler, 'ftl_jumpdrive')->filter('[data-cost="1"]')->text());
     }
 
     public function test_idle_states_are_available_locked_and_max_with_reason_as_text(): void

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Planet\Service;
 
 use App\Building\Command\BuildBuildingCommand;
+use App\Building\Command\DemolishBuildingCommand;
 use App\Building\Exception\BuildQueueFullException;
 use App\Building\Exception\InsufficientResourcesException;
 use App\Building\Command\UpgradeBuildingCommand;
@@ -24,6 +25,9 @@ use App\Planet\Exception\ShipNotReadyException;
 use App\Planet\Model\Planet;
 use App\Planet\Service\ColonizePlanetCommandService;
 use App\Planet\ValueObject\PlanetId;
+use App\Resource\Service\StockLedger;
+use App\Planet\ValueObject\PlanetType;
+use App\Planet\ValueObject\PlanetSize;
 use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
@@ -398,8 +402,9 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $this->em->clear();
 
         $deposits = $this->em->find(Planet::class, $colonyId)->getResourceDeposits();
-        self::assertCount(1, $deposits);
-        self::assertSame(1500, $deposits->first()->getAmount());
+        $iron = $deposits->filter(static fn (ResourceDeposit $d): bool => $d->getResourceType() === ResourceType::IRON_ORE);
+        self::assertCount(1, $iron);
+        self::assertSame(1500, $iron->first()->getAmount());
         self::assertSame(
             ['iron_ore' => 2000, 'coal' => 500],
             $this->em->find(AsteroidField::class, $fieldId)->getContents(),
@@ -722,6 +727,53 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
     /** T-292: Ohne Guthaben, nur mit Vorkommen und Bauplätzen des Startplaneten. */
     public function test_fresh_player_researches_the_hyperdrive_from_home_deposits_alone(): void
     {
+        $player = $this->playToHyperdrive();
+
+        $level = fn (string $slug): int => self::getContainer()->get(PlayerResearchRepository::class)
+            ->findOneByPlayerAndSlug($this->reload($player), $slug)?->getLevel() ?? 0;
+        self::assertSame(1, $level('ftl_hyperdrive'));
+        $planet = $this->planet($player);
+        self::assertCount(1, $this->reload($player)->getPlanets());
+        self::assertLessThan(70_080, $planet->getResourceDeposit(ResourceType::URANIUM_ORE)->getAmount());
+        self::assertLessThanOrEqual(
+            $planet->getEffectiveBuildingSlotCap(self::getContainer()->get(ClockInterface::class)->now()),
+            $planet->getBuildingSlotsUsed(),
+        );
+        // Der Einwohnerstand hält die Versorgung aus
+        self::assertGreaterThanOrEqual(100, $planet->getPopulation()->getTotal());
+    }
+
+    /** T-339: Titanbarren kosten keinen Umweg über andere Planeten: Warp und großer Transporter gehen allein mit der Heimat. */
+    public function test_fresh_player_makes_titanium_bars_for_warp_and_the_large_transporter_at_home(): void
+    {
+        $player = $this->playToHyperdrive();
+        $this->setStorageLimit($player, ResourceType::IRON_BAR, 80);
+        $this->setStorageLimit($player, ResourceType::IRON_ORE, 35);
+        // Kupfer liegt genug im Lager: die Mine macht der Raffinerie Platz
+        $planet = $this->planet($player);
+        self::getContainer()->get(CommandBusInterface::class)->dispatch(new DemolishBuildingCommand(
+            $planet->getId(),
+            $this->lowestBuilding($planet, BuildingType::COPPER_MINE)->getId(),
+        ));
+        $this->build($player, BuildingType::TITANIUM_REFINERY);
+        // Eine Raffinerie auf Stufe 1 steht schon bei 98 % Strom still
+        $this->upgrade($player, BuildingType::HUB);
+        $this->setStorageLimit($player, ResourceType::URANIUM_ORE, 8);
+        $this->upgrade($player, BuildingType::RESEARCH_LAB);
+        // Zurück zur Vorgabe, sonst findet das Uran keinen Platz
+        $this->setStorageLimit($player, ResourceType::IRON_ORE, 16);
+        $this->research($player, 'ftl_warp');
+        $this->tick($player, 100); // 1.000 Eisenbarren
+        $this->retry($player, 'large transporter', fn () => self::getContainer()->get(CommandBusInterface::class)
+            ->dispatch(new BuildShipCommand($this->planet($player)->getId(), ShipType::TRANSPORT_LARGE)));
+
+        self::assertCount(1, $this->reload($player)->getPlanets());
+        self::assertSame(1, self::getContainer()->get(PlayerResearchRepository::class)
+            ->findOneByPlayerAndSlug($this->reload($player), 'ftl_warp')?->getLevel());
+    }
+
+    private function playToHyperdrive(): Player
+    {
         $player = $this->claimFreshPlayer();
         $this->build($player, BuildingType::WATER_RECLAIMER);
         $this->build($player, BuildingType::AGRI_DOME);
@@ -755,18 +807,79 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         }
         $this->tick($player, 4);
 
-        $level = fn (string $slug): int => self::getContainer()->get(PlayerResearchRepository::class)
-            ->findOneByPlayerAndSlug($this->reload($player), $slug)?->getLevel() ?? 0;
-        self::assertSame(1, $level('ftl_hyperdrive'));
-        $planet = $this->planet($player);
-        self::assertCount(1, $this->reload($player)->getPlanets());
-        self::assertLessThan(70_080, $planet->getResourceDeposit(ResourceType::URANIUM_ORE)->getAmount());
-        self::assertLessThanOrEqual(
-            $planet->getEffectiveBuildingSlotCap(self::getContainer()->get(ClockInterface::class)->now()),
-            $planet->getBuildingSlotsUsed(),
-        );
-        // Der Einwohnerstand hält die Versorgung aus
-        self::assertGreaterThanOrEqual(100, $planet->getPopulation()->getTotal());
+        return $player;
+    }
+
+    /** T-339: Je Typ einmal, auch wenn das Vorkommen leer ist. Eigene und freie Planeten, die Heimat bleibt, wie sie ist. */
+    public function test_an_old_save_gets_the_new_type_deposits_once(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $player = $session->getOrCreatePlayer();
+        $system = $this->planet($player)->getSolarSystem();
+        $new = [
+            'terran' => ['aluminum_ore' => 420_480, 'titanium_ore' => 210_240, 'uranium_ore' => 105_120],
+            'ocean' => ['plastic_resin' => 2_628_000],
+            'ice' => ['tritium_ore' => 1_576_800],
+            'volcanic' => ['tritium_ore' => 1_576_800],
+            'barren' => [], 'desert' => [], 'gas_giant' => [],
+        ];
+        $ids = [];
+        foreach (PlanetType::cases() as $i => $type) {
+            $planet = Planet::generatePlanet(PlanetId::generate(), $type, PlanetSize::LARGE);
+            $planet->setOrbit(4);
+            foreach (array_diff_key($type->generateDeposits(PlanetSize::LARGE), $new[$type->value]) as $value => $amount) {
+                self::getContainer()->get(StockLedger::class)->createDeposit($planet, ResourceType::from($value), $amount - 7);
+            }
+            $system->addPlanet($planet);
+            if ($i % 2 === 0) {
+                $player->claimPlanet($planet);
+            }
+            $this->em->persist($planet);
+            $ids[$type->value] = $planet->getId();
+        }
+        $this->em->flush();
+        $homeId = $this->planet($player)->getId();
+        $home = $this->depositsOf($homeId);
+
+        $session->findPlayer();
+
+        foreach (PlanetType::cases() as $type) {
+            $expected = $type->generateDeposits(PlanetSize::LARGE);
+            foreach (array_diff_key($expected, $new[$type->value]) as $value => $amount) {
+                $expected[$value] = $amount - 7;
+            }
+            $expected = [...$expected, ...$new[$type->value]];
+            ksort($expected);
+            self::assertSame($expected, $this->depositsOf($ids[$type->value]), $type->value);
+            $planet = $this->em->find(Planet::class, $ids[$type->value]);
+            foreach (array_keys($new[$type->value]) as $value) {
+                self::assertSame(0, $planet->getResource(ResourceType::from($value))->getAmount());
+                $planet->getResourceDeposit(ResourceType::from($value))->setAmount(0);
+            }
+            $this->em->flush();
+        }
+        self::assertSame($home, $this->depositsOf($homeId));
+
+        $session->findPlayer();
+
+        foreach ($new as $type => $added) {
+            self::assertSame(array_map(static fn (): int => 0, $added), array_intersect_key($this->depositsOf($ids[$type]), $added), $type);
+        }
+        self::assertSame($home, $this->depositsOf($homeId));
+    }
+
+    /** @return array<string, int> aus der Datenbank, scheitert bei doppelten Vorkommen */
+    private function depositsOf(PlanetId $id): array
+    {
+        $this->em->clear();
+        $amounts = [];
+        foreach ($this->em->find(Planet::class, $id)->getResourceDeposits() as $deposit) {
+            self::assertArrayNotHasKey($deposit->getResourceType()->value, $amounts);
+            $amounts[$deposit->getResourceType()->value] = $deposit->getAmount();
+        }
+        ksort($amounts);
+
+        return $amounts;
     }
 
     /** T-292: Nur einmal, auch wenn das Vorkommen leer ist oder abgebaut wird. */
