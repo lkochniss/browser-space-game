@@ -34,10 +34,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Zuerst ein Regressionstest, der ohne Fix fehlschlägt: eine pausierte Einzelfahrt fährt nach dem Fortsetzen endlos
-- [ ] Bei vollem Ziel bleibt die Fracht an Bord, bis Platz ist (Test)
-- [ ] Volle Testsuite grün
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
+- [x] Zuerst ein Regressionstest, der ohne Fix fehlschlägt: eine pausierte Einzelfahrt fährt nach dem Fortsetzen endlos
+- [x] Bei vollem Ziel bleibt die Fracht an Bord, bis Platz ist (Test)
+- [x] Volle Testsuite grün
+- [x] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
 
 ## Manual Verification
 
@@ -60,7 +60,7 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -76,3 +76,5 @@ Werden im Refinement festgelegt.
 - 2026-12-27 19:16 · base 0be25d9, branch wip/240
 - 2026-12-27 19:16 · Ready → In Progress · delivery started
 - 2026-12-27 19:23 · In Progress → In QA
+- 2026-12-27 19:28 · In QA → In Acceptance · QA pass, two should-fix done: 2051 PHP, 42 JS
+- 2026-12-27 19:28 · In Acceptance → Done
