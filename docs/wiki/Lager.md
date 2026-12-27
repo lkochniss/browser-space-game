@@ -10,7 +10,7 @@ Jeder [[Planet]] hat fünf Lagerarten. Jede hat ihre eigene Grenze, und jeder [[
 
 Ist eine Lagerart voll, pausiert nur, was dort hineingehört. Ein volles Schüttgutlager hält also weder Wasser noch Nahrung auf.
 
-Die [[Bevölkerung]] braucht nur Wohnraum und belegt kein Lager. Sie trinkt und isst aber jeden Tick nach der Produktion [[Wasser]] und [[Nahrung]] aus dem Lager. Deshalb bleibt davon am Ende eines Ticks weniger übrig, als das Lager fasst. Eine Menge, die ein Schiff aus dem Lager mitnehmen soll, muss neben diesem Verbrauch Platz haben, sonst startet es nicht (siehe [[Kolonisationsschiff]]).
+Die [[Bevölkerung]] braucht nur Wohnraum und belegt kein Lager. Sie trinkt und isst aber jeden Tick nach der Produktion [[Wasser]] und [[Nahrung]] aus dem Lager. Deshalb bleibt davon am Ende eines Ticks weniger übrig, als das Lager fasst. Braucht ein Schiff beim Start mehr, als so übrig bleibt, reicht Warten nicht: Dann hilft ein Depot, oder man lädt Vorräte ab und startet noch vor dem nächsten Tick (siehe [[Kolonisationsschiff]]).
 
 ## Grenzen
 
