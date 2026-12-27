@@ -353,3 +353,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 330 | opus | dev | pitfall | fleet | Kernel ohne debug erneuert var/cache/test nie: eigenes Cache-Verzeichnis. mt_srand allein macht Laeufe nicht wiederholbar (UUIDs, WorldTickStore, PlanetOrbitService): seeded_random.php. |
 | 2026-12-27 | 330 | opus | dev | pitfall | fleet | Nutzbarer Bestand nach einem Tick ist hoechstens Lager minus Verbrauch eines Ticks; Pruefungen 'Lager >= Bedarf' uebersehen das. |
 | 2026-12-27 | 330 | opus | dev | fit | fleet | right: lange Spiellaeufe |
+| 2026-12-27 | 330 | opus | qa | pitfall | fleet | Rueckerstattung beim Bauabbruch (und Entladen) kann die Lagergrenze uebersteigen: 'kann nie bezahlen' muss das beruecksichtigen. |
+| 2026-12-27 | 330 | opus | qa | fit | fleet | right: Determinismus und Zahlen geprueft |

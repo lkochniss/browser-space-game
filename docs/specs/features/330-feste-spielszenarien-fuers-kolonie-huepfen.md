@@ -39,11 +39,11 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] A, B und C laufen mit einem dokumentierten Befehl, nicht in der normalen Testsuite.
-- [ ] Alle drei nutzen dieselben festen Galaxien; zwei Läufe liefern dieselben Zahlen.
-- [ ] Jedes nennt Ticks bis zum Ziel, verbrauchte Vorräte, Zahl der Spieleraktionen und woran es hing (Ausgabe).
-- [ ] B vergleicht sich mit A: erreichbare Ziele und Dauer mit und ohne Begleitschiff.
-- [ ] Ergebnisse stehen als datierte Tabelle in `playthroughs.md`.
+- [x] A, B und C laufen mit einem dokumentierten Befehl, nicht in der normalen Testsuite.
+- [x] Alle drei nutzen dieselben festen Galaxien; zwei Läufe liefern dieselben Zahlen.
+- [x] Jedes nennt Ticks bis zum Ziel, verbrauchte Vorräte, Zahl der Spieleraktionen und woran es hing (Ausgabe).
+- [x] B vergleicht sich mit A: erreichbare Ziele und Dauer mit und ohne Begleitschiff.
+- [x] Ergebnisse stehen als datierte Tabelle in `playthroughs.md`.
 
 ## Manual Verification
 
@@ -67,13 +67,15 @@ Feste Galaxien
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-27 · dev · pitfall · Kernel ohne debug erneuert var/cache/test nie: eigenes Cache-Verzeichnis. mt_srand allein macht Laeufe nicht wiederholbar (UUIDs, WorldTickStore, PlanetOrbitService): seeded_random.php.
 - 2026-12-27 · dev · pitfall · Nutzbarer Bestand nach einem Tick ist hoechstens Lager minus Verbrauch eines Ticks; Pruefungen 'Lager >= Bedarf' uebersehen das.
 - 2026-12-27 · dev · fit · right: lange Spiellaeufe
+- 2026-12-27 · qa · pitfall · Rueckerstattung beim Bauabbruch (und Entladen) kann die Lagergrenze uebersteigen: 'kann nie bezahlen' muss das beruecksichtigen.
+- 2026-12-27 · qa · fit · right: Determinismus und Zahlen geprueft
 
 ## Progress Log
 
@@ -87,3 +89,5 @@ Feste Galaxien
 - 2026-12-27 14:55 · base 3a376d9, branch wip/330
 - 2026-12-27 14:55 · Ready → In Progress · delivery started
 - 2026-12-27 15:23 · In Progress → In QA
+- 2026-12-27 15:30 · In QA → In Acceptance · QA pass
+- 2026-12-27 15:30 · In Acceptance → Done
