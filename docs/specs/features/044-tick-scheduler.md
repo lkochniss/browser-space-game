@@ -68,7 +68,7 @@ Spielstand mit zwei Kolonien und einer Route; Uhr ohne Zeitsprung weitergestellt
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -84,3 +84,4 @@ Spielstand mit zwei Kolonien und einer Route; Uhr ohne Zeitsprung weitergestellt
 - 2026-12-27 21:20 · base c82dd7a, branch wip/044
 - 2026-12-27 21:20 · Ready → In Progress · delivery started
 - 2026-12-27 21:47 · PO: nach Countdown kann die Seite einen Flug bis 5 s lang noch als laufend zeigen; akzeptiert.
+- 2026-12-27 21:47 · In Progress → In QA
