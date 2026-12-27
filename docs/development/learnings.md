@@ -487,3 +487,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 338 | opus | qa | fit | Resource | right: Altstaende, Langlauf |
 | 2026-12-27 | 340 | opus | dev | pitfall | Planet | Bonus auf Raffinerie-Ausstoss nie nach Tick-Nummer verteilen: TickLength::yieldInTick(); neue Unlock-Eintraege auch in die Forschungsbeschreibung; BuildBuildingCommandService::findSiteBlocker() ist die Stelle fuer Bauplatzregeln. |
 | 2026-12-27 | 340 | opus | dev | fit | Planet | right: Ertrag und Durchsatz trennen |
+| 2026-12-27 | 241 | sonnet | qa | pitfall | Resource | yieldInTick() haengt an der Tick-Nummer: wer nur an Glueckstakten produzieren laesst (Lagergrenze), verdoppelt die Ausbeute (351). |
+| 2026-12-27 | 340 | opus | qa | fit | Planet | right: Bauregeln, Rundung |

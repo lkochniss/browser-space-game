@@ -45,12 +45,12 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Der Industriekomplex lässt sich nur auf einer Kolonie mit fertigem Raumhafen und ohne Minen bauen; jede Ablehnung nennt den Grund (Test).
-- [ ] Solange er steht oder gebaut wird, lässt sich dort keine Mine bauen und der Raumhafen nicht abreißen (Test).
-- [ ] Auf einer Kolonie mit Raumhafen lässt sich die letzte Eisenmine abreißen, auf der Heimat nicht (Test).
-- [ ] Stufe n erhöht den Durchsatz jeder Raffinerie auf dem Planeten um n × 25 %, der Einsatz wächst mit, höchstens Stufe 4 (Test über mehrere Ticks).
-- [ ] Ein Spiellauf zeigt eine Industriewelt, die per Handelsroute versorgt Barren liefert; Ergebnis in `playthroughs.md`.
-- [ ] Volle Suite grün; Referenz und Spielerwiki beschreiben den Stand.
+- [x] Der Industriekomplex lässt sich nur auf einer Kolonie mit fertigem Raumhafen und ohne Minen bauen; jede Ablehnung nennt den Grund (Test).
+- [x] Solange er steht oder gebaut wird, lässt sich dort keine Mine bauen und der Raumhafen nicht abreißen (Test).
+- [x] Auf einer Kolonie mit Raumhafen lässt sich die letzte Eisenmine abreißen, auf der Heimat nicht (Test).
+- [x] Stufe n erhöht den Durchsatz jeder Raffinerie auf dem Planeten um n × 25 %, der Einsatz wächst mit, höchstens Stufe 4 (Test über mehrere Ticks).
+- [x] Ein Spiellauf zeigt eine Industriewelt, die per Handelsroute versorgt Barren liefert; Ergebnis in `playthroughs.md`.
+- [x] Volle Suite grün; Referenz und Spielerwiki beschreiben den Stand.
 
 ## Manual Verification
 
@@ -74,12 +74,13 @@ Heimat und Kolonie mit und ohne Raumhafen, mit letzter Eisenmine.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-27 · dev · pitfall · Bonus auf Raffinerie-Ausstoss nie nach Tick-Nummer verteilen: TickLength::yieldInTick(); neue Unlock-Eintraege auch in die Forschungsbeschreibung; BuildBuildingCommandService::findSiteBlocker() ist die Stelle fuer Bauplatzregeln.
 - 2026-12-27 · dev · fit · right: Ertrag und Durchsatz trennen
+- 2026-12-27 · qa · fit · right: Bauregeln, Rundung
 
 ## Progress Log
 
@@ -90,3 +91,5 @@ Heimat und Kolonie mit und ohne Raumhafen, mit letzter Eisenmine.
 - 2026-12-27 22:45 · Ready → In Progress · delivery started
 - 2026-12-27 22:57 · PO: 0 Strom und 120 s Bauzeit akzeptiert; Kulturbonus (mehr Ausbeute) und Komplex (mehr Durchsatz) multiplizieren; winzige Planeten ohne Platz sind ok.
 - 2026-12-27 22:57 · In Progress → In QA
+- 2026-12-27 23:00 · In QA → In Acceptance · QA pass: 2396 PHP, 42 JS
+- 2026-12-27 23:00 · In Acceptance → Done

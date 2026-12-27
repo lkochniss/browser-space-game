@@ -34,10 +34,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Zuerst ein Regressionstest, der ohne Fix fehlschlägt: mit Kulturzentrum ist der Refinery-Ertrag gleich wie ohne
-- [ ] Der Multiplikator wirkt (Test)
-- [ ] Volle Testsuite grün
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
+- [x] Zuerst ein Regressionstest, der ohne Fix fehlschlägt: mit Kulturzentrum ist der Refinery-Ertrag gleich wie ohne
+- [x] Der Multiplikator wirkt (Test)
+- [x] Volle Testsuite grün
+- [x] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
 
 ## Manual Verification
 
@@ -60,7 +60,11 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In QA`
+`Done`
+
+## Learnings
+
+- 2026-12-27 · qa · pitfall · yieldInTick() haengt an der Tick-Nummer: wer nur an Glueckstakten produzieren laesst (Lagergrenze), verdoppelt die Ausbeute (351).
 
 ## Progress Log
 
@@ -69,3 +73,5 @@ Werden im Refinement festgelegt.
 - 2026-12-27 22:45 · base 2d62cdd, branch wip/340: zusammen mit 340 geliefert (gleicher Prozessor)
 - 2026-12-27 22:45 · Ready → In Progress · delivery started with 340
 - 2026-12-27 22:57 · In Progress → In QA
+- 2026-12-27 23:00 · In QA → In Acceptance · QA pass
+- 2026-12-27 23:00 · In Acceptance → Done
