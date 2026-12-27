@@ -1,6 +1,6 @@
 ---
 title: "Ships"
-date: 2026-12-25
+date: 2026-12-27
 description: "Ist-Stand: Ships"
 ---
 
@@ -274,6 +274,12 @@ Mk II = Base × 1.5, Mk III = Base × 2.25 (analog T-102 Stats-Scaling).
 - Nur auf eigenen Planeten (T-335, `UnloadCargoCommandService`): Auf fremden oder freien Planeten bleibt die Fracht an Bord, sie kann
   der Vorrat für den Heimweg sein. Stationen sind davon nicht betroffen
 - Rohstoffe: Was nicht ins Lager passt, verfällt ([resources.md](resources.md#bestandsänderungen-t-213))
+- **Raumhafen (T-331):** Ohne fertigen Raumhafen auf dem Planeten (`Planet::hasSpaceport($now)`, die Heimat zählt immer) landen
+  nur Wasser, Nahrung, Sauerstoff, Erze, Kohle und Silizium, und davon 80 % (abgerundet, `CargoLanding`).
+  Barren, Bauteile und Trümmer bleiben an Bord. Das Command wirft `SpaceportRequiredException`, bevor es etwas ändert
+- Menge: `Planet::getUnloadableQuantity($type, $qty, $now)` liefert, wie viel der Fracht sich entladen lässt, ohne dass im Lager
+  etwas verfällt. Was beim Eintritt verloren geht, braucht keinen Platz. Web-Prüfung und Handelsrouten rechnen so
+- Nicht betroffen: Stationen, Gründung (`unloadAllToPlanet`, das Kolonieschiff landet selbst), Abbruch und Laden
 - Bevölkerung: Wer keinen Platz findet, bleibt an Bord. Herkunft und Heimatplanet:
   [population.md](population.md#gebundene-bevölkerung-t-213)
 
@@ -403,6 +409,7 @@ Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorr
 | `FleetAtRimException` | Auflösen einer Flotte mit Schiffen am Rand ([Fleets](fleets.md#abschnitte-und-systemrand-t-333), T-333) |
 | `FleetNotAtOwnPlanetException` | Auflösen einer Flotte mit Schiffen auf fremdem oder freiem Planeten ([Festsetzen](fleets.md#festsetzen-verhindern-t-335), T-335) |
 | `UnloadNotAtOwnPlanetException` | Entladen auf fremdem oder freiem Planeten, Fracht bleibt an Bord (T-335) |
+| `SpaceportRequiredException` | Entladen von Barren, Bauteilen oder Trümmern ohne fertigen Raumhafen, nichts ändert sich (T-331) |
 | `MissingShipyardLevelException` | Combat-Schiff-Build unter dem nötigen Shipyard-Level (T-102) |
 | `ShipClassResearchNotMetException` | Combat-Mk-II/III-Build ohne `<family>_mk<n>` Research (T-102) |
 | `MissingCaptainException` | Combat-Build ohne IDLE-Captain (T-102 × T-104a) |

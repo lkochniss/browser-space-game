@@ -1,6 +1,6 @@
 ---
 title: "Demo-Sandbox (Interactive CLI)"
-date: 2026-12-25
+date: 2026-12-27
 description: "Ist-Stand: Demo-Sandbox (Interactive CLI)"
 ---
 
@@ -211,6 +211,7 @@ vorbereiten und starten, Flotten auflösen. Alles über dieselben Commands wie d
   mit Fehlermeldung.
 - Entladen prüft das Web vorher: passt die Menge nicht in das Lager des Planeten, lehnt es mit `PlanetStorageFullException` ab
   (`UnloadStorageCheck::assertFits()`). Die Konsole lässt den Überschuss verfallen (`pullOverflow()`). Im Web verfällt also nichts.
+  Ohne Raumhafen rechnet die Prüfung mit den 80 %, die ankommen (T-331).
 
 ## Web: Galaxie (T-316)
 
@@ -257,6 +258,18 @@ und Kolonieflüge abbrechen. Dieselben Commands wie die Konsole, die Vorschau li
 - 1 DebrisField (T-021) im Heimat-System
 
 → Salvage / Travel / Recycling sind sofort testbar ohne Pop-Hunger-Tod.
+
+## Raumhafen (T-331)
+
+- Web: Der Raumhafen steht in den Bauoptionen wie andere Gebäude, mit Kosten und Bauzeit. Auf der Heimat ist er gesperrt
+  (`SpaceportNotNeededException`, auf Deutsch aus `RefusalText`). Gebäude auf höchster Stufe bekommen keinen Ausbau-Knopf
+- Web Entladen: Ohne Raumhafen prüft das Web die Menge mit dem Verlust. Barren, Bauteile und Trümmer werden abgelehnt
+  (`SpaceportRequiredException`)
+- Konsole Bauen: Auf der Heimat steht der Raumhafen mit ✓ und dem Hinweis, dass die Heimat schon zählt. Gebaut, ohne Ausbau-Hinweis
+- Konsole Ausbauen: Gebäude auf höchster Stufe fehlen in der Liste
+- Konsole Entladen: Ohne Raumhafen zeigt die Aktion die Quote (80 %) und je Rohstoff, wie viel ankommt oder dass er nicht geht.
+  Die Erfolgsmeldung nennt den Verlust
+- Tests: `tests/Controller/BuildingActionTest.php`, `tests/Controller/FleetPageTest.php`, `tests/Demo/Command/RouteConsoleTest.php`
 
 ## Menu-Actions
 

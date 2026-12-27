@@ -28,7 +28,7 @@ Kolonieschiffe unterwegs belegen schon einen Platz in deinem Planeten-Limit.
 
 Baue die drei Gebäude gleich nach der Ankunft. Der Hub liefert den Strom. Mit nur je einem Versorger trägt die Kolonie etwa 100 Einwohner, je nach Planetentyp etwa 65 bis 120. Wächst sie darüber hinaus, schrumpft sie später wieder. Für mehr braucht sie weitere Versorger.
 
-Die Vorräte kommen bei der Gründung ganz an, auch wenn das Lager der Kolonie kleiner ist. Liegt es danach darüber, produziert die Kolonie dort nichts mehr, bis es wieder darunter liegt. Zusätzliche Fracht wird ausgeladen und gehört der Kolonie. Was dort nicht ins Lager passt, verfällt, und du erfährst, wie viel.
+Die Vorräte kommen bei der Gründung ganz an, auch wenn das Lager der Kolonie kleiner ist. Ein [[Raumhafen]] auf der neuen Kolonie spielt dabei keine Rolle: Die Vorräte gehen ohne Verlust an die Kolonie. Liegt es danach darüber, produziert die Kolonie dort nichts mehr, bis es wieder darunter liegt. Zusätzliche Fracht wird ausgeladen und gehört der Kolonie. Was dort nicht ins Lager passt, verfällt, und du erfährst, wie viel.
 
 Die Vorräte sind für zwei Tage bemessen. Ohne Besuch beginnt der Mangel auf Wüsten-, Ödland- und Vulkanplaneten nach etwa 1,5 Tagen (37 bis 40 Stunden), auf den anderen Typen erst nach über zwei Tagen. Wer einmal am Tag hineinschaut, kommt also rechtzeitig.
 

@@ -1,6 +1,6 @@
 ---
 title: "Buildings"
-date: 2026-12-25
+date: 2026-12-27
 description: "Ist-Stand: Buildings"
 ---
 
@@ -8,7 +8,7 @@ description: "Ist-Stand: Buildings"
 
 ## BuildingTypes
 
-39 Typen, aus `BuildingCostConfig`, `BuildingDurationConfig`, `BuildingType` und `BuildingUnlockConfig` (Stand 2026-12-25).
+40 Typen, aus `BuildingCostConfig`, `BuildingDurationConfig`, `BuildingType` und `BuildingUnlockConfig` (Stand 2026-12-27).
 
 | Type | Kosten (L1) | Pop | Bauzeit L1 | Slots | Unique | Strom je Lvl | Lager m³/Lvl | Forschung |
 |------|-------------|-----|------------|-------|--------|--------------|--------------|-----------|
@@ -51,6 +51,7 @@ description: "Ist-Stand: Buildings"
 | `DEFENSE_TURRET` | 300 STEEL, 150 IRON_BAR | 15 | 50 s | 1 | nein | -30 | 0 | frei |
 | `SENSOR_ARRAY` | 250 IRON_BAR, 80 CHIP | 15 | 60 s | 2 | ja | -20 | 0 | frei |
 | `AA_BATTERY` | 250 STEEL, 100 IRON_BAR | 15 | 50 s | 1 | nein | -40 | 0 | frei |
+| `SPACEPORT` | 500 IRON_ORE, 100 COAL | 10 | 1800 s | 2 | ja | 0 | 0 | frei |
 
 Pop-Cap je Level: `HQ` +25, `HUB` +100, `HOSPITAL` +20. `CULTURAL_CENTER` +2 %/Level auf Mining und Refinement (max. +20 %).
 `TEMPLE` hat noch keinen Effekt. Strom erzeugt nur `HUB` (`50 + 25 × Level`).
@@ -99,6 +100,8 @@ Upgrades skalieren von einer eigenen Basis (200 IRON_ORE, 100 SILICON, 50 COPPER
 | `BuildingNotFoundException` | BuildingId nicht auf gefundenem Planet |
 | `BuildingUnderConstructionException` | Ausbau eines Gebäudes, das noch gebaut oder ausgebaut wird (T-232) |
 | `InvalidStorageKindException` | Depot ohne Lagerart, oder Lagerart bei einem anderen Gebäude (T-257) |
+| `BuildingMaxLevelReachedException` | Ausbau über die höchste Stufe (`BuildingType::getMaxLevel()`, T-331). Heute nur der Raumhafen mit Stufe 1 |
+| `SpaceportNotNeededException` | Raumhafen auf der Heimat: sie zählt schon als Raumhafen (T-331) |
 
 Alle extenden `\DomainException`. Failing Validation → kein State-Change (Pre-Check vor Mutation).
 
@@ -143,6 +146,15 @@ Tier-Mapping: research.md.
 | `TELESCOPE` | Galaxy-Discovery | `Planet::getTelescopeLevel($now)` | T-018, discovery.md |
 | `RECYCLING_PLANT` | DEBRIS-Konversion | (über `RecyclingProcessor` ausgewertet) | T-021, resources.md |
 | `RESEARCH_LAB` | Forschungs-Voraussetzung + Speed-Multiplier | `Planet::getResearchLabLevel($now)` | T-025, research.md |
+| `SPACEPORT` | Entladen von Fracht ohne Verlust-Regel | `Planet::hasSpaceport($now)` / `getCargoLanding($now)` | T-331, ships.md |
+
+## Raumhafen (T-331)
+
+- Kosten 500 `IRON_ORE`, 100 `COAL`, 10 Pop, Bauzeit 1800 s, 2 Slots, kein Strom, keine Forschung, kein Lager
+- Höchste Stufe 1: Ausbau wird mit `BuildingMaxLevelReachedException` abgelehnt, und die Konsole sowie `BuildOptionService` bieten keinen Ausbau an
+- Heimat: `Planet::hasSpaceport()` ist auf dem Heimatplaneten immer wahr (auch in alten Spielständen). Der Neubau dort wirft `SpaceportNotNeededException`
+- Ohne Raumhafen landen nur Grundstoffe, mit Verlust: [Entladen auf einem Planeten](ships.md#entladen-auf-einem-planeten-t-213)
+- Zählt erst, wenn fertig: ein Neubau oder Ausbau in der Bauschlange hat keine Wirkung
 
 ## Lager je Art (T-257)
 
@@ -372,6 +384,7 @@ Die tatsächliche Reihenfolge steht in [tick.md](tick.md#tick-reihenfolge-ist-st
 | `TEMPLE` (T-070) | 1 | T-186/T-122: Loyalty-Hook |
 | `PLANETARY_SHIELD` (T-068) | 2 | +5000 Shield-HP/Lvl |
 | `SENSOR_ARRAY` (T-068) | 2 | +1 Sensor-Range/Lvl |
+| `SPACEPORT` (T-331) | 2 | Einmal je Planet, Stufe 1; die Heimat braucht keinen |
 
 > T-182: UNIVERSITY entfernt — war Wort-Mix-Up mit RESEARCH_LAB. Lab ist die
 > einzige Forschungs-Einrichtung; +RP-Output-Multi (T-186) gestrichen.
