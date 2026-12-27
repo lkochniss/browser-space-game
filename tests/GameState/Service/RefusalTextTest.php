@@ -76,7 +76,6 @@ final class RefusalTextTest extends IntegrationTestCase
         Crew\ShipAlreadyHasCaptainException::class => ['src/Crew/Service/AssignCrewCommandService.php'],
         Crew\TierLockViolationException::class => ['src/Crew/Command/AllocateSkillPointCommandHandler.php'],
         HostileFactionRepLockedException::class => ['src/Faction/Service/ReputationService.php'],
-        // Die Grenze setzt nur die Konsole, der Spielstart nutzt einen festen Wert.
         Player\BackgroundAlreadySetException::class => ['src/Player/Model/Player.php'],
         StationConstructionDeprecatedException::class => ['src/POI/Service/BuildSpaceStationCommandService.php'],
         Probe\InsufficientResourcesException::class => ['src/Probe/Service/BuildProbeCommandService.php'],
