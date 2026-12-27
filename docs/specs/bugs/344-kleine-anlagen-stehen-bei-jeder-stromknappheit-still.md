@@ -69,7 +69,7 @@ Planet mit Raffinerie und Stromanteil 50 %.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -83,3 +83,4 @@ Planet mit Raffinerie und Stromanteil 50 %.
 - 2026-12-27 18:49 · base 6e983dd, branch wip/344
 - 2026-12-27 18:49 · Ready → In Progress · delivery started
 - 2026-12-27 19:08 · PO: Minen haben denselben Fehler, mit im Ticket (Titel: kleine Anlagen).
+- 2026-12-27 19:08 · In Progress → In QA
