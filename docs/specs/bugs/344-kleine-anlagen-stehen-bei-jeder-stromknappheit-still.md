@@ -69,9 +69,11 @@ Planet mit Raffinerie und Stromanteil 50 %.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-27 17:55 · created as Draft
 - 2026-12-27 18:35 · Draft → Ready · clear bug, blocks titanium bars
+- 2026-12-27 18:49 · base 6e983dd, branch wip/344
+- 2026-12-27 18:49 · Ready → In Progress · delivery started
