@@ -16,42 +16,47 @@ description: "RefinementProductionProcessor rundet output x Stufe x Stromanteil 
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Eine Raffinerie mit 1 Einheit je Tick liefert bei Stromanteil unter 100 % nichts. Seit 339 sind Titanbarren für Warp nötig, damit trifft es den Fortschritt.
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+1. Raffinerie Stufe 1 bei 98 % Strom.
+2. Ticks laufen lassen.
+3. Kein Barren entsteht.
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Erwartet: anteiliger Ausstoß über die Ticks verteilt. Tatsächlich: nichts.
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+Abrunden vor der Verteilung.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### 2026-12-27 · Anteilig
+Der Stromanteil wirkt wie die Arbeiterquote über `unitsInTick()` (PO). Der Seed-Test vergleicht gegen mehrere Seeds.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt.
+- [ ] Eine Raffinerie mit 1 Einheit je Tick liefert bei 50 % Strom in 4 Ticks 2 Einheiten und verbraucht den Einsatz dazu (Test).
+- [ ] Der Seed-Test vergleicht mindestens drei Seeds und verlangt, dass einer abweicht (Test, 200 Läufe ohne Fehlschlag).
+- [ ] Volle Suite grün; Referenzseite beschreibt den Stand.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Strom für Recycling | eigene Entscheidung |
 
 ## Affected Tests
 
@@ -60,8 +65,13 @@ description: "RefinementProductionProcessor rundet output x Stufe x Stromanteil 
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Planet mit Raffinerie und Stromanteil 50 %.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-27 17:55 · created as Draft
+- 2026-12-27 18:35 · Draft → Ready · clear bug, blocks titanium bars
