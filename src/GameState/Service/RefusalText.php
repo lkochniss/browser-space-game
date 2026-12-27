@@ -35,7 +35,6 @@ use App\Ship\ValueObject\ShipId;
 use App\SolarSystem\Exception\SolarSystemNotFoundException;
 use App\SolarSystem\Repository\SolarSystemRepository;
 use App\SolarSystem\ValueObject\SolarSystemId;
-use App\Tick\Exception\TickAlreadyProcessedException;
 use App\Trade\Exception\InvalidTradeRouteException;
 use App\Trade\Exception\ShipAlreadyBoundException;
 use App\Trade\Exception\TradeRouteNotFoundException;
@@ -477,10 +476,6 @@ readonly class RefusalText
             $e instanceof Stock\UnknownResourceVolumeException => sprintf('Für %s ist kein Lagervolumen festgelegt.', $e->type->getLabel()),
             // Schon deutsch, ohne IDs und interne Namen.
             $e instanceof InvalidTimeAdvanceException => $e->getMessage(),
-            $e instanceof TickAlreadyProcessedException => sprintf(
-                'Tick %d wurde gerade an anderer Stelle verarbeitet. Bitte noch einmal vorspulen.',
-                $e->tick,
-            ),
             default => null,
         };
     }

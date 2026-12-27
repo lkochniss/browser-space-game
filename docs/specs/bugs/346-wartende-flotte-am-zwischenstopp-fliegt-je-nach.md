@@ -80,3 +80,4 @@ None
 - 2026-12-27 19:38 · created as Draft
 - 2026-12-27 19:50 · Aus 290: gleiche Ursache bei Forschung: completeOrders() laeuft vor der Baubuchung; braucht die naechste Forschung eine faellige Abriss-Erstattung, kann der Start abweichen.
 - 2026-12-27 20:14 · Draft → Ready · refined by PO
+- 2026-12-27 21:47 · Aus 044: der Lauf versucht wartende Flotten alle 5 s zwischen den Ticks; dringlicher.

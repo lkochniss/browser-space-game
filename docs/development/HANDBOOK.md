@@ -90,7 +90,9 @@ run() { docker compose run --rm --no-deps -u "$(id -u):$(id -g)" "$@"; }
 | Demo neu beginnen | `run php bin/console app:demo:run --env=demo --reset` |
 | Assets bauen (Stylesheet, JS-Pakete) | `run php bin/console importmap:install && run php bin/console tailwind:build` |
 | Stylesheet beim Entwickeln mitbauen | `run php bin/console tailwind:build --watch` |
-| Web-Demo (http://localhost:8080) | `run -p 127.0.0.1:8080:8000 -e APP_ENV=demo php php -S 0.0.0.0:8000 -t public public/index.php` |
+| Web-Demo mit Hintergrundlauf (http://localhost:8080) | `run -p 127.0.0.1:8080:8000 php bin/demo` |
+| Fällige Ticks einmal buchen (ohne Web-Demo) | `run php bin/console app:world:advance --env=demo` |
+| Hintergrundlauf allein, alle 5 s | `run php bin/console app:world:advance --env=demo --loop=5` |
 | Lager-Volumen je Rohstoff | `run php bin/console app:debug:resource-volume` |
 | Container-Prüfung | `run php bin/console lint:container` |
 
@@ -116,7 +118,7 @@ Menüpunkte mit Zahl oder Name wählen. Ein sinnvoller erster Lauf:
 4. `Build Building`: `research_lab`, dann `Forschung`: `basic_mining`.
 
 Je 15 Minuten Spielzeit läuft ein Produktions-Tick: `+1h` sind 4, `+1d` sind 96. Fällige Ticks aus der Zeit seit
-dem letzten Vorspulen werden mitgeholt. Auf einmal gehen höchstens 7 Tage. Der Vorsprung
+dem letzten Tick werden mitgeholt, mit laufender Web-Demo bucht sie der Hintergrundlauf. Auf einmal gehen höchstens 7 Tage. Der Vorsprung
 der Uhr wird gespeichert, erst ein Reset setzt ihn auf 0. Aktionen werden in `var/demo-log.jsonl` protokolliert.
 Details: [reference/demo.md](reference/demo.md).
 
@@ -126,7 +128,12 @@ Die Web-Demo (Befehl oben) läuft mit dem eingebauten PHP-Server in der Demo-Umg
 MySQL noch nginx. Sie nutzt dieselbe `var/demo.db` wie die Konsole, beide sehen denselben Spielstand. Ohne
 Spielstand legt die Startseite den Demo-Spieler an. Beenden mit Strg+C.
 
-Das `public/index.php` am Ende des Befehls ist nötig: ohne liefert der eingebaute Server für `/assets/...`
+`bin/demo` startet neben dem Webserver den Hintergrundlauf ([tick.md](reference/tick.md#hintergrundlauf-t-044)): die Welt läuft weiter, auch wenn
+niemand spielt, samt Verbrauch und Hunger. War die Demo länger aus, holt er alle verpassten Ticks nach. `WORLD_LOOP` (Sekunden, Vorgabe 5) und `PORT` (im
+Container, Vorgabe 8000) lassen sich mit `-e` setzen. Endet der Lauf unerwartet, startet das Skript ihn neu, Fehler stehen in
+der Ausgabe. **Nach einem Code-Update `bin/demo` neu starten**, der Lauf behält sonst den alten Code. Die Konsole darf gleichzeitig laufen.
+
+Das `public/index.php` im Serveraufruf (`bin/demo`) ist nötig: ohne liefert der eingebaute Server für `/assets/...`
 404, die Seite bleibt ungestaltet. Nach Änderungen an Klassen in Templates muss das Stylesheet neu gebaut
 werden (Befehl oben oder `--watch`). Liegt ein kompiliertes `public/assets/` herum (`asset-map:compile`, nur
 für Produktion), wird es statt der aktuellen Dateien ausgeliefert: löschen.
@@ -143,7 +150,7 @@ Secrets gehören nicht ins Repo (es ist öffentlich): lokale Werte in `.env.loca
 |------|--------|
 | `src/<Domain>/` | Domänen mit `Command/`, `Service/`, `Model/`, `Repository/`, `ValueObject/`, `Exception/` |
 | `src/Tick/Service/` | `TimeAdvanceService`: Zeit vorspulen, einziger Einstieg für Konsole und Web |
-| `src/Tick/` | Welt-Ticks mit Nachholen, Tick-Engine und Processors |
+| `src/Tick/` | Welt-Ticks mit Nachholen, Hintergrundlauf (`app:world:advance`), Weltsperre für Aktionen, Tick-Engine und Processors |
 | `src/GameState/Service/` | Lesende Status-Services für Konsole und Web (`PlayerStatusService`); `RefusalText`: die einzige Stelle, die Ablehnungen für Web und Konsole in deutsche Sätze übersetzt ([Regeln](frontend-guideline.md#ablehnungen-und-fehlertexte)) |
 | `src/GameState/` | Spielstand-Kontext (Player + Uhr) und View-Objekte |
 | `src/Demo/Service/` | `DemoSession`: Demo-Spieler, Reset, Demo-Buff |

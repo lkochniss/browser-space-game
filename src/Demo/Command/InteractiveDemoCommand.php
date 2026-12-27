@@ -15,6 +15,7 @@ use App\Building\Service\BuildingCostConfig;
 use App\Building\Service\BuildingUnlockConfig;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandBusInterface;
+use App\Common\Interface\CommandInterface;
 use App\Common\Interface\ClockInterface;
 use App\Demo\Service\DemoActionLogger;
 use App\Demo\Service\DemoGoalChecker;
@@ -93,6 +94,7 @@ use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Resource\Model\Resource;
 use App\Tick\Service\ConstructionCompletionService;
 use App\Tick\Service\TimeAdvanceService;
+use App\Tick\Service\WorldLock;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -184,6 +186,7 @@ class InteractiveDemoCommand extends Command
         private readonly FleetRouteService $routes,
         private readonly RefusalText $refusals,
         private readonly \App\Ship\Service\JettisonCargoCommandService $jettisonCargoService,
+        private readonly WorldLock $worldLock,
     ) {
         parent::__construct();
     }
@@ -253,6 +256,9 @@ class InteractiveDemoCommand extends Command
             $success = true;
 
             try {
+                // T-044: Während der Menüauswahl kann der Hintergrundlauf getickt haben.
+                $this->discardChanges->__invoke();
+                $player = $this->playerRepository->find($player->getId()) ?? $player;
                 // T-313: Was seit der letzten Aktion fertig wurde, gilt schon für diese.
                 $this->construction->complete($player->getPlanets());
                 $this->showOverflow($io, $this->stock->pullOverflow());
@@ -351,6 +357,20 @@ class InteractiveDemoCommand extends Command
         $io->success('Bye.');
 
         return Command::SUCCESS;
+    }
+
+    /**
+     * T-044: Zwischen Auswahl und Ausführung kann der Hintergrundlauf ticken. Die Aktion lädt deshalb unter
+     * der Weltsperre neu. Was die Konsole vorher geladen hat, zeigt danach weiter den alten Stand: für die
+     * Ausgabe den Rückgabewert nehmen.
+     *
+     * @template T of mixed
+     * @param CommandInterface<T> $command
+     * @return T
+     */
+    private function dispatch(CommandInterface $command): mixed
+    {
+        return $this->worldLock->run(fn (): mixed => $this->bus->dispatch($command));
     }
 
     private function refusal(?DomainException $cause): ?string
@@ -851,7 +871,7 @@ class InteractiveDemoCommand extends Command
         $buildingType = BuildingType::from((string) $enumValue);
         $storageKind = $this->chooseStorageKind($io, $planet, $buildingType);
         $this->attemptedCost = [[$planet], $this->buildingResourceCost($buildingType, 0)];
-        $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), $buildingType, $storageKind));
+        $this->dispatch(new BuildBuildingCommand($planet->getId(), $buildingType, $storageKind));
         $io->success(sprintf('Build started: %s on %s', $enumValue, $planet->getId()));
 
         return true;
@@ -976,7 +996,7 @@ class InteractiveDemoCommand extends Command
             throw new InvalidStorageLimitException($answer);
         }
 
-        $this->bus->dispatch(new SetStorageLimitCommand($player->getId(), $planet->getId(), $resource, $percent));
+        $this->dispatch(new SetStorageLimitCommand($player->getId(), $planet->getId(), $resource, $percent));
         $io->success(sprintf('%s wird bis %d %% von %s produziert.', $resource->value, $percent, $resource->getStorageKind()->getLabel()));
 
         return true;
@@ -1022,7 +1042,7 @@ class InteractiveDemoCommand extends Command
             'building_type' => $building->getType()->value,
             'level_at_cancel' => $building->getLevel(),
         ];
-        $this->bus->dispatch(new \App\Building\Command\CancelBuildCommand($planet->getId(), $building->getId()));
+        $this->dispatch(new \App\Building\Command\CancelBuildCommand($planet->getId(), $building->getId()));
         $io->success(sprintf('Cancel: %s — 50%% Refund + Pop frei.', $building->getType()->value));
 
         return true;
@@ -1060,7 +1080,7 @@ class InteractiveDemoCommand extends Command
             'building_type' => $building->getType()->value,
             'level' => $building->getLevel(),
         ];
-        $this->bus->dispatch(new \App\Building\Command\DemolishBuildingCommand($planet->getId(), $building->getId()));
+        $building = $this->dispatch(new \App\Building\Command\DemolishBuildingCommand($planet->getId(), $building->getId()));
         $io->success(sprintf(
             'Abriss gestartet: %s, fertig %s',
             $building->getType()->value,
@@ -1110,7 +1130,7 @@ class InteractiveDemoCommand extends Command
         ];
         $storageKind = $this->chooseStorageKind($io, $planet, $building->getType());
         $this->attemptedCost = [[$planet], $this->buildingResourceCost($building->getType(), $building->getLevel())];
-        $this->bus->dispatch(new UpgradeBuildingCommand($planet->getId(), $building->getId(), $storageKind));
+        $this->dispatch(new UpgradeBuildingCommand($planet->getId(), $building->getId(), $storageKind));
         $io->success(sprintf('Upgrade started: %s', $building->getType()->value));
 
         return true;
@@ -1151,7 +1171,7 @@ class InteractiveDemoCommand extends Command
             'ship_type' => (string) $enumValue,
         ];
         $this->attemptedCost = [[$planet], $this->shipCostConfig->getResourceCost(ShipType::from((string) $enumValue))];
-        $ship = $this->bus->dispatch(new BuildShipCommand($planet->getId(), ShipType::from((string) $enumValue)));
+        $ship = $this->dispatch(new BuildShipCommand($planet->getId(), ShipType::from((string) $enumValue)));
         $io->success(sprintf('Building Ship %s (%s) — finishedAt %s', $ship->getId(), $enumValue, $ship->getFinishedAt()?->format('H:i:s') ?? '—'));
 
         return true;
@@ -1191,7 +1211,7 @@ class InteractiveDemoCommand extends Command
             'probe_type' => (string) $enumValue,
         ];
         $this->attemptedCost = [[$planet], $this->probeCostConfig->getResourceCost(ProbeType::from((string) $enumValue))];
-        $probe = $this->bus->dispatch(new BuildProbeCommand($planet->getId(), ProbeType::from((string) $enumValue)));
+        $probe = $this->dispatch(new BuildProbeCommand($planet->getId(), ProbeType::from((string) $enumValue)));
         $io->success(sprintf('Building Probe %s (%s)', $probe->getId(), $enumValue));
 
         return true;
@@ -1222,7 +1242,7 @@ class InteractiveDemoCommand extends Command
         // Symfony-Choice gibt einen einzelnen Wert. Wir wrap to array für Multi-Ship-Fleet.
         $shipIds = [new \App\Ship\ValueObject\ShipId($selected)];
 
-        $fleet = $this->bus->dispatch(new CreateFleetCommand($player->getId(), $shipIds));
+        $fleet = $this->dispatch(new CreateFleetCommand($player->getId(), $shipIds));
         $this->lastActionParams = [
             'fleet_id' => (string) $fleet->getId(),
             'ship_ids' => array_map(fn ($id) => (string) $id, $shipIds),
@@ -1267,7 +1287,7 @@ class InteractiveDemoCommand extends Command
         if ($stops !== [] && !$io->confirm('Flug über die Zwischenstopps starten?', true)) {
             return true;
         }
-        $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), $target, $fullTank, $chosenStops));
+        $fleet = $this->dispatch(new MoveFleetCommand($fleet->getId(), $target, $fullTank, $chosenStops));
         $io->success(sprintf(
             'Fleet %s moving — %s %s',
             $fleet->getId(),
@@ -1365,7 +1385,7 @@ class InteractiveDemoCommand extends Command
 
         $fleetId = $io->choice('Flight', $choices);
         $this->lastActionParams = ['fleet_id' => $fleetId];
-        $fleet = $this->bus->dispatch(new AbortFlightCommand($player->getId(), new \App\Fleet\ValueObject\FleetId($fleetId)));
+        $fleet = $this->dispatch(new AbortFlightCommand($player->getId(), new \App\Fleet\ValueObject\FleetId($fleetId)));
         $io->success($fleet->isDocked()
             ? sprintf('Flight aborted — fleet stays at %s.', $fleet->getOriginPlanet()?->getId())
             : sprintf('Flight aborted — fleet reaches %s at %s.', $this->placeLabel($fleet->getTarget()), $fleet->getArrivedAt()?->format('Y-m-d H:i:s')));
@@ -1463,7 +1483,7 @@ class InteractiveDemoCommand extends Command
             return true;
         }
         $this->lastActionParams = ['fleet_id' => (string) $fleet->getId()];
-        $this->bus->dispatch(new DisbandFleetCommand($fleet->getId()));
+        $this->dispatch(new DisbandFleetCommand($fleet->getId()));
         $io->success('Fleet disbanded.');
 
         return true;
@@ -1486,7 +1506,7 @@ class InteractiveDemoCommand extends Command
             'ship_id' => (string) $ship->getId(),
             'resources' => [$resourceVal => $amount],
         ];
-        $this->bus->dispatch(new LoadCargoCommand(
+        $this->dispatch(new LoadCargoCommand(
             shipId: $ship->getId(),
             resources: [$resourceVal => $amount],
         ));
@@ -1528,7 +1548,7 @@ class InteractiveDemoCommand extends Command
             'ship_id' => (string) $ship->getId(),
             'resources' => [$resourceVal => $amount],
         ];
-        $this->bus->dispatch(new UnloadCargoCommand(
+        $this->dispatch(new UnloadCargoCommand(
             shipId: $ship->getId(),
             resources: [$resourceVal => $amount],
         ));
@@ -1572,7 +1592,7 @@ class InteractiveDemoCommand extends Command
 
             return true;
         }
-        $this->bus->dispatch(new JettisonCargoCommand($player->getId(), $ship->getId(), $resource, $amount));
+        $this->dispatch(new JettisonCargoCommand($player->getId(), $ship->getId(), $resource, $amount));
         $io->success(sprintf('%d %s abgeworfen.', $amount, $resource->getLabel()));
 
         return true;
@@ -1620,7 +1640,7 @@ class InteractiveDemoCommand extends Command
             'poi_id' => $poiIdStr,
             'resource_type' => $resVal,
         ];
-        $this->bus->dispatch(new StartSalvageCommand(
+        $this->dispatch(new StartSalvageCommand(
             shipId: $salvageShip->getId(),
             poiId: new \App\POI\ValueObject\PoiId($poiIdStr),
             resourceType: ResourceType::from($resVal),
@@ -1637,7 +1657,7 @@ class InteractiveDemoCommand extends Command
             return true;
         }
         $this->lastActionParams = ['ship_id' => (string) $salvageShip->getId()];
-        $this->bus->dispatch(new StopSalvageCommand($salvageShip->getId()));
+        $this->dispatch(new StopSalvageCommand($salvageShip->getId()));
         $io->success('Salvage stopped.');
 
         return true;
@@ -1707,7 +1727,7 @@ class InteractiveDemoCommand extends Command
         if ($previews[$targetIdStr]->stops !== []) {
             [, $chosenStops] = $this->chooseRoute($io, $this->colonize->suggestions($shipId, new \App\Planet\ValueObject\PlanetId($targetIdStr), $escortIds));
         }
-        $fleet = $this->bus->dispatch(new ColonizePlanetCommand(
+        $fleet = $this->dispatch(new ColonizePlanetCommand(
             shipId: $shipId,
             targetPlanetId: new \App\Planet\ValueObject\PlanetId($targetIdStr),
             escortIds: $escortIds,
@@ -1773,7 +1793,7 @@ class InteractiveDemoCommand extends Command
 
         $fleetId = $io->choice('Colony flight', $choices);
         $this->lastActionParams = ['fleet_id' => $fleetId];
-        $fleet = $this->bus->dispatch(new AbortColonyFlightCommand($player->getId(), new \App\Fleet\ValueObject\FleetId($fleetId)));
+        $fleet = $this->dispatch(new AbortColonyFlightCommand($player->getId(), new \App\Fleet\ValueObject\FleetId($fleetId)));
         $io->success($fleet->getColonyFlight() === null
             ? 'Colony ship returns with its load — stays at the stopover.'
             : sprintf('Colony ship returns with its load — back at %s.', $fleet->getArrivedAt()?->format('Y-m-d H:i:s')));
@@ -1892,7 +1912,7 @@ class InteractiveDemoCommand extends Command
         $item = $items[array_search($io->choice('Vormerkung entfernen', $choices), $choices, true) - 1];
 
         $this->lastActionParams = ['node_slug' => $item->nodeSlug, 'entry_id' => (string) $item->id];
-        $this->bus->dispatch(new RemoveQueuedResearchCommand($player->getId(), $item->id));
+        $this->dispatch(new RemoveQueuedResearchCommand($player->getId(), $item->id));
         $io->success(sprintf('Vormerkung entfernt: %s', $item->nodeSlug));
 
         return true;
@@ -2072,7 +2092,7 @@ class InteractiveDemoCommand extends Command
         ];
 
         if ($queue) {
-            $started = $this->bus->dispatch(new QueueResearchCommand($player->getId(), (string) $slug, $primaryPlanetId, $boosterIds));
+            $started = $this->dispatch(new QueueResearchCommand($player->getId(), (string) $slug, $primaryPlanetId, $boosterIds));
             $io->success($started === null
                 ? sprintf('Forschung vorgemerkt: %s', $slug)
                 : sprintf('Forschung gestartet: %s', $started->getNodeSlug()));
@@ -2082,7 +2102,7 @@ class InteractiveDemoCommand extends Command
         }
 
         $this->attemptedCost = [$planets, $costs[(string) $slug] ?? []];
-        $this->bus->dispatch(new StartResearchCommand(
+        $this->dispatch(new StartResearchCommand(
             $player->getId(),
             (string) $slug,
             $primaryPlanetId,
@@ -2116,7 +2136,7 @@ class InteractiveDemoCommand extends Command
             return true;
         }
 
-        $crew = $this->bus->dispatch(new \App\Crew\Command\StartCrewTrainingCommand($player->getId()));
+        $crew = $this->dispatch(new \App\Crew\Command\StartCrewTrainingCommand($player->getId()));
         $this->lastActionParams = ['crew_id' => (string) $crew->getId()];
         $io->success(sprintf(
             'Training gestartet: %s — fertig %s',
@@ -2168,7 +2188,7 @@ class InteractiveDemoCommand extends Command
         $shipResolved = array_search($shipKey, $shipChoices, true);
         $shipId = (string) ($shipResolved !== false ? $shipResolved : $shipKey);
 
-        $this->bus->dispatch(new \App\Crew\Command\AssignCrewCommand(
+        $this->dispatch(new \App\Crew\Command\AssignCrewCommand(
             new \App\Crew\ValueObject\CrewId($crewId),
             new \App\Ship\ValueObject\ShipId($shipId),
         ));
@@ -2206,7 +2226,7 @@ class InteractiveDemoCommand extends Command
         $resolved = array_search($key, $choices, true);
         $crewId = (string) ($resolved !== false ? $resolved : $key);
 
-        $this->bus->dispatch(new \App\Crew\Command\BoostCrewCommand(
+        $this->dispatch(new \App\Crew\Command\BoostCrewCommand(
             new \App\Crew\ValueObject\CrewId($crewId),
         ));
         $io->success('Boost angewendet: +500 XP, 24h Cooldown.');
@@ -2262,7 +2282,7 @@ class InteractiveDemoCommand extends Command
             return true;
         }
 
-        $this->bus->dispatch(new \App\Player\Command\SetPlayerBackgroundCommand(
+        $this->dispatch(new \App\Player\Command\SetPlayerBackgroundCommand(
             $player->getId(),
             $background,
         ));

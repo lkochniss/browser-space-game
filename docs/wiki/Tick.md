@@ -23,4 +23,4 @@ Wird ein [[Gebäude]] kurz vor einem Tick fertig, bringt es in diesem Tick schon
 
 [[Bergungsschiff]]e laden ihre Beute zu jedem Tick, und das [[Teleskop]] findet neue Systeme je Tick.
 
-Ein fertiger Abriss und die Einwohnergrenze eines fertigen [[Hub]]s greifen schon beim Laden des Spiels oder bei der nächsten Bauaktion, nicht erst beim nächsten Tick. Die Produktion und der Verbrauch warten dagegen auf den Tick. Überfällige Ticks holt das Laden nicht nach.
+Ein fertiger Abriss und die Einwohnergrenze eines fertigen [[Hub]]s greifen schon beim Laden des Spiels oder bei der nächsten Bauaktion, nicht erst beim nächsten Tick. Die Produktion und der Verbrauch warten dagegen auf den Tick. Ticks laufen von selbst, auch bei Abwesenheit, siehe [[Spielzeit]].

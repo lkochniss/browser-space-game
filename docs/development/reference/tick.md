@@ -41,11 +41,11 @@ Tick `n` ist bei `Start + n × 900 s` Spielzeit fällig, gilt für alle Spieler 
 der Tabelle `world_ticks` (eine Zeile, `id = 1`): `started_at` (Unix-Zeit), `last_tick`, `seed`. Zugriff nur über
 `WorldTickStore`, die Entity `WorldTicks` legt nur das Schema fest.
 
-`WorldTickService::advanceTo($now, $reportFor)` holt alle fälligen Ticks chronologisch nach. Jeder Tick ist eine
+`WorldTickService::advanceTo($now, $reportFor = null, $maxTicks = 768)` holt alle fälligen Ticks chronologisch nach. Jeder Tick ist eine
 eigene Transaktion:
 
-1. Tick belegen (`WorldTickStore::claim()`, atomares `UPDATE`). Hat ein anderer Prozess ihn schon verarbeitet:
-   `TickAlreadyProcessedException`, nichts wird gebucht. Danach alles neu laden (`EntityManager::clear()`), damit
+1. Tick belegen (`WorldTickStore::claim()`, atomares `UPDATE`). Hat ein anderer Prozess ihn schon verarbeitet, bucht
+   dieser Aufruf nichts und macht mit dem nächsten offenen Tick weiter (T-044). Danach alles neu laden (`EntityManager::clear()`), damit
    kein Tick auf Beständen rechnet, die ein anderer Prozess inzwischen geändert hat.
 2. Aufträge in Echtzeit, die bis zur Tick-Zeit fällig sind: Flottenankunft, Forschung, Training.
 3. Bergung (`SalvageProcessor`).
@@ -66,7 +66,7 @@ Vorher geholte Entities sind nach dem Aufruf nicht mehr verwaltet: neu laden, Un
   nachgeholt.
 - **Obergrenzen:** Ein Sprung geht über höchstens 7 Tage (`TimeAdvanceService::MAX_SECONDS`). Ein Aufruf verarbeitet
   höchstens 768 Ticks (`MAX_TICKS_PER_CALL`, 8 Tage), etwa nach langer Abwesenheit. Der Rest steht in
-  `TimeAdvanceResult::$ticksPending` und läuft beim nächsten Vorspulen.
+  `TimeAdvanceResult::$ticksPending` und läuft beim nächsten Vorspulen oder im [Hintergrundlauf](#hintergrundlauf-t-044).
 - **Dauer** (gemessen 2026-12-24, SQLite-Datei): rund 10 ms je Tick, vor allem das Schreiben der Transaktion.
   +1 Tag etwa 1 bis 1,5 s, +7 Tage etwa 7 bis 10 s (1 bis 5 Planeten). Das Query-Protokoll von Doctrine ist
   abgeschaltet (`profiling: false`), sonst reicht der Speicher im Debug-Modus nicht für 7 Tage.
@@ -74,9 +74,48 @@ Vorher geholte Entities sind nach dem Aufruf nicht mehr verwaltet: neu laden, Un
   Zufall. `useScope()` gibt jedem Planeten (Recycling) und Spieler (Teleskop) eine eigene Folge. Kampf und Galaxie-Erzeugung laufen außerhalb der Ticks und nutzen den Seed nicht.
 - **Beginn:** beim Anlegen des Spielstands. Ältere Demo-Spielstände bekommen die Tabelle beim ersten Laden, gezählt
   wird ab dann (keine Ticks für die Zeit davor). Sonst beginnt die Zählung beim ersten Vorspulen.
-- **Auslöser** ist zurzeit nur das Vorspulen. Es holt auch die Ticks nach, die durch die echte Zeit fällig wurden.
+- **Auslöser** sind der [Hintergrundlauf](#hintergrundlauf-t-044) und das Vorspulen. Beide holen nach, was durch die echte Zeit fällig wurde.
   Seitenaufrufe und Spielaktionen holen keine überfälligen Ticks nach. Sie verbuchen nur den
   [Bauabschluss](#bauabschluss-ohne-tick-t-313).
+
+## Hintergrundlauf (T-044)
+
+`app:world:advance` (`WorldAdvanceCommand`) bucht alle fälligen Ticks und Aufträge bis jetzt, für alle Spieler, ohne die Weltuhr
+vorzustellen. So laufen Handelsrouten, Produktion, Verbrauch und Hunger bei Abwesenheit weiter.
+
+| Aufruf | Verhalten |
+|--------|-----------|
+| ohne Option | einmal, bis kein Tick mehr offen ist. Ein Fehler beendet den Command mit Fehlercode |
+| `--loop=<Sekunden>` | Dauerläufer mit dieser Pause. Ein Fehler wird protokolliert (Logger, Stufe `error`, landet auf stderr), der nächste Durchlauf macht beim gescheiterten Tick weiter |
+| `--limit=<Anzahl>` | nur mit `--loop`: endet nach so vielen Durchläufen |
+
+- **Start:** `bin/demo` startet Webserver und Lauf zusammen ([Handbuch](../HANDBOOK.md#befehle)). Ohne den Lauf ticken nur die Zeitsprünge.
+- **Nach einem Ausfall** holt er in Portionen von 48 Ticks nach (`TICKS_PER_BATCH`), dazwischen 150 ms Lücke, damit wartende Web- und
+  Konsolen-Aktionen drankommen (SQLite versucht eine Sperre nur alle 100 ms erneut). Gemessen 2026-12-27: 3000 Ticks (31 Tage) in rund 50 s.
+- **Ohne Spielstand** (keine Tabellen oder kein Spieler) tut er nichts, auch die Zählung beginnt nicht. Einem alten Spielstand fehlende Spalten
+  ergänzt erst `DemoSession` beim Laden einer Seite, bis dahin protokolliert der Lauf Fehler.
+- **Verlust-Hinweise** (Lager voll) aus Ticks des Laufs werden verworfen, niemand liest sie.
+- Zwischen zwei Ticks bucht jeder Durchlauf auch fällige Ankünfte, Forschung, Training und Bauabschlüsse und versucht wartende Flotten erneut
+  (Folge für die Tick-Gleichheit: Ticket 346).
+
+### Gleichzeitige Prozesse
+
+Lauf, Web und Konsole schreiben in dieselbe Datenbank. Schutz ist die Zeile in `world_ticks`:
+
+| Wer | Schutz |
+|-----|--------|
+| Tick | `claim()` belegt ihn als erste Anweisung der Transaktion, danach neu laden. Zwei Läufe teilen sich die Ticks |
+| Ändernde Web-Anfrage (alles außer `GET`, `HEAD`) | `LockWorldDuringAction` nimmt `WorldLock`, bevor der Controller lädt, und gibt sie frei, bevor die Antwort rausgeht, auch nach Fehlern |
+| Konsolen-Aktion | jedes Command läuft über `WorldLock::run()`: sperren, alles neu laden, ausführen. Vor jedem Menüpunkt lädt die Konsole den Spieler neu |
+| Lesende Seite | keine Sperre, nur ein fälliger [Bauabschluss](#bauabschluss-ohne-tick-t-313) sperrt kurz |
+
+- Ohne die Sperre schriebe eine Aktion Bestände zurück, die sie vor einem Tick gelesen hat, und dessen Ertrag ginge verloren.
+- **Immer zuerst sperren, dann lesen.** Eine SQLite-Transaktion, die mit Lesen beginnt und dann schreibt, scheitert sofort mit
+  "database is locked", statt zu warten. Beginnt sie mit dem `UPDATE`, wartet sie bis zu 60 s (Vorgabe von PDO).
+- `WorldLock` speichert auch nach einem Fehler, was bis dahin mit `flush()` gebucht war. Innere Transaktionen sind Savepoints und rollen
+  einzeln zurück. Das entspricht dem Verhalten ohne die Sperre.
+- Neue ändernde Konsolen-Aktionen rufen `InteractiveDemoCommand::dispatch()`, nicht den Bus direkt. Vorher geladene Entities sind danach veraltet:
+  für die Ausgabe den Rückgabewert nehmen.
 
 ## Bauabschluss ohne Tick (T-313)
 
@@ -161,7 +200,7 @@ Folgen:
 relativen Reihenfolge und stellt die Uhr vor jedem Tick vor.
 
 Offen bleiben aus dem Zielmodell: Bauabschluss als Auftrag mit eigener Fälligkeit (heute beim Laden und vor Bauaktionen,
-siehe [oben](#bauabschluss-ohne-tick-t-313)), Nachholen vor Spieleraktionen und Scheduler. Das Zielmodell steht im
+siehe [oben](#bauabschluss-ohne-tick-t-313)) und Nachholen vor Spieleraktionen. Das Zielmodell steht im
 [Architektur-Review](../architecture-review-2026-12-24.md#zeitmodell-ziel-noch-nicht-gebaut).
 
 ## Einstieg: TimeAdvanceService
@@ -205,6 +244,8 @@ Alle Services laufen im `WorldTickService`, nicht im Command, und bekommen die S
 
 - `src/Tick/Service/TimeAdvanceService.php` (Einstieg)
 - `src/Tick/Service/WorldTickService.php` (Nachholen, Reihenfolge), `WorldTickStore.php` (Tabelle `world_ticks`)
+- `src/Tick/Command/WorldAdvanceCommand.php` (Hintergrundlauf, T-044), `bin/demo` (Web und Lauf zusammen)
+- `src/Tick/Service/WorldLock.php`, `src/Tick/EventListener/LockWorldDuringAction.php` (Sperre für Aktionen, T-044)
 - `src/Tick/Service/ConstructionCompletionService.php` (T-313: Bauabschluss ohne Tick, Sperre, Neuladen)
 - `src/Tick/Service/TickPreviewService.php` (Vorschau, T-310), `src/Tick/ValueObject/PlanetTickPreview.php`
 - `src/Tick/Model/WorldTicks.php` (nur Schema), `src/Tick/ValueObject/WorldTickState.php`
@@ -227,4 +268,4 @@ Discovery) läuft über die globalen Services oben.
 
 ## Geplant
 
-- T-044 Tick-Scheduler (Cron/Messenger) als Wecker für `advanceTo()`
+- Welt pausieren, Hintergrundlauf auf einem Server (Cron oder Dienst)

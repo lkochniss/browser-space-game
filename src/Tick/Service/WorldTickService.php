@@ -15,7 +15,6 @@ use App\Research\Service\ResearchCompletionService;
 use App\Research\Service\ResearchQueueService;
 use App\Ship\Service\SalvageProcessor;
 use App\Tick\Engine\TickEngine;
-use App\Tick\Exception\TickAlreadyProcessedException;
 use App\Tick\Processor\ConstructionCompletionProcessor;
 use App\Tick\ValueObject\TimeAdvanceResult;
 use App\Tick\ValueObject\WorldTickState;
@@ -58,28 +57,37 @@ readonly class WorldTickService
      *
      * Vorher geladene Entities sind danach nicht mehr verwaltet, Ungespeichertes geht verloren.
      *
-     * @param PlayerId $reportFor für diesen Spieler zählen Entdeckungen und Forschungen im Ergebnis
+     * Läuft gleichzeitig ein anderer Prozess, teilen sich beide die Ticks: was er schon belegt hat, wird
+     * übersprungen (T-044).
+     *
+     * @param PlayerId|null $reportFor nur für diesen Spieler zählen Entdeckungen und Forschungen im Ergebnis, sonst für alle
      */
-    public function advanceTo(DateTimeImmutable $now, PlayerId $reportFor): TimeAdvanceResult
-    {
+    public function advanceTo(
+        DateTimeImmutable $now,
+        ?PlayerId $reportFor = null,
+        int $maxTicks = self::MAX_TICKS_PER_CALL,
+    ): TimeAdvanceResult {
         $this->store->start($now);
-        $state = $this->store->get();
         $interval = $this->tickEngine->getIntervalSeconds();
-        $lastDue = $state->lastDueTick($now->getTimestamp(), $interval);
-        $lastToRun = min($lastDue, $state->lastTick + self::MAX_TICKS_PER_CALL);
-
         $counts = ['fleets' => 0, 'salvages' => 0, 'systems' => 0, 'research' => 0, 'crew' => 0];
+        $processed = 0;
 
-        for ($tick = $state->lastTick + 1; $tick <= $lastToRun; ++$tick) {
-            $this->em->wrapInTransaction(function () use ($tick, $state, $interval, $now, $reportFor, &$counts): void {
+        // Vor jedem Tick neu lesen: der nächste offene Tick kann schon ein späterer sein.
+        while (($pending = $this->pendingTicks($state = $this->store->get(), $now, $interval)) > 0 && $processed < $maxTicks) {
+            $tick = $state->lastTick + 1;
+            $claimed = $this->em->wrapInTransaction(function () use ($tick, $state, $interval, $now, $reportFor, &$counts): bool {
                 if (!$this->store->claim($tick)) {
-                    throw new TickAlreadyProcessedException($tick);
+                    $this->em->clear();
+
+                    return false;
                 }
                 $this->runTick($tick, $state, $state->timeOf($tick, $interval, $now), $this->reloadPlayers(), $reportFor, $counts);
+
+                return true;
             });
+            $processed += $claimed ? 1 : 0;
         }
 
-        $pending = max(0, $lastDue - max($lastToRun, $state->lastTick));
         if ($pending === 0) {
             $this->em->wrapInTransaction(function () use ($now, $reportFor, &$counts): void {
                 $this->store->lock();
@@ -97,9 +105,14 @@ readonly class WorldTickService
             systemsDiscovered: $counts['systems'],
             researchCompleted: $counts['research'],
             crewTrained: $counts['crew'],
-            ticksProcessed: max(0, $lastToRun - $state->lastTick),
+            ticksProcessed: $processed,
             ticksPending: $pending,
         );
+    }
+
+    private function pendingTicks(WorldTickState $state, DateTimeImmutable $now, int $interval): int
+    {
+        return max(0, $state->lastDueTick($now->getTimestamp(), $interval) - $state->lastTick);
     }
 
     /**
@@ -124,7 +137,7 @@ readonly class WorldTickService
         WorldTickState $state,
         DateTimeImmutable $at,
         array $players,
-        PlayerId $reportFor,
+        ?PlayerId $reportFor,
         array &$counts,
     ): void {
         $this->randomizer->useSeed($state->seedFor($tick));
@@ -138,7 +151,7 @@ readonly class WorldTickService
             foreach ($players as $player) {
                 $this->tickEngine->process($player, $at);
                 $discovered = $this->telescopeDiscovery->runTickForPlayer($player, $at);
-                $counts['systems'] += $player->getId()->equals($reportFor) ? $discovered : 0;
+                $counts['systems'] += $reportFor === null || $player->getId()->equals($reportFor) ? $discovered : 0;
                 // T-303: Der Tick kann gebracht haben, worauf ein vorgemerkter Eintrag wartet.
                 $this->researchQueue->startNext($player, $at, $at);
             }
@@ -165,12 +178,12 @@ readonly class WorldTickService
      * @param list<Player>       $players
      * @param array<string, int> $counts
      */
-    private function completeOrders(DateTimeImmutable $at, array $players, PlayerId $reportFor, array &$counts): void
+    private function completeOrders(DateTimeImmutable $at, array $players, ?PlayerId $reportFor, array &$counts): void
     {
         $counts['fleets'] += $this->fleetArrival->resolveArrivedFleets($at);
         foreach ($players as $player) {
             $researched = $this->researchCompletion->runTickForPlayer($player, $at);
-            $counts['research'] += $player->getId()->equals($reportFor) ? $researched : 0;
+            $counts['research'] += $reportFor === null || $player->getId()->equals($reportFor) ? $researched : 0;
         }
         $counts['crew'] += $this->crewTrainingCompletion->runTick($at);
     }

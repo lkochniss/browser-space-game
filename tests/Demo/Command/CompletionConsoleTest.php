@@ -14,6 +14,7 @@ use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StorageKind;
 use App\Tests\Integration\CompletionFixture;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tick\Service\WorldTickService;
 use Closure;
 use ReflectionClass;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -103,6 +104,49 @@ final class CompletionConsoleTest extends IntegrationTestCase
         self::assertStringContainsString('depot L1', $first);
         self::assertStringNotContainsString('depot L1', $second);
         self::assertSame(1, substr_count($output, 'Lager voll, Überschuss verfallen'), $output);
+    }
+
+    /** T-044 */
+    public function test_a_tick_of_the_background_run_between_two_actions_is_shown(): void
+    {
+        [$first, $second] = $this->twoStatusViews(function (): void {
+            $this->clock()->advanceSeconds(900);
+            self::getContainer()->get(WorldTickService::class)->advanceTo($this->clock()->now());
+            // Wie nach einem Tick in einem anderen Prozess: die Konsole hat noch den alten Stand geladen.
+            $this->entities()->clear();
+        });
+
+        self::assertStringContainsString('iron_ore=600', $first);
+        self::assertStringContainsString('iron_ore=675', $second);
+    }
+
+    /** T-044: Sonst überschriebe die Aktion einen Tick, der während der Eingabe lief. */
+    public function test_an_action_runs_under_the_world_lock_and_loads_everything_again(): void
+    {
+        $this->entities()->clear();
+        $connection = $this->entities()->getConnection();
+        // Unter der Sperre ist nichts von vor der Eingabe mehr geladen.
+        $bus = new class (self::getContainer()->get(CommandBusInterface::class), function () use ($connection): void {
+            self::assertTrue($connection->isTransactionActive());
+            self::assertSame(0, $this->entities()->getUnitOfWork()->size());
+        }) implements CommandBusInterface {
+            public function __construct(private CommandBusInterface $inner, private Closure $before)
+            {
+            }
+
+            public function dispatch(CommandInterface $command): mixed
+            {
+                ($this->before)();
+
+                return $this->inner->dispatch($command);
+            }
+        };
+
+        $output = $this->play(['Build Building', 'water_reclaimer', 'Quit'], bus: $bus);
+
+        self::assertStringContainsString('Build started: water_reclaimer', $output);
+        self::assertStringNotContainsString('[ERROR]', $output);
+        self::assertFalse($connection->isTransactionActive());
     }
 
     public function test_depot_loss_is_shown_when_it_becomes_due_at_the_prompt_of_a_refused_action(): void

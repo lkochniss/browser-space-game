@@ -302,4 +302,3 @@ Treibstoff-Multiplier ×5 (T-066), Nebel-Detection-Hook (T-074).
 
 - **T-017b** Movement-Modifier (Nebel/Wormhole/Treibstoff)
 - **T-103** Battle-Resolution-Engine konsumiert Fleets als Side-Aggregat
-- **T-044** Tick-Scheduler ersetzt Demo-CLI als Caller von `resolveArrivedFleets()`

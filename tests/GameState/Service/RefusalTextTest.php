@@ -42,7 +42,6 @@ use App\SolarSystem\Exception\SolarSystemNotFoundException;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
-use App\Tick\Exception\TickAlreadyProcessedException;
 use App\Trade\Exception as Trade;
 use App\Trade\ValueObject\TradeRouteId;
 use App\Trade\ValueObject\TradeRouteRefusal;
@@ -353,7 +352,6 @@ final class RefusalTextTest extends IntegrationTestCase
             [InvalidTimeAdvanceException::notPositive(0), 'Vorspulen braucht mindestens 1 Sekunde, angegeben: 0.'],
             [InvalidTimeAdvanceException::tooLong(700_000, 604_800), 'Vorspulen geht um höchstens 7 Tage auf einmal (604800 Sekunden), angegeben: 700000.'],
             [InvalidTimeAdvanceException::tooFar(900), 'Vorspulen um 900 Sekunden geht nicht: zu weit in der Zukunft.'],
-            [new TickAlreadyProcessedException(12), 'Tick 12 wurde gerade an anderer Stelle verarbeitet. Bitte noch einmal vorspulen.'],
         ];
     }
 

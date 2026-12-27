@@ -36,7 +36,6 @@ use App\Ship\ValueObject\ShipType;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tests\Tick\WorldSnapshots;
 use App\Tick\Engine\TickEngine;
-use App\Tick\Exception\TickAlreadyProcessedException;
 use App\Tick\Processor\ConstructionCompletionProcessor;
 use App\Tick\Service\TimeAdvanceService;
 use App\Tick\Service\WorldTickService;
@@ -206,27 +205,22 @@ final class WorldTickServiceTest extends IntegrationTestCase
         self::assertSame(2, $this->store->get()->lastTick);
     }
 
-    public function test_a_tick_taken_by_another_process_stops_the_call_and_books_nothing_twice(): void
+    /** T-044: Hintergrundlauf und Web teilen sich die Ticks, keiner von beiden scheitert. */
+    public function test_a_tick_taken_by_another_process_is_skipped_and_the_rest_still_runs(): void
     {
         $ran = [];
         $service = $this->service($this->engine(function (Player $player, DateTimeImmutable $at) use (&$ran): void {
             $ran[] = $at->format('H:i');
-            // Ein anderer Prozess kommt diesem Aufruf beim zweiten Tick zuvor.
-            self::assertTrue($this->store->claim(2));
+            if (count($ran) === 1) {
+                // Ein anderer Prozess kommt diesem Aufruf beim zweiten Tick zuvor.
+                self::assertTrue($this->store->claim(2));
+            }
         }));
 
-        try {
-            $service->advanceTo($this->at('13:00:00'), $this->playerId);
-            self::fail('Der belegte Tick muss den Aufruf beenden.');
-        } catch (TickAlreadyProcessedException $e) {
-            self::assertSame(2, $e->tick);
-        }
-        self::getContainer()->get(DiscardChanges::class)->__invoke();
+        $result = $service->advanceTo($this->at('13:00:00'), $this->playerId);
 
-        self::assertSame(['12:15'], $ran);
-        self::assertSame(2, $this->store->get()->lastTick);
-        // Danach geht es mit dem nächsten offenen Tick weiter.
-        self::assertSame(2, $this->service()->advanceTo($this->at('13:00:00'), $this->playerId)->ticksProcessed);
+        self::assertSame(['12:15', '12:45', '13:00'], $ran);
+        self::assertSame([3, 0], [$result->ticksProcessed, $result->ticksPending]);
         self::assertSame(4, $this->store->get()->lastTick);
     }
 

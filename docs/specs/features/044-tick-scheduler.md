@@ -70,6 +70,12 @@ Spielstand mit zwei Kolonien und einer Route; Uhr ohne Zeitsprung weitergestellt
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-27 · dev · pitfall · SQLite-Transaktionen mit Schreiben beginnen (claim/lock); Doctrine schreibt absolute Bestaende: jede Aktion unter WorldLock, in der Konsole ueber InteractiveDemoCommand::dispatch().
+- 2026-12-27 · dev · gap · Ticket nannte nur doppelte Ticks; verlorene Aenderungen durch Web/Konsole waren der groessere Teil.
+- 2026-12-27 · dev · fit · right: Sperren und veraltete Entities
+
 ## Progress Log
 
 - 2026-12-24 09:30 · für die erste Web-Demo überarbeitet
@@ -77,3 +83,4 @@ Spielstand mit zwei Kolonien und einer Route; Uhr ohne Zeitsprung weitergestellt
 - 2026-12-27 21:02 · Blocked → Ready · 341 done
 - 2026-12-27 21:20 · base c82dd7a, branch wip/044
 - 2026-12-27 21:20 · Ready → In Progress · delivery started
+- 2026-12-27 21:47 · PO: nach Countdown kann die Seite einen Flug bis 5 s lang noch als laufend zeigen; akzeptiert.

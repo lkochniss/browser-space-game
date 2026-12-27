@@ -120,7 +120,7 @@ final class StorageHintConsoleTest extends IntegrationTestCase
         self::assertMatchesRegularExpression('/iron_mine \([^)]*\) \[über Lagergrenze: iron_ore 0\]/u', $output);
 
         // Gekennzeichnete Einträge wählt man über die Nummer.
-        $index = (string) array_search($hq, $this->planet->getBuildings()->toArray(), true);
+        $index = (string) array_search($this->fresh($hq), $this->planet->getBuildings()->toArray(), true);
         $output = $this->play(['Upgrade Building', $index, 'Quit']);
         self::assertStringContainsString($label . ' [über Lagergrenze: iron_ore 0', $output);
         self::assertMatchesRegularExpression(
@@ -203,6 +203,7 @@ final class StorageHintConsoleTest extends IntegrationTestCase
         $tester = new CommandTester(new InteractiveDemoCommand(...$args));
         $tester->setInputs($inputs);
         self::assertSame(0, $tester->execute([]));
+        $this->planet = $this->fresh($this->planet);
 
         return preg_replace('/\s+/', ' ', $tester->getDisplay());
     }

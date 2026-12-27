@@ -1,0 +1,28 @@
+#!/bin/sh
+# Web-Demo und Hintergrundlauf zusammen (T-044). Läuft im PHP-Container, siehe docs/development/HANDBOOK.md.
+# WORLD_LOOP: Sekunden zwischen zwei Durchläufen. PORT: Port des Webservers im Container.
+cd "$(dirname "$0")/.." || exit 1
+export APP_ENV=demo
+
+(
+    # Endet der Lauf unerwartet, startet er neu. Fehler in einem Durchlauf fängt er selbst ab.
+    trap 'kill "$child" 2>/dev/null; exit 0' INT TERM
+    while :; do
+        php bin/console app:world:advance --loop="${WORLD_LOOP:-5}" &
+        child=$!
+        wait "$child"
+        echo "Hintergrundlauf beendet, Neustart in 5 s." >&2
+        sleep 5
+    done
+) &
+loop=$!
+
+php -S "0.0.0.0:${PORT:-8000}" -t public public/index.php &
+web=$!
+
+trap 'kill "$loop" "$web" 2>/dev/null; wait; exit 0' INT TERM
+wait "$web"
+status=$?
+kill "$loop" 2>/dev/null
+wait
+exit "$status"

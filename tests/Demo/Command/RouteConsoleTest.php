@@ -187,8 +187,9 @@ final class RouteConsoleTest extends IntegrationTestCase
         self::assertStringNotContainsString('[ERROR]', $output);
         self::assertStringContainsString('Route: Schnellste, Wenigste Stopps', $output);
         self::assertStringContainsString('Route: Größter Überschuss', $output);
-        self::assertSame($rich, $colonyShip->getFleet()?->getTargetPlanet());
-        self::assertSame($free, $colonyShip->getFleet()?->getRouteDestination());
+        $colonyShip = $this->fresh($colonyShip);
+        self::assertSame($this->fresh($rich), $colonyShip->getFleet()?->getTargetPlanet());
+        self::assertSame($this->fresh($free), $colonyShip->getFleet()?->getRouteDestination());
         self::assertSame([], $colonyShip->getFleet()?->getRouteStops());
     }
 
@@ -273,8 +274,8 @@ final class RouteConsoleTest extends IntegrationTestCase
             $output,
         );
         self::assertMatchesRegularExpression(sprintf('/\[ERROR\] Fehler: %s/', $reason), $output);
-        self::assertNull($colonyShip->getFleet());
-        self::assertSame($this->home, $colonyShip->getPlanet());
+        self::assertNull($this->fresh($colonyShip)->getFleet());
+        self::assertSame($this->home, $this->fresh($colonyShip)->getPlanet());
         self::assertSame(500, $this->home->getResourceAmount(ResourceType::OXYGEN));
     }
 
@@ -302,6 +303,7 @@ final class RouteConsoleTest extends IntegrationTestCase
 
         self::assertStringNotContainsString('[ERROR]', $output);
         self::assertStringContainsString('from the cargo of the transports: 144 oxygen', $output);
+        [$colonyShip, $escort] = [$this->fresh($colonyShip), $this->fresh($escort)];
         self::assertSame($colonyShip->getFleet(), $escort->getFleet());
         self::assertNotNull($escort->getFleet());
     }
@@ -327,7 +329,7 @@ final class RouteConsoleTest extends IntegrationTestCase
             $output,
         );
         self::assertMatchesRegularExpression('/\[ERROR\] Fehler: .*Wassertank fasst .*Kühllager fasst /u', $output);
-        self::assertNull($colonyShip->getFleet());
+        self::assertNull($this->fresh($colonyShip)->getFleet());
         self::assertSame(2000, $this->home->getResourceAmount(ResourceType::WATER));
     }
 
@@ -523,6 +525,9 @@ final class RouteConsoleTest extends IntegrationTestCase
         $tester = new CommandTester(new InteractiveDemoCommand(...$args));
         $tester->setInputs($inputs);
         self::assertSame(0, $tester->execute([]));
+        foreach (['player', 'home', 'a', 'b', 'target', 'ship', 'fleet'] as $entity) {
+            $this->$entity = $this->fresh($this->$entity);
+        }
 
         return preg_replace('/\s+/', ' ', $tester->getDisplay());
     }

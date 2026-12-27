@@ -476,3 +476,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 350 | sonnet | dev | fit | Ship | hard: Flugvorrat, Rueckweg, Bergung |
 | 2026-12-27 | 350 | sonnet | qa | aha | Ship | 360-px-Pruefung: Wrapper-HTML mit flex:none-iframes in public/ einer Scratch-Kopie, scrollWidth ausgeben; Kopie hat eigene demo.db. |
 | 2026-12-27 | 350 | sonnet | qa | fit | Ship | hard: Flugvorrat ueber viele Zustaende |
+| 2026-12-27 | 044 | opus | dev | pitfall | Tick | SQLite-Transaktionen mit Schreiben beginnen (claim/lock); Doctrine schreibt absolute Bestaende: jede Aktion unter WorldLock, in der Konsole ueber InteractiveDemoCommand::dispatch(). |
+| 2026-12-27 | 044 | opus | dev | gap | Tick | Ticket nannte nur doppelte Ticks; verlorene Aenderungen durch Web/Konsole waren der groessere Teil. |
+| 2026-12-27 | 044 | opus | dev | fit | Tick | right: Sperren und veraltete Entities |

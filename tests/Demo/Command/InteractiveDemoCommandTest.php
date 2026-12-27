@@ -430,7 +430,8 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
             $output = $this->play(new DemoActionLogger($this->tmpDir), ['Move Fleet', (string) $fleet->getId(), (string) $target->getId(), $answer, 'Quit']);
 
             self::assertStringNotContainsString('[ERROR]', $output);
-            $tanks[] = $ship->getTankTicks();
+            $tanks[] = $this->fresh($ship)->getTankTicks();
+            [$home, $target] = [$this->fresh($home), $this->fresh($target)];
         }
 
         self::assertSame([4, 96], $tanks);
@@ -449,7 +450,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         self::assertStringContainsString('transport_small (80 iron_bar, 15 pop, 30min, cargo 200 m³)', $output);
         self::assertStringContainsString('Building Ship', $output);
         self::assertStringNotContainsString('[ERROR]', $output);
-        self::assertSame(0, $home->getResourceAmount(ResourceType::IRON_BAR));
+        self::assertSame(0, $this->fresh($home)->getResourceAmount(ResourceType::IRON_BAR));
     }
 
     /** T-294 */

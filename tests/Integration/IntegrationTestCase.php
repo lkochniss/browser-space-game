@@ -32,4 +32,18 @@ abstract class IntegrationTestCase extends KernelTestCase
         $this->em->close();
         parent::tearDown();
     }
+
+    /**
+     * Der gespeicherte Stand. Die Konsole verwirft alles Geladene (T-044), Entities von vorher sind danach veraltet.
+     *
+     * @template T of object
+     * @param T $entity
+     * @return T
+     */
+    protected function fresh(object $entity): object
+    {
+        $class = $this->em->getClassMetadata($entity::class)->getName();
+
+        return $this->em->find($class, $entity->getId()) ?? throw new \LogicException($class . ' gibt es nicht mehr.');
+    }
 }

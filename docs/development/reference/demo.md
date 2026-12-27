@@ -50,7 +50,7 @@ Der Einstieg für das Setup ist `DemoSession` (T-198): nur sie kennt den Demo-Sp
 alle anderen Services bekommen die Spieler-ID.
 
 Beim Laden verbucht `DemoSession` fällige Bauabschlüsse (T-313), ohne Tick: Abrisse sind dann entfernt, Einwohner frei und
-die Erstattung da. Überfällige Ticks laufen dabei nicht. Verfallene Rohstoffe erscheinen als Meldung auf jeder Seite
+die Erstattung da. Überfällige Ticks laufen dabei nicht, sie bucht der [Hintergrundlauf](tick.md#hintergrundlauf-t-044). Verfallene Rohstoffe erscheinen als Meldung auf jeder Seite
 ([Bauabschluss](tick.md#bauabschluss-ohne-tick-t-313)).
 
 ## Aufbau und Schutz des Spielstands (T-250)
@@ -107,8 +107,9 @@ oder selbst begrenzte, wie in der Konsole) und Spalte „je Tick“ (T-310), Bel
 - Bei 0 lädt die Seite einmal neu. Ist gerade ein Formularfeld im Fokus oder geändert, bleibt sie stehen und
   zeigt nur `fertig`. Ohne JavaScript bleibt die Anzeige statisch, neu laden zeigt den neuen Stand.
 
-- Start mit dem eingebauten PHP-Server: `APP_ENV=demo php -S 127.0.0.1:8000 -t public public/index.php`
-  (im Container siehe [HANDBOOK](../HANDBOOK.md#befehle)).
+- Start mit `bin/demo` (im Container, siehe [HANDBOOK](../HANDBOOK.md#befehle)): eingebauter PHP-Server und
+  [Hintergrundlauf](tick.md#hintergrundlauf-t-044) zusammen. Der Server allein
+  (`APP_ENV=demo php -S 127.0.0.1:8000 -t public public/index.php`) zeigt die Seiten, bucht aber keine Ticks.
 - `APP_ENV=demo` ist Pflicht. Der Web-Einstieg kennt kein `--env`. In `dev` oder `prod` legt die
   Startseite keinen Spielstand an und bricht mit einem Fehler ab (Anlegen und `reset()` sind nur in
   `demo` und `test` erlaubt).
@@ -338,7 +339,9 @@ Beendete Routen stehen nicht in der Liste. Die Konsole hat keine Entsprechung.
 Wirft eine Menü-Aktion, zeigt die Konsole `Fehler: <Text>` (bei Domain-Exceptions der deutsche Text aus `RefusalText`), verwirft alle nicht gespeicherten
 Änderungen und läuft weiter. Verworfen wird mit `EntityManager::clear()`; ist der EntityManager nach
 einem Rollback (`wrapInTransaction`, z. B. im Tick) geschlossen, mit `ManagerRegistry::resetManager()`.
-Wer im Command ein Entity über die Aktion hinaus hält, muss es danach neu laden.
+Wer im Command ein Entity über die Aktion hinaus hält, muss es danach neu laden. Das gilt auch ohne Fehler: vor jedem
+Menüpunkt und vor jedem Command verwirft die Konsole alles Geladene, weil der Hintergrundlauf ticken kann (T-044,
+[Gleichzeitige Prozesse](tick.md#gleichzeitige-prozesse)).
 
 Bereits Gespeichertes bleibt: frühere `flush()`-Aufrufe derselben Aktion und der Uhr-Offset der
 `StoredClock` (sofort per DBAL geschrieben, auch wenn der folgende Tick scheitert).
@@ -404,6 +407,7 @@ globale Tick-Services in einem Schritt ausführt.
 
 ## Files
 
+- `bin/demo` (T-044: Web-Demo mit Hintergrundlauf)
 - `src/Demo/Command/InteractiveDemoCommand.php` (zentraler Command, Choice-Loop, nur Menü und Ausgabe)
 - `src/Demo/Service/DemoSession.php` (T-198: Demo-Spieler, Reset, Demo-Buff, Galaxy-Content, Bauabschluss beim Laden)
 - `src/Tick/Service/ConstructionCompletionService.php` (T-313: fällige Bauabschlüsse ohne Tick)
