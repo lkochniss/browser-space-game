@@ -77,9 +77,11 @@ Je ein Planet pro Typ; ein Altstand ohne die neuen Vorkommen.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-27 15:56 · created as Draft
 - 2026-12-27 16:06 · Draft → Ready · refined with user
+- 2026-12-27 18:14 · base 9670c24, branch wip/339
+- 2026-12-27 18:14 · Ready → In Progress · delivery started
