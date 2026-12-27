@@ -60,7 +60,7 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Progress Log
 
@@ -68,3 +68,4 @@ Werden im Refinement festgelegt.
 - 2026-12-24 13:07 · Draft → Ready · refined: bug batch
 - 2026-12-27 22:45 · base 2d62cdd, branch wip/340: zusammen mit 340 geliefert (gleicher Prozessor)
 - 2026-12-27 22:45 · Ready → In Progress · delivery started with 340
+- 2026-12-27 22:57 · In Progress → In QA

@@ -74,7 +74,7 @@ Heimat und Kolonie mit und ohne Raumhafen, mit letzter Eisenmine.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -89,3 +89,4 @@ Heimat und Kolonie mit und ohne Raumhafen, mit letzter Eisenmine.
 - 2026-12-27 22:45 · base 5f88ebb, branch wip/340
 - 2026-12-27 22:45 · Ready → In Progress · delivery started
 - 2026-12-27 22:57 · PO: 0 Strom und 120 s Bauzeit akzeptiert; Kulturbonus (mehr Ausbeute) und Komplex (mehr Durchsatz) multiplizieren; winzige Planeten ohne Platz sind ok.
+- 2026-12-27 22:57 · In Progress → In QA
