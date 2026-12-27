@@ -48,7 +48,8 @@ Du kannst den Rand eines Systems auch als Ziel wählen. Dort wartet die Flotte, 
 - Am Rand wird nichts verbraucht, aber auch nicht getankt.
 - Ein Flug dorthin startet nur, wenn die Vorräte auch wieder bis zu einem eigenen Planeten reichen.
 - Zurück kommst du immer, auch mit leerem Tank: mit *Zum nächsten eigenen Planeten* im Web oder *Abort Flight* in der Konsole.
-- Auflösen kannst du die Flotte dort nicht, nur auf einem deiner Planeten.- Ohne [[Hyperraum Antrieb]] erreichst du nur den Rand deines eigenen Systems.
+- Auflösen kannst du die Flotte dort nicht, nur auf einem deiner Planeten.
+- Ohne [[Hyperraum Antrieb]] erreichst du nur den Rand deines eigenen Systems.
 
 ## Reichweite
 

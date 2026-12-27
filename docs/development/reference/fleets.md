@@ -86,7 +86,7 @@ bei Ankunft an einem Stopp oder bei jedem Aufruf des wartenden Zustands. `endRou
 
 Ein Schiff ohne Flotte fliegt nie wieder: Eine neue Flotte braucht einen eigenen Planeten. Deshalb gehen die Wege, die Schiffe aus
 einer Flotte lösen oder Vorrat abladen, nur dort, wo das Schiff wieder losfliegen kann. `Fleet::isAtOwnPlanet()` ist die eine Regel
-dafür: Flotte DOCKED und ihr `originPlanet` gehört dem Spieler. Ein eigener Befehl zum Herausnehmen einzelner Schiffe gibt es nicht.
+dafür: Flotte DOCKED und ihr `originPlanet` gehört dem Spieler. Einen eigenen Befehl zum Herausnehmen einzelner Schiffe gibt es nicht.
 
 | Weg | Auf eigenem Planeten | Auf fremdem oder freiem Planeten, am Rand |
 |-----|----------------------|-------------------------------------------|
@@ -230,11 +230,10 @@ Treibstoff-Multiplier ×5 (T-066), Nebel-Detection-Hook (T-074).
 
 ## Files
 
-- `src/Fleet/Model/Fleet.php` (Entity, ManyToMany Ships via Ship.fleet_id, Planet oder Rand als Start/Ziel/Endziel, arrivedAt, status, consumptionPermille)
+- `src/Fleet/Model/Fleet.php` (Entity, ManyToMany Ships via Ship.fleet_id, Planet oder Rand als Start/Ziel/Endziel, arrivedAt, status, consumptionPermille, `isAtOwnPlanet()` T-335)
 - `src/Fleet/ValueObject/{FlightSegment,FlightSegmentKind}.php` (T-333)
 - `src/SolarSystem/Service/PlanetOrbitService.php` (Umlaufbahnen, T-333)
 - `src/Fleet/Exception/FleetAtRimException.php`, `FleetNotAtOwnPlanetException.php` (T-335)
-- `src/Fleet/Model/Fleet.php` (`isAtOwnPlanet()`, T-335)
 - `src/Fleet/ValueObject/{FleetId,FleetStatus}.php`
 - `src/Fleet/Command/{CreateFleet,MoveFleet,DisbandFleet}Command.php` + Handler
 - `src/Fleet/Service/FlightPlanner.php` (Abschnitte, Flugdauer und Verbrauch mit Antrieb und Wormhole, Sprungkette, Weg zum nächsten eigenen Planeten)
