@@ -70,7 +70,7 @@ Wie in SalvageCommandTest.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -90,3 +90,4 @@ Wie in SalvageCommandTest.
 - 2026-12-27 18:02 · In Progress → In QA
 - 2026-12-27 18:06 · REJECTED by qa (1/2) · Wartende Flotte mit Berger: jeder Abflugversuch rechnet ab und zieht Tankvorrat, obwohl der Abflug scheitert
 - 2026-12-27 18:06 · In QA → In Progress · rework loop 1/2
+- 2026-12-27 18:11 · In Progress → In QA
