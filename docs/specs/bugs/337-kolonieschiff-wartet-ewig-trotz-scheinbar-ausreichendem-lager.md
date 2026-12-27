@@ -81,6 +81,11 @@ Wüstenkolonie-Ziel und Heimat mit einem Wasserlager
 - 2026-12-27 · dev · aha · Kann dieser Planet so viel je halten: neue Pruefungen gehoeren in StorageRoomService::tooSmall.
 - 2026-12-27 · dev · gap · Ticket sagt Lagerhaus/Lagergrenze, im Code Depot und volle Kapazitaet; Prozentgrenze des Spielers bleibt ohne Hinweis.
 - 2026-12-27 · dev · fit · right: Alle Wartepfade finden brauchte Urteil
+- 2026-12-27 · tester · aha · docker compose run -v <Mutante>:/var/www/html/src/...:ro prueft, ob ein Test fehlschlagen kann, ohne den Worktree anzufassen.
+- 2026-12-27 · tester · pitfall · Stopp erzwingen: Stopp 1002, freies Sprungsystem 1004, Ziel 1005; 4 Abschnitte passen je nach Bahn in den 192er Tank.
+- 2026-12-27 · doc · pitfall · Tabellenzeilen in ships.md einzeln editieren und mit git diff -U0 pruefen; md_lint meldet verschmolzene Zeilen.
+- 2026-12-27 · tester · fit · right: Fixtures brauchten Rechnung
+- 2026-12-27 · doc · fit · right: Wartepfad falsch gelesen, korrigiert
 
 ## Progress Log
 

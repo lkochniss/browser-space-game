@@ -421,7 +421,7 @@ Vorrat: Wasser, Nahrung und Sauerstoff für alle Flüge (je so viel), aus Tanks 
 1. **Heimat ohne Ausweg im Web** (hoch). Mit HQ Stufe 3 und 24 von 24 belegten Plätzen, ohne Depot und Werft, geht außer Bauabbrüchen (Rückerstattung auch über die Grenze) nichts mehr: HQ Stufe 4 kostet
    1600 Eisenerz und 800 Kohle, die Grenzen lagen bei 1001 und 508. Gegenprobe über 4000 Ticks: unverändert. Abriss und Lagergrenzen gibt es
    nur in der Konsole, dort hilft ein Abriss. Ohne Werft gibt es im Web nie ein Kolonieschiff.
-2. **Kolonieschiff wartet ewig auf Wasser, das Lager scheint zu reichen** (hoch). Eine Wüstenwelt im Heimatsystem braucht 3075 Wasser, das Lager
+2. **Kolonieschiff wartet ewig auf Wasser, das Lager scheint zu reichen** (hoch, erledigt mit 337: die Grenze gilt minus Verbrauch eines Ticks, die Meldung nennt das Depot). Eine Wüstenwelt im Heimatsystem braucht 3075 Wasser, das Lager
    mit einem Depot fasst 3100. Nach jedem Tick trinken die Einwohner aber 38, höchstens liegen 3062 da. Der Hinweis auf das Depot fehlt, weil
    3075 unter 3100 liegt. Ein Entwurf des Skripts hing so in 2 von 8 Galaxien über 1200 Ticks. Ausweg: noch ein Depot.
 3. **Volle Kolonien sammeln nichts mehr an** (mittel). Zwei Aufbereiter der Stufe 1 liefern 20 Wasser, 200 Einwohner einer erdähnlichen Kolonie

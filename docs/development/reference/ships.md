@@ -343,9 +343,13 @@ zählt nicht:
 - **Vorräte** (T-227, T-320): Wasser und Nahrung für 192 Ticks (2 Tage). Je Rohstoff
   `ceil(Bevölkerungslimit des Ziels × 0.1 × Verbrauchsfaktor des Planetentyps) × 192`, bei Limit 100 also
   Wasser 960 bis 3072, Nahrung 1920 bis 3072. Der Abflugplanet zahlt alles, auch den zweiten Tag
-- **Lager zu klein** (T-320): Liegt die nötige Menge über dem ganzen Lager ihrer Art am Abflugplaneten
-  (`Planet::getStorageCapacityQuantity()`, ohne die Grenze des Spielers), lehnt die Aktion ab. Die Ablehnung trägt
-  dann `StorageTooSmall` je Rohstoff (Ziel, Bedarf, Fassungsvermögen). Mehr sammeln hilft nicht, es braucht ein Depot (Ausnahme: nach einem Abbruch liegen Vorräte noch an Bord). Das gilt
+- **Lager zu klein** (T-320, T-337): Die nötige Menge muss zugleich im Lager ihrer Art am Abflugplaneten liegen können.
+  Das Lager ist die volle Kapazität (`Planet::getStorageCapacityQuantity()`, ohne die Grenze des Spielers), abzüglich des
+  Verbrauchs eines Ticks: Die Bevölkerung trinkt und isst nach der Produktion (`PopulationConsumptionConfig::getDemandPerTick()`
+  bei der aktuellen Einwohnerzahl). Gilt `Lager - Verbrauch < Bedarf`, lehnt die Aktion ab. Die Regel steckt in
+  `StorageRoomService::tooSmall()` und gilt für Siedler, Tank und Zwischenstopp gleich. Die Ablehnung trägt
+  dann `StorageTooSmall` je Rohstoff (Ziel, Bedarf, Fassungsvermögen, Verbrauch). Hat die Menge nur wegen des Verbrauchs
+  nicht Platz, nennt der Web-Text den Verbrauch je Tick (`isDueToConsumption()`). Mehr sammeln hilft nicht, es braucht ein Depot (Ausnahme: nach einem Abbruch liegen Vorräte noch an Bord). Das gilt
   auch für nahe Ziele, weil der Tank aus demselben Bestand kommt: Ein Flug über 2 Schritte (höchstens 104
   von der Heimat, 115 zwischen innersten Bahnen) zu einer Kolonie mit 1920 Vorräten passt ins Grundlager von 2100 (T-333). Wüsten, Ödland und
   Vulkanwelten brauchen ein Depot. Web und Konsole zeigen den Text aus `RefusalText`
@@ -395,13 +399,13 @@ Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorr
 | `ShipCargoOverflowException` | Ship-Volume-Cap überschritten (T-178) |
 | `InsufficientCargoException` | Entladen: Rohstoff oder Bevölkerung an Bord reicht nicht (`UnloadCargoCommandService`) |
 | `PlanetStorageFullException` | Entladen im Web: Menge passt nicht ins Lager des Planeten, wird vorab abgelehnt (T-327, `UnloadStorageCheck::assertFits()`) |
-| `InsufficientColonyProvisionsException` | Kolonisation: Abflugplanet hat zu wenig Wasser, Nahrung oder Baumaterial (T-227); `tooSmall` nennt Rohstoffe, die das Lager gar nicht fasst (T-320, `StorageTooSmall`) |
+| `InsufficientColonyProvisionsException` | Kolonisation: Abflugplanet hat zu wenig Wasser, Nahrung oder Baumaterial (T-227); `tooSmall` nennt Rohstoffe, die das Lager nach Verbrauch nicht zugleich fasst (T-320, T-337, `StorageTooSmall`) |
 | `RouteUnavailableException` | Gewählte Route (T-332) beim Start nicht mehr möglich, z. B. ein Stopp gehört nicht mehr dem Spieler oder hat keinen Vorrat für ein Kolonieschiff. Nichts ändert sich, der Spieler wählt neu |
-| `StopoverSuppliesMissingException` | Kolonieschiff-Start: an einem Stopp der schnellsten Route fehlt Tank oder Bestand, und keine andere versorgte Route existiert (T-317) |
+| `StopoverSuppliesMissingException` | Kolonieschiff-Start: an einem Stopp der schnellsten Route fehlt Tank oder Bestand, und keine andere versorgte Route existiert (T-317). `tooSmall` (T-337) nennt Rohstoffe, die der Stopp nach Verbrauch nicht zugleich fasst; die Meldung nennt dann das Depot |
 | `ColonyFlightAlreadyUnderwayException` | Ein eigenes Kolonieschiff fliegt schon zu diesem Planeten (T-294) |
 | `NoColonyFlightException` | Abbruch ohne eigenen Kolonieflug auf dem Hinweg (T-294) |
 | `FlightOutOfRangeException` | Flug braucht mehr, als der Tank eines Schiffs fasst (T-287) |
-| `InsufficientShipSuppliesException` | Tank, Bestand des eigenen Planeten und Fracht der Transporter decken Flug oder Bergung nicht (T-287, T-328) |
+| `InsufficientShipSuppliesException` | Tank, Bestand des eigenen Planeten und Fracht der Transporter decken Flug oder Bergung nicht (T-287, T-328). `tooSmall` (T-337) nennt Rohstoffe, die das Lager des Liegeplatzes nach Verbrauch nicht zugleich fasst |
 | `InvalidFleetCompositionException` | Kolonisation: Begleiter unbrauchbar (unbekannt, kein Transporter `NOT_A_TRANSPORT`, im Bau, nicht angedockt, fremd, anderer Planet; T-328) |
 | `ShipAlreadyBoundException` | Kolonisation: Kolonieschiff oder Begleiter ist in einer Handelsroute |
 | `ShipNotFoundException` / `ShipNotReadyException` / `ShipNotDockedException` | Ship-State |
@@ -430,7 +434,8 @@ Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorr
 - `src/Fleet/Service/DriveService.php` (T-295 Antriebe eines Spielers)
 - `src/Ship/Repository/{ShipRepository,SalvagingShipRepository}.php`
 - `src/Ship/Exception/*.php`
-- `src/Planet/ValueObject/StorageTooSmall.php` (T-320, Kolonisation: Menge größer als das Lager der Art)
+- `src/Planet/Service/StorageRoomService.php` (T-337: `tooSmall()` je Rohstoff, Lager minus Verbrauch eines Ticks gegen Bedarf; von Kolonisation, Tank und Zwischenstopp gerufen)
+- `src/Planet/ValueObject/StorageTooSmall.php` (T-320, T-337: Menge, die im Lager der Art nie zugleich liegt; `describe()` liefert den englischen Zusatz der Exception-Meldungen, `isDueToConsumption()`. Der deutsche Web-Text steht in `src/GameState/Service/RefusalText.php`, `tooSmall()` dort)
 
 ## Cross-Domain
 

@@ -129,7 +129,7 @@ schnellsten Route zusammen nicht, wird eine andere gesucht, auf der sie reicht. 
 - An jedem Zwischenstopp wird die Route ab dort neu gesucht. Verlorene und neue Planeten und neue Antriebe zählen sofort
 - Fehlt Tank, Bestand und Fracht für die nächste Etappe, wartet die Flotte am Stopp (`DOCKED`, `routeDestination` gesetzt). Bei jedem Aufruf
   von `FleetArrivalService` wird erneut geprüft, sobald der Vorrat da ist, fliegt sie ohne weitere Aktion los
-- Die Wartegründe (`waitingReason()`) nennt die Konsole, z. B. welcher Rohstoff fehlt
+- Die Wartegründe (`waitingReason()`) nennt die Konsole, z. B. welcher Rohstoff fehlt. Ist das Lager eines eigenen Stopps nach Verbrauch zu klein, nennt der Grund auch dort das Depot (T-337)
 
 **Verlorener Stopp:** Ist der Planet nicht mehr eigen und reichen Tank und Fracht nicht weiter, fliegt die Flotte zum nächsten eigenen Planeten
 (`FlightPlanner::nearestOwnPlanet()`) und bleibt dort, auch mit leerem Tank. Der Halt hat das Spiel gewählt (`retreat()`).
@@ -220,11 +220,14 @@ Gerechnet wird für die ganze Flotte aus Kolonieschiff und Begleitern (T-328). D
 |------|----------|
 | Schnellste Route hat mit Stopps und Fracht immer genug | Diese Route |
 | Sonst: schnellste Route, bei der es immer reicht | Diese Route, auch wenn sie langsamer ist |
-| Beim Start keine versorgte Route | `StopoverSuppliesMissingException` (Planet, fehlende Rohstoffe). Nichts ändert sich |
+| Beim Start keine versorgte Route | `StopoverSuppliesMissingException` (Planet, fehlende Rohstoffe). Nichts ändert sich. Passt der Rohstoff nach Verbrauch nicht ins Lager des Stopps, nennt die Meldung das Depot (`tooSmall`, T-337) |
 | Ein Stopp wird während des Flugs leer, Schiff steht dort | Andere versorgte Route. Gibt es keine, fliegt das Schiff auf der schnellsten Route weiter, soweit der Tank reicht, und wartet am Stopp ohne Vorrat; reichen Tank und Fracht nicht einmal für die nächste Etappe, wartet es dort wie eine normale Flotte |
 
 - Bestand zählt so: Vorrat am Stopp zum Zeitpunkt des Starts (bzw. des Weiterflugs) plus Tankinhalt und Fracht, die die Flotte
   von Etappe zu Etappe behält. Spätere Produktion zählt nicht
+- Der Verbrauch der Bevölkerung am Stopp (T-337) geht in die Wahl der Route nicht ein. Er wirkt nur in der Meldung: Der Stopp
+  gilt als zu klein, wenn seine Lagerart nach einem Tick Verbrauch den Bedarf nicht mehr zugleich fasst (`StorageRoomService::tooSmall()`).
+  Die Route wird dann trotzdem abgelehnt, wie bei jedem fehlenden Vorrat
 - Jeder Stopp kommt auf einer Route höchstens einmal vor. Die Suche vergleicht Dauer, Tankinhalt und besuchte Stopps
 - Normale Flotten sind unverändert: Start über `route()`, Warten am Stopp wie oben
 

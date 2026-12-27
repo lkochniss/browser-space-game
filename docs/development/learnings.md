@@ -367,3 +367,8 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 337 | opus | dev | aha | fleet | Kann dieser Planet so viel je halten: neue Pruefungen gehoeren in StorageRoomService::tooSmall. |
 | 2026-12-27 | 337 | opus | dev | gap | fleet | Ticket sagt Lagerhaus/Lagergrenze, im Code Depot und volle Kapazitaet; Prozentgrenze des Spielers bleibt ohne Hinweis. |
 | 2026-12-27 | 337 | opus | dev | fit | fleet | right: Alle Wartepfade finden brauchte Urteil |
+| 2026-12-27 | 337 | opus | tester | aha | fleet | docker compose run -v <Mutante>:/var/www/html/src/...:ro prueft, ob ein Test fehlschlagen kann, ohne den Worktree anzufassen. |
+| 2026-12-27 | 337 | opus | tester | pitfall | fleet | Stopp erzwingen: Stopp 1002, freies Sprungsystem 1004, Ziel 1005; 4 Abschnitte passen je nach Bahn in den 192er Tank. |
+| 2026-12-27 | 337 | opus | doc | pitfall | fleet | Tabellenzeilen in ships.md einzeln editieren und mit git diff -U0 pruefen; md_lint meldet verschmolzene Zeilen. |
+| 2026-12-27 | 337 | opus | tester | fit | fleet | right: Fixtures brauchten Rechnung |
+| 2026-12-27 | 337 | opus | doc | fit | fleet | right: Wartepfad falsch gelesen, korrigiert |
