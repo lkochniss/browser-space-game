@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Building\Command\BuildBuildingCommand;
 use App\Building\Command\CancelBuildCommand;
+use App\Building\Command\DemolishBuildingCommand;
 use App\Building\Command\UpgradeBuildingCommand;
 use App\Building\Exception\InsufficientResourcesException;
 use App\Building\Service\BuildingCostConfig;
@@ -20,8 +21,10 @@ use App\Common\Service\DiscardChanges;
 use App\Demo\Service\DemoSession;
 use App\GameState\Service\BuildOptionService;
 use App\GameState\Service\RefusalText;
+use App\Planet\Command\SetStorageLimitCommand;
 use App\Planet\Model\Planet;
 use App\Resource\Service\StockLedger;
+use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StorageKind;
 use DomainException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -34,10 +37,10 @@ use Symfony\Component\Routing\Requirement\Requirement;
 use Throwable;
 
 /**
- * T-200: Bauen, Ausbauen und Abbrechen im Web, mit denselben Commands wie die Konsole.
+ * T-200: Bauen, Ausbauen und Abbrechen im Web (ab T-336 auch Abreißen und Lagergrenzen), mit denselben Commands wie die Konsole.
  * Jede Aktion prüft CSRF-Token und Besitz des Planeten und leitet auf die Statusseite zurück.
  */
-#[Route('/planets/{planetId}/buildings', requirements: ['planetId' => Requirement::UUID], methods: ['POST'])]
+#[Route('/planets/{planetId}', requirements: ['planetId' => Requirement::UUID], methods: ['POST'])]
 final class BuildingController extends AbstractController
 {
     public function __construct(
@@ -53,7 +56,7 @@ final class BuildingController extends AbstractController
     ) {
     }
 
-    #[Route('', name: 'building_build')]
+    #[Route('/buildings', name: 'building_build')]
     public function build(Request $request, string $planetId): Response
     {
         $planet = $this->ownPlanet($request, $planetId);
@@ -68,7 +71,7 @@ final class BuildingController extends AbstractController
         );
     }
 
-    #[Route('/{buildingId}/upgrade', name: 'building_upgrade', requirements: ['buildingId' => Requirement::UUID])]
+    #[Route('/buildings/{buildingId}/upgrade', name: 'building_upgrade', requirements: ['buildingId' => Requirement::UUID])]
     public function upgrade(Request $request, string $planetId, string $buildingId): Response
     {
         $planet = $this->ownPlanet($request, $planetId);
@@ -89,7 +92,7 @@ final class BuildingController extends AbstractController
         );
     }
 
-    #[Route('/{buildingId}/cancel', name: 'building_cancel', requirements: ['buildingId' => Requirement::UUID])]
+    #[Route('/buildings/{buildingId}/cancel', name: 'building_cancel', requirements: ['buildingId' => Requirement::UUID])]
     public function cancel(Request $request, string $planetId, string $buildingId): Response
     {
         $planet = $this->ownPlanet($request, $planetId);
@@ -98,6 +101,35 @@ final class BuildingController extends AbstractController
             $planet,
             new CancelBuildCommand($planet->getId(), new BuildingId($buildingId)),
             'Auftrag abgebrochen: 50 % der Rohstoffe und die Bevölkerung sind zurück.',
+        );
+    }
+
+    #[Route('/buildings/{buildingId}/demolish', name: 'building_demolish', requirements: ['buildingId' => Requirement::UUID])]
+    public function demolish(Request $request, string $planetId, string $buildingId): Response
+    {
+        $planet = $this->ownPlanet($request, $planetId);
+
+        return $this->run(
+            $planet,
+            new DemolishBuildingCommand($planet->getId(), new BuildingId($buildingId)),
+            'Abriss gestartet. Die Rückgabe folgt, wenn er fertig ist.',
+        );
+    }
+
+    #[Route('/storage-limits', name: 'storage_limit_set')]
+    public function setStorageLimit(Request $request, string $planetId): Response
+    {
+        $planet = $this->ownPlanet($request, $planetId);
+        $resource = ResourceType::tryFrom($request->request->getString('resource'))
+            ?? throw new BadRequestHttpException('Unbekannter Rohstoff.');
+        $value = $request->request->getString('percent');
+        // Alles außer einer Zahl lehnt die Spielaktion als außerhalb von 0 bis 100 ab.
+        $percent = preg_match('/^\d{1,3}$/', $value) === 1 ? (int) $value : -1;
+
+        return $this->run(
+            $planet,
+            new SetStorageLimitCommand($planet->getPlayer()->getId(), $planet->getId(), $resource, $percent),
+            sprintf('Lagergrenze gesetzt: %s %d %%.', $resource->getLabel(), $percent),
         );
     }
 

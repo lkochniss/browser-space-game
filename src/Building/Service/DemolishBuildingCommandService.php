@@ -20,6 +20,7 @@ use App\Planet\ValueObject\PlanetId;
 use App\Tick\Service\ConstructionCompletionService;
 use DateInterval;
 use DateTimeImmutable;
+use DomainException;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -58,35 +59,55 @@ readonly class DemolishBuildingCommandService
 
         $type = $building->getType();
         $now = $this->clock->now();
-        if ($building->isBeingDemolished()) {
-            throw new BuildingBeingDemolishedException($type, $buildingId);
-        }
-        if (!$building->isReady($now)) {
-            throw new BuildingUnderConstructionException($type, $buildingId);
-        }
-        $onlyOneOfItsKind = in_array($type, self::KEEP_ONE, true) && !$this->hasOtherWorking($planet, $building, $now);
-        if ($type === BuildingType::HQ || $onlyOneOfItsKind) {
-            throw new BuildingNotDemolishableException($type);
+        $blocker = $this->findBlocker($planet, $building);
+        if ($blocker !== null) {
+            throw $blocker;
         }
 
-        $active = $planet->countActiveBuildJobs($now);
-        $queueCap = $this->queueCapCalculator->compute($planet, $planet->getPlayer(), $now);
-        if ($active >= $queueCap) {
-            throw new BuildQueueFullException($active, $queueCap);
-        }
-
-        $speedMulti = $planet->getEffectiveConstructionSpeedMultiplier($type)
-            * $this->constructionSpeedResearch->getMultiplier($planet->getPlayer())
-            * $planet->getConstructionYardSpeedMultiplier($now);
-        $buildDuration = $this->durationConfig->getDurationSeconds($type, $building->getLevel() - 1) / $speedMulti;
-        $duration = (int) max(1, round($buildDuration / 2));
-
+        $duration = $this->getDurationSeconds($planet, $building, $now);
         $building->startDemolition($now->add(new DateInterval(sprintf('PT%dS', $duration))));
         $planet->recalculatePopulationCap($now);
 
         $this->em->flush();
 
         return $building;
+    }
+
+    /** T-336: Warum der Abriss gerade nicht geht, `null` wenn er geht. Ändert nichts; auch die Web-Seite fragt das. */
+    public function findBlocker(Planet $planet, Building $building): ?DomainException
+    {
+        $type = $building->getType();
+        $buildingId = $building->getId();
+        $now = $this->clock->now();
+        if ($building->isBeingDemolished()) {
+            return new BuildingBeingDemolishedException($type, $buildingId);
+        }
+        if (!$building->isReady($now)) {
+            return new BuildingUnderConstructionException($type, $buildingId);
+        }
+        $onlyOneOfItsKind = in_array($type, self::KEEP_ONE, true) && !$this->hasOtherWorking($planet, $building, $now);
+        if ($type === BuildingType::HQ || $onlyOneOfItsKind) {
+            return new BuildingNotDemolishableException($type);
+        }
+
+        $active = $planet->countActiveBuildJobs($now);
+        $queueCap = $this->queueCapCalculator->compute($planet, $planet->getPlayer(), $now);
+        if ($active >= $queueCap) {
+            return new BuildQueueFullException($active, $queueCap);
+        }
+
+        return null;
+    }
+
+    public function getDurationSeconds(Planet $planet, Building $building, DateTimeImmutable $now): int
+    {
+        $type = $building->getType();
+        $speedMulti = $planet->getEffectiveConstructionSpeedMultiplier($type)
+            * $this->constructionSpeedResearch->getMultiplier($planet->getPlayer())
+            * $planet->getConstructionYardSpeedMultiplier($now);
+        $buildDuration = $this->durationConfig->getDurationSeconds($type, $building->getLevel() - 1) / $speedMulti;
+
+        return (int) max(1, round($buildDuration / 2));
     }
 
     /** Ein Gebäude im Neubau oder Abriss zählt nicht: der Neubau ließe sich noch abbrechen. */

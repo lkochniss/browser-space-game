@@ -106,10 +106,14 @@ readonly class RefusalText
                 ? sprintf('%s: Wähle eine Lagerart, die vergrößert wird.', $e->type->getLabel())
                 : sprintf('%s hat keine wählbare Lagerart.', $e->type->getLabel()),
             $e instanceof Building\BuildingUnderConstructionException => sprintf(
-                '%s ist noch im Bau. Der Ausbau geht erst, wenn der laufende Bau fertig ist.',
+                '%s ist noch im Bau. Ausbau und Abriss gehen erst, wenn der laufende Bau fertig ist.',
                 $e->type->getLabel(),
             ),
             $e instanceof Building\BuildingBeingDemolishedException => sprintf('%s wird gerade abgerissen.', $e->type->getLabel()),
+            $e instanceof Building\BuildingNotDemolishableException => match ($e->type) {
+                BuildingType::HQ => sprintf('%s lässt sich nicht abreißen.', $e->type->getLabel()),
+                default => sprintf('%s lässt sich nicht abreißen: Ein Planet braucht mindestens ein wirkendes Gebäude dieser Art.', $e->type->getLabel()),
+            },
             $e instanceof Building\BuildingNotInProgressException => 'Das Gebäude ist schon fertig. Abbrechen geht nur, solange ein Bau oder Ausbau läuft.',
             $e instanceof Building\BuildingNotFoundException => 'Dieses Gebäude gibt es auf dem Planeten nicht.',
             default => null,
@@ -282,6 +286,7 @@ readonly class RefusalText
             $e instanceof Planet\PlanetAlreadyClaimedException => sprintf('Der Planet %s gehört schon einem Spieler.', $this->planet($e->planetId)),
             $e instanceof Planet\ColonyFlightAlreadyUnderwayException => 'Zu diesem Planeten ist schon ein Kolonieschiff von dir unterwegs.',
             $e instanceof Planet\NoColonyFlightException => 'Diese Flotte ist nicht unterwegs, um eine Kolonie zu gründen.',
+            $e instanceof Planet\InvalidStorageLimitException => 'Eine Lagergrenze liegt zwischen 0 und 100 %.',
             $e instanceof Planet\ColonyShipNotDockedException => sprintf(
                 '%s liegt auf keinem deiner Planeten. Nur dort lädt es die Vorräte für eine Kolonie.',
                 $this->shipName($e->shipId),

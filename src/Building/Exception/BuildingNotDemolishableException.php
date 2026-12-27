@@ -10,7 +10,7 @@ use DomainException;
 /** T-261: Das HQ, der letzte wirkende HUB und die letzte wirkende Eisenmine bleiben stehen. */
 final class BuildingNotDemolishableException extends DomainException
 {
-    public function __construct(BuildingType $type)
+    public function __construct(public readonly BuildingType $type)
     {
         $reason = match ($type) {
             BuildingType::HUB => ', es ist der letzte HUB',

@@ -1,0 +1,19 @@
+{# T-336: Rückfrage zum Abriss: Rückgabe, Folgen, Dauer und Bestätigung. #}
+<div class="space-y-1 text-sm">
+    <p class="text-muted" data-refund>
+        Rückgabe:
+        {% for item in option.refund %}{{ item.amount }} {{ item.resource.label }}, {% endfor %}{{ option.population }} Bevölkerung.
+        Dauer: <span data-duration>{{ option.durationLabel }}</span>
+    </p>
+    <p class="text-muted">Das Gebäude wirkt ab sofort nicht mehr. Was nicht ins Lager passt, verfällt. Der Abriss lässt sich nicht abbrechen.</p>
+    {% for lost in option.lostStorage %}
+        <p class="text-warning" data-lost-storage>{{ lost.kind.label }} verliert {{ lost.volume }} m³.</p>
+    {% endfor %}
+    {% if option.blocker is not null %}
+        <p class="text-warning" data-blocker>Gesperrt: {{ option.blocker }}</p>
+    {% endif %}
+    <form method="post" action="{{ action }}">
+        <input type="hidden" name="_token" value="{{ csrfToken }}">
+        <button type="submit" class="btn" {{ option.blocker is not null ? 'disabled' }}>{{ name }} wirklich abreißen</button>
+    </form>
+</div>

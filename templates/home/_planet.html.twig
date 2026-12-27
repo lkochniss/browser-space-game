@@ -69,6 +69,25 @@
         </table>
     </div>
 
+    <details id="limits-{{ planet.id }}" data-limits>
+        <summary class="cursor-pointer font-semibold">Lagergrenzen ändern</summary>
+        <p class="text-sm text-muted">Bis zu welchem Anteil seiner Lagerart ein Rohstoff produziert wird.</p>
+        <form method="post" action="{{ path('storage_limit_set', {planetId: planet.id}) }}" class="mt-2 flex flex-wrap items-end gap-2 text-sm">
+            <input type="hidden" name="_token" value="{{ csrfToken }}">
+            <label class="max-w-full">Rohstoff
+                <select class="field max-w-full" name="resource">
+                    {% for limit in planet.storageLimits %}
+                        <option value="{{ limit.resource.value }}">{{ limit.resource.label }}: {{ limit.percent }} % ({{ limit.limit }})</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Prozent
+                <input class="field w-24" type="number" name="percent" min="0" max="100" step="1" required>
+            </label>
+            <button type="submit" class="btn">Grenze setzen</button>
+        </form>
+    </details>
+
     <div class="overflow-x-auto">
         <table>
             <caption class="text-left font-semibold">Lager</caption>
@@ -147,6 +166,17 @@
                                     <input type="hidden" name="_token" value="{{ csrfToken }}">
                                     <button type="submit" class="btn">Abbrechen</button>
                                 </form>
+                            {% endif %}
+                            {% if options.demolitions[building.id] is defined %}
+                                <details id="demolish-{{ building.id }}" data-demolish>
+                                    <summary class="cursor-pointer text-accent">Abreißen</summary>
+                                    {% include 'home/_demolish_option.html.twig' with {
+                                        option: options.demolitions[building.id],
+                                        action: path('building_demolish', {planetId: planet.id, buildingId: building.id}),
+                                        name: building.type.label,
+                                        csrfToken: csrfToken,
+                                    } only %}
+                                </details>
                             {% endif %}
                         </td>
                     </tr>
