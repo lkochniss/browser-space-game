@@ -45,10 +45,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt.
-- [ ] Stoppen 10 Minuten nach dem letzten Tick bringt den Ertrag dieser 10 Minuten und verbraucht den passenden Vorrat (Test).
-- [ ] Mehrfaches Starten und Stoppen in kurzer Folge bringt nie mehr als durchgehendes Bergen und verbraucht nie weniger Vorrat (Test).
-- [ ] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
+- [x] Zuerst ein Test, der ohne die Änderung fehlschlägt.
+- [x] Stoppen 10 Minuten nach dem letzten Tick bringt den Ertrag dieser 10 Minuten und verbraucht den passenden Vorrat (Test).
+- [x] Mehrfaches Starten und Stoppen in kurzer Folge bringt nie mehr als durchgehendes Bergen und verbraucht nie weniger Vorrat (Test).
+- [x] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
 
 ## Manual Verification
 
@@ -72,7 +72,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -81,6 +81,8 @@ None
 - 2026-12-27 · dev · fit · right: Ticks und Sperre
 - 2026-12-27 · tester · pitfall · Andere Servicedatei in den Testcontainer mounten hinterlaesst veralteten var/cache/test: zwischen den Laeufen loeschen.
 - 2026-12-27 · tester · fit · right: Tick-Replay und Tankreserve
+- 2026-12-27 · qa · gap · Sperre/refresh-Pfad hat keinen Test: parallelen Tick per DBAL-Schreiben an ships am EntityManager vorbei simulieren (AC in 342).
+- 2026-12-27 · qa · fit · right: Doppelbuchung geprueft
 
 ## Progress Log
 
@@ -89,3 +91,5 @@ None
 - 2026-12-27 16:55 · base a6dcc61, branch wip/281
 - 2026-12-27 16:55 · Ready → In Progress · delivery started
 - 2026-12-27 17:01 · In Progress → In QA
+- 2026-12-27 17:04 · In QA → In Acceptance · QA pass: 1980 PHP, 42 JS
+- 2026-12-27 17:04 · In Acceptance → Done

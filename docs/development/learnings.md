@@ -410,3 +410,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 281 | sonnet | dev | fit | - | right: Ticks und Sperre |
 | 2026-12-27 | 281 | sonnet | tester | pitfall | - | Andere Servicedatei in den Testcontainer mounten hinterlaesst veralteten var/cache/test: zwischen den Laeufen loeschen. |
 | 2026-12-27 | 281 | sonnet | tester | fit | - | right: Tick-Replay und Tankreserve |
+| 2026-12-27 | 281 | sonnet | qa | gap | - | Sperre/refresh-Pfad hat keinen Test: parallelen Tick per DBAL-Schreiben an ships am EntityManager vorbei simulieren (AC in 342). |
+| 2026-12-27 | 281 | sonnet | qa | fit | - | right: Doppelbuchung geprueft |

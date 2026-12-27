@@ -16,42 +16,48 @@ description: "Wie 281, aber beim Abflug mit MoveFleet und bei erneutem StartSalv
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Wie 281: Abflug (MoveFleet) und erneuter `StartSalvage` verwerfen den Bergungsertrag seit dem letzten Tick.
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+1. Bergung starten, 10 Minuten warten.
+2. Flotte abfliegen lassen oder Bergung erneut starten.
+3. Der Ertrag der 10 Minuten fehlt.
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Erwartet: Der Ertrag bis jetzt wird gutgeschrieben. Tatsächlich: Er verfällt.
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+Nur Stopp ruft `settle()`.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### 2026-12-27 · Wie Stopp
+Beide Wege rechnen vorher ab; erneuter Start auf dasselbe Ziel ändert nichts (PO).
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Zuerst Tests, die ohne die Änderung fehlschlagen.
+- [ ] Abflug 10 Minuten nach Start schreibt den Ertrag gut und verbraucht den Vorrat wie ein Stopp (Test).
+- [ ] Erneuter Start auf dasselbe Ziel ändert nichts, auf ein anderes rechnet er vorher ab (Test).
+- [ ] Ein Test simuliert einen parallelen Tick beim Stopp und beweist, dass nichts doppelt gebucht wird (schlägt ohne refresh fehl).
+- [ ] Volle Suite grün; Referenz und Wiki beschreiben den Stand.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Verteilung auf gemeinsamen Feldern | Mehrspieler, später |
 
 ## Affected Tests
 
@@ -60,8 +66,13 @@ description: "Wie 281, aber beim Abflug mit MoveFleet und bei erneutem StartSalv
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Wie in SalvageCommandTest.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-27 16:58 · created as Draft
+- 2026-12-27 17:04 · Draft → Ready · clear bug, same class as 281
