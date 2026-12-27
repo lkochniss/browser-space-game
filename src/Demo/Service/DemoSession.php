@@ -94,6 +94,11 @@ readonly class DemoSession
         'resettlement_wait_ticks' => 'INTEGER',
     ];
 
+    /** T-312: Spalten von `trade_routes`, die Spielständen von vorher fehlen dürfen, samt Vorgabe. */
+    private const ADDED_TRADE_ROUTE_COLUMNS = [
+        'resend_fleet' => 'BOOLEAN NOT NULL DEFAULT 0',
+    ];
+
     public function __construct(
         private EntityManagerInterface $em,
         private PlayerRepository $playerRepository,
@@ -155,6 +160,7 @@ readonly class DemoSession
         $this->enlargeSmallTransporters();
         $this->addMissingBuildingColumns();
         $this->addMissingPlanetColumns();
+        $this->addMissingTradeRouteColumns();
         $upgrade = function (): void {
             $this->addMissingNullColumns();
             $this->addMissingHomeSystemPlanets();
@@ -416,6 +422,17 @@ readonly class DemoSession
         }
     }
 
+    /** T-312: Vorhandene Routen beginnen mit der Vorgabe, keine schickt ihre Flotte nach. */
+    private function addMissingTradeRouteColumns(): void
+    {
+        if (!$this->mayChangeSchema()) {
+            return;
+        }
+        foreach ($this->missingColumns('trade_routes', self::ADDED_TRADE_ROUTE_COLUMNS) as $column => $definition) {
+            $this->em->getConnection()->executeStatement(sprintf('ALTER TABLE trade_routes ADD COLUMN %s %s', $column, $definition));
+        }
+    }
+
     private function addMissingNullColumns(): void
     {
         if (!$this->mayChangeSchema()) {
@@ -555,7 +572,7 @@ readonly class DemoSession
 
     /**
      * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
-     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209) und Forschungs-Warteschlange (T-303) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten) und T-333 (Flotten, Planeten).
+     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209) und Forschungs-Warteschlange (T-303) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312 (Handelsrouten) und T-333 (Flotten, Planeten).
      *
      * @throws OutdatedSaveException
      */
@@ -571,6 +588,7 @@ readonly class DemoSession
                 'ships' => [...self::ADDED_SHIP_COLUMNS, ...self::ADDED_NULL_COLUMNS['ships']],
                 'buildings' => self::ADDED_BUILDING_COLUMNS,
                 'planets' => [...self::ADDED_PLANET_COLUMNS, ...self::ADDED_NULL_COLUMNS['planets']],
+                'trade_routes' => self::ADDED_TRADE_ROUTE_COLUMNS,
             ]
             : [];
         $optional = [$this->em->getClassMetadata(WorldClock::class)->getTableName()];
