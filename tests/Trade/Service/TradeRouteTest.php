@@ -420,6 +420,101 @@ final class TradeRouteTest extends IntegrationTestCase
         self::assertSame(TradeRouteStatus::CANCELLED, $route->getStatus());
     }
 
+    /** @return iterable<string, array{?int, int, int}> freier Platz, angekommen, an Bord geblieben */
+    public static function routeRoom(): iterable
+    {
+        yield 'enough room' => [null, 40, 0];
+        yield 'room for 8' => [8, 8, 40];
+        yield 'full' => [0, 0, 50];
+    }
+
+    /** T-331: Auch Routen verlieren 20 %, und was nicht passt, bleibt an Bord. */
+    #[DataProvider('routeRoom')]
+    public function test_a_route_without_a_spaceport_loses_cargo_on_entry_and_keeps_what_does_not_fit(?int $room, int $arrives, int $stays): void
+    {
+        [$player, $source, $target, $ship] = $this->seedTwoPlanetSetup();
+        $target->getBuildings()->clear();
+        $stock = $target->ensureResource(ResourceType::IRON_ORE);
+        if ($room !== null) {
+            $stock->setAmount($target->maxAddableQuantity(ResourceType::IRON_ORE, PHP_INT_MAX, $this->clock->now()) - $room);
+        }
+        $before = $stock->getAmount();
+        $this->em->flush();
+        $this->bus->dispatch(new CreateSingleTripCommand(
+            $player->getId(), $ship->getId(), $source->getId(), $target->getId(), ResourceType::IRON_ORE, 50,
+        ));
+
+        $this->processor->runTick();
+        $this->clock->advanceSeconds(100_000);
+        $this->arrival->resolveArrivedFleets();
+        $this->processor->runTick();
+        $this->processor->runTick();
+
+        self::assertSame($before + $arrives, $target->getResourceAmount(ResourceType::IRON_ORE));
+        self::assertSame($stays, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
+    }
+
+    /** T-331: Die Quelle nimmt keine Barren an: die Route fliegt ohne Rückfracht und läuft weiter. */
+    public function test_return_cargo_the_source_refuses_is_not_loaded(): void
+    {
+        [$player, $source, $target, $ship] = $this->seedTwoPlanetSetup();
+        $source->getBuildings()->clear();
+        $target->addResource(Resource::generateWithAmount(ResourceType::IRON_BAR, 40));
+        $this->em->flush();
+        $route = $this->bus->dispatch(new CreateFixedRouteCommand(
+            $player->getId(), $ship->getId(), $source->getId(), $target->getId(),
+            ResourceType::IRON_ORE, 50, ResourceType::IRON_BAR, 30,
+        ));
+
+        $this->flyLeg();
+        $this->processor->runTick();
+
+        self::assertSame(TradeRouteLeg::GOING_TO_SOURCE, $route->getCurrentLeg());
+        self::assertSame(0, $ship->getCargo()->getTotalUnits());
+        self::assertSame(40, $target->getResourceAmount(ResourceType::IRON_BAR));
+
+        $this->clock->advanceSeconds(100_000);
+        $this->arrival->resolveArrivedFleets();
+        $this->processor->runTick();
+        // Zurück an der Quelle beginnt die nächste Runde: wieder mit Erz zum Ziel.
+        self::assertSame(TradeRouteLeg::GOING_TO_TARGET, $route->getCurrentLeg());
+        self::assertSame(50, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
+    }
+
+    /** T-331: Fehlt der Raumhafen erst beim Rückflug, bleiben die Barren an Bord. */
+    public function test_return_bars_wait_on_board_when_the_source_lost_its_spaceport(): void
+    {
+        [$player, $source, $target, $ship] = $this->seedTwoPlanetSetup();
+        $target->addResource(Resource::generateWithAmount(ResourceType::IRON_BAR, 40));
+        $this->em->flush();
+        $route = $this->bus->dispatch(new CreateFixedRouteCommand(
+            $player->getId(), $ship->getId(), $source->getId(), $target->getId(),
+            ResourceType::IRON_ORE, 50, ResourceType::IRON_BAR, 30,
+        ));
+
+        $this->flyLeg();
+        $this->processor->runTick();
+        self::assertSame(30, $ship->getCargo()->getResource(ResourceType::IRON_BAR));
+        $source->getBuildings()->clear();
+        $this->clock->advanceSeconds(100_000);
+        $this->arrival->resolveArrivedFleets();
+        $this->processor->runTick();
+        $this->processor->runTick();
+
+        self::assertSame(TradeRouteLeg::GOING_TO_SOURCE, $route->getCurrentLeg());
+        self::assertSame(30, $ship->getCargo()->getResource(ResourceType::IRON_BAR));
+        self::assertSame(0, $source->getResourceAmount(ResourceType::IRON_BAR));
+    }
+
+    /** Laden, hinfliegen, als angekommen vormerken. Das Entladen macht der nächste Tick. */
+    private function flyLeg(): void
+    {
+        $this->processor->runTick();
+        $this->clock->advanceSeconds(100_000);
+        $this->arrival->resolveArrivedFleets();
+        $this->processor->runTick();
+    }
+
     private function addWarehouse(Planet $planet, string $finishedIn): void
     {
         $warehouse = Building::createNewBuilding(BuildingType::DEPOT);

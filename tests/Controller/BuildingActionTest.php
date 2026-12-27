@@ -110,6 +110,62 @@ final class BuildingActionTest extends WebTestCase
         self::assertSame($before, $this->snapshot());
     }
 
+    /** T-331 */
+    public function test_a_colony_builds_a_spaceport_for_the_exact_cost_and_refuses_a_second(): void
+    {
+        $token = $this->token();
+        $colony = \App\Planet\Model\Planet::generatePlanet(PlanetId::generate());
+        $this->planet()->getSolarSystem()->addPlanet($colony);
+        self::getContainer()->get(DemoSession::class)->findPlayer()->claimPlanet($colony);
+        $colony->ensureResource(ResourceType::IRON_ORE)->setAmount(1200);
+        $colony->ensureResource(ResourceType::COAL)->setAmount(300);
+        $colony->getPopulation()->grow(30);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $em->persist($colony);
+        $em->flush();
+        $id = $colony->getId();
+        $free = $colony->getPopulation()->getFree();
+        $slots = $colony->getBuildingSlotsUsed();
+        $state = static function () use ($em, $id): array {
+            $em->clear();
+            $colony = $em->find(Planet::class, $id);
+
+            return [
+                $colony->getResourceAmount(ResourceType::IRON_ORE),
+                $colony->getResourceAmount(ResourceType::COAL),
+                $colony->getPopulation()->getFree(),
+                $colony->getBuildingSlotsUsed(),
+            ];
+        };
+
+        $this->post(sprintf('/planets/%s/buildings', $id), ['_token' => $token, 'type' => 'spaceport']);
+        self::assertCount(1, $this->client->followRedirect()->filter('[data-flash="success"]'));
+        $after = [700, 200, $free - 10, $slots + 2];
+        self::assertSame($after, $state());
+
+        $this->post(sprintf('/planets/%s/buildings', $id), ['_token' => $token, 'type' => 'spaceport']);
+        self::assertStringContainsString(
+            'Raumhafen gibt es auf jedem Planeten nur einmal.',
+            $this->client->followRedirect()->filter('[data-flash="error"]')->text(),
+        );
+        self::assertSame($after, $state());
+    }
+
+    /** T-331 */
+    public function test_the_home_planet_offers_no_spaceport_and_a_post_is_refused(): void
+    {
+        $token = $this->token();
+        $this->planet()->ensureResource(ResourceType::IRON_ORE)->setAmount(1200);
+        $this->planet()->ensureResource(ResourceType::COAL)->setAmount(300);
+        $this->flush();
+
+        $option = $this->client->request('GET', '/')->filter('[data-option="spaceport"]');
+        self::assertStringContainsString('schon einen Raumhafen', $option->filter('[data-blocker]')->text());
+        self::assertCount(1, $option->filter('button[disabled]'));
+
+        $this->assertRejected($token, BuildingType::SPACEPORT, 'Dein Heimatplanet hat schon einen Raumhafen');
+    }
+
     public function test_too_few_resources_shows_message_and_changes_nothing(): void
     {
         $token = $this->token();

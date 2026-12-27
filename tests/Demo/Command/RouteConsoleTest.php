@@ -415,6 +415,53 @@ final class RouteConsoleTest extends IntegrationTestCase
         self::assertStringContainsString('Upgrade started: hub', $output);
     }
 
+    /** T-331 */
+    public function test_the_console_builds_a_spaceport_for_the_exact_cost_and_refuses_a_second(): void
+    {
+        $this->a->ensureResource(ResourceType::IRON_ORE)->setAmount(1200);
+        $this->a->ensureResource(ResourceType::COAL)->setAmount(300);
+        $this->a->getPopulation()->grow(30);
+        $this->em->flush();
+        $free = $this->a->getPopulation()->getFree();
+        $slots = $this->a->getBuildingSlotsUsed();
+        $state = fn (): array => [
+            $this->a->getResourceAmount(ResourceType::IRON_ORE),
+            $this->a->getResourceAmount(ResourceType::COAL),
+            $this->a->getPopulation()->getFree(),
+            $this->a->getBuildingSlotsUsed(),
+        ];
+
+        $output = $this->play(['Build Building', (string) $this->a->getId(), 'spaceport', 'Quit']);
+
+        self::assertStringContainsString('spaceport (500 iron_ore, 100 coal, 10 pop, 2 slots)', $output);
+        self::assertStringContainsString('Build started: spaceport', $output);
+        self::assertSame([700, 200, $free - 10, $slots + 2], $state());
+
+        $output = $this->play(['Build Building', (string) $this->a->getId(), 'spaceport', 'Quit']);
+
+        self::assertStringContainsString('[ERROR]', $output);
+        self::assertStringContainsString('unique pro Planet', $output);
+        self::assertSame([700, 200, $free - 10, $slots + 2], $state());
+    }
+
+    /** T-331 */
+    public function test_the_console_refuses_a_spaceport_on_the_home_planet(): void
+    {
+        $this->home->ensureResource(ResourceType::IRON_ORE)->setAmount(1200);
+        $this->home->ensureResource(ResourceType::COAL)->setAmount(300);
+        $this->em->flush();
+        $slots = $this->home->getBuildingSlotsUsed();
+
+        $output = $this->play(['Build Building', (string) $this->home->getId(), 'spaceport', 'Quit']);
+
+        self::assertStringContainsString('The home planet already counts as a spaceport', $output);
+        self::assertSame([1200, 300, $slots], [
+            $this->home->getResourceAmount(ResourceType::IRON_ORE),
+            $this->home->getResourceAmount(ResourceType::COAL),
+            $this->home->getBuildingSlotsUsed(),
+        ]);
+    }
+
     private function arriveLeg(): void
     {
         $this->clock->reset($this->fleet->getArrivedAt());

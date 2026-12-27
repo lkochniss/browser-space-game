@@ -690,7 +690,34 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
 
         $this->tick($this->reload($player), 100);
         $this->assertTransportReachesTheColonyAndReturns($player, $targetId);
+        $this->assertTheColonyCanBuildASpaceportFromOneDelivery($targetId);
     }
+
+    /** T-331: 625 Eisenerz und 125 Kohle ergeben nach 20 % Verlust genau die Baukosten. */
+    private function assertTheColonyCanBuildASpaceportFromOneDelivery(PlanetId $colonyId): void
+    {
+        $bus = self::getContainer()->get(CommandBusInterface::class);
+        $colony = $this->em->find(Planet::class, $colonyId);
+        $colony->ensureResource(ResourceType::IRON_ORE)->setAmount(0);
+        $colony->ensureResource(ResourceType::COAL)->setAmount(0);
+        $freighter = new Ship(ShipId::generate(), ShipType::TRANSPORT_LARGE, 0, cargoVolumeCapacity: 5000);
+        $freighter->setPlanet($colony);
+        $freighter->loadResourceCargo(ResourceType::IRON_ORE, 625);
+        $freighter->loadResourceCargo(ResourceType::COAL, 125);
+        $this->em->persist($freighter);
+        $this->em->flush();
+
+        $bus->dispatch(new UnloadCargoCommand($freighter->getId(), ['iron_ore' => 625, 'coal' => 125]));
+        $bus->dispatch(new BuildBuildingCommand($colonyId, BuildingType::SPACEPORT));
+
+        $colony = $this->em->find(Planet::class, $colonyId);
+        self::assertTrue($colony->hasBuildingOfType(BuildingType::SPACEPORT));
+        self::assertSame(
+            [0, 0],
+            [$colony->getResourceAmount(ResourceType::IRON_ORE), $colony->getResourceAmount(ResourceType::COAL)],
+        );
+    }
+
 
     /** T-292: Ohne Guthaben, nur mit Vorkommen und Bauplätzen des Startplaneten. */
     public function test_fresh_player_researches_the_hyperdrive_from_home_deposits_alone(): void

@@ -848,6 +848,29 @@ final class FleetPageTest extends WebTestCase
         $this->assertRefused('Eisenbarren bleibt an Bord: Ohne fertigen Raumhafen', $before);
     }
 
+    /** T-331: Die Grenze gilt für das, was ankommt: bei 40 freien Plätzen passen 50 Fracht. */
+    public function test_a_colony_with_little_room_refuses_only_what_would_not_fit_after_the_loss(): void
+    {
+        $colony = $this->addPlanet(1200, $this->player());
+        $id = $this->addFreighter($colony, ['water' => 100]);
+        $water = $this->planet($colony)->ensureResource(ResourceType::WATER);
+        $water->setAmount(0);
+        $room = $this->planet($colony)->maxAddableQuantity(ResourceType::WATER, PHP_INT_MAX, $this->clock()->now());
+        $water->setAmount($room - 40);
+        $this->em()->flush();
+        $form = ['_token' => $this->token(), 'resource' => 'water', 'amount' => '100', 'action' => 'unload'];
+        $before = $this->snapshot();
+
+        $this->client->request('POST', "/ships/$id/cargo", $form);
+        $this->assertRefused('Von 100 Wasser passen nur 50 hinein.', $before);
+
+        $this->client->request('POST', "/ships/$id/cargo", ['amount' => '50'] + $form);
+        $this->client->followRedirect();
+
+        self::assertSame($room, $this->planet($colony)->getResourceAmount(ResourceType::WATER));
+        self::assertSame(50, $this->ship($id)->getCargo()->getResource(ResourceType::WATER));
+    }
+
     public function test_a_ship_in_flight_has_no_cargo_action_and_a_post_is_refused(): void
     {
         $flying = $this->addFreighter($this->homeId, ['water' => 20]);
