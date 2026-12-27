@@ -336,3 +336,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 332 | opus | dev | aha | fleet | Routensuche gegen Brute Force ueber alle Stopp-Reihenfolgen mit Zufallskarten pruefen: schnell geschrieben, prueft auch angezeigte Tankmengen. |
 | 2026-12-27 | 332 | opus | dev | gap | fleet | Ticket liess Ueberschuss bei Direktflug, Umweg-Grenze und unmoegliche Wahl beim Start offen. |
 | 2026-12-27 | 332 | opus | dev | fit | fleet | right: Suche mit Tankstand, Speichern, Kolonie, Web und Konsole |
+| 2026-12-27 | 332 | opus | doc | fit | fleet | right: Referenz und Wiki |
+| 2026-12-27 | 332 | opus | tester | pitfall | fleet | Kolonie-Routentests: TRANSPORT_LARGE bremst und nimmt die zweite Route, Startvorrat reicht sonst nicht; RouteConsoleTest erreicht mit 5 Planeten das Limit. |
+| 2026-12-27 | 332 | opus | tester | aha | fleet | Migrationen ohne MySQL pruefen: require_once, up() auf geklontem introspizierten Schema, Diff auf SQLite ausfuehren. |
+| 2026-12-27 | 332 | opus | tester | fit | fleet | right: Tank/Tempo-Rechnung |
