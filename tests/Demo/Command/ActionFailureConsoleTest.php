@@ -89,13 +89,13 @@ final class ActionFailureConsoleTest extends IntegrationTestCase
         self::assertStringContainsString($origin, $log);
     }
 
-    public function test_a_domain_rejection_shows_only_its_message(): void
+    public function test_a_domain_rejection_without_a_text_hides_its_message(): void
     {
         $output = $this->play(static function (): void {
             throw new DomainException('Nicht erlaubt');
         });
 
-        self::assertStringContainsString('Error: Nicht erlaubt', $output);
+        self::assertStringContainsString('Fehler: Das geht gerade nicht.', $output);
         self::assertStringNotContainsString('DomainException', $output);
     }
 

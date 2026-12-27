@@ -115,7 +115,7 @@ final class RouteConsoleTest extends IntegrationTestCase
             sprintf('waiting at %s on the way to %s: ', $this->b->getId(), $this->target->getId()),
             $output,
         );
-        self::assertMatchesRegularExpression('/waiting at \S+ on the way to \S+: .*water/', $output);
+        self::assertMatchesRegularExpression('/waiting at \S+ on the way to \S+: .*Wasser/', $output);
     }
 
     /** T-332 */
@@ -224,7 +224,7 @@ final class RouteConsoleTest extends IntegrationTestCase
         $output = $this->play(['Status', 'Disband Fleet', $fleetId, 'Abort Flight', $fleetId, 'Quit']);
 
         self::assertStringContainsString(sprintf('at the rim of %s', $system->getName()), $output);
-        self::assertStringContainsString('fly to one of your planets before disbanding', $output);
+        self::assertStringContainsString('liegt am Rand eines Systems. Auflösen geht nur auf einem deiner Planeten.', $output);
         self::assertStringContainsString(sprintf('fleet reaches %s', $this->a->getId()), $output);
         // Die abgelehnte Auflösung hat den EntityManager geleert.
         $this->fleet = $this->em->find(Fleet::class, $this->fleet->getId());
@@ -267,12 +267,12 @@ final class RouteConsoleTest extends IntegrationTestCase
 
         $output = $this->play(['Colonize Planet', (string) $colonyShip->getId(), 'none', (string) $free->getId(), 'Quit']);
 
-        $reason = sprintf('The stopover at planet %s \([^)]*\) cannot refuel the ship: missing 78 oxygen', $this->a->getId());
+        $reason = 'Auf dem Zwischenstopp [^\]]*? kann das Schiff nicht genug tanken\. Es fehlt: 78 Sauerstoff';
         self::assertMatchesRegularExpression(
             sprintf('/%s \([^)]*\) — [^\[]*\[not possible: %s/', $free->getId(), $reason),
             $output,
         );
-        self::assertMatchesRegularExpression(sprintf('/\[ERROR\] Error: %s/', $reason), $output);
+        self::assertMatchesRegularExpression(sprintf('/\[ERROR\] Fehler: %s/', $reason), $output);
         self::assertNull($colonyShip->getFleet());
         self::assertSame($this->home, $colonyShip->getPlanet());
         self::assertSame(500, $this->home->getResourceAmount(ResourceType::OXYGEN));
@@ -323,10 +323,10 @@ final class RouteConsoleTest extends IntegrationTestCase
         $output = $this->play(['Colonize Planet', (string) $colonyShip->getId(), 'none', (string) $desert->getId(), 'Quit']);
 
         self::assertMatchesRegularExpression(
-            sprintf('/%s \([^)]*\) — [^\[]*\[not possible: [^\]]*Storage too small: \S+ holds at most \d+ water/', $desert->getId()),
+            sprintf('/%s \([^)]*\) — [^\[]*\[not possible: [^\]]*Das Lager ist zu klein: Wassertank fasst höchstens \d+ Wasser/u', $desert->getId()),
             $output,
         );
-        self::assertMatchesRegularExpression('/\[ERROR\] Error: .*Storage too small: .*water.*Storage too small: .*food/', $output);
+        self::assertMatchesRegularExpression('/\[ERROR\] Fehler: .*Wassertank fasst .*Kühllager fasst /u', $output);
         self::assertNull($colonyShip->getFleet());
         self::assertSame(2000, $this->home->getResourceAmount(ResourceType::WATER));
     }
@@ -385,7 +385,7 @@ final class RouteConsoleTest extends IntegrationTestCase
         self::assertStringContainsString('iron_ore: 100 on board, 80 would arrive', $output);
         self::assertStringContainsString('iron_bar: 20 on board, cannot be unloaded', $output);
         self::assertStringContainsString('Unloaded 100 iron_ore: 80 arrived, 20 lost on entry', $output);
-        self::assertStringContainsString('No finished spaceport on this planet: iron_bar stays on board', $output);
+        self::assertStringContainsString('Eisenbarren bleibt an Bord: Ohne fertigen Raumhafen', $output);
         self::assertSame(80, $this->em->find(Planet::class, $colonyId)->getResourceAmount(ResourceType::IRON_ORE));
         self::assertSame(20, $this->em->find(Ship::class, new ShipId($ship))->getCargo()->getResource(ResourceType::IRON_BAR));
     }
@@ -440,7 +440,7 @@ final class RouteConsoleTest extends IntegrationTestCase
         $output = $this->play(['Build Building', (string) $this->a->getId(), 'spaceport', 'Quit']);
 
         self::assertStringContainsString('[ERROR]', $output);
-        self::assertStringContainsString('unique pro Planet', $output);
+        self::assertStringContainsString('Raumhafen gibt es auf jedem Planeten nur einmal.', $output);
         self::assertSame([700, 200, $free - 10, $slots + 2], $state());
     }
 
@@ -454,7 +454,7 @@ final class RouteConsoleTest extends IntegrationTestCase
 
         $output = $this->play(['Build Building', (string) $this->home->getId(), 'spaceport', 'Quit']);
 
-        self::assertStringContainsString('The home planet already counts as a spaceport', $output);
+        self::assertStringContainsString('Dein Heimatplanet hat schon einen Raumhafen', $output);
         self::assertSame([1200, 300, $slots], [
             $this->home->getResourceAmount(ResourceType::IRON_ORE),
             $this->home->getResourceAmount(ResourceType::COAL),

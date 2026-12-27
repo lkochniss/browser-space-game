@@ -7,6 +7,7 @@ namespace App\GameState\Service;
 use App\Building\Exception as Building;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Exception\InvalidTimeAdvanceException;
+use App\Crew\Exception as Crew;
 use App\Fleet\Exception as Fleet;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FleetId;
@@ -16,7 +17,9 @@ use App\Planet\Exception as Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
 use App\Planet\ValueObject\StorageTooSmall;
+use App\Player\Exception\BackgroundAlreadySetException;
 use App\Player\Exception\PlayerNotFoundException;
+use App\Probe\Exception as Probe;
 use App\Research\Exception as Research;
 use App\Research\Model\Prerequisite\BuildingLevelPrerequisite;
 use App\Research\Model\Prerequisite\ResearchLevelPrerequisite;
@@ -37,8 +40,8 @@ use DomainException;
 use Psr\Log\LoggerInterface;
 
 /**
- * T-324: Einzige Stelle, die Ablehnungen, Sperr- und Wartegründe für das Web in deutsche Sätze übersetzt.
- * Die Konsole zeigt nur wenige davon (T-335), sonst wie die Logs die Exception-Meldung.
+ * T-324, T-280: Einzige Stelle, die Ablehnungen, Sperr- und Wartegründe für Web und Konsole in deutsche Sätze
+ * übersetzt. Die Exception-Meldungen bleiben technisch und stehen nur in den Logs.
  *
  * Eine neue Domain-Exception bekommt hier ihren Text, sonst schlägt `RefusalTextTest` fehl.
  */
@@ -61,9 +64,9 @@ readonly class RefusalText
 
     public function for(DomainException $e): string
     {
-        $text = $this->building($e) ?? $this->research($e) ?? $this->ship($e) ?? $this->flight($e) ?? $this->colony($e) ?? $this->common($e);
+        $text = $this->building($e) ?? $this->research($e) ?? $this->ship($e) ?? $this->flight($e) ?? $this->colony($e) ?? $this->crew($e) ?? $this->probeAndSalvage($e) ?? $this->common($e);
         if ($text === null) {
-            $this->logger->warning('No web text for {class}: {message}', ['class' => $e::class, 'message' => $e->getMessage(), 'exception' => $e]);
+            $this->logger->warning('No refusal text for {class}: {message}', ['class' => $e::class, 'message' => $e->getMessage(), 'exception' => $e]);
         }
 
         return $text ?? self::FALLBACK;
@@ -293,14 +296,62 @@ readonly class RefusalText
         };
     }
 
+    private function crew(DomainException $e): ?string
+    {
+        return match (true) {
+            $e instanceof Crew\CrewNotFoundException => 'Diesen Captain gibt es nicht.',
+            $e instanceof Crew\CrewNotIdleException => 'Dieser Captain ist gerade nicht frei.',
+            $e instanceof Crew\CrewCapReachedException => sprintf(
+                'Die Höchstzahl an Captains ist erreicht (%d von %d). Ein %s schafft mehr Plätze.',
+                $e->current,
+                $e->cap,
+                BuildingType::OFFICER_QUARTERS->getLabel(),
+            ),
+            $e instanceof Crew\MissingAcademyException => sprintf('Dafür fehlt eine fertige %s.', BuildingType::ACADEMY->getLabel()),
+            $e instanceof Crew\ShipAlreadyHasCaptainException => sprintf('%s hat schon einen Captain.', $this->shipName($e->shipId)),
+            $e instanceof Crew\BoostCooldownActiveException => sprintf('Der Boost für diesen Captain ist noch %d Sekunden gesperrt.', $e->secondsLeft),
+            $e instanceof BackgroundAlreadySetException => sprintf(
+                'Dein Hintergrund ist schon gewählt (%s) und bleibt dauerhaft.',
+                $e->current->getDisplayName(),
+            ),
+            default => null,
+        };
+    }
+
+    private function probeAndSalvage(DomainException $e): ?string
+    {
+        return match (true) {
+            $e instanceof Probe\InsufficientResourcesException => self::tooFew($e->resourceType, $e->required, $e->available),
+            $e instanceof Probe\MissingProbeLabException => sprintf(
+                'Auf dem Planeten %s fehlt ein fertiges %s.',
+                $this->planet($e->planetId),
+                BuildingType::PROBE_LAB->getLabel(),
+            ),
+            $e instanceof Ship\NotASalvageShipException => sprintf('%s kann nicht bergen, das kann nur ein Bergungsschiff.', $this->shipName($e->shipId)),
+            $e instanceof Ship\InvalidSalvageTargetException => $e->emptyOf === null
+                ? 'Bergen geht nur bei Asteroidenfeldern und Trümmerfeldern.'
+                : sprintf('In diesem Feld gibt es nichts mehr zu bergen: %s ist aufgebraucht.', $e->emptyOf->getLabel()),
+            $e instanceof Ship\PoiNotFoundException => 'Dieses Bergungsziel gibt es nicht.',
+            $e instanceof Ship\SalvageTargetNotInSystemException => sprintf('%s ist nicht im selben System wie das Bergungsziel.', $this->shipName($e->shipId)),
+            default => null,
+        };
+    }
+
     private function common(DomainException $e): ?string
     {
         return match (true) {
             $e instanceof Building\PlanetNotFoundException,
             $e instanceof Planet\PlanetNotFoundException,
-            $e instanceof Ship\PlanetNotFoundException => 'Diesen Planeten gibt es nicht.',
+            $e instanceof Ship\PlanetNotFoundException,
+            $e instanceof Probe\PlanetNotFoundException => 'Diesen Planeten gibt es nicht.',
             $e instanceof Planet\ShipNotFoundException => 'Dieses Schiff gibt es nicht.',
             $e instanceof PlayerNotFoundException => 'Diesen Spieler gibt es nicht.',
+            $e instanceof Stock\InsufficientPlayerResourcesException => sprintf(
+                'Zu wenig %s: %d nötig, %d vorhanden (auf allen deinen Planeten zusammen).',
+                $e->resource->getLabel(),
+                $e->required,
+                $e->available,
+            ),
             $e instanceof Stock\InsufficientStockException => sprintf(
                 'Zu wenig %s: %d nötig, %d vorhanden.',
                 self::resourceName($e->stock),

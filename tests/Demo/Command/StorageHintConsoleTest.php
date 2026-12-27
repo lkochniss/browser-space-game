@@ -51,7 +51,7 @@ final class StorageHintConsoleTest extends IntegrationTestCase
 
         self::assertMatchesRegularExpression('/transport_large \([^)]*\) \[über Lagergrenze: iron_bar 333\]/u', $output);
         self::assertStringContainsString(
-            'Lagerplatz fehlt: iron_bar kostet 1000, die Grenze ist 333. Grenze anheben (Lagergrenzen).',
+            'Lagerplatz fehlt: Eisenbarren kostet 1000, die Grenze ist 333. Grenze anheben (Lagergrenzen).',
             $output,
         );
         // Unter der Grenze bleibt ein Eintrag ohne Kennzeichen.
@@ -90,7 +90,7 @@ final class StorageHintConsoleTest extends IntegrationTestCase
         $output = $this->play(['Upgrade Building', $index, 'Quit']);
         self::assertStringContainsString($label . ' [über Lagergrenze: iron_ore 0', $output);
         self::assertMatchesRegularExpression(
-            '/Lagerplatz fehlt: iron_ore kostet \d+, die Grenze ist 0\. Depot der Art Schüttgutlager ausbauen\./u',
+            '/Lagerplatz fehlt: Eisenerz kostet \d+, die Grenze ist 0\. Depot der Art Schüttgutlager ausbauen\./u',
             $output,
         );
     }
@@ -107,7 +107,7 @@ final class StorageHintConsoleTest extends IntegrationTestCase
 
         self::assertMatchesRegularExpression('/system \([^)]*\) \[über Lagergrenze: iron_bar 13\]/u', $output);
         self::assertStringContainsString(
-            'Lagerplatz fehlt: iron_bar kostet 30, die Grenze ist 13. Grenze anheben (Lagergrenzen).',
+            'Lagerplatz fehlt: Eisenbarren kostet 30, die Grenze ist 13. Grenze anheben (Lagergrenzen).',
             $output,
         );
     }
@@ -124,7 +124,7 @@ final class StorageHintConsoleTest extends IntegrationTestCase
 
         self::assertMatchesRegularExpression('/basic_mining L1 \([^)]*\) \[über Lagergrenze: iron_ore 0\]/u', $output);
         self::assertStringContainsString(
-            'Lagerplatz fehlt: iron_ore kostet 100, die Grenze ist 0. Grenze anheben (Lagergrenzen).',
+            'Lagerplatz fehlt: Eisenerz kostet 100, die Grenze ist 0. Grenze anheben (Lagergrenzen).',
             $output,
         );
     }
@@ -137,7 +137,7 @@ final class StorageHintConsoleTest extends IntegrationTestCase
 
         $output = $this->play(['Build Probe', 'system', 'Quit']);
 
-        self::assertStringContainsString('Insufficient iron_bar', $output);
+        self::assertStringContainsString('Zu wenig Eisenbarren', $output);
         self::assertStringNotContainsString('über Lagergrenze', $output);
         self::assertStringNotContainsString('Lagerplatz fehlt', $output);
     }

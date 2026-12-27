@@ -33,7 +33,6 @@ use App\Fleet\Command\CreateFleetCommand;
 use App\Fleet\Command\DisbandFleetCommand;
 use App\Fleet\Command\AbortFlightCommand;
 use App\Fleet\Command\MoveFleetCommand;
-use App\Fleet\Exception\FleetNotAtOwnPlanetException;
 use App\Fleet\Exception\InterSystemTravelLockedException;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\Service\DriveService;
@@ -82,8 +81,6 @@ use App\Ship\Command\LoadCargoCommand;
 use App\Ship\Command\StartSalvageCommand;
 use App\Ship\Command\StopSalvageCommand;
 use App\Ship\Command\UnloadCargoCommand;
-use App\Ship\Exception\LoadNotAtOwnStockException;
-use App\Ship\Exception\UnloadNotAtOwnPlanetException;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\Service\ShipCostConfig;
 use App\Ship\ValueObject\FleetSupplies;
@@ -106,6 +103,9 @@ use Symfony\Component\Process\Process;
 use Throwable;
 use App\Common\Service\DiscardChanges;
 use DomainException;
+use App\Research\Exception\ResearchLabMissingException;
+use App\Probe\Exception\MissingProbeLabException;
+use App\Ship\Exception\MissingShipyardException;
 
 /**
  * T-082 Interactive Demo-CLI.
@@ -288,9 +288,9 @@ class InteractiveDemoCommand extends Command
                 };
             } catch (Throwable $e) {
                 $error = implode(' ', [$e->getMessage(), ...$this->storageHints($e)]);
-                // T-335: Diese Ablehnungen stehen auch hier auf Deutsch, das Log behält die Meldung mit der ID.
-                $message = [sprintf('Error: %s', $e instanceof FleetNotAtOwnPlanetException || $e instanceof UnloadNotAtOwnPlanetException || $e instanceof LoadNotAtOwnStockException
-                    ? $this->refusals->for($e)
+                // T-280: Ablehnungen stehen hier auf Deutsch, das Log behält die Meldung mit der ID.
+                $message = [sprintf('Fehler: %s', $e instanceof DomainException
+                    ? implode(' ', [$this->refusals->for($e), ...$this->storageHints($e)])
                     : $error)];
                 $origin = $this->unexpectedOrigin($e);
                 if ($origin !== null) {
@@ -346,6 +346,11 @@ class InteractiveDemoCommand extends Command
         $io->success('Bye.');
 
         return Command::SUCCESS;
+    }
+
+    private function refusal(?DomainException $cause): ?string
+    {
+        return $cause === null ? null : $this->refusals->for($cause);
     }
 
     /**
@@ -882,7 +887,7 @@ class InteractiveDemoCommand extends Command
         [$planets, $cost] = $this->attemptedCost;
 
         return array_map(
-            static fn (StorageShortfall $s): string => $s->hint($s->resource->value),
+            static fn (StorageShortfall $s): string => $s->hint($s->resource->getLabel()),
             $this->storageShortfalls->find($planets, $cost, $this->clock->now(), onlyMissing: true),
         );
     }
@@ -1106,7 +1111,7 @@ class InteractiveDemoCommand extends Command
         }
 
         if (!$planet->hasShipyard($this->clock->now())) {
-            $io->warning('Dieser Planet hat keine fertige Raumwerft (SHIPYARD). Build eine zuerst.');
+            $io->warning($this->refusals->for(new MissingShipyardException($planet->getId())));
 
             return true;
         }
@@ -1147,7 +1152,7 @@ class InteractiveDemoCommand extends Command
         }
 
         if (!$planet->hasProbeLab($this->clock->now())) {
-            $io->warning('Dieser Planet hat kein fertiges Probe-Lab. Build eines zuerst.');
+            $io->warning($this->refusals->for(new MissingProbeLabException($planet->getId())));
 
             return true;
         }
@@ -1425,7 +1430,7 @@ class InteractiveDemoCommand extends Command
                 ' — waiting at %s on the way to %s: %s',
                 $fleet->getOriginPlanet()?->getId(),
                 $this->placeLabel($destination),
-                $this->routes->waitingReason($fleet) ?? 'continues with the next tick',
+                $this->refusal($this->routes->waitingCause($fleet)) ?? 'continues with the next tick',
             );
         }
 
@@ -1459,6 +1464,11 @@ class InteractiveDemoCommand extends Command
         }
         $resourceVal = $io->choice('Resource', array_map(fn ($c) => $c->value, ResourceType::cases()));
         $amount = (int) $io->ask('Amount', '100');
+        if ($amount < 1) {
+            $io->warning('Die Menge muss mindestens 1 sein.');
+
+            return true;
+        }
         $this->lastActionParams = [
             'ship_id' => (string) $ship->getId(),
             'resources' => [$resourceVal => $amount],
@@ -1496,6 +1506,11 @@ class InteractiveDemoCommand extends Command
         }
         $resourceVal = $io->choice('Resource', array_keys($contents));
         $amount = (int) $io->ask('Amount', (string) $contents[$resourceVal]);
+        if ($amount < 1) {
+            $io->warning('Die Menge muss mindestens 1 sein.');
+
+            return true;
+        }
         $this->lastActionParams = [
             'ship_id' => (string) $ship->getId(),
             'resources' => [$resourceVal => $amount],
@@ -1626,7 +1641,7 @@ class InteractiveDemoCommand extends Command
                 $preview->segments === [] ? '' : sprintf(' (%s)', implode('; ', array_map($this->segmentLabel(...), $preview->segments))),
                 $preview->stops === [] ? '' : sprintf(' via %s', $this->planetList($preview->stops)),
                 $this->cargoLabel(', from the cargo of the transports', $preview->cargoUse),
-                $preview->blocker === null ? '' : sprintf(' [not possible: %s]', $preview->blocker),
+                $preview->cause === null ? '' : sprintf(' [not possible: %s]', $this->refusals->for($preview->cause)),
             );
         }
         $targetIdStr = $io->choice('Target Planet', $targetChoices);
@@ -1804,7 +1819,7 @@ class InteractiveDemoCommand extends Command
                 $i + 1,
                 $item->nodeSlug,
                 $item->targetLevel,
-                $item->blocker === null ? '' : sprintf(' <fg=red>wartet: %s</>', $item->blocker),
+                $item->cause === null ? '' : sprintf(' <fg=red>wartet: %s</>', $this->refusals->for($item->cause)),
             ));
         }
     }
@@ -1869,7 +1884,7 @@ class InteractiveDemoCommand extends Command
         // T-025c Multi-Lab Opt-In — Player wählt Primary + Booster
         $labs = $this->startResearchService->listReadyLabs($player, $now);
         if ($labs === []) {
-            $io->note('Kein fertiges RESEARCH_LAB — bauen, dann zurückkommen.');
+            $io->note($this->refusals->for(new ResearchLabMissingException()));
 
             return true;
         }
@@ -2041,11 +2056,11 @@ class InteractiveDemoCommand extends Command
         $io->text(sprintf('Crew: <info>%d/%d</info>', $aliveCount, $cap));
 
         if ($aliveCount >= $cap) {
-            $io->warning('Cap erreicht — baue Officer-Quarters für mehr Slots.');
+            $io->warning($this->refusals->for(new \App\Crew\Exception\CrewCapReachedException($aliveCount, $cap)));
             return true;
         }
         if (!$player->hasAnyAcademy($this->clock->now())) {
-            $io->warning('Keine fertige ACADEMY — erst eine bauen.');
+            $io->warning($this->refusals->for(new \App\Crew\Exception\MissingAcademyException()));
             return true;
         }
 

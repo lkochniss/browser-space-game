@@ -90,6 +90,7 @@ readonly class StartSalvageCommandService
             throw new InvalidSalvageTargetException(
                 $poiId,
                 sprintf('Field has no %s available', $resourceType->value),
+                $resourceType,
             );
         }
 

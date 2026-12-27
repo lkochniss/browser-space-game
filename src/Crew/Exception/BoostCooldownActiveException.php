@@ -12,7 +12,7 @@ use DomainException;
  */
 final class BoostCooldownActiveException extends DomainException
 {
-    public function __construct(Crew $crew, int $secondsLeft)
+    public function __construct(Crew $crew, public readonly int $secondsLeft)
     {
         parent::__construct(sprintf(
             'Crew %s Boost-Cooldown noch %d Sekunden aktiv.',

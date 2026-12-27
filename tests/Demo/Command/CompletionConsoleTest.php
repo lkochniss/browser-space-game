@@ -133,7 +133,7 @@ final class CompletionConsoleTest extends IntegrationTestCase
 
         $output = $this->play(['Demolish Building', $index, 'Status', 'Quit'], bus: $bus);
 
-        self::assertStringContainsString('Error:', $output);
+        self::assertStringContainsString('Fehler:', $output);
         self::assertSame(1, substr_count($output, 'Lager voll, Überschuss verfallen'), $output);
         $this->entities()->clear();
         self::assertNull($this->entities()->find(Building::class, $depot->getId()));

@@ -10,6 +10,7 @@ use App\Building\ValueObject\BuildingId;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Exception\InvalidTimeAdvanceException;
 use App\Crew\Exception as Crew;
+use App\Crew\ValueObject\CrewId;
 use App\Faction\Exception\HostileFactionRepLockedException;
 use App\Fleet\Exception as Fleet;
 use App\Fleet\ValueObject\FleetId;
@@ -20,8 +21,10 @@ use App\Planet\Exception as Planet;
 use App\Planet\ValueObject\PlanetId;
 use App\Planet\ValueObject\StorageTooSmall;
 use App\Player\Exception as Player;
+use App\Player\ValueObject\PlayerBackground;
 use App\Player\ValueObject\PlayerId;
 use App\POI\Exception\StationConstructionDeprecatedException;
+use App\POI\ValueObject\PoiId;
 use App\Probe\Exception as Probe;
 use App\Research\Exception as Research;
 use App\Research\Model\Prerequisite\BuildingLevelPrerequisite;
@@ -48,50 +51,30 @@ use RecursiveIteratorIterator;
 use ReflectionClass;
 
 /**
- * T-324: Jede Ablehnung, die das Web erreichen kann, hat einen deutschen Text mit lesbaren Namen.
+ * T-324: Jede Ablehnung, die Web oder Konsole erreichen kann, hat einen deutschen Text mit lesbaren Namen.
  */
 final class RefusalTextTest extends IntegrationTestCase
 {
     /**
-     * Exceptions, die keine Web-Aktion und keine Web-Seite erreicht, mit allen Dateien, die sie werfen. Wirft sie eine weitere
-     * Datei oder bekommt das Web die Aktion, gehört ein Text in `RefusalText` und der Eintrag hier weg.
+     * Exceptions, die weder das Web noch die Konsole erreicht, mit allen Dateien, die sie werfen. Wirft sie eine weitere
+     * Datei oder bekommt Web oder Konsole die Aktion, gehört ein Text in `RefusalText` und der Eintrag hier weg.
      *
      * @var array<class-string, list<string>>
      */
-    private const NOT_IN_THE_WEB = [
+    private const UNREACHABLE = [
         Battle\InvalidBattleTargetException::class => ['src/Battle/Service/StartBattleCommandService.php'],
         Building\BuildingNotDamagedException::class => ['src/Building/Service/RepairBuildingCommandService.php'],
         Building\RepairCooldownActiveException::class => ['src/Building/Service/RepairBuildingCommandService.php'],
-        Crew\BoostCooldownActiveException::class => ['src/Crew/Service/BoostCrewCommandService.php'],
-        Crew\CrewCapReachedException::class => ['src/Crew/Service/StartCrewTrainingCommandService.php'],
-        Crew\CrewNotFoundException::class => [
-            'src/Crew/Command/AllocateSkillPointCommandHandler.php',
-            'src/Crew/Command/UnassignCrewCommandHandler.php',
-            'src/Crew/Service/AssignCrewCommandService.php',
-            'src/Crew/Service/BoostCrewCommandService.php',
-        ],
-        Crew\CrewNotIdleException::class => ['src/Crew/Service/AssignCrewCommandService.php'],
         Crew\InsufficientSkillPointsException::class => ['src/Crew/Command/AllocateSkillPointCommandHandler.php'],
-        Crew\MissingAcademyException::class => ['src/Crew/Service/StartCrewTrainingCommandService.php'],
-        Crew\ShipAlreadyHasCaptainException::class => ['src/Crew/Service/AssignCrewCommandService.php'],
         Crew\TierLockViolationException::class => ['src/Crew/Command/AllocateSkillPointCommandHandler.php'],
         HostileFactionRepLockedException::class => ['src/Faction/Service/ReputationService.php'],
-        Player\BackgroundAlreadySetException::class => ['src/Player/Model/Player.php'],
         StationConstructionDeprecatedException::class => ['src/POI/Service/BuildSpaceStationCommandService.php'],
-        Probe\InsufficientResourcesException::class => ['src/Probe/Service/BuildProbeCommandService.php'],
-        Probe\MissingProbeLabException::class => ['src/Probe/Service/BuildProbeCommandService.php'],
-        Probe\PlanetNotFoundException::class => ['src/Probe/Service/BuildProbeCommandService.php'],
-        Stock\InsufficientPlayerResourcesException::class => ['src/Crew/Service/BoostCrewCommandService.php'],
-        Ship\InvalidSalvageTargetException::class => ['src/Ship/Service/StartSalvageCommandService.php'],
         // Kampfschiffe baut das Web nicht, `FleetController` übergibt nie eine Klasse.
         Ship\MissingCaptainException::class => ['src/Ship/Service/BuildShipCommandService.php'],
         Ship\MissingShipyardLevelException::class => ['src/Ship/Service/BuildShipCommandService.php'],
         Ship\ShipClassResearchNotMetException::class => ['src/Ship/Service/BuildShipCommandService.php'],
         Ship\ShipBlueprintNotFoundException::class => ['src/Ship/Service/ShipBlueprintRegistry.php'],
-        Ship\NotASalvageShipException::class => ['src/Ship/Service/StartSalvageCommandService.php'],
         Ship\NotATransportShipException::class => [],
-        Ship\PoiNotFoundException::class => ['src/Ship/Service/StartSalvageCommandService.php'],
-        Ship\SalvageTargetNotInSystemException::class => ['src/Ship/Service/StartSalvageCommandService.php'],
         Trade\InvalidTradeRouteException::class => ['src/Trade/Service/CreateTradeRouteCommandService.php'],
         Trade\TradeRouteNotFoundException::class => [
             'src/Trade/Command/CancelRouteCommandHandler.php',
@@ -102,7 +85,7 @@ final class RefusalTextTest extends IntegrationTestCase
         DomainException::class => ['src/Battle/Service/StartBattleCommandService.php', 'src/Trade/Service/CreateTradeRouteCommandService.php'],
     ];
 
-    public function test_every_domain_exception_has_a_text_or_never_reaches_the_web(): void
+    public function test_every_domain_exception_has_a_text_or_is_unreachable(): void
     {
         $covered = array_map(static fn (array $case): string => $case[0]::class, $this->cases());
         $classes = self::domainExceptions();
@@ -110,17 +93,17 @@ final class RefusalTextTest extends IntegrationTestCase
 
         self::assertSame(
             [],
-            array_values(array_diff($classes, $covered, array_keys(self::NOT_IN_THE_WEB))),
+            array_values(array_diff($classes, $covered, array_keys(self::UNREACHABLE))),
             'Neue Domain-Exception: Text in RefusalText ergänzen und hier einen Fall in cases().',
         );
-        self::assertSame([], array_values(array_intersect($covered, array_keys(self::NOT_IN_THE_WEB))));
+        self::assertSame([], array_values(array_intersect($covered, array_keys(self::UNREACHABLE))));
     }
 
-    public function test_exceptions_without_a_text_are_thrown_only_where_the_web_does_not_go(): void
+    public function test_exceptions_without_a_text_are_thrown_only_where_web_and_console_do_not_go(): void
     {
         $throwers = self::throwers();
-        foreach (self::NOT_IN_THE_WEB as $class => $files) {
-            self::assertSame($files, $throwers[$class] ?? [], $class . ': erreicht das Web sie jetzt? Dann braucht sie einen Text.');
+        foreach (self::UNREACHABLE as $class => $files) {
+            self::assertSame($files, $throwers[$class] ?? [], $class . ': erreicht Web oder Konsole sie jetzt? Dann braucht sie einen Text.');
         }
     }
 
@@ -154,7 +137,7 @@ final class RefusalTextTest extends IntegrationTestCase
         self::assertSame(RefusalText::FALLBACK, self::getContainer()->get(RefusalText::class)->for(new DomainException('iron_bar')));
     }
 
-    public function test_exception_messages_stay_as_they_were_for_console_and_log(): void
+    public function test_exception_messages_stay_as_they_were_for_the_log(): void
     {
         $id = PlanetId::generate();
         $lab = Research\InvalidLabSelectionException::class;
@@ -225,6 +208,7 @@ final class RefusalTextTest extends IntegrationTestCase
         $building = BuildingId::generate();
         $fleet = FleetId::generate();
         $missing = ['water' => 3, 'oxygen' => 1];
+        $captain = \App\Crew\Model\Crew::startTraining(new \App\Player\Model\Player(PlayerId::generate()), \App\Crew\ValueObject\CrewType::CAPTAIN, new \DateTimeImmutable());
 
         return [
             [new Building\InsufficientResourcesException(ResourceType::IRON_ORE, 50, 1), 'Zu wenig Eisenerz: 50 nötig, 1 vorhanden.'],
@@ -338,6 +322,23 @@ final class RefusalTextTest extends IntegrationTestCase
             [new Stock\InsufficientStockException('iron_bar', 5, 3), 'Zu wenig Eisenbarren: 5 nötig, 3 vorhanden.'],
             [new Stock\InsufficientStockException('population', 5, 3), 'Zu wenig Bevölkerung: 5 nötig, 3 vorhanden.'],
             [new Stock\UnknownResourceVolumeException(ResourceType::WATER), 'Für Wasser ist kein Lagervolumen festgelegt.'],
+            [new Crew\CrewNotFoundException(CrewId::generate()), 'Diesen Captain gibt es nicht.'],
+            [new Crew\CrewNotIdleException($captain), 'Dieser Captain ist gerade nicht frei.'],
+            [new Crew\CrewCapReachedException(2, 3), 'Die Höchstzahl an Captains ist erreicht (2 von 3). Ein Offiziersquartier schafft mehr Plätze.'],
+            [new Crew\MissingAcademyException(), 'Dafür fehlt eine fertige Akademie.'],
+            [new Crew\ShipAlreadyHasCaptainException($shipId), "$name hat schon einen Captain."],
+            [new Crew\BoostCooldownActiveException($captain, 3600), 'Der Boost für diesen Captain ist noch 3600 Sekunden gesperrt.'],
+            [new Player\BackgroundAlreadySetException(PlayerBackground::TECH_ADEPT), 'Dein Hintergrund ist schon gewählt (Tech-Adept) und bleibt dauerhaft.'],
+            [new Stock\InsufficientPlayerResourcesException(ResourceType::IRON_BAR, 500, 3), 'Zu wenig Eisenbarren: 500 nötig, 3 vorhanden (auf allen deinen Planeten zusammen).'],
+            [new Probe\InsufficientResourcesException(ResourceType::IRON_BAR, 50, 3), 'Zu wenig Eisenbarren: 50 nötig, 3 vorhanden.'],
+            [new Probe\MissingProbeLabException($planetId), "Auf dem Planeten $on fehlt ein fertiges Sondenlabor."],
+            [new Probe\PlanetNotFoundException($planetId), 'Diesen Planeten gibt es nicht.'],
+            [new Ship\NotASalvageShipException($shipId, ShipType::COLONY_SHIP), "$name kann nicht bergen, das kann nur ein Bergungsschiff."],
+            [new Ship\InvalidSalvageTargetException(PoiId::generate(), 'x'), 'Bergen geht nur bei Asteroidenfeldern und Trümmerfeldern.'],
+            [new Ship\InvalidSalvageTargetException(PoiId::generate(), 'x', ResourceType::IRON_ORE), 'In diesem Feld gibt es nichts mehr zu bergen: Eisenerz ist aufgebraucht.'],
+            [new Ship\PoiNotFoundException(PoiId::generate()), 'Dieses Bergungsziel gibt es nicht.'],
+            [new Ship\SalvageTargetNotInSystemException($shipId), "$name ist nicht im selben System wie das Bergungsziel."],
+
             [InvalidTimeAdvanceException::notPositive(0), 'Vorspulen braucht mindestens 1 Sekunde, angegeben: 0.'],
             [InvalidTimeAdvanceException::tooLong(700_000, 604_800), 'Vorspulen geht um höchstens 7 Tage auf einmal (604800 Sekunden), angegeben: 700000.'],
             [InvalidTimeAdvanceException::tooFar(900), 'Vorspulen um 900 Sekunden geht nicht: zu weit in der Zukunft.'],

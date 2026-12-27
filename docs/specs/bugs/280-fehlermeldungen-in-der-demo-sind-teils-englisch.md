@@ -74,6 +74,11 @@ None
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-27 · dev · pitfall · RefusalTextTest::UNREACHABLE erkennt keinen neuen Aufrufer in Web/Konsole; deutsche Konsolentexte brachen 19 Demo-Assertions.
+- 2026-12-27 · dev · fit · right: Muster aus 324
+
 ## Progress Log
 
 - 2026-12-24 16:54 · created as Draft

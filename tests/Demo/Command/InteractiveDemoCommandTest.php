@@ -327,7 +327,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $output = $this->play($logger, ['Lagergrenzen', 'iron_ore', $answer, 'Quit']);
 
         self::assertStringContainsString('[ERROR]', $output);
-        self::assertStringContainsString('Lagergrenze muss zwischen 0 und 100', $output);
+        self::assertStringContainsString('Eine Lagergrenze liegt zwischen 0 und 100 %.', $output);
         self::assertSame([false], array_column($logger->readLast(10), 'success'));
         $this->em->clear();
         // T-308: die abgelehnte Eingabe lässt die Grenze vom Demo-Start stehen
@@ -407,7 +407,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         self::assertStringContainsString('Forschung vorgemerkt: mining_efficiency', $output);
         self::assertStringContainsString('1. mining_efficiency L1 ', $output);
         // Nach dem Tick ist Eisen da, Kohle fehlt.
-        self::assertMatchesRegularExpression('/Tick advanced.*mining_efficiency L1 wartet: [^>]*coal/u', $output);
+        self::assertMatchesRegularExpression('/Tick advanced.*mining_efficiency L1 wartet: [^>]*Kohle/u', $output);
         self::assertStringContainsString('Vormerkung entfernt: mining_efficiency', $output);
         self::assertSame(0, (int) $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM research_queue'));
     }
@@ -479,7 +479,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         self::assertStringContainsString('— home', $output);
         self::assertStringContainsString('No colony ship on its way', $output);
         self::assertStringContainsString('flight 0 h 05 min, 1 tick,', $output);
-        self::assertStringContainsString('no flight [not possible: Inter-System-Reise gesperrt', $output);
+        self::assertStringContainsString('no flight [not possible: Flüge in andere Systeme', $output);
         self::assertStringContainsString('will found a colony on ' . $targetId, $output);
         self::assertStringContainsString('[colony supplies water=', $output);
         self::assertStringContainsString('Colony ship returns with its load', $output);

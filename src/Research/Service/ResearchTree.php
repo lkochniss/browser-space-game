@@ -49,7 +49,7 @@ class ResearchTree
         $this->register(new ResearchNode(
             slug: 'basic_mining',
             name: 'Grundlagen-Bergbau',
-            description: 'Schaltet Tier-1-Mines + Storage frei.',
+            description: sprintf('Schaltet %s und %s frei.', BuildingType::COAL_MINE->getLabel(), BuildingType::COPPER_MINE->getLabel()),
             baseDurationSeconds: 240,
             maxLevel: 1,
             prerequisites: [
@@ -78,7 +78,7 @@ class ResearchTree
         $this->register(new ResearchNode(
             slug: 'metallurgy',
             name: 'Metallurgie',
-            description: 'Schaltet Iron-Smelter + Bar-Storage frei.',
+            description: sprintf('Schaltet %s und %s frei.', BuildingType::IRON_SMELTER->getLabel(), BuildingType::CONSTRUCTION_YARD->getLabel()),
             baseDurationSeconds: 480,
             maxLevel: 1,
             prerequisites: [
@@ -93,7 +93,7 @@ class ResearchTree
         $this->register(new ResearchNode(
             slug: 'astronomy',
             name: 'Astronomie',
-            description: 'Schaltet Telescope + Probe-Lab frei.',
+            description: sprintf('Schaltet %s und %s frei.', BuildingType::TELESCOPE->getLabel(), BuildingType::PROBE_LAB->getLabel()),
             baseDurationSeconds: 480,
             maxLevel: 1,
             prerequisites: [
@@ -108,7 +108,7 @@ class ResearchTree
         $this->register(new ResearchNode(
             slug: 'shipbuilding',
             name: 'Schiffbau',
-            description: 'Schaltet Shipyard frei.',
+            description: sprintf('Schaltet die %s frei.', BuildingType::SHIPYARD->getLabel()),
             baseDurationSeconds: 720,
             maxLevel: 1,
             prerequisites: [
@@ -123,7 +123,7 @@ class ResearchTree
         $this->register(new ResearchNode(
             slug: 'advanced_mining',
             name: 'Tier-2-Bergbau',
-            description: 'Schaltet Silicon/Aluminum/Titanium/Uranium-Mines frei.',
+            description: sprintf('Schaltet %s, %s, %s und %s frei.', BuildingType::SILICON_MINE->getLabel(), BuildingType::ALUMINUM_MINE->getLabel(), BuildingType::TITANIUM_MINE->getLabel(), BuildingType::URANIUM_MINE->getLabel()),
             baseDurationSeconds: 960,
             maxLevel: 1,
             prerequisites: [
@@ -138,7 +138,7 @@ class ResearchTree
         $this->register(new ResearchNode(
             slug: 'recycling',
             name: 'Recycling-Verfahren',
-            description: 'Schaltet Recycling-Plant frei.',
+            description: sprintf('Schaltet die %s frei.', BuildingType::RECYCLING_PLANT->getLabel()),
             baseDurationSeconds: 480,
             maxLevel: 1,
             prerequisites: [
@@ -156,7 +156,7 @@ class ResearchTree
         $this->register(new ResearchNode(
             slug: 'construction_speed_1',
             name: 'Effiziente Bauverfahren',
-            description: 'Reduziert Bauzeit aller Gebäude (multiplikativ × 1.10 pro Level).',
+            description: 'Alle Gebäude werden schneller gebaut: je Stufe 10 % mehr Tempo.',
             baseDurationSeconds: 600,
             maxLevel: 3,
             prerequisites: [
@@ -174,7 +174,7 @@ class ResearchTree
         $this->register(new ResearchNode(
             slug: 'logistics_1',
             name: 'Logistik-Optimierung',
-            description: 'Erhöht parallele Bau-/Upgrade-Slots auf Planeten (+1 Slot pro Level).',
+            description: 'Mehr gleichzeitige Bauten je Planet: ein Platz je Stufe.',
             baseDurationSeconds: 600,
             maxLevel: 3,
             prerequisites: [
@@ -198,7 +198,7 @@ class ResearchTree
         $this->register(new ResearchNode(
             slug: 'propulsion_hydrogen',
             name: 'Wasserstoff-Antrieb',
-            description: 'Foundation-Antrieb. Voraussetzung für höhere Standard-Antriebe + FTL-Tree.',
+            description: 'Grundlage der Antriebsforschung. Voraussetzung für bessere Antriebe und den Überlichtflug.',
             baseDurationSeconds: 360,
             maxLevel: 1,
             prerequisites: [
@@ -213,7 +213,7 @@ class ResearchTree
         $this->register(new ResearchNode(
             slug: 'propulsion_ion',
             name: 'Ionen-Antrieb',
-            description: 'Effizienter In-System-Antrieb (Tier-2 Standard).',
+            description: 'Sparsamer Antrieb für Flüge im System.',
             baseDurationSeconds: 540,
             maxLevel: 1,
             prerequisites: [
@@ -228,7 +228,7 @@ class ResearchTree
         $this->register(new ResearchNode(
             slug: 'propulsion_fusion',
             name: 'Fusions-Antrieb',
-            description: 'Hochleistungs-Standard (Tier-3). Voraussetzung für FTL.',
+            description: 'Starker Antrieb für Flüge im System. Voraussetzung für den Überlichtflug.',
             baseDurationSeconds: 900,
             maxLevel: 1,
             prerequisites: [
@@ -243,7 +243,7 @@ class ResearchTree
         $this->register(new ResearchNode(
             slug: 'propulsion_antimatter',
             name: 'Antimaterie-Antrieb',
-            description: 'Endgame-Standard (Tier-4).',
+            description: 'Der beste Antrieb für Flüge im System.',
             baseDurationSeconds: 1800,
             maxLevel: 1,
             prerequisites: [
@@ -258,7 +258,7 @@ class ResearchTree
         $this->register(new ResearchNode(
             slug: 'ftl_hyperdrive',
             name: 'Hyperraum-Antrieb (FTL Tier-1)',
-            description: 'Schaltet Inter-System-Reise frei (Foundation-FTL).',
+            description: 'Schaltet Flüge in andere Systeme frei.',
             baseDurationSeconds: 1200,
             maxLevel: 1,
             prerequisites: [
@@ -273,7 +273,7 @@ class ResearchTree
         $this->register(new ResearchNode(
             slug: 'ftl_warp',
             name: 'Warp-Antrieb (FTL Tier-2)',
-            description: 'Schnellere Inter-System-Reise; benötigt für Wormhole-Travel.',
+            description: 'Schnellere Flüge zwischen Systemen mit größerer Sprungweite.',
             baseDurationSeconds: 1800,
             maxLevel: 1,
             prerequisites: [
@@ -289,7 +289,7 @@ class ResearchTree
         $this->register(new ResearchNode(
             slug: 'ftl_jumpdrive',
             name: 'Sprungantrieb (FTL Tier-3)',
-            description: 'Endgame-FTL. Quasi-instantane Sprünge.',
+            description: 'Der beste Überlichtantrieb: Sprünge fast ohne Zeitverlust.',
             baseDurationSeconds: 3600,
             maxLevel: 1,
             prerequisites: [
@@ -348,7 +348,7 @@ class ResearchTree
             $this->register(new ResearchNode(
                 slug: $family . '_mk2',
                 name: sprintf('%s Mk II', ucfirst($family)),
-                description: sprintf('Schaltet %s Mk II frei (T-102 Combat-Klasse).', ucfirst($family)),
+                description: sprintf('Schaltet die Kampfschiffklasse %s Mk II frei.', ucfirst($family)),
                 baseDurationSeconds: 720,
                 maxLevel: 1,
                 prerequisites: [
@@ -363,7 +363,7 @@ class ResearchTree
             $this->register(new ResearchNode(
                 slug: $family . '_mk3',
                 name: sprintf('%s Mk III', ucfirst($family)),
-                description: sprintf('Schaltet %s Mk III frei (T-102 Combat-Klasse, Endgame).', ucfirst($family)),
+                description: sprintf('Schaltet die stärkste Kampfschiffklasse %s Mk III frei.', ucfirst($family)),
                 baseDurationSeconds: 1800,
                 maxLevel: 1,
                 prerequisites: [
