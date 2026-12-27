@@ -1,0 +1,82 @@
+---
+title: "Heimat kann im Web dauerhaft festsitzen"
+date: 2026-12-27
+description: "Volle Bauplaetze ohne Lagerhaus: HQ-Ausbau uebersteigt die Lagergrenze, und Abreissen samt Lagergrenzen gibt es nur in der Konsole."
+---
+
+# 336 — Heimat kann im Web dauerhaft festsitzen
+
+## Type, Epic, Domain
+
+- **Type**: Bug
+- **Epic**: None
+- **Domain**: building
+- **Blocked By**: None
+- **Dev Model**: sonnet
+
+## Summary
+
+
+## Repro Steps
+
+Siehe Summary und Akzeptanzkriterien.
+
+## Expected vs Actual
+
+Siehe Akzeptanzkriterien.
+
+## Root Cause
+
+Spiellauf T-330 (`playthroughs.md`): mit HQ 3, 24/24 Bauplätzen ohne Lagerhaus und Werft lässt sich nichts bauen; HQ 4 kostet mehr als das Lager fasst. `DemolishBuildingCommandService` und die Lagergrenzen sind nur in der Konsole erreichbar.
+
+## Decisions
+
+### Abreißen ins Web (PO, 2026-12-27)
+
+Die Web-Oberfläche bekommt Abreißen (mit Rückfrage und Anzeige der Rückgabe) und zeigt die Lagergrenzen dort, wo eine Ablehnung sie braucht. Verworfen: Bauplätze oder Kosten ändern (Balancing, behebt die Sackgasse nicht allgemein).
+
+### Dev-Modell (2026-12-27)
+
+sonnet
+
+## Open Questions
+
+None
+
+## Acceptance Criteria
+
+- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt.
+- [ ] Jedes in der Konsole abreißbare Gebäude lässt sich im Web mit Rückfrage abreißen; Regeln und Rückgabe sind dieselben (Test).
+- [ ] Aus dem Stand HQ 3, 24/24 Bauplätze, ohne Lagerhaus und Werft kommt man nur mit Web-Aktionen zu einem Lagerhaus und danach zu HQ 4 (Test).
+- [ ] Übersteigen Kosten die Lagergrenze, nennt die Seite Grenze und Abhilfe (Test).
+- [ ] Bei 360 px bedienbar.
+- [ ] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+| andere Bauplatz- oder Kostenwerte | Balancing |
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+| PHPUnit je AC | siehe ACs |
+
+## Fixtures Needed
+
+Heimat mit vollen Bauplätzen ohne Lagerhaus
+
+## Status
+
+`Ready`
+
+## Progress Log
+
+- 2026-12-27 15:23 · created as Draft
+- 2026-12-27 15:23 · Draft → Ready · PO: Sackgasse aus T-330
