@@ -136,7 +136,7 @@ Verbrauch, Flüge aus alten Spielständen behalten ihren Satz. Beim Bergen bleib
   Kette wird abgelehnt. Wie weit man kommt, begrenzen Vorräte und Begleiter
 - Von einem Rand, fremden oder freien Planeten zu einem eigenen gibt es keine Grenze, sonst säße ein Schiff fest. Der Tank muss reichen
 - Flüge im selben System sind immer in Sprungweite. Ein Wurmloch verlängert die Sprungweite nicht
-- Eine Handelsroute ohne machbaren Weg pausiert
+- Eine Handelsroute ohne machbaren Weg wird beim Anlegen abgelehnt (T-290). Geht er später verloren, pausiert sie
 
 Die Spalte `ships.propulsion` wird nicht mehr gelesen, sie bleibt für alte Spielstände. Beim Bau wird kein Antrieb mehr gewählt.
 

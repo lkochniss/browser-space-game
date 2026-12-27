@@ -34,12 +34,14 @@ use App\Ship\Service\SalvageProcessor;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\Tick\WorldSnapshots;
 use App\Tick\Engine\TickEngine;
 use App\Tick\Exception\TickAlreadyProcessedException;
 use App\Tick\Processor\ConstructionCompletionProcessor;
 use App\Tick\Service\TimeAdvanceService;
 use App\Tick\Service\WorldTickService;
 use App\Tick\Service\WorldTickStore;
+use App\Trade\Service\TradeRouteProcessor;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -50,6 +52,8 @@ use RuntimeException;
  */
 final class WorldTickServiceTest extends IntegrationTestCase
 {
+    use WorldSnapshots;
+
     private const START = '2030-01-01 12:00:00';
 
     private AdjustableClock $clock;
@@ -379,6 +383,7 @@ final class WorldTickServiceTest extends IntegrationTestCase
             $container->get(Randomizer::class),
             $container->get(ResearchQueueService::class),
             new ConstructionCompletionProcessor(),
+            $container->get(TradeRouteProcessor::class),
         );
     }
 
@@ -464,58 +469,5 @@ final class WorldTickServiceTest extends IntegrationTestCase
         $this->em->persist($ship);
 
         return $ship;
-    }
-
-    /** @return array<string, list<array<string, mixed>>> */
-    private function dump(): array
-    {
-        $connection = $this->em->getConnection();
-        $tables = $connection->createSchemaManager()->listTableNames();
-        sort($tables);
-        $dump = [];
-        foreach ($tables as $table) {
-            $dump[$table] = $connection->fetchAllAssociative('SELECT * FROM ' . $table);
-        }
-
-        return $dump;
-    }
-
-    /** @param array<string, list<array<string, mixed>>> $dump */
-    private function restore(array $dump, DateTimeImmutable $now): void
-    {
-        $connection = $this->em->getConnection();
-        $connection->executeStatement('PRAGMA foreign_keys = OFF');
-        foreach ($dump as $table => $rows) {
-            $connection->executeStatement('DELETE FROM ' . $table);
-            foreach ($rows as $row) {
-                $connection->insert($table, $row);
-            }
-        }
-        self::getContainer()->get(EntityManagerInterface::class)->clear();
-        $this->clock->reset($now);
-    }
-
-    /**
-     * Ohne die IDs der Zeilen, die ein Tick selbst anlegt: sie sind zufällig und ohne Bedeutung.
-     *
-     * @param array<string, list<array<string, mixed>>> $dump
-     *
-     * @return array<string, list<string>>
-     */
-    private function comparable(array $dump): array
-    {
-        $result = [];
-        foreach ($dump as $table => $rows) {
-            $result[$table] = array_map(static function (array $row) use ($table): string {
-                if (in_array($table, ['player_research', 'player_system_discoveries', 'pois', 'resources'], true)) {
-                    unset($row['id']);
-                }
-
-                return json_encode($row, JSON_THROW_ON_ERROR);
-            }, $rows);
-            sort($result[$table]);
-        }
-
-        return $result;
     }
 }

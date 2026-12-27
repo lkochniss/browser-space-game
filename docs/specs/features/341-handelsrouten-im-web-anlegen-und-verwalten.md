@@ -88,3 +88,4 @@ Zwei eigene Planeten mit Raumhafen, ein Transportschiff; ein Altstand mit fester
 
 - 2026-12-27 16:20 · created as Draft
 - 2026-12-27 18:16 · Draft → Blocked
+- 2026-12-27 19:38 · Aus 290: Anlegen muss Schiff im Bau und Mengen <= 0 ablehnen; Route wartet ohne Grund, wenn die Flotte an der Quelle weggeschickt wurde (waitingCause). Aus 240: UnloadStorageCheck rundet bei Kleinstmengen.

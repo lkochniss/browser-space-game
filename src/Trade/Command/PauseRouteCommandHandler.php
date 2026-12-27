@@ -8,6 +8,7 @@ use App\Common\Interface\CommandHandlerInterface;
 use App\Trade\Exception\TradeRouteNotFoundException;
 use App\Trade\Model\TradeRoute;
 use App\Trade\Repository\TradeRouteRepository;
+use App\Trade\ValueObject\TradeRoutePauseReason;
 use Doctrine\ORM\EntityManagerInterface;
 
 class PauseRouteCommandHandler implements CommandHandlerInterface
@@ -22,7 +23,7 @@ class PauseRouteCommandHandler implements CommandHandlerInterface
     {
         $route = $this->repo->find($command->routeId)
             ?? throw new TradeRouteNotFoundException($command->routeId);
-        $route->pause();
+        $route->pause(TradeRoutePauseReason::PLAYER);
         $this->em->flush();
 
         return $route;

@@ -36,6 +36,7 @@ use App\SolarSystem\Repository\SolarSystemRepository;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tick\Exception\TickAlreadyProcessedException;
 use App\Trade\Exception\ShipAlreadyBoundException;
+use App\Trade\ValueObject\TradeRoutePauseReason;
 use DomainException;
 use Psr\Log\LoggerInterface;
 
@@ -70,6 +71,20 @@ readonly class RefusalText
         }
 
         return $text ?? self::FALLBACK;
+    }
+
+    /** T-290: Warum eine Handelsroute pausiert und was hilft. NULL steht für Pausen aus alten Spielständen. */
+    public function forPausedRoute(?TradeRoutePauseReason $reason): string
+    {
+        return match ($reason) {
+            TradeRoutePauseReason::PLAYER => 'Du hast die Route pausiert.',
+            TradeRoutePauseReason::FLEET_ELSEWHERE => 'Die Flotte liegt nicht dort, wo die Route sie braucht. Setz die Route fort, dann fliegt sie dorthin.',
+            TradeRoutePauseReason::PLANET_LOST => 'Der Planet gehört dir nicht mehr. Dort wird nichts geladen und nichts entladen.',
+            TradeRoutePauseReason::DRIVE_MISSING => 'Für diesen Flug fehlt dir ein Antrieb für Reisen in andere Systeme.',
+            TradeRoutePauseReason::OUT_OF_RANGE => 'Das Ziel ist zu weit entfernt, und kein Zwischenstopp schließt die Lücke.',
+            TradeRoutePauseReason::ERROR => 'Die Route konnte nicht weiterfahren. Setz sie fort, um es noch einmal zu versuchen.',
+            null => 'Die Route ist pausiert.',
+        };
     }
 
     private function building(DomainException $e): ?string

@@ -13,6 +13,7 @@ use App\Ship\Model\Ship;
 use App\Trade\Repository\TradeRouteRepository;
 use App\Trade\ValueObject\TradeRouteId;
 use App\Trade\ValueObject\TradeRouteLeg;
+use App\Trade\ValueObject\TradeRoutePauseReason;
 use App\Trade\ValueObject\TradeRouteStatus;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
@@ -60,6 +61,14 @@ class TradeRoute
     /** T-240: Die Art der Route. Der Status allein verliert sie beim Pausieren. */
     #[ORM\Column(name: 'single_trip', type: 'boolean', options: ['default' => false])]
     private bool $singleTrip = false;
+
+    /** T-290: NULL, solange die Route nicht pausiert, und bei Pausen von vorher. */
+    #[ORM\Column(name: 'pause_reason', type: 'string', length: 32, enumType: TradeRoutePauseReason::class, nullable: true)]
+    private ?TradeRoutePauseReason $pauseReason = null;
+
+    /** T-290: Die Hinfracht dieser Runde ist abgeladen und gezählt, die Route wartet am Ziel nur noch auf Rückfracht oder Vorrat. */
+    #[ORM\Column(name: 'outbound_delivered', type: 'boolean', options: ['default' => false])]
+    private bool $outboundDelivered = false;
 
     public function __construct(
         #[ORM\Id]
@@ -230,12 +239,14 @@ class TradeRoute
         $this->resendFleet = $resendFleet;
     }
 
-    public function pause(): void
+    /** T-290: Pausiert sie schon, bleibt der erste Grund stehen. */
+    public function pause(TradeRoutePauseReason $reason): void
     {
-        if ($this->status === TradeRouteStatus::CANCELLED) {
+        if (!$this->status->isRunning()) {
             return;
         }
         $this->status = TradeRouteStatus::PAUSED;
+        $this->pauseReason = $reason;
     }
 
     public function resume(): void
@@ -244,11 +255,35 @@ class TradeRoute
             return;
         }
         $this->status = $this->singleTrip ? TradeRouteStatus::SINGLE_TRIP : TradeRouteStatus::ACTIVE;
+        $this->pauseReason = null;
+    }
+
+    public function getPauseReason(): ?TradeRoutePauseReason
+    {
+        return $this->pauseReason;
     }
 
     public function cancel(): void
     {
         $this->status = TradeRouteStatus::CANCELLED;
+        $this->pauseReason = null;
+    }
+
+    /** T-290: Zählt die Hinfahrt genau einmal, auch wenn die Route danach am Ziel wartet oder dorthin zurückgeschickt wird. */
+    public function recordOutboundDelivery(DateTimeImmutable $now): void
+    {
+        if ($this->outboundDelivered) {
+            return;
+        }
+        $this->outboundDelivered = true;
+        $this->recordCompletedLeg($now);
+    }
+
+    /** T-290: Die Flotte verlässt das Ziel, die nächste Hinfahrt zählt wieder. */
+    public function startReturn(): void
+    {
+        $this->currentLeg = TradeRouteLeg::GOING_TO_SOURCE;
+        $this->outboundDelivered = false;
     }
 
     public function recordCompletedLeg(DateTimeImmutable $now): void

@@ -83,6 +83,12 @@ Zwei eigene Planeten, Ziellager fast voll
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-27 · dev · pitfall · Im Welt-Tick steht die Uhr beim Nachholen am Ende: jeder gerufene Service braucht $now, auch preview/tankDemand; EntityManager wird je Tick geleert.
+- 2026-12-27 · dev · aha · Trait App\Tests\Tick\WorldSnapshots prueft 'ein langer Sprung = viele kurze' in jedem Test.
+- 2026-12-27 · dev · fit · right: Zustandsmaschine und Tick-Zeit
+
 ## Progress Log
 
 - 2026-12-24 18:21 · created as Draft

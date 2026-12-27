@@ -58,10 +58,13 @@ readonly class MoveFleetCommandService
     ) {
     }
 
-    /** @param list<PlanetId>|null $stops T-332: gewählte Stopps, siehe `MoveFleetCommand` */
-    public function __invoke(FleetId $fleetId, PlanetId|SolarSystemId $targetId, bool $fullTank = false, ?array $stops = null): Fleet
+    /**
+     * @param list<PlanetId>|null    $stops T-332: gewählte Stopps, siehe `MoveFleetCommand`
+     * @param DateTimeImmutable|null $now   T-290: Abflugzeit, im Welt-Tick dessen Zeit. Ohne Angabe die Spielzeit
+     */
+    public function __invoke(FleetId $fleetId, PlanetId|SolarSystemId $targetId, bool $fullTank = false, ?array $stops = null, ?DateTimeImmutable $now = null): Fleet
     {
-        $now = $this->clock->now();
+        $now ??= $this->clock->now();
         [$fleet, $route, $ships] = $this->plan($fleetId, $targetId, $now, $stops);
         // T-342: Eine laufende Bergung wird vor dem Abflug gutgeschrieben. Erst prüfen: eine Ablehnung soll nichts abrechnen.
         if ($fleet->getShips()->exists(static fn (int|string $key, Ship $ship): bool => $ship->isSalvaging())) {
@@ -80,9 +83,9 @@ readonly class MoveFleetCommandService
     }
 
     /** T-307: Stopps, Dauer und Verbrauch. Wirft dieselben Ablehnungen wie der Start, ohne etwas zu ändern. */
-    public function preview(FleetId $fleetId, PlanetId|SolarSystemId $targetId): FlightRoute
+    public function preview(FleetId $fleetId, PlanetId|SolarSystemId $targetId, ?DateTimeImmutable $now = null): FlightRoute
     {
-        [$fleet, $route, $ships] = $this->plan($fleetId, $targetId, $this->clock->now());
+        [$fleet, $route, $ships] = $this->plan($fleetId, $targetId, $now ?? $this->clock->now());
         $this->assertCanStart($fleet, $ships, $route);
 
         return $this->tanks->withSupplyUse($ships, $fleet->getOrigin(), $fleet->getPlayer(), $route);
@@ -130,9 +133,9 @@ readonly class MoveFleetCommandService
     }
 
     /** T-306: Was der Start dem Abflugplaneten für die Tanks der Flotte nähme, reichte der Bestand. */
-    public function tankDemand(FleetId $fleetId, PlanetId|SolarSystemId $targetId, ResourceType $type): int
+    public function tankDemand(FleetId $fleetId, PlanetId|SolarSystemId $targetId, ResourceType $type, ?DateTimeImmutable $now = null): int
     {
-        [$fleet, $route, $ships] = $this->plan($fleetId, $targetId, $this->clock->now());
+        [$fleet, $route, $ships] = $this->plan($fleetId, $targetId, $now ?? $this->clock->now());
 
         return $this->tanks->demandOf(
             $ships,

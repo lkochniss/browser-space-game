@@ -56,7 +56,7 @@ Ein Flug ist eine Liste von Abschnitten (`FlightPlan::$segments`, `FlightSegment
 | `SALVAGE` (0,8) | 0:05 / 3 | 1:30 / 45 | 1:45 / 53 | 2:00 / 60 | 2:30 / 75 | 2:45 / 83 | 3:00 / 90 |
 
 Verbucht wird die Ankunft im nächsten Welt-Tick, ein Flug im System also nach höchstens einem Tick. Eine Handelsroute
-braucht je Strecke mindestens 2 Ticks (ankommen, dann ausladen und starten). Vorrat je Strecke bleibt gleich, weitere Routen fahren aber öfter
+braucht je Strecke mindestens einen Tick: ankommen, ausladen und neu starten geschieht im selben Tick (T-290). Vorrat je Strecke bleibt gleich, weitere Routen fahren aber öfter
 und verbrauchen damit je Tag mehr als vor T-333.
 
 Eine Route mit Zwischenstopps (T-307) liegt quer dazu als eigene Zustandsachse auf der Flotte: `routeDestination` (Endziel), `routeLeg`,

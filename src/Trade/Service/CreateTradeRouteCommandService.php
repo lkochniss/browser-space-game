@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Trade\Service;
 
 use App\Fleet\Model\Fleet;
+use App\Fleet\Service\FlightRouter;
 use App\Fleet\ValueObject\FleetId;
 use App\Fleet\ValueObject\FleetStatus;
 use App\Planet\Model\Planet;
@@ -14,6 +15,7 @@ use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\ValueObject\ResourceType;
+use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\ValueObject\ShipId;
@@ -40,6 +42,7 @@ readonly class CreateTradeRouteCommandService
         private PlanetRepository $planetRepo,
         private ShipRepository $shipRepo,
         private TradeRouteRepository $routeRepo,
+        private FlightRouter $router,
     ) {
     }
 
@@ -168,7 +171,24 @@ readonly class CreateTradeRouteCommandService
             throw InvalidTradeRouteException::shipCargoTooSmall($neededVolume, $ship->getCargoVolumeCapacity());
         }
 
+        $this->assertReachable($player, $source, $target, $ship);
+
         return [$player, $source, $target, $ship];
+    }
+
+    /**
+     * T-290: Wirft dieselben Ablehnungen wie ein Flug von Hand. Fehlender Vorrat ist keine: dann wartet die Route am Start.
+     *
+     * @throws \App\Fleet\Exception\InterSystemTravelLockedException
+     * @throws \App\Fleet\Exception\JumpRangeExceededException
+     * @throws \App\Ship\Exception\FlightOutOfRangeException
+     */
+    private function assertReachable(Player $player, Planet $source, Planet $target, Ship $ship): void
+    {
+        try {
+            $this->router->route([$ship], $source, $target, $player, $ship->getType()->getSpeed());
+        } catch (InsufficientShipSuppliesException) {
+        }
     }
 
     private function bindShipToRouteFleet(Ship $ship, Planet $source, Player $player): void

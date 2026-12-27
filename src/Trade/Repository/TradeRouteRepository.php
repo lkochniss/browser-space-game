@@ -21,12 +21,13 @@ class TradeRouteRepository extends ServiceEntityRepository
         parent::__construct($registry, TradeRoute::class);
     }
 
-    /** @return list<TradeRoute> */
+    /** @return list<TradeRoute> T-290: in fester Reihenfolge, Routen können sich Bestand und Lagerplatz teilen */
     public function findActive(): array
     {
         return $this->createQueryBuilder('r')
             ->where('r.status IN (:running)')
             ->setParameter('running', [TradeRouteStatus::ACTIVE->value, TradeRouteStatus::SINGLE_TRIP->value])
+            ->orderBy('r.id', 'ASC')
             ->getQuery()
             ->getResult();
     }

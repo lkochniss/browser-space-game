@@ -49,11 +49,12 @@ eigene Transaktion:
    kein Tick auf Beständen rechnet, die ein anderer Prozess inzwischen geändert hat.
 2. Aufträge in Echtzeit, die bis zur Tick-Zeit fällig sind: Flottenankunft, Forschung, Training.
 3. Bergung (`SalvageProcessor`).
-4. Je Spieler: Processors, dann Teleskop.
+4. [Handelsrouten](trade.md#state-machine-traderouteprocessor) (`TradeRouteProcessor`, T-290).
+5. Je Spieler: Processors, dann Teleskop.
 
 Nach dem letzten Tick laufen die Aufträge aus Schritt 2 noch bis `$now`, ebenfalls unter Sperre und neu geladen. Danach
 verbucht der Lauf den [Bauabschluss](#bauabschluss-ohne-tick-t-313) jedes Planeten, sofern keine Ticks offen bleiben.
-Vorher geholte Entities sind nach dem Aufruf nicht mehr verwaltet: neu laden, Ungespeichertes geht verloren. Bergung und Teleskop laufen **nur** im Tick, außer beim
+Vorher geholte Entities sind nach dem Aufruf nicht mehr verwaltet: neu laden, Ungespeichertes geht verloren. Handelsrouten laufen **nur** im Tick, Bergung und Teleskop auch, außer beim
 [Stoppen, Zielwechsel oder Abflug einer Bergung](ships.md#salvage-t-016): das rechnet das Schiff sofort ab (T-281, T-342).
 
 - **Gleichheit:** `1 × 24 h` ergibt denselben Zustand wie `96 × 15 min` oder ungleiche Schritte. Zweimal dieselbe
@@ -119,8 +120,8 @@ Die Statusseite zeigt das in der Spalte „je Tick“ ([demo.md](demo.md#web-sta
 - **Erstattung nur bis zur Buchung:** Eine fällige Abriss-Erstattung zählt die Vorschau nur, solange das Gebäude noch da ist.
   Nach dem Laden oder einer Bauaktion ist sie gebucht und fließt nicht mehr ein.
 - **Nicht gezählt:** Aufträge in Echtzeit, die vor dem Tick fertig werden (Flug, Forschung, Training). Ebenso der Start einer
-  eingereihten Forschung im Tick (mit Kosten) und das Entladen ankommender Flotten. Auch Bergung und Teleskop
-  fehlen, weil sie nur im Tick laufen.
+  eingereihten Forschung im Tick (mit Kosten) und das Entladen ankommender Flotten. Auch Bergung, Handelsrouten
+  und Teleskop fehlen, weil sie nur im Tick laufen.
 - **Ohne Wirkung:** Nichts wird geändert oder gespeichert. Die Kopien sind danach verworfen, die Anzeige ändert
   keinen Zustand. Ältere offene Ticks (`ticksPending`) rechnet die Vorschau nicht nach, sie zeigt den nächsten
   Tick nach `$now`.
@@ -191,7 +192,7 @@ Alle Services laufen im `WorldTickService`, nicht im Command, und bekommen die S
 | `ResearchCompletionService::runTickForPlayer()` | ja, startet auch die [vorgemerkten Forschungen](research.md#warteschlange-t-303) |
 | `ResearchQueueService::startNext()` | ja, nach dem Tick: ein wartender Eintrag wird neu versucht (T-303) |
 | `CrewTrainingCompletionService::runTick()` | ja |
-| `TradeRouteProcessor` | nein, Trade-Routes laufen nur in Tests |
+| `TradeRouteProcessor::runTick()` | ja, nur im Tick, nach Ankünften und Bergung (T-290) |
 
 ## SoftCap-Hooks (T-151)
 

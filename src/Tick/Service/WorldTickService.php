@@ -19,6 +19,7 @@ use App\Tick\Exception\TickAlreadyProcessedException;
 use App\Tick\Processor\ConstructionCompletionProcessor;
 use App\Tick\ValueObject\TimeAdvanceResult;
 use App\Tick\ValueObject\WorldTickState;
+use App\Trade\Service\TradeRouteProcessor;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -26,7 +27,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * T-209: Verarbeitet jeden fälligen Welt-Tick genau einmal, chronologisch und für alle Spieler.
  *
  * Aufträge in Echtzeit (Flug, Forschung, Training, Bauabschluss) wirken zu ihrer Fälligkeit: sie laufen vor dem
- * ersten Tick, der nicht früher liegt, und nach dem letzten Tick bis zur Zielzeit. Bergung und
+ * ersten Tick, der nicht früher liegt, und nach dem letzten Tick bis zur Zielzeit. Bergung, Handelsrouten (T-290) und
  * Teleskop hängen am Tick. Nur so ist ein langer Sprung gleich vielen kurzen.
  */
 readonly class WorldTickService
@@ -47,6 +48,7 @@ readonly class WorldTickService
         private Randomizer $randomizer,
         private ResearchQueueService $researchQueue,
         private ConstructionCompletionProcessor $constructionCompletion,
+        private TradeRouteProcessor $tradeRoutes,
     ) {
     }
 
@@ -133,6 +135,8 @@ readonly class WorldTickService
         try {
             $this->completeOrders($at, $players, $reportFor, $counts);
             $counts['salvages'] += $this->salvageProcessor->runTick($at);
+            // T-290: Vor Produktion und Verbrauch: was ankommt, zählt schon in diesem Tick.
+            $this->tradeRoutes->runTick($at);
             foreach ($players as $player) {
                 $this->tickEngine->process($player, $at);
                 $discovered = $this->telescopeDiscovery->runTickForPlayer($player, $at);
