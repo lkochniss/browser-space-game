@@ -88,6 +88,9 @@ Zwei eigene Planeten, Ziellager fast voll
 - 2026-12-27 · dev · pitfall · Im Welt-Tick steht die Uhr beim Nachholen am Ende: jeder gerufene Service braucht $now, auch preview/tankDemand; EntityManager wird je Tick geleert.
 - 2026-12-27 · dev · aha · Trait App\Tests\Tick\WorldSnapshots prueft 'ein langer Sprung = viele kurze' in jedem Test.
 - 2026-12-27 · dev · fit · right: Zustandsmaschine und Tick-Zeit
+- 2026-12-27 · tester · pitfall · Alles, was vor der TickEngine Bestand liest oder bewegt, weicht zwischen einem Sprung und vielen ab, wenn advanceTo Bauten zwischen Ticks bucht (T-313). Heimat foerdert Eisenerz: Fixtures ohne Heimatgebaeude.
+- 2026-12-27 · tester · fit · right: Reihenfolge-Fehler gefunden
+- 2026-12-27 · dev · pitfall · Was advanceTo() nach dem letzten Tick bucht, muss im Tick vor jedem bestandsnutzenden Schritt auch gebucht werden.
 
 ## Progress Log
 

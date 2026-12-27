@@ -65,3 +65,4 @@ description: "FleetArrivalService versucht wartende Flotten nach dem letzten Tic
 ## Progress Log
 
 - 2026-12-27 19:38 · created as Draft
+- 2026-12-27 19:50 · Aus 290: gleiche Ursache bei Forschung: completeOrders() laeuft vor der Baubuchung; braucht die naechste Forschung eine faellige Abriss-Erstattung, kann der Start abweichen.

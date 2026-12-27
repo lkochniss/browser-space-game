@@ -49,7 +49,7 @@ eigene Transaktion:
    kein Tick auf Beständen rechnet, die ein anderer Prozess inzwischen geändert hat.
 2. Aufträge in Echtzeit, die bis zur Tick-Zeit fällig sind: Flottenankunft, Forschung, Training.
 3. Bergung (`SalvageProcessor`).
-4. [Handelsrouten](trade.md#state-machine-traderouteprocessor) (`TradeRouteProcessor`, T-290).
+4. Fälliger [Bauabschluss](#bauabschluss-ohne-tick-t-313) aller Planeten, damit Erstattung und Lagerverlust vor den Routen gebucht sind (T-290), dann [Handelsrouten](trade.md#state-machine-traderouteprocessor) (`TradeRouteProcessor`, T-290).
 5. Je Spieler: Processors, dann Teleskop.
 
 Nach dem letzten Tick laufen die Aufträge aus Schritt 2 noch bis `$now`, ebenfalls unter Sperre und neu geladen. Danach

@@ -43,8 +43,8 @@ zwischen zwei eigenen Planeten.
 
 ## State-Machine (TradeRouteProcessor)
 
-`TradeRouteProcessor::runTick($now)` ist ein globaler Tick-Service. `WorldTickService` ruft ihn in jedem Tick nach Ankünften und
-Bergung, vor Produktion und Verbrauch: was eine Route abliefert, zählt schon in diesem Tick.
+`TradeRouteProcessor::runTick($now)` ist ein globaler Tick-Service. `WorldTickService` ruft ihn in jedem Tick nach Ankünften,
+Bergung und fälligem Bauabschluss, vor Produktion und Verbrauch: was eine Route abliefert, zählt schon in diesem Tick.
 Pro Tick + Route: Loop bis State stabil (max 5 Iterations/Route). Reihenfolge der Routen: nach ID.
 
 - **Tick-Zeit:** `$now` geht bis in `MoveFleetCommandService` (`__invoke`, `preview`, `tankDemand`) durch. Beim Nachholen steht die Uhr

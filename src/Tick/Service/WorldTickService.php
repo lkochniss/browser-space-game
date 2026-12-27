@@ -85,12 +85,8 @@ readonly class WorldTickService
                 $this->store->lock();
                 $players = $this->reloadPlayers();
                 $this->completeOrders($now, $players, $reportFor, $counts);
-                // T-313: Im Tick macht das die TickEngine.
-                foreach ($players as $player) {
-                    foreach ($player->getPlanets() as $planet) {
-                        $this->constructionCompletion->process($planet, $now);
-                    }
-                }
+                // T-313: Auch ohne Tick verbuchen, was bis jetzt fällig ist.
+                $this->completeConstruction($now, $players);
             });
         }
 
@@ -135,6 +131,8 @@ readonly class WorldTickService
         try {
             $this->completeOrders($at, $players, $reportFor, $counts);
             $counts['salvages'] += $this->salvageProcessor->runTick($at);
+            // T-290: Wie nach einem kurzen Sprung: Abriss, Erstattung und Lagerverlust sind gebucht, bevor eine Route lädt oder entlädt.
+            $this->completeConstruction($at, $players);
             // T-290: Vor Produktion und Verbrauch: was ankommt, zählt schon in diesem Tick.
             $this->tradeRoutes->runTick($at);
             foreach ($players as $player) {
@@ -146,6 +144,20 @@ readonly class WorldTickService
             }
         } finally {
             $this->randomizer->useSeed(null);
+        }
+    }
+
+    /**
+     * Idempotent: Die TickEngine rechnet den Bauabschluss danach noch einmal und findet nichts mehr.
+     *
+     * @param list<Player> $players
+     */
+    private function completeConstruction(DateTimeImmutable $at, array $players): void
+    {
+        foreach ($players as $player) {
+            foreach ($player->getPlanets() as $planet) {
+                $this->constructionCompletion->process($planet, $at);
+            }
         }
     }
 
