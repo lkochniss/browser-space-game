@@ -12,11 +12,11 @@ description: "Kunstharz und Tritium bekommen Vorkommen; erdähnliche Planeten ha
 - **Epic**: None
 - **Domain**: Resource
 - **Blocked By**: None
-- **Dev Model**: sonnet
+- **Dev Model**: opus
 
 ## Summary
 
-Kunstharz und Tritium bekommen Vorkommen. Erdähnliche Planeten haben mehr der erweiterten Rohstoffe als heute, aber nur in kleinen Mengen.
+Kunstharz und Tritium bekommen Vorkommen auf Spezialwelten. Erdähnliche Planeten haben zusätzlich kleine Vorkommen von Aluminium, Titan und Uran. Titanbarren und Schildmodul bekommen Abnehmer.
 
 ## Context
 
@@ -25,22 +25,35 @@ Kein Planetentyp hat Vorkommen von Kunstharz oder Tritium (`PlanetType::getDepos
 ## Decisions
 
 ### 2026-12-27 · Kunstharz und Tritium
-Kunstharz auf Ozeanwelten, Tritium auf Eis- und Vulkanwelten (User, Vorschlag angenommen).
+Kunstharz auf Ozeanwelten, Tritium auf Eis- und Vulkanwelten, Menge wie andere Typ-Vorkommen (User). Erdähnliche Planeten haben beides nicht.
 
 ### 2026-12-27 · Erdähnlich breit, aber klein
-Erdähnliche Planeten haben auch erweiterte Rohstoffe, nur in kleinen Mengen; ob sich der Abbau lohnt, hängt von Spielstand und Aktivität des Spielers ab (User). Verworfen: die Heimat knapper machen (ohne Uran und Titan).
+Erdähnliche Planeten haben Aluminium, Titan und Uran mit einem Zehntel eines normalen Vorkommens, mal Größe (User). Verworfen: auch Kunstharz/Tritium; ein Viertel; die Heimat knapper machen.
+
+### 2026-12-27 · Altstände
+Bestehende Planeten bekommen die neuen Vorkommen beim Laden genau einmal, wie bei T-292 (PO).
+
+### 2026-12-27 · Abnehmer
+Titanbarren und Schildmodul bekommen in diesem Ticket Abnehmer (User). Werte (PO): großer Transporter 25 Titanbarren statt 50 Titanerz; Warp 50 und Sprungantrieb 200 Titanbarren statt 100 und 400 Erz; planetarer Schild zusätzlich 20 Schildmodule; Schlachtschiff 100, Träger 80 Schildmodule.
+
+### Dev-Modell
+opus: Altstände, Lager-Vorgaben bei mehr Vorkommen, Kostenketten.
+
+### Dev-Hinweise
+Vorgabe-Grenzen im Lager ändern sich mit der Zahl der Vorkommen (292: Uran am Start fest 4 %). Die Heimat hat Aluminium, Titan, Uran schon und bekommt nichts doppelt. Barren kommen ohne Raumhafen nicht an (331): prüfen, dass kein neuer Preis eine Sackgasse baut.
 
 ## Open Questions
 
-- Welche Rohstoffe zählen zu den erweiterten (Vorschlag: Aluminium, Titan, Uran, Kunstharz, Tritium), und wie klein ist klein (Vorschlag: ein Zehntel wie am Start)?
-- Gilt das auch für bestehende erdähnliche Planeten (wie bei T-292 nachgetragen)?
-- Abnehmer für Titanbarren und Schildmodul?
+None
 
 ## Acceptance Criteria
 
-- [ ] Ozeanwelten haben Kunstharz-, Eis- und Vulkanwelten Tritiumvorkommen (Test je Typ).
-- [ ] Erdähnliche Planeten haben kleine Vorkommen der erweiterten Rohstoffe; die Menge ist kleiner als auf dem Spezialtyp (Test).
-- [ ] Spielerwiki und Referenz beschreiben den Stand.
+- [ ] Neue Ozeanwelten haben Kunstharz-, neue Eis- und Vulkanwelten Tritiumvorkommen (Test je Typ).
+- [ ] Ein neuer erdähnlicher Planet hat Aluminium, Titan und Uran mit Basisförderung × 35.040 × Größe, aber kein Kunstharz und Tritium (Test).
+- [ ] Bestehende Spielstände bekommen die neuen Vorkommen genau einmal; die Heimat nichts doppelt (Test).
+- [ ] Die Preise aus Decisions "Abnehmer" gelten, in Web und Konsole sichtbar (Test).
+- [ ] Mit den neuen Vorkommen reicht die Vorgabe-Grenze weiter für jede Forschung, die heute ohne Anpassen bezahlbar ist (Test).
+- [ ] Volle Suite grün; Referenz und Spielerwiki beschreiben den Stand.
 
 ## Manual Verification
 
@@ -51,6 +64,7 @@ None
 | Excluded | Why |
 |----------|-----|
 | Versorger je Typ | 338 |
+| Kampf auslösbar machen | eigenes Ticket |
 
 ## Affected Tests
 
@@ -59,8 +73,13 @@ None
 
 ## Fixtures Needed
 
-Offen bis zum Refinement
+Je ein Planet pro Typ; ein Altstand ohne die neuen Vorkommen.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-27 15:56 · created as Draft
+- 2026-12-27 16:06 · Draft → Ready · refined with user

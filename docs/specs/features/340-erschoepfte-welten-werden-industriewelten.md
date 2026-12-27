@@ -11,12 +11,12 @@ description: "Ein Planet ohne lohnende Vorkommen bekommt als Industriewelt einen
 - **Type**: Feature
 - **Epic**: None
 - **Domain**: Planet
-- **Blocked By**: None
-- **Dev Model**: sonnet
+- **Blocked By**: 290
+- **Dev Model**: opus
 
 ## Summary
 
-Ein Planet ohne lohnende Vorkommen bekommt als Industriewelt einen Verarbeitungsbonus. Terraforming folgt später.
+Ein Industriekomplex macht eine Kolonie zur Industriewelt: keine Minen mehr, dafür verarbeiten die Raffinerien dort deutlich mehr. Die Rohstoffe kommen per Handelsroute. Terraforming folgt später.
 
 ## Context
 
@@ -24,20 +24,33 @@ Ein leeres Vorkommen liefert nichts, die Mine belegt weiter Plätze und lässt s
 
 ## Decisions
 
-### 2026-12-27 · Richtung
-Erschöpfte Welten werden Industriewelten mit Verarbeitungsbonus, Terraforming kommt später (User, Vorschlag angenommen).
+### 2026-12-27 · Bauwerk statt Schalter
+Die Industriewelt entsteht durch Gebäude, nicht durch einen Schalter; die Rohstoffe kommen per Handelsroute (User).
+
+### 2026-12-27 · Ein Industriekomplex
+Ein neues Gebäude je Planet mit Stufen und vielen Bauplätzen, Bonus auf alle Raffinerien dort, schließt Minen aus (User). Verworfen: Minen erlaubt; Bonus ab drei Raffinerien.
+
+### 2026-12-27 · Werte und Sackgassen
+(PO) Einzigartig, 6 Bauplätze, höchstens Stufe 4, je Stufe +25 % Durchsatz (Einsatz wächst mit). 500 Eisenbarren, 200 Silizium, 30 Einwohner, Forschung Metallurgie. Nur auf Kolonien mit fertigem Raumhafen. Dort darf auch die letzte Eisenmine abgerissen werden; auf der Heimat bleibt sie geschützt. Solange der Komplex steht, bleibt der Raumhafen. Vorkommen bleiben liegen. Die Laufzeit der Vorkommen bleibt unverändert.
+
+### Dev-Modell
+opus: neue Bauregeln, Ausnahme vom Abrissschutz, Sackgassen.
+
+### Dev-Hinweise
+`RefinementProductionProcessor` nutzt `getEffectiveRefinementMultiplier` heute nicht: Bonus zusammen mit dem Forschungs-Durchsatz vor `unitsInTick()` anwenden. Abrissschutz: `DemolishBuildingCommandService::KEEP_ONE`.
 
 ## Open Questions
 
-- Entscheidet der Spieler über die Umwandlung, oder folgt sie aus der Erschöpfung? Ab wann ist sie erlaubt, was kostet sie?
-- Höhe des Bonus und was mit Minen und Restvorkommen geschieht.
-- Sollen Vorkommen früher ausgehen als heute?
+None
 
 ## Acceptance Criteria
 
-- [ ] Ein Planet, der die Bedingung erfüllt, lässt sich im Web als Industriewelt führen und verarbeitet mit Bonus (Test).
-- [ ] Ein Spiellauf zeigt Erschöpfung und Umwandlung.
-- [ ] Spielerwiki und Referenz beschreiben den Stand.
+- [ ] Der Industriekomplex lässt sich nur auf einer Kolonie mit fertigem Raumhafen und ohne Minen bauen; jede Ablehnung nennt den Grund (Test).
+- [ ] Solange er steht oder gebaut wird, lässt sich dort keine Mine bauen und der Raumhafen nicht abreißen (Test).
+- [ ] Auf einer Kolonie mit Raumhafen lässt sich die letzte Eisenmine abreißen, auf der Heimat nicht (Test).
+- [ ] Stufe n erhöht den Durchsatz jeder Raffinerie auf dem Planeten um n × 25 %, der Einsatz wächst mit, höchstens Stufe 4 (Test über mehrere Ticks).
+- [ ] Ein Spiellauf zeigt eine Industriewelt, die per Handelsroute versorgt Barren liefert; Ergebnis in `playthroughs.md`.
+- [ ] Volle Suite grün; Referenz und Spielerwiki beschreiben den Stand.
 
 ## Manual Verification
 
@@ -57,8 +70,13 @@ None
 
 ## Fixtures Needed
 
-Offen bis zum Refinement
+Heimat und Kolonie mit und ohne Raumhafen, mit letzter Eisenmine.
+
+## Status
+
+`Blocked`
 
 ## Progress Log
 
 - 2026-12-27 15:56 · created as Draft
+- 2026-12-27 16:06 · Draft → Blocked

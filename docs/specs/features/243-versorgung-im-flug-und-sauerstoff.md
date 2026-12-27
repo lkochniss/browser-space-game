@@ -24,6 +24,9 @@ Die Wiki-Notizen [[Raumschiff]], [[Flotte]] und [[Sauerstoff]] sagen ja, der Cod
 
 ## Decisions
 
+### 2026-12-27 · Sauerstoff der Bevölkerung
+In 338 entschieden: nur auf lebensfeindlichen Planetentypen (User). Hier bleibt die Versorgung im Flug.
+
 Noch keine, wird im Refinement entschieden.
 
 ## Open Questions
