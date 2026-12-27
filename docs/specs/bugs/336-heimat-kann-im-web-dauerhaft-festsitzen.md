@@ -16,6 +16,7 @@ description: "Volle Bauplaetze ohne Lagerhaus: HQ-Ausbau uebersteigt die Lagergr
 
 ## Summary
 
+Volle Bauplätze ohne Lagerhaus sperrten die Heimat im Web dauerhaft; Abreißen und Lagergrenzen gehen jetzt auch dort.
 
 ## Repro Steps
 

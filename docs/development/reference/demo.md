@@ -140,7 +140,7 @@ oder selbst begrenzte, wie in der Konsole) und Spalte „je Tick“ (T-310), Bel
   siehe [Abriss](buildings.md#abriss-t-261).
 - Lagergrenzen (T-336): `<details id="limits-{planetId}">` auf der Planetenkarte, Rohstoff und Prozent (0 bis 100, ganze Zahl).
   Ungültige Eingaben ergeben die Meldung aus `RefusalText` für `InvalidStorageLimitException`.
-- Tests: `tests/Controller/BuildingActionTest.php`, `tests/Controller/DetailsIdTest.php` (IDs der Abriss- und Lagerbereiche).
+- Tests: `tests/Controller/BuildingActionTest.php`, `tests/Controller/DetailsIdTest.php`, `tests/Controller/DemolishActionTest.php` (IDs der Abriss- und Lagerbereiche).
 
 ## Web: Zeit vorspulen (T-201)
 
