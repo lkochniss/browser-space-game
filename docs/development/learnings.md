@@ -355,3 +355,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 330 | opus | dev | fit | fleet | right: lange Spiellaeufe |
 | 2026-12-27 | 330 | opus | qa | pitfall | fleet | Rueckerstattung beim Bauabbruch (und Entladen) kann die Lagergrenze uebersteigen: 'kann nie bezahlen' muss das beruecksichtigen. |
 | 2026-12-27 | 330 | opus | qa | fit | fleet | right: Determinismus und Zahlen geprueft |
+| 2026-12-27 | 336 | sonnet | dev | gap | building | Ticket sagte nur 'Grenzen zeigen'; ohne Web-Aktion zum Setzen waere die Abhilfe nicht ausfuehrbar. |
+| 2026-12-27 | 336 | sonnet | dev | pitfall | building | DetailsIdTest listet alle details-IDs der Statusseite; RefusalTextTest nutzt deutsche Labels. |
+| 2026-12-27 | 336 | sonnet | dev | fit | building | right: vorhandene Muster |

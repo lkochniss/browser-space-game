@@ -35,6 +35,10 @@ Spiellauf T-330 (`playthroughs.md`): mit HQ 3, 24/24 Bauplätzen ohne Lagerhaus 
 
 Die Web-Oberfläche bekommt Abreißen (mit Rückfrage und Anzeige der Rückgabe) und zeigt die Lagergrenzen dort, wo eine Ablehnung sie braucht. Verworfen: Bauplätze oder Kosten ändern (Balancing, behebt die Sackgasse nicht allgemein).
 
+### Aus dem Bau (2026-12-27, PO)
+
+Das Web kann Lagergrenzen auch setzen, sonst wäre der Hinweis "Grenze anheben" nicht ausführbar. Die Rückerstattung beim Bauabbruch über die Grenze ist kein Exploit (50 % Verlust, Grenze ohnehin bis 100 % wählbar).
+
 ### Dev-Modell (2026-12-27)
 
 sonnet
@@ -76,6 +80,12 @@ Heimat mit vollen Bauplätzen ohne Lagerhaus
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-27 · dev · gap · Ticket sagte nur 'Grenzen zeigen'; ohne Web-Aktion zum Setzen waere die Abhilfe nicht ausfuehrbar.
+- 2026-12-27 · dev · pitfall · DetailsIdTest listet alle details-IDs der Statusseite; RefusalTextTest nutzt deutsche Labels.
+- 2026-12-27 · dev · fit · right: vorhandene Muster
+
 ## Progress Log
 
 - 2026-12-27 15:23 · created as Draft
@@ -83,3 +93,4 @@ Heimat mit vollen Bauplätzen ohne Lagerhaus
 - 2026-12-27 15:30 · QA 330: Bauabbruch erstattet ueber die Lagergrenze (moeglicher Umweg und Exploit): pruefen
 - 2026-12-27 15:30 · base 4ce66c1, branch wip/336
 - 2026-12-27 15:30 · Ready → In Progress · delivery started
+- 2026-12-27 15:38 · dev done: Abriss und Lagergrenzen im Web, 1846 gruen
