@@ -72,7 +72,7 @@ Schiff an freiem und an fremdem Planeten mit Bestand
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -89,3 +89,4 @@ Schiff an freiem und an fremdem Planeten mit Bestand
 - 2026-12-27 14:21 · Draft → Ready · PO 2026-12-27: mit User besprochen
 - 2026-12-27 16:06 · base 7325420, branch wip/291
 - 2026-12-27 16:06 · Ready → In Progress · delivery started
+- 2026-12-27 16:12 · In Progress → In QA
