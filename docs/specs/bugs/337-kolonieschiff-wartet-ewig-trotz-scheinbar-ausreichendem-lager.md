@@ -73,9 +73,11 @@ Wüstenkolonie-Ziel und Heimat mit einem Wasserlager
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-27 15:23 · created as Draft
 - 2026-12-27 15:23 · Draft → Ready · PO: Sackgasse aus T-330
+- 2026-12-27 15:47 · base 82e180e, branch wip/337
+- 2026-12-27 15:47 · Ready → In Progress · delivery started
