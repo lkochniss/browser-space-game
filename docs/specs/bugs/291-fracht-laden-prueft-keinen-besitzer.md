@@ -45,10 +45,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt.
-- [ ] Laden von Waren oder Menschen auf einem fremden oder freien Planeten oder einer fremden Station wird mit deutschem Text abgelehnt und ändert keine Zeile (Test).
-- [ ] Laden auf eigenen Planeten und Stationen geht wie bisher (Test).
-- [ ] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
+- [x] Zuerst ein Test, der ohne die Änderung fehlschlägt.
+- [x] Laden von Waren oder Menschen auf einem fremden oder freien Planeten oder einer fremden Station wird mit deutschem Text abgelehnt und ändert keine Zeile (Test).
+- [x] Laden auf eigenen Planeten und Stationen geht wie bisher (Test).
+- [x] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
 
 ## Manual Verification
 
@@ -72,7 +72,7 @@ Schiff an freiem und an fremdem Planeten mit Bestand
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -82,6 +82,8 @@ Schiff an freiem und an fremdem Planeten mit Bestand
 - 2026-12-27 · tester · aha · DBAL-Snapshot aller Tabellen vor/nach (mit flush) beweist 'keine Zeile geaendert' (LoadCargoOwnershipTest::snapshot).
 - 2026-12-27 · tester · fit · right: vier Orte, zwei Frachtarten
 - 2026-12-27 · doc · fit · easy: drei kleine Edits
+- 2026-12-27 · qa · aha · Fail-first ohne Code-Aenderung: docker compose run -v <alt>:/var/www/html/src/...:ro; falscher Pfad faellt still durch.
+- 2026-12-27 · qa · fit · right: Guard plus Meldung
 
 ## Progress Log
 
@@ -90,3 +92,5 @@ Schiff an freiem und an fremdem Planeten mit Bestand
 - 2026-12-27 16:06 · base 7325420, branch wip/291
 - 2026-12-27 16:06 · Ready → In Progress · delivery started
 - 2026-12-27 16:12 · In Progress → In QA
+- 2026-12-27 16:16 · In QA → In Acceptance · QA pass: 1926 PHP, 42 JS
+- 2026-12-27 16:16 · In Acceptance → Done
