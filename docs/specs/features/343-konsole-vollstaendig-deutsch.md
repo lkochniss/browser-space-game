@@ -16,34 +16,41 @@ description: "Menüs, Erfolgs- und Leerzustandsmeldungen der Konsole sind noch e
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Alle Texte der Konsole sind deutsch: Menüs, Fragen, Tabellenköpfe, Erfolgs- und Leerzustandsmeldungen. Interne Namen wie IDLE oder iron_bar erscheinen nicht mehr.
 
 ## Context
 
-<!-- fill: current state, read from docs/development/reference first; link the pages -->
+Seit 280 sind nur die Ablehnungen deutsch ([Demo](../../development/reference/demo.md)). Die Web-Oberfläche ist deutsch und liefert die Namen.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### 2026-12-27 · Gleiche Wörter wie im Web
+(PO) Die Konsole nutzt dieselben Namen und Texte wie das Web, keine zweite Übersetzung.
+
+### Dev-Modell
+sonnet. Hinweis: Konsolentests mit unpassenden `setInputs` laufen endlos; Menütexte und Eingaben gemeinsam ändern.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Alle Menüeinträge, Fragen und Tabellenköpfe sind deutsch (Test je Menü).
+- [ ] Rohstoffe, Gebäude, Schiffe, Forschungen und Zustände erscheinen mit ihrem deutschen Namen aus derselben Quelle wie im Web (Test).
+- [ ] Ein Durchlauf aller Menüpunkte gibt keinen Enum-Wert aus (Test).
+- [ ] Volle Suite grün; Referenz und Spielerwiki nennen die neuen Menünamen.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Mehrsprachigkeit | nicht geplant |
+| Command-Namen für `bin/console` | technisch |
 
 ## Affected Tests
 
@@ -52,8 +59,13 @@ description: "Menüs, Erfolgs- und Leerzustandsmeldungen der Konsole sind noch e
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+None
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-27 17:15 · created as Draft
+- 2026-12-27 20:14 · Draft → Ready · refined by PO

@@ -12,46 +12,55 @@ description: "FleetArrivalService versucht wartende Flotten nach dem letzten Tic
 - **Epic**: None
 - **Domain**: Fleet
 - **Blocked By**: None
-- **Dev Model**: sonnet
+- **Dev Model**: opus
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Wartende Flotten und die nächste Forschung werden auch zwischen zwei Ticks versucht. Ein langer Zeitsprung ergibt dadurch ein anderes Ergebnis als viele kurze.
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+1. Flotte wartet am Zwischenstopp auf Vorrat, der mitten in einem Sprung entsteht.
+2. Einmal in einem Sprung, einmal in kurzen Schritten vorspulen.
+3. Abflugzeit und Bestände unterscheiden sich.
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Erwartet: gleicher Weltzustand. Tatsächlich: die kurzen Schritte fliegen früher.
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+`WorldTickService::advanceTo` ruft nach dem letzten Tick `completeOrders()` auf, das wartende Flotten erneut versucht; im Tick läuft die Forschung vor der Baubuchung.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### 2026-12-27 · Wiederholversuche nur im Tick
+(PO) Ankünfte und fällige Aufträge werden weiter sofort gebucht; neue Versuche wartender Flotten nur je Tick. Fällige Bauten werden im Tick vor Forschung und Flotten gebucht. Wichtig für den Hintergrundlauf (044).
+
+### Dev-Modell
+opus: Reihenfolge im Welt-Tick.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Zuerst Tests für beide Fälle, die ohne die Änderung fehlschlagen.
+- [ ] Wartende Flotte am Zwischenstopp: ein Sprung und kurze Schritte ergeben denselben Weltzustand (Test).
+- [ ] Vorgemerkte Forschung, die eine fällige Abriss-Erstattung braucht, startet in beiden Fällen gleich (Test).
+- [ ] Fällige Ankünfte werden weiterhin ohne Tick gebucht (Test).
+- [ ] Volle Suite grün; Referenz beschreibt die Reihenfolge.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Umbau des Zeitmodells | Architektur-Review |
 
 ## Affected Tests
 
@@ -60,9 +69,14 @@ description: "FleetArrivalService versucht wartende Flotten nach dem letzten Tic
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+`Tests\Tick\WorldSnapshots`.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-27 19:38 · created as Draft
 - 2026-12-27 19:50 · Aus 290: gleiche Ursache bei Forschung: completeOrders() laeuft vor der Baubuchung; braucht die naechste Forschung eine faellige Abriss-Erstattung, kann der Start abweichen.
+- 2026-12-27 20:14 · Draft → Ready · refined by PO

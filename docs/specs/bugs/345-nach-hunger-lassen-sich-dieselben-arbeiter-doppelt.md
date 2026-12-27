@@ -16,42 +16,51 @@ description: "Hunger senkt die gebundenen Einwohner, neue Einwohner gelten als f
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Nach einer Hungersnot gelten nachgewachsene Einwohner als frei, obwohl ihre Stellen noch besetzt werden müssen. Ein Bau wird als gedeckt angeboten und drückt danach die Arbeiterquote.
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+1. Kolonie mit 100 Einwohnern und Bedarf 100.
+2. Auf 10 verhungern lassen, wieder auf 100 wachsen lassen.
+3. `frei` steht bei 90, ein weiterer Bau für 90 wird angeboten.
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Erwartet: Zuwachs besetzt zuerst die offenen Stellen. Tatsächlich: dieselben Arbeiter werden doppelt gebunden.
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+`Population::kill` senkt die gebundenen Einwohner, Wachstum stellt sie nicht wieder her (`Workforce::ratioOf`).
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### 2026-12-27 · Zuwachs besetzt zuerst offene Stellen
+(PO) Neue Einwohner gelten erst als frei, wenn der Bedarf gedeckt ist. Verworfen: Bau ablehnen; das kann eine hungernde Kolonie blockieren.
+
+### Dev-Modell
+sonnet: eine Regel an einer Stelle.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt.
+- [ ] Nach Hunger und Erholung entspricht `frei` dem Wert ohne Hunger (Test).
+- [ ] Eine hungernde Kolonie kann weiterhin ein Versorger-Gebäude bauen, wenn sie vor dem Hunger freie Einwohner hatte (Test).
+- [ ] Ein Altstand mit bereits doppelt gebundenen Arbeitern lädt und kann durch Abriss oder Wohnraum zu 100 % zurück (Test).
+- [ ] Volle Suite grün; Referenz und Spielerwiki beschreiben den Stand.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Neue Hungerregeln | 243 |
 
 ## Affected Tests
 
@@ -60,8 +69,13 @@ description: "Hunger senkt die gebundenen Einwohner, neue Einwohner gelten als f
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Kolonie mit Bedarf knapp am Wohnraum.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-27 17:58 · created as Draft
+- 2026-12-27 20:14 · Draft → Ready · refined by PO

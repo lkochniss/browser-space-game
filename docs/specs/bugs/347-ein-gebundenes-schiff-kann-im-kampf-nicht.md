@@ -16,42 +16,50 @@ description: "trade_routes.bound_ship_id ist Pflichtfeld; zerstoert BattleResolv
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Kampf und Koloniegründung entfernen Schiffe, auf die eine auch beendete Handelsroute noch zeigt. Mit geprüften Fremdschlüsseln schlägt der Tick fehl und die Welt bleibt stehen.
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+1. Route anlegen und beenden (bei Kampf: aktive Route).
+2. Das Schiff zur Koloniegründung nutzen oder im Kampf verlieren.
+3. Die Routenzeile zeigt auf ein gelöschtes Schiff.
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Erwartet: Route wird mit dem Schiff aufgelöst. Tatsächlich: verwaiste Pflichtreferenz.
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+`trade_routes.bound_ship_id` ist Pflicht; `TradeRouteRepository::findByShip()` überspringt beendete Routen; `BattleResolver` und `ColonyFlightService` löschen das Schiff.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### 2026-12-27 · Route geht mit dem Schiff
+(PO) Wer ein Schiff löscht, löscht seine Routen an einer gemeinsamen Stelle. Erst prüfen, was 341 schon erledigt hat.
+
+### Dev-Modell
+sonnet.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Zuerst ein Test mit eingeschalteten Fremdschlüsseln, der ohne die Änderung fehlschlägt.
+- [ ] Koloniegründung mit einem Schiff, das eine beendete Route hatte, gelingt (Test).
+- [ ] Ein im Kampf zerstörtes Schiff mit aktiver Route verschwindet samt Route, der Tick läuft durch (Test).
+- [ ] Volle Suite grün; Referenz beschreibt den Stand.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Kampf im Spiel erreichbar machen | eigene Tickets |
 
 ## Affected Tests
 
@@ -60,9 +68,14 @@ description: "trade_routes.bound_ship_id ist Pflichtfeld; zerstoert BattleResolv
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+SQLite mit `PRAGMA foreign_keys=ON`.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-27 19:38 · created as Draft
 - 2026-12-27 19:55 · Auch Koloniegruendung entfernt ein Schiff (ColonyFlightService) mit beendeter Route.
+- 2026-12-27 20:14 · Draft → Ready · refined by PO
