@@ -9,7 +9,7 @@ Jedes Gebäude bindet für seine Stufen Arbeitskräfte aus der Bevölkerung. Die
 - Liegt die Quote unter 100 %, fördern Minen und Hütten nur anteilig, und das Recycling ebenso. Bei halbem Bedarf wird die Hälfte gefördert und verarbeitet, und die Rohstoffe für die Verarbeitung sinken nur entsprechend.
 - Ganz ohne Einwohner stehen Minen, Hütten und Recycling still.
 - Versorger (Wasser, Nahrung, Sauerstoff) und der Strom laufen auch dann voll.
-- Die Start-Mine und das Hauptquartier der Heimat brauchen keine Arbeitskräfte. Die Heimat liegt also nur unter 100 %, wenn Menschen fehlen.
+- Die geschenkten Stufen der Start-Mine und des Hauptquartiers auf der Heimat brauchen keine Arbeitskräfte, spätere Ausbauten schon. Die Heimat liegt also nur unter 100 %, wenn Menschen fehlen.
 - Wächst die Bevölkerung wieder auf den Bedarf, läuft alles ohne weiteres Zutun wieder voll.
 
 ## Versorgungswarnung

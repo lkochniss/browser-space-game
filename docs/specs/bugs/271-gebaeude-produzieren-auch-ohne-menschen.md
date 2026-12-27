@@ -97,6 +97,8 @@ Kolonie mit Minen, deren Bevölkerung unter dem Bedarf liegt
 - 2026-12-27 · tester · pitfall · test_chance_depends_only_on_seed_and_tick ist flaky (~1 %, zwei Seeds gleiche Bestaende); Huette mit 1 Einheit steht bei jeder Stromknappheit (schon vor 271).
 - 2026-12-27 · tester · fit · right: Flaky-Messung
 - 2026-12-27 · doc · fit · right: acht Seiten
+- 2026-12-27 · qa · pitfall · Hunger senkt assigned, Wachstum stellt es nicht wieder her: free ueberschaetzt, Arbeiter koennen doppelt gebunden werden (345).
+- 2026-12-27 · qa · fit · right: Hunger- und Altstandfaelle
 
 ## Progress Log
 
