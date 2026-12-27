@@ -72,13 +72,15 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-27 · dev · pitfall · Buchungen ausserhalb des Ticks brauchen WorldTickStore::lock() plus refresh, und ueberfaellige Ticks einzeln nachspielen (SalvageProcessor::settle).
 - 2026-12-27 · dev · gap · Abflug (FleetRouteService) und erneuter StartSalvage verlieren den Ertrag ebenfalls; eigenes Ticket.
 - 2026-12-27 · dev · fit · right: Ticks und Sperre
+- 2026-12-27 · tester · pitfall · Andere Servicedatei in den Testcontainer mounten hinterlaesst veralteten var/cache/test: zwischen den Laeufen loeschen.
+- 2026-12-27 · tester · fit · right: Tick-Replay und Tankreserve
 
 ## Progress Log
 
@@ -86,3 +88,4 @@ None
 - 2026-12-27 14:21 · Draft → Ready · PO 2026-12-27: mit User besprochen
 - 2026-12-27 16:55 · base a6dcc61, branch wip/281
 - 2026-12-27 16:55 · Ready → In Progress · delivery started
+- 2026-12-27 17:01 · In Progress → In QA

@@ -408,3 +408,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 281 | sonnet | dev | pitfall | - | Buchungen ausserhalb des Ticks brauchen WorldTickStore::lock() plus refresh, und ueberfaellige Ticks einzeln nachspielen (SalvageProcessor::settle). |
 | 2026-12-27 | 281 | sonnet | dev | gap | - | Abflug (FleetRouteService) und erneuter StartSalvage verlieren den Ertrag ebenfalls; eigenes Ticket. |
 | 2026-12-27 | 281 | sonnet | dev | fit | - | right: Ticks und Sperre |
+| 2026-12-27 | 281 | sonnet | tester | pitfall | - | Andere Servicedatei in den Testcontainer mounten hinterlaesst veralteten var/cache/test: zwischen den Laeufen loeschen. |
+| 2026-12-27 | 281 | sonnet | tester | fit | - | right: Tick-Replay und Tankreserve |
