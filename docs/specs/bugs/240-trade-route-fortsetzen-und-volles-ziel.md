@@ -60,7 +60,7 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -73,3 +73,4 @@ Werden im Refinement festgelegt.
 - 2026-12-24 13:07 · Draft → Ready · refined: bug batch
 - 2026-12-27 19:16 · base 0be25d9, branch wip/240
 - 2026-12-27 19:16 · Ready → In Progress · delivery started
+- 2026-12-27 19:23 · In Progress → In QA
