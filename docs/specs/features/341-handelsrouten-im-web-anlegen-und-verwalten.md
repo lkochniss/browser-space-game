@@ -82,7 +82,7 @@ Zwei eigene Planeten mit Raumhafen, ein Transportschiff; ein Altstand mit fester
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -100,3 +100,4 @@ Zwei eigene Planeten mit Raumhafen, ein Transportschiff; ein Altstand mit fester
 - 2026-12-27 19:55 · base fc24aaa, branch wip/341
 - 2026-12-27 19:55 · Ready → In Progress · delivery started
 - 2026-12-27 20:26 · PO: Auslegungen des Dev akzeptiert; Extremfall 10 pendelnde Kleinschiffe 16,8 s je 7 Tage akzeptiert, der Hintergrundlauf (044) macht lange Nachholen selten.
+- 2026-12-27 20:26 · In Progress → In QA
