@@ -68,7 +68,7 @@ allein weiter, du musst sie nicht von Hand weiterschicken. Das gilt auch für [[
 - **Kolonieschiffe:** Fehlt an einem Stopp schon beim Start Vorrat, den die Begleiter nicht ersetzen können, wird der Flug abgelehnt; die Meldung nennt Planet und fehlende Rohstoffe. Gibt es eine andere Route mit genug Vorrat, wird die genommen. Später entstehender Vorrat zählt nicht.
 - **Abbruch** über *Flug abbrechen* im Web oder *Abort Flight* in der Konsole: Wartet die Flotte, endet der Flug sofort am Stopp. Ist sie unterwegs, endet er am
   nächsten eigenen Planeten, am Start oder am Ziel der laufenden Etappe, je nachdem, was näher ist. Der Rückweg dauert so lange wie der
-  bisherige Flug. Eine [[Handel]]-Route mit dieser Flotte pausiert danach.
+  bisherige Flug. Eine [[Handel]]-Route mit dieser Flotte pausiert danach. Setzt du die Route fort, fliegt die Flotte zum Ziel der laufenden Etappe, sobald sie liegt und der Vorrat reicht.
   Auch ein Flug zu oder von einem Rand lässt sich abbrechen, die Flotte kehrt dann zum Start um. Nur wer von einem fremden oder freien Planeten zum Rand fliegt, kann erst dort umkehren.
 
 ## Routen zur Wahl

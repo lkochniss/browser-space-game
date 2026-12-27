@@ -384,3 +384,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 312 | sonnet | dev | pitfall | - | Nach Abbruch ist die Flotte beim Fortsetzen noch unterwegs: Absicht persistieren statt nur im Resume-Handler handeln. |
 | 2026-12-27 | 312 | sonnet | dev | gap | - | Handelsrouten zeigt weder Web noch Konsole; kein Wiki Handel.md. |
 | 2026-12-27 | 312 | sonnet | dev | fit | - | right: persistiertes Flag und Migration |
+| 2026-12-27 | 312 | sonnet | tester | pitfall | - | Neue gemappte Spalte braucht Eintrag in DemoSession (nachruestbar + Upgrade), sonst OutdatedSaveException; NOT NULL mit Default eigene Liste. |
+| 2026-12-27 | 312 | sonnet | tester | fit | - | right: fand Altstand-Fehler |
+| 2026-12-27 | 312 | sonnet | doc | fit | - | easy: trade.md und Wiki |

@@ -26,6 +26,7 @@ zwischen zwei eigenen Planeten.
 | `status: TradeRouteStatus` | ACTIVE / SINGLE_TRIP / PAUSED / CANCELLED |
 | `currentLeg: TradeRouteLeg` | AT_SOURCE / GOING_TO_TARGET / AT_TARGET / GOING_TO_SOURCE |
 | `lastTripAt`, `tripCounter` | History |
+| `resendFleet` (Spalte `resend_fleet`) | T-312: Route fortgesetzt, die Flotte muss noch zum Ziel der laufenden Etappe. Wird gelöscht, sobald die Flotte dort ist |
 
 ## Trip-Modi
 
@@ -68,6 +69,9 @@ Graceful stops (kein State-Change, kein Throw):
 - Raumhafen verschwindet erst während der Fahrt → am Ziel bzw. bei der Rückkehr wird nichts entladen, die Route wartet, die Fracht bleibt an Bord
 - Flotte kommt nicht mehr an, weil ihr Flug abgebrochen oder ein Zwischenstopp verloren wurde (T-307: Flotte DOCKED ohne
   `routeDestination`) → `PAUSED` (`TradeRoute::pause()`), kein Throw. Wieder aufgenommen wird nur durch `ResumeRouteCommand`
+- Fortgesetzt, aber die Flotte liegt abseits der Etappe (T-312, `resend_fleet`) → kein Laden, kein Pausieren. Sobald die Flotte
+  liegt und der Vorrat für den Flug reicht, schickt der Processor sie zum Ziel der Etappe. Reicht der Vorrat nicht, wartet die Route
+  (`waitingCause()` nennt den Grund)
 - Return-Resource am Target leer → Route bleibt in AT_TARGET
 - Flotte liegt nicht am Ziel, obwohl die Route dort wartet (T-335: der Spieler hat sie woanders hingeschickt) → kein Entladen. Im Flug
   bleibt die Route in AT_TARGET, liegt die Flotte woanders ohne Route, `PAUSED`
@@ -90,7 +94,7 @@ Ship-Lock-Validation:
 | `CreateFixedRouteCommand` | Erzeugt ACTIVE-Route + Solo-Fleet |
 | `CreateSingleTripCommand` | Erzeugt SINGLE_TRIP-Route + Solo-Fleet |
 | `PauseRouteCommand` | status → PAUSED |
-| `ResumeRouteCommand` | PAUSED → ACTIVE |
+| `ResumeRouteCommand` | PAUSED → ACTIVE (sonst No-op). Liegt die Flotte abseits der Etappe, wird `resendFleet` gesetzt (T-312) |
 | `CancelRouteCommand` | terminal; detached Ship + cleanup Fleet |
 
 ## Validation (Create)
@@ -123,6 +127,7 @@ Exceptions: `InvalidTradeRouteException`, `ShipAlreadyBoundException`,
 - `src/Trade/Repository/TradeRouteRepository.php`
 - `src/Trade/Exception/*.php`
 - Migration `Version20260624000005`
+- Migration `Version20261227000002` (`trade_routes.resend_fleet`, T-312)
 
 ## Cross-Domain
 

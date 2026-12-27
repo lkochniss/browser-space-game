@@ -80,6 +80,9 @@ Pausierte Route, Flotte an einem dritten eigenen Planeten
 - 2026-12-27 · dev · pitfall · Nach Abbruch ist die Flotte beim Fortsetzen noch unterwegs: Absicht persistieren statt nur im Resume-Handler handeln.
 - 2026-12-27 · dev · gap · Handelsrouten zeigt weder Web noch Konsole; kein Wiki Handel.md.
 - 2026-12-27 · dev · fit · right: persistiertes Flag und Migration
+- 2026-12-27 · tester · pitfall · Neue gemappte Spalte braucht Eintrag in DemoSession (nachruestbar + Upgrade), sonst OutdatedSaveException; NOT NULL mit Default eigene Liste.
+- 2026-12-27 · tester · fit · right: fand Altstand-Fehler
+- 2026-12-27 · doc · fit · easy: trade.md und Wiki
 
 ## Progress Log
 
