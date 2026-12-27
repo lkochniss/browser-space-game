@@ -67,7 +67,7 @@ Feste Galaxien
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
@@ -78,3 +78,5 @@ Feste Galaxien
 - 2026-12-25 12:49 · Blocked → Ready · 328 done
 - 2026-12-25 12:49 · Ready → Blocked
 - 2026-12-27 14:08 · Blocked → Ready · Blocker 333 done
+- 2026-12-27 14:55 · base 3a376d9, branch wip/330
+- 2026-12-27 14:55 · Ready → In Progress · delivery started
