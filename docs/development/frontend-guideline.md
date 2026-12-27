@@ -36,12 +36,12 @@ Befehle im [Handbuch](HANDBOOK.md#befehle).
 
 ## Ablehnungen und Fehlertexte
 
-Alle Texte für das Web kommen aus `App\GameState\Service\RefusalText::for()`. Dort steht die einzige
-Übersetzung von Domain-Exceptions und Sperrgründen in deutsche Sätze mit lesbaren Namen.
+Alle Texte für Web und Konsole kommen aus `App\GameState\Service\RefusalText::for()`. Dort steht die einzige
+Übersetzung von Domain-Exceptions und Sperrgründen in deutsche Sätze mit lesbaren Namen (T-324, T-280).
 
 | Regel | Grund |
 |-------|-------|
-| Nie `getMessage()` ausgeben | Die Meldung ist englisch und zeigt UUIDs oder Enum-Werte. Logs behalten sie, die Konsole ebenso, außer bei den zwei Ablehnungen aus T-335 (Auflösen und Entladen auf fremdem Planeten), die `RefusalText` auf Deutsch zeigt. |
+| Nie `getMessage()` ausgeben | Die Meldung ist englisch und zeigt UUIDs oder Enum-Werte. Sie steht nur in den Logs, die Konsole zeigt den deutschen Text aus `RefusalText`. |
 | Unbekannte Exception bekommt `RefusalText::FALLBACK` ("Das geht gerade nicht.") | Die Meldung landet dann im Log, die Seite bleibt lesbar. |
 | Lagerplatz-Hinweise hängt der Controller separat an (`storageHints`), nicht `RefusalText` | Sie brauchen Lagerdaten, die der Text nicht kennt. |
 
@@ -51,9 +51,10 @@ Neue Domain-Exception, die das Web erreichen kann:
 2. Fall in `cases()` von `tests/GameState/Service/RefusalTextTest.php`. Der Test prüft den Text und
    dass keine internen Namen darin stehen.
 
-Wirft nur die Konsole sie, kommt sie in `NOT_IN_THE_WEB` derselben Testklasse, mit den werfenden Dateien.
-Wirft eine weitere Datei sie, schlägt der Test fehl. Eine neue Web-Aktion, die ein vorhandenes Command
-nutzt, merkt er nicht: dann den Eintrag entfernen und den Text ergänzen.
+Wirft sie nur ein Pfad, den weder Web noch Konsole erreichen, kommt sie in `UNREACHABLE` derselben Testklasse,
+mit den werfenden Dateien. Wirft eine weitere Datei sie, schlägt der Test fehl. Ein neuer Aufrufer in Web oder
+Konsole, der einen Eintrag aus `UNREACHABLE` erreicht, merkt der Test nicht: dann den Eintrag entfernen und den
+Text ergänzen.
 
 ## Twig-Fallen
 

@@ -78,6 +78,9 @@ None
 
 - 2026-12-27 · dev · pitfall · RefusalTextTest::UNREACHABLE erkennt keinen neuen Aufrufer in Web/Konsole; deutsche Konsolentexte brachen 19 Demo-Assertions.
 - 2026-12-27 · dev · fit · right: Muster aus 324
+- 2026-12-27 · tester · aha · CommandBus-Wrapper mit Hook vor dem Dispatch erzeugt echte Ablehnungen, die das Konsolenmenue sonst wegfiltert (RefusalConsoleTest::play).
+- 2026-12-27 · tester · fit · right: ein Hook noetig
+- 2026-12-27 · doc · fit · easy: vier Edits
 
 ## Progress Log
 

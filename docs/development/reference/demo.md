@@ -132,7 +132,7 @@ oder selbst begrenzte, wie in der Konsole) und Spalte „je Tick“ (T-310), Bel
   Jedes neue ändernde Formular nutzt ihn.
 - Ein Planet, der nicht dem Demo-Spieler gehört, ergibt 404. Danach Redirect 303 auf `/`.
 - Domain-Exceptions erscheinen als deutsche Fehlermeldung aus `RefusalText` (nicht die englische Exception-Meldung;
-  die bleibt der Konsole und den Logs, außer bei den zwei Ablehnungen aus T-335, siehe [Fehler in einer Aktion](#fehler-in-einer-aktion-t-242)). Bei fehlenden Rohstoffen kommt der Lagerplatz-Hinweis vom Controller dazu. Nach jedem Fehler verwirft `DiscardChanges` alles Ungespeicherte.
+  die steht nur in den Logs, siehe [Fehler in einer Aktion](#fehler-in-einer-aktion-t-242)). Bei fehlenden Rohstoffen kommt der Lagerplatz-Hinweis vom Controller dazu. Nach jedem Fehler verwirft `DiscardChanges` alles Ungespeicherte.
 - Kosten, Bauzeit und Sperrgrund je Planet liefert `BuildOptionService` aus `findBlocker()` und
   `getDurationSeconds()` der Bau- und Ausbau-Services. Gesperrte Knöpfe sind `disabled`.
 - Abriss (T-336): Je fertigem Gebäude ein `<details id="demolish-{buildingId}">` mit dem Knopf "Abreißen". Die Rückfrage
@@ -311,7 +311,7 @@ und Kolonieflüge abbrechen. Dieselben Commands wie die Konsole, die Vorschau li
 
 ## Fehler in einer Aktion (T-242)
 
-Wirft eine Menü-Aktion, zeigt die Konsole `Error: <Meldung>`, verwirft alle nicht gespeicherten
+Wirft eine Menü-Aktion, zeigt die Konsole `Fehler: <Text>` (bei Domain-Exceptions der deutsche Text aus `RefusalText`), verwirft alle nicht gespeicherten
 Änderungen und läuft weiter. Verworfen wird mit `EntityManager::clear()`; ist der EntityManager nach
 einem Rollback (`wrapInTransaction`, z. B. im Tick) geschlossen, mit `ManagerRegistry::resetManager()`.
 Wer im Command ein Entity über die Aktion hinaus hält, muss es danach neu laden.
@@ -319,12 +319,10 @@ Wer im Command ein Entity über die Aktion hinaus hält, muss es danach neu lade
 Bereits Gespeichertes bleibt: frühere `flush()`-Aufrufe derselben Aktion und der Uhr-Offset der
 `StoredClock` (sofort per DBAL geschrieben, auch wenn der folgende Tick scheitert).
 
-Zwei fachliche Ablehnungen zeigt die Konsole auf Deutsch aus `RefusalText` (T-335): Auflösen einer Flotte mit Schiffen auf einem
-fremden oder freien Planeten (`FleetNotAtOwnPlanetException`) und Entladen dort (`UnloadNotAtOwnPlanetException`). Der Rest bleibt
-englisch wie in den Logs.
-
-Fachliche Ablehnungen sind `DomainException` und Klassen unter `App\…\Exception\`. Alles andere gilt
-als unerwartet und zeigt zusätzlich `<Klasse> in <Datei>:<Zeile>`, auch im Feld `error` des Action-Logs.
+Fachliche Ablehnungen (`DomainException` und Klassen unter `App\…\Exception\`) zeigt die Konsole auf Deutsch aus
+`RefusalText`, ebenso Warnungen wie Bau- und Forschungssperren (T-280). Bei Domain-Exceptions steht die englische Meldung nur im
+Feld `error` des Action-Logs und in den Logs. Alles andere gilt als unerwartet: Es zeigt die englische Meldung und zusätzlich
+`<Klasse> in <Datei>:<Zeile>`, auch im Feld `error` des Action-Logs.
 
 ## Demo-Goals (T-082c)
 

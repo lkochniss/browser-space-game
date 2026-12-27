@@ -414,3 +414,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 281 | sonnet | qa | fit | - | right: Doppelbuchung geprueft |
 | 2026-12-27 | 280 | sonnet | dev | pitfall | - | RefusalTextTest::UNREACHABLE erkennt keinen neuen Aufrufer in Web/Konsole; deutsche Konsolentexte brachen 19 Demo-Assertions. |
 | 2026-12-27 | 280 | sonnet | dev | fit | - | right: Muster aus 324 |
+| 2026-12-27 | 280 | sonnet | tester | aha | - | CommandBus-Wrapper mit Hook vor dem Dispatch erzeugt echte Ablehnungen, die das Konsolenmenue sonst wegfiltert (RefusalConsoleTest::play). |
+| 2026-12-27 | 280 | sonnet | tester | fit | - | right: ein Hook noetig |
+| 2026-12-27 | 280 | sonnet | doc | fit | - | easy: vier Edits |
