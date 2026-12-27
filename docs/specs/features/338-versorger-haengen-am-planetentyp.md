@@ -78,7 +78,7 @@ Ein Planet je Typ; ein Altstand mit lebensfeindlicher Kolonie.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -93,3 +93,4 @@ Ein Planet je Typ; ein Altstand mit lebensfeindlicher Kolonie.
 - 2026-12-27 22:02 · base 1e48b26, branch wip/338
 - 2026-12-27 22:02 · Ready → In Progress · delivery started
 - 2026-12-27 22:38 · PO: 100 Eisen fuer den Atmosphaerenprozessor akzeptiert; Gruendungsvorrat bleibt bei Limit-100-Formel; Galaxie 2/4 (A/C ohne S4, mit Transporter loesbar) ist gewollter Handelsdruck, kommt in den Nachtbericht; kuerzere 2-Tage-Spanne auf feindlichen Typen ebenso.
+- 2026-12-27 22:38 · In Progress → In QA
