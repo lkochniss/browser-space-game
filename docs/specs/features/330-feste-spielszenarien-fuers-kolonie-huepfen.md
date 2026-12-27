@@ -67,7 +67,7 @@ Feste Galaxien
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -86,3 +86,4 @@ Feste Galaxien
 - 2026-12-27 14:08 · Blocked → Ready · Blocker 333 done
 - 2026-12-27 14:55 · base 3a376d9, branch wip/330
 - 2026-12-27 14:55 · Ready → In Progress · delivery started
+- 2026-12-27 15:23 · In Progress → In QA
