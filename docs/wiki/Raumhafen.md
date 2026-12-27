@@ -1,6 +1,6 @@
 Der Raumhafen ist ein [[Gebäude]] auf einem [[Planet]]en. Er bestimmt, was von entladener Fracht dort ankommt.
 
-Ohne Raumhafen kommen nur [[Rohstoff]]e an, und davon 80 %, abgerundet. Beim Eintritt in die Atmosphäre geht der Rest verloren. Das betrifft Wasser, [[Nahrung]], [[Sauerstoff]], Erze, [[Kohle]] und [[Silizium]] und Kunstharz. [[Eisenbarren]], [[Erzeugnis]]se und [[Trümmer]] bleiben an Bord und lassen sich dort nicht entladen. Mit fertigem Raumhafen kommt alles an.
+Ohne Raumhafen kommen nur [[Rohstoff]]e an, und davon 80 %, abgerundet. Beim Eintritt in die Atmosphäre geht der Rest verloren. Das betrifft Wasser, [[Nahrung]], [[Sauerstoff]], Erze, [[Kohle]], [[Silizium]] und Kunstharz. [[Eisenbarren]], [[Erzeugnis]]se und [[Trümmer]] bleiben an Bord und lassen sich dort nicht entladen. Mit fertigem Raumhafen kommt alles an.
 
 Die Regel gilt für jedes Entladen auf dem Planeten, auch für Handelsrouten. Nicht betroffen sind [[Raumstation]]en, die Vorräte bei der Gründung einer Kolonie, und was beim Abbruch eines Fluges zurückkommt.
 
