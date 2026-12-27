@@ -9,6 +9,7 @@ use App\Building\ValueObject\BuildingType;
 use App\Common\Doctrine\Type\PlanetIdType;
 use App\Planet\Exception\InvalidStorageLimitException;
 use App\Planet\Repository\PlanetRepository;
+use App\Planet\ValueObject\CargoLanding;
 use App\Planet\ValueObject\PlanetId;
 use App\Planet\ValueObject\PlanetSize;
 use App\Planet\ValueObject\PlanetType;
@@ -380,6 +381,17 @@ class Planet
         return $this->getProbeLabLevel($now) > 0;
     }
 
+    /** T-331: Der Heimatplanet zählt immer als Raumhafen. Sonst braucht es ein Gebäude, im Neubau zählt es noch nicht. */
+    public function hasSpaceport(?DateTimeImmutable $now = null): bool
+    {
+        return $this->isHomePlanet || $this->getHighestEffectiveLevel(BuildingType::SPACEPORT, $now) > 0;
+    }
+
+    public function getCargoLanding(?DateTimeImmutable $now = null): CargoLanding
+    {
+        return new CargoLanding($this->hasSpaceport($now));
+    }
+
     /**
      * T-064b → T-172 Rename: Lokaler Bauzeit-Boost durch fertiges CONSTRUCTION_YARD.
      * Pro Level ×1.10 — multiplikativ mit T-064 Forschung + T-063 Planet-Type-Bonus.
@@ -580,6 +592,22 @@ class Planet
         $free = $this->getStorageVolumeFree($type->getStorageKind(), $now);
 
         return min($quantity, (int) floor($free / ResourceVolumeConfig::getMultiForResource($type)));
+    }
+
+    /**
+     * T-331: Wie viele von `quantity` Einheiten Fracht sich entladen lassen, ohne dass im Lager etwas verfällt.
+     * Was beim Eintritt verloren geht, braucht keinen Platz.
+     */
+    public function getUnloadableQuantity(ResourceType $type, int $quantity, ?DateTimeImmutable $now = null): int
+    {
+        $landing = $this->getCargoLanding($now);
+        if (!$landing->accepts($type)) {
+            return 0;
+        }
+        $landed = $landing->landed($type, $quantity);
+        $fits = $this->maxAddableQuantity($type, $landed, $now);
+
+        return $fits === $landed ? $quantity : $landing->cargoFor($fits);
     }
 
     /**

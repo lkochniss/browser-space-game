@@ -84,6 +84,9 @@ class BuildingDurationConfig
         BuildingType::DEFENSE_TURRET->value => 1500,    // 25min
         BuildingType::SENSOR_ARRAY->value => 1800,      // 30min
         BuildingType::AA_BATTERY->value => 1500,        // 25min
+
+        // T-331: Raumhafen (30min)
+        BuildingType::SPACEPORT->value => 1800,
     ];
 
     /**

@@ -81,9 +81,16 @@ readonly class RefusalText
                 $e->requiredLevel,
             ),
             $e instanceof Building\BuildingAlreadyExistsException => sprintf(
-                '%s gibt es auf jedem Planeten nur einmal. Bau das vorhandene Gebäude aus.',
+                '%s gibt es auf jedem Planeten nur einmal.%s',
                 $e->type->getLabel(),
+                $e->type->isMaxLevel(1) ? '' : ' Bau das vorhandene Gebäude aus.',
             ),
+            $e instanceof Building\BuildingMaxLevelReachedException => sprintf(
+                '%s ist schon auf der höchsten Stufe %d.',
+                $e->type->getLabel(),
+                $e->maxLevel,
+            ),
+            $e instanceof Building\SpaceportNotNeededException => 'Dein Heimatplanet hat schon einen Raumhafen, du brauchst dort keinen zu bauen.',
             $e instanceof Building\PlanetSlotsFullException => sprintf(
                 'Zu wenig Bauplätze: %d von %d belegt, der Bau braucht %d. Bau vorhandene Gebäude aus oder besiedle einen größeren Planeten.',
                 $e->used,
@@ -187,6 +194,11 @@ readonly class RefusalText
             $e instanceof Ship\ShipNotReadyException => sprintf('%s ist noch im Bau.', $this->shipName($e->shipId)),
             $e instanceof Ship\ShipNotDockedException => sprintf('%s liegt an keinem Planeten.', $this->shipName($e->shipId)),
             $e instanceof Ship\UnloadNotAtOwnPlanetException => sprintf('%s liegt auf keinem deiner Planeten. Entladen geht nur dort.', $this->shipName($e->shipId)),
+            $e instanceof Ship\SpaceportRequiredException => sprintf(
+                '%s bleibt an Bord: Ohne fertigen %s lassen sich hier nur Wasser, Nahrung, Sauerstoff, Erze, Kohle und andere geförderte Rohstoffe entladen.',
+                $e->resourceType->getLabel(),
+                BuildingType::SPACEPORT->getLabel(),
+            ),
             $e instanceof Fleet\EmptyFleetException => 'Wähle mindestens ein Schiff für die Flotte.',
             $e instanceof Fleet\InvalidFleetCompositionException => $this->fleetSelection($e),
             default => null,

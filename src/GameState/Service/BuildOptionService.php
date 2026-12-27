@@ -55,7 +55,7 @@ readonly class BuildOptionService
 
             $upgrades = [];
             foreach ($planet->getBuildings() as $building) {
-                if (!$building->isReady($now) || $building->isBeingDemolished()) {
+                if (!$building->isReady($now) || $building->isBeingDemolished() || $building->getType()->isMaxLevel($building->getLevel())) {
                     continue;
                 }
                 $upgrades[(string) $building->getId()] = $this->option(

@@ -11,6 +11,7 @@ use App\Ship\Exception\InsufficientCargoException;
 use App\Ship\Exception\ShipNotDockedException;
 use App\Ship\Exception\ShipNotFoundException;
 use App\Ship\Exception\ShipNotReadyException;
+use App\Ship\Exception\SpaceportRequiredException;
 use App\Ship\Exception\UnloadNotAtOwnPlanetException;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
@@ -24,6 +25,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * Cargo-Inhalt nicht reicht. Auf einem Planeten verfällt, was nicht ins Lager passt;
  * Passagiere ohne Platz bleiben an Bord (T-213).
  * T-335: Planeten müssen dem Besitzer des Schiffs gehören, sonst ließe sich der Vorrat für den Heimweg abladen.
+ * T-331: Ohne Raumhafen landen nur Grundstoffe, mit Verlust (`CargoLanding`).
  */
 readonly class UnloadCargoCommandService
 {
@@ -103,6 +105,14 @@ readonly class UnloadCargoCommandService
         }
 
         // Target = Planet (T-015 default-Pfad)
+        $landing = $planet->getCargoLanding($now);
+        foreach ($resources as $resourceTypeValue => $amount) {
+            $type = ResourceType::from($resourceTypeValue);
+            if ($amount > 0 && !$landing->accepts($type)) {
+                throw new SpaceportRequiredException($type);
+            }
+        }
+
         // Mutationen
         foreach ($resources as $resourceTypeValue => $amount) {
             if ($amount <= 0) {

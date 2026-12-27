@@ -93,6 +93,9 @@ enum BuildingType: string
     case SENSOR_ARRAY = 'sensor_array';
     case AA_BATTERY = 'aa_battery';
 
+    // T-331: Raumhafen. Ohne ihn landen nur Grundstoffe, mit Verlust (`CargoLanding`). Die Heimat braucht keinen.
+    case SPACEPORT = 'spaceport';
+
     /** T-257: 1.000 m³ auf 2 Bauplätzen, je Bauplatz so viel wie das frühere Lagerhaus. */
     public const DEPOT_VOLUME_PER_LEVEL = 1000;
 
@@ -124,9 +127,21 @@ enum BuildingType: string
             self::CULTURAL_CENTER,
             self::TEMPLE,
             self::PLANETARY_SHIELD,
-            self::SENSOR_ARRAY => true,
+            self::SENSOR_ARRAY,
+            self::SPACEPORT => true,
             default => false,
         };
+    }
+
+    /** T-331: Höchste Stufe, `null` = ohne Grenze. */
+    public function getMaxLevel(): ?int
+    {
+        return $this === self::SPACEPORT ? 1 : null;
+    }
+
+    public function isMaxLevel(int $level): bool
+    {
+        return $this->getMaxLevel() !== null && $level >= $this->getMaxLevel();
     }
 
     public function getSlotSize(): int
@@ -143,7 +158,8 @@ enum BuildingType: string
             self::OFFICER_QUARTERS,
             self::DEPOT,
             self::PLANETARY_SHIELD,
-            self::SENSOR_ARRAY => 2,
+            self::SENSOR_ARRAY,
+            self::SPACEPORT => 2,
             default => 1,
         };
     }
@@ -355,6 +371,7 @@ enum BuildingType: string
             self::DEFENSE_TURRET        => 'Geschützturm',
             self::SENSOR_ARRAY          => 'Sensorphalanx',
             self::AA_BATTERY            => 'Flugabwehrbatterie',
+            self::SPACEPORT             => 'Raumhafen',
         };
     }
 }

@@ -67,6 +67,7 @@ use App\Planet\Command\SetStorageLimitCommand;
 use App\Planet\Exception\InvalidStorageLimitException;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\Service\ColonizePlanetCommandService;
+use App\Planet\ValueObject\CargoLanding;
 use App\Probe\Service\ProbeCostConfig;
 use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
@@ -787,6 +788,12 @@ class InteractiveDemoCommand extends Command
                 $costStr = 'no cost configured';
             }
 
+            // T-331: Die Heimat zählt schon als Raumhafen
+            if ($bt === BuildingType::SPACEPORT && $planet->isHomePlanet()) {
+                $choices[$bt->value] = sprintf('✓ %s (the home planet already counts as one)', $bt->value);
+                continue;
+            }
+
             // T-170: Tech-Tree-Lock anzeigen
             $unlock = $this->unlockConfig->requiredResearch($bt);
             if ($unlock !== null && !$this->buildService->isUnlockedFor($player, $bt)) {
@@ -800,8 +807,9 @@ class InteractiveDemoCommand extends Command
             } elseif ($bt->isUnique() && $planet->hasBuildingOfType($bt)) {
                 // T-171: Unique bereits gebaut → Hint auf Upgrade
                 $choices[$bt->value] = sprintf(
-                    '✓ %s (unique, gebaut — verwende Upgrade)',
+                    '✓ %s (unique, gebaut%s)',
                     $bt->value,
+                    $bt->isMaxLevel(1) ? '' : ' — verwende Upgrade',
                 );
             } else {
                 $sizeNote = $bt->getSlotSize() > 1 ? sprintf(', %d slots', $bt->getSlotSize()) : '';
@@ -1050,9 +1058,13 @@ class InteractiveDemoCommand extends Command
             return true;
         }
 
-        $buildings = $planet->getBuildings()->toArray();
+        // T-331: Was seine höchste Stufe hat, steht nicht zur Wahl. Fortlaufende Nummern, sonst liefert choice() den Schlüssel.
+        $buildings = array_values(array_filter(
+            $planet->getBuildings()->toArray(),
+            static fn (\App\Building\Model\Building $b): bool => !$b->getType()->isMaxLevel($b->getLevel()),
+        ));
         if ($buildings === []) {
-            $io->note('No buildings on this planet.');
+            $io->note('No buildings to upgrade on this planet.');
 
             return true;
         }
@@ -1471,6 +1483,16 @@ class InteractiveDemoCommand extends Command
 
             return true;
         }
+        $landing = $ship->getPlanet()?->getCargoLanding($this->clock->now()) ?? new CargoLanding(true);
+        if (!$landing->hasSpaceport) {
+            $io->text(sprintf('No finished spaceport here: only %d%% of raw materials arrive, bars, components and debris stay on board.', CargoLanding::LANDED_PERCENT));
+            foreach ($contents as $value => $onBoard) {
+                $type = ResourceType::from($value);
+                $io->text(sprintf('  %s: %d on board, %s', $value, $onBoard, $landing->accepts($type)
+                    ? sprintf('%d would arrive', $landing->landed($type, $onBoard))
+                    : 'cannot be unloaded'));
+            }
+        }
         $resourceVal = $io->choice('Resource', array_keys($contents));
         $amount = (int) $io->ask('Amount', (string) $contents[$resourceVal]);
         $this->lastActionParams = [
@@ -1481,7 +1503,9 @@ class InteractiveDemoCommand extends Command
             shipId: $ship->getId(),
             resources: [$resourceVal => $amount],
         ));
-        $io->success(sprintf('Unloaded %d %s', $amount, $resourceVal));
+        $landed = $landing->landed(ResourceType::from($resourceVal), $amount);
+        $io->success(sprintf('Unloaded %d %s', $amount, $resourceVal)
+            . ($landed === $amount ? '' : sprintf(': %d arrived, %d lost on entry (no spaceport)', $landed, $amount - $landed)));
 
         return true;
     }

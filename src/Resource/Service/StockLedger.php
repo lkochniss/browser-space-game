@@ -240,7 +240,8 @@ class StockLedger implements ResetInterface
     }
 
     /**
-     * Entlädt genau diese Menge. Was nicht ins Lager passt, verfällt.
+     * Entlädt genau diese Menge. Ohne Raumhafen geht ein Teil beim Eintritt verloren (T-331), und was nicht
+     * ins Lager passt, verfällt. Nur der zweite Teil steht in `pullOverflow()`.
      *
      * @return int die tatsächlich gutgeschriebene Menge
      */
@@ -251,16 +252,25 @@ class StockLedger implements ResetInterface
         int $amount,
         ?DateTimeImmutable $now,
     ): int {
+        $landing = $planet->getCargoLanding($now);
+        if (!$landing->accepts($type)) {
+            throw new LogicException(sprintf('Planet has no spaceport for %s', $type->value));
+        }
         $ship->unloadResourceCargo($type, $amount);
 
-        return $this->credit($planet, $type, $amount, $now);
+        return $this->credit($planet, $type, $landing->landed($type, $amount), $now);
     }
 
-    /** T-296: Entlädt die ganze Rohstoff-Fracht. Was nicht ins Lager passt, verfällt. */
+    /**
+     * T-296: Gründung, entlädt die ganze Rohstoff-Fracht. Das Kolonieschiff landet selbst, darum gilt die Regel für
+     * Raumhäfen (T-331) hier nicht. Was nicht ins Lager passt, verfällt.
+     */
     public function unloadAllToPlanet(Ship $ship, Planet $planet, ?DateTimeImmutable $now): void
     {
         foreach ($ship->getCargo()->getResources() as $value => $amount) {
-            $this->unloadToPlanet($ship, $planet, ResourceType::from($value), $amount, $now);
+            $type = ResourceType::from($value);
+            $ship->unloadResourceCargo($type, $amount);
+            $this->credit($planet, $type, $amount, $now);
         }
     }
 

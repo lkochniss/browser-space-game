@@ -38,6 +38,10 @@ use Doctrine\ORM\EntityManagerInterface;
  * T-287: Decken Tank und Bestand den Flug nicht, wartet die Route, ohne zu laden. Ein zu weiter
  * Flug pausiert sie.
  *
+ * T-331: Ohne Raumhafen landen nur Grundstoffe, mit Verlust. Fracht, die das Ziel nicht annimmt, wird nicht geladen:
+ * die Route wartet am Start, eine solche Rückfracht bleibt liegen. Fehlt der Raumhafen erst bei der Ankunft,
+ * wartet das Schiff dort damit, bis es wieder einen gibt oder der Spieler eingreift.
+ *
  * Stops gracefully wenn Source-Resource leer ist (bleibt in AT_SOURCE) oder
  * Target-Volume voll ist (bleibt in AT_TARGET nach Unload).
  */
@@ -108,6 +112,9 @@ readonly class TradeRouteProcessor
                 if ($ship->getPlanet()?->getId()->equals($route->getSourcePlanet()->getId()) !== true) {
                     return;
                 }
+                if (!$route->getTargetPlanet()->getCargoLanding($now)->accepts($route->getOutboundResource())) {
+                    return;
+                }
                 if (!$this->canDepart($fleet, $route->getTargetPlanet())) {
                     return;
                 }
@@ -144,6 +151,9 @@ readonly class TradeRouteProcessor
 
                     return;
                 }
+                if ($this->isRefused($route->getTargetPlanet(), $ship, $route->getOutboundResource(), $now)) {
+                    return;
+                }
                 $this->unloadInto(
                     $route->getTargetPlanet(),
                     $ship,
@@ -161,7 +171,7 @@ readonly class TradeRouteProcessor
                 if (!$this->canDepart($fleet, $route->getSourcePlanet())) {
                     return;
                 }
-                if ($route->hasReturn()) {
+                if ($route->hasReturn() && $route->getSourcePlanet()->getCargoLanding($now)->accepts($route->getReturnResource())) {
                     $loaded = $this->loadOnto(
                         $route->getSourcePlanet(),
                         $route->getTargetPlanet(),
@@ -182,6 +192,9 @@ readonly class TradeRouteProcessor
             case TradeRouteLeg::GOING_TO_SOURCE:
                 if ($this->isAt($fleet, $route->getSourcePlanet())) {
                     if ($route->hasReturn()) {
+                        if ($this->isRefused($route->getSourcePlanet(), $ship, $route->getReturnResource(), $now)) {
+                            return;
+                        }
                         $this->unloadInto(
                             $route->getSourcePlanet(),
                             $ship,
@@ -245,17 +258,22 @@ readonly class TradeRouteProcessor
         return $loadable;
     }
 
+    /** T-331: An Bord ist Fracht, die hier ohne Raumhafen nicht landet. */
+    private function isRefused(Planet $planet, Ship $ship, ResourceType $type, \DateTimeImmutable $now): bool
+    {
+        return $ship->getCargo()->getResource($type) > 0 && !$planet->getCargoLanding($now)->accepts($type);
+    }
+
     private function unloadInto(Planet $planet, Ship $ship, ResourceType $type, \DateTimeImmutable $now): int
     {
         $loaded = $ship->getCargo()->getResource($type);
         if ($loaded <= 0) {
             return 0;
         }
-        $room = $planet->maxAddableQuantity($type, $loaded, $now);
-        if ($room <= 0) {
+        $unloadable = $planet->getUnloadableQuantity($type, $loaded, $now);
+        if ($unloadable <= 0) {
             return 0;
         }
-        $unloadable = min($loaded, $room);
         // Routen entladen nur, was passt: der Rest bleibt an Bord statt zu verfallen.
         $this->stock->unloadToPlanet($ship, $planet, $type, $unloadable, $now);
 

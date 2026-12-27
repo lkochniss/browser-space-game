@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Demo\Command;
 
+use App\Building\Model\Building;
+use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandBusInterface;
 use App\Common\Service\AdjustableClock;
 use App\Demo\Command\InteractiveDemoCommand;
@@ -360,6 +362,57 @@ final class RouteConsoleTest extends IntegrationTestCase
         self::assertStringContainsString($atHome, $output);
         self::assertStringNotContainsString((string) $shipId, $output);
         self::assertSame(20, $this->em->find(Ship::class, $shipId)->getCargo()->getResource(ResourceType::IRON_ORE));
+    }
+
+    /** T-331 */
+    public function test_the_console_shows_what_arrives_without_a_spaceport_before_and_after_unloading(): void
+    {
+        $colony = Planet::generatePlanet(PlanetId::generate());
+        $this->home->getSolarSystem()->addPlanet($colony);
+        $this->player->claimPlanet($colony);
+        $freighter = new Ship(ShipId::generate(), ShipType::TRANSPORT_LARGE, 0, cargoVolumeCapacity: 500);
+        $freighter->setPlanet($colony);
+        $freighter->loadResourceCargo(ResourceType::IRON_ORE, 100);
+        $freighter->loadResourceCargo(ResourceType::IRON_BAR, 20);
+        $this->em->persist($colony);
+        $this->em->persist($freighter);
+        $this->em->flush();
+        $ship = (string) $freighter->getId();
+        $colonyId = $colony->getId();
+
+        $output = $this->play(['Unload Cargo', $ship, 'iron_ore', '100', 'Unload Cargo', $ship, 'iron_bar', '20', 'Quit']);
+
+        self::assertStringContainsString('iron_ore: 100 on board, 80 would arrive', $output);
+        self::assertStringContainsString('iron_bar: 20 on board, cannot be unloaded', $output);
+        self::assertStringContainsString('Unloaded 100 iron_ore: 80 arrived, 20 lost on entry', $output);
+        self::assertStringContainsString('No finished spaceport on this planet: iron_bar stays on board', $output);
+        self::assertSame(80, $this->em->find(Planet::class, $colonyId)->getResourceAmount(ResourceType::IRON_ORE));
+        self::assertSame(20, $this->em->find(Ship::class, new ShipId($ship))->getCargo()->getResource(ResourceType::IRON_BAR));
+    }
+
+    /** T-331: Steht der Raumhafen vorn, stimmen die Nummern der übrigen Gebäude trotzdem. */
+    public function test_the_console_offers_no_upgrade_for_a_spaceport(): void
+    {
+        $colony = Planet::generatePlanet(PlanetId::generate());
+        $this->home->getSolarSystem()->addPlanet($colony);
+        $this->player->claimPlanet($colony);
+        $this->em->persist($colony);
+        $colony->addBuilding(Building::createNewBuilding(BuildingType::SPACEPORT));
+        $this->em->flush();
+        $planet = (string) $colony->getId();
+
+        $output = $this->play(['Upgrade Building', $planet, 'Quit']);
+        self::assertStringContainsString('No buildings to upgrade on this planet.', $output);
+
+        $colony = $this->em->find(Planet::class, new PlanetId($planet));
+        $colony->addBuilding(Building::createNewBuilding(BuildingType::HUB));
+        $colony->ensureResource(ResourceType::IRON_ORE)->setAmount(1000);
+        $colony->ensureResource(ResourceType::COAL)->setAmount(1000);
+        $this->em->flush();
+
+        $output = $this->play(['Upgrade Building', $planet, '0', 'Quit']);
+        self::assertStringNotContainsString('spaceport L1', $output);
+        self::assertStringContainsString('Upgrade started: hub', $output);
     }
 
     private function arriveLeg(): void

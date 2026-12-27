@@ -78,7 +78,7 @@ readonly class FleetOverviewService
             foreach ($planet->getResources() as $resource) {
                 $stock[$resource->getType()->value] = $resource->getAmount();
             }
-            $planets[] = new PlanetShips($id, ObjectLabel::planet($planet), $docked[$id] ?? [], $this->shipOptions->forPlanet($planet), $stock);
+            $planets[] = new PlanetShips($id, ObjectLabel::planet($planet), $docked[$id] ?? [], $this->shipOptions->forPlanet($planet), $stock, $planet->getCargoLanding($now));
         }
 
         $fleets = [];

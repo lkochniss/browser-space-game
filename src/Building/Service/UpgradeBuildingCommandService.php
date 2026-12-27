@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Building\Service;
 
 use App\Building\Exception\BuildingBeingDemolishedException;
+use App\Building\Exception\BuildingMaxLevelReachedException;
 use App\Building\Exception\BuildingNotFoundException;
 use App\Building\Exception\BuildingUnderConstructionException;
 use App\Building\Exception\BuildQueueFullException;
@@ -107,6 +108,10 @@ readonly class UpgradeBuildingCommandService
 
     private function assertUpgradable(Planet $planet, Building $building, DateTimeImmutable $now): void
     {
+        $type = $building->getType();
+        if ($type->isMaxLevel($building->getLevel())) {
+            throw new BuildingMaxLevelReachedException($type, $type->getMaxLevel());
+        }
         if ($building->isBeingDemolished()) {
             throw new BuildingBeingDemolishedException($building->getType(), $building->getId());
         }

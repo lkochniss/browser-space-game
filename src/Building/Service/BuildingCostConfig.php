@@ -290,6 +290,15 @@ class BuildingCostConfig
                 ],
                 populationCost: 15,
             ),
+
+            // T-331: Nur Grundstoffe, die auch ohne Raumhafen ankommen: sonst ließe er sich auf Kolonien nie bauen.
+            BuildingType::SPACEPORT->value => new BuildingCost(
+                resources: [
+                    ResourceType::IRON_ORE->value => 500,
+                    ResourceType::COAL->value => 100,
+                ],
+                populationCost: 10,
+            ),
         ];
 
         $this->upgradeCosts = [

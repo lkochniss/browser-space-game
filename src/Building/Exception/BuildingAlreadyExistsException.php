@@ -16,8 +16,9 @@ class BuildingAlreadyExistsException extends DomainException
     public function __construct(public readonly BuildingType $type)
     {
         parent::__construct(sprintf(
-            'Building %s ist unique pro Planet — verwende Upgrade statt zweite Instanz zu bauen.',
+            'Building %s ist unique pro Planet%s.',
             $type->value,
+            $type->isMaxLevel(1) ? '' : ' — verwende Upgrade statt zweite Instanz zu bauen',
         ));
     }
 }

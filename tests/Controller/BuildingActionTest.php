@@ -84,6 +84,32 @@ final class BuildingActionTest extends WebTestCase
         self::assertSame(1, $this->find(BuildingType::WATER_RECLAIMER)?->getLevel());
     }
 
+    /** T-331: Höhere Stufen hätten keine Wirkung. */
+    public function test_a_spaceport_has_no_upgrade_button_and_a_post_is_refused(): void
+    {
+        $token = $this->token();
+        $planet = $this->planet();
+        $spaceport = \App\Building\Model\Building::createNewBuilding(BuildingType::SPACEPORT);
+        $planet->addBuilding($spaceport);
+        $planet->ensureResource(ResourceType::IRON_ORE)->setAmount(2000);
+        $planet->ensureResource(ResourceType::COAL)->setAmount(400);
+        $this->flush();
+        $id = (string) $spaceport->getId();
+
+        $crawler = $this->client->request('GET', '/');
+        self::assertCount(1, $crawler->filter(sprintf('[data-building="%s"]', $id)));
+        self::assertCount(0, $crawler->filter(sprintf('[data-building="%s"] [data-upgrade]', $id)));
+
+        $before = $this->snapshot();
+        $this->post(sprintf('%s/%s/upgrade', $this->buildUrl(), $id), ['_token' => $token]);
+        self::assertResponseRedirects('/', 303);
+        self::assertStringContainsString(
+            'Raumhafen ist schon auf der höchsten Stufe 1.',
+            $this->client->followRedirect()->filter('[data-flash="error"]')->text(),
+        );
+        self::assertSame($before, $this->snapshot());
+    }
+
     public function test_too_few_resources_shows_message_and_changes_nothing(): void
     {
         $token = $this->token();

@@ -11,6 +11,7 @@ use App\Building\Exception\InsufficientPopulationException;
 use App\Building\Exception\InsufficientResourcesException;
 use App\Building\Exception\PlanetNotFoundException;
 use App\Building\Exception\PlanetSlotsFullException;
+use App\Building\Exception\SpaceportNotNeededException;
 use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingCost;
 use App\Building\ValueObject\BuildingType;
@@ -140,6 +141,10 @@ readonly class BuildBuildingCommandService
 
     private function assertBuildable(Planet $planet, BuildingType $type, DateTimeImmutable $now): void
     {
+        if ($type === BuildingType::SPACEPORT && $planet->isHomePlanet()) {
+            throw new SpaceportNotNeededException();
+        }
+
         // T-171 Uniqueness-Check
         if ($type->isUnique() && $planet->hasBuildingOfType($type)) {
             throw new BuildingAlreadyExistsException($type);

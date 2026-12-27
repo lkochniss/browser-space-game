@@ -387,6 +387,39 @@ final class TradeRouteTest extends IntegrationTestCase
         self::assertSame($stored, $source->getResource(ResourceType::COAL)->getAmount());
     }
 
+    /** T-331: Barren landen ohne Raumhafen nicht: die Route wartet beladen oder leer, statt sie herumzufahren. */
+    public function test_bars_wait_for_a_spaceport_at_the_target(): void
+    {
+        [$player, $source, $target, $ship] = $this->seedTwoPlanetSetup();
+        $source->addResource(Resource::generateWithAmount(ResourceType::IRON_BAR, 50));
+        $spaceport = $target->getBuildings()->first();
+        $target->getBuildings()->clear();
+        $this->em->flush();
+        $route = $this->bus->dispatch(new CreateSingleTripCommand(
+            $player->getId(), $ship->getId(), $source->getId(), $target->getId(), ResourceType::IRON_BAR, 50,
+        ));
+
+        $this->processor->runTick();
+        self::assertSame([TradeRouteLeg::AT_SOURCE, 0], [$route->getCurrentLeg(), $ship->getCargo()->getTotalUnits()]);
+        self::assertSame(TradeRouteStatus::SINGLE_TRIP, $route->getStatus());
+
+        $target->addBuilding($spaceport);
+        $this->processor->runTick();
+        self::assertSame(TradeRouteLeg::GOING_TO_TARGET, $route->getCurrentLeg());
+
+        // Unterwegs abgerissen
+        $target->getBuildings()->clear();
+        $this->clock->advanceSeconds(100_000);
+        $this->arrival->resolveArrivedFleets();
+        $this->processor->runTick();
+        self::assertSame([TradeRouteLeg::AT_TARGET, 50, 0], [$route->getCurrentLeg(), $ship->getCargo()->getTotalUnits(), $route->getTripCounter()]);
+
+        $target->addBuilding($spaceport);
+        $this->processor->runTick();
+        self::assertSame(50, $target->getResourceAmount(ResourceType::IRON_BAR));
+        self::assertSame(TradeRouteStatus::CANCELLED, $route->getStatus());
+    }
+
     private function addWarehouse(Planet $planet, string $finishedIn): void
     {
         $warehouse = Building::createNewBuilding(BuildingType::DEPOT);
@@ -410,6 +443,11 @@ final class TradeRouteTest extends IntegrationTestCase
         $target = Planet::generatePlanet(PlanetId::generate());
         $target->setSolarSystem($system);
         $player->claimPlanet($target);
+
+        // T-331: Mit Raumhäfen kommt alles an.
+        foreach ([$source, $target] as $planet) {
+            $planet->addBuilding(Building::createNewBuilding(BuildingType::SPACEPORT));
+        }
 
         $source->addResource(Resource::generateWithAmount(ResourceType::IRON_ORE, 1000));
         foreach (Ship::TANK_RESOURCES as $supply) {

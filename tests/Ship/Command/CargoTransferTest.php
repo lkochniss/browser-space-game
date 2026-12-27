@@ -179,6 +179,8 @@ final class CargoTransferTest extends IntegrationTestCase
         // T-335: Entladen geht nur auf eigenen Planeten.
         $target = Planet::generatePlanet(PlanetId::generate());
         $ship->getPlanet()->getPlayer()->claimPlanet($target);
+        // T-331: Barren brauchen einen Raumhafen.
+        $target->addBuilding(new Building(BuildingId::generate(), BuildingType::SPACEPORT, 1));
         $this->em->persist($target);
         $this->em->flush();
 

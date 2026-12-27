@@ -30,6 +30,9 @@
     {% if planet.ships|filter(ship => ship.state is not same as('building'))|length > 0 %}
         <details id="cargo-{{ planet.id }}" data-cargo-actions>
             <summary class="cursor-pointer font-semibold">Laden und entladen</summary>
+            {% if not planet.landing.hasSpaceport %}
+                <p class="py-2 text-sm text-warning" data-no-spaceport>Hier fehlt ein fertiger Raumhafen: Von entladenen Rohstoffen kommen nur {{ constant('LANDED_PERCENT', planet.landing) }} % an (abgerundet). Barren, Bauteile und Trümmer bleiben an Bord.</p>
+            {% endif %}
             <ul class="divide-y divide-line">
                 {% for ship in planet.ships %}
                     {% if ship.state is not same as('building') %}
@@ -44,7 +47,7 @@
                                     <label class="block">Rohstoff
                                         <select class="field block w-full" name="resource">
                                             {% for item in choices %}
-                                                <option value="{{ item.resource.value }}">{{ item.resource.label }} (Planet {{ item.onPlanet }}, an Bord {{ item.onBoard }})</option>
+                                                <option value="{{ item.resource.value }}">{{ item.resource.label }} (Planet {{ item.onPlanet }}, an Bord {{ item.onBoard }}{% if item.onBoard > 0 and not planet.landing.hasSpaceport %}{{ item.landing is null ? ', nicht entladbar' : ', davon kommen ' ~ item.landing ~ ' an' }}{% endif %})</option>
                                             {% endfor %}
                                         </select>
                                     </label>

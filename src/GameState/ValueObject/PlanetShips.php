@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\GameState\ValueObject;
 
+use App\Planet\ValueObject\CargoLanding;
 use App\Resource\ValueObject\ResourceType;
 
 /**
@@ -22,6 +23,7 @@ final readonly class PlanetShips
         public array $ships,
         public array $options,
         public array $stock,
+        public CargoLanding $landing,
     ) {
     }
 
@@ -42,7 +44,12 @@ final readonly class PlanetShips
             $board = $onBoard[$resource->value] ?? 0;
             $planet = $this->stock[$resource->value] ?? 0;
             if ($board > 0 || $planet > 0) {
-                $choices[] = new CargoItem($resource, $board, $planet);
+                $choices[] = new CargoItem(
+                    $resource,
+                    $board,
+                    $planet,
+                    $this->landing->accepts($resource) ? $this->landing->landed($resource, $board) : null,
+                );
             }
         }
 

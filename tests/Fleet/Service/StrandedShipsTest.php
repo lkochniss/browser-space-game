@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Fleet\Service;
 
+use App\Building\Model\Building;
+use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandBusInterface;
 use App\Common\Service\AdjustableClock;
 use App\Fleet\Command\CreateFleetCommand;
@@ -326,6 +328,10 @@ final class StrandedShipsTest extends IntegrationTestCase
         $planet = Planet::generatePlanet(PlanetId::generate());
         $this->system->addPlanet($planet);
         $owner?->claimPlanet($planet);
+        if ($owner !== null) {
+            // T-331: Mit Raumhafen kommt alles an.
+            $planet->addBuilding(Building::createNewBuilding(BuildingType::SPACEPORT));
+        }
         $this->em->persist($planet);
         $this->em->flush();
 

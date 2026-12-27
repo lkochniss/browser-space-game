@@ -824,6 +824,30 @@ final class FleetPageTest extends WebTestCase
         $this->assertRefused($message, $before);
     }
 
+    /** T-331 */
+    public function test_a_colony_without_a_spaceport_shows_and_names_the_loss(): void
+    {
+        $colony = $this->addPlanet(1200, $this->player());
+        $id = $this->addFreighter($colony, ['water' => 100, 'iron_bar' => 20]);
+
+        $crawler = $this->page();
+        self::assertCount(1, $crawler->filter('[data-no-spaceport]'));
+        self::assertStringContainsString('nur 80 % an', $crawler->filter(sprintf('[data-planet="%s"] [data-no-spaceport]', $colony))->text());
+        $form = $crawler->filter(sprintf('[data-cargo-form="%s"]', $id));
+        self::assertSame('Wasser (Planet 0, an Bord 100, davon kommen 80 an)', $form->filter('option[value="water"]')->text());
+        self::assertSame('Eisenbarren (Planet 0, an Bord 20, nicht entladbar)', $form->filter('option[value="iron_bar"]')->text());
+
+        $post = ['_token' => $this->token(), 'amount' => '100', 'action' => 'unload', 'resource' => 'water'];
+        $this->client->request('POST', "/ships/$id/cargo", $post);
+        self::assertStringContainsString('Ohne Raumhafen kamen 80 an, 20 gingen', $this->client->followRedirect()->filter('[data-flash="success"]')->text());
+        self::assertSame(80, $this->planet($colony)->getResourceAmount(ResourceType::WATER));
+        self::assertSame(0, $this->ship($id)->getCargo()->getResource(ResourceType::WATER));
+
+        $before = $this->snapshot();
+        $this->client->request('POST', "/ships/$id/cargo", ['resource' => 'iron_bar', 'amount' => '20'] + $post);
+        $this->assertRefused('Eisenbarren bleibt an Bord: Ohne fertigen Raumhafen', $before);
+    }
+
     public function test_a_ship_in_flight_has_no_cargo_action_and_a_post_is_refused(): void
     {
         $flying = $this->addFreighter($this->homeId, ['water' => 20]);

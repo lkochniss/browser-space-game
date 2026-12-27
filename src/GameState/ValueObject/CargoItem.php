@@ -15,6 +15,8 @@ final readonly class CargoItem
         public ResourceType $resource,
         public int $onBoard,
         public int $onPlanet = 0,
+        /** T-331: So viel käme an, wenn alles an Bord entladen wird. NULL: braucht einen Raumhafen. */
+        public ?int $landing = null,
     ) {
     }
 }

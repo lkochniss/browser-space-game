@@ -789,7 +789,8 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         self::assertSame(2, $ship->getTankTicks());
         $coal = $this->em->find(Planet::class, $colonyId)->getResourceAmount(ResourceType::COAL);
         $bus->dispatch(new UnloadCargoCommand($shipId, [ResourceType::COAL->value => 10]));
-        self::assertSame($coal + 10, $this->em->find(Planet::class, $colonyId)->getResourceAmount(ResourceType::COAL));
+        // T-331: Die Kolonie hat keinen Raumhafen, 2 von 10 gehen verloren.
+        self::assertSame($coal + 8, $this->em->find(Planet::class, $colonyId)->getResourceAmount(ResourceType::COAL));
 
         // Einen Tag in der Kolonie warten, dann zurück.
         $this->tick($player, 96);

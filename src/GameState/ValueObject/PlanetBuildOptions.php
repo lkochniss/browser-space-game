@@ -11,7 +11,7 @@ final readonly class PlanetBuildOptions
 {
     /**
      * @param list<BuildOption>          $builds   je Gebäudetyp
-     * @param array<string, BuildOption> $upgrades Gebäude-ID => Ausbau, nur fertige Gebäude
+     * @param array<string, BuildOption> $upgrades Gebäude-ID => Ausbau, nur fertige Gebäude unter ihrer höchsten Stufe
      */
     public function __construct(
         public array $builds,

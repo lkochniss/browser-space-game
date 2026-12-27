@@ -136,11 +136,14 @@ final class FleetController extends AbstractController
             if (!$load) {
                 $this->storageCheck->assertFits($ship, $resource, $amount);
             }
+            $landed = $load ? $amount : $ship->getPlanet()?->getCargoLanding($this->clock->now())->landed($resource, $amount) ?? $amount;
             $resources = [$resource->value => $amount];
             $this->bus->dispatch($load
                 ? new LoadCargoCommand($ship->getId(), $resources)
                 : new UnloadCargoCommand($ship->getId(), $resources));
-            return sprintf('%d %s %s %s.', $amount, $resource->getLabel(), $load ? 'geladen auf' : 'entladen von', ObjectLabel::ship($ship));
+
+            return sprintf('%d %s %s %s.', $amount, $resource->getLabel(), $load ? 'geladen auf' : 'entladen von', ObjectLabel::ship($ship))
+                . ($landed === $amount ? '' : sprintf(' Ohne Raumhafen kamen %d an, %d gingen beim Eintritt verloren.', $landed, $amount - $landed));
         });
     }
 

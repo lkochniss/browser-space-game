@@ -281,6 +281,7 @@ final class ColonyProvisionsTest extends IntegrationTestCase
         $player = $this->player();
         $start = $this->stock(2000, 2000, 300, 30);
         $home = $this->ownPlanet($player, $start);
+        $home->markAsHome(); // T-331: sonst ginge beim Entladen etwas verloren
         $freighter = new Ship(
             id: ShipId::generate(),
             type: ShipType::GENERIC,
