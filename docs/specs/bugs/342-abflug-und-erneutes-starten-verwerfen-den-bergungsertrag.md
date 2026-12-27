@@ -70,7 +70,7 @@ Wie in SalvageCommandTest.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -83,3 +83,4 @@ Wie in SalvageCommandTest.
 - 2026-12-27 17:04 · Draft → Ready · clear bug, same class as 281
 - 2026-12-27 17:58 · base 40e4ff6, branch wip/342
 - 2026-12-27 17:58 · Ready → In Progress · delivery started
+- 2026-12-27 18:02 · In Progress → In QA
