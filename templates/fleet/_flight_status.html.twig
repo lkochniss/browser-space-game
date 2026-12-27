@@ -17,6 +17,9 @@
             <p class="text-warning" data-waiting>Wartet: {{ fleet.waitingReason ?? 'fliegt mit dem nächsten Tick weiter' }}</p>
         {% endif %}
     {% endif %}
+    {% if fleet.routeChanged %}
+        <p class="text-warning" data-route-changed>Die gewählte Route ging nicht mehr. Die Flotte hat einen anderen Weg genommen.</p>
+    {% endif %}
     {% if fleet.colonyFlight is not null %}
         <p class="text-sm" data-colony-flight="{{ fleet.colonyFlight.value }}">{{ fleet.colonyFlight.value is same as('outbound') ? 'Kolonieflug: gründet bei Ankunft eine Kolonie.' : 'Kolonieschiff kehrt mit seiner Ladung zurück.' }}</p>
     {% endif %}

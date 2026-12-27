@@ -17,10 +17,12 @@ use App\Fleet\Model\Fleet;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\Service\MoveFleetCommandService;
 use App\Fleet\ValueObject\FleetId;
+use App\Fleet\ValueObject\FlightRoute;
 use App\GameState\Service\FleetOverviewService;
 use App\GameState\Service\RefusalText;
 use App\GameState\Service\ShipOptionService;
 use App\GameState\ValueObject\DurationLabel;
+use App\GameState\ValueObject\FlightPreview;
 use App\GameState\ValueObject\ObjectLabel;
 use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
@@ -170,10 +172,13 @@ final class FleetController extends AbstractController
         $fleet = $this->ownFleet($player, $fleetId);
         $target = $this->place($request->query->getString('target'));
 
-        $preview = null;
+        $routes = [];
         $error = null;
         try {
-            $preview = $this->overview->flightPreview($this->movement->preview($fleet->getId(), $target->getId()));
+            $routes = array_map(
+                fn (FlightRoute $route): FlightPreview => $this->overview->flightPreview($route),
+                $this->movement->suggestions($fleet->getId(), $target->getId()),
+            );
         } catch (DomainException $e) {
             $error = $this->refusals->for($e);
         }
@@ -183,7 +188,7 @@ final class FleetController extends AbstractController
             'targetId' => (string) $target->getId(),
             'target' => ObjectLabel::place($target),
             'targets' => $this->overview->targets($player),
-            'preview' => $preview,
+            'routes' => $routes,
             'error' => $error,
             'csrfToken' => $this->csrfTokens->get(),
         ]);
@@ -195,9 +200,10 @@ final class FleetController extends AbstractController
         $fleet = $this->ownFleet($this->player($request), $fleetId);
         $target = $this->place($request->request->getString('target'));
         $fullTank = $request->request->getBoolean('full_tank');
+        $stops = ChosenStops::fromRequest($request);
 
-        return $this->run(function () use ($fleet, $target, $fullTank): string {
-            $fleet = $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), $target->getId(), $fullTank));
+        return $this->run(function () use ($fleet, $target, $fullTank, $stops): string {
+            $fleet = $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), $target->getId(), $fullTank, $stops));
 
             return sprintf(
                 '%s fliegt %s. %s in %s.',

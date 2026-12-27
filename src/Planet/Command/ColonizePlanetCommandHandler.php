@@ -16,6 +16,6 @@ class ColonizePlanetCommandHandler implements CommandHandlerInterface
 
     public function __invoke(ColonizePlanetCommand $command): Fleet
     {
-        return $this->service->__invoke($command->shipId, $command->targetPlanetId, $command->escortIds);
+        return $this->service->__invoke($command->shipId, $command->targetPlanetId, $command->escortIds, $command->stops);
     }
 }

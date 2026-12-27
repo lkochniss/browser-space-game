@@ -10,12 +10,12 @@ namespace App\GameState\ValueObject;
 final readonly class ColonyPreview
 {
     /**
-     * @param FlightPreview|null    $flight  NULL, wenn der Flug nicht starten kann
+     * @param list<FlightPreview>   $routes  T-332: Routen zur Wahl, die schnellste zuerst, leer, wenn der Flug nicht starten kann
      * @param string|null           $blocker warum er nicht starten kann
      * @param list<ColonyProvision> $provisions
      */
     public function __construct(
-        public ?FlightPreview $flight,
+        public array $routes,
         public ?string $blocker,
         public array $provisions,
     ) {

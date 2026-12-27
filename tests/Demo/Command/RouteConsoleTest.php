@@ -116,6 +116,26 @@ final class RouteConsoleTest extends IntegrationTestCase
         self::assertMatchesRegularExpression('/waiting at \S+ on the way to \S+: .*water/', $output);
     }
 
+    /** T-332 */
+    public function test_the_console_offers_routes_and_flies_the_chosen_one(): void
+    {
+        $rich = $this->planet(1002);
+        $rich->setOrbit(1);
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $rich->ensureResource($type)->setAmount(900);
+        }
+        $this->em->flush();
+
+        $output = $this->play(['Move Fleet', (string) $this->fleet->getId(), (string) $this->b->getId(), 'surplus', '', '', 'Status', 'Quit']);
+
+        self::assertStringNotContainsString('[ERROR]', $output);
+        self::assertStringContainsString('Route: Schnellste, Wenigste Stopps', $output);
+        self::assertStringContainsString('Route: Größter Überschuss', $output);
+        self::assertMatchesRegularExpression(sprintf('/%s \([^)]+\) refuels the fleet: \d+ water, \d+ food, \d+ oxygen\./', $rich->getId()), $output);
+        self::assertStringContainsString(sprintf('leg 1/2 to %s', $rich->getId()), $output);
+        self::assertSame([], $this->fleet->getRouteStops());
+    }
+
     public function test_the_console_aborts_a_flight_with_stopovers(): void
     {
         self::getContainer()->get(CommandBusInterface::class)->dispatch(

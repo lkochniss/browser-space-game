@@ -290,6 +290,7 @@ final class RefusalTextTest extends IntegrationTestCase
             [new Ship\FlightOutOfRangeException(ShipType::TRANSPORT_SMALL, 90, 48), 'Der Flug braucht je 90 Wasser, Nahrung und Sauerstoff, der Tank (Kleiner Transporter) fasst aber nur je 48, und keiner deiner Planeten passt als Zwischenstopp.'],
             [new Ship\FlightOutOfRangeException(ShipType::TRANSPORT_SMALL, 90, 48, 45), 'Der Flug braucht je 90 Wasser, Nahrung und Sauerstoff, davon 45 für den Rückweg, denn Schiffe tanken nur auf deinen eigenen Planeten, der Tank (Kleiner Transporter) fasst aber nur je 48, und keiner deiner Planeten passt als Zwischenstopp.'],
             [new Fleet\JumpRangeExceededException(5, PropulsionType::HYPERDRIVE), 'Das Ziel ist 5 Schritte entfernt, dein Hyperraum-Antrieb (FTL Tier-1) schafft nur 2 je Sprung, und kein System dazwischen schließt die Lücke. Erforsche einen besseren Antrieb.'],
+            [new Fleet\RouteUnavailableException(), 'Die gewählte Route geht nicht mehr. Öffne die Vorschau neu und wähle eine andere.'],
             [new Fleet\InterSystemTravelLockedException(), 'Flüge in andere Systeme brauchen die Forschung Hyperraum-Antrieb (FTL Tier-1) auf Stufe 1.'],
             [new Fleet\SameOriginAndTargetException($planetId), "Start und Ziel sind gleich: $on."],
             [new Fleet\SameOriginAndTargetException($system->getId()), 'Start und Ziel sind gleich: ' . ObjectLabel::place($system) . '.'],

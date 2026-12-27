@@ -8,6 +8,7 @@ use App\Common\Interface\ClockInterface;
 use App\Fleet\Exception\InterSystemTravelLockedException;
 use App\Fleet\Exception\JumpRangeExceededException;
 use App\Fleet\Exception\NoFlightToAbortException;
+use App\Fleet\Exception\RouteUnavailableException;
 use App\Fleet\Exception\StopoverSuppliesMissingException;
 use App\Fleet\Model\Fleet;
 use App\Fleet\Repository\FleetRepository;
@@ -16,6 +17,7 @@ use App\Fleet\ValueObject\FleetId;
 use App\Fleet\ValueObject\FleetStatus;
 use App\Fleet\ValueObject\FlightRoute;
 use App\Planet\Model\Planet;
+use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\Service\StockLedger;
 use App\Ship\Exception\FlightOutOfRangeException;
@@ -29,7 +31,8 @@ use DomainException;
 /**
  * T-307: Tanken, Start, Weiterflug und Abbruch entlang einer Route. Speichert nur in `abort()` selbst.
  *
- * An jedem Zwischenstopp wird die Route ab dort neu gesucht: verlorene und neue Planeten und neue Antriebe zählen sofort.
+ * An jedem Zwischenstopp wird die Route ab dort neu gesucht: verlorene und neue Planeten und neue Antriebe zählen sofort. T-332: Hat
+ * der Spieler eine Route gewählt, gilt sie, solange sie geht.
  */
 readonly class FleetRouteService
 {
@@ -58,14 +61,7 @@ readonly class FleetRouteService
         $oneWay ??= $fleet->getColonyFlight() !== null;
         if ($oneWay && !$fleet->getShips()->isEmpty()) {
             try {
-                return $this->router->suppliedRoute(
-                    $fleet->getShips(),
-                    $fleet->getOrigin(),
-                    $target,
-                    $fleet->getPlayer(),
-                    $fleet->getMinSpeed(),
-                    underway: true,
-                );
+                return $this->suppliedRoute($fleet, $target);
             } catch (StopoverSuppliesMissingException) {
             }
         }
@@ -81,15 +77,127 @@ readonly class FleetRouteService
     }
 
     /**
+     * T-332: Die Route über genau diese Stopps, NULL wenn sie nicht geht oder ein Stopp kein eigener Planet (mehr) ist.
+     *
+     * @param list<string> $stopIds
+     * @param bool         $supplied Jeder Stopp muss heute genug Vorrat haben (Kolonieschiffe)
+     */
+    private function chosenRoute(Fleet $fleet, Planet|SolarSystem $target, array $stopIds, bool $oneWay, bool $supplied = false): ?FlightRoute
+    {
+        $stops = $this->ownStops($fleet->getPlayer(), $stopIds);
+
+        return $stops === null ? null : $this->router->via(
+            $fleet->getShips(),
+            $fleet->getOrigin(),
+            $stops,
+            $target,
+            $fleet->getPlayer(),
+            $fleet->getMinSpeed(),
+            $oneWay,
+            $supplied,
+            underway: true,
+        );
+    }
+
+    /**
+     * T-332
+     *
+     * @param list<string> $stopIds Planeten-IDs
+     *
+     * @return list<Planet>|null NULL, wenn einer davon dem Spieler nicht gehört
+     */
+    public function ownStops(Player $player, array $stopIds): ?array
+    {
+        $own = [];
+        foreach ($this->planner->ownPlanets($player) as $planet) {
+            $own[(string) $planet->getId()] = $planet;
+        }
+        $stops = [];
+        foreach ($stopIds as $id) {
+            if (!isset($own[$id])) {
+                return null;
+            }
+            $stops[] = $own[$id];
+        }
+
+        return $stops;
+    }
+
+    /**
+     * T-332: Eine beim Start gewählte Route für einen normalen Flug.
+     *
+     * @param list<string> $stopIds
+     *
+     * @throws RouteUnavailableException
+     */
+    public function chosenRouteFor(Fleet $fleet, Planet|SolarSystem $target, array $stopIds): FlightRoute
+    {
+        return $this->chosenRoute($fleet, $target, $stopIds, oneWay: false) ?? throw new RouteUnavailableException();
+    }
+
+    /**
+     * T-332: Die Route ab dem Zwischenstopp, an dem die Flotte liegt: die gewählte, solange sie geht. Fehlt einem Kolonieschiff
+     * unterwegs Vorrat, nimmt es eine andere versorgte Route. Gibt es keine, bleibt es bei der gewählten und wartet.
+     *
+     * @return array{FlightRoute, bool} Route und ob es die gewählte ist
+     *
+     * @throws InterSystemTravelLockedException
+     * @throws JumpRangeExceededException
+     * @throws FlightOutOfRangeException
+     * @throws InsufficientShipSuppliesException
+     */
+    private function nextRoute(Fleet $fleet, Planet|SolarSystem $destination): array
+    {
+        $stopIds = $fleet->getRouteStops();
+        if ($stopIds !== null) {
+            $isColonyFlight = $fleet->getColonyFlight() !== null;
+            $chosen = $this->chosenRoute($fleet, $destination, $stopIds, $isColonyFlight, supplied: $isColonyFlight);
+            if ($chosen === null && $isColonyFlight && !$this->hasSuppliedRoute($fleet, $destination)) {
+                $chosen = $this->chosenRoute($fleet, $destination, $stopIds, oneWay: true);
+            }
+            if ($chosen !== null) {
+                return [$chosen, true];
+            }
+        }
+
+        return [$this->routeFor($fleet, $destination), false];
+    }
+
+    private function hasSuppliedRoute(Fleet $fleet, Planet|SolarSystem $destination): bool
+    {
+        try {
+            $this->suppliedRoute($fleet, $destination);
+        } catch (StopoverSuppliesMissingException|InterSystemTravelLockedException|JumpRangeExceededException|FlightOutOfRangeException|InsufficientShipSuppliesException) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /** @throws StopoverSuppliesMissingException */
+    private function suppliedRoute(Fleet $fleet, Planet|SolarSystem $target): FlightRoute
+    {
+        return $this->router->suppliedRoute(
+            $fleet->getShips(),
+            $fleet->getOrigin(),
+            $target,
+            $fleet->getPlayer(),
+            $fleet->getMinSpeed(),
+            underway: true,
+        );
+    }
+
+    /**
      * Tankt für die erste Etappe und startet. Decken Tank und Bestand sie nicht, ändert sich nichts.
      *
      * @param bool $fullTank vor der letzten Etappe ganz volltanken
      * @param int  $leg      Nummer der Etappe, die jetzt beginnt
+     * @param bool $chosen   T-332: der Spieler hat die Route gewählt, ihre Stopps gelten auch beim Weiterflug
      *
      * @throws FlightOutOfRangeException
      * @throws InsufficientShipSuppliesException
      */
-    public function launch(Fleet $fleet, FlightRoute $route, DateTimeImmutable $at, bool $fullTank = false, int $leg = 1): void
+    public function launch(Fleet $fleet, FlightRoute $route, DateTimeImmutable $at, bool $fullTank = false, int $leg = 1, bool $chosen = false): void
     {
         $origin = $fleet->getOrigin();
         $flight = $route->first()->flight;
@@ -104,9 +212,12 @@ readonly class FleetRouteService
             $route->laterCargo,
         );
 
+        if ($leg === 1) {
+            $fleet->setRouteChanged(false);
+        }
         $legs = $leg - 1 + count($route->legs);
         if ($legs > 1) {
-            $fleet->followRoute($route->destination(), $leg, $legs, $fullTank);
+            $fleet->followRoute($route->destination(), $leg, $legs, $fullTank, $chosen ? array_slice($route->stopIds(), 1) : null);
         } else {
             $fleet->endRoute();
         }
@@ -142,7 +253,12 @@ readonly class FleetRouteService
         }
 
         try {
-            $this->launch($fleet, $this->routeFor($fleet, $destination), $at, $fleet->isRouteFullTank(), $fleet->getRouteLeg() + 1);
+            $hadChoice = $fleet->getRouteStops() !== null;
+            [$route, $isChosen] = $this->nextRoute($fleet, $destination);
+            $this->launch($fleet, $route, $at, $fleet->isRouteFullTank(), $fleet->getRouteLeg() + 1, $isChosen);
+            if ($hadChoice && !$isChosen) {
+                $fleet->setRouteChanged(true);
+            }
         } catch (InterSystemTravelLockedException|JumpRangeExceededException|FlightOutOfRangeException|InsufficientShipSuppliesException) {
             if ($fleet->getOriginPlanet()?->isOwnedBy($fleet->getPlayer()) !== true) {
                 $this->retreat($fleet, $at);
@@ -165,7 +281,7 @@ readonly class FleetRouteService
         }
 
         try {
-            $route = $this->routeFor($fleet, $destination);
+            [$route] = $this->nextRoute($fleet, $destination);
             $this->tanks->assertCovered(
                 $fleet->getShips(),
                 $fleet->getOrigin(),
@@ -235,6 +351,7 @@ readonly class FleetRouteService
         if ($leg === null) {
             return false;
         }
+        $fleet->setRouteChanged(false);
         $this->takeOff($fleet, $leg->target, $leg->flight->seconds, $leg->flight->permillePerFlownTick(), $now);
 
         return true;
@@ -284,6 +401,9 @@ readonly class FleetRouteService
 
     private function retreat(Fleet $fleet, DateTimeImmutable $at): void
     {
+        if ($fleet->getRouteStops() !== null) {
+            $fleet->setRouteChanged(true);
+        }
         $fleet->endRoute();
         $origin = $fleet->getOriginPlanet();
         $leg = $origin === null ? null : $this->planner->nearestOwnPlanet($origin, $fleet->getPlayer(), $fleet->getMinSpeed());

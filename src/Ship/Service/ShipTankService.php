@@ -6,7 +6,9 @@ namespace App\Ship\Service;
 
 use App\Fleet\Service\DriveService;
 use App\Fleet\ValueObject\Drives;
+use App\Fleet\ValueObject\FlightLeg;
 use App\Fleet\ValueObject\FlightRoute;
+use App\Fleet\ValueObject\StopRefuel;
 use App\Planet\Model\Planet;
 use App\Player\Model\Player;
 use App\Resource\Service\StockLedger;
@@ -87,28 +89,55 @@ readonly class ShipTankService
     }
 
     /**
+     * T-328: Fracht, die nach der ersten Etappe auch mit vollen Tanks nötig ist. Sonst nähme ein leerer Stopp sie vorher weg und die
+     * Flotte käme später nicht weiter.
+     *
+     * @param non-empty-list<FlightLeg> $legs
+     * @param iterable<Ship>            $ships
+     */
+    public function laterCargo(array $legs, iterable $ships, Drives $drives, int $reserve): int
+    {
+        $need = 0;
+        foreach (array_slice($legs, 1) as $leg) {
+            $need += $this->cargoNeed($ships, $drives, $leg->flight->supplies() + ($leg === $legs[count($legs) - 1] ? $reserve : 0));
+        }
+
+        return $need;
+    }
+
+    /**
      * T-328: Die Route für eine Vorschau: was bis zum Ziel voraussichtlich aus der Fracht kommt und was für den Heimweg bleiben muss,
-     * mit den heutigen Beständen am Start und an den Stopps.
+     * T-332: und was sie an jedem Stopp tankt, mit den heutigen Beständen am Start und an den Stopps und ohne "Tanks ganz füllen".
      *
      * @param iterable<Ship>     $ships
      * @param array<string, int> $reserved ResourceType-Wert => Menge, die der Start nicht in den Tank füllen darf
      */
-    public function withCargoUse(iterable $ships, Planet|SolarSystem|null $port, Player $owner, FlightRoute $route, array $reserved = []): FlightRoute
+    public function withSupplyUse(iterable $ships, Planet|SolarSystem|null $port, Player $owner, FlightRoute $route, array $reserved = []): FlightRoute
     {
-        $before = $supplies = FleetSupplies::of($ships, $this->drives->drivesOf($owner));
+        $drives = $this->drives->drivesOf($owner);
+        $before = $supplies = FleetSupplies::of($ships, $drives);
+        $refuels = [];
         $reserve = 0;
         for ($rest = $route; $rest !== null; $rest = $rest->afterFirst()) {
             $used = $rest->first()->flight->supplies();
             $reserve = $rest->firstReserve();
             $needed = $used + $reserve;
-            $supplies = $supplies
-                ->refuel($this->stockOf($port, $owner, $reserved), $needed, max($needed, $used + $rest->firstTopUp()))
-                ->fly($used);
+            $stock = $this->stockOf($port, $owner, $reserved);
+            $full = $supplies->refuel($stock, $needed, max($needed, $used + $rest->firstTopUp()));
+            if ($rest !== $route && $port instanceof Planet) {
+                $amounts = $full->refueledSince($supplies);
+                $missing = $full->withoutCargo($this->laterCargo($rest->legs, $ships, $drives, $rest->reserve))->fly($needed)->missing();
+                $refuels[] = new StopRefuel($port, $amounts, $missing === []
+                    ? min(array_map(static fn (string $type): int => $stock[$type] - $amounts[$type], array_keys($stock)))
+                    : -max($missing));
+            }
+            // Wo etwas fehlt, wartet die Flotte, bis es da ist.
+            $supplies = $full->fly($used)->withoutDebt();
             $port = $rest->first()->target;
             $reserved = [];
         }
 
-        return $route->withCargoUse($supplies->cargoUsedSince($before), $supplies->fly($reserve)->cargoUsedSince($supplies));
+        return $route->withSupplyUse($supplies->cargoUsedSince($before), $supplies->fly($reserve)->cargoUsedSince($supplies), $refuels);
     }
 
     /**

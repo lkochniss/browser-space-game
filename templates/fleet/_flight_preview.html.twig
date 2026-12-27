@@ -41,7 +41,12 @@
     <div data-stops>
         <p>Zwischenstopps ({{ preview.stops|length }}), Wartezeiten dort sind nicht eingerechnet:</p>
         <ol class="list-inside list-decimal">
-            {% for stop in preview.stops %}<li>{{ stop }}</li>{% endfor %}
+            {% for stop in preview.stops %}
+                <li data-stop>{{ stop.label }}<span class="block text-sm text-muted">Tankt dort: <span data-stop-refuels>{% for resource, amount in stop.refuels %}{{ loop.first ? '' : ', ' }}{{ amount }} {{ resource }}{% endfor %}</span></span>
+                    {% if stop.isShort %}<span class="block text-sm text-warning" data-stop-short>Der Vorrat dort reicht heute nicht: Die Flotte wartet, bis er da ist.</span>{% endif %}
+                </li>
+            {% endfor %}
         </ol>
+        <p class="text-sm text-muted">Mengen für die ganze Flotte, mit dem heutigen Vorrat und ohne „Tanks ganz füllen“ gerechnet.</p>
     </div>
 {% endif %}

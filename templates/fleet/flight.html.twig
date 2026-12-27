@@ -9,16 +9,16 @@
     <section class="card space-y-3" data-flight="{{ fleet.id }}">
         <h2>{{ fleet.label }}</h2>
         <p>Von <span data-origin>{{ fleet.origin ?? 'unbekannt' }}</span>, Ziel: <span data-target>{{ target }}</span></p>
-        {% if preview is null %}
+        {% if routes is empty %}
             <p class="notice notice-error" data-refusal><strong>Nicht möglich:</strong> {{ error }}</p>
         {% else %}
-            {% include 'fleet/_flight_preview.html.twig' with {preview: preview} only %}
             {% if fleet.colonyFlight is not null %}
                 <p class="text-warning" data-colony-warning>Der Kolonieflug endet damit: Das Schiff fliegt als normale Flotte und gründet am Ziel keine Kolonie.</p>
             {% endif %}
             <form method="post" action="{{ path('fleet_move', {fleetId: fleet.id}) }}" class="space-y-3" data-confirm>
                 <input type="hidden" name="_token" value="{{ csrfToken }}">
                 <input type="hidden" name="target" value="{{ targetId }}">
+                {% include 'fleet/_route_choice.html.twig' with {routes: routes, formId: null} only %}
                 <label class="flex items-start gap-3">
                     <input class="mt-1" type="checkbox" name="full_tank" value="1">
                     <span>Tanks ganz füllen (für weitere Ziele ohne eigenen Planeten dazwischen)</span>

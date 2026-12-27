@@ -95,9 +95,10 @@ final class GalaxyController extends AbstractController
         $ship = $this->ownShip($player, $request->request->getString('ship'));
         $target = $this->visiblePlanet($player, $request->request->getString('target'));
         $escorts = $this->ownEscorts($player, $request->request->all('escorts'));
+        $stops = ChosenStops::fromRequest($request);
 
-        return $this->run(function () use ($ship, $target, $escorts): string {
-            $fleet = $this->bus->dispatch(new ColonizePlanetCommand($ship->getId(), $target->getId(), array_column($escorts, 'id')));
+        return $this->run(function () use ($ship, $target, $escorts, $stops): string {
+            $fleet = $this->bus->dispatch(new ColonizePlanetCommand($ship->getId(), $target->getId(), array_column($escorts, 'id'), $stops));
 
             return sprintf(
                 '%s fliegt nach %s. %s in %s.',

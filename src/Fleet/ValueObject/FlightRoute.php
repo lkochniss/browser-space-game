@@ -19,14 +19,18 @@ final readonly class FlightRoute
      * @param int                       $laterCargo T-328: Fracht je Rohstoff, die spätere Etappen auch mit vollen Tanks brauchen
      * @param array<string, int>        $cargoUse   T-328, nur in Vorschauen: was bis zum Ziel aus der Fracht kommt, ResourceType-Wert => Menge
      * @param array<string, int>        $cargoHome  T-328, nur in Vorschauen: was dazu für den Weg vom Ziel zum nächsten eigenen Planeten an Fracht bleiben muss
+     * @param list<StopRefuel>          $refuels    T-332, nur in Vorschauen: was die Flotte an jedem Zwischenstopp tankt, in der Reihenfolge von `stops()`
+     * @param list<RouteName>           $names      T-332, nur in Vorschlägen
      */
     public function __construct(
         public array $legs,
-        private int $reserve,
+        public int $reserve,
         private int $wayBack,
         public int $laterCargo = 0,
         public array $cargoUse = [],
         public array $cargoHome = [],
+        public array $refuels = [],
+        public array $names = [],
     ) {
     }
 
@@ -38,10 +42,23 @@ final readonly class FlightRoute
     /**
      * @param array<string, int> $cargoUse
      * @param array<string, int> $cargoHome
+     * @param list<StopRefuel>   $refuels
      */
-    public function withCargoUse(array $cargoUse, array $cargoHome): self
+    public function withSupplyUse(array $cargoUse, array $cargoHome, array $refuels): self
     {
-        return new self($this->legs, $this->reserve, $this->wayBack, $this->laterCargo, $cargoUse, $cargoHome);
+        return new self($this->legs, $this->reserve, $this->wayBack, $this->laterCargo, $cargoUse, $cargoHome, $refuels, $this->names);
+    }
+
+    /** T-332 */
+    public function named(RouteName ...$names): self
+    {
+        return new self($this->legs, $this->reserve, $this->wayBack, $this->laterCargo, $this->cargoUse, $this->cargoHome, $this->refuels, array_values($names));
+    }
+
+    /** T-332: Was der knappste Stopp nach dem Tanken behält. Ohne Stopp wird nirgends etwas knapp. */
+    public function surplus(): int
+    {
+        return $this->refuels === [] ? PHP_INT_MAX : min(array_map(static fn (StopRefuel $refuel): int => $refuel->left, $this->refuels));
     }
 
     /** T-328: Der Rest der Route ab dem ersten Halt, NULL nach der letzten Etappe. */
@@ -62,6 +79,12 @@ final readonly class FlightRoute
         return array_map(static fn (FlightLeg $leg): Planet => $leg->target, array_slice($this->legs, 0, -1));
     }
 
+    /** @return list<string> T-332: Planeten-IDs, so speichert die Flotte die gewählte Route */
+    public function stopIds(): array
+    {
+        return array_map(static fn (Planet $stop): string => (string) $stop->getId(), $this->stops());
+    }
+
     public function destination(): Planet|SolarSystem
     {
         return $this->legs[count($this->legs) - 1]->target;
@@ -70,6 +93,12 @@ final readonly class FlightRoute
     public function seconds(): int
     {
         return array_sum(array_map(static fn (FlightLeg $leg): int => $leg->flight->seconds, $this->legs));
+    }
+
+    /** Zum Vergleichen, ohne Rundung je Etappe. */
+    public function exactSeconds(): float
+    {
+        return array_sum(array_map(static fn (FlightLeg $leg): float => $leg->flight->exactSeconds, $this->legs));
     }
 
     /** Je Etappe aufgerundet, wie der Verbrauch. */
