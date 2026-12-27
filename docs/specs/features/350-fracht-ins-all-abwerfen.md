@@ -74,3 +74,4 @@ Schiff mit Fracht; blockierte Route aus `TradeRouteFillTest`.
 
 - 2026-12-27 20:43 · created as Draft
 - 2026-12-27 20:43 · Draft → Blocked
+- 2026-12-27 21:02 · Aus 341-QA (should-fix): catch DomainException in TradeRouteProcessor::waitingCause() ohne Test (fortgesetzte Route, Ziel unerreichbar, waiting() = null ohne Wurf, naechster Tick pausiert); dort mit erledigen.

@@ -51,14 +51,14 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Die Seite "Handel" legt eine Route mit Quelle, Ziel, freiem Transportschiff und bis zu 3 Waren je Richtung samt Zielmenge und Mindestbestand an; ungültige Eingaben werden mit deutschem Grund abgelehnt (Test).
-- [ ] Eine Route lädt je Ware höchstens "Zielmenge minus Bestand am Ziel" und lässt an der Quelle den Mindestbestand liegen (Test).
-- [ ] Sie startet erst ab 10 % der Ladung oder bei knappem Versorger am Ziel; sonst wartet sie (Test beider Grenzen).
-- [ ] Die Liste zeigt je Route Zustand, Etappe und Wartegrund; Pause, Fortsetzen und Beenden wirken (Test).
-- [ ] Ein bestehender Spielstand mit fester Route lädt und fährt weiter (Test).
-- [ ] Die Seite ist bei 360 px ohne seitliches Rollen bedienbar (Screenshot bei der Abnahme).
-- [ ] Ein Spiellauf zeigt eine Kolonie, die allein über eine Route mit Wasser und Nahrung versorgt wird.
-- [ ] Volle Suite grün; Referenz und Spielerwiki beschreiben den Stand.
+- [x] Die Seite "Handel" legt eine Route mit Quelle, Ziel, freiem Transportschiff und bis zu 3 Waren je Richtung samt Zielmenge und Mindestbestand an; ungültige Eingaben werden mit deutschem Grund abgelehnt (Test).
+- [x] Eine Route lädt je Ware höchstens "Zielmenge minus Bestand am Ziel" und lässt an der Quelle den Mindestbestand liegen (Test).
+- [x] Sie startet erst ab 10 % der Ladung oder bei knappem Versorger am Ziel; sonst wartet sie (Test beider Grenzen).
+- [x] Die Liste zeigt je Route Zustand, Etappe und Wartegrund; Pause, Fortsetzen und Beenden wirken (Test).
+- [x] Ein bestehender Spielstand mit fester Route lädt und fährt weiter (Test).
+- [x] Die Seite ist bei 360 px ohne seitliches Rollen bedienbar (Screenshot bei der Abnahme).
+- [x] Ein Spiellauf zeigt eine Kolonie, die allein über eine Route mit Wasser und Nahrung versorgt wird.
+- [x] Volle Suite grün; Referenz und Spielerwiki beschreiben den Stand.
 
 ## Manual Verification
 
@@ -82,7 +82,7 @@ Zwei eigene Planeten mit Raumhafen, ein Transportschiff; ein Altstand mit fester
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -96,6 +96,9 @@ Zwei eigene Planeten mit Raumhafen, ein Transportschiff; ein Altstand mit fester
 - 2026-12-27 · qa · pitfall · waiting() leitet die Bedingungen von advance() nach: jede Abweichung (wholeLots) wird stilles 'Laeuft'. Praedikat teilen; ohne Raumhafen mit Lagerrest != Vielfaches von 4 testen.
 - 2026-12-27 · dev · aha · Testbarer Vertrag: nennt die Seite keinen Wartegrund, muss der naechste Tick etwas tun (Matrix in TradeRouteFillTest).
 - 2026-12-27 · po · aha · Anzeige und Zustandsmaschine nie getrennt Bedingungen herleiten lassen.
+- 2026-12-27 · qa · aha · Seeded Fuzz-Test (Waren, Lager, Raumhaefen, Zustand je Tick vergleichen) prueft 'kein Grund = Fortschritt' breiter als eine feste Matrix; nur bei Bedarf laufen lassen.
+- 2026-12-27 · qa · gap · Fuer das Zeitbudget 672 Ticks gibt es keinen wiederholbaren Benchmark im Repo.
+- 2026-12-27 · qa · fit · hard: drei QA-Runden
 
 ## Progress Log
 
@@ -114,3 +117,5 @@ Zwei eigene Planeten mit Raumhafen, ein Transportschiff; ein Altstand mit fester
 - 2026-12-27 20:46 · REJECTED by qa (2/2) · Stilles Warten am Ziel ohne Raumhafen bei 1-4 entladbaren Einheiten, Seite zeigt 'Laeuft'
 - 2026-12-27 20:46 · In QA → In Progress · rework loop 2/2
 - 2026-12-27 20:54 · In Progress → In QA
+- 2026-12-27 21:02 · In QA → In Acceptance · QA pass (3): 2259 PHP, 42 JS; 360 px in QA 1 geprueft, Vorlagen seither unveraendert
+- 2026-12-27 21:02 · In Acceptance → Done

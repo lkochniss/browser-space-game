@@ -469,3 +469,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 341 | opus | qa | pitfall | Trade | waiting() leitet die Bedingungen von advance() nach: jede Abweichung (wholeLots) wird stilles 'Laeuft'. Praedikat teilen; ohne Raumhafen mit Lagerrest != Vielfaches von 4 testen. |
 | 2026-12-27 | 341 | opus | dev | aha | Trade | Testbarer Vertrag: nennt die Seite keinen Wartegrund, muss der naechste Tick etwas tun (Matrix in TradeRouteFillTest). |
 | 2026-12-27 | 341 | opus | po | aha | Trade | Anzeige und Zustandsmaschine nie getrennt Bedingungen herleiten lassen. |
+| 2026-12-27 | 341 | opus | qa | aha | Trade | Seeded Fuzz-Test (Waren, Lager, Raumhaefen, Zustand je Tick vergleichen) prueft 'kein Grund = Fortschritt' breiter als eine feste Matrix; nur bei Bedarf laufen lassen. |
+| 2026-12-27 | 341 | opus | qa | gap | Trade | Fuer das Zeitbudget 672 Ticks gibt es keinen wiederholbaren Benchmark im Repo. |
+| 2026-12-27 | 341 | opus | qa | fit | Trade | hard: drei QA-Runden |
