@@ -456,3 +456,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 290 | opus | tester | pitfall | - | Alles, was vor der TickEngine Bestand liest oder bewegt, weicht zwischen einem Sprung und vielen ab, wenn advanceTo Bauten zwischen Ticks bucht (T-313). Heimat foerdert Eisenerz: Fixtures ohne Heimatgebaeude. |
 | 2026-12-27 | 290 | opus | tester | fit | - | right: Reihenfolge-Fehler gefunden |
 | 2026-12-27 | 290 | opus | dev | pitfall | - | Was advanceTo() nach dem letzten Tick bucht, muss im Tick vor jedem bestandsnutzenden Schritt auch gebucht werden. |
+| 2026-12-27 | 290 | opus | qa | pitfall | - | TradeRouteProcessor plant je Abflug 2-3 Mal und flusht: 20 Routen machen aus einem 7-Tage-Nachholen 75 s statt 2,5 s. findByShip() ueberspringt CANCELLED-Routen, deren bound_ship_id bleibt Pflicht. |
+| 2026-12-27 | 290 | opus | qa | gap | - | Kein Zeitbudget fuer langes Nachholen festgelegt. |
+| 2026-12-27 | 290 | opus | qa | fit | - | right: opus passend |

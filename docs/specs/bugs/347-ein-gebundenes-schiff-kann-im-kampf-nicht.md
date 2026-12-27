@@ -65,3 +65,4 @@ description: "trade_routes.bound_ship_id ist Pflichtfeld; zerstoert BattleResolv
 ## Progress Log
 
 - 2026-12-27 19:38 · created as Draft
+- 2026-12-27 19:55 · Auch Koloniegruendung entfernt ein Schiff (ColonyFlightService) mit beendeter Route.

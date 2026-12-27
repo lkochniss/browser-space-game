@@ -192,7 +192,7 @@ Alle Services laufen im `WorldTickService`, nicht im Command, und bekommen die S
 | `ResearchCompletionService::runTickForPlayer()` | ja, startet auch die [vorgemerkten Forschungen](research.md#warteschlange-t-303) |
 | `ResearchQueueService::startNext()` | ja, nach dem Tick: ein wartender Eintrag wird neu versucht (T-303) |
 | `CrewTrainingCompletionService::runTick()` | ja |
-| `TradeRouteProcessor::runTick()` | ja, nur im Tick, nach Ankünften und Bergung (T-290) |
+| `TradeRouteProcessor::runTick()` | ja, nur im Tick, nach Ankünften, Bergung und fälligen Bauten (T-290) |
 
 ## SoftCap-Hooks (T-151)
 

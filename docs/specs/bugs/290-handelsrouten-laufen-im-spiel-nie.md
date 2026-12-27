@@ -49,14 +49,14 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt.
-- [ ] Eine angelegte Route fliegt, entlädt und kehrt allein durch Welt-Ticks um (Test).
-- [ ] Ein Sprung über N Ticks ergibt denselben Stand wie N einzelne (Test).
-- [ ] Bei vollem Ziel bleibt die Flotte mit Fracht liegen, lädt nicht nach und verbraucht keinen Flugvorrat (Test).
-- [ ] `tripCounter` zählt jede Fahrt genau einmal, auch beim Warten (Test).
-- [ ] Ein Ziel außerhalb der Sprungweite wird beim Anlegen abgelehnt; eine pausierte Route nennt den Grund (Test).
-- [ ] Entladen und Laden nur auf eigenen Planeten; kein Schiff bleibt ohne Flotte oder Heimweg zurück (Test).
-- [ ] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
+- [x] Zuerst ein Test, der ohne die Änderung fehlschlägt.
+- [x] Eine angelegte Route fliegt, entlädt und kehrt allein durch Welt-Ticks um (Test).
+- [x] Ein Sprung über N Ticks ergibt denselben Stand wie N einzelne (Test).
+- [x] Bei vollem Ziel bleibt die Flotte mit Fracht liegen, lädt nicht nach und verbraucht keinen Flugvorrat (Test).
+- [x] `tripCounter` zählt jede Fahrt genau einmal, auch beim Warten (Test).
+- [x] Ein Ziel außerhalb der Sprungweite wird beim Anlegen abgelehnt; eine pausierte Route nennt den Grund (Test).
+- [x] Entladen und Laden nur auf eigenen Planeten; kein Schiff bleibt ohne Flotte oder Heimweg zurück (Test).
+- [x] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
 
 ## Manual Verification
 
@@ -81,7 +81,7 @@ Zwei eigene Planeten, Ziellager fast voll
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -91,6 +91,9 @@ Zwei eigene Planeten, Ziellager fast voll
 - 2026-12-27 · tester · pitfall · Alles, was vor der TickEngine Bestand liest oder bewegt, weicht zwischen einem Sprung und vielen ab, wenn advanceTo Bauten zwischen Ticks bucht (T-313). Heimat foerdert Eisenerz: Fixtures ohne Heimatgebaeude.
 - 2026-12-27 · tester · fit · right: Reihenfolge-Fehler gefunden
 - 2026-12-27 · dev · pitfall · Was advanceTo() nach dem letzten Tick bucht, muss im Tick vor jedem bestandsnutzenden Schritt auch gebucht werden.
+- 2026-12-27 · qa · pitfall · TradeRouteProcessor plant je Abflug 2-3 Mal und flusht: 20 Routen machen aus einem 7-Tage-Nachholen 75 s statt 2,5 s. findByShip() ueberspringt CANCELLED-Routen, deren bound_ship_id bleibt Pflicht.
+- 2026-12-27 · qa · gap · Kein Zeitbudget fuer langes Nachholen festgelegt.
+- 2026-12-27 · qa · fit · right: opus passend
 
 ## Progress Log
 
@@ -106,3 +109,5 @@ Aus QA 295: Beim Anschließen auch ablehnen, was weiter als die Sprungweite lieg
 - 2026-12-27 19:28 · base 1853011, branch wip/290
 - 2026-12-27 19:28 · Ready → In Progress · delivery started
 - 2026-12-27 19:50 · In Progress → In QA
+- 2026-12-27 19:55 · In QA → In Acceptance · QA pass: 2096 PHP, 42 JS
+- 2026-12-27 19:55 · In Acceptance → Done
