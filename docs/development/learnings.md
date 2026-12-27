@@ -372,3 +372,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 337 | opus | doc | pitfall | fleet | Tabellenzeilen in ships.md einzeln editieren und mit git diff -U0 pruefen; md_lint meldet verschmolzene Zeilen. |
 | 2026-12-27 | 337 | opus | tester | fit | fleet | right: Fixtures brauchten Rechnung |
 | 2026-12-27 | 337 | opus | doc | fit | fleet | right: Wartepfad falsch gelesen, korrigiert |
+| 2026-12-27 | 337 | opus | qa | fit | fleet | right: Wartepfade und Grenzfaelle geprueft |

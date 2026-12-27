@@ -45,11 +45,11 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt.
-- [ ] Liegt Lagergrenze minus Verbrauch je Tick unter dem Startbedarf, nennt die Ablehnung das Lagerhaus als Abhilfe, in Web und Konsole (Test mit 3075 Bedarf, 3100 Grenze, 38 Verbrauch).
-- [ ] Reicht der Rest aus, bleibt die Meldung wie bisher (Test).
-- [ ] Dieselbe Regel gilt für jede Prüfung, die auf Vorrat warten lässt (Tank, Zwischenstopp); sonst im Ticket begründet.
-- [ ] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
+- [x] Zuerst ein Test, der ohne die Änderung fehlschlägt.
+- [x] Liegt Lagergrenze minus Verbrauch je Tick unter dem Startbedarf, nennt die Ablehnung das Lagerhaus als Abhilfe, in Web und Konsole (Test mit 3075 Bedarf, 3100 Grenze, 38 Verbrauch).
+- [x] Reicht der Rest aus, bleibt die Meldung wie bisher (Test).
+- [x] Dieselbe Regel gilt für jede Prüfung, die auf Vorrat warten lässt (Tank, Zwischenstopp); sonst im Ticket begründet.
+- [x] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
 
 ## Manual Verification
 
@@ -73,7 +73,7 @@ Wüstenkolonie-Ziel und Heimat mit einem Wasserlager
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -86,6 +86,7 @@ Wüstenkolonie-Ziel und Heimat mit einem Wasserlager
 - 2026-12-27 · doc · pitfall · Tabellenzeilen in ships.md einzeln editieren und mit git diff -U0 pruefen; md_lint meldet verschmolzene Zeilen.
 - 2026-12-27 · tester · fit · right: Fixtures brauchten Rechnung
 - 2026-12-27 · doc · fit · right: Wartepfad falsch gelesen, korrigiert
+- 2026-12-27 · qa · fit · right: Wartepfade und Grenzfaelle geprueft
 
 ## Progress Log
 
@@ -95,3 +96,5 @@ Wüstenkolonie-Ziel und Heimat mit einem Wasserlager
 - 2026-12-27 15:47 · Ready → In Progress · delivery started
 - 2026-12-27 15:54 · dev done: StorageRoomService, three refusals name the depot; 1908 green
 - 2026-12-27 15:59 · In Progress → In QA
+- 2026-12-27 16:02 · In QA → In Acceptance · QA pass: 1911 PHP, 42 JS
+- 2026-12-27 16:02 · In Acceptance → Done
