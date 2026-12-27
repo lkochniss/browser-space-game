@@ -57,12 +57,12 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt.
-- [ ] Bei halbem Arbeiterbedarf fördern und verarbeiten Minen und Raffinerien die Hälfte; Einsatzstoffe werden nur anteilig verbraucht (Test).
-- [ ] Versorger für Wasser, Nahrung und Strom liefern auch bei 0 Einwohnern voll (Test).
-- [ ] Wächst die Bevölkerung wieder auf den Bedarf, ist die Förderung ohne Zutun voll (Test).
-- [ ] Web und Konsole zeigen bei Quote unter 100 % den Prozentwert; die Vorschau der Förderung rechnet damit (Test).
-- [ ] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
+- [x] Zuerst ein Test, der ohne die Änderung fehlschlägt.
+- [x] Bei halbem Arbeiterbedarf fördern und verarbeiten Minen und Raffinerien die Hälfte; Einsatzstoffe werden nur anteilig verbraucht (Test).
+- [x] Versorger für Wasser, Nahrung und Strom liefern auch bei 0 Einwohnern voll (Test).
+- [x] Wächst die Bevölkerung wieder auf den Bedarf, ist die Förderung ohne Zutun voll (Test).
+- [x] Web und Konsole zeigen bei Quote unter 100 % den Prozentwert; die Vorschau der Förderung rechnet damit (Test).
+- [x] Volle Suite grün; Referenzseite und Wiki beschreiben den Stand.
 
 ## Manual Verification
 
@@ -87,7 +87,7 @@ Kolonie mit Minen, deren Bevölkerung unter dem Bedarf liegt
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -107,3 +107,5 @@ Kolonie mit Minen, deren Bevölkerung unter dem Bedarf liegt
 - 2026-12-27 17:16 · base 86116fa, branch wip/271
 - 2026-12-27 17:16 · Ready → In Progress · delivery started
 - 2026-12-27 17:55 · In Progress → In QA
+- 2026-12-27 17:58 · In QA → In Acceptance · QA pass: 2016 PHP, 42 JS
+- 2026-12-27 17:58 · In Acceptance → Done
