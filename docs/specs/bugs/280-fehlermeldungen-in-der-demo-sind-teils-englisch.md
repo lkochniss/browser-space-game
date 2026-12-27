@@ -72,7 +72,7 @@ None
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
@@ -80,3 +80,5 @@ None
 
 - 2026-12-24 · Screenshot 200: auch interne Namen sichtbar ("coal_mine", "basic_mining"); Ausbau-Text steht sehr schmal in der dritten Spalte.
 - 2026-12-27 14:21 · Draft → Ready · PO 2026-12-27: mit User besprochen
+- 2026-12-27 17:04 · base 6bd3014, branch wip/280
+- 2026-12-27 17:04 · Ready → In Progress · delivery started
