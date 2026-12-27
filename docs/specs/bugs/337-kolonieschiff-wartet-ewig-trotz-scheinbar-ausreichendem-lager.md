@@ -73,7 +73,7 @@ Wüstenkolonie-Ziel und Heimat mit einem Wasserlager
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -94,3 +94,4 @@ Wüstenkolonie-Ziel und Heimat mit einem Wasserlager
 - 2026-12-27 15:47 · base 82e180e, branch wip/337
 - 2026-12-27 15:47 · Ready → In Progress · delivery started
 - 2026-12-27 15:54 · dev done: StorageRoomService, three refusals name the depot; 1908 green
+- 2026-12-27 15:59 · In Progress → In QA
