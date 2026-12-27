@@ -71,6 +71,9 @@ None
 - 2026-12-27 · dev · aha · Tabelle zu Karten nur mit max-sm:block und before:content; Twig-Zelle mit Leerraum ist nicht :empty, leere Zellen in Twig ausblenden.
 - 2026-12-27 · dev · fit · right: ein Template
 - 2026-12-27 · po · gap · Forschungsbeschreibungen mischen Englisch (Iron-Smelter, Telescope, Shipyard): bei 280 mitnehmen.
+- 2026-12-27 · tester · aha · Layout-Tests: class-Attribut aufsplitten (classes()/assertNotHidden() in ResearchPageTest), sonst passt 'block' auf 'max-sm:block'.
+- 2026-12-27 · tester · fit · easy: Klassen-Assertions
+- 2026-12-27 · doc · fit · easy: vier Saetze
 
 ## Progress Log
 

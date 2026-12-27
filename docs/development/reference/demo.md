@@ -174,6 +174,8 @@ oder selbst begrenzte, wie in der Konsole) und Spalte „je Tick“ (T-310), Bel
   deshalb alle anderen für "Forschen" gesperrt, "Vormerken" bleibt möglich.
 - Keine Laborauswahl: gerechnet und gestartet wird mit dem stärksten Labor ohne Booster. Die Konsole lässt
   Hauptlabor und Booster wählen.
+- Unter 640 px ist jede Forschung eine Karte statt einer Tabellenzeile, die Spaltenköpfe stehen als Text vor den Werten.
+  Kein seitliches Rollen. Muster in der [Frontend-Guideline](../frontend-guideline.md#styling-und-zugänglichkeit) (T-323).
 - CSRF sonst 403, ohne Spielstand 404, unbekannte Forschung 400. Danach Redirect 303 auf `/research`,
   Ablehnungen als Fehlermeldung (bei fehlenden Rohstoffen mit Lagerplatz-Hinweis).
 

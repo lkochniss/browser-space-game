@@ -4,6 +4,8 @@ Danach lohnt sich früh die [[Fördertechnik]]: Sie lässt alle Minen mehr förd
 
 Die ersten Stufen einer Forschung bringen viel, spätere immer weniger. Große Sprünge kommen dann nur noch durch neue Technik oder neue [[Rohstoff]]e.
 
+Auf schmalen Bildschirmen zeigt die Forschungsseite jede Forschung als eigene Karte.
+
 ## Vormerken
 
 Es läuft immer nur eine Forschung. Drei weitere kannst du vormerken, auch mehrere Stufen derselben. Ist die laufende fertig, beginnt sofort die nächste, auch während du weg bist.

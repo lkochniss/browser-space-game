@@ -103,6 +103,12 @@ ist Komfort im Browser und kein Spielzustand: der Server kennt es nicht, Speiche
 - Bausteine: `card` (Inhaltsblock), `notice` mit `notice-success|error|warning` (Meldung). Knöpfe `btn`,
   Auswahlfelder `field`. Überschriften, Links und Tabellen sind ohne Klassen gestaltet. Breite Tabellen in ein `<div class="overflow-x-auto">`,
   damit die Seite bei 360 px nicht seitlich rollt.
+- **Tabelle als Karten unter 640 px (Muster T-323).** Jede Zeile wird eine Karte, darüber bleibt es eine Tabelle.
+  Am `<table>` `max-sm:block`, am `<thead>` `max-sm:hidden`, am `<tbody>` `max-sm:block`, an jeder `<tr>` `max-sm:block`
+  mit Rahmen. Jede Zelle `max-sm:block`, die Beschriftung kommt per `max-sm:before:content-['Kosten']` (mit
+  `max-sm:before:block` in eigener Zeile). Eine Zelle, die nur Leerraum enthält, ist nicht `:empty`: leere Zellen
+  in Twig ausblenden (`max-sm:hidden`, bei `plans is empty`). Die Caption bleibt sichtbar.
+  Vorlage: `templates/research/index.html.twig`.
 - Tailwind durchsucht nur `templates/` und `assets/controllers/`. Klassen aus PHP-Code werden nicht gebaut.
 - Keine `style="..."`-Attribute, außer um CSS-Variablen zu setzen (z. B. ein Fortschritt in Prozent).
 - Status nie nur über Farbe zeigen (Sperre, Mangel, fertig): zusätzlich Text oder Symbol.

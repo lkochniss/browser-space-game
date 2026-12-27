@@ -392,3 +392,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 323 | sonnet | dev | aha | - | Tabelle zu Karten nur mit max-sm:block und before:content; Twig-Zelle mit Leerraum ist nicht :empty, leere Zellen in Twig ausblenden. |
 | 2026-12-27 | 323 | sonnet | dev | fit | - | right: ein Template |
 | 2026-12-27 | 323 | sonnet | po | gap | - | Forschungsbeschreibungen mischen Englisch (Iron-Smelter, Telescope, Shipyard): bei 280 mitnehmen. |
+| 2026-12-27 | 323 | sonnet | tester | aha | - | Layout-Tests: class-Attribut aufsplitten (classes()/assertNotHidden() in ResearchPageTest), sonst passt 'block' auf 'max-sm:block'. |
+| 2026-12-27 | 323 | sonnet | tester | fit | - | easy: Klassen-Assertions |
+| 2026-12-27 | 323 | sonnet | doc | fit | - | easy: vier Saetze |

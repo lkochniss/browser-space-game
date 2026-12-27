@@ -183,6 +183,7 @@ auch dieselbe mehrfach für mehrere Stufen. `QueueResearchCommand(playerId, slug
 
 Die Forschungsseite `/research` im Web startet und reiht Forschungen ein, mit denselben Commands wie die Konsole.
 Sie wählt kein Labor: gerechnet wird mit dem stärksten Labor ohne Booster. Die Konsole bietet Hauptlabor und Booster an.
+Unter 640 px steht jede Forschung als Karte statt als Tabellenzeile (T-323).
 Routen und Details: [demo.md](demo.md#web-forschung-t-314).
 
 ## Polymorphe Prerequisites (T-170)
