@@ -18,7 +18,7 @@ In Schüttgutlager und Lagerhaus teilen sich viele Stoffe den Platz. Damit [[Eis
 
 - Anfangs liegt sie bei 25 % in Schüttgutlager und Lagerhaus und bei 100 % für Wasser, Sauerstoff und Nahrung.
 - Hat ein Planet mehr als vier Vorkommen fürs Schüttgutlager, sinkt die anfängliche Grenze im Schüttgutlager, damit für jedes Platz bleibt. Der Heimatplanet hat sechs, dort sind es 16 %, dazu 4 % für das wenige Uran. Eisenerz ist dort ab dem Start auf 35 % gesetzt. Selbst gesetzte Grenzen bleiben unverändert.
-- Man kann sie für jeden Planeten und jeden Stoff zwischen 0 und 100 % einstellen. Zusammen dürfen die Grenzen mehr als 100 % ergeben.
+- Man kann sie für jeden Planeten und jeden Stoff zwischen 0 und 100 % einstellen. Zusammen dürfen die Grenzen mehr als 100 % ergeben. Im Web geschieht das unter „Lagergrenzen ändern“ auf der Planetenkarte.
 - Ist die Grenze erreicht, pausieren Mine, Hütte oder Versorgungsgebäude. Verloren geht nichts.
 - Sie bremst nur die Produktion. Entladen, [[Recycling-Anlage|Recycling]] und Erstattungen dürfen darüber hinausgehen, solange die Lagerart Platz hat.
 

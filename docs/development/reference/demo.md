@@ -114,8 +114,7 @@ oder selbst begrenzte, wie in der Konsole) und Spalte „je Tick“ (T-310), Bel
 - Die Uhr ist die gespeicherte Weltuhr (echte Zeit plus Offset, T-199), dieselbe wie in der Konsole.
 - Alle Seiten haben eine gemeinsame Navigation (`templates/_nav.html.twig`, eingebunden im Layout). Sie
   nennt nur gebaute Seiten: Status, [Forschung](#web-forschung-t-314) und [Schiffe](#web-schiffe-und-flotten-t-315).
-- Weitere Aktionen (Abriss, Lagergrenzen) sind im Web noch nicht gebaut. Die Regeln für
-  den Aufbau der Seiten stehen in der [Frontend-Guideline](../frontend-guideline.md).
+- Die Regeln für den Aufbau der Seiten stehen in der [Frontend-Guideline](../frontend-guideline.md).
 
 ## Web-Aktionen (T-200)
 
@@ -124,6 +123,8 @@ oder selbst begrenzte, wie in der Konsole) und Spalte „je Tick“ (T-310), Bel
 | `/planets/{planetId}/buildings` (`type`, `storage_kind`) | `building_build` | `BuildBuildingCommand` |
 | `/planets/{planetId}/buildings/{buildingId}/upgrade` (`storage_kind`) | `building_upgrade` | `UpgradeBuildingCommand` |
 | `/planets/{planetId}/buildings/{buildingId}/cancel` | `building_cancel` | `CancelBuildCommand` |
+| `/planets/{planetId}/buildings/{buildingId}/demolish` | `building_demolish` | `DemolishBuildingCommand` (T-336) |
+| `/planets/{planetId}/storage-limits` (`resource`, `percent`) | `storage_limit_set` | `SetStorageLimitCommand` (T-336) |
 
 - CSRF: Feld `_token`, ein Token je Sitzung (`App\Common\Service\CsrfTokens`), sonst 403. Eigener Dienst,
   weil `symfony/security-csrf` wegen Sicherheitsmeldungen zu `security-core` nicht installiert werden kann.
@@ -133,7 +134,13 @@ oder selbst begrenzte, wie in der Konsole) und Spalte „je Tick“ (T-310), Bel
   die bleibt der Konsole und den Logs, außer bei den zwei Ablehnungen aus T-335, siehe [Fehler in einer Aktion](#fehler-in-einer-aktion-t-242)). Bei fehlenden Rohstoffen kommt der Lagerplatz-Hinweis vom Controller dazu. Nach jedem Fehler verwirft `DiscardChanges` alles Ungespeicherte.
 - Kosten, Bauzeit und Sperrgrund je Planet liefert `BuildOptionService` aus `findBlocker()` und
   `getDurationSeconds()` der Bau- und Ausbau-Services. Gesperrte Knöpfe sind `disabled`.
-- Tests: `tests/Controller/BuildingActionTest.php`.
+- Abriss (T-336): Je fertigem Gebäude ein `<details id="demolish-{buildingId}">` mit dem Knopf "Abreißen". Die Rückfrage
+  zeigt Rückgabe (`DemolitionRefund`, je Rohstoff die Hälfte, dazu Bevölkerung), Dauer, verlorenen Lagerplatz und den
+  Sperrgrund (`data-blocker`). Der Bestätigungsknopf ist bei Sperre `disabled`. Die Regeln bleiben die der Konsole,
+  siehe [Abriss](buildings.md#abriss-t-261).
+- Lagergrenzen (T-336): `<details id="limits-{planetId}">` auf der Planetenkarte, Rohstoff und Prozent (0 bis 100, ganze Zahl).
+  Ungültige Eingaben ergeben die Meldung aus `RefusalText` für `InvalidStorageLimitException`.
+- Tests: `tests/Controller/BuildingActionTest.php`, `tests/Controller/DetailsIdTest.php` (IDs der Abriss- und Lagerbereiche).
 
 ## Web: Zeit vorspulen (T-201)
 

@@ -453,6 +453,7 @@ Refund-Rate ist hardcoded 50% — zukünftig via Logistics-Forschung anhebbar (T
 | Lagerverlust | Was ohne das Gebäude nicht mehr passt, verfällt am Ende (`StockLedger::expireOverCapacity`, höchstens das Volumen dieses Gebäudes, größte Bestände zuerst). Hinweis über `pullOverflow()`, auch für verfallene Erstattung; Web auf jeder Seite, Konsole vor dem Menüpunkt |
 | Bezahlte Stufen | `Building::paidLevels` zählt Neubau und Ausbau. Gratis-Stufen (Startgebäude) erstatten nichts und binden keine Bevölkerung. Spielstände von vorher gelten als unbezahlt |
 | Abgelehnt | HQ; HUB ohne zweiten wirkenden HUB, Eisenmine ohne zweite wirkende Eisenmine (`BuildingNotDemolishableException`); Bau oder Ausbau läuft (`BuildingUnderConstructionException`); Abriss läuft (`BuildingBeingDemolishedException`, auch beim Ausbau); volle Bauschlange |
+| Web (T-336) | `DemolishBuildingCommandService::findBlocker()` ist die gemeinsame Sperrprüfung von Konsole und Web; ändert nichts. Die Web-Seite fragt sie je fertigem Gebäude ab (`BuildOptionService`, `DemolishOption`) und zeigt Sperre und Rückgabe. Die Rückgabe rechnet `DemolitionRefund::of()` für Gutschrift und Anzeige gleich, `getDurationSeconds()` liefert die Dauer |
 
 Ein Abriss lässt sich nicht abbrechen.
 

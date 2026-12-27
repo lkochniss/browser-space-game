@@ -88,7 +88,7 @@ ist Komfort im Browser und kein Spielzustand: der Server kennt es nicht, Speiche
 
 | Was | Regel |
 |-----|-------|
-| Neues `<details>` | Braucht eine stabile, eindeutige `id`, z. B. `cargo-{{ planet.id }}` oder `build-{{ planet.id }}`. Ohne `id` wird der Zustand nicht gemerkt. |
+| Neues `<details>` | Braucht eine stabile, eindeutige `id`, z. B. `cargo-{{ planet.id }}`, `build-{{ planet.id }}`, `limits-{{ planet.id }}` (Lagergrenzen) oder `demolish-{{ building.id }}` (Abriss je Gebäude, T-336). Ohne `id` wird der Zustand nicht gemerkt. |
 | Schlüssel | `bsg:<Seitenpfad>:open:<id>`. Zwei Bereiche mit gleicher `id` auf einer Seite teilen sich einen Zustand. |
 | Ladeformular | `form[data-cargo-form]` mit `select[name="resource"]` und den Knöpfen `button[name="action"]`. Gemerkt werden Ware und letzte Aktion. |
 | Wiederhergestellte Ware | Wird mit `defaultSelected` gesetzt, nicht nur mit `value`. Sonst gilt sie als Eingabe des Nutzers, `isFormBusy()` blockt den Countdown-Reload dauerhaft. |
