@@ -42,14 +42,14 @@ None
 
 ## Acceptance Criteria
 
-- [ ] `app:world:advance` bucht alle fälligen Ticks bis jetzt, ohne die Weltuhr vorzustellen (Test).
-- [ ] Ohne Spieleraktion liefert eine eingestellte Handelsroute nach Ablauf der Zeit ihre Ware (Test).
-- [ ] Forschung und Teleskop werden für alle Spieler verarbeitet (Test mit zwei Spielern).
-- [ ] Zwei gleichzeitige Läufe, auch Lauf und Web-Aktion, verarbeiten keinen Tick doppelt und enden ohne Fehlerseite (Test).
-- [ ] Nach einem Ausfall werden verpasste Ticks nachgeholt, auch mehr als 768 über mehrere Durchläufe (Test).
-- [ ] Mit `--loop` läuft der Command weiter, auch wenn ein Durchlauf fehlschlägt, und protokolliert den Fehler (Test).
-- [ ] Die Demo startet den Lauf mit; Handbuch oder README nennt den Befehl.
-- [ ] Volle Suite grün; Referenz und Spielerwiki sagen, dass die Welt bei Abwesenheit weiterläuft.
+- [x] `app:world:advance` bucht alle fälligen Ticks bis jetzt, ohne die Weltuhr vorzustellen (Test).
+- [x] Ohne Spieleraktion liefert eine eingestellte Handelsroute nach Ablauf der Zeit ihre Ware (Test).
+- [x] Forschung und Teleskop werden für alle Spieler verarbeitet (Test mit zwei Spielern).
+- [x] Zwei gleichzeitige Läufe, auch Lauf und Web-Aktion, verarbeiten keinen Tick doppelt und enden ohne Fehlerseite (Test).
+- [x] Nach einem Ausfall werden verpasste Ticks nachgeholt, auch mehr als 768 über mehrere Durchläufe (Test).
+- [x] Mit `--loop` läuft der Command weiter, auch wenn ein Durchlauf fehlschlägt, und protokolliert den Fehler (Test).
+- [x] Die Demo startet den Lauf mit; Handbuch oder README nennt den Befehl.
+- [x] Volle Suite grün; Referenz und Spielerwiki sagen, dass die Welt bei Abwesenheit weiterläuft.
 
 ## Manual Verification
 
@@ -68,7 +68,7 @@ Spielstand mit zwei Kolonien und einer Route; Uhr ohne Zeitsprung weitergestellt
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -88,3 +88,5 @@ Spielstand mit zwei Kolonien und einer Route; Uhr ohne Zeitsprung weitergestellt
 - 2026-12-27 21:47 · PO: nach Countdown kann die Seite einen Flug bis 5 s lang noch als laufend zeigen; akzeptiert.
 - 2026-12-27 21:47 · In Progress → In QA
 - 2026-12-27 22:00 · PO nach QA: QUIT im Startskript abgefangen, Meldung zum Nachholen angepasst. Nit DemoSession-Upgrade (Lesen vor Schreiben) bleibt.
+- 2026-12-27 22:02 · In QA → In Acceptance · QA pass: 2307 PHP, 42 JS
+- 2026-12-27 22:02 · In Acceptance → Done
