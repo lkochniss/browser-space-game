@@ -57,6 +57,10 @@ class TradeRoute
     #[ORM\Column(name: 'resend_fleet', type: 'boolean', options: ['default' => false])]
     private bool $resendFleet = false;
 
+    /** T-240: Die Art der Route. Der Status allein verliert sie beim Pausieren. */
+    #[ORM\Column(name: 'single_trip', type: 'boolean', options: ['default' => false])]
+    private bool $singleTrip = false;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\Column(type: TradeRouteIdType::NAME)]
@@ -116,6 +120,7 @@ class TradeRoute
         $route->returnResource = null;
         $route->returnQty = null;
         $route->status = TradeRouteStatus::SINGLE_TRIP;
+        $route->singleTrip = true;
 
         return $route;
     }
@@ -238,9 +243,7 @@ class TradeRoute
         if ($this->status !== TradeRouteStatus::PAUSED) {
             return;
         }
-        $this->status = $this->hasReturn() || $this->status === TradeRouteStatus::SINGLE_TRIP
-            ? TradeRouteStatus::ACTIVE
-            : TradeRouteStatus::ACTIVE;
+        $this->status = $this->singleTrip ? TradeRouteStatus::SINGLE_TRIP : TradeRouteStatus::ACTIVE;
     }
 
     public function cancel(): void

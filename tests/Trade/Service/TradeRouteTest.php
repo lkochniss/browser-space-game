@@ -538,6 +538,98 @@ final class TradeRouteTest extends IntegrationTestCase
         self::assertSame(900, $this->em->find(AsteroidField::class, $field->getId())->getAmount(ResourceType::COPPER_ORE));
     }
 
+    /** T-240: Fortsetzen ändert die Art nicht, die Einzelfahrt endet nach der Lieferung. */
+    #[DataProvider('pausedWhen')]
+    public function test_a_resumed_single_trip_stays_a_single_trip(bool $inFlight): void
+    {
+        [$player, $source, $target, $ship] = $this->seedTwoPlanetSetup();
+        $route = $this->bus->dispatch(new CreateSingleTripCommand(
+            $player->getId(), $ship->getId(), $source->getId(), $target->getId(), ResourceType::IRON_ORE, 50,
+        ));
+        if ($inFlight) {
+            $this->processor->runTick();
+        }
+        $this->bus->dispatch(new PauseRouteCommand($route->getId()));
+        $this->bus->dispatch(new ResumeRouteCommand($route->getId()));
+        self::assertSame(TradeRouteStatus::SINGLE_TRIP, $route->getStatus());
+
+        $this->flyLeg();
+
+        self::assertSame(TradeRouteStatus::CANCELLED, $route->getStatus());
+        self::assertSame(1, $route->getTripCounter());
+        self::assertFalse($ship->getFleet()->isInTransit());
+        self::assertSame(950, $source->getResourceAmount(ResourceType::IRON_ORE));
+    }
+
+    /** @return iterable<string, array{bool}> */
+    public static function pausedWhen(): iterable
+    {
+        yield 'before departure' => [false];
+        yield 'in flight' => [true];
+    }
+
+    /** T-240: Das volle Ziel hält die Route auf. Erst wenn alles abgeladen ist, zählt die Fahrt. */
+    #[DataProvider('targetRoom')]
+    public function test_a_full_target_keeps_the_route_waiting_with_the_rest_on_board(int $room): void
+    {
+        [$player, $source, $target, $ship] = $this->seedTwoPlanetSetup();
+        $stock = $target->ensureResource(ResourceType::IRON_ORE);
+        $full = $target->maxAddableQuantity(ResourceType::IRON_ORE, PHP_INT_MAX, $this->clock->now());
+        $stock->setAmount($full - $room);
+        $this->em->flush();
+        $route = $this->bus->dispatch(new CreateFixedRouteCommand(
+            $player->getId(), $ship->getId(), $source->getId(), $target->getId(), ResourceType::IRON_ORE, 50,
+        ));
+
+        $this->flyLeg();
+        $this->processor->runTick();
+
+        self::assertSame([TradeRouteStatus::ACTIVE, TradeRouteLeg::AT_TARGET, 0], [$route->getStatus(), $route->getCurrentLeg(), $route->getTripCounter()]);
+        self::assertSame(50 - $room, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame($full, $stock->getAmount());
+        self::assertFalse($ship->getFleet()->isInTransit());
+
+        // Teilweise Platz: es geht weiter ab, die Route wartet noch.
+        $stock->setAmount($full - 1);
+        $this->processor->runTick();
+        self::assertSame([TradeRouteLeg::AT_TARGET, 49 - $room], [$route->getCurrentLeg(), $ship->getCargo()->getResource(ResourceType::IRON_ORE)]);
+
+        $stock->setAmount(0);
+        $this->processor->runTick();
+
+        self::assertSame([TradeRouteLeg::GOING_TO_SOURCE, 1], [$route->getCurrentLeg(), $route->getTripCounter()]);
+        self::assertSame(49 - $room, $stock->getAmount());
+        self::assertSame(0, $ship->getCargo()->getTotalUnits());
+    }
+
+    /** @return iterable<string, array{int}> */
+    public static function targetRoom(): iterable
+    {
+        yield 'full' => [0];
+        yield 'room for 8' => [8];
+    }
+
+    /** T-240: Auch die Einzelfahrt endet erst, wenn die ganze Fracht abgeladen ist. */
+    public function test_a_single_trip_ends_only_when_everything_is_unloaded(): void
+    {
+        [$player, $source, $target, $ship] = $this->seedTwoPlanetSetup();
+        $stock = $target->ensureResource(ResourceType::IRON_ORE);
+        $stock->setAmount($target->maxAddableQuantity(ResourceType::IRON_ORE, PHP_INT_MAX, $this->clock->now()));
+        $this->em->flush();
+        $route = $this->bus->dispatch(new CreateSingleTripCommand(
+            $player->getId(), $ship->getId(), $source->getId(), $target->getId(), ResourceType::IRON_ORE, 50,
+        ));
+
+        $this->flyLeg();
+        self::assertSame(TradeRouteStatus::SINGLE_TRIP, $route->getStatus());
+
+        $stock->setAmount(0);
+        $this->processor->runTick();
+
+        self::assertSame(TradeRouteStatus::CANCELLED, $route->getStatus());
+        self::assertSame(50, $stock->getAmount());
+    }
+
     /** Laden, hinfliegen, als angekommen vormerken. Das Entladen macht der nächste Tick. */
     private function flyLeg(): void
     {

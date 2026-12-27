@@ -26,6 +26,7 @@ zwischen zwei eigenen Planeten.
 | `status: TradeRouteStatus` | ACTIVE / SINGLE_TRIP / PAUSED / CANCELLED |
 | `currentLeg: TradeRouteLeg` | AT_SOURCE / GOING_TO_TARGET / AT_TARGET / GOING_TO_SOURCE |
 | `lastTripAt`, `tripCounter` | History |
+| `singleTrip` (Spalte `single_trip`) | T-240: Art der Route. Bleibt beim Pausieren erhalten, `resume()` stellt daraus `SINGLE_TRIP` oder `ACTIVE` wieder her |
 | `resendFleet` (Spalte `resend_fleet`) | T-312: Route fortgesetzt, die Flotte muss noch zum Ziel der laufenden Etappe. Wird gelöscht, sobald die Flotte dort ist |
 
 ## Trip-Modi
@@ -45,7 +46,9 @@ Pro Tick + Route: Loop bis State stabil (max 5 Iterations/Route).
 ```
 AT_SOURCE        → load outbound + MoveFleet → GOING_TO_TARGET
 GOING_TO_TARGET  → wait for Fleet.DOCKED at target
-AT_TARGET        → unload outbound + recordTrip (nur, wenn die Flotte am eigenen Ziel liegt, T-335)
+AT_TARGET        → unload outbound (nur, wenn die Flotte am eigenen Ziel liegt, T-335)
+                   Fracht noch an Bord → bleibt in AT_TARGET (T-240)
+                   alles abgeladen → recordTrip
                    Single-Trip → CANCEL
                    has return → load return + Move → GOING_TO_SOURCE
                    no return → Move empty → GOING_TO_SOURCE
@@ -62,8 +65,10 @@ Graceful stops (kein State-Change, kein Throw):
 - Source-Resource leer → Route bleibt in AT_SOURCE
 - Tank und Bestand decken den Flug nicht (T-287) → Route wartet in AT_SOURCE bzw. AT_TARGET, ohne zu laden. Ist die
   Fracht Wasser, Nahrung oder Sauerstoff, geht der [Bedarf](ships.md#tank-und-reichweite-t-287) des Tanks vor
-- Target-Volume voll → nichts wird abgeladen, die Fahrt zählt trotzdem als Trip, die Route fährt weiter zurück (Return oder leer),
-  die Fracht bleibt an Bord. Passt nur ein Teil, wird nur dieser Teil abgeladen. Der Rest kommt mit zurück
+- Target-Volume voll (T-240) → abgeladen wird, was passt, der Rest bleibt an Bord. Die Route wartet in AT_TARGET, die Flotte liegt
+  am Ziel, und lädt in jedem Tick nach, sobald Platz ist. Erst wenn die Hinfracht ganz abgeladen ist, zählt der Trip, die Route fährt
+  zurück bzw. die Einzelfahrt endet. Gilt nur für das Ziel: passt die Rückfracht an der Quelle nicht, läuft die Route weiter
+  und der Rest bleibt an Bord
 - Raumhafen (T-331): Das Ziel nimmt die Fracht nicht an (kein Raumhafen, Rohstoff landet nicht), Route wartet am Start, ohne zu laden
 - Rückfracht, die die Quelle nicht annimmt → wird am Ziel nicht geladen, das Schiff fliegt leer zurück und die Fracht bleibt dort liegen
 - Raumhafen verschwindet erst während der Fahrt → am Ziel bzw. bei der Rückkehr wird nichts entladen, die Route wartet, die Fracht bleibt an Bord
@@ -94,7 +99,7 @@ Ship-Lock-Validation:
 | `CreateFixedRouteCommand` | Erzeugt ACTIVE-Route + Solo-Fleet |
 | `CreateSingleTripCommand` | Erzeugt SINGLE_TRIP-Route + Solo-Fleet |
 | `PauseRouteCommand` | status → PAUSED |
-| `ResumeRouteCommand` | PAUSED → ACTIVE (sonst No-op). Liegt die Flotte abseits der Etappe, wird `resendFleet` gesetzt (T-312) |
+| `ResumeRouteCommand` | PAUSED → ACTIVE bzw. SINGLE_TRIP, je nach Art der Route (sonst No-op, T-240). Liegt die Flotte abseits der Etappe, wird `resendFleet` gesetzt (T-312) |
 | `CancelRouteCommand` | terminal; detached Ship + cleanup Fleet |
 
 ## Validation (Create)
@@ -128,6 +133,7 @@ Exceptions: `InvalidTradeRouteException`, `ShipAlreadyBoundException`,
 - `src/Trade/Exception/*.php`
 - Migration `Version20260624000005`
 - Migration `Version20261227000002` (`trade_routes.resend_fleet`, T-312)
+- Migration `Version20261227000003` (`trade_routes.single_trip`, T-240)
 
 ## Cross-Domain
 

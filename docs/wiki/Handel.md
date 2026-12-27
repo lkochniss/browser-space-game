@@ -14,13 +14,13 @@ Eine Handelsroute schickt ein [[Raumschiff]] dauerhaft zwischen zwei deinen Plan
 |-----|-------|
 | Route anlegen | Im Web noch nicht möglich |
 | Automatische Fahrt | Noch nicht angebunden: im laufenden Spiel fährt bisher keine Route von allein |
-| Pausieren und Fortsetzen | Eine Route pausiert, wenn ihre [[Flotte]] nicht am Ziel ankommt, etwa nach einem Abbruch. Fortsetzen schickt die Flotte zum Ziel der laufenden Etappe |
+| Pausieren und Fortsetzen | Eine Route pausiert, wenn ihre [[Flotte]] nicht am Ziel ankommt, etwa nach einem Abbruch. Fortsetzen schickt die Flotte zum Ziel der laufenden Etappe. Eine Einmalfahrt bleibt dabei eine Einmalfahrt |
 
 ## Was eine Route tut
 
 - **Hinfahrt:** Das Schiff lädt die Fracht am Start und fliegt zum Ziel.
-- **Entladen:** Am Ziel geht die Fracht an den Planeten, soweit dort Platz ist. Der Rest bleibt an Bord und kommt mit zurück.
-- **Rückfahrt:** Ist eine Rückfracht gesetzt, nimmt das Schiff sie mit. Ohne Rückfracht fliegt es leer zurück.
+- **Entladen:** Am Ziel geht die Fracht an den Planeten, soweit dort Platz ist. Ist das Lager voll, wartet das Schiff dort mit dem Rest an Bord und lädt ab, sobald wieder Platz ist. Erst dann fliegt es zurück.
+- **Rückfahrt:** Ist eine Rückfracht gesetzt, nimmt das Schiff sie mit. Ohne Rückfracht fliegt es leer zurück. Passt die Rückfracht am Start nicht ganz ins Lager, bleibt der Rest an Bord und die Route läuft weiter.
 - **Einmalfahrt:** Eine Route ohne Rückweg endet nach der Lieferung.
 
 Wartet die Route, etwa weil die Quelle leer ist oder der Vorrat nicht reicht, lädt sie nichts und fährt nicht los.

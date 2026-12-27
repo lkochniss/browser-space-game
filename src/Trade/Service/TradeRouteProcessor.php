@@ -46,7 +46,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * wartet das Schiff dort damit, bis es wieder einen gibt oder der Spieler eingreift.
  *
  * Stops gracefully wenn Source-Resource leer ist (bleibt in AT_SOURCE) oder
- * Target-Volume voll ist (bleibt in AT_TARGET nach Unload).
+ * Target-Volume voll ist (bleibt in AT_TARGET mit dem Rest an Bord, T-240).
  */
 readonly class TradeRouteProcessor
 {
@@ -205,6 +205,10 @@ readonly class TradeRouteProcessor
                     $route->getOutboundResource(),
                     $now,
                 );
+                // T-240: Ziel voll → die Route wartet mit dem Rest an Bord, die Fahrt ist noch nicht vollendet.
+                if ($ship->getCargo()->getResource($route->getOutboundResource()) > 0) {
+                    return;
+                }
                 $route->recordCompletedLeg($now);
 
                 if ($route->getStatus() === TradeRouteStatus::SINGLE_TRIP) {

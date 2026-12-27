@@ -98,6 +98,7 @@ readonly class DemoSession
     /** T-312: Spalten von `trade_routes`, die Spielständen von vorher fehlen dürfen, samt Vorgabe. */
     private const ADDED_TRADE_ROUTE_COLUMNS = [
         'resend_fleet' => 'BOOLEAN NOT NULL DEFAULT 0',
+        'single_trip' => 'BOOLEAN NOT NULL DEFAULT 0',
     ];
 
     public function __construct(
@@ -432,6 +433,10 @@ readonly class DemoSession
         }
         foreach ($this->missingColumns('trade_routes', self::ADDED_TRADE_ROUTE_COLUMNS) as $column => $definition) {
             $this->em->getConnection()->executeStatement(sprintf('ALTER TABLE trade_routes ADD COLUMN %s %s', $column, $definition));
+            if ('single_trip' === $column) {
+                // T-240: Laufende Einzelfahrten behalten ihren Modus.
+                $this->em->getConnection()->executeStatement("UPDATE trade_routes SET single_trip = 1 WHERE status = 'single_trip'");
+            }
         }
     }
 

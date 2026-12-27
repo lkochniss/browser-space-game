@@ -446,3 +446,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 344 | sonnet | dev | fit | Tick | right: klein, zwei Prozessoren |
 | 2026-12-27 | 344 | sonnet | qa | aha | Tick | Neue Tests gegen alten Code: src/ ins Scratchpad kopieren, alte Dateien per git show einsetzen, read-only ueber /var/www/html/src mounten; halfPoweredPlanet() gibt exakt 50 % Strom. |
 | 2026-12-27 | 344 | sonnet | qa | fit | Tick | right: klein |
+| 2026-12-27 | 240 | sonnet | po | pitfall | Trade | Neue Spalte an trade_routes: immer DemoSession::ADDED_TRADE_ROUTE_COLUMNS samt Test, sonst laden alte Demo-Staende nicht. |
+| 2026-12-27 | 240 | sonnet | dev | fit | Trade | right: klein |

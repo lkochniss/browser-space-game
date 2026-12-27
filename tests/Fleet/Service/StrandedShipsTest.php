@@ -304,6 +304,8 @@ final class StrandedShipsTest extends IntegrationTestCase
     {
         [$ship, $route, $target] = $this->waitingAtTarget();
         $target->ensureResource(ResourceType::COAL)->setAmount(10);
+        // T-240: Erst mit Platz fürs restliche Erz fliegt die Route zurück.
+        $target->ensureResource(ResourceType::IRON_ORE)->setAmount(0);
         $this->em->flush();
         $this->processor()->runTick();
         self::assertSame(TradeRouteLeg::GOING_TO_SOURCE, $route->getCurrentLeg());
@@ -440,7 +442,7 @@ final class StrandedShipsTest extends IntegrationTestCase
     }
 
     /**
-     * Am Ziel passen nur 20 von 50 Erz ins Lager, die Rückfracht Kohle fehlt: die Route wartet mit 30 Erz an Bord.
+     * Am Ziel passen nur 20 von 50 Erz ins Lager, die Route wartet mit 30 Erz an Bord (T-240), Rückfracht Kohle gibt es keine.
      *
      * @return array{Ship, TradeRoute, Planet}
      */

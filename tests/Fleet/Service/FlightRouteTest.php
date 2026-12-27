@@ -695,6 +695,17 @@ final class FlightRouteTest extends IntegrationTestCase
         self::assertNotNull(self::getContainer()->get(DemoSession::class)->findPlayer());
     }
 
+    /** T-240: Gleiches für die Spalte der Einzelfahrt. */
+    public function test_a_save_without_the_single_trip_column_still_loads(): void
+    {
+        $this->em->getConnection()->executeStatement('ALTER TABLE trade_routes DROP COLUMN single_trip');
+
+        self::assertNotNull(self::getContainer()->get(DemoSession::class)->findPlayer());
+        self::assertContains('single_trip', array_column(
+            $this->em->getConnection()->fetchAllAssociative('PRAGMA table_info(trade_routes)'), 'name',
+        ));
+    }
+
     public function test_a_save_without_the_route_columns_is_upgraded_and_its_flight_still_arrives(): void
     {
         $session = self::getContainer()->get(DemoSession::class);

@@ -93,3 +93,4 @@ Aus QA 295: Beim Anschließen auch ablehnen, was weiter als die Sprungweite lieg
 - 2026-12-27 14:21 · Reihenfolge: nach 240 liefern
 - 2026-12-27 14:51 · Aus 331: auch die Einzelfahrt muss bei vollem Ziel warten statt mit Fracht an Bord zu enden
 - 2026-12-27 18:11 · Aus 342: MoveFleetCommandService und TradeRouteProcessor nehmen clock->now() statt der Tick-Zeit; beim Anschliessen die Tick-Zeit durchreichen.
+- 2026-12-27 19:23 · Aus 240: recordCompletedLeg laeuft an AT_TARGET je Tick erneut, solange die Route auf Rueckfracht oder Vorrat wartet (tripCounter waechst). Beim Anschliessen mit beheben; neue Wartezweige muessen vorher zurueckkehren.

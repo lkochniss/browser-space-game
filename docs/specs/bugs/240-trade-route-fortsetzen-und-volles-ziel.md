@@ -62,6 +62,11 @@ Werden im Refinement festgelegt.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-27 · po · pitfall · Neue Spalte an trade_routes: immer DemoSession::ADDED_TRADE_ROUTE_COLUMNS samt Test, sonst laden alte Demo-Staende nicht.
+- 2026-12-27 · dev · fit · right: klein
+
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
