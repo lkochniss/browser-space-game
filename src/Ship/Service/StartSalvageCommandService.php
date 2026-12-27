@@ -43,13 +43,15 @@ use Doctrine\ORM\EntityManagerInterface;
  * salvageLastTickAt = now. SalvageProcessor (Tick) macht den eigentlichen
  * Extract.
  *
- * Idempotent: Wenn Schiff bereits den gleichen Target salvaget → no-op.
+ * Idempotent: Wenn Schiff bereits denselben Rohstoff am selben Ziel birgt → no-op.
+ * T-342: Ein Wechsel des Ziels oder Rohstoffs rechnet vorher bis zur Spielzeit ab.
  */
 readonly class StartSalvageCommandService
 {
     public function __construct(
         private EntityManagerInterface $em,
         private ShipRepository $shipRepository,
+        private SalvageSettlement $settlement,
         private PoiRepository $poiRepository,
         private ClockInterface $clock,
         private ShipTankService $tanks,
@@ -66,6 +68,11 @@ readonly class StartSalvageCommandService
 
         if (!$ship->getType()->isSalvage()) {
             throw new NotASalvageShipException($shipId, $ship->getType());
+        }
+
+        // Dasselbe Ziel läuft schon: nichts abrechnen, tanken oder zurücksetzen.
+        if ($ship->getSalvageTargetPoiId() === $poiId->__toString() && $ship->getSalvageResourceType() === $resourceType) {
+            return $ship;
         }
 
         $now = $this->clock->now();
@@ -108,6 +115,8 @@ readonly class StartSalvageCommandService
         if ($owner === null) {
             throw new ShipNotDockedException($shipId);
         }
+        // T-342: Zielwechsel, erst die bisherige Arbeit gutschreiben. Danach tanken, die Abrechnung verbraucht Vorrat.
+        $this->settlement->settle([$ship], $now);
         $this->tanks->fillForSalvage($ship, $ship->getPlanet(), $owner, $this->planner->reserveOf($ship));
 
         $ship->startSalvage($poiId->__toString(), $resourceType, $now);

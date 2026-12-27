@@ -72,6 +72,11 @@ Wie in SalvageCommandTest.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-27 · dev · pitfall · continueRoute und retreat verwarfen den Ertrag auch; Exception in wrapInTransaction schliesst den EntityManager, daher erst pruefen, dann abrechnen.
+- 2026-12-27 · dev · fit · right: Tankreihenfolge und Ablehnungen
+
 ## Progress Log
 
 - 2026-12-27 16:58 · created as Draft

@@ -19,6 +19,8 @@ use App\Planet\ValueObject\PlanetId;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Exception\FlightOutOfRangeException;
 use App\Ship\Exception\InsufficientShipSuppliesException;
+use App\Ship\Model\Ship;
+use App\Ship\Service\SalvageSettlement;
 use App\Ship\Service\ShipTankService;
 use App\SolarSystem\Exception\SolarSystemNotFoundException;
 use App\SolarSystem\Model\SolarSystem;
@@ -48,6 +50,7 @@ readonly class MoveFleetCommandService
         private PlanetRepository $planetRepository,
         private SolarSystemRepository $systems,
         private ClockInterface $clock,
+        private SalvageSettlement $settlement,
         private FleetRouteService $routes,
         private FlightRouter $router,
         private ShipTankService $tanks,
@@ -58,7 +61,15 @@ readonly class MoveFleetCommandService
     public function __invoke(FleetId $fleetId, PlanetId|SolarSystemId $targetId, bool $fullTank = false, ?array $stops = null): Fleet
     {
         [$fleet, $route] = $this->plan($fleetId, $targetId, $stops);
-        $this->routes->launch($fleet, $route, $this->clock->now(), $fullTank, chosen: $stops !== null);
+        $now = $this->clock->now();
+        // T-342: Eine laufende Bergung wird vor dem Abflug gutgeschrieben. Erst prüfen: eine Ablehnung soll nichts abrechnen.
+        if ($fleet->getShips()->exists(static fn (int|string $key, Ship $ship): bool => $ship->isSalvaging())) {
+            $this->assertCanStart($fleet, $route);
+            $this->settlement->settle($fleet->getShips(), $now);
+            // Tank und Fracht haben sich geändert.
+            [$fleet, $route] = $this->plan($fleetId, $targetId, $stops);
+        }
+        $this->routes->launch($fleet, $route, $now, $fullTank, chosen: $stops !== null);
         // T-307: Ein Kolonieschiff, das an einem Zwischenstopp wartete, fliegt jetzt als normale Flotte.
         $fleet->setColonyFlight(null);
 

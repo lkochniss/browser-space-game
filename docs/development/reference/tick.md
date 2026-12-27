@@ -54,7 +54,7 @@ eigene Transaktion:
 Nach dem letzten Tick laufen die Aufträge aus Schritt 2 noch bis `$now`, ebenfalls unter Sperre und neu geladen. Danach
 verbucht der Lauf den [Bauabschluss](#bauabschluss-ohne-tick-t-313) jedes Planeten, sofern keine Ticks offen bleiben.
 Vorher geholte Entities sind nach dem Aufruf nicht mehr verwaltet: neu laden, Ungespeichertes geht verloren. Bergung und Teleskop laufen **nur** im Tick, außer beim
-[Stoppen einer Bergung](ships.md#salvage-t-016): das rechnet das Schiff sofort ab (T-281).
+[Stoppen, Zielwechsel oder Abflug einer Bergung](ships.md#salvage-t-016): das rechnet das Schiff sofort ab (T-281, T-342).
 
 - **Gleichheit:** `1 × 24 h` ergibt denselben Zustand wie `96 × 15 min` oder ungleiche Schritte. Zweimal dieselbe
   Zeit oder eine frühere ändert nichts. Neue globale Services müssen `$now` als Parameter nehmen und nicht
@@ -186,7 +186,7 @@ Alle Services laufen im `WorldTickService`, nicht im Command, und bekommen die S
 | Service | Aufruf in `WorldTickService` |
 |---------|------------------------------|
 | `FleetArrivalService::resolveArrivedFleets()` | ja |
-| `SalvageProcessor::runTick()` | ja, nur im Tick |
+| `SalvageProcessor::runTick()` | ja, nur im Tick (einzelne Schiffe: `settle()`, T-281, T-342) |
 | `TelescopeDiscoveryService::runTickForPlayer()` | ja, nur im Tick |
 | `ResearchCompletionService::runTickForPlayer()` | ja, startet auch die [vorgemerkten Forschungen](research.md#warteschlange-t-303) |
 | `ResearchQueueService::startNext()` | ja, nach dem Tick: ein wartender Eintrag wird neu versucht (T-303) |

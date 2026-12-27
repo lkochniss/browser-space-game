@@ -22,6 +22,7 @@ use App\Player\ValueObject\PlayerId;
 use App\Resource\Service\StockLedger;
 use App\Ship\Exception\FlightOutOfRangeException;
 use App\Ship\Exception\InsufficientShipSuppliesException;
+use App\Ship\Service\SalvageProcessor;
 use App\Ship\Service\ShipTankService;
 use App\SolarSystem\Model\SolarSystem;
 use DateTimeImmutable;
@@ -44,6 +45,7 @@ readonly class FleetRouteService
         private FleetRepository $fleets,
         private EntityManagerInterface $em,
         private ClockInterface $clock,
+        private SalvageProcessor $salvage,
     ) {
     }
 
@@ -201,6 +203,8 @@ readonly class FleetRouteService
     {
         $origin = $fleet->getOrigin();
         $flight = $route->first()->flight;
+        // T-342: Vor dem Tanken, die Abrechnung verbraucht Vorrat und füllt die Fracht.
+        $this->settleSalvage($fleet, $at);
         $this->tanks->fillForDeparture(
             $fleet->getShips(),
             $origin,
@@ -422,10 +426,22 @@ readonly class FleetRouteService
         $fleet->setDepartedAt($at);
         $fleet->setArrivedAt($at->modify(sprintf('+%d seconds', $seconds)));
         $fleet->setConsumptionPermille($permille);
+        // T-342: Auch der Rückzug rechnet ab, solange die Schiffe noch liegen.
+        $this->settleSalvage($fleet, $at);
         // Schiffe haben während Flug keinen Planet (siehe T-012 Ship.planet nullable)
         foreach ($fleet->getShips() as $ship) {
             $ship->stopSalvage();
             $ship->setPlanet(null);
+        }
+    }
+
+    /** Ohne Sperre und Neuladen: im Welt-Tick hält die Transaktion beides schon, die Kommandos rechnen vorher selbst ab. */
+    private function settleSalvage(Fleet $fleet, DateTimeImmutable $at): void
+    {
+        foreach ($fleet->getShips() as $ship) {
+            if ($ship->isSalvaging()) {
+                $this->salvage->settle($ship, $at);
+            }
         }
     }
 }

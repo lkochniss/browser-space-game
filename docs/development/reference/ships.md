@@ -177,7 +177,7 @@ Transporter in der Flotte verlängern die Reichweite mit ihrer Fracht, nicht abe
 - **Abbuchung:** ein Flug dauert `ceil(Dauer / 900 s)` Ticks und kostet `FlightPlan::supplies()`; bis zum Abbruch anteilig nach geflogenen Sekunden (aufgerundet, `Fleet::getUsedSupplies()`), gebucht bei Ankunft, Umkehr oder Abbruch (`StockLedger::burnSupplies()`, erst Tank, dann Fracht der Transporter), unabhängig
   davon, wie viele Welt-Ticks in die Flugzeit fallen. Kein Flug ist gratis. Die Konsole zieht den
   bisherigen Verbrauch in der Anzeige ab
-- **Bergen:** zählt nur den eigenen Tank, siehe [Salvage](#salvage-t-016). Ein Abflug beendet eine laufende Bergung
+- **Bergen:** zählt nur den eigenen Tank, siehe [Salvage](#salvage-t-016). Ein Abflug beendet eine laufende Bergung und schreibt sie vorher gut (T-342)
 - **Kolonisieren** tankt nur für die erste Etappe, siehe [Kolonisation](#kolonisation-t-014)
 - Aus dem Tank lässt sich nichts entladen
 - **Reichweite in Schritten** (T-333, [Entfernung](fleets.md#travel-duration)): ein voller Tank, ohne Fracht und ohne Wurmloch, samt den
@@ -305,14 +305,18 @@ Mk II = Base × 1.5, Mk III = Base × 2.25 (analog T-102 Stats-Scaling).
 Aktiv-Salvage Polymorph (T-021):
 - `StartSalvageCommand(shipId, poiId, resourceType)`: Validation = Salvage-Schiff
   isReady + POI ist `SalvageableField` (AsteroidField **oder** DebrisField) +
-  Ship in selbem System
+  Ship in selbem System. Birgt das Schiff diesen Rohstoff an diesem Ziel schon, passiert nichts
 - `SalvageProcessor` (global, kein TickProcessor, läuft nur im Welt-Tick): pro Tick `extractable = floor(deltaMinutes × 50)`
   vs. Field-Bestand vs. Cargo-Frei
 - Tank (T-287): Start füllt ihn am eigenen Planeten für 48 Ticks (T-306), jeder Tick Arbeit kostet 1 Wasser, Nahrung und Sauerstoff
 - Stop-Conditions: Field empty, Cargo voll, Tank leer (an nicht eigenen Planeten: nur noch der [Heimweg](#heimweg) übrig), Abflug, oder explizit via `StopSalvageCommand`
 - Stoppen (T-281): `SalvageProcessor::settle()` rechnet bis zur Spielzeit ab, mit denselben Grenzen wie der Tick (Feld, Frachtraum,
   Tank). Überfällige Welt-Ticks werden dabei einzeln nachgerechnet, angebrochene Abschnitte kosten je 1 Vorrat. Läuft in einer
-  Transaktion unter `WorldTickStore::lock()`. Abflug (`MoveFleet`) und ein erneuter Start rechnen nicht ab
+  Transaktion unter `WorldTickStore::lock()`, Schiff und Feld werden darin neu geladen (`SalvageSettlement`)
+- Abflug und Zielwechsel (T-342) rechnen genauso ab, bevor getankt wird. `MoveFleet` prüft den Flug vorher: ein abgelehnter
+  Start rechnet nichts ab (außer der Flug scheitert erst an dem, was die Abrechnung selbst verbraucht). Die Abrechnung bleibt auch
+  bestehen, wenn ein Zielwechsel am Tanken scheitert. Weiterflug ab einem Zwischenstopp und Rückzug laufen im Tick und rechnen in
+  `FleetRouteService` ab
 - Field-Cleanup bei `isEmpty()` (`em->remove`)
 
 ## Kolonisation (T-014)
@@ -431,6 +435,7 @@ Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorr
 - `src/Ship/Service/ShipCargoVolumeConfig.php` (T-178 m³-Cap per ShipType + ShipClass+Mk)
 - `src/Ship/Service/ShipBlueprintRegistry.php` (T-102 Combat-Class Stats)
 - `src/Ship/Service/{Build,LoadCargo,UnloadCargo,StartSalvage,StopSalvage}CommandService.php`
+- `src/Ship/Service/SalvageSettlement.php` (T-342 Abrechnung außerhalb des Ticks, unter Sperre)
 - `src/Ship/Service/SalvageProcessor.php` (global, vom Tick-Loop gerufen)
 - `src/Ship/Service/ShipTankService.php` (T-287 Tank prüfen und füllen)
 - `src/Ship/ValueObject/FleetSupplies.php` (T-328 Tanks und Fracht der Flotte)

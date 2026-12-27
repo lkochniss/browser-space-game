@@ -427,3 +427,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 271 | opus | doc | fit | - | right: acht Seiten |
 | 2026-12-27 | 271 | opus | qa | pitfall | - | Hunger senkt assigned, Wachstum stellt es nicht wieder her: free ueberschaetzt, Arbeiter koennen doppelt gebunden werden (345). |
 | 2026-12-27 | 271 | opus | qa | fit | - | right: Hunger- und Altstandfaelle |
+| 2026-12-27 | 342 | sonnet | dev | pitfall | Ship | continueRoute und retreat verwarfen den Ertrag auch; Exception in wrapInTransaction schliesst den EntityManager, daher erst pruefen, dann abrechnen. |
+| 2026-12-27 | 342 | sonnet | dev | fit | Ship | right: Tankreihenfolge und Ablehnungen |

@@ -6,6 +6,11 @@ namespace App\Tests\Ship\Command;
 
 use App\Common\Interface\AdvanceableClockInterface;
 use App\Common\Interface\CommandBusInterface;
+use App\Fleet\Command\MoveFleetCommand;
+use App\Fleet\Model\Fleet;
+use App\Fleet\Service\FleetArrivalService;
+use App\Fleet\ValueObject\FleetId;
+use App\Fleet\ValueObject\FleetStatus;
 use App\Fleet\Service\FlightPlanner;
 use App\POI\Model\AsteroidField;
 use App\POI\Model\DebrisField;
@@ -419,6 +424,142 @@ final class SalvageCommandTest extends IntegrationTestCase
         self::assertGreaterThanOrEqual(3, $spent);
     }
 
+    /** T-342: Der Abflug schreibt gut wie ein Stopp, für das Kommando und für die Flotte, die an einem Zwischenstopp weiterfliegt. */
+    #[DataProvider('departures')]
+    public function test_departure_books_the_salvage_like_a_stop(bool $byCommand): void
+    {
+        [$ship, $field, $system] = $this->seedSalvageScenario();
+        [$fleet, $target] = $this->seedFleet($ship, $system, ownTarget: true);
+        $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $field->getId(), ResourceType::IRON_ORE));
+        if (!$byCommand) {
+            $fleet->followRoute($target, 1, 2, false, null);
+            $this->em->flush();
+        }
+
+        self::getContainer()->get(AdvanceableClockInterface::class)->advanceSeconds(600);
+        if ($byCommand) {
+            $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), $target->getId()));
+        } else {
+            self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets();
+        }
+
+        [$reloaded, $reloadedField] = $this->reload($ship, $field);
+        self::assertTrue($reloaded->getFleet()->isInTransit());
+        self::assertSame(500, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(500, $reloadedField->getAmount(ResourceType::IRON_ORE));
+        self::assertSame(95, $reloaded->getSupply(ResourceType::WATER));
+        self::assertFalse($reloaded->isSalvaging());
+    }
+
+    /** @return iterable<string, array{bool}> */
+    public static function departures(): iterable
+    {
+        yield 'MoveFleet' => [true];
+        yield 'Weiterflug' => [false];
+    }
+
+    public function test_refused_departure_books_nothing(): void
+    {
+        [$ship, $field, $system] = $this->seedSalvageScenario();
+        [$fleet, $target] = $this->seedFleet($ship, $system, ownTarget: false);
+        $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $field->getId(), ResourceType::IRON_ORE));
+        $ship->setSupplies(1, 1, 1);
+        $this->em->flush();
+
+        self::getContainer()->get(AdvanceableClockInterface::class)->advanceSeconds(600);
+        try {
+            $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), $target->getId()));
+            self::fail('Vorrat reicht nicht für Hin- und Rückweg');
+        } catch (InsufficientShipSuppliesException) {
+        }
+
+        [$reloaded, $reloadedField] = $this->reload($ship, $field);
+        self::assertTrue($reloaded->isSalvaging());
+        self::assertSame(0, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(1000, $reloadedField->getAmount(ResourceType::IRON_ORE));
+        self::assertSame(1, $reloaded->getSupply(ResourceType::WATER));
+    }
+
+    public function test_starting_the_same_salvage_again_changes_nothing(): void
+    {
+        [$ship, $field] = $this->seedSalvageScenario();
+        $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $field->getId(), ResourceType::IRON_ORE));
+        [$started] = $this->reload($ship, $field);
+        $since = $started->getSalvageLastTickAt();
+
+        self::getContainer()->get(AdvanceableClockInterface::class)->advanceSeconds(600);
+        $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $field->getId(), ResourceType::IRON_ORE));
+
+        [$reloaded, $reloadedField] = $this->reload($ship, $field);
+        self::assertEquals($since, $reloaded->getSalvageLastTickAt());
+        self::assertSame(0, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(1000, $reloadedField->getAmount(ResourceType::IRON_ORE));
+        self::assertSame(96, $reloaded->getSupply(ResourceType::WATER));
+    }
+
+    #[DataProvider('newTargets')]
+    public function test_starting_another_salvage_books_the_old_one_first(bool $otherField): void
+    {
+        [$ship, $field, $system] = $this->seedSalvageScenario();
+        $field->setAmount(ResourceType::COPPER_ORE, 1000);
+        $other = new AsteroidField(PoiId::generate(), $system, 'Zweites Feld', [ResourceType::IRON_ORE->value => 1000]);
+        $this->em->persist($other);
+        $this->em->flush();
+        $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $field->getId(), ResourceType::IRON_ORE));
+
+        self::getContainer()->get(AdvanceableClockInterface::class)->advanceSeconds(600);
+        $resource = $otherField ? ResourceType::IRON_ORE : ResourceType::COPPER_ORE;
+        $targetId = $otherField ? $other->getId() : $field->getId();
+        $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $targetId, $resource));
+
+        [$reloaded, $reloadedField] = $this->reload($ship, $field);
+        self::assertSame(500, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(500, $reloadedField->getAmount(ResourceType::IRON_ORE));
+        self::assertSame((string) $targetId, $reloaded->getSalvageTargetPoiId());
+        self::assertSame($resource, $reloaded->getSalvageResourceType());
+        self::assertSame(95, $reloaded->getSupply(ResourceType::WATER));
+    }
+
+    /** @return iterable<string, array{bool}> */
+    public static function newTargets(): iterable
+    {
+        yield 'anderes Feld' => [true];
+        yield 'anderer Rohstoff' => [false];
+    }
+
+    /**
+     * T-342: Ein anderer Prozess bucht zwischen dem Laden und der Sperre. Die geladenen Entities sind dann veraltet: ohne
+     * Neuladen kostete das Stoppen nur einen statt zwei Vorräte und schriebe dem Feld das fremd Abgebaute wieder gut.
+     */
+    public function test_stop_salvage_after_a_parallel_tick_books_nothing_twice(): void
+    {
+        [$ship, $field] = $this->seedSalvageScenario(cargoVolume: 20_000);
+        $field->setAmount(ResourceType::IRON_ORE, 10_000);
+        $this->em->flush();
+        $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $field->getId(), ResourceType::IRON_ORE));
+        $clock = self::getContainer()->get(AdvanceableClockInterface::class);
+        $clock->advanceSeconds(600);
+
+        // Am EntityManager vorbei, wie der Tick eines anderen Prozesses: 500 Erz gebucht, dazu 5500 von anderen geholt.
+        $connection = $this->em->getConnection();
+        $connection->executeStatement(
+            'UPDATE ships SET salvage_last_tick_at = ?, cargo_resources = ?, supply_water = 95, supply_food = 95, supply_oxygen = 95 WHERE id = ?',
+            [$clock->now()->format('Y-m-d H:i:s'), json_encode([ResourceType::IRON_ORE->value => 500]), (string) $ship->getId()],
+        );
+        $connection->executeStatement(
+            'UPDATE pois SET asteroid_contents = ? WHERE id = ?',
+            [json_encode([ResourceType::IRON_ORE->value => 4000]), (string) $field->getId()],
+        );
+
+        $clock->advanceSeconds(300);
+        $this->bus->dispatch(new StopSalvageCommand($ship->getId()));
+
+        [$reloaded, $reloadedField] = $this->reload($ship, $field);
+        self::assertSame(750, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(3750, $reloadedField->getAmount(ResourceType::IRON_ORE));
+        self::assertSame(94, $reloaded->getSupply(ResourceType::WATER));
+    }
+
     public function test_stop_salvage_idempotent_for_inactive_ship(): void
     {
         [$ship] = $this->seedSalvageScenario();
@@ -491,6 +632,27 @@ final class SalvageCommandTest extends IntegrationTestCase
             self::getContainer()->get(ShipRepository::class)->find($ship->getId()),
             self::getContainer()->get(PoiRepository::class)->find($field->getId()),
         ];
+    }
+
+    /** @return array{Fleet, Planet} Flotte mit dem Schiff am Planeten, dessen Lager leer ist, und ein zweiter Planet als Ziel */
+    private function seedFleet(Ship $ship, SolarSystem $system, bool $ownTarget): array
+    {
+        $home = $ship->getPlanet();
+        foreach ([ResourceType::WATER, ResourceType::FOOD, ResourceType::OXYGEN] as $type) {
+            $home->ensureResource($type)->setAmount(0);
+        }
+        $target = Planet::generatePlanet(PlanetId::generate());
+        $target->setSolarSystem($system);
+        if ($ownTarget) {
+            $ship->getOwner()->claimPlanet($target);
+        }
+        $fleet = new Fleet(FleetId::generate(), $ship->getOwner(), FleetStatus::DOCKED, $home);
+        $fleet->attachShip($ship);
+        $this->em->persist($target);
+        $this->em->persist($fleet);
+        $this->em->flush();
+
+        return [$fleet, $target];
     }
 
     /**
