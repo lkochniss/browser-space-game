@@ -22,6 +22,7 @@ use App\Trade\Service\TradeRouteProcessor;
 use App\Trade\ValueObject\RouteGood;
 use App\Trade\ValueObject\TradeRouteLeg;
 use App\Trade\ValueObject\TradeRouteStatus;
+use App\Trade\ValueObject\TradeRouteWaitReason;
 
 /** T-341: Handelsrouten und die Auswahl für neue. Nur lesend. */
 readonly class TradeOverviewService
@@ -129,6 +130,11 @@ readonly class TradeOverviewService
             self::goods($route->getReturnGoods(), $target, $source),
             $route->getTripCounter(),
             $route->isSingleTrip(),
+            match ($wait?->reason) {
+                TradeRouteWaitReason::HOLD_FULL, TradeRouteWaitReason::UNLOAD_STORAGE_FULL, TradeRouteWaitReason::UNLOAD_NEEDS_SPACEPORT
+                    => $route->getBoundShip()->getCargo()->getResources() === [] ? null : (string) $route->getBoundShip()->getId(),
+                default => null,
+            },
         );
     }
 

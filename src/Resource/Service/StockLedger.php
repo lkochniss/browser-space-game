@@ -389,6 +389,12 @@ class StockLedger implements ResetInterface
         $station->getStorage()->loadResource($type, $amount);
     }
 
+    /** T-350: Abgeworfen ist verloren, nichts landet auf einem Planeten oder im All. */
+    public function jettison(Ship $ship, ResourceType $type, int $amount): void
+    {
+        $ship->unloadResourceCargo($type, $amount);
+    }
+
     public function salvage(SalvageableField $field, Ship $ship, ResourceType $type, int $amount): void
     {
         $this->requireAvailable($type->value, $amount, $field->getAmount($type));

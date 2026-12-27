@@ -30,6 +30,8 @@ final readonly class TradeRouteView
         public array $return,
         public int $deliveries,
         public bool $isSingleTrip,
+        /** T-350: Schiff, dessen Fracht abzuwerfen die Route lösen kann. NULL: hilft hier nicht. */
+        public ?string $jettisonShipId = null,
     ) {
     }
 

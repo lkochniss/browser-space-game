@@ -364,6 +364,28 @@ final class RouteConsoleTest extends IntegrationTestCase
         self::assertSame(20, $this->em->find(Ship::class, $shipId)->getCargo()->getResource(ResourceType::IRON_ORE));
     }
 
+    /** T-350 */
+    public function test_the_console_asks_before_jettisoning(): void
+    {
+        $freighter = new Ship(ShipId::generate(), ShipType::TRANSPORT_LARGE, 0, cargoVolumeCapacity: 500);
+        $freighter->setPlanet($this->home);
+        $freighter->loadResourceCargo(ResourceType::IRON_ORE, 30);
+        $this->em->persist($freighter);
+        $this->em->flush();
+        $ship = (string) $freighter->getId();
+
+        $output = $this->play(['Jettison Cargo', $ship, 'iron_ore', '', 'no', 'Quit']);
+
+        self::assertStringContainsString('30 Eisenerz unwiderruflich ins All abwerfen?', $output);
+        self::assertSame(30, $this->em->find(Ship::class, new ShipId($ship))->getCargo()->getResource(ResourceType::IRON_ORE));
+
+        $output = $this->play(['Jettison Cargo', $ship, 'iron_ore', '31', 'Jettison Cargo', $ship, 'iron_ore', '12', 'yes', 'Quit']);
+
+        self::assertStringContainsString('Zu wenig Eisenerz an Bord', $output);
+        self::assertStringContainsString('12 Eisenerz abgeworfen.', $output);
+        self::assertSame(18, $this->em->find(Ship::class, new ShipId($ship))->getCargo()->getResource(ResourceType::IRON_ORE));
+    }
+
     /** T-331 */
     public function test_the_console_shows_what_arrives_without_a_spaceport_before_and_after_unloading(): void
     {

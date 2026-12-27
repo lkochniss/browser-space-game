@@ -27,6 +27,7 @@ use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
+use App\Ship\Command\JettisonCargoCommand;
 use App\Ship\Command\StartSalvageCommand;
 use App\Ship\Command\StopSalvageCommand;
 use App\Ship\Exception\InsufficientShipSuppliesException;
@@ -326,6 +327,21 @@ final class SalvageCommandTest extends IntegrationTestCase
         self::assertSame(500, $reloaded->getCargo()->getResource(ResourceType::DEBRIS_LOW));
         self::assertSame(500, $reloadedField->getAmount(ResourceType::DEBRIS_LOW));
         self::assertSame($water - 1, $reloaded->getSupply(ResourceType::WATER));
+    }
+
+    /** T-350: Die Bergung bis jetzt zählt vor dem Abwerfen. */
+    public function test_jettisoning_books_the_running_salvage_first(): void
+    {
+        [$ship, $field] = $this->seedSalvageScenario();
+        $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $field->getId(), ResourceType::IRON_ORE));
+        self::getContainer()->get(AdvanceableClockInterface::class)->advanceSeconds(600);
+
+        $this->bus->dispatch(new JettisonCargoCommand($ship->getOwner()->getId(), $ship->getId(), ResourceType::IRON_ORE, 100));
+
+        [$reloaded, $reloadedField] = $this->reload($ship, $field);
+        self::assertSame(400, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(500, $reloadedField->getAmount(ResourceType::IRON_ORE));
+        self::assertTrue($reloaded->isSalvaging());
     }
 
     /** T-281: Die beim Stoppen nachgerechneten Ticks bucht der folgende Weltlauf nicht noch einmal. */

@@ -127,6 +127,20 @@ final class TradePageTest extends WebTestCase
         self::assertStringNotContainsString($foreign, $crawler->html());
     }
 
+    /** T-350 */
+    public function test_a_blocked_route_links_to_jettisoning(): void
+    {
+        $ship = $this->em()->find(Ship::class, new ShipId($this->shipId));
+        $ship->loadResourceCargo(ResourceType::WATER, 190);
+        $this->em()->flush();
+        $this->addRoute();
+
+        $link = $this->client->request('GET', '/trade')->filter('[data-jettison-link]');
+
+        self::assertSame('/fleets#jettison-' . $this->shipId, $link->attr('href'));
+        self::assertCount(1, $this->client->request('GET', '/fleets')->filter('#jettison-' . $this->shipId));
+    }
+
     public function test_every_action_needs_the_token(): void
     {
         $id = $this->addRoute();

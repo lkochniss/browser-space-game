@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Trade\Service;
 
+use App\Trade\ValueObject\TradeRouteStatus;
+use App\SolarSystem\ValueObject\SolarSystemId;
+use App\SolarSystem\Model\SolarSystem;
+use App\Trade\Command\ResumeRouteCommand;
+use App\Trade\Command\PauseRouteCommand;
+use App\Ship\Command\JettisonCargoCommand;
 use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandBusInterface;
@@ -536,6 +542,69 @@ final class TradeRouteFillTest extends IntegrationTestCase
         $wait = $this->waiting($route);
         self::assertSame(TradeRouteWaitReason::FLEET_AWAY, $wait?->reason);
         self::assertStringContainsString('Schick sie auf der Seite Schiffe nach', self::getContainer()->get(RefusalText::class)->forWaitingRoute($wait));
+    }
+
+    /** T-350 */
+    #[DataProvider('unblockings')]
+    public function test_jettisoning_the_blocking_cargo_lets_the_route_go_on_with_the_next_tick(bool $atTarget): void
+    {
+        $this->stock($this->home(), ResourceType::IRON_BAR, 500);
+        if ($atTarget) {
+            $route = $this->route([new RouteGood(ResourceType::IRON_BAR, 500, 0)]);
+            $this->advance();
+            $this->fill($this->colony(), ResourceType::IRON_BAR);
+            $this->advance(2);
+            self::assertSame(TradeRouteWaitReason::UNLOAD_STORAGE_FULL, $this->waiting($route)?->reason);
+        } else {
+            $ship = $this->ship();
+            $ship->getCargo()->loadResource(ResourceType::WATER, 190);
+            $this->em->flush();
+            $route = $this->route([new RouteGood(ResourceType::IRON_BAR, 500, 0)], ship: $ship);
+            $this->advance(2);
+            self::assertSame(TradeRouteWaitReason::HOLD_FULL, $this->waiting($route)?->reason);
+        }
+        $ship = $this->reload($route)->getBoundShip();
+        $type = $atTarget ? ResourceType::IRON_BAR : ResourceType::WATER;
+        $stock = [$this->home()->getResourceAmount($type), $this->colony()->getResourceAmount($type)];
+
+        $this->bus->dispatch(new JettisonCargoCommand($this->playerId, $ship->getId(), $type, $ship->getCargo()->getResource($type)));
+
+        self::assertSame($stock, [$this->home()->getResourceAmount($type), $this->colony()->getResourceAmount($type)], 'nichts landet auf einem Planeten');
+        $this->advance();
+        self::assertSame($atTarget ? TradeRouteLeg::GOING_TO_SOURCE : TradeRouteLeg::GOING_TO_TARGET, $this->reload($route)->getCurrentLeg());
+    }
+
+    /** @return iterable<string, array{bool}> */
+    public static function unblockings(): iterable
+    {
+        yield 'voller Laderaum am Start' => [false];
+        yield 'volles Lager am Ziel' => [true];
+    }
+
+    /** T-341/T-350: fortgesetzt und Ziel unerreichbar: kein Grund, kein Fehler, der Tick pausiert. */
+    public function test_a_resumed_route_with_an_unreachable_target_pauses_with_the_next_tick(): void
+    {
+        $route = $this->route([new RouteGood(ResourceType::IRON_BAR, 500, 0)]);
+        $other = $this->addPlanet();
+        $this->bus->dispatch(new PauseRouteCommand($route->getId()));
+        $this->bus->dispatch(new MoveFleetCommand($route->getBoundShip()->getFleet()->getId(), $other->getId()));
+        $this->advance(2);
+        $route = $this->reload($route);
+        $route->setLeg(TradeRouteLeg::GOING_TO_TARGET);
+        $this->bus->dispatch(new ResumeRouteCommand($route->getId()));
+        // Die Flotte liegt noch abseits, dann rückt das Ziel außer Reichweite.
+        $system = SolarSystem::generate(SolarSystemId::generate());
+        $system->placeAt(5000, 5000);
+        $system->addPlanet($this->colony());
+        $this->em->persist($system);
+        $this->em->flush();
+
+        self::assertTrue($this->reload($route)->isResendingFleet());
+        self::assertNull(self::getContainer()->get(TradeRouteProcessor::class)->waitingCause($this->reload($route)));
+        self::assertNull($this->waiting($route));
+
+        $this->advance();
+        self::assertSame(TradeRouteStatus::PAUSED, $this->reload($route)->getStatus());
     }
 
     public function test_missing_supplies_are_named(): void

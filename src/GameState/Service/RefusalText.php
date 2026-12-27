@@ -133,9 +133,9 @@ readonly class RefusalText
         }
 
         return $stuck === []
-            ? 'Der Laderaum ist mit anderer Fracht belegt. Entlade sie auf der Seite Schiffe.'
+            ? 'Der Laderaum ist mit anderer Fracht belegt. Entlade sie auf der Seite Schiffe oder wirf sie dort ab.'
             : sprintf(
-                'Fracht an Bord blockiert den Laderaum: %s. Am Ziel ist dafür kein Bedarf oder kein Platz, und am Start lässt sie sich nicht entladen, weil das Lager voll ist oder ein Raumhafen fehlt. Schaff dort Platz, dann geht es weiter.',
+                'Fracht an Bord blockiert den Laderaum: %s. Am Ziel ist dafür kein Bedarf oder kein Platz, und am Start lässt sie sich nicht entladen, weil das Lager voll ist oder ein Raumhafen fehlt. Schaff dort Platz oder wirf die Fracht ab, dann geht es weiter.',
                 implode(', ', $stuck),
             );
     }
@@ -308,6 +308,12 @@ readonly class RefusalText
                 $e->free,
             ),
             $e instanceof Ship\ShipNotFoundException => 'Dieses Schiff gibt es nicht.',
+            $e instanceof Ship\InvalidJettisonAmountException => 'Die Menge muss mindestens 1 sein.',
+            $e instanceof Ship\CargoNeededForFlightException => sprintf(
+                'Die Flotte braucht %s noch für den Flug oder den Heimweg. Höchstens %d lassen sich abwerfen.',
+                $e->resource->getLabel(),
+                $e->allowed,
+            ),
             $e instanceof Ship\ShipNotReadyException => sprintf('%s ist noch im Bau.', $this->shipName($e->shipId)),
             $e instanceof Ship\ShipNotDockedException => sprintf('%s liegt an keinem Planeten.', $this->shipName($e->shipId)),
             $e instanceof Ship\LoadNotAtOwnStockException => sprintf(

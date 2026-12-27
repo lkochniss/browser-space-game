@@ -21,6 +21,9 @@
         {% if route.reason is not null %}
             <p class="text-warning" data-reason>{{ route.reason }}</p>
         {% endif %}
+        {% if route.jettisonShipId is not null %}
+            <p class="text-sm"><a href="{{ path('fleets') }}#jettison-{{ route.jettisonShipId }}" data-jettison-link>Fracht abwerfen</a></p>
+        {% endif %}
         <p class="text-sm text-muted">Fahrten: <span data-trips>{{ route.deliveries }}</span></p>
     </div>
 

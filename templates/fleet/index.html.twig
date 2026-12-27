@@ -22,6 +22,33 @@
         {% include 'fleet/_planet.html.twig' with {planet: planet, csrfToken: csrfToken} only %}
     {% endfor %}
 
+    {% if overview.jettison is not empty %}
+        <section class="space-y-3" data-jettison>
+            <h2>Fracht abwerfen</h2>
+            <p class="text-sm text-muted">Abgeworfene Fracht ist verloren. Vor dem Abwerfen wird noch einmal gefragt.</p>
+            <ul class="space-y-3">
+                {% for ship in overview.jettison %}
+                    <li class="card space-y-3" id="jettison-{{ ship.id }}" data-jettison-ship="{{ ship.id }}">
+                        <h3 class="font-semibold">{{ ship.label }}</h3>
+                        {% for item in ship.cargo %}
+                            {% if item.max > 0 %}
+                                <form method="get" action="{{ path('ship_jettison_confirm', {shipId: ship.id}) }}" class="space-y-1 text-sm" data-jettison-form="{{ item.resource.value }}">
+                                    <input type="hidden" name="resource" value="{{ item.resource.value }}">
+                                    <label class="block">{{ item.resource.label }} (an Bord {{ item.onBoard }}{% if item.max < item.onBoard %}, höchstens {{ item.max }}, den Rest braucht die Flotte{% endif %})
+                                        <input class="field block w-full" type="number" name="amount" min="1" max="{{ item.max }}" step="1" value="{{ item.max }}" required>
+                                    </label>
+                                    <button type="submit" class="btn">Abwerfen</button>
+                                </form>
+                            {% else %}
+                                <p class="text-sm text-muted">{{ item.resource.label }} (an Bord {{ item.onBoard }}): braucht die Flotte für den Flug oder den Heimweg.</p>
+                            {% endif %}
+                        {% endfor %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
     {% if overview.strayShips is not empty %}
         <section class="card space-y-2" data-stray-ships>
             <h2>Schiffe außerhalb eigener Planeten</h2>

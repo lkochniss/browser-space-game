@@ -472,3 +472,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 341 | opus | qa | aha | Trade | Seeded Fuzz-Test (Waren, Lager, Raumhaefen, Zustand je Tick vergleichen) prueft 'kein Grund = Fortschritt' breiter als eine feste Matrix; nur bei Bedarf laufen lassen. |
 | 2026-12-27 | 341 | opus | qa | gap | Trade | Fuer das Zeitbudget 672 Ticks gibt es keinen wiederholbaren Benchmark im Repo. |
 | 2026-12-27 | 341 | opus | qa | fit | Trade | hard: drei QA-Runden |
+| 2026-12-27 | 350 | sonnet | dev | pitfall | Ship | Flugverbrauch wird erst bei Ankunft aus der Transportfracht gebucht (FleetSupplies): jede neue Art, Fracht zu entfernen, muss fliegende Flotten beachten. |
+| 2026-12-27 | 350 | sonnet | dev | fit | Ship | hard: Flugvorrat, Rueckweg, Bergung |

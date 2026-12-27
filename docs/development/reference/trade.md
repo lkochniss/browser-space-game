@@ -134,6 +134,10 @@ Bedingungen, an denen `advance()` stehen bleibt, stehen nur einmal da und gelten
 `Planet::getRouteUnloadQuantity()` (was abgeladen wird, ohne Raumhafen in ganzen Losen). Eine neue Bedingung gehört dorthin, sonst steht
 die Route ohne Grund still. Der Test `test_a_route_without_progress_always_has_a_reason` prüft das über viele Lagerstände.
 
+Bei `HOLD_FULL`, `UNLOAD_STORAGE_FULL` und `UNLOAD_NEEDS_SPACEPORT` und Rohstoffen an Bord verlinkt die Seite Handel auf
+[Fracht abwerfen](ships.md#cargo-t-178--universal-volume-cargo) (T-350); danach fährt die Route mit dem nächsten Tick weiter. Wird die
+Hinfracht am Ziel abgeworfen, zählt die Fahrt als Lieferung, eine Einzelfahrt endet.
+
 | Grund | Wann |
 |-------|------|
 | `FLEET_AWAY` | Route in AT_SOURCE, die Flotte liegt woanders. Sie wartet, bis der Spieler sie zurückschickt |

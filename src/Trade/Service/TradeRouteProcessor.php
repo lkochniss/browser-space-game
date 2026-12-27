@@ -230,6 +230,7 @@ readonly class TradeRouteProcessor
         } catch (InsufficientShipSuppliesException $e) {
             return new TradeRouteWait(TradeRouteWaitReason::SUPPLIES, $e);
         } catch (\DomainException) {
+            // Der nächste Tick pausiert die Route mit dem Grund.
         }
 
         return null;

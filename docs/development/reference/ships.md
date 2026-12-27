@@ -273,6 +273,23 @@ Mk II = Base × 1.5, Mk III = Base × 2.25 (analog T-102 Stats-Scaling).
   `POST /ships/{shipId}/cargo` mit denselben Commands. Bevölkerung nur über die Konsole. Während des Flugs geht nichts
   (`ShipNotDockedException`), und im Web wird Entladen abgelehnt, bevor etwas verfällt
 
+**Abwerfen (T-350, `JettisonCargoCommandService`):** `JettisonCargoCommand(playerId, shipId, resource, amount)` wirft Rohstoff-Fracht
+ins All, sie ist verloren (`StockLedger::jettison`). Jedes Schiff, jederzeit, auch im Flug und an Stationen. Tank, Bevölkerung und
+Siedlervorräte bleiben unberührt.
+
+- Ablehnungen, ohne etwas zu ändern: fremdes Schiff (`ShipNotFoundException`), Menge ≤ 0 (`InvalidJettisonAmountException`), mehr als
+  an Bord (`InsufficientCargoException`, im Flug zählt `FleetSupplies::cargoAt()`)
+- **Vorrat bleibt:** Wasser, Nahrung und Sauerstoff, die die Transporter einer Flotte für die laufende Etappe und den Heimweg von einem
+  nicht eigenen Ziel oder Liegeplatz über die Tanks hinaus brauchen, lassen sich nicht abwerfen (`CargoNeededForFlightException`,
+  `jettisonable()` nennt die Höchstmenge). Sonst flöge die Flotte ohne Vorrat oder säße fest (T-335). Spätere Etappen zählen nicht: am
+  Stopp auf einem eigenen Planeten wartet sie, bis er genug hat
+- Laufende Bergungen werden vorher abgerechnet (T-342), sonst füllte die Zeit davor den frei geworfenen Raum
+- `check()` prüft dasselbe nur lesend für die Rückfrage
+- Web: auf der Seite [Schiffe](demo.md#web-schiffe-und-flotten-t-315) Abschnitt „Fracht abwerfen“, je Rohstoff eine Menge (Vorgabe: alles).
+  `GET /ships/{shipId}/jettison` fragt nach (liest nur), erst `POST` mit CSRF-Token wirft ab. Eine Route, die mit Fracht an Bord wartet,
+  [verlinkt dorthin](trade.md#wartegründe-t-341)
+- Konsole: `Jettison Cargo`, mit Rückfrage (Vorgabe Nein)
+
 **Entladen auf einem Planeten (T-213):**
 - Nur auf eigenen Planeten (T-335, `UnloadCargoCommandService`): Auf fremden oder freien Planeten bleibt die Fracht an Bord, sie kann
   der Vorrat für den Heimweg sein. Stationen sind davon nicht betroffen

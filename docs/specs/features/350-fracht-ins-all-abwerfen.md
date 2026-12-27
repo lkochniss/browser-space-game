@@ -70,6 +70,11 @@ Schiff mit Fracht; blockierte Route aus `TradeRouteFillTest`.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-27 · dev · pitfall · Flugverbrauch wird erst bei Ankunft aus der Transportfracht gebucht (FleetSupplies): jede neue Art, Fracht zu entfernen, muss fliegende Flotten beachten.
+- 2026-12-27 · dev · fit · hard: Flugvorrat, Rueckweg, Bergung
+
 ## Progress Log
 
 - 2026-12-27 20:43 · created as Draft
@@ -78,3 +83,4 @@ Schiff mit Fracht; blockierte Route aus `TradeRouteFillTest`.
 - 2026-12-27 21:02 · Blocked → Ready · 341 done
 - 2026-12-27 21:02 · base de139f5, branch wip/350
 - 2026-12-27 21:02 · Ready → In Progress · delivery started
+- 2026-12-27 21:14 · PO: Schutz der Fracht, die als Flugvorrat der laufenden Etappe (und des Rueckwegs) dient, akzeptiert; 'jederzeit' gilt fuer alles andere.

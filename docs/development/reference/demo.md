@@ -197,6 +197,8 @@ vorbereiten und starten, Flotten auflösen. Alles über dieselben Commands wie d
 | `POST /fleets/{fleetId}/abort` | `fleet_abort` | `AbortFlightCommand` |
 | `POST /fleets/{fleetId}/disband` | `fleet_disband` | `DisbandFleetCommand` |
 | `POST /ships/{shipId}/cargo` (`resource`, `amount`, `action` = `load` / `unload`) | `ship_cargo` | `LoadCargoCommand` bzw. `UnloadCargoCommand` (T-327) |
+| `GET /ships/{shipId}/jettison` (`resource`, `amount`) | `ship_jettison_confirm` | Rückfrage, `JettisonCargoCommandService::check()` (T-350) |
+| `POST /ships/{shipId}/jettison` (`resource`, `amount`) | `ship_jettison` | `JettisonCargoCommand` ([Abwerfen](ships.md#cargo-t-178--universal-volume-cargo)) |
 
 - Die Seite zeigt Flotten, dann je eigenem Planeten die Schiffe und Bauoptionen, zuletzt die Schiffe außerhalb eigener Planeten.
   Kolonieflüge stehen als Flotte mit Hinweis auf die Kolonie. Abgebrochen werden sie auf der
@@ -321,6 +323,7 @@ Beendete Routen stehen nicht in der Liste. Die Konsole hat keine Entsprechung.
 | Create/Move/Disband Fleet | `Create/Move/DisbandFleetCommand`. Status zeigt je Schiff, auch unterwegs, Inhalt und Größe des Tanks (`tank 62 of 120`). Move fragt, ob der Tank ganz gefüllt werden soll (Vorgabe nein, T-306). Liegt das Ziel außer Reichweite, zeigt Move vor dem Start Stopps, Dauer und Verbrauch (`MoveFleetCommandService::preview()`, samt Anteil aus der Fracht der Transporter, T-328) und fragt, ob der Flug über die Stopps starten soll (T-307). Gibt es mehrere Routen (T-332), fragt Move nach der Route mit Stopps und Mengen je Stopp, Vorgabe die schnellste. Status zeigt die laufende Etappe bzw. den Grund des Wartens. Ziele sind auch die Ränder ("rim of …"), Move listet vor dem Start alle Abschnitte mit Dauer und Verbrauch (T-333) |
 | Abort Flight (T-307) | `AbortFlightCommand`: listet Flotten mit Route sowie am oder auf dem Weg zum oder vom Rand (T-333), Ziel je Eintrag. Ohne solche Flotte Hinweis auf Abort Colony Flight. Ergebnis: Flotte bleibt am Start, oder erreicht den nächsten eigenen Planeten. Siehe [Zwischenstopps](fleets.md#abbruch-t-307) |
 | Load/Unload Cargo | `Load/UnloadCargoCommand` |
+| Jettison Cargo (T-350) | `JettisonCargoCommand`, auch für Schiffe im Flug; zeigt je Rohstoff die Höchstmenge und fragt nach |
 | Start/Stop Salvage | `Start/StopSalvageCommand` (polymorph: Asteroid + Debris) |
 | Colonize Planet | `ColonizePlanetCommand`; die Zielauswahl zeigt je Planet Flugzeit, Verbrauch und Ablehnungsgrund (T-294, T-295). Liegen Transporter am Planeten des Kolonieschiffs, fragt sie vorher nach Begleitern (Mehrfachauswahl, Vorgabe keine; T-328). `Status` zeigt die Antriebe |
 | Abort Colony Flight | `AbortColonyFlightCommand` (T-294) |

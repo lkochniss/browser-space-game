@@ -31,11 +31,13 @@ use App\Player\Model\Player;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Command\BuildShipCommand;
+use App\Ship\Command\JettisonCargoCommand;
 use App\Ship\Command\LoadCargoCommand;
 use App\Ship\Command\UnloadCargoCommand;
 use App\Ship\Exception\InsufficientResourcesException;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
+use App\Ship\Service\JettisonCargoCommandService;
 use App\Ship\Service\UnloadStorageCheck;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
@@ -45,6 +47,7 @@ use Closure;
 use DomainException;
 use Ramsey\Uuid\Uuid;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -75,6 +78,7 @@ final class FleetController extends AbstractController
         private readonly ClockInterface $clock,
         private readonly StockLedger $stock,
         private readonly UnloadStorageCheck $storageCheck,
+        private readonly JettisonCargoCommandService $jettison,
     ) {
     }
 
@@ -145,6 +149,57 @@ final class FleetController extends AbstractController
             return sprintf('%d %s %s %s.', $amount, $resource->getLabel(), $load ? 'geladen auf' : 'entladen von', ObjectLabel::ship($ship))
                 . ($landed === $amount ? '' : sprintf(' Ohne Raumhafen kamen %d an, %d gingen beim Eintritt verloren.', $landed, $amount - $landed));
         });
+    }
+
+    /** T-350: Die Rückfrage vor dem Abwerfen. Liest nur, darum GET ohne Token. */
+    #[Route('/ships/{shipId}/jettison', name: 'ship_jettison_confirm', requirements: ['shipId' => Requirement::UUID], methods: ['GET'])]
+    public function confirmJettison(Request $request, string $shipId): Response
+    {
+        $player = $this->currentPlayer();
+        $ship = $this->ownShip($player, $shipId);
+        [$resource, $amount] = self::jettisonInput($request->query);
+        try {
+            $this->jettison->check($player->getId(), $ship->getId(), $resource, $amount);
+        } catch (DomainException $e) {
+            $this->addFlash('error', $this->refusals->for($e));
+
+            return $this->redirectToRoute('fleets', status: Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('fleet/jettison.html.twig', [
+            'shipId' => (string) $ship->getId(),
+            'ship' => ObjectLabel::ship($ship),
+            'resource' => $resource,
+            'amount' => $amount,
+            'csrfToken' => $this->csrfTokens->get(),
+        ]);
+    }
+
+    #[Route('/ships/{shipId}/jettison', name: 'ship_jettison', requirements: ['shipId' => Requirement::UUID], methods: ['POST'])]
+    public function jettison(Request $request, string $shipId): Response
+    {
+        $player = $this->player($request);
+        $ship = $this->ownShip($player, $shipId);
+        [$resource, $amount] = self::jettisonInput($request->request);
+
+        return $this->run(function () use ($player, $ship, $resource, $amount): string {
+            $this->bus->dispatch(new JettisonCargoCommand($player->getId(), $ship->getId(), $resource, $amount));
+
+            return sprintf('%d %s von %s abgeworfen.', $amount, $resource->getLabel(), ObjectLabel::ship($ship));
+        });
+    }
+
+    /**
+     * Eine Menge, die keine ganze Zahl ist, wird zu 0 und damit vom Command abgelehnt.
+     *
+     * @return array{ResourceType, int}
+     */
+    private static function jettisonInput(InputBag $input): array
+    {
+        $resource = ResourceType::tryFrom($input->getString('resource'))
+            ?? throw new BadRequestHttpException('Unbekannter Rohstoff.');
+
+        return [$resource, (int) filter_var($input->getString('amount'), FILTER_VALIDATE_INT)];
     }
 
     #[Route('/fleets', name: 'fleet_create', methods: ['POST'])]

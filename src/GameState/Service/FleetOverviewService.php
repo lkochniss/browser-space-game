@@ -22,6 +22,7 @@ use App\GameState\ValueObject\FlightPreview;
 use App\GameState\ValueObject\FlightSegmentView;
 use App\GameState\ValueObject\FlightTargets;
 use App\GameState\ValueObject\HomeDistance;
+use App\GameState\ValueObject\JettisonShip;
 use App\GameState\ValueObject\ObjectLabel;
 use App\GameState\ValueObject\PlanetShips;
 use App\GameState\ValueObject\ShipStatus;
@@ -32,6 +33,7 @@ use App\Player\Model\Player;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
+use App\Ship\Service\JettisonCargoCommandService;
 use App\Ship\ValueObject\FleetSupplies;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
@@ -51,6 +53,7 @@ readonly class FleetOverviewService
         private FleetRouteService $routes,
         private ShipOptionService $shipOptions,
         private RefusalText $refusals,
+        private JettisonCargoCommandService $jettison,
         private ClockInterface $clock,
     ) {
     }
@@ -62,7 +65,12 @@ readonly class FleetOverviewService
 
         $docked = [];
         $stray = [];
+        $jettison = [];
         foreach ($this->ships->findOwnedBy($player) as $ship) {
+            $cargo = $this->jettisonCargo($ship, $now);
+            if ($cargo !== []) {
+                $jettison[] = new JettisonShip((string) $ship->getId(), ObjectLabel::ship($ship), $cargo);
+            }
             $planet = $ship->getPlanet();
             if ($planet?->isOwnedBy($player) === true) {
                 $docked[(string) $planet->getId()][] = $this->ship($ship, $drives, $now);
@@ -86,7 +94,19 @@ readonly class FleetOverviewService
             $fleets[] = $this->fleet($fleet, $drives, $now);
         }
 
-        return new FleetOverview($planets, $stray, $fleets, $this->targets($player));
+        return new FleetOverview($planets, $stray, $fleets, $this->targets($player), $jettison);
+    }
+
+    /** @return list<array{resource: ResourceType, onBoard: int, max: int}> */
+    private function jettisonCargo(Ship $ship, DateTimeImmutable $now): array
+    {
+        $allowed = $this->jettison->jettisonable($ship);
+        $cargo = [];
+        foreach (FleetSupplies::cargoAt($ship, $now)->getResources() as $value => $onBoard) {
+            $cargo[] = ['resource' => ResourceType::from($value), 'onBoard' => $onBoard, 'max' => $allowed[$value] ?? 0];
+        }
+
+        return $cargo;
     }
 
     public function forFleet(Fleet $fleet): FleetStatusView

@@ -48,6 +48,7 @@ use App\Fleet\ValueObject\FlightSegmentKind;
 use App\Fleet\ValueObject\RouteName;
 use App\GameState\Service\PlayerStatusService;
 use App\GameState\Service\RefusalText;
+use App\GameState\ValueObject\ObjectLabel;
 use App\GameState\Service\StorageShortfallService;
 use App\GameState\ValueObject\StorageShortfall;
 use App\GameState\ValueObject\PlanetStatus;
@@ -81,6 +82,7 @@ use App\Ship\Command\LoadCargoCommand;
 use App\Ship\Command\StartSalvageCommand;
 use App\Ship\Command\StopSalvageCommand;
 use App\Ship\Command\UnloadCargoCommand;
+use App\Ship\Command\JettisonCargoCommand;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\Service\ShipCostConfig;
 use App\Ship\ValueObject\FleetSupplies;
@@ -181,6 +183,7 @@ class InteractiveDemoCommand extends Command
         private readonly MoveFleetCommandService $movement,
         private readonly FleetRouteService $routes,
         private readonly RefusalText $refusals,
+        private readonly \App\Ship\Service\JettisonCargoCommandService $jettisonCargoService,
     ) {
         parent::__construct();
     }
@@ -271,6 +274,7 @@ class InteractiveDemoCommand extends Command
                     'Disband Fleet' => $this->disbandFleet($io, $player),
                     'Load Cargo' => $this->loadCargo($io, $player),
                     'Unload Cargo' => $this->unloadCargo($io, $player),
+                    'Jettison Cargo' => $this->jettisonCargo($io, $player),
                     'Start Salvage' => $this->startSalvage($io, $player),
                     'Stop Salvage' => $this->stopSalvage($io, $player),
                     'Colonize Planet' => $this->colonizePlanet($io, $player),
@@ -392,6 +396,7 @@ class InteractiveDemoCommand extends Command
             'Disband Fleet',
             'Load Cargo',
             'Unload Cargo',
+            'Jettison Cargo',
             'Start Salvage',
             'Stop Salvage',
             'Colonize Planet',
@@ -1530,6 +1535,45 @@ class InteractiveDemoCommand extends Command
         $landed = $landing->landed(ResourceType::from($resourceVal), $amount);
         $io->success(sprintf('Unloaded %d %s', $amount, $resourceVal)
             . ($landed === $amount ? '' : sprintf(': %d arrived, %d lost on entry (no spaceport)', $landed, $amount - $landed)));
+
+        return true;
+    }
+
+    /** T-350: Fracht ins All, auch im Flug. */
+    private function jettisonCargo(SymfonyStyle $io, Player $player): bool
+    {
+        $ships = [];
+        $choices = [];
+        foreach ($this->shipRepository->findOwnedBy($player) as $ship) {
+            if (FleetSupplies::cargoAt($ship, $this->clock->now())->getResources() !== []) {
+                $ships[(string) $ship->getId()] = $ship;
+                $choices[(string) $ship->getId()] = sprintf('%s (%s)', ObjectLabel::ship($ship), $ship->getType()->value);
+            }
+        }
+        if ($ships === []) {
+            $io->note('Kein Schiff hat Fracht an Bord.');
+
+            return true;
+        }
+        $ship = $ships[$io->choice('Ship', $choices)];
+        $onBoard = FleetSupplies::cargoAt($ship, $this->clock->now())->getResources();
+        $allowed = $this->jettisonCargoService->jettisonable($ship);
+        foreach ($onBoard as $value => $amount) {
+            $io->text(sprintf('  %s: %d on board, %d can be jettisoned', $value, $amount, $allowed[$value] ?? 0));
+        }
+        $resource = ResourceType::from($io->choice('Resource', array_keys($onBoard)));
+        $amount = (int) filter_var((string) $io->ask('Amount', (string) ($allowed[$resource->value] ?? 0)), FILTER_VALIDATE_INT);
+        $this->lastActionParams = ['ship_id' => (string) $ship->getId(), 'resources' => [$resource->value => $amount]];
+        // Vor der Rückfrage: was abgelehnt wird, muss man nicht erst bestätigen.
+        $this->jettisonCargoService->check($player->getId(), $ship->getId(), $resource, $amount);
+        if (!$io->confirm(sprintf('%d %s unwiderruflich ins All abwerfen?', $amount, $resource->getLabel()), false)) {
+            $this->lastActionParams['confirmed'] = false;
+            $io->note('Nichts abgeworfen.');
+
+            return true;
+        }
+        $this->bus->dispatch(new JettisonCargoCommand($player->getId(), $ship->getId(), $resource, $amount));
+        $io->success(sprintf('%d %s abgeworfen.', $amount, $resource->getLabel()));
 
         return true;
     }
