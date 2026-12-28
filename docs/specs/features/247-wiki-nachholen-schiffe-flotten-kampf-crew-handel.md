@@ -71,3 +71,4 @@ Werden im Refinement festgelegt.
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
+- 2026-12-28 11:42 · Doku-Durchsicht 2026-12-28: Schiffe, Fracht, Handel, Wurmloch, Crew nachgetragen. Kampfklassen im Detail, Skill-Baeume, Fluchtkapseln bewusst nur als geplant (Raumschlacht). Beim Refinement pruefen, ob schliessen

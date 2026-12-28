@@ -71,3 +71,4 @@ Werden im Refinement festgelegt.
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
+- 2026-12-28 11:42 · Doku-Durchsicht 2026-12-28: Wiki neu geschrieben (3829d62): HQ, Plaetze, Bauschlange, Ausbau/Abbruch, alle Gebaeude, Forschungen. Offen nur Inhalte ohne Wirkung (Verteidigung, Reparatur, Booster im Detail). Beim Refinement pruefen, ob schliessen

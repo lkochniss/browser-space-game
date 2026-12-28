@@ -71,3 +71,4 @@ Werden im Refinement festgelegt.
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
+- 2026-12-28 11:42 · Doku-Durchsicht 2026-12-28: Erkundung, POIs, Planeten, Herkunft, Fraktionen nachgetragen. Offen: Anfaengerschutz und Statistiken (ohne Wirkung im Spiel, nicht beschrieben). Beim Refinement pruefen, ob schliessen

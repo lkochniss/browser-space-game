@@ -354,7 +354,7 @@ und `RefusalText`. Enum-Werte und Forschungs-Slugs erscheinen nicht.
 | Action | Backing-Command/Service |
 |--------|-------------------------|
 | Status | `PlayerStatusService` (Planet, Resources, Belegung je Lagerart, Lagergrenzen der vorhandenen oder eingestellten Rohstoffe, Pop, Arbeitermangel mit Quote und Bedarf ([population.md](population.md#arbeiterquote-t-271)), Buildings, [Versorgungswarnungen](population.md#versorgungswarnung-t-259), diese auch nach `Zeit vorspulen`); Ships, Fleets, POIs liest der Command noch aus den Repositories |
-| **Ziele** (T-082c) | `DemoGoalChecker` — 5 Mini-Quests mit ✓/✗ |
+| **Ziele** (T-082c) | `DemoGoalChecker` — 6 Mini-Quests mit ✓/✗ |
 | Galaxie | `SolarSystemRepository` filterd auf entdeckte (T-018), mit Schritten ab der Heimat (T-293) |
 | Bau abbrechen | `CancelBuildCommand` |
 | Gebäude abreißen | `DemolishBuildingCommand`; fertig beim nächsten Tick nach Ablauf (T-261) |
