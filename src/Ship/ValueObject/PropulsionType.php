@@ -70,4 +70,17 @@ enum PropulsionType: string
             self::JUMPDRIVE => 'ftl_jumpdrive',
         };
     }
+
+    public function getLabel(): string
+    {
+        return match ($this) {
+            self::HYDROGEN => 'Wasserstoff-Antrieb',
+            self::ION => 'Ionen-Antrieb',
+            self::FUSION => 'Fusions-Antrieb',
+            self::ANTIMATTER => 'Antimaterie-Antrieb',
+            self::HYPERDRIVE => 'Hyperraum-Antrieb',
+            self::WARP => 'Warp-Antrieb',
+            self::JUMPDRIVE => 'Sprungantrieb',
+        };
+    }
 }

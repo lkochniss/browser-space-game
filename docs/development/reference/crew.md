@@ -113,9 +113,9 @@ Seite Kader `/crew` (T-348): Liste, belegte Plätze, Gouverneure ausbilden ([dem
 
 ## Demo-CLI Actions
 
-- `Crew: Train Captain` — startet Training (Akademie-/Cap-Check)
-- `Crew: Assign to Ship` — IDLE-Captain → Schiff binden
-- `Crew: Boost` — 500 IRON_BAR + 100 CHIP → +500 XP (24h Cooldown)
+- `Captain ausbilden` — startet Training (Akademie-/Cap-Check)
+- `Captain zuweisen` — IDLE-Captain → Schiff binden
+- `Captain fördern` — 500 IRON_BAR + 100 CHIP → +500 XP (24h Cooldown)
 - Tick-Forward zeigt `Crew-trained: N` (Wallclock-Completions)
 
 ## Files

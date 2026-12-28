@@ -62,9 +62,9 @@ readonly class DemoGoalChecker
         }
 
         return new DemoGoal(
-            label: 'HQ auf Level 2 ausbauen',
+            label: sprintf('%s auf Stufe 2 ausbauen', BuildingType::HQ->getLabel()),
             completed: $bestLevel >= 2,
-            progressHint: sprintf('HQ-Level: %d/2', $bestLevel),
+            progressHint: sprintf('%s: Stufe %d/2', BuildingType::HQ->getLabel(), $bestLevel),
         );
     }
 
@@ -86,9 +86,9 @@ readonly class DemoGoalChecker
         }
 
         return new DemoGoal(
-            label: 'Alle 3 Basic-Mines auf einem Planeten (Iron + Coal + Copper)',
+            label: sprintf('Alle 3 Grundminen auf einem Planeten (%s)', implode(' + ', array_map(static fn (BuildingType $type): string => $type->getLabel(), $required))),
             completed: $best === 3,
-            progressHint: sprintf('Mines auf bestem Planeten: %d/3', $best),
+            progressHint: sprintf('Minen auf dem besten Planeten: %d/3', $best),
         );
     }
 
@@ -98,7 +98,7 @@ readonly class DemoGoalChecker
             foreach ($planet->getBuildings() as $b) {
                 if ($b->getType() === BuildingType::RECYCLING_PLANT) {
                     return new DemoGoal(
-                        label: 'Recycling-Plant bauen',
+                        label: sprintf('%s bauen', BuildingType::RECYCLING_PLANT->getLabel()),
                         completed: true,
                         progressHint: 'gebaut auf einem Planeten',
                     );
@@ -107,7 +107,7 @@ readonly class DemoGoalChecker
         }
 
         return new DemoGoal(
-            label: 'Recycling-Plant bauen',
+            label: sprintf('%s bauen', BuildingType::RECYCLING_PLANT->getLabel()),
             completed: false,
             progressHint: 'noch nicht gebaut',
         );
@@ -132,9 +132,9 @@ readonly class DemoGoalChecker
         }
 
         return new DemoGoal(
-            label: '50+ Debris-Items sammeln (Planet+Ship-Cargo)',
+            label: '50+ Trümmer sammeln (Planeten und Frachträume)',
             completed: $total >= 50,
-            progressHint: sprintf('Debris gesamt: %d/50', $total),
+            progressHint: sprintf('Trümmer gesamt: %d/50', $total),
         );
     }
 

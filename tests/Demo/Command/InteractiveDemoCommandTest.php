@@ -61,28 +61,28 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $logger = new DemoActionLogger($this->tmpDir);
 
         $tester = new CommandTester($this->buildCommand($logger));
-        $tester->setInputs(['Status', 'Tick Forward (advance time)', '+15min', 'Quit']);
+        $tester->setInputs(['Status', 'Zeit vorspulen', '+15 min', 'Beenden']);
         $exit = $tester->execute([]);
         $output = preg_replace('/\s+/', ' ', $tester->getDisplay());
 
         self::assertSame(0, $exit);
-        self::assertStringContainsString('Resuming with existing player', $output);
-        self::assertStringContainsString(sprintf('Status — Player %s — Clock: 2030-01-01 12:00:00', $player->getId()), $output);
-        self::assertStringContainsString('Planets: 1/5', $output);
-        self::assertStringContainsString('Pop: 50/225 (assigned 0)', $output);
-        self::assertStringContainsString('iron_ore=900', $output);
-        self::assertStringContainsString('hq L1 (ready)', $output);
-        self::assertStringContainsString('Build-Queue: 0/3', $output);
-        self::assertStringContainsString('Building-Slots: 5/22', $output);
-        self::assertStringContainsString('Power: 75/17 (ratio 1.00)', $output);
-        self::assertStringContainsString('Tick advanced by 900s — Clock: 2030-01-01 12:15:00 | Ticks: 1 |', $output);
-        self::assertStringContainsString('Fleets arrived: 0', $output);
+        self::assertStringContainsString('Spielstand von Spieler', $output);
+        self::assertStringContainsString(sprintf('Status — Spieler %s — Uhr: 2030-01-01 12:00:00', $player->getId()), $output);
+        self::assertStringContainsString('Planeten: 1/5', $output);
+        self::assertStringContainsString('Bevölkerung: 50/225 (gebunden 0)', $output);
+        self::assertStringContainsString('Eisenerz=900', $output);
+        self::assertStringContainsString('Hauptquartier Stufe 1 (fertig)', $output);
+        self::assertStringContainsString('Bauschlange: 0/3', $output);
+        self::assertStringContainsString('Bauplätze: 5/22', $output);
+        self::assertStringContainsString('Strom: 75/17 (Quote 1.00)', $output);
+        self::assertStringContainsString('Vorgespult um 900 s — Uhr: 2030-01-01 12:15:00 | Ticks: 1 |', $output);
+        self::assertStringContainsString('Flotten angekommen: 0', $output);
         self::assertStringNotContainsString('[ERROR]', $output);
-        self::assertStringNotContainsString('Log-write failed', $output);
+        self::assertStringNotContainsString('Log konnte nicht geschrieben werden', $output);
         self::assertEquals(new DateTimeImmutable('2030-01-01 12:15:00'), $clock->now());
 
         $entries = $logger->readLast(10);
-        self::assertSame(['Status', 'Tick Forward (advance time)'], array_column($entries, 'action'));
+        self::assertSame(['Status', 'Zeit vorspulen'], array_column($entries, 'action'));
         self::assertSame([true, true], array_column($entries, 'success'));
         self::assertSame(900, $entries[1]['params']['advance_seconds']);
     }
@@ -91,7 +91,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
     {
         $planet = $this->startWithFoodStock(200);
 
-        $output = $this->play(new DemoActionLogger($this->tmpDir), ['Status', 'Quit']);
+        $output = $this->play(new DemoActionLogger($this->tmpDir), ['Status', 'Beenden']);
 
         self::assertStringContainsString('WARNUNG Wasser: Vorrat und Produktion reichen noch 60 Ticks.', $output);
         self::assertStringContainsString('WARNUNG Nahrung: Vorrat und Produktion reichen noch 40 Ticks.', $output);
@@ -106,7 +106,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $where = sprintf('(Planet %s in %s)', $planet->getId(), $planet->getSolarSystem()?->getName());
 
         // Ohne "Status": die Zeilen stammen vom Vorspulen. Danach 54 Einwohner (Bedarf 6).
-        $output = $this->play(new DemoActionLogger($this->tmpDir), ['Tick Forward (advance time)', '+15min', 'Quit']);
+        $output = $this->play(new DemoActionLogger($this->tmpDir), ['Zeit vorspulen', '+15 min', 'Beenden']);
 
         self::assertStringContainsString('WARNUNG Wasser ' . $where . ': Vorrat und Produktion reichen noch 49 Ticks.', $output);
         self::assertStringContainsString('WARNUNG Nahrung ' . $where . ': Vorrat und Produktion reichen noch 32 Ticks.', $output);
@@ -125,10 +125,10 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
 
         $output = $this->play(
             new DemoActionLogger($this->tmpDir),
-            ['Status', 'Tick Forward (advance time)', '+15min', 'Quit'],
+            ['Status', 'Zeit vorspulen', '+15 min', 'Beenden'],
         );
 
-        self::assertStringContainsString('Tick advanced by 900s', $output);
+        self::assertStringContainsString('Vorgespult um 900 s', $output);
         self::assertStringNotContainsString('WARNUNG', $output);
     }
 
@@ -150,19 +150,19 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $planetId = $player->getPlanets()->first()->getId();
         $building = self::getContainer()->get(CommandBusInterface::class)
             ->dispatch(new BuildBuildingCommand($planetId, BuildingType::WATER_RECLAIMER));
-        $label = sprintf('%s L1 (id=%s)', BuildingType::WATER_RECLAIMER->value, $building->getId());
+        $label = sprintf('%s Stufe 1 (id=%s)', BuildingType::WATER_RECLAIMER->getLabel(), $building->getId());
         $finishedAt = $building->getFinishedAt();
         $logger = new DemoActionLogger($this->tmpDir);
 
         $tester = new CommandTester($this->buildCommand($logger));
-        $tester->setInputs(['Upgrade Building', $label, 'Quit']);
+        $tester->setInputs(['Gebäude ausbauen', $label, 'Beenden']);
         $exit = $tester->execute([]);
         $output = preg_replace('/\s+/', ' ', $tester->getDisplay());
 
         self::assertSame(0, $exit);
         self::assertStringContainsString('[ERROR]', $output);
         self::assertStringContainsString('ist noch im Bau', $output);
-        self::assertStringNotContainsString('Upgrade started', $output);
+        self::assertStringNotContainsString('Ausbau gestartet', $output);
         self::assertSame([false], array_column($logger->readLast(10), 'success'));
         $this->em->clear();
         $reloaded = $this->em->find(Building::class, $building->getId());
@@ -178,15 +178,15 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $depot = self::getContainer()->get(CommandBusInterface::class)
             ->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::DEPOT, StorageKind::BULK));
         self::getContainer()->get(AdjustableClock::class)->advanceSeconds(99999);
-        $label = sprintf('%s L1 (id=%s)', BuildingType::DEPOT->value, $depot->getId());
+        $label = sprintf('%s Stufe 1 (id=%s)', BuildingType::DEPOT->getLabel(), $depot->getId());
 
         $tester = new CommandTester($this->buildCommand(new DemoActionLogger($this->tmpDir)));
-        $tester->setInputs(['Demolish Building', $label, 'Status', 'Quit']);
+        $tester->setInputs(['Gebäude abreißen', $label, 'Status', 'Beenden']);
         $tester->execute([]);
         $output = preg_replace('/\s+/', ' ', $tester->getDisplay());
 
-        self::assertStringContainsString('Abriss gestartet: depot', $output);
-        self::assertStringContainsString('(demolishing)', $output);
+        self::assertStringContainsString('Abriss gestartet: Depot', $output);
+        self::assertStringContainsString('(Abriss läuft)', $output);
         $this->em->clear();
         self::assertNotNull($this->em->find(Building::class, $depot->getId())->getDemolishAt());
     }
@@ -202,18 +202,18 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         // Randvolles Lager: jede Erstattung verfällt ganz.
         $planet->getResource(ResourceType::IRON_ORE)->setAmount(5000);
         $this->em->flush();
-        $label = sprintf('%s Build (id=%s)', BuildingType::WATER_RECLAIMER->value, $building->getId());
+        $label = sprintf('%s Neubau (id=%s)', BuildingType::WATER_RECLAIMER->getLabel(), $building->getId());
         $logger = new DemoActionLogger($this->tmpDir);
 
         $tester = new CommandTester($this->buildCommand($logger));
-        $tester->setInputs(['Cancel Build', $label, 'Status', 'Quit']);
+        $tester->setInputs(['Bau abbrechen', $label, 'Status', 'Beenden']);
         $exit = $tester->execute([]);
         $output = preg_replace('/\s+/', ' ', $tester->getDisplay());
 
-        $lost = sprintf('50 iron_ore auf Planet %s', $planetId);
+        $lost = sprintf('50 Eisenerz auf Planet %s', $planetId);
         self::assertSame(0, $exit);
         self::assertSame(1, substr_count($output, 'Lager voll, Überschuss verfallen:'));
-        self::assertStringContainsString('50 iron_ore auf Planet', $output);
+        self::assertStringContainsString('50 Eisenerz auf Planet', $output);
         $entries = $logger->readLast(10);
         self::assertSame([$lost], $entries[0]['params']['storage_overflow']);
         self::assertArrayNotHasKey('storage_overflow', $entries[1]['params']);
@@ -227,12 +227,12 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $this->em->getConnection()->executeStatement('ALTER TABLE players DROP COLUMN background');
 
         $tester = new CommandTester($this->buildCommand(new DemoActionLogger($this->tmpDir)));
-        $tester->setInputs(['Quit']);
+        $tester->setInputs(['Beenden']);
         $exit = $tester->execute(['--reset' => true]);
         $output = preg_replace('/\s+/', ' ', $tester->getDisplay());
 
         self::assertSame(0, $exit);
-        self::assertStringContainsString('Resetting demo state', $output);
+        self::assertStringContainsString('Der Spielstand wird zurückgesetzt', $output);
         $this->em->clear();
         $player = $session->findPlayer();
         self::assertNotNull($player);
@@ -265,14 +265,14 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $planetId = $player->getPlanets()->first()->getId();
         $logger = new DemoActionLogger($this->tmpDir);
 
-        $output = $this->play($logger, ['Status', 'Build Building', 'depot', 'water_tank', 'Status', 'Quit']);
+        $output = $this->play($logger, ['Status', 'Gebäude bauen', 'Depot', 'Wassertank', 'Status', 'Beenden']);
 
         self::assertStringContainsString(
             'Lager: Wassertank 1950/2100 m³, Gasbehälter 90/1000 m³, Kühllager 2340/2520 m³, Schüttgutlager 3100/5275 m³, Lagerhaus 150/2000 m³',
             $output,
         );
         self::assertStringContainsString('Lagerart (+1000 m³)', $output);
-        self::assertStringContainsString('depot L1 [Wassertank] (building)', $output);
+        self::assertStringContainsString('Depot Stufe 1 [Wassertank] (im Bau)', $output);
         self::assertStringNotContainsString('[ERROR]', $output);
         self::assertSame('water_tank', $logger->readLast(10)[1]['params']['storage_kind']);
 
@@ -285,13 +285,13 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
             }
         }
         self::assertNotNull($depot);
-        $label = sprintf('depot L1 (id=%s)', $depot->getId());
+        $label = sprintf('Depot Stufe 1 (id=%s)', $depot->getId());
 
-        $output = $this->play($logger, ['Upgrade Building', $label, 'gas_tank', 'Status', 'Quit']);
+        $output = $this->play($logger, ['Gebäude ausbauen', $label, 'Gasbehälter', 'Status', 'Beenden']);
 
         self::assertStringContainsString('Lagerart (+1000 m³)', $output);
         self::assertStringContainsString('Wassertank 1950/3100 m³', $output);
-        self::assertStringContainsString('depot L2 [Wassertank, Gasbehälter] (building)', $output);
+        self::assertStringContainsString('Depot Stufe 2 [Wassertank, Gasbehälter] (im Bau)', $output);
         self::assertStringNotContainsString('[ERROR]', $output);
         $this->em->clear();
         self::assertSame(
@@ -307,13 +307,13 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
 
         $output = $this->play(
             new DemoActionLogger($this->tmpDir),
-            ['Status', 'Lagergrenzen', 'iron_ore', '40', 'Status', 'Quit'],
+            ['Status', 'Lagergrenzen', 'Eisenerz', '40', 'Status', 'Beenden'],
         );
 
         // T-308: die Demo startet mit 35 % von 5.275 m³ / 2 m³ = 923, danach 40 % = 1055
-        self::assertStringContainsString('iron_ore 35 % (900/923)', $output);
+        self::assertStringContainsString('Eisenerz 35 % (900/923)', $output);
         self::assertStringContainsString('Grenze in % von Schüttgutlager (0-100)', $output);
-        self::assertStringContainsString('iron_ore 40 % (900/1055)', $output);
+        self::assertStringContainsString('Eisenerz 40 % (900/1055)', $output);
         self::assertStringNotContainsString('[ERROR]', $output);
         $this->em->clear();
         self::assertSame(40, $this->em->find(Planet::class, $planetId)->getStorageLimitPercent(ResourceType::IRON_ORE));
@@ -326,7 +326,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $planetId = $player->getPlanets()->first()->getId();
         $logger = new DemoActionLogger($this->tmpDir);
 
-        $output = $this->play($logger, ['Lagergrenzen', 'iron_ore', $answer, 'Quit']);
+        $output = $this->play($logger, ['Lagergrenzen', 'Eisenerz', $answer, 'Beenden']);
 
         self::assertStringContainsString('[ERROR]', $output);
         self::assertStringContainsString('Eine Lagergrenze liegt zwischen 0 und 100 %.', $output);
@@ -369,16 +369,16 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
 
         $output = $this->play(
             new DemoActionLogger($this->tmpDir),
-            ['Status', 'Tick Forward (advance time)', 'custom seconds', '100', 'Status', 'Tick Forward (advance time)', '+15min', 'Status', 'Quit'],
+            ['Status', 'Zeit vorspulen', 'Sekunden eingeben', '100', 'Status', 'Zeit vorspulen', '+15 min', 'Status', 'Beenden'],
         );
 
-        self::assertStringNotContainsString('Log-write failed', $output);
-        self::assertStringContainsString(sprintf('transport_large %s (cargo 0/0 m³, tank 0 of 192)', $docked->getId()), $output);
-        self::assertStringContainsString('[no refuelling here, 2 of each supply kept for the way home]', $output);
+        self::assertStringNotContainsString('Log konnte nicht geschrieben werden', $output);
+        self::assertStringContainsString(sprintf('Großer Transporter %s (Fracht 0/0 m³, Tank 0 von 192)', $docked->getId()), $output);
+        self::assertStringContainsString('[hier kein Tanken, je 2 Vorrat für den Rückweg behalten]', $output);
         // Start, nach der halben Flugzeit (200 s), nach der Ankunft am freien Planeten (weiter gelistet)
         foreach ([4, 3, 2] as $ticks) {
             self::assertStringContainsString(
-                sprintf('transport_small %s (cargo 0/0 m³, tank %d of 96)', $flying->getId(), $ticks),
+                sprintf('Kleiner Transporter %s (Fracht 0/0 m³, Tank %d von 96)', $flying->getId(), $ticks),
                 $output,
             );
         }
@@ -397,20 +397,20 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
 
         $output = $this->play(new DemoActionLogger($this->tmpDir), [
             'Vormerkung entfernen',
-            'Forschung vormerken', $planetId, 'basic_mining',
-            'Forschung vormerken', $planetId, 'mining_efficiency',
-            'Status', 'Tick Forward (advance time)', '+15min', 'Vormerkung entfernen', '1', 'Status', 'Quit',
+            'Forschung vormerken', $planetId, 'Grundlagen-Bergbau',
+            'Forschung vormerken', $planetId, 'Fördertechnik',
+            'Status', 'Zeit vorspulen', '+15 min', 'Vormerkung entfernen', '1', 'Status', 'Beenden',
         ]);
 
         self::assertStringNotContainsString('[ERROR]', $output);
-        self::assertStringNotContainsString('Log-write failed', $output);
+        self::assertStringNotContainsString('Log konnte nicht geschrieben werden', $output);
         self::assertStringContainsString('Keine Forschung vorgemerkt.', $output);
-        self::assertStringContainsString('Forschung gestartet: basic_mining', $output);
-        self::assertStringContainsString('Forschung vorgemerkt: mining_efficiency', $output);
-        self::assertStringContainsString('1. mining_efficiency L1 ', $output);
+        self::assertStringContainsString('Forschung gestartet: Grundlagen-Bergbau', $output);
+        self::assertStringContainsString('Forschung vorgemerkt: Fördertechnik', $output);
+        self::assertStringContainsString('1. Fördertechnik Stufe 1 ', $output);
         // Nach dem Tick ist Eisen da, Kohle fehlt.
-        self::assertMatchesRegularExpression('/Tick advanced.*mining_efficiency L1 wartet: [^>]*Kohle/u', $output);
-        self::assertStringContainsString('Vormerkung entfernt: mining_efficiency', $output);
+        self::assertMatchesRegularExpression('/Vorgespult.*Fördertechnik Stufe 1 wartet: [^>]*Kohle/u', $output);
+        self::assertStringContainsString('Vormerkung entfernt: Fördertechnik', $output);
         self::assertSame(0, (int) $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM research_queue'));
     }
 
@@ -429,7 +429,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
             $fleet = self::getContainer()->get(CommandBusInterface::class)
                 ->dispatch(new CreateFleetCommand($player->getId(), [$ship->getId()]));
 
-            $output = $this->play(new DemoActionLogger($this->tmpDir), ['Move Fleet', (string) $fleet->getId(), (string) $target->getId(), $answer, 'Quit']);
+            $output = $this->play(new DemoActionLogger($this->tmpDir), ['Flug starten', (string) $fleet->getId(), (string) $target->getId(), $answer, 'Beenden']);
 
             self::assertStringNotContainsString('[ERROR]', $output);
             $tanks[] = $this->fresh($ship)->getTankTicks();
@@ -447,10 +447,10 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $home->ensureResource(ResourceType::IRON_BAR)->setAmount(80);
         $this->em->flush();
 
-        $output = $this->play(new DemoActionLogger($this->tmpDir), ['Build Ship', 'transport_small', 'Quit']);
+        $output = $this->play(new DemoActionLogger($this->tmpDir), ['Schiff bauen', 'Kleiner Transporter', 'Beenden']);
 
-        self::assertStringContainsString('transport_small (80 iron_bar, 15 pop, 30min, cargo 200 m³)', $output);
-        self::assertStringContainsString('Building Ship', $output);
+        self::assertStringContainsString('Kleiner Transporter (80 Eisenbarren, 15 Bevölkerung, 30 min, Fracht 200 m³)', $output);
+        self::assertStringContainsString('Bau gestartet: Kleiner Transporter', $output);
         self::assertStringNotContainsString('[ERROR]', $output);
         self::assertSame(0, $this->fresh($home)->getResourceAmount(ResourceType::IRON_BAR));
     }
@@ -472,23 +472,23 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         [$shipId, $targetId] = [(string) $ship->getId(), (string) $target->getId()];
 
         $output = $this->play(new DemoActionLogger($this->tmpDir), [
-            'Galaxy Overview', 'Abort Colony Flight', 'Colonize Planet', $shipId, $targetId, 'Status', 'Quit',
+            'Galaxie', 'Kolonieflug abbrechen', 'Planet kolonisieren', $shipId, $targetId, 'Status', 'Beenden',
         ]);
         $fleetId = (string) $this->em->getRepository(Fleet::class)->findOneBy([])->getId();
         $output .= $this->play(new DemoActionLogger($this->tmpDir), [
-            'Abort Colony Flight', $fleetId, 'Status', 'Tick Forward (advance time)', '+15min', 'Status', 'Quit',
+            'Kolonieflug abbrechen', $fleetId, 'Status', 'Zeit vorspulen', '+15 min', 'Status', 'Beenden',
         ]);
 
-        self::assertStringContainsString('— home', $output);
-        self::assertStringContainsString('No colony ship on its way', $output);
-        self::assertStringContainsString('flight 0 h 05 min, 1 tick,', $output);
-        self::assertStringContainsString('no flight [not possible: Flüge in andere Systeme', $output);
-        self::assertStringContainsString('will found a colony on ' . $targetId, $output);
-        self::assertStringContainsString('[colony supplies water=', $output);
-        self::assertStringContainsString('Colony ship returns with its load', $output);
-        self::assertStringContainsString('colony ship returning to ' . $home->getId(), $output);
+        self::assertStringContainsString('— Heimat', $output);
+        self::assertStringContainsString('Kein Kolonieschiff ist zu einem Planeten unterwegs.', $output);
+        self::assertStringContainsString('Flug 0 h 05 min, 1 Tick,', $output);
+        self::assertStringContainsString('kein Flug [nicht möglich: Flüge in andere Systeme', $output);
+        self::assertStringContainsString('gründet eine Kolonie auf ' . $targetId, $output);
+        self::assertStringContainsString('[Siedlervorräte Wasser=', $output);
+        self::assertStringContainsString('Das Kolonieschiff kehrt mit seiner Ladung zurück', $output);
+        self::assertStringContainsString('Kolonieschiff kehrt nach ' . $home->getId(), $output);
         self::assertStringNotContainsString('[ERROR]', $output);
-        self::assertStringNotContainsString('Log-write failed', $output);
+        self::assertStringNotContainsString('Log konnte nicht geschrieben werden', $output);
         $this->em->clear();
         $ship = $this->em->find(Ship::class, $ship->getId());
         self::assertSame((string) $home->getId(), (string) $ship->getPlanet()?->getId());
@@ -507,10 +507,10 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $this->em->persist($planet);
         $this->em->flush();
 
-        $output = $this->play(new DemoActionLogger($this->tmpDir), ['Status', 'Quit']);
+        $output = $this->play(new DemoActionLogger($this->tmpDir), ['Status', 'Beenden']);
 
-        self::assertStringContainsString('water_reclaimer L1 (ready) [Ertrag 25 %]', $output);
-        self::assertStringContainsString('hub L1 (ready),', $output);
+        self::assertStringContainsString('Wasseraufbereitung Stufe 1 (fertig) [Ertrag 25 %]', $output);
+        self::assertStringContainsString('Hub Stufe 1 (fertig),', $output);
         self::assertStringContainsString('WARNUNG Sauerstoff: Vorrat und Produktion reichen noch 0 Ticks.', $output);
     }
 

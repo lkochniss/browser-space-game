@@ -42,7 +42,7 @@ Pro Player optional `PlayerBackground` aus 5 Werten (40k-Imperial-Flavor):
 - `FRONTIER_BORN` — +5% Sonden-Range/Discovery, -2% Trade-Income
 
 Default `NULL` = noch nicht gewählt (alle Multi ×1.0). Wahl via
-`SetPlayerBackgroundCommand` (Demo-CLI Action "Set Background") ist **PERMANENT**
+`SetPlayerBackgroundCommand` (Demo-CLI Action "Herkunft wählen") ist **PERMANENT**
 — `Player::setBackground()` wirft `BackgroundAlreadySetException` bei Re-Spec.
 
 Foundation-only: Multiplier-Hooks (Mining/Rep/RP/Pop/Ship/Probe/Trade) folgen

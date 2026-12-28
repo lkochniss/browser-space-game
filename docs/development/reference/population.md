@@ -135,7 +135,7 @@ wo Einwohner ihn atmen, Sauerstoff (T-338) getrennt, höchstens ein Eintrag je G
 - Bedarf und Ertrag kommen aus denselben Methoden wie im Tick
   (`PopulationConsumptionConfig::getDemandPerTick`, `RenewableProductionConfig::getOutputPerTick`).
 
-Anzeige: Konsolen-`Status` (je Planet), nach `Tick Forward` und auf der Web-Startseite
+Anzeige: Konsolen-`Status` (je Planet), nach `Zeit vorspulen` und auf der Web-Startseite
 (`[data-supply-warning="water|food|oxygen"][data-warning-kind="stock|cap"]`). Ein neuer Start warnt sofort,
 dass Versorger fehlen (HUB-Grenze). Die Warnung zum Vorrat kommt, sobald er bei der gewachsenen Bevölkerung keine 96 Ticks mehr reicht (T-305).
 

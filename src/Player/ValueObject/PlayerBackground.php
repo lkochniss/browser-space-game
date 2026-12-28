@@ -44,11 +44,11 @@ enum PlayerBackground: string
     public function getDescription(): string
     {
         return match ($this) {
-            self::IMPERIAL_NOBILITY => '+5% Reputation-Speed, -2% Mining-Output',
-            self::COMMON_BORN => '+5% Mining-Output, -2% Reputation-Speed',
-            self::TECH_ADEPT => '+5% Forschungs-Output, -2% Pop-Wachstum',
-            self::VETERAN_PILOT => '+5% Schiff-Speed/Combat-Crit, -2% Pop-Wachstum',
-            self::FRONTIER_BORN => '+5% Sonden-Range/Discovery-Speed, -2% Trade-Income',
+            self::IMPERIAL_NOBILITY => '+5 % Ruf-Zuwachs, -2 % Förderung',
+            self::COMMON_BORN => '+5 % Förderung, -2 % Ruf-Zuwachs',
+            self::TECH_ADEPT => '+5 % Forschungsleistung, -2 % Bevölkerungswachstum',
+            self::VETERAN_PILOT => '+5 % Schiffstempo und kritische Treffer, -2 % Bevölkerungswachstum',
+            self::FRONTIER_BORN => '+5 % Sondenreichweite und Entdeckungstempo, -2 % Handelsertrag',
         };
     }
 }

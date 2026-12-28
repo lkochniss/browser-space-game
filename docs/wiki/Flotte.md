@@ -47,7 +47,7 @@ Du kannst den Rand eines Systems auch als Ziel wählen. Dort wartet die Flotte, 
 
 - Am Rand wird nichts verbraucht, aber auch nicht getankt.
 - Ein Flug dorthin startet nur, wenn die Vorräte auch wieder bis zu einem eigenen Planeten reichen.
-- Zurück kommst du immer, auch mit leerem Tank: mit *Zum nächsten eigenen Planeten* im Web oder *Abort Flight* in der Konsole.
+- Zurück kommst du immer, auch mit leerem Tank: mit *Zum nächsten eigenen Planeten* im Web oder *Flug abbrechen* in der Konsole.
 - Auflösen kannst du die Flotte dort nicht, nur auf einem deiner Planeten.
 - Ohne [[Hyperraum Antrieb]] erreichst du nur den Rand deines eigenen Systems.
 
@@ -66,7 +66,7 @@ allein weiter, du musst sie nicht von Hand weiterschicken. Das gilt auch für [[
 - **Verlierst du einen Stopp**, fliegt die Flotte zum nächsten eigenen Planeten und bleibt dort.
 - **Keine machbare Route:** Der Befehl wird abgelehnt, nichts ändert sich.
 - **Kolonieschiffe:** Fehlt an einem Stopp schon beim Start Vorrat, den die Begleiter nicht ersetzen können, wird der Flug abgelehnt; die Meldung nennt Planet und fehlende Rohstoffe. Gibt es eine andere Route mit genug Vorrat, wird die genommen. Später entstehender Vorrat zählt nicht.
-- **Abbruch** über *Flug abbrechen* im Web oder *Abort Flight* in der Konsole: Wartet die Flotte, endet der Flug sofort am Stopp. Ist sie unterwegs, endet er am
+- **Abbruch** über *Flug abbrechen* im Web wie in der Konsole: Wartet die Flotte, endet der Flug sofort am Stopp. Ist sie unterwegs, endet er am
   nächsten eigenen Planeten, am Start oder am Ziel der laufenden Etappe, je nachdem, was näher ist. Der Rückweg dauert so lange wie der
   bisherige Flug. Eine [[Handel]]-Route mit dieser Flotte pausiert danach. Setzt du die Route fort, fliegt die Flotte zum Ziel der laufenden Etappe, sobald sie liegt und der Vorrat reicht.
   Auch ein Flug zu oder von einem Rand lässt sich abbrechen, die Flotte kehrt dann zum Start um. Nur wer von einem fremden oder freien Planeten zum Rand fliegt, kann erst dort umkehren.

@@ -85,10 +85,10 @@ final class RouteConsoleTest extends IntegrationTestCase
 
     public function test_stops_duration_and_consumption_are_shown_and_declining_changes_nothing(): void
     {
-        $output = $this->play(['Move Fleet', (string) $this->fleet->getId(), (string) $this->target->getId(), '', 'no', 'Quit']);
+        $output = $this->play(['Flug starten', (string) $this->fleet->getId(), (string) $this->target->getId(), '', 'no', 'Beenden']);
 
-        self::assertStringContainsString('Flight: 11 h 20 min, 48 ticks, uses 342 water, food and oxygen each per ship.', $output);
-        self::assertStringContainsString(sprintf('Stopovers (2): %s, %s', $this->a->getId(), $this->b->getId()), $output);
+        self::assertStringContainsString('Flug: 11 h 20 min, 48 Ticks, Verbrauch je Schiff je 342 Wasser, Nahrung und Sauerstoff.', $output);
+        self::assertStringContainsString(sprintf('Zwischenstopps (2): %s, %s', $this->a->getId(), $this->b->getId()), $output);
         self::assertStringNotContainsString('[ERROR]', $output);
         self::assertTrue($this->fleet->isDocked());
         self::assertNull($this->fleet->getRouteDestination());
@@ -97,25 +97,25 @@ final class RouteConsoleTest extends IntegrationTestCase
 
     public function test_status_shows_the_current_leg_and_then_why_the_fleet_waits(): void
     {
-        $output = $this->play(['Move Fleet', (string) $this->fleet->getId(), (string) $this->target->getId(), '', '', 'Status', 'Quit']);
+        $output = $this->play(['Flug starten', (string) $this->fleet->getId(), (string) $this->target->getId(), '', '', 'Status', 'Beenden']);
 
         self::assertStringNotContainsString('[ERROR]', $output);
-        self::assertStringContainsString('first stopover reached', $output);
+        self::assertStringContainsString('erster Zwischenstopp erreicht', $output);
         self::assertStringContainsString(
-            sprintf('leg 1/3 to %s, destination %s', $this->a->getId(), $this->target->getId()),
+            sprintf('Etappe 1/3 bis %s, Ziel %s', $this->a->getId(), $this->target->getId()),
             $output,
         );
 
         $this->arriveLeg();
-        self::assertStringContainsString(sprintf('leg 2/3 to %s', $this->b->getId()), $this->play(['Status', 'Quit']));
+        self::assertStringContainsString(sprintf('Etappe 2/3 bis %s', $this->b->getId()), $this->play(['Status', 'Beenden']));
 
         $this->arriveLeg();
-        $output = $this->play(['Status', 'Quit']);
+        $output = $this->play(['Status', 'Beenden']);
         self::assertStringContainsString(
-            sprintf('waiting at %s on the way to %s: ', $this->b->getId(), $this->target->getId()),
+            sprintf('wartet auf %s, Ziel %s: ', $this->b->getId(), $this->target->getId()),
             $output,
         );
-        self::assertMatchesRegularExpression('/waiting at \S+ on the way to \S+: .*Wasser/', $output);
+        self::assertMatchesRegularExpression('/wartet auf \S+, Ziel \S+: .*Wasser/', $output);
     }
 
     /** T-332 */
@@ -128,13 +128,13 @@ final class RouteConsoleTest extends IntegrationTestCase
         }
         $this->em->flush();
 
-        $output = $this->play(['Move Fleet', (string) $this->fleet->getId(), (string) $this->b->getId(), 'surplus', '', '', 'Status', 'Quit']);
+        $output = $this->play(['Flug starten', (string) $this->fleet->getId(), (string) $this->b->getId(), 'Größter Überschuss', '', '', 'Status', 'Beenden']);
 
         self::assertStringNotContainsString('[ERROR]', $output);
         self::assertStringContainsString('Route: Schnellste, Wenigste Stopps', $output);
         self::assertStringContainsString('Route: Größter Überschuss', $output);
-        self::assertMatchesRegularExpression(sprintf('/%s \([^)]+\) refuels the fleet: \d+ water, \d+ food, \d+ oxygen\./', $rich->getId()), $output);
-        self::assertStringContainsString(sprintf('leg 1/2 to %s', $rich->getId()), $output);
+        self::assertMatchesRegularExpression(sprintf('/%s \([^)]+\) tankt die Flotte: \d+ Wasser, \d+ Nahrung, \d+ Sauerstoff\./', $rich->getId()), $output);
+        self::assertStringContainsString(sprintf('Etappe 1/2 bis %s', $rich->getId()), $output);
         self::assertSame([], $this->fleet->getRouteStops());
     }
 
@@ -152,14 +152,14 @@ final class RouteConsoleTest extends IntegrationTestCase
             $this->target->getId(),
             stops: [$rich->getId(), $this->a->getId(), $this->b->getId()],
         ));
-        self::assertStringNotContainsString('the chosen route was no longer possible', $this->play(['Status', 'Quit']));
+        self::assertStringNotContainsString('die gewählte Route ging nicht mehr', $this->play(['Status', 'Beenden']));
         $this->player->getPlanets()->removeElement($this->a);
         $this->a->setPlayer(null);
         $this->em->flush();
 
         $this->arriveLeg();
 
-        self::assertStringContainsString('the chosen route was no longer possible, the fleet took another way', $this->play(['Status', 'Quit']));
+        self::assertStringContainsString('die gewählte Route ging nicht mehr, die Flotte nahm einen anderen Weg', $this->play(['Status', 'Beenden']));
     }
 
     /** T-332 */
@@ -182,7 +182,7 @@ final class RouteConsoleTest extends IntegrationTestCase
         $this->em->persist($colonyShip);
         $this->em->flush();
 
-        $output = $this->play(['Colonize Planet', (string) $colonyShip->getId(), 'none', (string) $free->getId(), 'surplus', 'Quit']);
+        $output = $this->play(['Planet kolonisieren', (string) $colonyShip->getId(), 'keine', (string) $free->getId(), 'Größter Überschuss', 'Beenden']);
 
         self::assertStringNotContainsString('[ERROR]', $output);
         self::assertStringContainsString('Route: Schnellste, Wenigste Stopps', $output);
@@ -200,10 +200,10 @@ final class RouteConsoleTest extends IntegrationTestCase
         );
         $this->clock->advanceSeconds(1350);
 
-        $output = $this->play(['Abort Flight', (string) $this->fleet->getId(), 'Quit']);
+        $output = $this->play(['Flug abbrechen', (string) $this->fleet->getId(), 'Beenden']);
 
         self::assertStringNotContainsString('[ERROR]', $output);
-        self::assertStringContainsString(sprintf('Flight aborted — fleet reaches %s', $this->home->getId()), $output);
+        self::assertStringContainsString(sprintf('Flug abgebrochen — die Flotte erreicht %s', $this->home->getId()), $output);
         self::assertNull($this->fleet->getRouteDestination());
         self::assertSame($this->home, $this->fleet->getTargetPlanet());
     }
@@ -214,19 +214,19 @@ final class RouteConsoleTest extends IntegrationTestCase
         $system = $this->a->getSolarSystem();
         $fleetId = (string) $this->fleet->getId();
 
-        $output = $this->play(['Move Fleet', $fleetId, (string) $system->getId(), '', 'Status', 'Quit']);
+        $output = $this->play(['Flug starten', $fleetId, (string) $system->getId(), '', 'Status', 'Beenden']);
 
         self::assertStringNotContainsString('[ERROR]', $output);
-        self::assertStringContainsString(sprintf('to the rim of %s: 0 h 33 min, 17 water', $this->home->getSolarSystem()->getName()), $output);
-        self::assertStringContainsString(sprintf('jump to the rim of %s: 2 h 40 min, 80 water', $system->getName()), $output);
-        self::assertStringContainsString(sprintf('to the rim of %s', $system->getName()), $output);
+        self::assertStringContainsString(sprintf('Zum Rand von %s: 0 h 33 min, je 17 Wasser', $this->home->getSolarSystem()->getName()), $output);
+        self::assertStringContainsString(sprintf('Sprung zum Rand von %s: 2 h 40 min, je 80 Wasser', $system->getName()), $output);
+        self::assertStringContainsString(sprintf('zum Rand von %s', $system->getName()), $output);
 
         $this->arriveLeg();
-        $output = $this->play(['Status', 'Disband Fleet', $fleetId, 'Abort Flight', $fleetId, 'Quit']);
+        $output = $this->play(['Status', 'Flotte auflösen', $fleetId, 'Flug abbrechen', $fleetId, 'Beenden']);
 
-        self::assertStringContainsString(sprintf('at the rim of %s', $system->getName()), $output);
+        self::assertStringContainsString(sprintf('am Rand von %s', $system->getName()), $output);
         self::assertStringContainsString('liegt am Rand eines Systems. Auflösen geht nur auf einem deiner Planeten.', $output);
-        self::assertStringContainsString(sprintf('fleet reaches %s', $this->a->getId()), $output);
+        self::assertStringContainsString(sprintf('die Flotte erreicht %s', $this->a->getId()), $output);
         // Die abgelehnte Auflösung hat den EntityManager geleert.
         $this->fleet = $this->em->find(Fleet::class, $this->fleet->getId());
         $this->arriveLeg();
@@ -244,14 +244,14 @@ final class RouteConsoleTest extends IntegrationTestCase
         $this->em->persist($colonyShip);
         $this->em->flush();
 
-        $output = $this->play(['Colonize Planet', (string) $colonyShip->getId(), 'none', (string) $free->getId(), 'Quit']);
+        $output = $this->play(['Planet kolonisieren', (string) $colonyShip->getId(), 'keine', (string) $free->getId(), 'Beenden']);
 
         self::assertStringNotContainsString('[ERROR]', $output);
         self::assertMatchesRegularExpression(
-            sprintf('/%s \([^)]*\) — flight 6 h 28 min, 26 ticks, [^\[]*? via %s/', $free->getId(), $this->a->getId()),
+            sprintf('/%s \([^)]*\) — Flug 6 h 28 min, 26 Ticks, [^\[]*? über %s/', $free->getId(), $this->a->getId()),
             $output,
         );
-        self::assertStringContainsString('first stopover reached', $output);
+        self::assertStringContainsString('erster Zwischenstopp erreicht', $output);
     }
 
     public function test_a_colony_target_behind_a_dry_stop_is_marked_and_refused_with_the_same_reason(): void
@@ -266,11 +266,11 @@ final class RouteConsoleTest extends IntegrationTestCase
         $this->em->persist($colonyShip);
         $this->em->flush();
 
-        $output = $this->play(['Colonize Planet', (string) $colonyShip->getId(), 'none', (string) $free->getId(), 'Quit']);
+        $output = $this->play(['Planet kolonisieren', (string) $colonyShip->getId(), 'keine', (string) $free->getId(), 'Beenden']);
 
         $reason = 'Auf dem Zwischenstopp [^\]]*? kann das Schiff nicht genug tanken\. Es fehlt: 78 Sauerstoff';
         self::assertMatchesRegularExpression(
-            sprintf('/%s \([^)]*\) — [^\[]*\[not possible: %s/', $free->getId(), $reason),
+            sprintf('/%s \([^)]*\) — [^\[]*\[nicht möglich: %s/', $free->getId(), $reason),
             $output,
         );
         self::assertMatchesRegularExpression(sprintf('/\[ERROR\] Fehler: %s/', $reason), $output);
@@ -299,10 +299,10 @@ final class RouteConsoleTest extends IntegrationTestCase
         }
         $this->em->flush();
 
-        $output = $this->play(['Colonize Planet', (string) $colonyShip->getId(), (string) $escort->getId(), (string) $free->getId(), 'Status', 'Quit']);
+        $output = $this->play(['Planet kolonisieren', (string) $colonyShip->getId(), (string) $escort->getId(), (string) $free->getId(), 'Status', 'Beenden']);
 
         self::assertStringNotContainsString('[ERROR]', $output);
-        self::assertStringContainsString('from the cargo of the transports: 144 oxygen', $output);
+        self::assertStringContainsString('aus der Fracht der Transporter: 144 Sauerstoff', $output);
         [$colonyShip, $escort] = [$this->fresh($colonyShip), $this->fresh($escort)];
         self::assertSame($colonyShip->getFleet(), $escort->getFleet());
         self::assertNotNull($escort->getFleet());
@@ -322,10 +322,10 @@ final class RouteConsoleTest extends IntegrationTestCase
         $this->em->persist($colonyShip);
         $this->em->flush();
 
-        $output = $this->play(['Colonize Planet', (string) $colonyShip->getId(), 'none', (string) $desert->getId(), 'Quit']);
+        $output = $this->play(['Planet kolonisieren', (string) $colonyShip->getId(), 'keine', (string) $desert->getId(), 'Beenden']);
 
         self::assertMatchesRegularExpression(
-            sprintf('/%s \([^)]*\) — [^\[]*\[not possible: [^\]]*Das Lager ist zu klein: Wassertank fasst höchstens \d+ Wasser/u', $desert->getId()),
+            sprintf('/%s \([^)]*\) — [^\[]*\[nicht möglich: [^\]]*Das Lager ist zu klein: Wassertank fasst höchstens \d+ Wasser/u', $desert->getId()),
             $output,
         );
         self::assertMatchesRegularExpression('/\[ERROR\] Fehler: .*Wassertank fasst .*Kühllager fasst /u', $output);
@@ -352,14 +352,14 @@ final class RouteConsoleTest extends IntegrationTestCase
         $fleetId = $this->fleet->getId();
         $shipId = $freighter->getId();
 
-        $output = $this->play(['Disband Fleet', (string) $fleetId, 'Quit']);
+        $output = $this->play(['Flotte auflösen', (string) $fleetId, 'Beenden']);
 
         self::assertStringContainsString('liegt auf keinem deiner Planeten. Auflösen geht nur dort', $output);
-        self::assertStringNotContainsString('Fleet disbanded', $output);
+        self::assertStringNotContainsString('Flotte aufgelöst', $output);
         self::assertSame((string) $fleetId, (string) $this->em->find(Ship::class, $shipId)->getFleet()?->getId());
 
         // Die Konsole bietet zum Entladen nur Schiffe auf eigenen Planeten an.
-        $output = $this->play(['Unload Cargo', $atHome, 'Quit']);
+        $output = $this->play(['Fracht entladen', $atHome, 'Beenden']);
 
         self::assertStringContainsString($atHome, $output);
         self::assertStringNotContainsString((string) $shipId, $output);
@@ -376,12 +376,12 @@ final class RouteConsoleTest extends IntegrationTestCase
         $this->em->flush();
         $ship = (string) $freighter->getId();
 
-        $output = $this->play(['Jettison Cargo', $ship, 'iron_ore', '', 'no', 'Quit']);
+        $output = $this->play(['Fracht abwerfen', $ship, 'Eisenerz', '', 'no', 'Beenden']);
 
         self::assertStringContainsString('30 Eisenerz unwiderruflich ins All abwerfen?', $output);
         self::assertSame(30, $this->em->find(Ship::class, new ShipId($ship))->getCargo()->getResource(ResourceType::IRON_ORE));
 
-        $output = $this->play(['Jettison Cargo', $ship, 'iron_ore', '31', 'Jettison Cargo', $ship, 'iron_ore', '12', 'yes', 'Quit']);
+        $output = $this->play(['Fracht abwerfen', $ship, 'Eisenerz', '31', 'Fracht abwerfen', $ship, 'Eisenerz', '12', 'yes', 'Beenden']);
 
         self::assertStringContainsString('Zu wenig Eisenerz an Bord', $output);
         self::assertStringContainsString('12 Eisenerz abgeworfen.', $output);
@@ -404,11 +404,11 @@ final class RouteConsoleTest extends IntegrationTestCase
         $ship = (string) $freighter->getId();
         $colonyId = $colony->getId();
 
-        $output = $this->play(['Unload Cargo', $ship, 'iron_ore', '100', 'Unload Cargo', $ship, 'iron_bar', '20', 'Quit']);
+        $output = $this->play(['Fracht entladen', $ship, 'Eisenerz', '100', 'Fracht entladen', $ship, 'Eisenbarren', '20', 'Beenden']);
 
-        self::assertStringContainsString('iron_ore: 100 on board, 80 would arrive', $output);
-        self::assertStringContainsString('iron_bar: 20 on board, cannot be unloaded', $output);
-        self::assertStringContainsString('Unloaded 100 iron_ore: 80 arrived, 20 lost on entry', $output);
+        self::assertStringContainsString('Eisenerz: 100 an Bord, 80 würden ankommen', $output);
+        self::assertStringContainsString('Eisenbarren: 20 an Bord, nicht entladbar', $output);
+        self::assertStringContainsString('100 Eisenerz entladen: 80 kamen an, 20 gingen beim Eintritt verloren', $output);
         self::assertStringContainsString('Eisenbarren bleibt an Bord: Ohne fertigen Raumhafen', $output);
         self::assertSame(80, $this->em->find(Planet::class, $colonyId)->getResourceAmount(ResourceType::IRON_ORE));
         self::assertSame(20, $this->em->find(Ship::class, new ShipId($ship))->getCargo()->getResource(ResourceType::IRON_BAR));
@@ -425,8 +425,8 @@ final class RouteConsoleTest extends IntegrationTestCase
         $this->em->flush();
         $planet = (string) $colony->getId();
 
-        $output = $this->play(['Upgrade Building', $planet, 'Quit']);
-        self::assertStringContainsString('No buildings to upgrade on this planet.', $output);
+        $output = $this->play(['Gebäude ausbauen', $planet, 'Beenden']);
+        self::assertStringContainsString('Auf diesem Planeten lässt sich nichts ausbauen.', $output);
 
         $colony = $this->em->find(Planet::class, new PlanetId($planet));
         $colony->addBuilding(Building::createNewBuilding(BuildingType::HUB));
@@ -434,9 +434,9 @@ final class RouteConsoleTest extends IntegrationTestCase
         $colony->ensureResource(ResourceType::COAL)->setAmount(1000);
         $this->em->flush();
 
-        $output = $this->play(['Upgrade Building', $planet, '0', 'Quit']);
-        self::assertStringNotContainsString('spaceport L1', $output);
-        self::assertStringContainsString('Upgrade started: hub', $output);
+        $output = $this->play(['Gebäude ausbauen', $planet, '0', 'Beenden']);
+        self::assertStringNotContainsString('Raumhafen Stufe 1', $output);
+        self::assertStringContainsString('Ausbau gestartet: Hub', $output);
     }
 
     /** T-331 */
@@ -455,13 +455,13 @@ final class RouteConsoleTest extends IntegrationTestCase
             $this->a->getBuildingSlotsUsed(),
         ];
 
-        $output = $this->play(['Build Building', (string) $this->a->getId(), 'spaceport', 'Quit']);
+        $output = $this->play(['Gebäude bauen', (string) $this->a->getId(), 'Raumhafen', 'Beenden']);
 
-        self::assertStringContainsString('spaceport (500 iron_ore, 100 coal, 10 pop, 2 slots)', $output);
-        self::assertStringContainsString('Build started: spaceport', $output);
+        self::assertStringContainsString('Raumhafen (500 Eisenerz, 100 Kohle, 10 Bevölkerung, 2 Bauplätze)', $output);
+        self::assertStringContainsString('Bau gestartet: Raumhafen', $output);
         self::assertSame([700, 200, $free - 10, $slots + 2], $state());
 
-        $output = $this->play(['Build Building', (string) $this->a->getId(), 'spaceport', 'Quit']);
+        $output = $this->play(['Gebäude bauen', (string) $this->a->getId(), 'Raumhafen', 'Beenden']);
 
         self::assertStringContainsString('[ERROR]', $output);
         self::assertStringContainsString('Raumhafen gibt es auf jedem Planeten nur einmal.', $output);
@@ -476,7 +476,7 @@ final class RouteConsoleTest extends IntegrationTestCase
         $this->em->flush();
         $slots = $this->home->getBuildingSlotsUsed();
 
-        $output = $this->play(['Build Building', (string) $this->home->getId(), 'spaceport', 'Quit']);
+        $output = $this->play(['Gebäude bauen', (string) $this->home->getId(), 'Raumhafen', 'Beenden']);
 
         self::assertStringContainsString('Dein Heimatplanet hat schon einen Raumhafen', $output);
         self::assertSame([1200, 300, $slots], [

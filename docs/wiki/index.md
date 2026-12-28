@@ -28,6 +28,15 @@ einstellen. Zu jeder Möglichkeit stehen Kosten, Bauzeit und, falls sie gerade n
 Lagergrenze für die Kosten nicht, sagt die Seite, was zu tun ist. Forschung, Zeit vorspulen sowie Schiffe und Flotten
 gehen ebenfalls im Web. Laufende Restzeiten zählen sekündlich herunter; ist die Zeit um, lädt die Seite einmal neu.
 
+## Konsole
+
+Die Konsole ist deutsch und nutzt dieselben Namen wie die Web-Demo. Ihr Menü: Status, Ziele, Galaxie, Log anzeigen, Gebäude bauen,
+Gebäude ausbauen, Bau abbrechen, Gebäude abreißen, Lagergrenzen, Schiff bauen, Sonde bauen, Flotte bilden, Flug starten, Flug
+abbrechen, Flotte auflösen, Fracht laden, Fracht entladen, Fracht abwerfen, Bergung starten, Bergung beenden, Planet kolonisieren,
+Kolonieflug abbrechen, Zeit vorspulen, Forschung, Forschung vormerken, Vormerkung entfernen, Captain ausbilden, Captain zuweisen,
+Captain fördern, Herkunft wählen, Demo zurücksetzen, Beenden. Einträge wählst du mit ihrer Nummer oder ihrem Namen, Fragen beantwortest
+du mit ja oder nein.
+
 ## Einstiege
 
 [[Planet]] · [[Gebäude]] · [[Bevölkerung]] · [[Rohstoff]] · [[Lager]] · [[Erzeugnis]] · [[Raumschiff]] · [[Flotte]] · [[Handel]] · [[Gouverneur]] · [[Industriewelt]] · [[POI]] · [[Erkundung]] · [[Forschung]] · [[Tick]] · [[Spielzeit]]

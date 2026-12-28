@@ -174,7 +174,7 @@ auch dieselbe mehrfach für mehrere Stufen. `QueueResearchCommand(playerId, slug
 - **Start** mit allen Prüfungen und Kosten von `StartResearchCommandService`, genau zur Zeit, zu der die vorige fertig wurde, auch
   mehrere je Tick und beim Vorspulen. Es zählt der Bestand zu dieser Zeit, samt früher fälliger Abriss-Erstattung ([tick.md](tick.md#fällige-aufträge-t-346)). Nie vor der Vormerkung: sonst wäre die Zeit davor geschenkt
 - **Warten:** Kann der erste Eintrag nicht starten, warten alle. Neu versucht wird nach jedem Welt-Tick (`WorldTickService`), nach Vormerken und
-  Entfernen. `ResearchQueueService::list()` nennt den Grund, die Konsole zeigt ihn in Status, Forschung und nach `Tick Forward`
+  Entfernen. `ResearchQueueService::list()` nennt den Grund, die Konsole zeigt ihn in Status, Forschung und nach `Zeit vorspulen`
 - **Keine Sackgasse:** Solange die Schlange wartet, geht der direkte Start weiter. Ein Eintrag, der nie mehr möglich ist
   (Höchststufe inzwischen erreicht), fällt weg
 - Ohne gewähltes Labor zählt das stärkste beim Start, gewählte Labore müssen dann noch stehen
@@ -305,7 +305,7 @@ Player-Planeten (Booster-Labs siehe Multi-Lab Opt-In).
   - Aktuelles Level + ✓ MAX wenn ausgereizt
   - Aktive Forschung + Restzeit
 - Tick-Forward callt `researchCompletion->runTickForPlayer($player)`; Status
-  zeigt `Research-done: N`
+  zeigt `Forschungen fertig: N`
 - Demo-Goal #6 "Erste Forschung abschließen" (T-082c-Erweiterung)
 
 ## Files

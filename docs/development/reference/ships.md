@@ -289,7 +289,7 @@ Siedlervorräte bleiben unberührt.
 - Web: auf der Seite [Schiffe](demo.md#web-schiffe-und-flotten-t-315) Abschnitt „Fracht abwerfen“, je Rohstoff eine Menge (Vorgabe: alles).
   `GET /ships/{shipId}/jettison` fragt nach (liest nur), erst `POST` mit CSRF-Token wirft ab. Eine Route, die mit Fracht an Bord wartet,
   [verlinkt dorthin](trade.md#wartegründe-t-341)
-- Konsole: `Jettison Cargo`, mit Rückfrage (Vorgabe Nein)
+- Konsole: `Fracht abwerfen`, mit Rückfrage (Vorgabe Nein)
 
 **Entladen auf einem Planeten (T-213):**
 - Nur auf eigenen Planeten (T-335, `UnloadCargoCommandService`): Auf fremden oder freien Planeten bleibt die Fracht an Bord, sie kann

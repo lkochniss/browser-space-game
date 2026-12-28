@@ -225,7 +225,7 @@ siehe [oben](#bauabschluss-ohne-tick-t-313)) und Nachholen vor Spieleraktionen. 
 ## Einstieg: TimeAdvanceService
 
 `TimeAdvanceService::advance(PlayerId, int $seconds): TimeAdvanceResult` ist der
-einzige Einstieg, um die Zeit vorzuspulen. Demo-CLI (Tick Forward) und Web rufen
+einzige Einstieg, um die Zeit vorzuspulen. Demo-CLI (Zeit vorspulen) und Web rufen
 ihn gleich auf, das Web mit [vier festen Sprüngen](demo.md#web-zeit-vorspulen-t-201). Er führt in fester Reihenfolge aus:
 
 1. `WorldTickStore::start()`, falls die Zählung noch nicht läuft

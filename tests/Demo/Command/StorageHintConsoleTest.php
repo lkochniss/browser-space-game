@@ -47,21 +47,21 @@ final class StorageHintConsoleTest extends IntegrationTestCase
     {
         $this->addReady(BuildingType::SHIPYARD);
 
-        $output = $this->play(['Build Ship', 'transport_large', 'Quit']);
+        $output = $this->play(['Schiff bauen', 'Großer Transporter', 'Beenden']);
 
-        self::assertMatchesRegularExpression('/transport_large \([^)]*\) \[über Lagergrenze: iron_bar 333\]/u', $output);
+        self::assertMatchesRegularExpression('/Großer Transporter \([^)]*\) \[über Lagergrenze: Eisenbarren 333\]/u', $output);
         self::assertStringContainsString(
             'Lagerplatz fehlt: Eisenbarren kostet 1000, die Grenze ist 333. Grenze anheben (Lagergrenzen).',
             $output,
         );
         // Unter der Grenze bleibt ein Eintrag ohne Kennzeichen.
-        self::assertMatchesRegularExpression('/generic \([^)]*\) \[colony_ship/u', $output);
+        self::assertMatchesRegularExpression('/Standardschiff \([^)]*\) \[\d+\] Kolonieschiff/u', $output);
     }
 
     /** T-271 */
     public function test_the_status_shows_the_percentage_only_when_workers_are_missing(): void
     {
-        self::assertStringNotContainsString('WORKERS LOW', $this->play(['Status', 'Quit']));
+        self::assertStringNotContainsString('ARBEITERMANGEL', $this->play(['Status', 'Beenden']));
 
         // Bedarf: 20 neue Minen zu 5, die geschenkten Startgebäude zählen nicht. Da sind die 50 vom Start.
         for ($i = 0; $i < 20; ++$i) {
@@ -69,8 +69,8 @@ final class StorageHintConsoleTest extends IntegrationTestCase
         }
 
         self::assertStringContainsString(
-            '[WORKERS LOW: 50 of 100, mining and refining at 50%]',
-            $this->play(['Status', 'Quit']),
+            '[ARBEITERMANGEL: 50 von 100 Arbeitern, Förderung und Verarbeitung bei 50%]',
+            $this->play(['Status', 'Beenden']),
         );
     }
 
@@ -78,9 +78,9 @@ final class StorageHintConsoleTest extends IntegrationTestCase
     {
         $this->addReady(BuildingType::SHIPYARD);
 
-        $output = $this->play(['Build Ship', 'generic', 'Quit']);
+        $output = $this->play(['Schiff bauen', 'Standardschiff', 'Beenden']);
 
-        self::assertStringContainsString('colony_ship (150 iron_bar, 50 pop, 60min', $output);
+        self::assertStringContainsString('Kolonieschiff (150 Eisenbarren, 50 Bevölkerung, 60 min', $output);
     }
 
     /** T-339 */
@@ -88,9 +88,9 @@ final class StorageHintConsoleTest extends IntegrationTestCase
     {
         $this->addReady(BuildingType::SHIPYARD);
 
-        $output = $this->play(['Build Ship', 'generic', 'Quit']);
+        $output = $this->play(['Schiff bauen', 'Standardschiff', 'Beenden']);
 
-        self::assertStringContainsString('transport_large (1000 iron_bar, 200 aluminum_ore, 25 titanium_bar, 100 pop, 120min', $output);
+        self::assertStringContainsString('Großer Transporter (1000 Eisenbarren, 200 Aluminiumerz, 25 Titanbarren, 100 Bevölkerung, 120 min', $output);
     }
 
     /** T-340 */
@@ -99,19 +99,19 @@ final class StorageHintConsoleTest extends IntegrationTestCase
         $this->em->persist(\App\Research\Model\PlayerResearch::generate($this->planet->getPlayer(), 'metallurgy'));
         $this->em->flush();
 
-        $output = $this->play(['Build Building', 'industrial_complex', 'Quit']);
+        $output = $this->play(['Gebäude bauen', 'Industriekomplex', 'Beenden']);
 
         $reason = 'Der Industriekomplex geht nur auf einer Kolonie, nicht auf deinem Heimatplaneten.';
-        self::assertStringContainsString('🔒 industrial_complex (500 iron_bar, 200 silicon, 30 pop) — ' . $reason, $output);
+        self::assertStringContainsString('🔒 Industriekomplex (500 Eisenbarren, 200 Silizium, 30 Bevölkerung) — ' . $reason, $output);
         self::assertStringContainsString('Fehler: ' . $reason, $output);
     }
 
     /** T-339 */
     public function test_the_building_menu_shows_the_shield_module_price_of_the_planetary_shield(): void
     {
-        $output = $this->play(['Build Building', 'iron_mine', 'Quit']);
+        $output = $this->play(['Gebäude bauen', 'Eisenmine', 'Beenden']);
 
-        self::assertMatchesRegularExpression('/planetary_shield \(800 steel, 100 chip, 50 composite, 20 shield_module, 40 pop[,)]/u', $output);
+        self::assertMatchesRegularExpression('/Planetenschild \(800 Stahl, 100 Chip, 50 Verbundstoff, 20 Schildmodul, 40 Bevölkerung[,)]/u', $output);
     }
 
     public function test_the_building_and_upgrade_menus_mark_and_name_the_depot_when_the_kind_is_too_small(): void
@@ -125,17 +125,17 @@ final class StorageHintConsoleTest extends IntegrationTestCase
         self::assertNotNull($hq);
         (new ReflectionProperty(Building::class, 'level'))->setValue($hq, 8);
         $this->em->flush();
-        $label = sprintf('hq L8 (id=%s)', $hq->getId());
+        $label = sprintf('Hauptquartier Stufe 8 (id=%s)', $hq->getId());
         $this->planet->setStorageLimitPercent(ResourceType::IRON_ORE, 0);
         $this->em->flush();
 
-        $output = $this->play(['Build Building', 'iron_mine', 'Quit']);
-        self::assertMatchesRegularExpression('/iron_mine \([^)]*\) \[über Lagergrenze: iron_ore 0\]/u', $output);
+        $output = $this->play(['Gebäude bauen', 'Eisenmine', 'Beenden']);
+        self::assertMatchesRegularExpression('/Eisenmine \([^)]*\) \[über Lagergrenze: Eisenerz 0\]/u', $output);
 
         // Gekennzeichnete Einträge wählt man über die Nummer.
         $index = (string) array_search($this->fresh($hq), $this->planet->getBuildings()->toArray(), true);
-        $output = $this->play(['Upgrade Building', $index, 'Quit']);
-        self::assertStringContainsString($label . ' [über Lagergrenze: iron_ore 0', $output);
+        $output = $this->play(['Gebäude ausbauen', $index, 'Beenden']);
+        self::assertStringContainsString($label . ' [über Lagergrenze: Eisenerz 0', $output);
         self::assertMatchesRegularExpression(
             '/Lagerplatz fehlt: Eisenerz kostet \d+, die Grenze ist 0\. Depot der Art Schüttgutlager ausbauen\./u',
             $output,
@@ -150,9 +150,9 @@ final class StorageHintConsoleTest extends IntegrationTestCase
         $this->planet->getResource(ResourceType::IRON_BAR)?->setAmount(0);
         $this->em->flush();
 
-        $output = $this->play(['Build Probe', 'system', 'Quit']);
+        $output = $this->play(['Sonde bauen', 'Systemsonde', 'Beenden']);
 
-        self::assertMatchesRegularExpression('/system \([^)]*\) \[über Lagergrenze: iron_bar 13\]/u', $output);
+        self::assertMatchesRegularExpression('/Systemsonde \([^)]*\) \[über Lagergrenze: Eisenbarren 13\]/u', $output);
         self::assertStringContainsString(
             'Lagerplatz fehlt: Eisenbarren kostet 30, die Grenze ist 13. Grenze anheben (Lagergrenzen).',
             $output,
@@ -167,9 +167,9 @@ final class StorageHintConsoleTest extends IntegrationTestCase
         $this->planet->getResource(ResourceType::IRON_ORE)->setAmount(0);
         $this->em->flush();
 
-        $output = $this->play(['Forschung', (string) $this->planet->getId(), 'basic_mining', 'Quit']);
+        $output = $this->play(['Forschung', (string) $this->planet->getId(), 'Grundlagen-Bergbau', 'Beenden']);
 
-        self::assertMatchesRegularExpression('/basic_mining L1 \([^)]*\) \[über Lagergrenze: iron_ore 0\]/u', $output);
+        self::assertMatchesRegularExpression('/Grundlagen-Bergbau Stufe 1 \([^)]*\) \[über Lagergrenze: Eisenerz 0\]/u', $output);
         self::assertStringContainsString(
             'Lagerplatz fehlt: Eisenerz kostet 100, die Grenze ist 0. Grenze anheben (Lagergrenzen).',
             $output,
@@ -182,7 +182,7 @@ final class StorageHintConsoleTest extends IntegrationTestCase
         $this->planet->getResource(ResourceType::IRON_BAR)?->setAmount(0);
         $this->em->flush();
 
-        $output = $this->play(['Build Probe', 'system', 'Quit']);
+        $output = $this->play(['Sonde bauen', 'Systemsonde', 'Beenden']);
 
         self::assertStringContainsString('Zu wenig Eisenbarren', $output);
         self::assertStringNotContainsString('über Lagergrenze', $output);

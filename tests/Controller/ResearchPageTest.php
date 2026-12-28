@@ -141,7 +141,7 @@ final class ResearchPageTest extends WebTestCase
         $crawler = $this->page();
 
         // 814 s Laufzeit, 100 s vergangen. Die Konsole nennt dieselben Sekunden.
-        self::assertStringContainsString('(in 714s)', $output);
+        self::assertStringContainsString('(in 714 s)', $output);
         $row = $this->row($crawler, 'mining_efficiency');
         self::assertSame('running', $row->attr('data-state'));
         self::assertStringContainsString('Läuft: Stufe 2', $row->filter('[data-running]')->text());
@@ -594,13 +594,9 @@ final class ResearchPageTest extends WebTestCase
     private function assertPlanEqualsConsole(Crawler $row, array $choice, string $slug): void
     {
         $level = $choice['level'];
-        $costs = [];
-        foreach (explode(', ', $choice['costs']) as $part) {
-            [$amount, $resource] = explode(' ', $part);
-            $costs[] = $amount . ' ' . ResourceType::from($resource)->getLabel();
-        }
+        // T-343: Die Konsole nennt die Rohstoffe wie die Seite.
         self::assertSame(
-            sprintf('Stufe %d: %s', $level, implode(', ', $costs)),
+            sprintf('Stufe %d: %s', $level, $choice['costs']),
             $row->filter(sprintf('[data-cost="%d"]', $level))->text(),
             $slug,
         );
@@ -636,20 +632,27 @@ final class ResearchPageTest extends WebTestCase
         }
         $before = $this->snapshot();
         $tester = new CommandTester(new InteractiveDemoCommand(...$args));
-        $tester->setInputs([$menu, (string) $this->home()->getId(), $rejected, 'Quit']);
+        $tester->setInputs([$menu, (string) $this->home()->getId(), $this->nodeName($rejected), 'Beenden']);
         self::assertSame(0, $tester->execute([]));
         $output = (string) preg_replace('/\s+/', ' ', $tester->getDisplay());
         self::assertSame($before, $this->snapshot());
 
-        preg_match_all('/\[(\w+) *\] \1 (?:L(\d+) \(([^)]*), (\d+)min\)|\[MAX \d+\])/', $output, $matches, PREG_SET_ORDER);
         $choices = [];
-        foreach ($matches as $match) {
-            $choices[$match[1]] = isset($match[2])
-                ? ['level' => (int) $match[2], 'costs' => $match[3], 'minutes' => (int) $match[4]]
-                : null;
+        foreach (self::getContainer()->get(ResearchTree::class)->all() as $node) {
+            $pattern = '/\[\d+ *\] ' . preg_quote($node->name, '/') . ' (?:Stufe (\d+) \(([^)]*), (\d+) min\)|\[höchste Stufe \d+\])/u';
+            if (preg_match($pattern, $output, $match) === 1) {
+                $choices[$node->slug] = isset($match[1])
+                    ? ['level' => (int) $match[1], 'costs' => $match[2], 'minutes' => (int) $match[3]]
+                    : null;
+            }
         }
 
         return $choices;
+    }
+
+    private function nodeName(string $slug): string
+    {
+        return self::getContainer()->get(ResearchTree::class)->get($slug)->name;
     }
 
     private function assertRejected(string $url, string $node, string $message): void

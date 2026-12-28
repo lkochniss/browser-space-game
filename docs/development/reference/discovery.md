@@ -45,12 +45,12 @@ Duration: min(90 s × 3^level, 45min × 2^level) (T-062, T-311)
 
 `ClaimStartPlanetCommandService` callt `markDiscovered($player, $homeSystem)`
 nach Galaxy-Generation + flush. Demo-CLI sieht nach Reset nur 1 entdecktes
-System (Heimat); Galaxy-Overview zeigt Counter unbekannter.
+System (Heimat); Galaxie zeigt Counter unbekannter.
 
 ## Demo-Integration
 
-- **Galaxy Overview**: filtert auf entdeckte Systeme + zeigt `<n unbekannte System(e)>`
-- **Tick Forward**: jeder Tick deckt `level` Systeme auf, die Auswahl folgt aus Welt-Seed und Tick-Nummer → Output `Discovered: N`
+- **Galaxie**: filtert auf entdeckte Systeme + zeigt `<n unbekannte System(e)>`
+- **Zeit vorspulen**: jeder Tick deckt `level` Systeme auf, die Auswahl folgt aus Welt-Seed und Tick-Nummer → Output `Systeme entdeckt: N`
 
 ## Files
 
@@ -65,7 +65,7 @@ System (Heimat); Galaxy-Overview zeigt Counter unbekannter.
 - **Building/TELESCOPE**: Source für Discovery-Reveals
 - **Player + SolarSystem**: FKs auf Discovery-Entity
 - **ClaimStartPlanet**: Initial-Hook für Heimat-System
-- **Demo-CLI**: Galaxy-Overview-Filter. Das Menü `Colonize Planet` listet dagegen alle Planeten, ohne Entdeckungsprüfung
+- **Demo-CLI**: Galaxie-Filter. Das Menü `Planet kolonisieren` listet dagegen alle Planeten, ohne Entdeckungsprüfung
 - **Web-Galaxie-Seite** (`/galaxy`, T-316): zeigt nur Systeme und Planeten entdeckter Systeme, auch als Ziel
   der Kolonisation ([Web: Galaxie](demo.md#web-galaxie-t-316))
 

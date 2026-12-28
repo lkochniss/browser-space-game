@@ -73,7 +73,7 @@ Automatisch wird nie etwas verworfen:
 | Tabelle oder Spalte fehlt (außer den oben genannten) | `OutdatedSaveException`, nichts wird geändert |
 | Lesefehler (z. B. "database is locked") | Fehler wird durchgereicht, nichts wird geändert |
 
-Verworfen wird nur mit `--reset` oder der Menü-Aktion `Reset Demo` (`DemoSession::reset()`: Schema-Drop und
+Verworfen wird nur mit `--reset` oder der Menü-Aktion `Demo zurücksetzen` (`DemoSession::reset()`: Schema-Drop und
 Neuaufbau). `--reset` liest den alten Spielstand nicht und funktioniert deshalb auch bei veraltetem Schema.
 Die Meldung nennt die fehlenden Tabellen bzw. Spalten und den `--reset`-Befehl, im Web erscheint sie als
 Fehlerseite. Geprüft wird nur, ob gemappte Tabellen und Spalten vorhanden sind, nicht Typen oder Indizes.
@@ -104,7 +104,7 @@ oder selbst begrenzte, wie in der Konsole) und Spalte „je Tick“ (T-310), Bel
   Zeilen gibt es für vorhandene oder selbst begrenzte Rohstoffe und für alles, was der Tick bewegt.
   Die Spalte passt bei 360 px ohne seitliches Rollen.
 - Deutsche Anzeigenamen: `getLabel()` an `ResourceType`, `BuildingType`, `PlanetType`, `PlanetSize`,
-  `StorageKind`, `ShipType`. Die Konsole zeigt weiter die Enum-Werte.
+  `StorageKind`, `ShipType`. Die Konsole nutzt seit T-343 dieselben Namen.
 - Zeiten: Format und Zeitzone (`Europe/Berlin`, mit Kürzel) stehen in `config/packages/twig.yaml`. Die
   Konsole zeigt Zeiten in der PHP-Zeitzone, im Container also UTC.
 - Restzeiten (Status, Lager, Forschung, Schiffe, Flüge, Galaxie) zählen jede Sekunde herunter. Die Sekunden
@@ -257,7 +257,7 @@ und Kolonieflüge abbrechen. Dieselben Commands wie die Konsole, die Vorschau li
   und es gibt keinen Start-Knopf.
 - CSRF: `POST` mit Feld `_token`, die Vorschau braucht keines. Redirect 303 auf `/galaxy`, Ablehnungen als
   Fehlermeldung, danach verwirft `DiscardChanges` alles Ungespeicherte.
-- Anders als die Konsole: Deren Menü `Colonize Planet` listet alle Planeten ohne Sichtbarkeitsprüfung
+- Anders als die Konsole: Deren Menü `Planet kolonisieren` listet alle Planeten ohne Sichtbarkeitsprüfung
   (siehe [discovery.md](discovery.md#demo-integration)).
 
 ## Web: Handel (T-341)
@@ -333,34 +333,48 @@ Seite `/crew` (`GovernorController`, Template `templates/crew/index.html.twig`) 
   Die Erfolgsmeldung nennt den Verlust
 - Tests: `tests/Controller/BuildingActionTest.php`, `tests/Controller/FleetPageTest.php`, `tests/Demo/Command/RouteConsoleTest.php`
 
+## Sprache und Eingabe (T-343)
+
+Die Konsole ist deutsch und nutzt dieselbe Namensquelle wie das Web: `getLabel()` an den Enums (auch `CrewStatus`, `ProbeType`,
+`StationStatus`, `PropulsionType`), `ResearchNode::$name`, `ObjectLabel` (Schiffstyp, Flugabschnitte), `HomeDistance`, `TimeStep`
+und `RefusalText`. Enum-Werte und Forschungs-Slugs erscheinen nicht.
+
+- Listen mit internen Schlüsseln (Gebäude, Schiffe, Sonden, Rohstoffe, Lagerart, Forschung, Route, Herkunft, Zeitschritt) zeigen
+  Nummern ab 1. Angenommen werden Nummer, Name (`Eisenmine`) oder ganze Zeile (`InteractiveDemoCommand::pick()`).
+- Ja/Nein-Fragen: `ja`/`j` oder `yes`/`y`, alles andere ist Nein.
+- Die Symfony-Blockmarken (`[OK]`, `[NOTE]`, `[ERROR]`, `[WARNING]`) bleiben.
+- `Log anzeigen` nennt je Eintrag Zeit, Uhr, OK oder Fehler und den Menünamen. Parameter und Meldungen stehen nur in der Datei.
+  Das Feld `action` im Log ist der deutsche Menüname, `params` bleiben technisch.
+- Test: `tests/Demo/Command/GermanConsoleTest.php` (ein Fall je Menüpunkt, keiner gibt einen Enum-Wert aus). Neuer Menüpunkt: dort eintragen.
+
 ## Menu-Actions
 
 | Action | Backing-Command/Service |
 |--------|-------------------------|
-| Status | `PlayerStatusService` (Planet, Resources, Belegung je Lagerart, Lagergrenzen der vorhandenen oder eingestellten Rohstoffe, Pop, Arbeitermangel mit Quote und Bedarf ([population.md](population.md#arbeiterquote-t-271)), Buildings, [Versorgungswarnungen](population.md#versorgungswarnung-t-259), diese auch nach `Tick Forward`); Ships, Fleets, POIs liest der Command noch aus den Repositories |
-| **Goals** (T-082c) | `DemoGoalChecker` — 5 Mini-Quests mit ✓/✗ |
-| Galaxy Overview | `SolarSystemRepository` filterd auf entdeckte (T-018), mit Schritten ab der Heimat (T-293) |
-| Cancel Build | `CancelBuildCommand` |
-| Demolish Building | `DemolishBuildingCommand`; fertig beim nächsten Tick nach Ablauf (T-261) |
+| Status | `PlayerStatusService` (Planet, Resources, Belegung je Lagerart, Lagergrenzen der vorhandenen oder eingestellten Rohstoffe, Pop, Arbeitermangel mit Quote und Bedarf ([population.md](population.md#arbeiterquote-t-271)), Buildings, [Versorgungswarnungen](population.md#versorgungswarnung-t-259), diese auch nach `Zeit vorspulen`); Ships, Fleets, POIs liest der Command noch aus den Repositories |
+| **Ziele** (T-082c) | `DemoGoalChecker` — 5 Mini-Quests mit ✓/✗ |
+| Galaxie | `SolarSystemRepository` filterd auf entdeckte (T-018), mit Schritten ab der Heimat (T-293) |
+| Bau abbrechen | `CancelBuildCommand` |
+| Gebäude abreißen | `DemolishBuildingCommand`; fertig beim nächsten Tick nach Ablauf (T-261) |
 | Lagergrenzen | `SetStorageLimitCommand`: Planet, Rohstoff, dann 0 bis 100 % (T-257) |
-| Crew: Train / Assign / Boost | Crew-Commands |
-| Set Background | `SetPlayerBackgroundCommand` |
-| Build Building | `BuildBuildingCommand` mit Cost-Preview im Label; locked Buildings mit 🔒 + Forschungs-Reason (T-170). Beim Depot folgt die Frage nach der Lagerart (T-257) |
-| Upgrade Building | `UpgradeBuildingCommand`, beim Depot mit Frage nach der Lagerart (T-257) |
-| Build Ship | `BuildShipCommand` mit Shipyard-Pre-Check |
-| Build Probe | `BuildProbeCommand` mit Probe-Lab-Pre-Check |
-| Create/Move/Disband Fleet | `Create/Move/DisbandFleetCommand`. Status zeigt je Schiff, auch unterwegs, Inhalt und Größe des Tanks (`tank 62 of 120`). Move fragt, ob der Tank ganz gefüllt werden soll (Vorgabe nein, T-306). Liegt das Ziel außer Reichweite, zeigt Move vor dem Start Stopps, Dauer und Verbrauch (`MoveFleetCommandService::preview()`, samt Anteil aus der Fracht der Transporter, T-328) und fragt, ob der Flug über die Stopps starten soll (T-307). Gibt es mehrere Routen (T-332), fragt Move nach der Route mit Stopps und Mengen je Stopp, Vorgabe die schnellste. Status zeigt die laufende Etappe bzw. den Grund des Wartens. Ziele sind auch die Ränder ("rim of …"), Move listet vor dem Start alle Abschnitte mit Dauer und Verbrauch (T-333) |
-| Abort Flight (T-307) | `AbortFlightCommand`: listet Flotten mit Route sowie am oder auf dem Weg zum oder vom Rand (T-333), Ziel je Eintrag. Ohne solche Flotte Hinweis auf Abort Colony Flight. Ergebnis: Flotte bleibt am Start, oder erreicht den nächsten eigenen Planeten. Siehe [Zwischenstopps](fleets.md#abbruch-t-307) |
-| Load/Unload Cargo | `Load/UnloadCargoCommand` |
-| Jettison Cargo (T-350) | `JettisonCargoCommand`, auch für Schiffe im Flug; zeigt je Rohstoff die Höchstmenge und fragt nach |
-| Start/Stop Salvage | `Start/StopSalvageCommand` (polymorph: Asteroid + Debris) |
-| Colonize Planet | `ColonizePlanetCommand`; die Zielauswahl zeigt je Planet Flugzeit, Verbrauch und Ablehnungsgrund (T-294, T-295). Liegen Transporter am Planeten des Kolonieschiffs, fragt sie vorher nach Begleitern (Mehrfachauswahl, Vorgabe keine; T-328). `Status` zeigt die Antriebe |
-| Abort Colony Flight | `AbortColonyFlightCommand` (T-294) |
-| **Tick Forward** | Choice 15min/1h/4h/1d/custom → `TimeAdvanceService::advance()` (siehe [tick.md](tick.md)): ein Tick je 15 Minuten, höchstens 7 Tage auf einmal. Die Ausgabe nennt `Ticks: N` |
-| **Export Log** (T-082d) | Zeigt Pfad + letzte 20 Action-Log-Einträge auf stdout |
+| Captain ausbilden / zuweisen / fördern | Crew-Commands |
+| Herkunft wählen | `SetPlayerBackgroundCommand` |
+| Gebäude bauen | `BuildBuildingCommand` mit Cost-Preview im Label; locked Buildings mit 🔒 + Forschungs-Reason (T-170). Beim Depot folgt die Frage nach der Lagerart (T-257) |
+| Gebäude ausbauen | `UpgradeBuildingCommand`, beim Depot mit Frage nach der Lagerart (T-257) |
+| Schiff bauen | `BuildShipCommand` mit Shipyard-Pre-Check |
+| Sonde bauen | `BuildProbeCommand` mit Probe-Lab-Pre-Check |
+| Flotte bilden / Flug starten / Flotte auflösen | `Create/Move/DisbandFleetCommand`. Status zeigt je Schiff, auch unterwegs, Inhalt und Größe des Tanks (`Tank 62 von 120`). Move fragt, ob der Tank ganz gefüllt werden soll (Vorgabe nein, T-306). Liegt das Ziel außer Reichweite, zeigt Move vor dem Start Stopps, Dauer und Verbrauch (`MoveFleetCommandService::preview()`, samt Anteil aus der Fracht der Transporter, T-328) und fragt, ob der Flug über die Stopps starten soll (T-307). Gibt es mehrere Routen (T-332), fragt Move nach der Route mit Stopps und Mengen je Stopp, Vorgabe die schnellste. Status zeigt die laufende Etappe bzw. den Grund des Wartens. Ziele sind auch die Ränder ("Rand von …"), Move listet vor dem Start alle Abschnitte mit Dauer und Verbrauch (T-333) |
+| Flug abbrechen (T-307) | `AbortFlightCommand`: listet Flotten mit Route sowie am oder auf dem Weg zum oder vom Rand (T-333), Ziel je Eintrag. Ohne solche Flotte Hinweis auf Kolonieflug abbrechen. Ergebnis: Flotte bleibt am Start, oder erreicht den nächsten eigenen Planeten. Siehe [Zwischenstopps](fleets.md#abbruch-t-307) |
+| Fracht laden / entladen | `Load/UnloadCargoCommand` |
+| Fracht abwerfen (T-350) | `JettisonCargoCommand`, auch für Schiffe im Flug; zeigt je Rohstoff die Höchstmenge und fragt nach |
+| Bergung starten / beenden | `Start/StopSalvageCommand` (polymorph: Asteroid + Debris) |
+| Planet kolonisieren | `ColonizePlanetCommand`; die Zielauswahl zeigt je Planet Flugzeit, Verbrauch und Ablehnungsgrund (T-294, T-295). Liegen Transporter am Planeten des Kolonieschiffs, fragt sie vorher nach Begleitern (Mehrfachauswahl, Vorgabe keine; T-328). `Status` zeigt die Antriebe |
+| Kolonieflug abbrechen | `AbortColonyFlightCommand` (T-294) |
+| **Zeit vorspulen** | Auswahl +15 min / +1 h / +4 h / +1 Tag / Sekunden eingeben → `TimeAdvanceService::advance()` (siehe [tick.md](tick.md)): ein Tick je 15 Minuten, höchstens 7 Tage auf einmal. Die Ausgabe nennt `Ticks: N` |
+| **Log anzeigen** (T-082d) | Zeigt Pfad + letzte 20 Action-Log-Einträge auf stdout |
 | **Forschung** (T-025) | Cost+Duration-Preview je Node; ein laufendes Research mit ETA; bei Abschluss Level++ |
-| Forschung vormerken / Vormerkung entfernen | `QueueResearchCommand`, `RemoveQueuedResearchCommand` ([Warteschlange](research.md#warteschlange-t-303)); Status und `Tick Forward` nennen, worauf der erste Eintrag wartet |
-| Reset Demo | Drop+Recreate Schema + Re-Seed (+ Log-Backup `.bak`) |
+| Forschung vormerken / Vormerkung entfernen | `QueueResearchCommand`, `RemoveQueuedResearchCommand` ([Warteschlange](research.md#warteschlange-t-303)); Status und `Zeit vorspulen` nennen, worauf der erste Eintrag wartet |
+| Demo zurücksetzen | Drop+Recreate Schema + Re-Seed (+ Log-Backup `.bak`) |
 
 ## Fehler in einer Aktion (T-242)
 
@@ -383,15 +397,15 @@ Feld `error` des Action-Logs und in den Logs. Alles andere gilt als unerwartet: 
 
 6 fixe Mini-Quests, stateless on-demand check:
 
-1. HQ auf Level 2 ausbauen
-2. Alle 3 Basic-Mines (Iron + Coal + Copper) auf einem Planeten
-3. Recycling-Plant bauen
-4. 50+ Debris-Items sammeln (Planet+Ship-Cargo)
+1. Hauptquartier auf Stufe 2 ausbauen
+2. Alle 3 Grundminen (Eisen, Kohle, Kupfer) auf einem Planeten
+3. Recycling-Anlage bauen
+4. 50+ Trümmer sammeln (Planeten und Frachträume)
 5. 2. Planet kolonisieren
 6. Erste Forschung abschließen (T-025)
 
 Stateless Re-Compute aus Player-State, kein DB-Schema. Live-Progress in Hint
-("Hub-Level: 1/2", "Debris gesamt: 35/50").
+("Hauptquartier: Stufe 1/2", "Trümmer gesamt: 35/50").
 
 ## Action-Log (T-082d)
 
@@ -401,7 +415,7 @@ Stateless Re-Compute aus Player-State, kein DB-Schema. Live-Progress in Hint
 ```json
 {
   "ts": "2026-06-19T15:25:30.320362+00:00",
-  "action": "BuildBuilding",
+  "action": "Gebäude bauen",
   "params": { "advance_seconds": 900, "fleets_arrived": 0, ... },
   "success": true,
   "error": null,
@@ -414,7 +428,7 @@ Stateless Re-Compute aus Player-State, kein DB-Schema. Live-Progress in Hint
 Cost-/Duration-/Speed-Werten gegen echte Sessions.
 
 `StateSnapshotter` baut den Snapshot aus Player-State + Repos. Read-only-Actions
-(Status/Goals/Galaxy/Export Log) werden **bewusst auch geloggt** — zeigen das
+(Status/Ziele/Galaxie/Log anzeigen) werden **bewusst auch geloggt** — zeigen das
 Decision-Verhalten des Players.
 
 **Reset-Verhalten:** `--reset` benennt vorhandenes Log um nach
@@ -423,14 +437,14 @@ Decision-Verhalten des Players.
 **Kein Auto-Rotate** (T-082d Decision) — Demo bleibt überschaubar groß; bei
 Bedarf manuell wegwerfen.
 
-**Export-Aktion** im Menü: zeigt den Pfad + letzte 20 Einträge kompakt. Vollen
+**Export-Aktion** im Menü: zeigt den Pfad + letzte 20 Einträge kompakt (ohne Parameter und Meldungen). Vollen
 Inhalt bei Bedarf via `cat var/demo-log.jsonl` oder direkt an die KI-Tuning-
 Session geben.
 
 ## Time-Travel
 
 `StoredClock::advanceSeconds(int)` erhöht den gespeicherten Offset, 0 und negative
-Werte werden abgelehnt. Vor jedem Menüpunkt verbucht die Konsole fällige Bauabschlüsse (T-313) und zeigt verfallene Rohstoffe als Warnung. Die Tick-Forward-Action ruft `TimeAdvanceService::advance()` auf, das Clock, Tick-Engine und
+Werte werden abgelehnt. Vor jedem Menüpunkt verbucht die Konsole fällige Bauabschlüsse (T-313) und zeigt verfallene Rohstoffe als Warnung. Die Aktion `Zeit vorspulen` ruft `TimeAdvanceService::advance()` auf, das Clock, Tick-Engine und
 globale Tick-Services in einem Schritt ausführt.
 
 ## Files

@@ -66,7 +66,7 @@ final class RefusalConsoleTest extends IntegrationTestCase
     {
         $captain = $this->captain(CrewStatus::IDLE);
 
-        $output = $this->play(['Crew: Boost', (string) $captain->getId(), 'Quit']);
+        $output = $this->play(['Captain fördern', (string) $captain->getId(), 'Beenden']);
 
         self::assertStringContainsString(
             'Fehler: Zu wenig Eisenbarren: 500 nötig, 100 vorhanden (auf allen deinen Planeten zusammen).',
@@ -82,7 +82,7 @@ final class RefusalConsoleTest extends IntegrationTestCase
         $captain->recordBoost(new DateTimeImmutable(self::NOW . ' -1 hour'));
         $this->em->flush();
 
-        $output = $this->play(['Crew: Boost', (string) $captain->getId(), 'Quit']);
+        $output = $this->play(['Captain fördern', (string) $captain->getId(), 'Beenden']);
 
         self::assertStringContainsString('Fehler: Der Boost für diesen Captain ist noch 82800 Sekunden gesperrt.', $output);
         self::assertStringNotContainsString('Crew ' . $captain->getId(), $output);
@@ -94,7 +94,7 @@ final class RefusalConsoleTest extends IntegrationTestCase
         $this->captain(CrewStatus::IDLE)->assignToShip($ship);
         $second = $this->captain(CrewStatus::IDLE);
 
-        $output = $this->play(['Crew: Assign to Ship', (string) $second->getId(), (string) $ship->getId(), 'Quit']);
+        $output = $this->play(['Captain zuweisen', (string) $second->getId(), (string) $ship->getId(), 'Beenden']);
 
         self::assertStringContainsString(sprintf('Fehler: %s hat schon einen Captain.', ObjectLabel::ship($ship)), $output);
     }
@@ -115,7 +115,7 @@ final class RefusalConsoleTest extends IntegrationTestCase
             }
         };
 
-        $output = $this->play(['Start Salvage', (string) $ship->getId(), (string) $field->getId(), 'iron_ore', 'Quit'], $empty);
+        $output = $this->play(['Bergung starten', (string) $ship->getId(), (string) $field->getId(), 'Eisenerz', 'Beenden'], $empty);
 
         self::assertStringContainsString('Fehler: In diesem Feld gibt es nichts mehr zu bergen: Eisenerz ist aufgebraucht.', $output);
         self::assertStringNotContainsString('not a valid salvage target', $output);
@@ -123,7 +123,7 @@ final class RefusalConsoleTest extends IntegrationTestCase
 
     public function test_building_a_probe_without_a_probe_lab_is_refused_in_german(): void
     {
-        $output = $this->play(['Build Probe', 'Quit']);
+        $output = $this->play(['Sonde bauen', 'Beenden']);
 
         self::assertStringContainsString(' fehlt ein fertiges Sondenlabor.', $output);
         self::assertStringNotContainsString((string) $this->planet->getId() . ' fehlt', $output);
@@ -139,7 +139,7 @@ final class RefusalConsoleTest extends IntegrationTestCase
         $this->planet->getResource(ResourceType::IRON_BAR)->setAmount(3);
         $this->em->flush();
 
-        $output = $this->play(['Build Probe', 'system', 'Quit']);
+        $output = $this->play(['Sonde bauen', 'Systemsonde', 'Beenden']);
 
         self::assertStringContainsString('Fehler: Zu wenig Eisenbarren: 30 nötig, 3 vorhanden.', $output);
         self::assertStringNotContainsString('Insufficient', $output);
@@ -150,10 +150,10 @@ final class RefusalConsoleTest extends IntegrationTestCase
      */
     public static function amountsBelowOne(): iterable
     {
-        yield 'load nothing' => ['Load Cargo', 0];
-        yield 'load a negative amount' => ['Load Cargo', -5];
-        yield 'unload nothing' => ['Unload Cargo', 0];
-        yield 'unload a negative amount' => ['Unload Cargo', -5];
+        yield 'load nothing' => ['Fracht laden', 0];
+        yield 'load a negative amount' => ['Fracht laden', -5];
+        yield 'unload nothing' => ['Fracht entladen', 0];
+        yield 'unload a negative amount' => ['Fracht entladen', -5];
     }
 
     #[DataProvider('amountsBelowOne')]
@@ -164,12 +164,12 @@ final class RefusalConsoleTest extends IntegrationTestCase
         $this->em->flush();
         $stock = $this->planet->getResourceAmount(ResourceType::IRON_ORE);
 
-        $output = $this->play([$action, (string) $ship->getId(), 'iron_ore', (string) $amount, 'Quit']);
+        $output = $this->play([$action, (string) $ship->getId(), 'Eisenerz', (string) $amount, 'Beenden']);
 
         self::assertStringContainsString('Die Menge muss mindestens 1 sein.', $output);
         self::assertStringNotContainsString('[ERROR]', $output);
-        self::assertStringNotContainsString('Loaded ', $output);
-        self::assertStringNotContainsString('Unloaded ', $output);
+        self::assertStringNotContainsString('Eisenerz geladen auf', $output);
+        self::assertStringNotContainsString('Eisenerz entladen', $output);
         $this->em->clear();
         self::assertSame(10, $this->em->find(Ship::class, new ShipId((string) $ship->getId()))->getCargo()->getResource(ResourceType::IRON_ORE));
         self::assertSame($stock, $this->em->find(Planet::class, $this->planet->getId())->getResourceAmount(ResourceType::IRON_ORE));

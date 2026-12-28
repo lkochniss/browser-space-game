@@ -57,10 +57,15 @@ final class ObjectLabel
 
     public static function ship(Ship $ship): string
     {
-        $class = $ship->getShipClass();
-        $type = $class === null ? $ship->getType()->getLabel() : sprintf('%s Mk %d', ucfirst($class->getFamily()), $class->getTier());
+        return sprintf('%s %s', self::shipType($ship), self::short($ship->getId()));
+    }
 
-        return sprintf('%s %s', $type, self::short($ship->getId()));
+    /** T-343: Typ ohne Kennung. */
+    public static function shipType(Ship $ship): string
+    {
+        $class = $ship->getShipClass();
+
+        return $class === null ? $ship->getType()->getLabel() : sprintf('%s Mk %d', ucfirst($class->getFamily()), $class->getTier());
     }
 
     public static function fleet(Fleet $fleet): string

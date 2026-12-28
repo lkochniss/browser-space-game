@@ -17,4 +17,12 @@ enum StationStatus: string
 {
     case ACTIVE = 'active';
     case ABANDONED = 'abandoned';
+
+    public function getLabel(): string
+    {
+        return match ($this) {
+            self::ACTIVE => 'aktiv',
+            self::ABANDONED => 'verlassen',
+        };
+    }
 }

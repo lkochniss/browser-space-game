@@ -50,6 +50,8 @@ use App\Fleet\ValueObject\RouteName;
 use App\GameState\Service\PlayerStatusService;
 use App\GameState\Service\RefusalText;
 use App\GameState\ValueObject\ObjectLabel;
+use App\GameState\ValueObject\HomeDistance;
+use App\Tick\ValueObject\TimeStep;
 use App\GameState\Service\StorageShortfallService;
 use App\GameState\ValueObject\StorageShortfall;
 use App\GameState\ValueObject\PlanetStatus;
@@ -108,6 +110,7 @@ use Throwable;
 use App\Common\Service\DiscardChanges;
 use App\Common\ValueObject\Rounding;
 use DomainException;
+use InvalidArgumentException;
 use App\Research\Exception\ResearchLabMissingException;
 use App\Probe\Exception\MissingProbeLabException;
 use App\Ship\Exception\MissingShipyardException;
@@ -125,10 +128,12 @@ use App\Ship\Exception\MissingShipyardException;
  */
 #[AsCommand(
     name: 'app:demo:run',
-    description: 'T-082 Interactive Demo Sandbox: alle Actions im CLI-Choice-Menü.',
+    description: 'T-082 Demo-Sandbox: alle Aktionen als Auswahlmenü.',
 )]
 class InteractiveDemoCommand extends Command
 {
+    private const INVALID_ANSWER = 'Ungültige Eingabe: "%s".';
+
     /** @var array<string, mixed> Set per action via setLastActionParams; reset before each loop iteration */
     private array $lastActionParams = [];
 
@@ -193,7 +198,7 @@ class InteractiveDemoCommand extends Command
 
     protected function configure(): void
     {
-        $this->addOption('reset', null, InputOption::VALUE_NONE, 'Drop schema + new player');
+        $this->addOption('reset', null, InputOption::VALUE_NONE, 'Spielstand verwerfen und neu beginnen');
     }
 
     /**
@@ -211,7 +216,7 @@ class InteractiveDemoCommand extends Command
             $args[] = '--no-interaction';
         }
 
-        $io->note(sprintf('Auto-switch %s → demo env (Demo nutzt eigene SQLite-DB var/demo.db).', $this->kernelEnv));
+        $io->note(sprintf('Automatischer Wechsel von %s nach demo (die Demo nutzt ihre eigene SQLite-Datei var/demo.db).', $this->kernelEnv));
 
         $process = new Process($args, $this->projectDir, ['APP_ENV' => 'demo']);
         $process->setTimeout(null);
@@ -233,7 +238,7 @@ class InteractiveDemoCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $io->title('Browser Space Game — Interactive Demo Sandbox');
+        $io->title('Browser Space Game — Demo-Sandbox');
 
         // T-168 Auto-Switch: Demo-Command MUSS in demo-Env laufen (eigene SQLite-DB).
         // Falls anders gestartet → in Sub-Prozess mit korrektem Env neu aufrufen
@@ -245,11 +250,11 @@ class InteractiveDemoCommand extends Command
         $reset = (bool) $input->getOption('reset');
         $player = $this->setupSession($io, $reset);
 
-        $io->success(sprintf('Demo started for Player %s (Clock: %s)', $player->getId(), $this->clock->now()->format('Y-m-d H:i:s')));
+        $io->success(sprintf('Demo gestartet für Spieler %s (Uhr: %s)', $player->getId(), $this->clock->now()->format('Y-m-d H:i:s')));
 
         // Main Menue Loop
         while (true) {
-            $action = $io->choice('Action', $this->menuOptions(), 'Status');
+            $action = $this->choose($io, 'Aktion', $this->menuOptions(), 'Status');
             $this->lastActionParams = [];
             $this->attemptedCost = null;
             $error = null;
@@ -264,37 +269,37 @@ class InteractiveDemoCommand extends Command
                 $this->showOverflow($io, $this->stock->pullOverflow());
                 $continue = match ($action) {
                     'Status' => $this->showStatus($io, $player),
-                    'Goals' => $this->showGoals($io, $player),
-                    'Galaxy Overview' => $this->showGalaxy($io, $player),
-                    'Export Log' => $this->exportLog($io),
-                    'Build Building' => $this->buildBuilding($io, $player),
-                    'Upgrade Building' => $this->upgradeBuilding($io, $player),
-                    'Cancel Build' => $this->cancelBuild($io, $player),
-                    'Demolish Building' => $this->demolishBuilding($io, $player),
+                    'Ziele' => $this->showGoals($io, $player),
+                    'Galaxie' => $this->showGalaxy($io, $player),
+                    'Log anzeigen' => $this->exportLog($io),
+                    'Gebäude bauen' => $this->buildBuilding($io, $player),
+                    'Gebäude ausbauen' => $this->upgradeBuilding($io, $player),
+                    'Bau abbrechen' => $this->cancelBuild($io, $player),
+                    'Gebäude abreißen' => $this->demolishBuilding($io, $player),
                     'Lagergrenzen' => $this->setStorageLimit($io, $player),
-                    'Build Ship' => $this->buildShip($io, $player),
-                    'Build Probe' => $this->buildProbe($io, $player),
-                    'Create Fleet' => $this->createFleet($io, $player),
-                    'Move Fleet' => $this->moveFleet($io, $player),
-                    'Abort Flight' => $this->abortFlight($io, $player),
-                    'Disband Fleet' => $this->disbandFleet($io, $player),
-                    'Load Cargo' => $this->loadCargo($io, $player),
-                    'Unload Cargo' => $this->unloadCargo($io, $player),
-                    'Jettison Cargo' => $this->jettisonCargo($io, $player),
-                    'Start Salvage' => $this->startSalvage($io, $player),
-                    'Stop Salvage' => $this->stopSalvage($io, $player),
-                    'Colonize Planet' => $this->colonizePlanet($io, $player),
-                    'Abort Colony Flight' => $this->abortColonyFlight($io, $player),
-                    'Tick Forward (advance time)' => $this->tickForward($io, $player),
+                    'Schiff bauen' => $this->buildShip($io, $player),
+                    'Sonde bauen' => $this->buildProbe($io, $player),
+                    'Flotte bilden' => $this->createFleet($io, $player),
+                    'Flug starten' => $this->moveFleet($io, $player),
+                    'Flug abbrechen' => $this->abortFlight($io, $player),
+                    'Flotte auflösen' => $this->disbandFleet($io, $player),
+                    'Fracht laden' => $this->loadCargo($io, $player),
+                    'Fracht entladen' => $this->unloadCargo($io, $player),
+                    'Fracht abwerfen' => $this->jettisonCargo($io, $player),
+                    'Bergung starten' => $this->startSalvage($io, $player),
+                    'Bergung beenden' => $this->stopSalvage($io, $player),
+                    'Planet kolonisieren' => $this->colonizePlanet($io, $player),
+                    'Kolonieflug abbrechen' => $this->abortColonyFlight($io, $player),
+                    'Zeit vorspulen' => $this->tickForward($io, $player),
                     'Forschung' => $this->doResearch($io, $player),
                     'Forschung vormerken' => $this->doResearch($io, $player, queue: true),
                     'Vormerkung entfernen' => $this->removeQueuedResearch($io, $player),
-                    'Crew: Train Captain' => $this->trainCaptain($io, $player),
-                    'Crew: Assign to Ship' => $this->assignCaptain($io, $player),
-                    'Crew: Boost' => $this->boostCaptain($io, $player),
-                    'Set Background' => $this->setBackground($io, $player),
-                    'Reset Demo' => $this->resetSession($io, $player),
-                    'Quit' => false,
+                    'Captain ausbilden' => $this->trainCaptain($io, $player),
+                    'Captain zuweisen' => $this->assignCaptain($io, $player),
+                    'Captain fördern' => $this->boostCaptain($io, $player),
+                    'Herkunft wählen' => $this->setBackground($io, $player),
+                    'Demo zurücksetzen' => $this->resetSession($io, $player),
+                    'Beenden' => false,
                     default => true,
                 };
             } catch (Throwable $e) {
@@ -330,7 +335,7 @@ class InteractiveDemoCommand extends Command
                 // Reload Player after potential mutation/clear
                 $player = $this->playerRepository->find($player->getId());
                 if ($player === null) {
-                    $io->warning('Player no longer exists — exiting.');
+                    $io->warning('Den Spieler gibt es nicht mehr, die Demo endet.');
 
                     return Command::SUCCESS;
                 }
@@ -339,13 +344,13 @@ class InteractiveDemoCommand extends Command
             // T-082d: Action-Log nach jeder Iteration. Read-only-Actions (Status/Goals/
             // Galaxy/Export Log) werden bewusst auch geloggt — sind günstig + zeigen
             // KI späteren Spielfluss ("User hat zwischen 2 Tick-Advances 3× Status geprüft").
-            if ($action !== 'Quit') {
+            if ($action !== 'Beenden') {
                 try {
                     $snapshot = $this->snapshotter->snapshot($player);
                     $this->logger->log($action, $this->lastActionParams, $snapshot, $success, $error);
                 } catch (Throwable $logException) {
                     // Log-Failure darf Demo nicht crashen
-                    $io->warning(sprintf('Log-write failed: %s', $logException->getMessage()));
+                    $io->warning(sprintf('Log konnte nicht geschrieben werden: %s', $logException->getMessage()));
                 }
             }
 
@@ -354,7 +359,7 @@ class InteractiveDemoCommand extends Command
             }
         }
 
-        $io->success('Bye.');
+        $io->success('Bis bald.');
 
         return Command::SUCCESS;
     }
@@ -400,37 +405,37 @@ class InteractiveDemoCommand extends Command
     {
         return [
             'Status',
-            'Goals',
-            'Galaxy Overview',
-            'Export Log',
-            'Build Building',
-            'Upgrade Building',
-            'Cancel Build',
-            'Demolish Building',
+            'Ziele',
+            'Galaxie',
+            'Log anzeigen',
+            'Gebäude bauen',
+            'Gebäude ausbauen',
+            'Bau abbrechen',
+            'Gebäude abreißen',
             'Lagergrenzen',
-            'Build Ship',
-            'Build Probe',
-            'Create Fleet',
-            'Move Fleet',
-            'Abort Flight',
-            'Disband Fleet',
-            'Load Cargo',
-            'Unload Cargo',
-            'Jettison Cargo',
-            'Start Salvage',
-            'Stop Salvage',
-            'Colonize Planet',
-            'Abort Colony Flight',
-            'Tick Forward (advance time)',
+            'Schiff bauen',
+            'Sonde bauen',
+            'Flotte bilden',
+            'Flug starten',
+            'Flug abbrechen',
+            'Flotte auflösen',
+            'Fracht laden',
+            'Fracht entladen',
+            'Fracht abwerfen',
+            'Bergung starten',
+            'Bergung beenden',
+            'Planet kolonisieren',
+            'Kolonieflug abbrechen',
+            'Zeit vorspulen',
             'Forschung',
             'Forschung vormerken',
             'Vormerkung entfernen',
-            'Crew: Train Captain',
-            'Crew: Assign to Ship',
-            'Crew: Boost',
-            'Set Background',
-            'Reset Demo',
-            'Quit',
+            'Captain ausbilden',
+            'Captain zuweisen',
+            'Captain fördern',
+            'Herkunft wählen',
+            'Demo zurücksetzen',
+            'Beenden',
         ];
     }
 
@@ -441,23 +446,23 @@ class InteractiveDemoCommand extends Command
         $player = $reset ? null : $this->demoSession->findPlayer();
 
         if ($player !== null) {
-            $io->note(sprintf('Resuming with existing player %s. Use --reset for fresh state.', $player->getId()));
+            $io->note(sprintf('Spielstand von Spieler %s wird fortgesetzt. Neu beginnen mit --reset.', $player->getId()));
 
             return $player;
         }
 
-        $io->section('Setup');
+        $io->section('Einrichtung');
         if (!$schemaExists) {
-            $io->text('Schema does not exist, creating...');
+            $io->text('Die Datenbank ist leer, sie wird angelegt ...');
         } elseif ($reset) {
-            $io->text('Resetting demo state...');
+            $io->text('Der Spielstand wird zurückgesetzt ...');
         } else {
-            $io->text('First-time setup, creating fresh demo state...');
+            $io->text('Erster Start, ein neuer Spielstand wird angelegt ...');
         }
         // T-082d: existierendes Action-Log nach .bak verschieben damit Vorgeschichte erhalten bleibt
         $backup = $this->logger->backupOnReset();
         if ($backup !== null) {
-            $io->text(sprintf('Previous demo-log backed up to %s', basename($backup)));
+            $io->text(sprintf('Bisheriges Demo-Log gesichert als %s', basename($backup)));
         }
 
         return $reset ? $this->demoSession->reset() : $this->demoSession->getOrCreatePlayer();
@@ -467,32 +472,32 @@ class InteractiveDemoCommand extends Command
     {
         $status = $this->statusService->getStatus($player->getId());
 
-        $io->section(sprintf('Status — Player %s — Clock: %s', $status->playerId, $status->now->format('Y-m-d H:i:s')));
-        $io->text(sprintf('Planets: <info>%d/%d</info>', $status->planetsUsed, $status->planetCap));
+        $io->section(sprintf('Status — Spieler %s — Uhr: %s', $status->playerId, $status->now->format('Y-m-d H:i:s')));
+        $io->text(sprintf('Planeten: <info>%d/%d</info>', $status->planetsUsed, $status->planetCap));
         $drives = $this->drives->drivesOf($player);
         $driveLabel = static fn (Drive $drive): string => sprintf(
-            '%s (speed ×%.2f, consumption %.1f %%)',
-            $drive->type->value,
+            '%s (Tempo ×%.2f, Verbrauch %.1f %%)',
+            $drive->type->getLabel(),
             $drive->getSpeedMultiplier(),
             $drive->getConsumptionPermille() / 10,
         );
-        $io->text(sprintf('Drives: in system %s, between systems %s', $driveLabel($drives->system), $drives->interstellar === null
-            ? 'none (needs ftl_hyperdrive)'
-            : sprintf('%s, reaches %d steps', $driveLabel($drives->interstellar), $drives->interstellar->type->getMaxSystemRange())));
+        $io->text(sprintf('Antriebe: im System %s, zwischen Systemen %s', $driveLabel($drives->system), $drives->interstellar === null
+            ? sprintf('keiner (braucht die Forschung %s)', $this->researchName('ftl_hyperdrive'))
+            : sprintf('%s, reicht %d Schritte', $driveLabel($drives->interstellar), $drives->interstellar->type->getMaxSystemRange())));
 
         foreach ($status->planets as $planet) {
             $io->text(sprintf(
                 '<info>Planet</info> %s [%s/%s] in %s',
                 $planet->id,
-                $planet->type->value,
-                $planet->size->value,
-                $planet->systemName ?? '<no-system>',
+                $planet->type->getLabel(),
+                $planet->size->getLabel(),
+                $planet->systemName ?? 'Unbekanntes System',
             ));
-            $io->text(sprintf('  Pop: %d/%d (assigned %d)', $planet->populationTotal, $planet->populationCap, $planet->populationAssigned));
+            $io->text(sprintf('  Bevölkerung: %d/%d (gebunden %d)', $planet->populationTotal, $planet->populationCap, $planet->populationAssigned));
             if ($planet->isWorkforceLow()) {
                 $io->text(sprintf(
-                    '  <fg=red>[WORKERS LOW: %smining and refining at %d%%]</>',
-                    $planet->workerDemand > 0 ? sprintf('%d of %d, ', $planet->populationTotal, $planet->workerDemand) : '',
+                    '  <fg=red>[ARBEITERMANGEL: %sFörderung und Verarbeitung bei %d%%]</>',
+                    $planet->workerDemand > 0 ? sprintf('%d von %d Arbeitern, ', $planet->populationTotal, $planet->workerDemand) : '',
                     (int) Rounding::floor($planet->workforceRatio * 100),
                 ));
             }
@@ -500,9 +505,9 @@ class InteractiveDemoCommand extends Command
             if ($planet->resources !== []) {
                 $resourceLines = [];
                 foreach ($planet->resources as $type => $amount) {
-                    $resourceLines[] = sprintf('%s=%d', $type, $amount);
+                    $resourceLines[] = sprintf('%s=%d', ResourceType::from($type)->getLabel(), $amount);
                 }
-                $io->text('  Resources: ' . implode(', ', $resourceLines));
+                $io->text('  Rohstoffe: ' . implode(', ', $resourceLines));
             }
             // T-257: Belegung je Lagerart
             $io->text('  Lager: ' . implode(', ', array_map($this->storageLabel(...), $planet->storages)));
@@ -520,22 +525,22 @@ class InteractiveDemoCommand extends Command
                 foreach ($planet->buildings as $b) {
                     $kinds = array_map(static fn (StorageKind $kind): string => $kind->getLabel(), $b->storageKinds);
                     $bLines[] = sprintf(
-                        '%s L%d%s (%s)%s',
-                        $b->type->value,
+                        '%s Stufe %d%s (%s)%s',
+                        $b->type->getLabel(),
                         $b->level,
                         $kinds === [] ? '' : sprintf(' [%s]', implode(', ', $kinds)),
-                        $b->demolishAt !== null ? 'demolishing' : ($b->ready ? 'ready' : 'building'),
+                        $b->demolishAt !== null ? 'Abriss läuft' : ($b->ready ? 'fertig' : 'im Bau'),
                         isset($planet->supplyPercent[$b->type->value]) ? sprintf(' [Ertrag %d %%]', $planet->supplyPercent[$b->type->value]) : '',
                     );
                 }
-                $io->text('  Buildings: ' . implode(', ', $bLines));
+                $io->text('  Gebäude: ' . implode(', ', $bLines));
             }
-            $io->text(sprintf('  Build-Queue: %d/%d', $planet->buildQueueUsed, $planet->buildQueueCap));
-            $io->text(sprintf('  Building-Slots: %d/%d', $planet->buildingSlotsUsed, $planet->buildingSlotCap));
+            $io->text(sprintf('  Bauschlange: %d/%d', $planet->buildQueueUsed, $planet->buildQueueCap));
+            $io->text(sprintf('  Bauplätze: %d/%d', $planet->buildingSlotsUsed, $planet->buildingSlotCap));
             // T-065: Throttle-Tag bei Unter-Versorgung
-            $powerLine = sprintf('  Power: %d/%d (ratio %.2f)', $planet->powerProduced, $planet->powerConsumed, $planet->powerRatio);
+            $powerLine = sprintf('  Strom: %d/%d (Quote %.2f)', $planet->powerProduced, $planet->powerConsumed, $planet->powerRatio);
             if ($planet->isPowerLow()) {
-                $powerLine .= sprintf(' <fg=red>[POWER LOW — ratio %.2f]</>', $planet->powerRatio);
+                $powerLine .= sprintf(' <fg=red>[STROMMANGEL — Quote %.2f]</>', $planet->powerRatio);
             }
             $io->text($powerLine);
             $this->showSupplyWarnings($io, $planet);
@@ -564,29 +569,29 @@ class InteractiveDemoCommand extends Command
             $fleet = $ship->getFleet();
             $extra = '';
             if ($ship->isSalvaging()) {
-                $extra = sprintf(' [salvaging %s]', $ship->getSalvageResourceType()?->value ?? '?');
+                $extra = sprintf(' [birgt %s]', $ship->getSalvageResourceType()?->getLabel() ?? 'Rohstoffe');
             }
             if ($fleet !== null) {
-                $extra .= sprintf(' [fleet %s]', $fleet->getId());
+                $extra .= sprintf(' [Flotte %s]', $fleet->getId());
             }
             try {
                 $reserve = $this->flightPlanner->reserveOf($ship);
-                $extra .= $reserve > 0 ? sprintf(' [no refuelling here, %d of each supply kept for the way home]', $reserve) : '';
+                $extra .= $reserve > 0 ? sprintf(' [hier kein Tanken, je %d Vorrat für den Rückweg behalten]', $reserve) : '';
             } catch (InterSystemTravelLockedException) {
-                $extra .= ' [no way home without ftl_hyperdrive]';
+                $extra .= sprintf(' [ohne %s kein Rückweg]', $this->researchName('ftl_hyperdrive'));
             }
             if ($ship->getColonySupplies() !== []) {
                 $supplies = [];
                 foreach ($ship->getColonySupplies() as $resource => $amount) {
-                    $supplies[] = sprintf('%s=%d', $resource, $amount);
+                    $supplies[] = sprintf('%s=%d', ResourceType::from($resource)->getLabel(), $amount);
                 }
-                $extra .= sprintf(' [colony supplies %s]', implode(', ', $supplies));
+                $extra .= sprintf(' [Siedlervorräte %s]', implode(', ', $supplies));
             }
             // Abgebucht wird bei der Ankunft, angezeigt wird der Stand von jetzt.
             $used = $fleet?->isInTransit() === true ? $fleet->getUsedSupplies($now) : 0;
             $shipLines[] = sprintf(
-                '  %s %s (cargo %d/%d m³, tank %d of %d)%s',
-                $ship->getType()->value,
+                '  %s %s (Fracht %d/%d m³, Tank %d von %d)%s',
+                ObjectLabel::shipType($ship),
                 $ship->getId(),
                 FleetSupplies::cargoAt($ship, $now)->usedVolume(),
                 $ship->getCargoVolumeCapacity(),
@@ -596,7 +601,7 @@ class InteractiveDemoCommand extends Command
             );
         }
         if ($shipLines !== []) {
-            $io->text('Ships:');
+            $io->text('Schiffe:');
             foreach ($shipLines as $l) {
                 $io->text($l);
             }
@@ -604,18 +609,18 @@ class InteractiveDemoCommand extends Command
 
         // Fleets
         if ($playerFleets !== []) {
-            $io->text('Fleets:');
+            $io->text('Flotten:');
             foreach ($playerFleets as $f) {
-                $statusInfo = $f->getStatus()->value;
+                $statusInfo = $f->isInTransit() ? 'unterwegs' : 'angedockt';
                 if ($f->isInTransit() && $f->getArrivedAt() !== null) {
-                    $statusInfo .= sprintf(' (arrives %s)', $f->getArrivedAt()->format('Y-m-d H:i:s'));
+                    $statusInfo .= sprintf(' (Ankunft %s)', $f->getArrivedAt()->format('Y-m-d H:i:s'));
                 }
                 $mission = match ($f->getColonyFlight()) {
-                    ColonyFlight::OUTBOUND => sprintf(' — will found a colony on %s', $f->getDestination()?->getId()),
-                    ColonyFlight::RETURNING => sprintf(' — colony ship returning to %s, target was not free or flight aborted', $f->getTargetPlanet()?->getId()),
+                    ColonyFlight::OUTBOUND => sprintf(' — gründet eine Kolonie auf %s', $f->getDestination()?->getId()),
+                    ColonyFlight::RETURNING => sprintf(' — Kolonieschiff kehrt nach %s zurück, Ziel war nicht frei oder der Flug wurde abgebrochen', $f->getTargetPlanet()?->getId()),
                     null => '',
                 };
-                $io->text(sprintf('  Fleet %s [%s] ships=%d%s', $f->getId(), $statusInfo, $f->getShips()->count(), $mission . $this->routeLabel($f)));
+                $io->text(sprintf('  Flotte %s [%s] Schiffe=%d%s', $f->getId(), $statusInfo, $f->getShips()->count(), $mission . $this->routeLabel($f)));
             }
         }
 
@@ -630,14 +635,7 @@ class InteractiveDemoCommand extends Command
         $poiLines = [];
         foreach ($systemIds as $sys) {
             foreach ($this->poiRepository->findBySolarSystem($sys) as $poi) {
-                $detail = match (true) {
-                    $poi instanceof AsteroidField => sprintf('asteroid contents=%d', $poi->getTotalAmount()),
-                    $poi instanceof DebrisField => sprintf('debris total=%d', $poi->getTotalAmount()),
-                    $poi instanceof Nebula => sprintf('nebula concealment=%d', $poi->getConcealmentLevel()),
-                    $poi instanceof Wormhole => 'wormhole',
-                    $poi instanceof SpaceStation => sprintf('station status=%s', $poi->getStatus()->value),
-                    default => 'poi',
-                };
+                $detail = $this->poiDetail($poi);
                 $poiLines[] = sprintf('  [%s] %s (%s) — %s', $sys->getName(), $poi->getId(), $detail, $poi->getName() ?? '');
             }
         }
@@ -666,7 +664,7 @@ class InteractiveDemoCommand extends Command
             static fn (StockOverflow $lost): string => sprintf(
                 '%d %s auf Planet %s',
                 $lost->amount,
-                $lost->resource->value,
+                $lost->resource->getLabel(),
                 $lost->planetId,
             ),
             $overflow,
@@ -677,7 +675,7 @@ class InteractiveDemoCommand extends Command
 
     private function exportLog(SymfonyStyle $io): bool
     {
-        $io->section('Demo-Action-Log Export');
+        $io->section('Aktions-Log der Demo');
 
         $path = $this->logger->getLogPath();
         $count = $this->logger->lineCount();
@@ -696,26 +694,27 @@ class InteractiveDemoCommand extends Command
         $io->text(sprintf('Letzte %d Einträge (kompakt):', count($tail)));
         $io->newLine();
 
+        // T-343: Parameter und Meldungen stehen technisch (Enum-Werte) in der Datei, hier nicht.
         foreach ($tail as $entry) {
-            $ok = ($entry['success'] ?? true) ? '<info>OK</info>' : '<error>FAIL</error>';
-            $action = $entry['action'] ?? '?';
-            $ts = $entry['ts'] ?? '?';
-            $params = $entry['params'] ?? [];
-            $clock = $entry['snapshot']['clock_now'] ?? '?';
-            $paramStr = $params === [] ? '' : ' ' . json_encode($params, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-            $error = isset($entry['error']) ? sprintf(' <error>err: %s</error>', $entry['error']) : '';
-            $io->text(sprintf('  [%s] [clk %s] %s %s%s%s', $ts, $clock, $ok, $action, $paramStr, $error));
+            $ok = ($entry['success'] ?? true) ? '<info>OK</info>' : '<error>Fehler</error>';
+            $io->text(sprintf(
+                '  [%s] [Uhr %s] %s %s',
+                $entry['ts'] ?? '?',
+                $entry['snapshot']['clock_now'] ?? '?',
+                $ok,
+                $entry['action'] ?? '?',
+            ));
         }
 
         $io->newLine();
-        $io->note('Vollen Log via `cat ' . $path . '` oder direkt an die KI für Tuning kopieren.');
+        $io->note('Das volle Log mit allen Details: `cat ' . $path . '` (zum Beispiel für eine KI zum Abstimmen).');
 
         return true;
     }
 
     private function showGoals(SymfonyStyle $io, Player $player): bool
     {
-        $io->section('Demo-Goals');
+        $io->section('Ziele der Demo');
 
         $goals = $this->goalChecker->check($player);
         $done = 0;
@@ -727,18 +726,18 @@ class InteractiveDemoCommand extends Command
             $io->text(sprintf('  %s %s — %s', $marker, $g->label, $g->progressHint));
         }
         $io->newLine();
-        $io->text(sprintf('Progress: <info>%d/%d</info> Goals erledigt.', $done, count($goals)));
+        $io->text(sprintf('Fortschritt: <info>%d/%d</info> Ziele erledigt.', $done, count($goals)));
 
         return true;
     }
 
     private function showGalaxy(SymfonyStyle $io, Player $player): bool
     {
-        $io->section('Galaxy Overview');
+        $io->section('Galaxie');
 
         $allSystems = $this->solarSystemRepository->findAll();
         if ($allSystems === []) {
-            $io->note('No solar systems in galaxy.');
+            $io->note('Die Galaxie hat keine Sonnensysteme.');
 
             return true;
         }
@@ -757,7 +756,7 @@ class InteractiveDemoCommand extends Command
         $undiscoveredCount = count($allSystems) - count($systems);
 
         if ($systems === []) {
-            $io->note('No discovered systems yet — build a Telescope to scan the galaxy.');
+            $io->note('Noch keine Systeme entdeckt. Ein Teleskop deckt welche auf.');
 
             return true;
         }
@@ -777,27 +776,23 @@ class InteractiveDemoCommand extends Command
             foreach ($planets as $planet) {
                 $owner = $planet->getPlayer();
                 $ownerLabel = $owner === null
-                    ? '<comment>unclaimed</comment>'
-                    : ($owner->getId()->equals($player->getId()) ? '<info>you</info>' : 'other');
+                    ? '<comment>frei</comment>'
+                    : ($owner->getId()->equals($player->getId()) ? '<info>eigen</info>' : 'fremd');
                 $io->text(sprintf(
                     '  Planet %s [%s/%s] — %s',
                     $planet->getId(),
-                    $planet->getType()->value,
-                    $planet->getSize()->value,
+                    $planet->getType()->getLabel(),
+                    $planet->getSize()->getLabel(),
                     $ownerLabel,
                 ));
             }
 
             // POIs
             foreach ($pois as $poi) {
-                $detail = match (true) {
-                    $poi instanceof AsteroidField => sprintf('asteroid total=%d', $poi->getTotalAmount()),
-                    $poi instanceof DebrisField => sprintf('debris total=%d', $poi->getTotalAmount()),
-                    $poi instanceof Nebula => sprintf('nebula concealment=%d', $poi->getConcealmentLevel()),
-                    $poi instanceof Wormhole => sprintf('wormhole twin=%s', $poi->getTwin()?->getId() ?? '?'),
-                    $poi instanceof SpaceStation => sprintf('station status=%s', $poi->getStatus()->value),
-                    default => 'poi',
-                };
+                $detail = $this->poiDetail($poi);
+                if ($poi instanceof Wormhole) {
+                    $detail .= sprintf(', Gegenstück %s', $poi->getTwin()?->getId() ?? '?');
+                }
                 $io->text(sprintf('  POI %s — %s', $poi->getId(), $detail));
             }
 
@@ -820,17 +815,17 @@ class InteractiveDemoCommand extends Command
                 $cost = $this->buildingCostConfig->getCost($bt, currentLevel: 0);
                 $costParts = [];
                 foreach ($cost->resources as $rType => $amount) {
-                    $costParts[] = sprintf('%d %s', $amount, $rType);
+                    $costParts[] = sprintf('%d %s', $amount, ResourceType::from($rType)->getLabel());
                 }
-                $costParts[] = sprintf('%d pop', $cost->populationCost);
+                $costParts[] = sprintf('%d Bevölkerung', $cost->populationCost);
                 $costStr = implode(', ', $costParts);
             } catch (\Throwable) {
-                $costStr = 'no cost configured';
+                $costStr = 'keine Kosten hinterlegt';
             }
 
             // T-331: Die Heimat zählt schon als Raumhafen
             if ($bt === BuildingType::SPACEPORT && $planet->isHomePlanet()) {
-                $choices[$bt->value] = sprintf('✓ %s (the home planet already counts as one)', $bt->value);
+                $choices[$bt->value] = sprintf('✓ %s (der Heimatplanet zählt schon als einer)', $bt->getLabel());
                 continue;
             }
 
@@ -838,36 +833,31 @@ class InteractiveDemoCommand extends Command
             $unlock = $this->unlockConfig->requiredResearch($bt);
             if ($unlock !== null && !$this->buildService->isUnlockedFor($player, $bt)) {
                 $choices[$bt->value] = sprintf(
-                    '🔒 %s (%s) — erfordert %s L%d',
-                    $bt->value,
+                    '🔒 %s (%s) — erfordert %s Stufe %d',
+                    $bt->getLabel(),
                     $costStr,
-                    $unlock['slug'],
+                    $this->researchName($unlock['slug']),
                     $unlock['level'],
                 );
             } elseif ($bt->isUnique() && $planet->hasBuildingOfType($bt)) {
                 // T-171: Unique bereits gebaut → Hint auf Upgrade
                 $choices[$bt->value] = sprintf(
-                    '✓ %s (unique, gebaut%s)',
-                    $bt->value,
-                    $bt->isMaxLevel(1) ? '' : ' — verwende Upgrade',
+                    '✓ %s (einmalig, gebaut%s)',
+                    $bt->getLabel(),
+                    $bt->isMaxLevel(1) ? '' : ' — Gebäude ausbauen',
                 );
             } elseif (($siteBlocker = $this->buildService->findSiteBlocker($planet, $bt, $this->clock->now())) !== null) {
                 // T-340: Minen und Industriekomplex schließen sich aus
-                $choices[$bt->value] = sprintf('🔒 %s (%s) — %s', $bt->value, $costStr, $this->refusals->for($siteBlocker));
+                $choices[$bt->value] = sprintf('🔒 %s (%s) — %s', $bt->getLabel(), $costStr, $this->refusals->for($siteBlocker));
             } else {
-                $sizeNote = $bt->getSlotSize() > 1 ? sprintf(', %d slots', $bt->getSlotSize()) : '';
-                $choices[$bt->value] = sprintf('%s (%s%s)', $bt->value, $costStr, $sizeNote);
+                $sizeNote = $bt->getSlotSize() > 1 ? sprintf(', %d Bauplätze', $bt->getSlotSize()) : '';
+                $choices[$bt->value] = sprintf('%s (%s%s)', $bt->getLabel(), $costStr, $sizeNote);
             }
             if (!($bt->isUnique() && $planet->hasBuildingOfType($bt))) {
                 $choices[$bt->value] .= $this->storageMarker([$planet], $this->buildingResourceCost($bt, 0));
             }
         }
-        $type = $io->choice('Building Type', $choices);
-        // $type ist hier der Display-Wert; finde den enum-Key zurück
-        $enumValue = array_search($type, $choices, true);
-        if ($enumValue === false) {
-            $enumValue = $type;
-        }
+        $enumValue = $this->pick($io, 'Gebäudetyp', $choices, $this->names(BuildingType::cases()));
         $this->lastActionParams = [
             'planet_id' => (string) $planet->getId(),
             'building_type' => (string) $enumValue,
@@ -876,7 +866,7 @@ class InteractiveDemoCommand extends Command
         $storageKind = $this->chooseStorageKind($io, $planet, $buildingType);
         $this->attemptedCost = [[$planet], $this->buildingResourceCost($buildingType, 0)];
         $this->dispatch(new BuildBuildingCommand($planet->getId(), $buildingType, $storageKind));
-        $io->success(sprintf('Build started: %s on %s', $enumValue, $planet->getId()));
+        $io->success(sprintf('Bau gestartet: %s auf %s', $buildingType->getLabel(), $planet->getId()));
 
         return true;
     }
@@ -902,7 +892,7 @@ class InteractiveDemoCommand extends Command
     private function storageMarker(array $planets, array $cost): string
     {
         $parts = array_map(
-            static fn (StorageShortfall $s): string => sprintf('%s %d', $s->resource->value, $s->limit),
+            static fn (StorageShortfall $s): string => sprintf('%s %d', $s->resource->getLabel(), $s->limit),
             $this->storageShortfalls->find($planets, $cost, $this->clock->now()),
         );
 
@@ -947,9 +937,11 @@ class InteractiveDemoCommand extends Command
                 $planet->getStorageVolumeCapacity($kind, $now),
             ));
         }
-        $kind = StorageKind::from((string) $io->choice(
+        $kind = StorageKind::from($this->pick(
+            $io,
             sprintf('Lagerart (+%d m³)', BuildingType::DEPOT_VOLUME_PER_LEVEL),
             $choices,
+            $this->names(StorageKind::cases()),
         ));
         $this->lastActionParams['storage_kind'] = $kind->value;
 
@@ -963,7 +955,7 @@ class InteractiveDemoCommand extends Command
 
     private function storageLimitLabel(StorageLimitStatus $limit): string
     {
-        return sprintf('%s %d %% (%d/%d)', $limit->resource->value, $limit->percent, $limit->amount, $limit->limit);
+        return sprintf('%s %d %% (%d/%d)', $limit->resource->getLabel(), $limit->percent, $limit->amount, $limit->limit);
     }
 
     /**
@@ -985,7 +977,7 @@ class InteractiveDemoCommand extends Command
                 $choices[$limit->resource->value] = $this->storageLimitLabel($limit);
             }
         }
-        $resource = ResourceType::from((string) $io->choice('Rohstoff', $choices));
+        $resource = ResourceType::from($this->pick($io, 'Rohstoff', $choices, $this->names(array_map(ResourceType::from(...), array_keys($choices)))));
         $answer = trim((string) $io->ask(
             sprintf('Grenze in %% von %s (0-100)', $resource->getStorageKind()->getLabel()),
             (string) $planet->getStorageLimitPercent($resource),
@@ -1001,7 +993,7 @@ class InteractiveDemoCommand extends Command
         }
 
         $this->dispatch(new SetStorageLimitCommand($player->getId(), $planet->getId(), $resource, $percent));
-        $io->success(sprintf('%s wird bis %d %% von %s produziert.', $resource->value, $percent, $resource->getStorageKind()->getLabel()));
+        $io->success(sprintf('%s wird bis %d %% von %s produziert.', $resource->getLabel(), $percent, $resource->getStorageKind()->getLabel()));
 
         return true;
     }
@@ -1021,21 +1013,21 @@ class InteractiveDemoCommand extends Command
             }
         }
         if ($unfinished === []) {
-            $io->note('Keine laufenden Bauten/Upgrades auf diesem Planeten.');
+            $io->note('Keine laufenden Bauten/Ausbauten auf diesem Planeten.');
 
             return true;
         }
 
         $choices = [];
         foreach ($unfinished as $i => $b) {
-            $kind = $b->getLevel() === 1 ? 'Build' : sprintf('Upgrade L%d→L%d', $b->getLevel() - 1, $b->getLevel());
-            $choices[$i] = sprintf('%s %s (id=%s)', $b->getType()->value, $kind, $b->getId());
+            $kind = $b->getLevel() === 1 ? 'Neubau' : sprintf('Ausbau Stufe %d→%d', $b->getLevel() - 1, $b->getLevel());
+            $choices[$i] = sprintf('%s %s (id=%s)', $b->getType()->getLabel(), $kind, $b->getId());
         }
-        $idx = $io->choice('Bau zum Canceln', $choices);
+        $idx = $this->choose($io, 'Bau zum Abbrechen', $choices);
         $idxNum = array_search($idx, $choices, true);
         $building = $unfinished[$idxNum] ?? null;
         if ($building === null) {
-            $io->note('Invalid selection.');
+            $io->note('Ungültige Auswahl.');
 
             return true;
         }
@@ -1047,7 +1039,7 @@ class InteractiveDemoCommand extends Command
             'level_at_cancel' => $building->getLevel(),
         ];
         $this->dispatch(new \App\Building\Command\CancelBuildCommand($planet->getId(), $building->getId()));
-        $io->success(sprintf('Cancel: %s — 50%% Refund + Pop frei.', $building->getType()->value));
+        $io->success(sprintf('Auftrag abgebrochen: %s. 50 %% der Rohstoffe und die Bevölkerung sind zurück.', $building->getType()->getLabel()));
 
         return true;
     }
@@ -1061,19 +1053,19 @@ class InteractiveDemoCommand extends Command
 
         $buildings = $planet->getBuildings()->toArray();
         if ($buildings === []) {
-            $io->note('No buildings on this planet.');
+            $io->note('Auf diesem Planeten stehen keine Gebäude.');
 
             return true;
         }
 
         $choices = [];
         foreach ($buildings as $i => $b) {
-            $choices[$i] = sprintf('%s L%d (id=%s)', $b->getType()->value, $b->getLevel(), $b->getId());
+            $choices[$i] = sprintf('%s Stufe %d (id=%s)', $b->getType()->getLabel(), $b->getLevel(), $b->getId());
         }
-        $idx = $io->choice('Building to demolish', $choices);
+        $idx = $this->choose($io, 'Gebäude zum Abreißen', $choices);
         $building = $buildings[array_search($idx, $choices, true)] ?? null;
         if ($building === null) {
-            $io->note('Invalid selection.');
+            $io->note('Ungültige Auswahl.');
 
             return true;
         }
@@ -1087,7 +1079,7 @@ class InteractiveDemoCommand extends Command
         $building = $this->dispatch(new \App\Building\Command\DemolishBuildingCommand($planet->getId(), $building->getId()));
         $io->success(sprintf(
             'Abriss gestartet: %s, fertig %s',
-            $building->getType()->value,
+            $building->getType()->getLabel(),
             $building->getDemolishAt()?->format('H:i:s') ?? '—',
         ));
 
@@ -1107,21 +1099,21 @@ class InteractiveDemoCommand extends Command
             static fn (\App\Building\Model\Building $b): bool => !$b->getType()->isMaxLevel($b->getLevel()),
         ));
         if ($buildings === []) {
-            $io->note('No buildings to upgrade on this planet.');
+            $io->note('Auf diesem Planeten lässt sich nichts ausbauen.');
 
             return true;
         }
 
         $choices = [];
         foreach ($buildings as $i => $b) {
-            $choices[$i] = sprintf('%s L%d (id=%s)', $b->getType()->value, $b->getLevel(), $b->getId())
+            $choices[$i] = sprintf('%s Stufe %d (id=%s)', $b->getType()->getLabel(), $b->getLevel(), $b->getId())
                 . $this->storageMarker([$planet], $this->buildingResourceCost($b->getType(), $b->getLevel()));
         }
-        $idx = $io->choice('Building to upgrade', $choices);
+        $idx = $this->choose($io, 'Gebäude zum Ausbauen', $choices);
         $idxNum = array_search($idx, $choices, true);
         $building = $buildings[$idxNum] ?? null;
         if ($building === null) {
-            $io->note('Invalid selection.');
+            $io->note('Ungültige Auswahl.');
 
             return true;
         }
@@ -1135,7 +1127,7 @@ class InteractiveDemoCommand extends Command
         $storageKind = $this->chooseStorageKind($io, $planet, $building->getType());
         $this->attemptedCost = [[$planet], $this->buildingResourceCost($building->getType(), $building->getLevel())];
         $this->dispatch(new UpgradeBuildingCommand($planet->getId(), $building->getId(), $storageKind));
-        $io->success(sprintf('Upgrade started: %s', $building->getType()->value));
+        $io->success(sprintf('Ausbau gestartet: %s', $building->getType()->getLabel()));
 
         return true;
     }
@@ -1158,25 +1150,21 @@ class InteractiveDemoCommand extends Command
             $resources = $this->shipCostConfig->getResourceCost($st);
             $costParts = [];
             foreach ($resources as $rType => $amount) {
-                $costParts[] = sprintf('%d %s', $amount, $rType);
+                $costParts[] = sprintf('%d %s', $amount, ResourceType::from($rType)->getLabel());
             }
-            $costParts[] = sprintf('%d pop', $this->shipCostConfig->getPopulationCost($st));
-            $costParts[] = sprintf('%dmin', (int) round($this->shipCostConfig->getDurationSeconds($st) / 60));
-            $choices[$st->value] = sprintf('%s (%s, cargo %d m³)', $st->value, implode(', ', $costParts), $this->shipCargoVolumeConfig->getCargoVolume($st))
+            $costParts[] = sprintf('%d Bevölkerung', $this->shipCostConfig->getPopulationCost($st));
+            $costParts[] = sprintf('%d min', (int) round($this->shipCostConfig->getDurationSeconds($st) / 60));
+            $choices[$st->value] = sprintf('%s (%s, Fracht %d m³)', $st->getLabel(), implode(', ', $costParts), $this->shipCargoVolumeConfig->getCargoVolume($st))
                 . $this->storageMarker([$planet], $resources);
         }
-        $label = $io->choice('Ship Type', $choices);
-        $enumValue = array_search($label, $choices, true);
-        if ($enumValue === false) {
-            $enumValue = $label;
-        }
+        $enumValue = $this->pick($io, 'Schiffstyp', $choices, $this->names(ShipType::cases()));
         $this->lastActionParams = [
             'planet_id' => (string) $planet->getId(),
             'ship_type' => (string) $enumValue,
         ];
         $this->attemptedCost = [[$planet], $this->shipCostConfig->getResourceCost(ShipType::from((string) $enumValue))];
         $ship = $this->dispatch(new BuildShipCommand($planet->getId(), ShipType::from((string) $enumValue)));
-        $io->success(sprintf('Building Ship %s (%s) — finishedAt %s', $ship->getId(), $enumValue, $ship->getFinishedAt()?->format('H:i:s') ?? '—'));
+        $io->success(sprintf('Bau gestartet: %s %s, fertig %s', ShipType::from($enumValue)->getLabel(), $ship->getId(), $ship->getFinishedAt()?->format('H:i:s') ?? '—'));
 
         return true;
     }
@@ -1199,24 +1187,20 @@ class InteractiveDemoCommand extends Command
             $resources = $this->probeCostConfig->getResourceCost($pt);
             $costParts = [];
             foreach ($resources as $rType => $amount) {
-                $costParts[] = sprintf('%d %s', $amount, $rType);
+                $costParts[] = sprintf('%d %s', $amount, ResourceType::from($rType)->getLabel());
             }
-            $costParts[] = sprintf('%dmin', (int) round($this->probeCostConfig->getDurationSeconds($pt) / 60));
-            $choices[$pt->value] = sprintf('%s (%s)', $pt->value, implode(', ', $costParts))
+            $costParts[] = sprintf('%d min', (int) round($this->probeCostConfig->getDurationSeconds($pt) / 60));
+            $choices[$pt->value] = sprintf('%s (%s)', $pt->getLabel(), implode(', ', $costParts))
                 . $this->storageMarker([$planet], $resources);
         }
-        $label = $io->choice('Probe Type', $choices);
-        $enumValue = array_search($label, $choices, true);
-        if ($enumValue === false) {
-            $enumValue = $label;
-        }
+        $enumValue = $this->pick($io, 'Sondentyp', $choices, $this->names(ProbeType::cases()));
         $this->lastActionParams = [
             'planet_id' => (string) $planet->getId(),
             'probe_type' => (string) $enumValue,
         ];
         $this->attemptedCost = [[$planet], $this->probeCostConfig->getResourceCost(ProbeType::from((string) $enumValue))];
         $probe = $this->dispatch(new BuildProbeCommand($planet->getId(), ProbeType::from((string) $enumValue)));
-        $io->success(sprintf('Building Probe %s (%s)', $probe->getId(), $enumValue));
+        $io->success(sprintf('Bau gestartet: %s %s', ProbeType::from($enumValue)->getLabel(), $probe->getId()));
 
         return true;
     }
@@ -1233,16 +1217,16 @@ class InteractiveDemoCommand extends Command
             }
         }
         if ($ships === []) {
-            $io->note('No eligible ships (need ready + no existing fleet).');
+            $io->note('Keine freien Schiffe (fertig und in keiner Flotte).');
 
             return true;
         }
 
         $choices = [];
         foreach ($ships as $s) {
-            $choices[$s->getId()->__toString()] = sprintf('%s (%s) on %s', $s->getId(), $s->getType()->value, $s->getPlanet()?->getId());
+            $choices[$s->getId()->__toString()] = sprintf('%s (%s) auf %s', $s->getId(), ObjectLabel::shipType($s), $s->getPlanet()?->getId());
         }
-        $selected = $io->choice('Ships (comma-separate values)', $choices, null);
+        $selected = $this->choose($io, 'Schiff für die neue Flotte', $choices);
         // Symfony-Choice gibt einen einzelnen Wert. Wir wrap to array für Multi-Ship-Fleet.
         $shipIds = [new \App\Ship\ValueObject\ShipId($selected)];
 
@@ -1252,7 +1236,7 @@ class InteractiveDemoCommand extends Command
             'ship_ids' => array_map(fn ($id) => (string) $id, $shipIds),
             'origin_planet_id' => (string) $fleet->getOriginPlanet()?->getId(),
         ];
-        $io->success(sprintf('Fleet %s created at %s', $fleet->getId(), $fleet->getOriginPlanet()?->getId()));
+        $io->success(sprintf('Flotte %s gebildet auf %s', $fleet->getId(), $fleet->getOriginPlanet()?->getId()));
 
         return true;
     }
@@ -1274,9 +1258,9 @@ class InteractiveDemoCommand extends Command
         $systems = [];
         foreach ($this->solarSystemRepository->findAll() as $system) {
             $systems[(string) $system->getId()] = $system->getId();
-            $choices[(string) $system->getId()] = sprintf('rim of %s (no refuelling there)', $system->getName());
+            $choices[(string) $system->getId()] = sprintf('Rand von %s (dort kein Tanken)', $system->getName());
         }
-        $targetId = $io->choice('Target Planet', $choices);
+        $targetId = $this->choose($io, 'Ziel', $choices);
         $target = $systems[$targetId] ?? new \App\Planet\ValueObject\PlanetId($targetId);
         $this->lastActionParams = [
             'fleet_id' => (string) $fleet->getId(),
@@ -1286,16 +1270,16 @@ class InteractiveDemoCommand extends Command
         [$chosen, $chosenStops] = $this->chooseRoute($io, $this->movement->suggestions($fleet->getId(), $target));
         $stops = $chosen->stops();
         // T-306: sonst nur Flug, Rückweg und Bergung
-        $fullTank = $io->confirm('Tanks ganz füllen (für weitere Ziele ohne eigenen Planeten dazwischen)?', false);
+        $fullTank = $this->confirm($io, 'Tanks ganz füllen (für weitere Ziele ohne eigenen Planeten dazwischen)?', false);
         $this->lastActionParams['full_tank'] = $fullTank;
-        if ($stops !== [] && !$io->confirm('Flug über die Zwischenstopps starten?', true)) {
+        if ($stops !== [] && !$this->confirm($io, 'Flug über die Zwischenstopps starten?', true)) {
             return true;
         }
         $fleet = $this->dispatch(new MoveFleetCommand($fleet->getId(), $target, $fullTank, $chosenStops));
         $io->success(sprintf(
-            'Fleet %s moving — %s %s',
+            'Flotte %s ist unterwegs — %s %s',
             $fleet->getId(),
-            $stops === [] ? 'arrives' : 'first stopover reached',
+            $stops === [] ? 'Ankunft' : 'erster Zwischenstopp erreicht',
             $fleet->getArrivedAt()?->format('Y-m-d H:i:s'),
         ));
 
@@ -1325,14 +1309,18 @@ class InteractiveDemoCommand extends Command
                 '%s — %s, %s',
                 $names,
                 $this->durationLabel($route->seconds()),
-                $route->stops() === [] ? 'no stopover' : sprintf('%d stopover%s', count($route->stops()), count($route->stops()) === 1 ? '' : 's'),
+                $route->stops() === [] ? 'ohne Zwischenstopp' : sprintf(count($route->stops()) === 1 ? '%d Zwischenstopp' : '%d Zwischenstopps', count($route->stops())),
             );
         }
         if (count($routes) === 1) {
             return [$routes[0], null];
         }
 
-        $route = $byName[$io->choice('Route', $choices, RouteName::FASTEST->value)];
+        $routeNames = [];
+        foreach ($byName as $key => $candidate) {
+            $routeNames[$key] = $candidate->names[0]->getLabel();
+        }
+        $route = $byName[$this->pick($io, 'Route', $choices, $routeNames, RouteName::FASTEST->value)];
         $stops = array_map(static fn (Planet $stop): \App\Planet\ValueObject\PlanetId => $stop->getId(), $route->stops());
         $this->lastActionParams['stops'] = $route->stopIds();
 
@@ -1343,27 +1331,27 @@ class InteractiveDemoCommand extends Command
     {
         $stops = $route->stops();
         $io->text(sprintf(
-            'Flight: %s, %s, uses %d water, food and oxygen each per ship.',
+            'Flug: %s, %s, Verbrauch je Schiff je %d Wasser, Nahrung und Sauerstoff.',
             $this->durationLabel($route->seconds()),
             self::ticks($route->ticks()),
             $route->supplies(),
-        ) . $this->cargoLabel(' From the cargo of the transports for the whole fleet', $route->cargoUse)
-            . $this->cargoLabel(' Cargo kept for the way home', $route->cargoHome));
+        ) . $this->cargoLabel(' Aus der Fracht der Transporter für die ganze Flotte', $route->cargoUse)
+            . $this->cargoLabel(' Für den Rückweg bleibt in der Fracht', $route->cargoHome));
         foreach ($route->segments() as $segment) {
             $io->text('  ' . $this->segmentLabel($segment));
         }
         if ($stops === []) {
             return;
         }
-        $io->text(sprintf('Stopovers (%d): %s', count($stops), $this->planetList($stops)));
+        $io->text(sprintf('Zwischenstopps (%d): %s', count($stops), $this->planetList($stops)));
         foreach ($route->refuels as $refuel) {
             $io->text(sprintf(
-                '  %s (%s, %s) refuels the fleet%s%s',
+                '  %s (%s, %s) tankt die Flotte%s%s',
                 $refuel->planet->getId(),
                 $refuel->planet->getSolarSystem()?->getName() ?? '?',
-                $refuel->planet->getType()->value,
+                $refuel->planet->getType()->getLabel(),
                 $this->cargoLabel('', $refuel->amounts),
-                $refuel->isShort() ? ' Not enough stock today, the fleet waits there for more.' : '',
+                $refuel->isShort() ? ' Der Vorrat dort reicht heute nicht: Die Flotte wartet, bis er da ist.' : '',
             ));
         }
     }
@@ -1377,22 +1365,22 @@ class InteractiveDemoCommand extends Command
                 && (($fleet->getRouteDestination() !== null && $fleet->getColonyFlight() === null) || $this->routes->canLeaveRim($fleet, $this->clock->now()))
             ) {
                 $choices[(string) $fleet->getId()] = $fleet->isAtRim()
-                    ? sprintf('%s (at %s, flies to the nearest own planet)', $fleet->getId(), $this->placeLabel($fleet->getOrigin()))
-                    : sprintf('%s (to %s)', $fleet->getId(), $this->placeLabel($fleet->getDestination()));
+                    ? sprintf('%s (am %s, fliegt zum nächsten eigenen Planeten)', $fleet->getId(), $this->placeLabel($fleet->getOrigin()))
+                    : sprintf('%s (Ziel %s)', $fleet->getId(), $this->placeLabel($fleet->getDestination()));
             }
         }
         if ($choices === []) {
-            $io->note('No flight with stopovers or at a rim to abort (colony ships: Abort Colony Flight).');
+            $io->note('Kein Flug mit Zwischenstopps oder an einem Rand zum Abbrechen (Kolonieschiffe: Kolonieflug abbrechen).');
 
             return true;
         }
 
-        $fleetId = $io->choice('Flight', $choices);
+        $fleetId = $this->choose($io, 'Flug', $choices);
         $this->lastActionParams = ['fleet_id' => $fleetId];
         $fleet = $this->dispatch(new AbortFlightCommand($player->getId(), new \App\Fleet\ValueObject\FleetId($fleetId)));
         $io->success($fleet->isDocked()
-            ? sprintf('Flight aborted — fleet stays at %s.', $fleet->getOriginPlanet()?->getId())
-            : sprintf('Flight aborted — fleet reaches %s at %s.', $this->placeLabel($fleet->getTarget()), $fleet->getArrivedAt()?->format('Y-m-d H:i:s')));
+            ? sprintf('Flug abgebrochen — die Flotte bleibt auf %s.', $fleet->getOriginPlanet()?->getId())
+            : sprintf('Flug abgebrochen — die Flotte erreicht %s am %s.', $this->placeLabel($fleet->getTarget()), $fleet->getArrivedAt()?->format('Y-m-d H:i:s')));
 
         return true;
     }
@@ -1406,7 +1394,7 @@ class InteractiveDemoCommand extends Command
     {
         $parts = [];
         foreach ($amounts as $resource => $amount) {
-            $parts[] = sprintf('%d %s', $amount, $resource);
+            $parts[] = sprintf('%d %s', $amount, ResourceType::from($resource)->getLabel());
         }
 
         return $parts === [] ? '' : sprintf('%s: %s.', $label, implode(', ', $parts));
@@ -1415,20 +1403,15 @@ class InteractiveDemoCommand extends Command
     /** T-333 */
     private function placeLabel(\App\Planet\Model\Planet|SolarSystem|null $place): string
     {
-        return $place instanceof SolarSystem ? sprintf('rim of %s', $place->getName()) : (string) $place?->getId();
+        return $place instanceof SolarSystem ? ObjectLabel::place($place) : (string) $place?->getId();
     }
 
     /** T-333 */
     private function segmentLabel(FlightSegment $segment): string
     {
         return sprintf(
-            '%s: %s, %d water, food and oxygen each',
-            match ($segment->kind) {
-                FlightSegmentKind::IN_SYSTEM => 'in the system',
-                FlightSegmentKind::TO_RIM => 'to the ' . $this->placeLabel($segment->to),
-                FlightSegmentKind::JUMP => 'jump to the ' . $this->placeLabel($segment->to),
-                FlightSegmentKind::TO_PLANET => 'from the rim to ' . $this->placeLabel($segment->to),
-            },
+            '%s: %s, je %d Wasser, Nahrung und Sauerstoff',
+            ObjectLabel::segment($segment),
             $this->durationLabel($segment->seconds),
             $segment->supplies(),
         );
@@ -1449,7 +1432,7 @@ class InteractiveDemoCommand extends Command
     private function routeLabel(\App\Fleet\Model\Fleet $fleet): string
     {
         // T-332
-        return $this->legLabel($fleet) . ($fleet->isRouteChanged() ? ' — the chosen route was no longer possible, the fleet took another way' : '');
+        return $this->legLabel($fleet) . ($fleet->isRouteChanged() ? ' — die gewählte Route ging nicht mehr, die Flotte nahm einen anderen Weg' : '');
     }
 
     private function legLabel(\App\Fleet\Model\Fleet $fleet): string
@@ -1457,22 +1440,22 @@ class InteractiveDemoCommand extends Command
         $destination = $fleet->getRouteDestination();
         if ($destination === null) {
             return match (true) {
-                $fleet->isAtRim() => sprintf(' — at the %s', $this->placeLabel($fleet->getOrigin())),
-                $fleet->isInTransit() && $fleet->getTarget() instanceof SolarSystem => sprintf(' — to the %s', $this->placeLabel($fleet->getTarget())),
+                $fleet->isAtRim() => sprintf(' — am %s', $this->placeLabel($fleet->getOrigin())),
+                $fleet->isInTransit() && $fleet->getTarget() instanceof SolarSystem => sprintf(' — zum %s', $this->placeLabel($fleet->getTarget())),
                 default => '',
             };
         }
         if ($fleet->isWaitingAtStopover()) {
             return sprintf(
-                ' — waiting at %s on the way to %s: %s',
+                ' — wartet auf %s, Ziel %s: %s',
                 $fleet->getOriginPlanet()?->getId(),
                 $this->placeLabel($destination),
-                $this->refusal($this->routes->waitingCause($fleet)) ?? 'continues with the next tick',
+                $this->refusal($this->routes->waitingCause($fleet)) ?? 'fliegt mit dem nächsten Tick weiter',
             );
         }
 
         return sprintf(
-            ' — leg %d/%d to %s, destination %s',
+            ' — Etappe %d/%d bis %s, Ziel %s',
             $fleet->getRouteLeg(),
             $fleet->getRouteLegs(),
             $this->placeLabel($fleet->getTarget()),
@@ -1488,7 +1471,7 @@ class InteractiveDemoCommand extends Command
         }
         $this->lastActionParams = ['fleet_id' => (string) $fleet->getId()];
         $this->dispatch(new DisbandFleetCommand($fleet->getId()));
-        $io->success('Fleet disbanded.');
+        $io->success('Flotte aufgelöst.');
 
         return true;
     }
@@ -1499,8 +1482,8 @@ class InteractiveDemoCommand extends Command
         if ($ship === null) {
             return true;
         }
-        $resourceVal = $io->choice('Resource', array_map(fn ($c) => $c->value, ResourceType::cases()));
-        $amount = (int) $io->ask('Amount', '100');
+        $resourceVal = $this->pickResource($io, 'Rohstoff', ResourceType::cases());
+        $amount = (int) $io->ask('Menge', '100');
         if ($amount < 1) {
             $io->warning('Die Menge muss mindestens 1 sein.');
 
@@ -1514,7 +1497,7 @@ class InteractiveDemoCommand extends Command
             shipId: $ship->getId(),
             resources: [$resourceVal => $amount],
         ));
-        $io->success(sprintf('Loaded %d %s into %s', $amount, $resourceVal, $ship->getId()));
+        $io->success(sprintf('%d %s geladen auf %s', $amount, ResourceType::from($resourceVal)->getLabel(), $ship->getId()));
 
         return true;
     }
@@ -1527,22 +1510,22 @@ class InteractiveDemoCommand extends Command
         }
         $contents = $ship->getCargo()->getResources();
         if ($contents === []) {
-            $io->note('Cargo empty.');
+            $io->note('Der Frachtraum ist leer.');
 
             return true;
         }
         $landing = $ship->getPlanet()?->getCargoLanding($this->clock->now()) ?? new CargoLanding(true);
         if (!$landing->hasSpaceport) {
-            $io->text(sprintf('No finished spaceport here: only %d%% of raw materials arrive, bars, components and debris stay on board.', CargoLanding::LANDED_PERCENT));
+            $io->text(sprintf('Hier steht kein fertiger Raumhafen: Nur %d%% der Rohstoffe kommen an, Barren, Bauteile und Trümmer bleiben an Bord.', CargoLanding::LANDED_PERCENT));
             foreach ($contents as $value => $onBoard) {
                 $type = ResourceType::from($value);
-                $io->text(sprintf('  %s: %d on board, %s', $value, $onBoard, $landing->accepts($type)
-                    ? sprintf('%d would arrive', $landing->landed($type, $onBoard))
-                    : 'cannot be unloaded'));
+                $io->text(sprintf('  %s: %d an Bord, %s', $type->getLabel(), $onBoard, $landing->accepts($type)
+                    ? sprintf('%d würden ankommen', $landing->landed($type, $onBoard))
+                    : 'nicht entladbar'));
             }
         }
-        $resourceVal = $io->choice('Resource', array_keys($contents));
-        $amount = (int) $io->ask('Amount', (string) $contents[$resourceVal]);
+        $resourceVal = $this->pickResource($io, 'Rohstoff', array_map(ResourceType::from(...), array_keys($contents)));
+        $amount = (int) $io->ask('Menge', (string) $contents[$resourceVal]);
         if ($amount < 1) {
             $io->warning('Die Menge muss mindestens 1 sein.');
 
@@ -1557,8 +1540,8 @@ class InteractiveDemoCommand extends Command
             resources: [$resourceVal => $amount],
         ));
         $landed = $landing->landed(ResourceType::from($resourceVal), $amount);
-        $io->success(sprintf('Unloaded %d %s', $amount, $resourceVal)
-            . ($landed === $amount ? '' : sprintf(': %d arrived, %d lost on entry (no spaceport)', $landed, $amount - $landed)));
+        $io->success(sprintf('%d %s entladen', $amount, ResourceType::from($resourceVal)->getLabel())
+            . ($landed === $amount ? '' : sprintf(': %d kamen an, %d gingen beim Eintritt verloren (kein Raumhafen)', $landed, $amount - $landed)));
 
         return true;
     }
@@ -1571,7 +1554,7 @@ class InteractiveDemoCommand extends Command
         foreach ($this->shipRepository->findOwnedBy($player) as $ship) {
             if (FleetSupplies::cargoAt($ship, $this->clock->now())->getResources() !== []) {
                 $ships[(string) $ship->getId()] = $ship;
-                $choices[(string) $ship->getId()] = sprintf('%s (%s)', ObjectLabel::ship($ship), $ship->getType()->value);
+                $choices[(string) $ship->getId()] = ObjectLabel::ship($ship);
             }
         }
         if ($ships === []) {
@@ -1579,18 +1562,18 @@ class InteractiveDemoCommand extends Command
 
             return true;
         }
-        $ship = $ships[$io->choice('Ship', $choices)];
+        $ship = $ships[$this->choose($io, 'Schiff', $choices)];
         $onBoard = FleetSupplies::cargoAt($ship, $this->clock->now())->getResources();
         $allowed = $this->jettisonCargoService->jettisonable($ship);
         foreach ($onBoard as $value => $amount) {
-            $io->text(sprintf('  %s: %d on board, %d can be jettisoned', $value, $amount, $allowed[$value] ?? 0));
+            $io->text(sprintf('  %s: %d an Bord, %d abwerfbar', ResourceType::from($value)->getLabel(), $amount, $allowed[$value] ?? 0));
         }
-        $resource = ResourceType::from($io->choice('Resource', array_keys($onBoard)));
-        $amount = (int) filter_var((string) $io->ask('Amount', (string) ($allowed[$resource->value] ?? 0)), FILTER_VALIDATE_INT);
+        $resource = ResourceType::from($this->pickResource($io, 'Rohstoff', array_map(ResourceType::from(...), array_keys($onBoard))));
+        $amount = (int) filter_var((string) $io->ask('Menge', (string) ($allowed[$resource->value] ?? 0)), FILTER_VALIDATE_INT);
         $this->lastActionParams = ['ship_id' => (string) $ship->getId(), 'resources' => [$resource->value => $amount]];
         // Vor der Rückfrage: was abgelehnt wird, muss man nicht erst bestätigen.
         $this->jettisonCargoService->check($player->getId(), $ship->getId(), $resource, $amount);
-        if (!$io->confirm(sprintf('%d %s unwiderruflich ins All abwerfen?', $amount, $resource->getLabel()), false)) {
+        if (!$this->confirm($io, sprintf('%d %s unwiderruflich ins All abwerfen?', $amount, $resource->getLabel()), false)) {
             $this->lastActionParams['confirmed'] = false;
             $io->note('Nichts abgeworfen.');
 
@@ -1612,32 +1595,32 @@ class InteractiveDemoCommand extends Command
         // POIs im selben System wie Ship
         $sys = $salvageShip->getPlanet()?->getSolarSystem();
         if ($sys === null) {
-            $io->note('Ship not docked at a planet with system.');
+            $io->note('Das Schiff liegt an keinem Planeten in einem System.');
 
             return true;
         }
         $pois = $this->poiRepository->findBySolarSystem($sys);
         $fields = array_filter($pois, fn ($p) => $p instanceof \App\POI\Model\SalvageableField);
         if ($fields === []) {
-            $io->note('No salvageable fields (asteroid/debris) in this system.');
+            $io->note('In diesem System gibt es nichts zu bergen (Asteroiden- oder Trümmerfeld).');
 
             return true;
         }
 
         $choices = [];
         foreach ($fields as $f) {
-            $kind = $f instanceof DebrisField ? 'debris' : 'asteroid';
-            $choices[$f->getId()->__toString()] = sprintf('%s [%s] (contents %d)', $f->getId(), $kind, $f->getTotalAmount());
+            $kind = $f instanceof DebrisField ? 'Trümmerfeld' : 'Asteroidenfeld';
+            $choices[$f->getId()->__toString()] = sprintf('%s [%s] (Inhalt %d)', $f->getId(), $kind, $f->getTotalAmount());
         }
-        $poiIdStr = $io->choice('Salvage Target', $choices);
+        $poiIdStr = $this->choose($io, 'Bergungsziel', $choices);
 
         /** @var \App\POI\Model\SalvageableField $field */
         $field = $this->poiRepository->find(new \App\POI\ValueObject\PoiId($poiIdStr));
         $resourceChoices = [];
         foreach ($field->getContents() as $resVal => $amount) {
-            $resourceChoices[$resVal] = sprintf('%s (%d)', $resVal, $amount);
+            $resourceChoices[$resVal] = sprintf('%s (%d)', ResourceType::from($resVal)->getLabel(), $amount);
         }
-        $resVal = $io->choice('Resource to extract', $resourceChoices);
+        $resVal = $this->pick($io, 'Rohstoff zum Bergen', $resourceChoices, $this->names(array_map(ResourceType::from(...), array_keys($resourceChoices))));
 
         $this->lastActionParams = [
             'ship_id' => (string) $salvageShip->getId(),
@@ -1649,7 +1632,7 @@ class InteractiveDemoCommand extends Command
             poiId: new \App\POI\ValueObject\PoiId($poiIdStr),
             resourceType: ResourceType::from($resVal),
         ));
-        $io->success(sprintf('Salvage started — %s extracts %s @ 50/min', $salvageShip->getId(), $resVal));
+        $io->success(sprintf('Bergung gestartet — %s birgt %s, 50 je Minute', $salvageShip->getId(), ResourceType::from($resVal)->getLabel()));
 
         return true;
     }
@@ -1662,7 +1645,7 @@ class InteractiveDemoCommand extends Command
         }
         $this->lastActionParams = ['ship_id' => (string) $salvageShip->getId()];
         $this->dispatch(new StopSalvageCommand($salvageShip->getId()));
-        $io->success('Salvage stopped.');
+        $io->success('Bergung beendet.');
 
         return true;
     }
@@ -1679,16 +1662,16 @@ class InteractiveDemoCommand extends Command
             }
         }
         if ($colonyShips === []) {
-            $io->note('No ready Colony-Ships.');
+            $io->note('Kein fertiges Kolonieschiff.');
 
             return true;
         }
 
         $shipChoices = [];
         foreach ($colonyShips as $s) {
-            $shipChoices[$s->getId()->__toString()] = sprintf('%s (on %s)', $s->getId(), $s->getPlanet()?->getId());
+            $shipChoices[$s->getId()->__toString()] = sprintf('%s (auf %s)', $s->getId(), $s->getPlanet()?->getId());
         }
-        $shipIdStr = $io->choice('Colony-Ship', $shipChoices);
+        $shipIdStr = $this->choose($io, 'Kolonieschiff', $shipChoices);
         $shipId = new \App\Ship\ValueObject\ShipId($shipIdStr);
 
         $escortIds = $this->chooseEscorts($io, $this->shipRepository->find($shipId));
@@ -1697,7 +1680,7 @@ class InteractiveDemoCommand extends Command
         $allPlanets = $this->planetRepository->findAll();
         $unclaimed = array_filter($allPlanets, fn ($p) => $p->getPlayer() === null);
         if ($unclaimed === []) {
-            $io->note('No unclaimed planets in galaxy.');
+            $io->note('In der Galaxie ist kein Planet frei.');
 
             return true;
         }
@@ -1710,17 +1693,17 @@ class InteractiveDemoCommand extends Command
                 '%s (%s, %s) — %s%s%s%s%s',
                 $p->getId(),
                 $p->getSolarSystem()?->getName() ?? '?',
-                $p->getType()->value,
+                $p->getType()->getLabel(),
                 $preview->durationSeconds === null
-                    ? 'no flight'
-                    : sprintf('flight %s, %s, uses %d water, food and oxygen each', $this->durationLabel($preview->durationSeconds), self::ticks($preview->ticks), $preview->supplies),
+                    ? 'kein Flug'
+                    : sprintf('Flug %s, %s, je %d Wasser, Nahrung und Sauerstoff', $this->durationLabel($preview->durationSeconds), self::ticks($preview->ticks), $preview->supplies),
                 $preview->segments === [] ? '' : sprintf(' (%s)', implode('; ', array_map($this->segmentLabel(...), $preview->segments))),
-                $preview->stops === [] ? '' : sprintf(' via %s', $this->planetList($preview->stops)),
-                $this->cargoLabel(', from the cargo of the transports', $preview->cargoUse),
-                $preview->cause === null ? '' : sprintf(' [not possible: %s]', $this->refusals->for($preview->cause)),
+                $preview->stops === [] ? '' : sprintf(' über %s', $this->planetList($preview->stops)),
+                $this->cargoLabel(', aus der Fracht der Transporter', $preview->cargoUse),
+                $preview->cause === null ? '' : sprintf(' [nicht möglich: %s]', $this->refusals->for($preview->cause)),
             );
         }
-        $targetIdStr = $io->choice('Target Planet', $targetChoices);
+        $targetIdStr = $this->choose($io, 'Zielplanet', $targetChoices);
 
         $this->lastActionParams = [
             'ship_id' => $shipIdStr,
@@ -1738,9 +1721,9 @@ class InteractiveDemoCommand extends Command
             stops: $chosenStops,
         ));
         $io->success(sprintf(
-            'Colony ship on its way to %s — %s %s.',
+            'Kolonieschiff unterwegs nach %s — %s %s.',
             $targetIdStr,
-            $fleet->isFlyingToStopover() ? 'first stopover reached' : 'the colony is founded on arrival at',
+            $fleet->isFlyingToStopover() ? 'erster Zwischenstopp erreicht' : 'die Kolonie entsteht bei Ankunft am',
             $fleet->getArrivedAt()?->format('Y-m-d H:i:s'),
         ));
 
@@ -1754,13 +1737,13 @@ class InteractiveDemoCommand extends Command
      */
     private function chooseEscorts(SymfonyStyle $io, \App\Ship\Model\Ship $colonyShip): array
     {
-        $choices = ['none' => 'no escort'];
+        $choices = ['keine' => 'ohne Begleiter'];
         foreach ($this->shipRepository->findByPlanet($colonyShip->getPlanet()) as $ship) {
             if ($ship->isTransport() && $ship->isReady($this->clock->now())) {
                 $cargo = $ship->getCargo();
                 $choices[(string) $ship->getId()] = sprintf(
-                    '%s, cargo water %d, food %d, oxygen %d',
-                    $ship->getType()->value,
+                    '%s, Fracht Wasser %d, Nahrung %d, Sauerstoff %d',
+                    ObjectLabel::shipType($ship),
                     ...array_map($cargo->getResource(...), \App\Ship\Model\Ship::TANK_RESOURCES),
                 );
             }
@@ -1769,12 +1752,13 @@ class InteractiveDemoCommand extends Command
             return [];
         }
 
-        $question = new ChoiceQuestion('Escorts, they feed the fleet from their cargo and stay at the colony (comma-separate values)', $choices, 'none');
+        $question = new ChoiceQuestion('Begleiter, sie versorgen die Flotte aus ihrer Fracht und bleiben bei der Kolonie (mit Komma getrennt)', $choices, 'keine');
+        $question->setErrorMessage(self::INVALID_ANSWER);
         $question->setMultiselect(true);
 
         return array_map(
             static fn (string $id): \App\Ship\ValueObject\ShipId => new \App\Ship\ValueObject\ShipId($id),
-            array_values(array_diff($io->askQuestion($question), ['none'])),
+            array_values(array_diff($io->askQuestion($question), ['keine'])),
         );
     }
 
@@ -1783,24 +1767,24 @@ class InteractiveDemoCommand extends Command
         $choices = [];
         foreach ($this->fleetRepository->findOutboundColonyFlights($player) as $fleet) {
             $choices[(string) $fleet->getId()] = sprintf(
-                '%s (to %s, arrives %s)',
+                '%s (Ziel %s, Ankunft %s)',
                 $fleet->getId(),
                 $fleet->getDestination()?->getId(),
-                $fleet->isWaitingAtStopover() ? 'waiting' : $fleet->getArrivedAt()?->format('Y-m-d H:i:s'),
+                $fleet->isWaitingAtStopover() ? 'wartet' : $fleet->getArrivedAt()?->format('Y-m-d H:i:s'),
             );
         }
         if ($choices === []) {
-            $io->note('No colony ship on its way to a planet.');
+            $io->note('Kein Kolonieschiff ist zu einem Planeten unterwegs.');
 
             return true;
         }
 
-        $fleetId = $io->choice('Colony flight', $choices);
+        $fleetId = $this->choose($io, 'Kolonieflug', $choices);
         $this->lastActionParams = ['fleet_id' => $fleetId];
         $fleet = $this->dispatch(new AbortColonyFlightCommand($player->getId(), new \App\Fleet\ValueObject\FleetId($fleetId)));
         $io->success($fleet->getColonyFlight() === null
-            ? 'Colony ship returns with its load — stays at the stopover.'
-            : sprintf('Colony ship returns with its load — back at %s.', $fleet->getArrivedAt()?->format('Y-m-d H:i:s')));
+            ? 'Das Kolonieschiff bricht mit seiner Ladung ab — es bleibt am Zwischenstopp.'
+            : sprintf('Das Kolonieschiff kehrt mit seiner Ladung zurück — Ankunft %s.', $fleet->getArrivedAt()?->format('Y-m-d H:i:s')));
 
         return true;
     }
@@ -1808,32 +1792,25 @@ class InteractiveDemoCommand extends Command
     /** T-293 */
     private function distanceLabel(Player $player, SolarSystem $system): string
     {
-        foreach ($player->getPlanets() as $planet) {
-            $home = $planet->isHomePlanet() ? $planet->getSolarSystem() : null;
-            if ($home !== null) {
-                return $home->getId()->equals($system->getId()) ? ' — home' : sprintf(' — %d step(s) from home', $home->stepsTo($system));
-            }
-        }
+        $label = HomeDistance::of($player)->label($system);
 
-        return '';
+        return $label === null ? '' : ' — ' . $label;
     }
 
     private static function ticks(int $ticks): string
     {
-        return sprintf($ticks === 1 ? '%d tick' : '%d ticks', $ticks);
+        return sprintf($ticks === 1 ? '%d Tick' : '%d Ticks', $ticks);
     }
 
     private function tickForward(SymfonyStyle $io, Player $player): bool
     {
-        $advanceChoice = $io->choice('Advance Clock by', ['+15min', '+1h', '+4h', '+1d', 'custom seconds']);
-        $seconds = match ($advanceChoice) {
-            '+15min' => 900,
-            '+1h' => 3600,
-            '+4h' => 14400,
-            '+1d' => 86400,
-            'custom seconds' => (int) $io->ask('Seconds', '900'),
-            default => 0,
-        };
+        $steps = [];
+        foreach (TimeStep::cases() as $step) {
+            $steps[$step->value] = $step->getLabel();
+        }
+        $steps['seconds'] = 'Sekunden eingeben';
+        $choice = $this->pick($io, 'Uhr vorstellen um', $steps, $steps);
+        $seconds = TimeStep::tryFrom($choice)?->getSeconds() ?? (int) $io->ask('Sekunden', '900');
         $result = $this->timeAdvance->advance($player->getId(), $seconds);
 
         $this->lastActionParams = [
@@ -1848,7 +1825,7 @@ class InteractiveDemoCommand extends Command
         ];
 
         $io->success(sprintf(
-            'Tick advanced by %ds — Clock: %s | Ticks: %d | Fleets arrived: %d | Salvages: %d | Discovered: %d | Research-done: %d | Crew-trained: %d',
+            'Vorgespult um %d s — Uhr: %s | Ticks: %d | Flotten angekommen: %d | Bergungen: %d | Systeme entdeckt: %d | Forschungen fertig: %d | Crew ausgebildet: %d',
             $seconds,
             $result->now->format('Y-m-d H:i:s'),
             $result->ticksProcessed,
@@ -1862,7 +1839,7 @@ class InteractiveDemoCommand extends Command
             $io->warning(sprintf('Es stehen noch %d Ticks aus. Der Hintergrundlauf oder das nächste Vorspulen holt sie nach.', $result->ticksPending));
         }
         foreach ($this->statusService->getStatus($player->getId())->planets as $planet) {
-            $this->showSupplyWarnings($io, $planet, sprintf(' (Planet %s in %s)', $planet->id, $planet->systemName ?? '<no-system>'));
+            $this->showSupplyWarnings($io, $planet, sprintf(' (Planet %s in %s)', $planet->id, $planet->systemName ?? 'Unbekanntes System'));
         }
         $this->showResearchQueue($io, $this->playerRepository->find($player->getId()) ?? $player);
 
@@ -1891,9 +1868,9 @@ class InteractiveDemoCommand extends Command
                 $io->text('Vorgemerkte Forschung:');
             }
             $io->text(sprintf(
-                '  %d. %s L%d%s',
+                '  %d. %s Stufe %d%s',
                 $i + 1,
-                $item->nodeSlug,
+                $this->researchName($item->nodeSlug),
                 $item->targetLevel,
                 $item->cause === null ? '' : sprintf(' <fg=red>wartet: %s</>', $this->refusals->for($item->cause)),
             ));
@@ -1911,13 +1888,13 @@ class InteractiveDemoCommand extends Command
 
         $choices = [];
         foreach ($items as $i => $item) {
-            $choices[$i + 1] = sprintf('%s L%d (id=%s)', $item->nodeSlug, $item->targetLevel, $item->id);
+            $choices[$i + 1] = sprintf('%s Stufe %d (id=%s)', $this->researchName($item->nodeSlug), $item->targetLevel, $item->id);
         }
-        $item = $items[array_search($io->choice('Vormerkung entfernen', $choices), $choices, true) - 1];
+        $item = $items[array_search($this->choose($io, 'Vormerkung entfernen', $choices), $choices, true) - 1];
 
         $this->lastActionParams = ['node_slug' => $item->nodeSlug, 'entry_id' => (string) $item->id];
         $this->dispatch(new RemoveQueuedResearchCommand($player->getId(), $item->id));
-        $io->success(sprintf('Vormerkung entfernt: %s', $item->nodeSlug));
+        $io->success(sprintf('Vormerkung entfernt: %s', $this->researchName($item->nodeSlug)));
 
         return true;
     }
@@ -1938,8 +1915,8 @@ class InteractiveDemoCommand extends Command
         if ($active !== null) {
             $remaining = max(0, $active->getFinishedAt()->getTimestamp() - $now->getTimestamp());
             $io->text(sprintf(
-                'Aktiv: <info>%s</info> Level %d → finished_at %s (in %ds)',
-                $active->getNodeSlug(),
+                'Aktiv: <info>%s</info> Stufe %d → fertig %s (in %d s)',
+                $this->researchName($active->getNodeSlug()),
                 $active->getTargetLevel(),
                 $active->getFinishedAt()->format('Y-m-d H:i:s'),
                 $remaining,
@@ -1952,7 +1929,7 @@ class InteractiveDemoCommand extends Command
         if ($known !== []) {
             $io->text('Bereits erforscht:');
             foreach ($known as $r) {
-                $io->text(sprintf('  %s — Level %d', $r->getNodeSlug(), $r->getLevel()));
+                $io->text(sprintf('  %s — Stufe %d', $this->researchName($r->getNodeSlug()), $r->getLevel()));
             }
             $io->newLine();
         }
@@ -1970,13 +1947,13 @@ class InteractiveDemoCommand extends Command
         foreach ($labs as $entry) {
             $key = (string) $entry['planet']->getId();
             $primaryChoices[$key] = sprintf(
-                '%s [%s] (Lab L%d)',
+                '%s [%s] (Labor Stufe %d)',
                 substr((string) $entry['planet']->getId(), 0, 8),
-                $entry['planet']->getType()->value,
+                $entry['planet']->getType()->getLabel(),
                 $entry['labLevel'],
             );
         }
-        $primaryKey = $io->choice('Primary Research-Lab', $primaryChoices, array_key_first($primaryChoices));
+        $primaryKey = $this->choose($io, 'Hauptlabor', $primaryChoices, array_key_first($primaryChoices));
         $primaryKeyResolved = array_search($primaryKey, $primaryChoices, true);
         if ($primaryKeyResolved !== false) {
             $primaryKey = $primaryKeyResolved;
@@ -1989,7 +1966,7 @@ class InteractiveDemoCommand extends Command
             }
         }
         if ($primaryEntry === null) {
-            $io->error('Primary-Lab-Auswahl konnte nicht aufgelöst werden.');
+            $io->error('Die Wahl des Hauptlabors ist ungültig.');
 
             return true;
         }
@@ -2008,18 +1985,19 @@ class InteractiveDemoCommand extends Command
             foreach ($remainingLabs as $entry) {
                 $key = (string) $entry['planet']->getId();
                 $boosterChoices[$key] = sprintf(
-                '%s [%s] (Lab L%d)',
+                '%s [%s] (Labor Stufe %d)',
                 substr((string) $entry['planet']->getId(), 0, 8),
-                $entry['planet']->getType()->value,
+                $entry['planet']->getType()->getLabel(),
                 $entry['labLevel'],
             );
             }
             $question = new ChoiceQuestion(
-                'Booster-Labs (Komma-getrennt, leer = keine)',
+                'Hilfslabore (mit Komma getrennt, leer = keine)',
                 $boosterChoices,
                 '',
             );
             $question->setMultiselect(true);
+            $question->setErrorMessage(self::INVALID_ANSWER);
             $question->setValidator(static fn ($v) => $v ?? '');
             $selected = $io->askQuestion($question);
             if (is_array($selected)) {
@@ -2045,7 +2023,7 @@ class InteractiveDemoCommand extends Command
 
         $effectiveLab = $this->researchTree->computeEffectiveLabLevel($primaryLvl, $boosterLvls);
         $io->text(sprintf(
-            'Primary L%d + %d Booster → effective Lab-Level <info>%.3f</info>',
+            'Hauptlabor Stufe %d + %d Hilfslabore → wirksame Laborstufe <info>%.3f</info>',
             $primaryLvl,
             count($boosterLvls),
             $effectiveLab,
@@ -2062,7 +2040,7 @@ class InteractiveDemoCommand extends Command
                 : $this->startResearchService->getPlayerResearchLevel($player, $node->slug);
 
             if (!$node->allowsLevel($currentLevel + 1)) {
-                $choices[$node->slug] = sprintf('%s [MAX %d]', $node->slug, $node->maxLevel);
+                $choices[$node->slug] = sprintf('%s [höchste Stufe %d]', $node->name, $node->maxLevel);
                 continue;
             }
             $targetLevel = $currentLevel + 1;
@@ -2070,24 +2048,24 @@ class InteractiveDemoCommand extends Command
             $duration = $this->researchDurationConfig->durationSeconds($node, $targetLevel, $effectiveLab);
             $costParts = [];
             foreach ($cost as $resVal => $amount) {
-                $costParts[] = sprintf('%d %s', $amount, $resVal);
+                $costParts[] = sprintf('%d %s', $amount, ResourceType::from($resVal)->getLabel());
             }
-            $costParts[] = sprintf('%dmin', (int) round($duration / 60));
+            $costParts[] = sprintf('%d min', (int) round($duration / 60));
             $costs[$node->slug] = $cost;
-            $choices[$node->slug] = sprintf('%s L%d (%s)', $node->slug, $targetLevel, implode(', ', $costParts))
+            $choices[$node->slug] = sprintf('%s Stufe %d (%s)', $node->name, $targetLevel, implode(', ', $costParts))
                 . $this->storageMarker($planets, $cost);
         }
         if ($choices === []) {
-            $io->note('Keine Nodes im Tree verfügbar.');
+            $io->note('Keine Forschung verfügbar.');
 
             return true;
         }
 
-        $label = $io->choice($queue ? 'Forschung vormerken' : 'Forschung starten', $choices);
-        $slug = array_search($label, $choices, true);
-        if ($slug === false) {
-            $slug = $label;
+        $names = [];
+        foreach (array_keys($choices) as $key) {
+            $names[$key] = $this->researchName($key);
         }
+        $slug = $this->pick($io, $queue ? 'Forschung vormerken' : 'Forschung starten', $choices, $names);
 
         $this->lastActionParams = [
             'node_slug' => $slug,
@@ -2098,8 +2076,8 @@ class InteractiveDemoCommand extends Command
         if ($queue) {
             $started = $this->dispatch(new QueueResearchCommand($player->getId(), (string) $slug, $primaryPlanetId, $boosterIds));
             $io->success($started === null
-                ? sprintf('Forschung vorgemerkt: %s', $slug)
-                : sprintf('Forschung gestartet: %s', $started->getNodeSlug()));
+                ? sprintf('Forschung vorgemerkt: %s', $this->researchName($slug))
+                : sprintf('Forschung gestartet: %s', $this->researchName($started->getNodeSlug())));
             $this->showResearchQueue($io, $player);
 
             return true;
@@ -2112,14 +2090,14 @@ class InteractiveDemoCommand extends Command
             $primaryPlanetId,
             $boosterIds,
         ));
-        $io->success(sprintf('Forschung gestartet: %s', $slug));
+        $io->success(sprintf('Forschung gestartet: %s', $this->researchName($slug)));
 
         return true;
     }
 
     private function trainCaptain(SymfonyStyle $io, Player $player): bool
     {
-        $io->section('Captain-Training starten (Akademie)');
+        $io->section('Captain ausbilden (Akademie)');
 
         $crewList = $this->crewRepository->findByPlayer($player);
         $aliveCount = 0;
@@ -2129,7 +2107,7 @@ class InteractiveDemoCommand extends Command
             }
         }
         $cap = $player->getCrewCap($this->clock->now());
-        $io->text(sprintf('Crew: <info>%d/%d</info>', $aliveCount, $cap));
+        $io->text(sprintf('Kader: <info>%d/%d</info>', $aliveCount, $cap));
 
         if ($aliveCount >= $cap) {
             $io->warning($this->refusals->for(new \App\Crew\Exception\CrewCapReachedException($aliveCount, $cap)));
@@ -2143,7 +2121,7 @@ class InteractiveDemoCommand extends Command
         $crew = $this->dispatch(new \App\Crew\Command\StartCrewTrainingCommand($player->getId()));
         $this->lastActionParams = ['crew_id' => (string) $crew->getId()];
         $io->success(sprintf(
-            'Training gestartet: %s — fertig %s',
+            'Ausbildung gestartet: %s — fertig %s',
             $crew->getId(),
             $crew->getTrainingFinishedAt()->format('Y-m-d H:i:s'),
         ));
@@ -2153,21 +2131,15 @@ class InteractiveDemoCommand extends Command
 
     private function assignCaptain(SymfonyStyle $io, Player $player): bool
     {
-        $io->section('Captain assignen');
+        $io->section('Captain zuweisen');
 
         $idleCrew = array_values(array_filter(
             $this->crewRepository->findIdleByPlayer($player),
             fn ($c) => $c->getType() === \App\Crew\ValueObject\CrewType::CAPTAIN,
         ));
         if ($idleCrew === []) {
-            $io->warning('Kein IDLE-Captain verfügbar.');
+            $io->warning('Kein freier Captain verfügbar.');
             return true;
-        }
-        $ships = [];
-        foreach ($player->getPlanets() as $planet) {
-            foreach ($planet->getResources() as $_) {
-                // nutze nicht resources, sondern ships — siehe unten
-            }
         }
         $ships = $this->collectPlayerShips($player);
         if ($ships === []) {
@@ -2177,9 +2149,9 @@ class InteractiveDemoCommand extends Command
 
         $crewChoices = [];
         foreach ($idleCrew as $c) {
-            $crewChoices[(string) $c->getId()] = sprintf('%s L%d', substr((string) $c->getId(), 0, 8), $c->getLevel());
+            $crewChoices[(string) $c->getId()] = sprintf('%s Stufe %d', substr((string) $c->getId(), 0, 8), $c->getLevel());
         }
-        $crewKey = $io->choice('Captain', $crewChoices);
+        $crewKey = $this->choose($io, 'Captain', $crewChoices);
         $crewResolved = array_search($crewKey, $crewChoices, true);
         $crewId = (string) ($crewResolved !== false ? $crewResolved : $crewKey);
 
@@ -2188,10 +2160,10 @@ class InteractiveDemoCommand extends Command
             $shipChoices[(string) $s->getId()] = sprintf(
                 '%s [%s]',
                 substr((string) $s->getId(), 0, 8),
-                $s->getType()->value,
+                ObjectLabel::shipType($s),
             );
         }
-        $shipKey = $io->choice('Schiff', $shipChoices);
+        $shipKey = $this->choose($io, 'Schiff', $shipChoices);
         $shipResolved = array_search($shipKey, $shipChoices, true);
         $shipId = (string) ($shipResolved !== false ? $shipResolved : $shipKey);
 
@@ -2199,14 +2171,14 @@ class InteractiveDemoCommand extends Command
             new \App\Crew\ValueObject\CrewId($crewId),
             new \App\Ship\ValueObject\ShipId($shipId),
         ));
-        $io->success('Captain assigned.');
+        $io->success('Captain zugewiesen.');
 
         return true;
     }
 
     private function boostCaptain(SymfonyStyle $io, Player $player): bool
     {
-        $io->section('Captain-Boost (500 IRON_BAR + 100 CHIP → +500 XP, 24h Cooldown)');
+        $io->section(sprintf('Captain fördern (500 %s + 100 %s → +500 XP, 24 h Pause)', ResourceType::IRON_BAR->getLabel(), ResourceType::CHIP->getLabel()));
 
         $crewList = $this->crewRepository->findByPlayer($player);
         $eligible = array_values(array_filter(
@@ -2216,28 +2188,28 @@ class InteractiveDemoCommand extends Command
                    && $c->getStatus() !== \App\Crew\ValueObject\CrewStatus::TRAINING,
         ));
         if ($eligible === []) {
-            $io->warning('Keine boost-fähige Crew (IDLE/ASSIGNED required).');
+            $io->warning('Kein Captain lässt sich fördern (er muss frei oder eingesetzt sein).');
             return true;
         }
 
         $choices = [];
         foreach ($eligible as $c) {
             $choices[(string) $c->getId()] = sprintf(
-                '%s L%d xp=%d [%s]',
+                '%s Stufe %d, %d XP [%s]',
                 substr((string) $c->getId(), 0, 8),
                 $c->getLevel(),
                 $c->getXp(),
-                $c->getStatus()->value,
+                $c->getStatus()->getLabel(),
             );
         }
-        $key = $io->choice('Captain boosten', $choices);
+        $key = $this->choose($io, 'Captain fördern', $choices);
         $resolved = array_search($key, $choices, true);
         $crewId = (string) ($resolved !== false ? $resolved : $key);
 
         $this->dispatch(new \App\Crew\Command\BoostCrewCommand(
             new \App\Crew\ValueObject\CrewId($crewId),
         ));
-        $io->success('Boost angewendet: +500 XP, 24h Cooldown.');
+        $io->success('Gefördert: +500 XP, 24 h Pause.');
 
         return true;
     }
@@ -2257,12 +2229,12 @@ class InteractiveDemoCommand extends Command
 
     private function setBackground(SymfonyStyle $io, Player $player): bool
     {
-        $io->section('Player-Background wählen (PERMANENT)');
+        $io->section('Herkunft wählen (DAUERHAFT)');
 
         $current = $player->getBackground();
         if ($current !== null) {
             $io->warning(sprintf(
-                'Background ist bereits gesetzt: %s (%s). Re-Spec ist nicht möglich.',
+                'Die Herkunft ist schon gewählt: %s (%s). Ändern lässt sie sich nicht.',
                 $current->getDisplayName(),
                 $current->getDescription(),
             ));
@@ -2275,16 +2247,15 @@ class InteractiveDemoCommand extends Command
         foreach (\App\Player\ValueObject\PlayerBackground::cases() as $bg) {
             $choices[$bg->value] = sprintf('%s — %s', $bg->getDisplayName(), $bg->getDescription());
         }
-        $io->note('Hinweis: Effekte (T-122b) noch nicht aktiv — diese Foundation speichert nur die Wahl.');
-        $label = $io->choice('Background', $choices);
-
-        $slug = array_search($label, $choices, true);
-        if ($slug === false) {
-            $slug = $label;
+        $io->note('Hinweis: Die Wirkungen sind noch nicht aktiv, gespeichert wird nur die Wahl.');
+        $names = [];
+        foreach (\App\Player\ValueObject\PlayerBackground::cases() as $bg) {
+            $names[$bg->value] = $bg->getDisplayName();
         }
-        $background = \App\Player\ValueObject\PlayerBackground::from((string) $slug);
+        $slug = $this->pick($io, 'Herkunft', $choices, $names);
+        $background = \App\Player\ValueObject\PlayerBackground::from($slug);
 
-        if (!$io->confirm(sprintf('PERMANENT setzen: %s?', $background->getDisplayName()), false)) {
+        if (!$this->confirm($io, sprintf('DAUERHAFT wählen: %s?', $background->getDisplayName()), false)) {
             $this->lastActionParams = ['confirmed' => false, 'background' => $background->value];
 
             return true;
@@ -2295,21 +2266,21 @@ class InteractiveDemoCommand extends Command
             $background,
         ));
         $this->lastActionParams = ['confirmed' => true, 'background' => $background->value];
-        $io->success(sprintf('Background gesetzt: %s', $background->getDisplayName()));
+        $io->success(sprintf('Herkunft gewählt: %s', $background->getDisplayName()));
 
         return true;
     }
 
     private function resetSession(SymfonyStyle $io, Player $player): bool
     {
-        if (!$io->confirm('Wirklich alles löschen und frischen Player anlegen?', false)) {
+        if (!$this->confirm($io, 'Wirklich alles löschen und neu beginnen?', false)) {
             $this->lastActionParams = ['confirmed' => false];
 
             return true;
         }
         $backup = $this->logger->backupOnReset();
         if ($backup !== null) {
-            $io->text(sprintf('Previous demo-log backed up to %s', basename($backup)));
+            $io->text(sprintf('Bisheriges Demo-Log gesichert als %s', basename($backup)));
         }
         $newPlayer = $this->demoSession->reset();
         // T-169: signalisiere Main-Loop, dass der referenzierte $player ungültig
@@ -2320,7 +2291,7 @@ class InteractiveDemoCommand extends Command
             'new_player_id' => (string) $newPlayer->getId(),
         ];
 
-        $io->success(sprintf('Demo state reset. Neuer Player %s.', $newPlayer->getId()));
+        $io->success(sprintf('Demo zurückgesetzt. Neuer Spieler %s.', $newPlayer->getId()));
 
         return true;
     }
@@ -2329,7 +2300,7 @@ class InteractiveDemoCommand extends Command
     {
         $planets = $player->getPlanets()->toArray();
         if ($planets === []) {
-            $io->note('No planets — reset demo.');
+            $io->note('Keine Planeten — setze die Demo zurück.');
 
             return null;
         }
@@ -2340,7 +2311,7 @@ class InteractiveDemoCommand extends Command
         foreach ($planets as $p) {
             $choices[$p->getId()->__toString()] = sprintf('%s (%s)', $p->getId(), $p->getSolarSystem()?->getName() ?? '?');
         }
-        $idStr = $io->choice('Planet', $choices);
+        $idStr = $this->choose($io, 'Planet', $choices);
 
         return $this->planetRepository->find(new \App\Planet\ValueObject\PlanetId($idStr));
     }
@@ -2352,15 +2323,15 @@ class InteractiveDemoCommand extends Command
             fn ($f) => $f->getPlayer()->getId()->equals($player->getId()) && $f->getStatus() === FleetStatus::DOCKED,
         );
         if ($fleets === []) {
-            $io->note('No docked fleets.');
+            $io->note('Keine angedockte Flotte.');
 
             return null;
         }
         $choices = [];
         foreach ($fleets as $f) {
-            $choices[$f->getId()->__toString()] = sprintf('%s (ships=%d)', $f->getId(), $f->getShips()->count());
+            $choices[$f->getId()->__toString()] = sprintf('%s (Schiffe=%d)', $f->getId(), $f->getShips()->count());
         }
-        $idStr = $io->choice('Fleet', $choices);
+        $idStr = $this->choose($io, 'Flotte', $choices);
 
         return $this->fleetRepository->find(new \App\Fleet\ValueObject\FleetId($idStr));
     }
@@ -2376,15 +2347,15 @@ class InteractiveDemoCommand extends Command
             }
         }
         if ($ships === []) {
-            $io->note('No ready transport ships.');
+            $io->note('Kein fertiger Transporter.');
 
             return null;
         }
         $choices = [];
         foreach ($ships as $s) {
-            $choices[$s->getId()->__toString()] = sprintf('%s (%s, cargo %d/%d m³)', $s->getId(), $s->getType()->value, $s->getCargoVolumeUsed(), $s->getCargoVolumeCapacity());
+            $choices[$s->getId()->__toString()] = sprintf('%s (%s, Fracht %d/%d m³)', $s->getId(), ObjectLabel::shipType($s), $s->getCargoVolumeUsed(), $s->getCargoVolumeCapacity());
         }
-        $idStr = $io->choice('Transport Ship', $choices);
+        $idStr = $this->choose($io, 'Transporter', $choices);
 
         return $this->shipRepository->find(new \App\Ship\ValueObject\ShipId($idStr));
     }
@@ -2404,17 +2375,109 @@ class InteractiveDemoCommand extends Command
             }
         }
         if ($ships === []) {
-            $io->note($requireActive ? 'No actively salvaging ships.' : 'No ready salvage ships.');
+            $io->note($requireActive ? 'Kein Schiff birgt gerade.' : 'Kein fertiges Bergungsschiff.');
 
             return null;
         }
         $choices = [];
         foreach ($ships as $s) {
-            $extra = $s->isSalvaging() ? ' [active]' : '';
+            $extra = $s->isSalvaging() ? ' [birgt]' : '';
             $choices[$s->getId()->__toString()] = sprintf('%s%s', $s->getId(), $extra);
         }
-        $idStr = $io->choice('Salvage Ship', $choices);
+        $idStr = $this->choose($io, 'Bergungsschiff', $choices);
 
         return $this->shipRepository->find(new \App\Ship\ValueObject\ShipId($idStr));
+    }
+
+    /**
+     * T-343: Auswahl, deren Schlüssel nie angezeigt werden sollen (Enum-Werte). Gezeigt wird eine laufende
+     * Nummer, angenommen werden Nummer, Name oder ganze Zeile.
+     *
+     * @param array<string, string> $labels Wert => Zeile
+     * @param array<string, string> $names Wert => deutscher Name
+     */
+    private function pick(SymfonyStyle $io, string $question, array $labels, array $names, ?string $default = null): string
+    {
+        $values = array_keys($labels);
+        $numbered = array_combine(range(1, count($labels)), array_values($labels));
+        $position = $default === null ? false : array_search($default, $values, true);
+
+        $choice = new ChoiceQuestion($question, $numbered, $position === false ? null : $position + 1);
+        $choice->setValidator(static function (mixed $answer) use ($values, $labels, $names): string {
+            $answer = trim((string) $answer);
+            if (ctype_digit($answer) && isset($values[(int) $answer - 1])) {
+                return (string) $values[(int) $answer - 1];
+            }
+            foreach ($values as $value) {
+                if ($answer === ($names[$value] ?? null) || $answer === $labels[$value]) {
+                    return (string) $value;
+                }
+            }
+
+            throw new InvalidArgumentException(sprintf(self::INVALID_ANSWER, $answer));
+        });
+
+        return (string) $io->askQuestion($choice);
+    }
+
+    /** @param list<ResourceType> $resources */
+    private function pickResource(SymfonyStyle $io, string $question, array $resources): string
+    {
+        $names = $this->names($resources);
+
+        return $this->pick($io, $question, $names, $names);
+    }
+
+    /**
+     * @param array<BuildingType|ProbeType|ResourceType|ShipType|StorageKind> $cases
+     *
+     * @return array<string, string> Wert => deutscher Name
+     */
+    private function names(array $cases): array
+    {
+        $names = [];
+        foreach ($cases as $case) {
+            $names[$case->value] = $case->getLabel();
+        }
+
+        return $names;
+    }
+
+    /**
+     * Auswahl, deren Schlüssel Kennungen oder Nummern sind, mit deutscher Fehlermeldung.
+     *
+     * @param array<int|string, string> $choices
+     */
+    private function choose(SymfonyStyle $io, string $question, array $choices, int|string|null $default = null): mixed
+    {
+        $choice = new ChoiceQuestion($question, $choices, $default);
+        $choice->setErrorMessage(self::INVALID_ANSWER);
+
+        return $io->askQuestion($choice);
+    }
+
+    /** Ja/Nein auf Deutsch, `yes` gilt weiter. */
+    private function confirm(SymfonyStyle $io, string $question, bool $default): bool
+    {
+        $answer = trim((string) $io->ask($question . ' (ja/nein)', $default ? 'ja' : 'nein'));
+
+        return preg_match('/^(j|y)/i', $answer) === 1;
+    }
+
+    private function researchName(string $slug): string
+    {
+        return $this->researchTree->has($slug) ? $this->researchTree->get($slug)->name : 'Unbekannte Forschung';
+    }
+
+    private function poiDetail(\App\POI\Model\Poi $poi): string
+    {
+        return match (true) {
+            $poi instanceof AsteroidField => sprintf('Asteroidenfeld, Inhalt %d', $poi->getTotalAmount()),
+            $poi instanceof DebrisField => sprintf('Trümmerfeld, Inhalt %d', $poi->getTotalAmount()),
+            $poi instanceof Nebula => sprintf('Nebel, Tarnung %d', $poi->getConcealmentLevel()),
+            $poi instanceof Wormhole => 'Wurmloch',
+            $poi instanceof SpaceStation => sprintf('Raumstation, %s', $poi->getStatus()->getLabel()),
+            default => 'Unbekanntes Objekt',
+        };
     }
 }

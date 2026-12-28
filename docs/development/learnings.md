@@ -515,3 +515,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-28 | 347 | sonnet | dev | pitfall | Trade | SQLite in Tests prueft keine Fremdschluessel: tests/Integration/EnforcesForeignKeys nutzen, wenn Entitaeten geloescht werden. |
 | 2026-12-28 | 347 | sonnet | dev | fit | Trade | right: ein Aufruf plus Tests |
 | 2026-12-28 | 347 | sonnet | qa | fit | Trade | easy: ein Aufruf |
+| 2026-12-28 | 343 | sonnet | dev | pitfall | Demo | tests/Controller/ResearchPageTest faehrt auch die Konsole; Endlosschleife kommt vom Menue-Default Status, sobald Eingaben ausgehen. |
+| 2026-12-28 | 343 | sonnet | dev | fit | Demo | right: mechanisch |

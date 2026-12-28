@@ -112,10 +112,10 @@ run() { docker compose run --rm --no-deps -u "$(id -u):$(id -g)" "$@"; }
 Die Demo (`var/demo.db`) startet mit einem Spieler, fünf Sonnensystemen und einem Startguthaben.
 Menüpunkte mit Zahl oder Name wählen. Ein sinnvoller erster Lauf:
 
-1. `Status` und `Goals` ansehen.
-2. `Build Building`: `water_reclaimer`, `agri_dome`, `atmospheric_processor`.
-3. `Tick Forward`: die Bauzeit vorspulen.
-4. `Build Building`: `research_lab`, dann `Forschung`: `basic_mining`.
+1. `Status` und `Ziele` ansehen.
+2. `Gebäude bauen`: `Wasseraufbereitung`, `Agrarkuppel`, `Atmosphärenprozessor`.
+3. `Zeit vorspulen`: die Bauzeit vorspulen.
+4. `Gebäude bauen`: `Forschungslabor`, dann `Forschung`: `Grundlagen-Bergbau`.
 
 Je 15 Minuten Spielzeit läuft ein Produktions-Tick: `+1h` sind 4, `+1d` sind 96. Fällige Ticks aus der Zeit seit
 dem letzten Tick werden mitgeholt, mit laufender Web-Demo bucht sie der Hintergrundlauf. Auf einmal gehen höchstens 7 Tage. Der Vorsprung

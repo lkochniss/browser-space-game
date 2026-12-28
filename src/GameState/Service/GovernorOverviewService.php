@@ -131,12 +131,7 @@ readonly class GovernorOverviewService
         return new CrewMemberStatus(
             id: (string) $crew->getId(),
             name: ObjectLabel::crew($crew),
-            status: match ($crew->getStatus()) {
-                CrewStatus::TRAINING => 'In Ausbildung',
-                CrewStatus::IDLE => 'Frei',
-                CrewStatus::ASSIGNED => 'Eingesetzt',
-                CrewStatus::DEAD => 'Tot',
-            },
+            status: $crew->getStatus()->getLabel(),
             place: match (true) {
                 $planet !== null => ObjectLabel::planet($planet),
                 $ship !== null => ObjectLabel::ship($ship),

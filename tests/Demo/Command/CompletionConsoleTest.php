@@ -52,12 +52,12 @@ final class CompletionConsoleTest extends IntegrationTestCase
 
         [$first, $second] = $this->twoStatusViews(fn () => $this->advanceTo($due->modify('+1 second')));
 
-        self::assertStringContainsString('water_reclaimer L1 (demolishing)', $first);
-        self::assertStringContainsString("iron_ore=$iron", $first);
-        self::assertStringContainsString("(assigned $assigned)", $first);
-        self::assertStringNotContainsString('water_reclaimer', $second);
-        self::assertStringContainsString('iron_ore=' . ($iron + 50), $second);
-        self::assertStringContainsString('(assigned ' . ($assigned - 5) . ')', $second);
+        self::assertStringContainsString('Wasseraufbereitung Stufe 1 (Abriss läuft)', $first);
+        self::assertStringContainsString("Eisenerz=$iron", $first);
+        self::assertStringContainsString("(gebunden $assigned)", $first);
+        self::assertStringNotContainsString('Wasseraufbereitung', $second);
+        self::assertStringContainsString('Eisenerz=' . ($iron + 50), $second);
+        self::assertStringContainsString('(gebunden ' . ($assigned - 5) . ')', $second);
         self::assertSame($iron + 50, $this->storedAmounts()['iron_ore']);
         self::assertSame($ticks, $this->dump()['world_ticks']);
     }
@@ -69,8 +69,8 @@ final class CompletionConsoleTest extends IntegrationTestCase
 
         [$first, $second] = $this->twoStatusViews(fn () => $this->clock()->advanceSeconds(60));
 
-        self::assertMatchesRegularExpression("~Pop: \d+/$cap ~", $first);
-        self::assertMatchesRegularExpression('~Pop: \d+/' . ($cap + 100) . ' ~', $second);
+        self::assertMatchesRegularExpression("~Bevölkerung: \d+/$cap ~", $first);
+        self::assertMatchesRegularExpression('~Bevölkerung: \d+/' . ($cap + 100) . ' ~', $second);
         $this->entities()->clear();
         self::assertSame($cap + 100, $this->home()->getPopulation()->getCap());
     }
@@ -84,10 +84,10 @@ final class CompletionConsoleTest extends IntegrationTestCase
         $this->advanceTo($due->modify('+1 second'));
         $this->entities()->clear();
 
-        $output = $this->play(['Status', 'Status', 'Quit']);
+        $output = $this->play(['Status', 'Status', 'Beenden']);
 
         self::assertSame(1, substr_count($output, 'Lager voll, Überschuss verfallen'), $output);
-        self::assertStringNotContainsString('depot L1', $output);
+        self::assertStringNotContainsString('Depot Stufe 1', $output);
         $this->entities()->clear();
         self::assertNull($this->entities()->find(Building::class, $depot->getId()));
     }
@@ -101,8 +101,8 @@ final class CompletionConsoleTest extends IntegrationTestCase
 
         [$first, $second] = $this->twoStatusViews(fn () => $this->advanceTo($due->modify('+1 second')), $output);
 
-        self::assertStringContainsString('depot L1', $first);
-        self::assertStringNotContainsString('depot L1', $second);
+        self::assertStringContainsString('Depot Stufe 1', $first);
+        self::assertStringNotContainsString('Depot Stufe 1', $second);
         self::assertSame(1, substr_count($output, 'Lager voll, Überschuss verfallen'), $output);
     }
 
@@ -116,8 +116,8 @@ final class CompletionConsoleTest extends IntegrationTestCase
             $this->entities()->clear();
         });
 
-        self::assertStringContainsString('iron_ore=600', $first);
-        self::assertStringContainsString('iron_ore=675', $second);
+        self::assertStringContainsString('Eisenerz=600', $first);
+        self::assertStringContainsString('Eisenerz=675', $second);
     }
 
     /** T-044: Sonst überschriebe die Aktion einen Tick, der während der Eingabe lief. */
@@ -142,9 +142,9 @@ final class CompletionConsoleTest extends IntegrationTestCase
             }
         };
 
-        $output = $this->play(['Build Building', 'water_reclaimer', 'Quit'], bus: $bus);
+        $output = $this->play(['Gebäude bauen', 'Wasseraufbereitung', 'Beenden'], bus: $bus);
 
-        self::assertStringContainsString('Build started: water_reclaimer', $output);
+        self::assertStringContainsString('Bau gestartet: Wasseraufbereitung', $output);
         self::assertStringNotContainsString('[ERROR]', $output);
         self::assertFalse($connection->isTransactionActive());
     }
@@ -175,7 +175,7 @@ final class CompletionConsoleTest extends IntegrationTestCase
             }
         };
 
-        $output = $this->play(['Demolish Building', $index, 'Status', 'Quit'], bus: $bus);
+        $output = $this->play(['Gebäude abreißen', $index, 'Status', 'Beenden'], bus: $bus);
 
         self::assertStringContainsString('Fehler:', $output);
         self::assertSame(1, substr_count($output, 'Lager voll, Überschuss verfallen'), $output);
@@ -191,8 +191,8 @@ final class CompletionConsoleTest extends IntegrationTestCase
     private function twoStatusViews(Closure $between, ?string &$output = null): array
     {
         $this->entities()->clear();
-        $output = $this->play(['Status', 'Status', 'Quit'], $between);
-        $views = explode('Status — Player', $output);
+        $output = $this->play(['Status', 'Status', 'Beenden'], $between);
+        $views = explode('Status — Spieler', $output);
         self::assertCount(3, $views, $output);
 
         return [$views[1], $views[2]];

@@ -43,4 +43,13 @@ enum ProbeType: string
             self::ORBITAL => false,
         };
     }
+
+    public function getLabel(): string
+    {
+        return match ($this) {
+            self::SYSTEM => 'Systemsonde',
+            self::ORBITAL => 'Orbitalsonde',
+            self::DEEP_SCAN => 'Tiefenscan-Sonde',
+        };
+    }
 }

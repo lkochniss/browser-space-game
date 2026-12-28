@@ -18,4 +18,14 @@ enum CrewStatus: string
     case IDLE = 'idle';
     case ASSIGNED = 'assigned';
     case DEAD = 'dead';
+
+    public function getLabel(): string
+    {
+        return match ($this) {
+            self::TRAINING => 'In Ausbildung',
+            self::IDLE => 'Frei',
+            self::ASSIGNED => 'Eingesetzt',
+            self::DEAD => 'Tot',
+        };
+    }
 }

@@ -30,7 +30,7 @@ Kosten + Bauzeit via `ProbeCostConfig::getResourceCost/getDurationSeconds`.
 ## Status
 
 Aktuell: Probe wird gebaut + persistiert, hat aber **keinen aktiven Use-Case**.
-Demo-CLI bietet "Build Probe" als Action, das Bauen funktioniert; was eine
+Demo-CLI bietet "Sonde bauen" als Action, das Bauen funktioniert; was eine
 fertige Probe konkret tut, kommt später.
 
 ## Files

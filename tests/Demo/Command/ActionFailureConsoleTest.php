@@ -55,7 +55,7 @@ final class ActionFailureConsoleTest extends IntegrationTestCase
             throw new DomainException('halb fertig');
         }, flushAfterwards: true);
 
-        self::assertStringContainsString('Build started', $output);
+        self::assertStringContainsString('Bau gestartet', $output);
         self::assertSame($before, $this->limit());
     }
 
@@ -70,7 +70,7 @@ final class ActionFailureConsoleTest extends IntegrationTestCase
             });
         }, flushAfterwards: true);
 
-        self::assertStringContainsString('Build started', $output);
+        self::assertStringContainsString('Bau gestartet', $output);
         self::assertSame($before, $this->limit());
     }
 
@@ -155,12 +155,12 @@ final class ActionFailureConsoleTest extends IntegrationTestCase
                 default => self::getContainer()->get((string) $parameter->getType()),
             };
         }
-        $inputs = ['Build Building', 'iron_mine'];
+        $inputs = ['Gebäude bauen', 'Eisenmine'];
         if ($flushAfterwards) {
-            array_push($inputs, 'Build Building', 'iron_mine');
+            array_push($inputs, 'Gebäude bauen', 'Eisenmine');
         }
         $tester = new CommandTester(new InteractiveDemoCommand(...$args));
-        $tester->setInputs([...$inputs, 'Quit']);
+        $tester->setInputs([...$inputs, 'Beenden']);
         self::assertSame(0, $tester->execute([]));
 
         return preg_replace('/\s+/', ' ', $tester->getDisplay());
