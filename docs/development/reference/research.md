@@ -61,8 +61,7 @@ Booster lifting: ein Player mit Primary L2 + Booster L2 (effective 3.0)
 schafft Tier-3, ohne ein einzelnes L3-Lab bauen zu müssen. Tradeoff: Cost
 (T-025c D2).
 
-**Power-Consumption** (T-065-Hook): Lab L3+ wird Reaktor brauchen; aktuell
-Stub-NoOp da T-065 Draft.
+Labore verbrauchen Strom ([buildings.md](buildings.md#power-net-t-065-energy-system)), Strommangel verlängert die Forschung nicht.
 
 ## Multi-Lab Opt-In (T-025c)
 
@@ -199,10 +198,8 @@ ResearchNode.prerequisites ist `list<ResearchPrerequisite>`. 2 Implementations:
 `prereq->isMetBy($player, $now, $this)` für jeden Eintrag. `PrerequisiteNotMetException`
 zeigt das fehlende Prereq via `describe()` an den Player ("Building iron_mine L2").
 
-**Decision: "currently-has-ready":** Building-Prereq braucht das Gebäude im
-aktuellen Tick + ready. Während Upgrade-Phase fällt es kurz aus dem Prereq —
-akzeptable Friktion. Foundation hat keinen Demolish, also kein nachträgliches
-Lock-Risiko.
+Geprüft wird nur beim Start (und beim Start aus der Warteschlange). Ein späterer Abriss ändert an einer laufenden oder
+fertigen Forschung nichts.
 
 ## Tech-Tree-Tier-Mapping (T-170)
 
@@ -300,7 +297,7 @@ Player-Planeten (Booster-Labs siehe Multi-Lab Opt-In).
 
 ## Demo-CLI Integration
 
-- "Forschung"-Action ersetzt T-025-Stub. Listet alle Tree-Nodes mit:
+- Die Aktion "Forschung" listet alle Knoten mit:
   - Cost + Duration-Preview (live nach maxLab-Level)
   - Aktuelles Level + ✓ MAX wenn ausgereizt
   - Aktive Forschung + Restzeit

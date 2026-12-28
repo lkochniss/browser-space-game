@@ -17,16 +17,16 @@ Vision. Die Spielersicht samt Geplantem steht im [Spiel-Wiki](../../wiki/index.m
 | [planets.md](planets.md) | Planet | Aggregat, PlanetType (7), PlanetSize (5), Generierung, Pop-Cap |
 | [buildings.md](buildings.md) | Building | 41 BuildingTypes, Cost/Duration-Config, Bauprozess, Storage-Cap, Tick-Reihenfolge |
 | [ships.md](ships.md) | Ship | 6 ShipTypes + 15 Combat-Klassen, Bau (Shipyard-Gate), Tank und Reichweite, Cargo, Salvage (polymorph), Colonize |
-| [crew.md](crew.md) | Crew | T-104a Foundation: Captain, Akademie/Officer-Quarters, Wallclock-Training, XP-Level-Up, Assign, Permadeath |
+| [crew.md](crew.md) | Crew | Captain und Gouverneur, Akademie/Officer-Quarters, Wallclock-Training, XP-Level-Up, Assign, Permadeath |
 | [governor.md](governor.md) | Governor | T-348 Gouverneure: Amt, Baureihenfolge im Welt-Tick, Überschuss-Routen, Bericht |
-| [combat.md](combat.md) | Battle | T-103 Foundation Battle-Resolver — Round-Engine, Captain-Stats + Permadeath, Planet-Defense-Konsum |
+| [combat.md](combat.md) | Battle | Battle-Resolver (vom Spiel aus noch nicht auslösbar): Round-Engine, Captain-Stats + Permadeath, Planet-Defense-Konsum |
 | [trade.md](trade.md) | Trade | T-110 Auto-Transport-Routes, füllen das Ziel auf (T-341) — Fixed-Route + Single-Trip + State-Machine |
 | [fleets.md](fleets.md) | Fleet | DOCKED ↔ IN_TRANSIT, Create/Move/Disband, FleetArrivalService (Tick-Resolver), Travel-Speed |
 | [poi.md](poi.md) | POI | STI-Foundation + 5 Subtypes (Asteroid/Debris/Nebula/Wormhole/Station), SalvageableField-Interface |
-| [probes.md](probes.md) | Probe | 3 ProbeTypes + ProbeLab-Gate; Foundation, Effekte folgen mit T-018/T-027/T-087 |
+| [probes.md](probes.md) | Probe | 3 ProbeTypes + ProbeLab-Gate; noch ohne Wirkung |
 | [tick.md](tick.md) | Tick | Nummerierte Welt-Ticks mit Nachholen, TickEngine, 7 Processors + globale Tick-Services, Reihenfolge |
-| [discovery.md](discovery.md) | Discovery | T-018 PlayerSystemDiscovery + Telescope-Reveal, Galaxy-Fog-of-War-Foundation |
-| [research.md](research.md) | Research | T-025 Wallclock-Forschungs-Framework + RESEARCH_LAB + Stub-Nodes; Tree-Erweiterungen via Folge-Tickets |
+| [discovery.md](discovery.md) | Discovery | T-018 PlayerSystemDiscovery + Telescope-Reveal |
+| [research.md](research.md) | Research | Forschung in Echtzeit, Forschungslabor, Warteschlange, Antriebe und Freischaltungen |
 | [factions.md](factions.md) | Faction | NPC-Faction-Foundation + Reputation-Service; aktuell nicht aktiv konsumiert |
 | [player.md](player.md) | Player | Player-Aggregat + Galaxy-Bootstrap (ClaimStartPlanet), Init-Konstanten |
 | [demo.md](demo.md) | Demo | Interactive Sandbox-CLI `app:demo:run` + Web-Startseite `/` (T-034) + Demo-Goals + Time-Travel |
