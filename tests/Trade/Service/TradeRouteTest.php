@@ -24,6 +24,7 @@ use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\Planet\BulkShares;
 use App\Tests\Trade\BindsRoutes;
 use App\Trade\Command\CancelRouteCommand;
 use App\Trade\Command\CreateFixedRouteCommand;
@@ -186,6 +187,7 @@ final class TradeRouteTest extends IntegrationTestCase
         [$player, $source, $target, $ship] = $this->seedTwoPlanetSetup();
         // Add Return-Resource at Target so Return-Leg can load.
         $target->addResource(Resource::generateWithAmount(ResourceType::COAL, 500));
+        BulkShares::set($source, [ResourceType::IRON_ORE->value => 50, ResourceType::COAL->value => 50]);
         $this->em->flush();
 
         $route = $this->bus->dispatch(new CreateFixedRouteCommand(
@@ -362,6 +364,7 @@ final class TradeRouteTest extends IntegrationTestCase
     {
         [$player, $source, $target, $ship] = $this->seedTwoPlanetSetup();
         $source->getResource(ResourceType::IRON_ORE)->setAmount(2530);
+        BulkShares::set($source, [ResourceType::IRON_ORE->value => 50, ResourceType::COAL->value => 50]);
         $target->addResource(Resource::generateWithAmount(ResourceType::COAL, 500));
         $this->addWarehouse($source, $finishedIn);
         $this->bus->dispatch(new CreateFixedRouteCommand(

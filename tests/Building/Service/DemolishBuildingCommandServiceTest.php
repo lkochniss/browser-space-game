@@ -28,6 +28,7 @@ use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StockOverflow;
 use App\Resource\ValueObject\StorageKind;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\Planet\BulkShares;
 use App\Tick\Processor\ConstructionCompletionProcessor;
 use DomainException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -50,6 +51,7 @@ final class DemolishBuildingCommandServiceTest extends IntegrationTestCase
         $this->planet = self::getContainer()->get(PlanetRepository::class)->find($planetId);
         $this->planet->getResource(ResourceType::IRON_ORE)->setAmount(600);
         $this->planet->ensureResource(ResourceType::COAL)->setAmount(300);
+        BulkShares::set($this->planet, [ResourceType::IRON_ORE->value => 50, ResourceType::COAL->value => 50]);
         $this->em->flush();
     }
 
@@ -132,6 +134,7 @@ final class DemolishBuildingCommandServiceTest extends IntegrationTestCase
     {
         $depot = $this->build(BuildingType::DEPOT, StorageKind::BULK);
         $this->finishJobs();
+        BulkShares::set($this->planet, [ResourceType::IRON_ORE->value => 100]);
         $full = $this->planet->maxAddableQuantity(ResourceType::IRON_ORE, 1_000_000, $this->clock->now()) + $this->iron();
         $this->planet->getResource(ResourceType::IRON_ORE)->setAmount($full);
         $this->em->flush();

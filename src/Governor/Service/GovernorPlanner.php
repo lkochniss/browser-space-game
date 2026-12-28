@@ -49,6 +49,9 @@ readonly class GovernorPlanner
     /** So viele Depotstufen je Lagerart baut er höchstens, danach soll der Überschuss fort. */
     private const MAX_DEPOT_LEVELS = 3;
 
+    /** T-357: Ab diesem Anteil gilt ein vom Spieler verteiltes Schüttgutlager als voll. */
+    private const FULL_PERCENT = 90;
+
     private const HUB_CAP = 100;
     private const DAY_SECONDS = 86_400;
 
@@ -220,8 +223,7 @@ readonly class GovernorPlanner
         $full = [];
         foreach ($this->local->of($planet, $now) as $resource) {
             $kind = $resource->getStorageKind();
-            // Eine Grenze des Spielers ist Absicht, kein Platzmangel.
-            if (!$planet->hasCustomStorageLimit($resource) && $planet->maxProducibleQuantity($resource, 1, $now) === 0) {
+            if ($planet->maxProducibleQuantity($resource, 1, $now) === 0 && !self::isIntended($planet, $resource, $now)) {
                 $full[$kind->value] = $kind;
             }
         }
@@ -239,6 +241,22 @@ readonly class GovernorPlanner
         }
 
         return $wishes;
+    }
+
+    /**
+     * Eine Grenze des Spielers ist Absicht, kein Platzmangel. T-357: Ein Anteil von 0 % ebenso. Hat der Spieler das Schüttgutlager
+     * verteilt, fehlt erst Platz, wenn es fast voll ist: sonst baute der Gouverneur dort nie wieder ein Depot.
+     */
+    private static function isIntended(Planet $planet, ResourceType $resource, DateTimeImmutable $now): bool
+    {
+        $kind = $resource->getStorageKind();
+        if ($kind !== StorageKind::BULK) {
+            return $planet->hasCustomStorageLimit($resource);
+        }
+
+        return $planet->getStorageLimitPercent($resource) === 0
+            || ($planet->hasCustomStorageLimit($resource)
+                && $planet->getStorageVolumeUsed($kind) * 100 < $planet->getStorageVolumeCapacity($kind, $now) * self::FULL_PERCENT);
     }
 
     /**
@@ -293,7 +311,7 @@ readonly class GovernorPlanner
             if ($stock < $required) {
                 $room = $this->isMinedHere($planet, $resource)
                     ? $planet->getStorageLimitQuantity($resource, $now)
-                    : $planet->getStorageCapacityQuantity($resource, $now);
+                    : $planet->getDeliverableQuantity($resource, $now);
 
                 return $room < $required
                     ? new GovernorBlocker($need, GovernorBlockerReason::STORAGE_TOO_SMALL, $project, $resource, $required, $room)

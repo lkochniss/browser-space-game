@@ -24,6 +24,7 @@ use App\Planet\ValueObject\PlanetType;
 use App\Player\Model\Player;
 use App\Research\Model\PlayerResearch;
 use App\Resource\ValueObject\ResourceType;
+use App\Tests\Planet\BulkShares;
 use App\Resource\ValueObject\StorageKind;
 use App\Tests\Governor\GovernedColonies;
 use App\Tests\Integration\IntegrationTestCase;
@@ -188,7 +189,7 @@ final class GovernorPlannerTest extends IntegrationTestCase
     public function test_a_limit_the_player_set_is_no_reason_for_a_depot(): void
     {
         $colony = $this->mining(ironStock: 600);
-        $colony->setStorageLimitPercent(ResourceType::IRON_ORE, 5);
+        BulkShares::set($colony, [ResourceType::IRON_ORE->value => 5]);
 
         self::assertNotSame(GovernorNeed::STORAGE, $this->plan($colony)->need);
     }
@@ -217,6 +218,8 @@ final class GovernorPlannerTest extends IntegrationTestCase
         $this->built($colony, BuildingType::TRITIUM_MINE);
         $colony->ensureResource(ResourceType::URANIUM_ORE)->setAmount(400);
         $colony->ensureResource(ResourceType::TRITIUM_ORE)->setAmount(500);
+        // T-357: Eisenerz hat 55 % von gut 5.000 m³, halb voll sind rund 700.
+        $colony->getResource(ResourceType::IRON_ORE)->setAmount(900);
         self::assertNull($this->plan($colony)->project);
 
         $colony->getResource(ResourceType::IRON_ORE)->setAmount(300);

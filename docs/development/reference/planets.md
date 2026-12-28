@@ -90,11 +90,11 @@ die Größe multipliziert (TINY 0.5 bis HUGE 2.0). Ein Tick sind 15 Minuten, ein
 Die kleinen Vorkommen des Start-Planeten (`getSmallDepositAmount(R)`, T-262) sind Basisförderung × 35.040,
 ein Zehntel: Mine Stufe 5 fördert 0,2 Jahre. Wer mehr braucht, muss expandieren.
 
-**Kleine Vorkommen erdähnlicher Planeten (T-339):** dieselbe Menge (Basisförderung × 35.040 × Größenfaktor), je Erz eins. Die Grenze je Rohstoff ist dort 16 % (siehe [buildings.md](buildings.md#grenze-je-rohstoff)). Altstände bekommen sie beim Laden einmalig, siehe [demo.md](demo.md).
+**Kleine Vorkommen erdähnlicher Planeten (T-339):** dieselbe Menge (Basisförderung × 35.040 × Größenfaktor), je Erz eins. Ihren Anteil am Schüttgutlager beschreibt [buildings.md](buildings.md#schüttgut-aufteilen-t-357). Altstände bekommen sie beim Laden einmalig, siehe [demo.md](demo.md).
 
-**Uran auf dem Startplaneten (T-292):** 70.080 URANIUM_ORE, damit `ftl_hyperdrive` (80) vom Start aus erforschbar ist. Die
-Vorgabe-Grenze ist dort fest 4 %, im Grundlager genau 80 Stück, so behalten die übrigen Erze ihre 16 %. Für teurere
-Forschung (`propulsion_antimatter` 100, `ftl_warp` 150) muss der Spieler die Grenze anheben. Platz: Der ganze Weg passt mit
+**Uran auf dem Startplaneten (T-292):** 70.080 URANIUM_ORE, damit `ftl_hyperdrive` (80) vom Start aus erforschbar ist. Der
+Startanteil ist 7 %, im Lager der Heimat 147 Stück (T-357). Für teurere
+Forschung (`ftl_warp` 150) muss der Spieler umverteilen oder das Lager vergrößern. Platz: Der ganze Weg passt mit
 HQ-Ausbauten auf den Startplaneten. Spielstände von vorher bekommen das Vorkommen beim Laden, genau einmal (die Zeile bleibt
 auch leer bestehen); mit vier Vorkommen sinkt ihre Vorgabe von 25 auf 24 %.
 

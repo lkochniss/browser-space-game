@@ -15,6 +15,7 @@ use App\Common\Service\AdjustableClock;
 use App\Planet\Command\ClaimStartPlanetCommand;
 use App\Planet\Command\ColonizePlanetCommand;
 use App\Planet\Exception\InsufficientColonyProvisionsException;
+use App\Planet\Command\SetBulkSharesCommand;
 use App\Planet\Model\Planet;
 use App\Planet\Service\ColonizePlanetCommandService;
 use App\Planet\ValueObject\PlanetId;
@@ -53,6 +54,7 @@ final class SevenDaySurvivalE2ETest extends IntegrationTestCase
         self::getContainer()->get(AdjustableClock::class)->reset(new \DateTimeImmutable('2030-01-01 12:00:00'));
         $this->playerId = PlayerId::generate();
         $this->act(new ClaimStartPlanetCommand($this->playerId, PlanetId::generate()));
+        $this->splitBulkStorage();
         $time = self::getContainer()->get(TimeAdvanceService::class);
 
         $colonyId = null;
@@ -94,6 +96,7 @@ final class SevenDaySurvivalE2ETest extends IntegrationTestCase
         $clock->reset(new \DateTimeImmutable('2030-01-01 12:00:00'));
         $this->playerId = PlayerId::generate();
         $this->act(new ClaimStartPlanetCommand($this->playerId, PlanetId::generate()));
+        $this->splitBulkStorage();
         $time = self::getContainer()->get(TimeAdvanceService::class);
         $ships = self::getContainer()->get(ShipRepository::class);
 
@@ -212,6 +215,14 @@ final class SevenDaySurvivalE2ETest extends IntegrationTestCase
             }
         }
         self::fail('home system has no free planet with iron');
+    }
+
+    /** T-357: the start split leaves too little room for the aluminium of the shipyard. */
+    private function splitBulkStorage(): void
+    {
+        self::assertTrue($this->act(new SetBulkSharesCommand($this->playerId, $this->home()->getId(), [
+            'iron_ore' => 38, 'coal' => 16, 'copper_ore' => 10, 'silicon' => 14, 'aluminum_ore' => 9, 'titanium_ore' => 7, 'uranium_ore' => 6,
+        ])));
     }
 
     /** Builds the type or raises it by one level; refusals just mean "not yet". */

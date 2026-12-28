@@ -46,6 +46,7 @@ use App\Tick\Service\TimeAdvanceService;
 use App\Trade\Exception\ShipAlreadyBoundException;
 use App\Trade\ValueObject\RouteGood;
 use App\Tests\Integration\EnforcesForeignKeys;
+use App\Tests\Planet\BulkShares;
 use App\Trade\Command\CancelRouteCommand;
 use App\Trade\Model\TradeRoute;
 use DateTimeImmutable;
@@ -605,6 +606,7 @@ final class ColonyFlightTest extends IntegrationTestCase
 
     private function supply(Planet $planet): void
     {
+        BulkShares::set($planet, [ResourceType::IRON_ORE->value => 50, ResourceType::COAL->value => 50]);
         foreach (['water' => 2000, 'food' => 2000, 'oxygen' => 500, 'iron_ore' => 700, 'coal' => 100] as $resource => $amount) {
             $this->setStock($planet, ResourceType::from($resource), $amount);
         }

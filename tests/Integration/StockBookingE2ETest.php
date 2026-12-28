@@ -34,6 +34,7 @@ use App\Ship\Command\UnloadCargoCommand;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
+use App\Tests\Planet\BulkShares;
 use App\Tick\Service\TimeAdvanceService;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -63,7 +64,7 @@ final class StockBookingE2ETest extends IntegrationTestCase
         $this->dispatch(new ClaimStartPlanetCommand($this->playerId, $this->homeId));
     }
 
-    public function test_unloading_resources_on_a_full_planet_loses_only_what_does_not_fit(): void
+    public function test_unloading_resources_on_a_full_planet_leaves_the_rest_on_board(): void
     {
         $shipId = $this->buildShip(ShipType::TRANSPORT_SMALL);
         $this->dispatch(new LoadCargoCommand($shipId, [ResourceType::IRON_ORE->value => 20]));
@@ -73,11 +74,11 @@ final class StockBookingE2ETest extends IntegrationTestCase
 
         $this->dispatch(new UnloadCargoCommand($shipId, [ResourceType::IRON_ORE->value => 20]));
 
-        // 10 m³ frei, Erz braucht 2 m³: 5 passen, 15 verfallen.
-        self::assertSame([ResourceType::IRON_ORE->value . ':15'], $this->overflowOf($this->homeId));
+        // T-357: 10 m³ frei, Erz braucht 2 m³: 5 passen, 15 bleiben an Bord.
+        self::assertSame([], $this->overflowOf($this->homeId));
         $this->em->clear();
         self::assertSame($ironBefore + 5, $this->amount($this->homeId, ResourceType::IRON_ORE));
-        self::assertSame(0, $this->ship($shipId)->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(15, $this->ship($shipId)->getCargo()->getResource(ResourceType::IRON_ORE));
         self::assertSame(0, $this->planet($this->homeId)->getStorageVolumeFree(StorageKind::BULK, $this->now()));
     }
 
@@ -173,7 +174,7 @@ final class StockBookingE2ETest extends IntegrationTestCase
         $plant = Building::createNewBuilding(BuildingType::RECYCLING_PLANT);
         $plant->setFinishedAt(new DateTimeImmutable('2030-01-01 00:00:00'));
         $colony->addBuilding($plant);
-        $this->ledger()->credit($colony, ResourceType::DEBRIS_LOW, 6, null);
+        $colony->ensureResource(ResourceType::DEBRIS_LOW)->setAmount(6);
         $this->em->flush();
         $this->fillStorageLeaving($colonyId, 0);
         $capacity = $this->planet($colonyId)->getStorageVolumeCapacity(StorageKind::BULK, $this->now());
@@ -221,6 +222,7 @@ final class StockBookingE2ETest extends IntegrationTestCase
         $this->dispatch(new LoadCargoCommand($shipId, popCount: 4));
         $targetId = $this->unownedPlanet();
         // T-227: Vorräte und Baumaterial für die Siedler vom Abflugplaneten
+        BulkShares::set($this->planet($berthId), [ResourceType::IRON_ORE->value => 50, ResourceType::COAL->value => 50]);
         foreach ([ResourceType::WATER, ResourceType::FOOD, ResourceType::IRON_ORE, ResourceType::COAL] as $resource) {
             $this->ledger()->credit($this->planet($berthId), $resource, 1500, $this->now());
         }
@@ -309,7 +311,9 @@ final class StockBookingE2ETest extends IntegrationTestCase
         $planet = $this->planet($id);
         $fill = $planet->getStorageVolumeFree(StorageKind::BULK, $this->now()) - $free;
         self::assertGreaterThanOrEqual(0, $fill);
-        $this->ledger()->credit($planet, ResourceType::DEBRIS_HIGH, $fill, $this->now());
+        // Direkt gesetzt: Trümmer haben im Startwert keinen Anteil.
+        $stock = $planet->ensureResource(ResourceType::DEBRIS_HIGH);
+        $stock->setAmount($stock->getAmount() + $fill);
         $this->em->flush();
         self::assertSame($free, $planet->getStorageVolumeFree(StorageKind::BULK, $this->now()));
     }

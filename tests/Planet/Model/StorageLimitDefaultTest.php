@@ -13,6 +13,7 @@ use App\Resource\Model\ResourceDeposit;
 use App\Resource\ValueObject\ResourceType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 
 /**
  * T-262: Die Vorgabe-Grenze im Schüttgutlager richtet sich nach der Zahl der Schüttgut-Vorkommen.
@@ -31,48 +32,67 @@ final class StorageLimitDefaultTest extends TestCase
         ResourceType::PLASTIC_RESIN,
     ];
 
-    #[DataProvider('bulkDepositCounts')]
-    public function test_bulk_default_depends_on_the_number_of_bulk_deposits(int $deposits, int $percent): void
+    /** @param list<int> $others Anteile der übrigen Vorkommen */
+    #[DataProvider('startShares')]
+    public function test_the_start_split_gives_iron_55_and_the_rest_to_the_other_deposits(int $deposits, int $iron, array $others): void
     {
         $planet = $this->planetWith(...array_slice(self::BULK, 0, $deposits));
 
-        // Auch ein Schüttgut ohne eigenes Vorkommen (Trümmer) bekommt die gesenkte Vorgabe
-        foreach ([...self::BULK, ResourceType::DEBRIS_LOW] as $type) {
-            self::assertSame($percent, $planet->getStorageLimitPercent($type), $type->value);
+        $shares = $planet->getBulkShares();
+
+        self::assertSame(100, array_sum($shares));
+        self::assertSame($iron, $shares['iron_ore']);
+        self::assertSame($others, array_values(array_filter(array_diff_key($shares, ['iron_ore' => 0]))));
+        self::assertSame(0, $planet->getStorageLimitPercent(ResourceType::DEBRIS_LOW));
+        self::assertFalse($planet->hasCustomStorageLimit(ResourceType::IRON_ORE));
+    }
+
+    /** @return iterable<string, array{int, int, list<int>}> */
+    public static function startShares(): iterable
+    {
+        yield 'none' => [0, 100, []];
+        yield 'iron only' => [1, 100, []];
+        yield 'two' => [2, 55, [45]];
+        yield 'three' => [3, 55, [23, 22]];
+        yield 'seven, like home' => [7, 55, [8, 8, 8, 7, 7, 7]];
+        yield 'nine' => [9, 55, [6, 6, 6, 6, 6, 5, 5, 5]];
+    }
+
+    public function test_every_planet_type_has_a_start_split_of_100(): void
+    {
+        foreach (PlanetType::cases() as $type) {
+            self::assertSame(100, array_sum($this->planetWithTypeDeposits($type)->getBulkShares()), $type->value);
         }
     }
 
     /**
-     * @return iterable<string, array{int, int}> Vorkommen, Vorgabe in Prozent
+     * @param array<string, int> $stored
+     * @param array<string, int> $expected ohne die Stoffe mit 0 %
      */
-    public static function bulkDepositCounts(): iterable
+    #[DataProvider('oldLimits')]
+    public function test_old_single_limits_are_scaled_to_100(array $stored, array $expected): void
     {
-        yield 'none' => [0, 25];
-        yield 'one' => [1, 25];
-        yield 'two' => [2, 25];
-        yield 'three' => [3, 25];
-        yield 'four' => [4, 25];
-        yield 'five' => [5, 20];
-        yield 'six' => [6, 16];
-        yield 'seven' => [7, 14];
-        yield 'nine' => [9, 11];
+        $planet = $this->planetWith(...array_slice(self::BULK, 0, 7));
+        $planet->markAsHome();
+        (new ReflectionProperty(Planet::class, 'storageLimits'))->setValue($planet, $stored);
+
+        self::assertSame($expected, array_filter($planet->getBulkShares()));
     }
 
-    public function test_deposits_outside_the_bulk_storage_are_not_counted(): void
+    /** @return iterable<string, array{array<string, int>, array<string, int>}> */
+    public static function oldLimits(): iterable
     {
-        $planet = $this->planetWith(
-            ResourceType::IRON_ORE,
-            ResourceType::COAL,
-            ResourceType::COPPER_ORE,
-            ResourceType::SILICON,
-            ResourceType::WATER,
-            ResourceType::OXYGEN,
-        );
-
-        self::assertSame(25, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
+        $start = ['iron_ore' => 55, 'coal' => 8, 'copper_ore' => 8, 'silicon' => 8, 'aluminum_ore' => 7, 'titanium_ore' => 7, 'uranium_ore' => 7];
+        yield 'nur Lagerhaus' => [['iron_bar' => 60], $start];
+        yield '35 % aus dem alten Claim' => [['iron_ore' => 35], $start];
+        yield 'alles auf 0' => [array_fill_keys(array_keys($start), 0), $start];
+        // 60 + 5 * 16 + 4 = 144
+        yield 'ein Wert, Summe über 100' => [['iron_ore' => 60], ['iron_ore' => 42, 'coal' => 11, 'copper_ore' => 11, 'silicon' => 11, 'aluminum_ore' => 11, 'titanium_ore' => 11, 'uranium_ore' => 3]];
+        // 35 + 0 + 4 * 16 + 4 = 103, dazu 20 für einen Stoff ohne Vorkommen
+        yield 'Stoff ohne Vorkommen' => [['iron_ore' => 35, 'coal' => 0, 'debris_low' => 20], ['iron_ore' => 29, 'copper_ore' => 13, 'silicon' => 13, 'aluminum_ore' => 13, 'titanium_ore' => 13, 'uranium_ore' => 3, 'debris_low' => 16]];
     }
 
-    public function test_other_storage_kinds_keep_their_default_on_a_six_deposit_planet(): void
+    public function test_other_storage_kinds_keep_their_default(): void
     {
         $planet = $this->planetWith(...array_slice(self::BULK, 0, 6));
 
@@ -82,58 +102,14 @@ final class StorageLimitDefaultTest extends TestCase
         self::assertSame(25, $planet->getStorageLimitPercent(ResourceType::IRON_BAR));
     }
 
-    /** T-292: Das Uran der Heimat lässt den übrigen Vorkommen ihren Platz. */
-    public function test_home_uranium_takes_only_four_percent(): void
-    {
-        $planet = $this->planetWith(...array_slice(self::BULK, 0, 7));
-        $planet->markAsHome();
-
-        self::assertSame(16, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
-        self::assertSame(4, $planet->getStorageLimitPercent(ResourceType::URANIUM_ORE));
-        // Genug für den Hyperraum-Antrieb, auch ohne jedes Gebäude
-        self::assertSame(80, $planet->getStorageLimitQuantity(ResourceType::URANIUM_ORE));
-    }
-
-    public function test_a_player_limit_stays_when_another_deposit_appears(): void
+    public function test_chosen_shares_stay_when_another_deposit_appears(): void
     {
         $planet = $this->planetWith(...array_slice(self::BULK, 0, 6));
-        $planet->setStorageLimitPercent(ResourceType::IRON_ORE, 25);
+        $planet->setBulkShares(['iron_ore' => 75, 'coal' => 25]);
 
         $planet->addDeposit(ResourceDeposit::generateDepositWithAmount(ResourceType::URANIUM_ORE, 1));
 
-        self::assertSame(25, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
-        self::assertSame(14, $planet->getStorageLimitPercent(ResourceType::COAL));
-    }
-
-    /** T-339: Die kleinen Vorkommen nehmen Eisen und Kohle nichts weg. */
-    public function test_a_terran_colony_keeps_its_iron_and_coal_limit(): void
-    {
-        $planet = $this->planetWithTypeDeposits(PlanetType::TERRAN);
-
-        self::assertSame(
-            [25, 25, 16, 16, 16],
-            array_map($planet->getStorageLimitPercent(...), [
-                ResourceType::IRON_ORE, ResourceType::COAL,
-                ResourceType::ALUMINUM_ORE, ResourceType::TITANIUM_ORE, ResourceType::URANIUM_ORE,
-            ]),
-        );
-    }
-
-    /** T-339: Vor den neuen Vorkommen galten auf jedem Planetentyp 25 %. */
-    public function test_no_planet_type_lowers_the_default_of_its_normal_deposits(): void
-    {
-        foreach (PlanetType::cases() as $type) {
-            $planet = $this->planetWithTypeDeposits($type);
-            $sum = 0;
-            foreach (array_keys($type->getBaseDeposits()) as $value) {
-                $resource = ResourceType::from($value);
-                $sum += $planet->getStorageLimitPercent($resource);
-                if (!in_array($resource, $type->getSmallDepositResources(), true)) {
-                    self::assertSame(25, $planet->getStorageLimitPercent($resource), $type->value . ' ' . $value);
-                }
-            }
-            self::assertLessThanOrEqual(100, $sum, $type->value);
-        }
+        self::assertSame(['iron_ore' => 75, 'coal' => 25], array_filter($planet->getBulkShares()));
     }
 
     /** T-339: Auch ohne Depot und auf der Heimat reicht die Vorgabe für die neuen Barren-Preise. */

@@ -83,7 +83,7 @@
             <input type="hidden" name="_token" value="{{ csrfToken }}">
             <label class="max-w-full">Rohstoff
                 <select class="field max-w-full" name="resource">
-                    {% for limit in planet.storageLimits %}
+                    {% for limit in planet.storageLimits|filter(l => l.resource.storageKind.value != 'bulk') %}
                         <option value="{{ limit.resource.value }}">{{ limit.resource.label }}: {{ limit.percent }} % ({{ limit.limit }})</option>
                     {% endfor %}
                 </select>
@@ -94,6 +94,46 @@
             <button type="submit" class="btn">Grenze setzen</button>
         </form>
     </details>
+
+    {% set bulk = planet.storageLimits|filter(l => l.resource.storageKind.value == 'bulk') %}
+    <details id="shares-{{ planet.id }}" data-shares>
+        <summary class="cursor-pointer font-semibold">Schüttgut aufteilen</summary>
+        <p class="text-sm text-muted">Fester Anteil jedes Stoffs am Schüttgutlager, zusammen genau 100 %. Darüber kommt nichts mehr hinein: Minen pausieren, Fracht bleibt im Schiff, Recycling und Rückgaben verfallen. Was schon darüber liegt, bleibt.</p>
+        <form method="post" action="{{ path('bulk_shares_set', {planetId: planet.id}) }}" class="mt-2 space-y-2 text-sm" data-controller="shares">
+            <input type="hidden" name="_token" value="{{ csrfToken }}">
+            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {% for limit in bulk %}
+                    <label class="min-w-0">{{ limit.resource.label }} (%)
+                        <input class="field block w-full" type="number" name="shares[{{ limit.resource.value }}]" min="0" max="100" step="1" value="{{ limit.percent }}" required data-shares-target="percent" data-action="shares#update">
+                        <span class="block text-xs text-muted">Bestand {{ limit.amount }}, höchstens {{ limit.limit }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+            <p>Summe: <output data-share-sum data-shares-target="sum">{{ bulk|reduce((sum, l) => sum + l.percent, 0) }}</output> % von 100 %</p>
+            <button type="submit" class="btn">Aufteilung setzen</button>
+        </form>
+    </details>
+
+    {% set stocks = planet.storageLimits|filter(l => l.amount > 0) %}
+    {% if stocks is not empty %}
+        <details id="discard-{{ planet.id }}" data-discard>
+            <summary class="cursor-pointer font-semibold">Bestand abwerfen</summary>
+            <p class="text-sm text-muted">Schafft Platz im Lager. Abgeworfenes ist verloren. Vorher wird noch einmal gefragt.</p>
+            <form method="get" action="{{ path('stock_discard_confirm', {planetId: planet.id}) }}" class="mt-2 flex flex-wrap items-end gap-2 text-sm">
+                <label class="max-w-full">Rohstoff
+                    <select class="field max-w-full" name="resource">
+                        {% for stock in stocks %}
+                            <option value="{{ stock.resource.value }}">{{ stock.resource.label }}: {{ stock.amount }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Menge
+                    <input class="field w-24" type="number" name="amount" min="1" step="1" required>
+                </label>
+                <button type="submit" class="btn">Abwerfen</button>
+            </form>
+        </details>
+    {% endif %}
 
     <div class="overflow-x-auto">
         <table>

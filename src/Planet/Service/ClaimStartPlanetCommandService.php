@@ -53,8 +53,6 @@ class ClaimStartPlanetCommandService
     ];
     // T-318: Eisen für die drei Versorger, das Labor und Grundlagen-Bergbau, alles ohne Tick
     private const START_IRON_STOCK = 600;
-    /** T-308, T-318: 35 % vom Schüttgutlager sind zu Beginn 923 Eisenerz. Mit der Vorgabe (16 %) wären es 422. */
-    private const START_IRON_LIMIT_PERCENT = 35;
 
     // T-020: 0-2 Asteroidenfelder pro System, jeweils 1-3 zufällige FINITE-Resources.
     // T-255: 200.000-500.000 je Rohstoff, ein Feld hält bei 50/min Tage bis Wochen
@@ -264,8 +262,6 @@ class ClaimStartPlanetCommandService
         $startMine->setFinishedAt($now);
         $planet->addBuilding($startMine, $now);
 
-        // Vor dem Gutschreiben: sonst schnitte die Vorgabe-Grenze den Startvorrat ab.
-        $planet->setStorageLimitPercent(ResourceType::IRON_ORE, self::START_IRON_LIMIT_PERCENT);
         $this->stock->credit($planet, ResourceType::IRON_ORE, self::START_IRON_STOCK, $now);
         $this->stock->credit($planet, ResourceType::WATER, self::START_PROVISIONS, $now);
         $this->stock->credit($planet, ResourceType::FOOD, self::START_PROVISIONS, $now);

@@ -8,6 +8,8 @@ use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Doctrine\Type\PlanetIdType;
 use App\Common\ValueObject\Rounding;
+use App\Planet\Exception\BulkStorageLimitException;
+use App\Planet\Exception\InvalidBulkSharesException;
 use App\Planet\Exception\InvalidStorageLimitException;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\CargoLanding;
@@ -34,11 +36,17 @@ class Planet
 {
     public const BASE_POPULATION_CAP = 100;
 
-    /** T-292: Im Grundlager genau die 80 Uranerz, die `ftl_hyperdrive` kostet. */
-    private const HOME_URANIUM_LIMIT_PERCENT = 4;
+    /** T-357: Anteil von Eisenerz am Schüttgutlager, solange der Spieler nichts verteilt hat. */
+    private const START_IRON_SHARE = 55;
 
-    /** T-339: Je kleinem Vorkommen erdähnlicher Planeten. Drei davon lassen Eisen und Kohle ihre 25 %. */
-    private const SMALL_DEPOSIT_LIMIT_PERCENT = 16;
+    /** T-318: Hat der Claim früher auf jeder Heimat gesetzt, ist also keine Wahl des Spielers. */
+    private const LEGACY_HOME_LIMITS = [ResourceType::IRON_ORE->value => 35];
+
+    /** T-292: Vorgabe für Uranerz der Heimat vor T-357, nur noch zum Umrechnen alter Werte. */
+    private const LEGACY_HOME_URANIUM_LIMIT = 4;
+
+    /** T-339: Vorgabe je kleinem Vorkommen vor T-357, nur noch zum Umrechnen alter Werte. */
+    private const LEGACY_SMALL_DEPOSIT_LIMIT = 16;
 
     /** T-319: Zusätzliche Bauplätze des Heimatplaneten. */
     private const HOME_SLOT_BONUS = 4;
@@ -91,7 +99,8 @@ class Planet
 
     /**
      * T-257: Vom Spieler gesetzte Grenzen in Prozent der Lagerart. Ohne Eintrag gilt
-     * `StorageKind::getDefaultLimitPercent()`.
+     * `StorageKind::getDefaultLimitPercent()`. T-357: Schüttgut steht hier ganz oder gar nicht, nur alte
+     * Spielstände haben einzelne Werte (`getBulkShares()`).
      *
      * @var array<string, int>|null ResourceType-Wert => Prozent
      */
@@ -624,16 +633,28 @@ class Planet
     }
 
     /**
-     * Wie viele von `quantity` Einheiten noch in das Lager ihrer Art passen.
+     * Wie viele von `quantity` Einheiten noch in das Lager ihrer Art passen. T-357: Schüttgut höchstens bis zu seinem Anteil,
+     * das gilt für jeden Zugang.
      */
     public function maxAddableQuantity(ResourceType $type, int $quantity, ?DateTimeImmutable $now = null): int
     {
         if ($quantity <= 0) {
             return 0;
         }
-        $free = $this->getStorageVolumeFree($type->getStorageKind(), $now);
+        $fits = min($quantity, $this->physicalRoom($type, $now));
 
-        return min($quantity, (int) floor($free / ResourceVolumeConfig::getMultiForResource($type)));
+        return $type->getStorageKind() === StorageKind::BULK ? min($fits, $this->limitRoom($type, $now)) : $fits;
+    }
+
+    /** So viele Einheiten passen ins freie Volumen der Lagerart, ohne Grenze oder Anteil. */
+    public function physicalRoom(ResourceType $type, ?DateTimeImmutable $now = null): int
+    {
+        return (int) floor($this->getStorageVolumeFree($type->getStorageKind(), $now) / ResourceVolumeConfig::getMultiForResource($type));
+    }
+
+    private function limitRoom(ResourceType $type, ?DateTimeImmutable $now): int
+    {
+        return max(0, $this->getStorageLimitQuantity($type, $now) - $this->getResourceAmount($type));
     }
 
     /**
@@ -664,30 +685,138 @@ class Planet
     }
 
     /**
-     * T-257: Vom Spieler gesetzte Grenze, sonst die Vorgabe der Lagerart. T-262: Im Schüttgutlager
-     * sinkt die Vorgabe so weit, dass die Vorkommen des Planeten zusammen höchstens 100 % belegen.
-     * T-292: Das kleine Uranvorkommen der Heimat bekommt einen festen kleinen Anteil, damit es den
-     * übrigen Erzen kaum Platz nimmt. T-339: Ebenso die kleinen Vorkommen erdähnlicher Planeten,
-     * damit die Vorgabe der übrigen Erze nicht unter das sinkt, was ohne sie gälte.
+     * T-257: Vom Spieler gesetzte Grenze, sonst die Vorgabe der Lagerart. T-357: Bei Schüttgut der Anteil aus `getBulkShares()`.
      */
     public function getStorageLimitPercent(ResourceType $type): int
     {
-        if (isset($this->storageLimits[$type->value])) {
-            return $this->storageLimits[$type->value];
-        }
-
         $kind = $type->getStorageKind();
-        $default = $kind->getDefaultLimitPercent();
-        if ($kind !== StorageKind::BULK) {
-            return $default;
+
+        return $kind === StorageKind::BULK
+            ? $this->getBulkShares()[$type->value]
+            : $this->storageLimits[$type->value] ?? $kind->getDefaultLimitPercent();
+    }
+
+    /** Vom Spieler gesetzt, bei Schüttgut: hat er das Lager verteilt? */
+    public function hasCustomStorageLimit(ResourceType $type): bool
+    {
+        return $type->getStorageKind() === StorageKind::BULK
+            ? $this->customBulkShares() !== []
+            : isset($this->storageLimits[$type->value]);
+    }
+
+    /**
+     * Nur für Lagerarten außer Schüttgut, dessen Anteile setzt `setBulkShares()`.
+     *
+     * @throws InvalidStorageLimitException
+     * @throws BulkStorageLimitException
+     */
+    public function setStorageLimitPercent(ResourceType $type, int $percent): void
+    {
+        if ($type->getStorageKind() === StorageKind::BULK) {
+            throw new BulkStorageLimitException($type);
+        }
+        if ($percent < 0 || $percent > 100) {
+            throw new InvalidStorageLimitException($percent);
+        }
+        $this->storageLimits = [...$this->storageLimits ?? [], $type->value => $percent];
+    }
+
+    /**
+     * T-357: Anteile aller Schüttgut-Stoffe am Schüttgutlager in Prozent, zusammen immer 100.
+     *
+     * Ohne Wahl des Spielers gilt die Startaufteilung. Einzelne Werte aus alten Spielständen werden beim Lesen umgerechnet: die
+     * damals wirksamen Grenzen von Eisenerz, den Vorkommen und den gesetzten Stoffen, anteilig auf 100 gebracht.
+     *
+     * @return array<string, int> ResourceType-Wert => Prozent, in Enum-Reihenfolge
+     */
+    public function getBulkShares(): array
+    {
+        $custom = $this->customBulkShares();
+        if ($custom === []) {
+            return $this->startBulkShares();
         }
 
+        $shares = [];
+        foreach (StorageKind::BULK->getResources() as $type) {
+            $counts = $type === ResourceType::IRON_ORE || $this->hasDeposit($type);
+            $shares[$type->value] = $custom[$type->value] ?? ($counts ? $this->legacyBulkLimit($type) : 0);
+        }
+        $sum = array_sum($shares);
+
+        return match ($sum) {
+            100 => $shares,
+            0 => $this->startBulkShares(),
+            default => self::scaleToHundred($shares, $sum),
+        };
+    }
+
+    /**
+     * T-357: Verteilt das ganze Schüttgutlager neu. Bestände bleiben, auch über dem neuen Anteil.
+     *
+     * @param array<string, int> $percents ResourceType-Wert => Prozent, fehlende Schüttgut-Stoffe zählen als 0
+     *
+     * @throws InvalidBulkSharesException
+     */
+    public function setBulkShares(array $percents): void
+    {
+        $shares = array_fill_keys(array_map(static fn (ResourceType $type): string => $type->value, StorageKind::BULK->getResources()), 0);
+        foreach ($percents as $value => $percent) {
+            if (!isset($shares[$value]) || $percent < 0 || $percent > 100) {
+                throw InvalidBulkSharesException::forEntry((string) $value, $percent);
+            }
+            $shares[$value] = $percent;
+        }
+        $sum = array_sum($shares);
+        if ($sum !== 100) {
+            throw InvalidBulkSharesException::forSum($sum);
+        }
+        $this->storageLimits = [...$this->storageLimits ?? [], ...$shares];
+    }
+
+    /** @return array<string, int> gespeicherte Werte für Schüttgut, leer ohne Wahl des Spielers */
+    private function customBulkShares(): array
+    {
+        $custom = array_filter(
+            $this->storageLimits ?? [],
+            static fn (string $value): bool => ResourceType::from($value)->getStorageKind() === StorageKind::BULK,
+            ARRAY_FILTER_USE_KEY,
+        );
+
+        return $this->isHomePlanet && $custom === self::LEGACY_HOME_LIMITS ? [] : $custom;
+    }
+
+    /** @return array<string, int> Eisenerz fest, der Rest zu gleichen Teilen an die übrigen Vorkommen, der Teilungsrest an die ersten */
+    private function startBulkShares(): array
+    {
+        $shares = $others = [];
+        foreach (StorageKind::BULK->getResources() as $type) {
+            $shares[$type->value] = 0;
+            if ($type !== ResourceType::IRON_ORE && $this->hasDeposit($type)) {
+                $others[] = $type->value;
+            }
+        }
+        if ($others === []) {
+            return [...$shares, ResourceType::IRON_ORE->value => 100];
+        }
+
+        $shares[ResourceType::IRON_ORE->value] = self::START_IRON_SHARE;
+        $left = 100 - self::START_IRON_SHARE;
+        foreach ($others as $position => $value) {
+            $shares[$value] = intdiv($left, count($others)) + ($position < $left % count($others) ? 1 : 0);
+        }
+
+        return $shares;
+    }
+
+    /** Vorgabe eines Schüttgut-Stoffs vor T-357 (T-262, T-292, T-339). */
+    private function legacyBulkLimit(ResourceType $type): int
+    {
         $small = [];
         if ($this->isHomePlanet) {
-            $small[ResourceType::URANIUM_ORE->value] = self::HOME_URANIUM_LIMIT_PERCENT;
+            $small[ResourceType::URANIUM_ORE->value] = self::LEGACY_HOME_URANIUM_LIMIT;
         } else {
             foreach ($this->type->getSmallDepositResources() as $resource) {
-                $small[$resource->value] = self::SMALL_DEPOSIT_LIMIT_PERCENT;
+                $small[$resource->value] = self::LEGACY_SMALL_DEPOSIT_LIMIT;
             }
         }
 
@@ -697,32 +826,47 @@ class Planet
             $value = $deposit->getResourceType()->value;
             if (isset($small[$value])) {
                 $reserved[$value] = $small[$value];
-            } elseif ($deposit->getResourceType()->getStorageKind() === $kind) {
+            } elseif ($deposit->getResourceType()->getStorageKind() === StorageKind::BULK) {
                 $deposits++;
             }
         }
 
-        return $reserved[$type->value] ?? min($default, intdiv(100 - array_sum($reserved), max(1, $deposits)));
-    }
-
-    public function hasCustomStorageLimit(ResourceType $type): bool
-    {
-        return isset($this->storageLimits[$type->value]);
+        return $reserved[$type->value]
+            ?? min(StorageKind::BULK->getDefaultLimitPercent(), intdiv(100 - array_sum($reserved), max(1, $deposits)));
     }
 
     /**
-     * @throws InvalidStorageLimitException
+     * Größte Reste zuerst, bei Gleichstand in der gegebenen Reihenfolge.
+     *
+     * @param array<string, int> $shares
+     *
+     * @return array<string, int>
      */
-    public function setStorageLimitPercent(ResourceType $type, int $percent): void
+    private static function scaleToHundred(array $shares, int $sum): array
     {
-        if ($percent < 0 || $percent > 100) {
-            throw new InvalidStorageLimitException($percent);
+        $scaled = array_map(static fn (int $share): int => intdiv($share * 100, $sum), $shares);
+        $rests = array_map(static fn (int $share): int => $share * 100 % $sum, $shares);
+        arsort($rests);
+        foreach (array_slice(array_keys($rests), 0, 100 - array_sum($scaled)) as $value) {
+            $scaled[$value]++;
         }
-        $this->storageLimits = [...$this->storageLimits ?? [], $type->value => $percent];
+
+        return $scaled;
+    }
+
+    private function hasDeposit(ResourceType $type): bool
+    {
+        foreach ($this->resourceDeposits as $deposit) {
+            if ($deposit->getResourceType() === $type) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
-     * T-257: Bestand, ab dem die Produktion dieses Rohstoffs pausiert. Der Anteil wächst mit
+     * T-257: Bestand, ab dem die Produktion dieses Rohstoffs pausiert, bei Schüttgut jeder Zugang (T-357). Der Anteil wächst mit
      * der Lagerart.
      */
     public function getStorageLimitQuantity(ResourceType $type, ?DateTimeImmutable $now = null): int
@@ -738,16 +882,22 @@ class Planet
         return (int) floor($this->getStorageVolumeCapacity($type->getStorageKind(), $now) / ResourceVolumeConfig::getMultiForResource($type));
     }
 
+    /** T-357: So viel dieses Rohstoffs kommt durch Lieferungen höchstens zusammen: Schüttgut nur bis zu seinem Anteil. */
+    public function getDeliverableQuantity(ResourceType $type, ?DateTimeImmutable $now = null): int
+    {
+        return $type->getStorageKind() === StorageKind::BULK
+            ? $this->getStorageLimitQuantity($type, $now)
+            : $this->getStorageCapacityQuantity($type, $now);
+    }
+
     /**
      * T-257: Wie viele von `quantity` Einheiten die Produktion noch einlagern darf: begrenzt
      * durch die Lagerart und die Grenze des Rohstoffs. Gutschriften aus Entladen, Recycling
-     * und Erstattung begrenzt nur `maxAddableQuantity()`.
+     * und Erstattung begrenzt nur `maxAddableQuantity()`, das ist außer bei Schüttgut mehr.
      */
     public function maxProducibleQuantity(ResourceType $type, int $quantity, ?DateTimeImmutable $now = null): int
     {
-        $room = max(0, $this->getStorageLimitQuantity($type, $now) - $this->getResourceAmount($type));
-
-        return min($this->maxAddableQuantity($type, $quantity, $now), $room);
+        return min($this->maxAddableQuantity($type, $quantity, $now), $this->limitRoom($type, $now));
     }
 
     /**
@@ -755,9 +905,7 @@ class Planet
      */
     public function getProductionPause(ResourceType $type, ?DateTimeImmutable $now = null): ProductionPause
     {
-        $room = max(0, $this->getStorageLimitQuantity($type, $now) - $this->getResourceAmount($type));
-
-        return $this->maxAddableQuantity($type, PHP_INT_MAX, $now) <= $room
+        return $this->physicalRoom($type, $now) <= $this->limitRoom($type, $now)
             ? ProductionPause::STORAGE_FULL
             : ProductionPause::LIMIT_REACHED;
     }

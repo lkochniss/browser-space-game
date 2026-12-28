@@ -34,6 +34,7 @@ use App\Research\Service\ResearchTree;
 use App\Research\ValueObject\LabRefusal;
 use App\Resource\Exception as Stock;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use App\Ship\Exception as Ship;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\ValueObject\ShipId;
@@ -118,8 +119,9 @@ readonly class RefusalText
                 $name, $resource, $blocker->limit, $blocker->required,
             ),
             GovernorBlockerReason::STORAGE_TOO_SMALL => sprintf(
-                '%s braucht %d %s im Lager, es sammelt höchstens %d. Baue selbst oder vergrößere das %s.',
+                '%s braucht %d %s im Lager, es sammelt höchstens %d. Baue selbst oder vergrößere das %s.%s',
                 $name, $blocker->required, $resource, $blocker->limit, $blocker->resource?->getStorageKind()->getLabel() ?? 'Lager',
+                $blocker->resource === null ? '' : self::reshareHint($blocker->resource),
             ),
             GovernorBlockerReason::RESERVED => sprintf('%s wartet: Er legt %s für Wichtigeres zurück, zum Beispiel für Versorger.', $name, $resource),
             GovernorBlockerReason::NO_WORKERS => sprintf(
@@ -167,7 +169,7 @@ readonly class RefusalText
                 $this->blockedGoods($wait->load),
             ),
             TradeRouteWaitReason::HOLD_FULL => $this->fullHold($wait->load),
-            TradeRouteWaitReason::UNLOAD_STORAGE_FULL => sprintf('Nicht genug Platz im Lager für %s. Das Schiff wartet mit dem Rest an Bord.', $resources),
+            TradeRouteWaitReason::UNLOAD_STORAGE_FULL => sprintf('Nicht genug Platz im Lager für %s. Das Schiff wartet mit dem Rest an Bord.%s', $resources, implode('', array_unique(array_map(self::reshareHint(...), $wait->resources)))),
             TradeRouteWaitReason::UNLOAD_NEEDS_SPACEPORT => sprintf(
                 'Ohne fertigen %s lässt sich hier nicht entladen: %s. Das Schiff wartet mit der Fracht an Bord.',
                 BuildingType::SPACEPORT->getLabel(),
@@ -197,7 +199,9 @@ readonly class RefusalText
         foreach ($load?->blockers ?? [] as $resource => $blocker) {
             $lines[] = sprintf('%s: %s.', self::resourceName($resource), match ($blocker) {
                 RouteGoodBlocker::TARGET_FILLED => 'Zielmenge erreicht',
-                RouteGoodBlocker::TARGET_STORAGE_FULL => 'kein Platz im Lager am Ziel',
+                RouteGoodBlocker::TARGET_STORAGE_FULL => ResourceType::from($resource)->getStorageKind() === StorageKind::BULK
+                    ? 'kein Platz im Lager am Ziel, prüfe dort den Anteil im Schüttgutlager'
+                    : 'kein Platz im Lager am Ziel',
                 RouteGoodBlocker::NEEDS_SPACEPORT => sprintf('am Ziel fehlt ein fertiger %s', BuildingType::SPACEPORT->getLabel()),
                 RouteGoodBlocker::LESS_THAN_A_LOT => 'es sind weniger als 5 Stück zu liefern, und ohne fertigen Raumhafen am Ziel landen nur ganze Fünfer',
                 RouteGoodBlocker::SOURCE_EMPTY => 'am Start liegt nicht mehr als der Mindestbestand und der Vorrat für den Flug',
@@ -359,10 +363,11 @@ readonly class RefusalText
                 $e->freeVolume,
             ),
             $e instanceof Ship\PlanetStorageFullException => sprintf(
-                'Das Lager ist zu voll: Von %d %s passen nur %d hinein. Es wurde nichts entladen.',
+                'Das Lager ist zu voll: Von %d %s passen nur %d hinein. Es wurde nichts entladen.%s',
                 $e->requested,
                 $e->resourceType->getLabel(),
                 $e->fits,
+                self::reshareHint($e->resourceType),
             ),
             $e instanceof Ship\CargoCapacityExceededException => sprintf(
                 'Das Lager der Raumstation ist voll: %d Einheiten nötig, %d frei.',
@@ -462,6 +467,11 @@ readonly class RefusalText
             $e instanceof Planet\PlanetAlreadyClaimedException => sprintf('Der Planet %s gehört schon einem Spieler.', $this->planet($e->planetId)),
             $e instanceof Planet\ColonyFlightAlreadyUnderwayException => 'Zu diesem Planeten ist schon ein Kolonieschiff von dir unterwegs.',
             $e instanceof Planet\NoColonyFlightException => 'Diese Flotte ist nicht unterwegs, um eine Kolonie zu gründen.',
+            $e instanceof Planet\InvalidBulkSharesException => $e->sum === null
+                ? 'Jeder Anteil im Schüttgutlager ist eine ganze Zahl von 0 bis 100 %.'
+                : sprintf('Die Anteile im Schüttgutlager ergeben zusammen %d %%, es müssen genau 100 %% sein.', $e->sum),
+            $e instanceof Planet\BulkStorageLimitException => sprintf('%s liegt im Schüttgutlager: Dort setzt du alle Anteile zusammen (Schüttgut aufteilen).', $e->resource->getLabel()),
+            $e instanceof Planet\InvalidDiscardAmountException => 'Die Menge muss mindestens 1 sein.',
             $e instanceof Planet\InvalidStorageLimitException => 'Eine Lagergrenze liegt zwischen 0 und 100 %.',
             $e instanceof Planet\ColonyShipNotDockedException => sprintf(
                 '%s liegt auf keinem deiner Planeten. Nur dort lädt es die Vorräte für eine Kolonie.',
@@ -628,14 +638,20 @@ readonly class RefusalText
     }
 
     /**
-     * T-320, T-337: Warten hilft nicht, nur ein Depot.
+     * T-320, T-337: Warten hilft nicht, nur ein Depot, bei Schüttgut auch ein größerer Anteil (T-357).
      *
      * @param list<StorageTooSmall> $tooSmall
      */
     private static function tooSmall(array $tooSmall): string
     {
         return implode('', array_map(
-            static fn (StorageTooSmall $storage): string => sprintf(
+            static fn (StorageTooSmall $storage): string => $storage->reshareSuffices ? sprintf(
+                ' Der Anteil im %s ist zu klein: Er fasst höchstens %d %s, nötig sind %d. Verteile dort die Anteile neu (Schüttgut aufteilen).',
+                $storage->resource->getStorageKind()->getLabel(),
+                $storage->storable,
+                $storage->resource->getLabel(),
+                $storage->required,
+            ) : sprintf(
                 ' Das Lager ist zu klein: %s fasst höchstens %d %s%s, nötig sind %d. Baue dort ein Depot dieser Art oder baue es aus.',
                 $storage->resource->getStorageKind()->getLabel(),
                 $storage->storable,
@@ -645,6 +661,12 @@ readonly class RefusalText
             ),
             $tooSmall,
         ));
+    }
+
+    /** T-357: Bei Schüttgut kann auch der Anteil fehlen, nicht nur Platz. */
+    private static function reshareHint(ResourceType $resource): string
+    {
+        return $resource->getStorageKind() === StorageKind::BULK ? ' Oder verteile die Anteile im Schüttgutlager neu.' : '';
     }
 
     /** @param array<string, int> $missing ResourceType-Wert => Menge */

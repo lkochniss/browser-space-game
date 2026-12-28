@@ -26,6 +26,7 @@ use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\Planet\BulkShares;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
@@ -204,6 +205,7 @@ final class SystemDistanceTest extends IntegrationTestCase
     {
         $player = new Player(PlayerId::generate());
         $home = Planet::generatePlanet(PlanetId::generate());
+        BulkShares::set($home, [ResourceType::IRON_ORE->value => 50, ResourceType::COAL->value => 50]);
         $player->claimPlanet($home);
         $system = SolarSystem::generate(SolarSystemId::generate());
         $system->placeAt(0, 0);

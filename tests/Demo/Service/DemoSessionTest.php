@@ -87,10 +87,14 @@ final class DemoSessionTest extends IntegrationTestCase
             self::assertGreaterThanOrEqual($free, $planet->getStorageVolumeFree($kind), $kind->value);
         }
         self::assertSame([], self::getContainer()->get(StockLedger::class)->pullOverflow());
-        // T-308: kein Startbestand liegt über seiner Grenze, beim Eisen gerade eben darunter.
+        // T-357: Nur die geschenkte Kohle liegt über ihrem Anteil, sie bleibt trotzdem liegen.
         $now = self::getContainer()->get(ClockInterface::class)->now();
-        self::assertSame(923, $planet->getStorageLimitQuantity(ResourceType::IRON_ORE, $now));
+        self::assertSame(1450, $planet->getStorageLimitQuantity(ResourceType::IRON_ORE, $now));
         foreach ($planet->getResources() as $resource) {
+            if ($resource->getType() === ResourceType::COAL) {
+                self::assertSame(300, $resource->getAmount());
+                continue;
+            }
             self::assertLessThanOrEqual(
                 $planet->getStorageLimitQuantity($resource->getType(), $now),
                 $resource->getAmount(),
@@ -481,8 +485,8 @@ final class DemoSessionTest extends IntegrationTestCase
         // 5.000 Grundlager + 3 Stufen + HQ 25 + Eisenmine 250
         self::assertSame(8275, $planet->getStorageVolumeCapacity(StorageKind::BULK, new DateTimeImmutable()));
         self::assertSame(2100, $planet->getStorageVolumeCapacity(StorageKind::WATER_TANK));
-        // Vorgabe bei sechs Vorkommen (T-262), Uran nimmt nur 4 % (T-292)
-        self::assertSame(16, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
+        // T-357: Ohne gesetzte Werte gilt die Startaufteilung
+        self::assertSame(55, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
         self::assertFalse($planet->hasCustomStorageLimit(ResourceType::IRON_ORE));
         // Ein zweites Laden ändert nichts mehr
         self::assertNotNull($session->findPlayer());

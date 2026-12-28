@@ -149,7 +149,10 @@ oder selbst begrenzte, wie in der Konsole) und Spalte „je Tick“ (T-310), Bel
   zeigt Rückgabe (`DemolitionRefund`, je Rohstoff die Hälfte, dazu Bevölkerung), Dauer, verlorenen Lagerplatz und den
   Sperrgrund (`data-blocker`). Der Bestätigungsknopf ist bei Sperre `disabled`. Die Regeln bleiben die der Konsole,
   siehe [Abriss](buildings.md#abriss-t-261).
-- Lagergrenzen (T-336): `<details id="limits-{planetId}">` auf der Planetenkarte, Rohstoff und Prozent (0 bis 100, ganze Zahl).
+- Schüttgut aufteilen (T-357): `<details id="shares-{planetId}">`, ein Feld je Schüttgut-Stoff, POST `/planets/{id}/bulk-shares`. Die Summe rechnet
+  `shares_controller.js` mit. Der Server prüft sie, ohne JavaScript geht es genauso.
+- Bestand abwerfen (T-357): `<details id="discard-{planetId}">`, Rohstoff und Menge. GET `/planets/{id}/discard` zeigt die Rückfrage, erst deren POST wirft ab.
+- Lagergrenzen (T-336): `<details id="limits-{planetId}">` auf der Planetenkarte, Rohstoff und Prozent (0 bis 100, ganze Zahl), ohne Schüttgut.
   Ungültige Eingaben ergeben die Meldung aus `RefusalText` für `InvalidStorageLimitException`.
 - Tests: `tests/Controller/BuildingActionTest.php`, `tests/Controller/DetailsIdTest.php`, `tests/Controller/DemolishActionTest.php` (IDs der Abriss- und Lagerbereiche).
 
@@ -232,7 +235,7 @@ vorbereiten und starten, Flotten auflösen. Alles über dieselben Commands wie d
 - Ablehnungen des Commands (zu wenig an Bord, Laderaum voll, Schiff im Flug oder im Bau) ändern nichts. Redirect 303 auf `/fleets`
   mit Fehlermeldung.
 - Entladen prüft das Web vorher: passt die Menge nicht in das Lager des Planeten, lehnt es mit `PlanetStorageFullException` ab
-  (`UnloadStorageCheck::assertFits()`). Die Konsole lässt den Überschuss verfallen (`pullOverflow()`). Im Web verfällt also nichts.
+  (`UnloadStorageCheck::assertFits()`). Die Konsole lässt den Überschuss verfallen (`pullOverflow()`), Schüttgut bleibt an Bord (T-357). Im Web verfällt also nichts.
   Ohne Raumhafen rechnet die Prüfung mit den 80 %, die ankommen (T-331).
 
 ## Web: Galaxie (T-316)
@@ -304,9 +307,8 @@ Seite `/crew` (`GovernorController`, Template `templates/crew/index.html.twig`) 
 - Es passt je Lagerart ins Grundlager (T-257): 3.100 von 5.000 m³ Schüttgut, 150 von 2.000 m³ Lagerhaus,
   Wasser 1.950 von 2.100 m³, Nahrung 2.340 von 2.520 m³, Sauerstoff 90 von 1.000 m³. Die Demo füllt nur auf die
   genannten Werte auf, die 600 Eisenerz aus dem Claim zählen in den 900 mit
-- Die Eisen-Grenze von 35 % (923) kommt seit T-318 aus dem Claim (vorher nur Demo, T-308): die 900 passen hinein,
-  die Eisenmine füllt bis 923 und pausiert dann. Die Grenzen der Vorkommen summieren sich auf über 100 %
-  (änderbar über `Lagergrenzen`). Bestehende Spielstände behalten ihre Grenze, erst ein Reset setzt sie
+- Anteile im Schüttgutlager: der Startwert der Heimat (T-357), Eisenerz 55 % (1.450). Die 300 COAL liegen über dem Kohle-Anteil von 8 % (234).
+  Der Bestand bleibt, eine Kohlemine fördert erst darunter oder nach dem Umverteilen (`Schüttgut aufteilen`)
 
 `DemoSession::ensureDemoGalaxyContent()` garantiert:
 - 1 AsteroidField (falls noch keiner) im Heimat-System
@@ -356,7 +358,9 @@ und `RefusalText`. Enum-Werte und Forschungs-Slugs erscheinen nicht.
 | Galaxie | `SolarSystemRepository` filterd auf entdeckte (T-018), mit Schritten ab der Heimat (T-293) |
 | Bau abbrechen | `CancelBuildCommand` |
 | Gebäude abreißen | `DemolishBuildingCommand`; fertig beim nächsten Tick nach Ablauf (T-261) |
-| Lagergrenzen | `SetStorageLimitCommand`: Planet, Rohstoff, dann 0 bis 100 % (T-257) |
+| Lagergrenzen | `SetStorageLimitCommand`: Planet, Rohstoff, dann 0 bis 100 % (T-257), ohne Schüttgut |
+| Schüttgut aufteilen | `SetBulkSharesCommand`: Planet, dann je Schüttgut-Stoff ein Anteil mit laufendem Rest, am Ende die Summe (T-357) |
+| Bestand abwerfen | `DiscardStockCommand`: Planet, Rohstoff, Menge, Rückfrage (T-357) |
 | Captain ausbilden / zuweisen / fördern | Crew-Commands |
 | Herkunft wählen | `SetPlayerBackgroundCommand` |
 | Gebäude bauen | `BuildBuildingCommand` mit Cost-Preview im Label; locked Buildings mit 🔒 + Forschungs-Reason (T-170). Beim Depot folgt die Frage nach der Lagerart (T-257) |

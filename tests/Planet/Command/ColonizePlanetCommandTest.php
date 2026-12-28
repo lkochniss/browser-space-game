@@ -27,6 +27,7 @@ use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
+use App\Tests\Planet\BulkShares;
 use App\Resource\ValueObject\StorageKind;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
@@ -94,7 +95,7 @@ final class ColonizePlanetCommandTest extends IntegrationTestCase
     }
 
     /** T-318: the raised iron limit belongs to the home, a colony starts on the default. */
-    public function test_colony_keeps_the_default_iron_limit(): void
+    public function test_colony_keeps_the_start_split(): void
     {
         [, $home, $target, $ship] = $this->seed(
             popHomeTotal: 100,
@@ -102,7 +103,7 @@ final class ColonizePlanetCommandTest extends IntegrationTestCase
             shipType: ShipType::COLONY_SHIP,
             shipReady: true,
         );
-        $home->setStorageLimitPercent(ResourceType::IRON_ORE, 35);
+        BulkShares::set($home, [ResourceType::IRON_ORE->value => 35]);
         $this->em->flush();
 
         $this->colonize($ship, $target);
@@ -111,10 +112,7 @@ final class ColonizePlanetCommandTest extends IntegrationTestCase
         $colony = $this->em->find(Planet::class, $target->getId());
         self::assertNotNull($colony->getPlayer());
         self::assertFalse($colony->hasCustomStorageLimit(ResourceType::IRON_ORE));
-        self::assertSame(
-            StorageKind::BULK->getDefaultLimitPercent(),
-            $colony->getStorageLimitPercent(ResourceType::IRON_ORE),
-        );
+        self::assertSame(Planet::generatePlanet(PlanetId::generate())->getBulkShares(), $colony->getBulkShares());
     }
 
     /** T-227: Ungünstigster Fall (wenig Bauplätze, höchster Verbrauch), nur mit dem Mitgebrachten. */
@@ -348,6 +346,7 @@ final class ColonizePlanetCommandTest extends IntegrationTestCase
     ): array {
         $player = new Player(PlayerId::generate());
         $home = Planet::generatePlanet(PlanetId::generate());
+        BulkShares::set($home, [ResourceType::IRON_ORE->value => 50, ResourceType::COAL->value => 50]);
         $player->claimPlanet($home);
 
         // T-227: Vorräte für die Siedler

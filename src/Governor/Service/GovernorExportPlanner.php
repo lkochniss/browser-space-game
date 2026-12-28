@@ -220,7 +220,7 @@ readonly class GovernorExportPlanner
             $resource = ResourceType::from($value);
             $stock = $planet->getResourceAmount($resource);
             if ($stock < $amount) {
-                $goal = min(max($plan?->missing[$value] ?? 0, self::goalOf($planet, $resource, $now)), $planet->getStorageCapacityQuantity($resource, $now));
+                $goal = min(max($plan?->missing[$value] ?? 0, self::goalOf($planet, $resource, $now)), $planet->getDeliverableQuantity($resource, $now));
                 // Mehr als die Zielmenge käme nie an, dann ist auch kein Mangel zu beheben.
                 if ($stock < $goal) {
                     $short[$value] = [$needsHelp && isset($plan?->missing[$value]) ? 0 : SupplyForecastService::WARNING_TICKS, $goal];

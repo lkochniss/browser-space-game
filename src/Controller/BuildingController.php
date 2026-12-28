@@ -21,13 +21,17 @@ use App\Common\Service\DiscardChanges;
 use App\Demo\Service\DemoSession;
 use App\GameState\Service\BuildOptionService;
 use App\GameState\Service\RefusalText;
+use App\Planet\Command\DiscardStockCommand;
+use App\Planet\Command\SetBulkSharesCommand;
 use App\Planet\Command\SetStorageLimitCommand;
 use App\Planet\Model\Planet;
+use App\Planet\Service\DiscardStockCommandService;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StorageKind;
 use DomainException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -38,9 +42,10 @@ use Throwable;
 
 /**
  * T-200: Bauen, Ausbauen und Abbrechen im Web (ab T-336 auch Abreißen und Lagergrenzen), mit denselben Commands wie die Konsole.
- * Jede Aktion prüft CSRF-Token und Besitz des Planeten und leitet auf die Statusseite zurück.
+ * Jede Aktion prüft CSRF-Token und Besitz des Planeten und leitet auf die Statusseite zurück. T-357: dazu Schüttgut aufteilen und
+ * Bestand abwerfen.
  */
-#[Route('/planets/{planetId}', requirements: ['planetId' => Requirement::UUID], methods: ['POST'])]
+#[Route('/planets/{planetId}', requirements: ['planetId' => Requirement::UUID])]
 final class BuildingController extends AbstractController
 {
     public function __construct(
@@ -53,10 +58,11 @@ final class BuildingController extends AbstractController
         private readonly BuildingCostConfig $costConfig,
         private readonly BuildOptionService $buildOptions,
         private readonly ClockInterface $clock,
+        private readonly DiscardStockCommandService $discardStock,
     ) {
     }
 
-    #[Route('/buildings', name: 'building_build')]
+    #[Route('/buildings', name: 'building_build', methods: ['POST'])]
     public function build(Request $request, string $planetId): Response
     {
         $planet = $this->ownPlanet($request, $planetId);
@@ -71,7 +77,7 @@ final class BuildingController extends AbstractController
         );
     }
 
-    #[Route('/buildings/{buildingId}/upgrade', name: 'building_upgrade', requirements: ['buildingId' => Requirement::UUID])]
+    #[Route('/buildings/{buildingId}/upgrade', name: 'building_upgrade', requirements: ['buildingId' => Requirement::UUID], methods: ['POST'])]
     public function upgrade(Request $request, string $planetId, string $buildingId): Response
     {
         $planet = $this->ownPlanet($request, $planetId);
@@ -92,7 +98,7 @@ final class BuildingController extends AbstractController
         );
     }
 
-    #[Route('/buildings/{buildingId}/cancel', name: 'building_cancel', requirements: ['buildingId' => Requirement::UUID])]
+    #[Route('/buildings/{buildingId}/cancel', name: 'building_cancel', requirements: ['buildingId' => Requirement::UUID], methods: ['POST'])]
     public function cancel(Request $request, string $planetId, string $buildingId): Response
     {
         $planet = $this->ownPlanet($request, $planetId);
@@ -104,7 +110,7 @@ final class BuildingController extends AbstractController
         );
     }
 
-    #[Route('/buildings/{buildingId}/demolish', name: 'building_demolish', requirements: ['buildingId' => Requirement::UUID])]
+    #[Route('/buildings/{buildingId}/demolish', name: 'building_demolish', requirements: ['buildingId' => Requirement::UUID], methods: ['POST'])]
     public function demolish(Request $request, string $planetId, string $buildingId): Response
     {
         $planet = $this->ownPlanet($request, $planetId);
@@ -116,7 +122,7 @@ final class BuildingController extends AbstractController
         );
     }
 
-    #[Route('/storage-limits', name: 'storage_limit_set')]
+    #[Route('/storage-limits', name: 'storage_limit_set', methods: ['POST'])]
     public function setStorageLimit(Request $request, string $planetId): Response
     {
         $planet = $this->ownPlanet($request, $planetId);
@@ -131,6 +137,72 @@ final class BuildingController extends AbstractController
             new SetStorageLimitCommand($planet->getPlayer()->getId(), $planet->getId(), $resource, $percent),
             sprintf('Lagergrenze gesetzt: %s %d %%.', $resource->getLabel(), $percent),
         );
+    }
+
+    #[Route('/bulk-shares', name: 'bulk_shares_set', methods: ['POST'])]
+    public function setBulkShares(Request $request, string $planetId): Response
+    {
+        $planet = $this->ownPlanet($request, $planetId);
+        $percents = [];
+        foreach ($request->request->all('shares') as $resource => $value) {
+            // Alles außer einer Zahl lehnt die Spielaktion als außerhalb von 0 bis 100 ab.
+            $percents[$resource] = is_string($value) && preg_match('/^\d{1,3}$/', $value) === 1 ? (int) $value : -1;
+        }
+
+        return $this->run(
+            $planet,
+            new SetBulkSharesCommand($planet->getPlayer()->getId(), $planet->getId(), $percents),
+            sprintf('%s neu verteilt.', StorageKind::BULK->getLabel()),
+        );
+    }
+
+    /** T-357: Die Rückfrage vor dem Abwerfen. Liest nur, darum GET ohne Token. */
+    #[Route('/discard', name: 'stock_discard_confirm', methods: ['GET'])]
+    public function confirmDiscard(Request $request, string $planetId): Response
+    {
+        $planet = $this->findOwnPlanet($planetId);
+        [$resource, $amount] = self::discardInput($request->query);
+        try {
+            $this->discardStock->check($planet->getPlayer()->getId(), $planet->getId(), $resource, $amount);
+        } catch (DomainException $e) {
+            $this->addFlash('error', $this->refusals->for($e));
+
+            return $this->redirectToRoute('home', status: Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('home/discard.html.twig', [
+            'planetId' => $planetId,
+            'planet' => sprintf('%s (%s)', $planet->getSolarSystem()?->getName() ?? 'Unbekanntes System', $planet->getType()->getLabel()),
+            'resource' => $resource,
+            'amount' => $amount,
+            'csrfToken' => $this->csrfTokens->get(),
+        ]);
+    }
+
+    #[Route('/discard', name: 'stock_discard', methods: ['POST'])]
+    public function discardStock(Request $request, string $planetId): Response
+    {
+        $planet = $this->ownPlanet($request, $planetId);
+        [$resource, $amount] = self::discardInput($request->request);
+
+        return $this->run(
+            $planet,
+            new DiscardStockCommand($planet->getPlayer()->getId(), $planet->getId(), $resource, $amount),
+            sprintf('%d %s abgeworfen.', $amount, $resource->getLabel()),
+        );
+    }
+
+    /**
+     * Eine Menge, die keine ganze Zahl ist, wird zu 0 und damit von der Spielaktion abgelehnt.
+     *
+     * @return array{ResourceType, int}
+     */
+    private static function discardInput(InputBag $input): array
+    {
+        $resource = ResourceType::tryFrom($input->getString('resource'))
+            ?? throw new BadRequestHttpException('Unbekannter Rohstoff.');
+
+        return [$resource, (int) filter_var($input->getString('amount'), FILTER_VALIDATE_INT)];
     }
 
     private function run(Planet $planet, CommandInterface $command, string $success, ?BuildingCost $cost = null): Response
@@ -176,6 +248,12 @@ final class BuildingController extends AbstractController
         if (!$this->csrfTokens->isValid($request->request->getString('_token'))) {
             throw new AccessDeniedHttpException('Ungültiges oder fehlendes CSRF-Token.');
         }
+
+        return $this->findOwnPlanet($planetId);
+    }
+
+    private function findOwnPlanet(string $planetId): Planet
+    {
         foreach ($this->demoSession->findPlayer()?->getPlanets() ?? [] as $planet) {
             if ((string) $planet->getId() === $planetId) {
                 return $planet;

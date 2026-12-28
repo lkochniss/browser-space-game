@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Bestand abwerfen · Browser Space Game{% endblock %}
+
+{% block body %}
+    <h1>Bestand abwerfen</h1>
+
+    <section class="card space-y-3">
+        <p data-question><strong>{{ amount }} {{ resource.label }}</strong> auf {{ planet }} abwerfen?</p>
+        <p class="text-warning">Das lässt sich nicht rückgängig machen: der Bestand ist verloren.</p>
+        <form method="post" action="{{ path('stock_discard', {planetId: planetId}) }}" data-confirm>
+            <input type="hidden" name="_token" value="{{ csrfToken }}">
+            <input type="hidden" name="resource" value="{{ resource.value }}">
+            <input type="hidden" name="amount" value="{{ amount }}">
+            <button type="submit" class="btn">Endgültig abwerfen</button>
+        </form>
+        <p class="text-sm"><a href="{{ path('home') }}#discard-{{ planetId }}" data-cancel>Zurück, nichts abwerfen</a></p>
+    </section>
+{% endblock %}

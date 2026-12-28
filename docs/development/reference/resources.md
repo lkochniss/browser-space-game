@@ -157,11 +157,8 @@ Fünf Lagerarten je Planet mit eigener Grenze in m³ (T-257), siehe [buildings.m
 Dazu eine einstellbare Produktionsgrenze je Rohstoff, siehe [Grenze je Rohstoff](buildings.md#grenze-je-rohstoff).
 Die Base-Cap-Spalte je Kategorie oben ist seit T-177 ohne Wirkung. `app:debug:resource-volume` zeigt die Lagerart je Rohstoff.
 
-**Grenzen auf dem Heimatplaneten (T-318):** Eisenerz ist ab dem Claim auf 35 % gesetzt (923 Einheiten), alle übrigen Erze behalten
-ihre 16 %. Die Summe der Grenzen liegt damit über 100 %: Das Schüttgutlager lässt sich überbuchen, weil jede Mine nur bis zu ihrer
-eigenen Grenze fördert. Die Standard-Grenzen der anderen Erze sind unverändert. Details: [Grenze je Rohstoff](buildings.md#grenze-je-rohstoff).
-
-**Erdähnliche Planeten (T-339):** Aluminium, Titan und Uran haben je 16 % fest, Eisen und Kohle bleiben bei 25 %.
+**Schüttgut (T-357):** Die Anteile aller Erze, von Kohle, Silizium, Kunstharz und Trümmern ergeben je Planet genau 100 % und gelten für jeden
+Weg ins Lager. Startwert: Eisenerz 55 %, die übrigen Vorkommen teilen sich 45 %. Details: [Schüttgut aufteilen](buildings.md#schüttgut-aufteilen-t-357).
 
 ## Verwendung ausgewählter Erzeugnisse (T-339)
 
@@ -223,7 +220,7 @@ mit Namespace oder Alias) und Schreibzugriffe über SQL, DBAL, DQL und QueryBuil
 
 | Methode | Wirkung |
 |---------|---------|
-| `credit(planet, type, amount, now)` | Gutschrift bis zum Volumen der Lagerart (T-257), Rest verfällt. Liefert die gutgeschriebene Menge |
+| `credit(planet, type, amount, now)` | Gutschrift bis zum Volumen der Lagerart (T-257), bei Schüttgut bis zum Anteil (T-357), Rest verfällt. Liefert die gutgeschriebene Menge |
 | `debit(planet, type, amount)` | Bucht genau die Menge ab oder wirft `InsufficientStockException`, ohne etwas zu ändern |
 | `consume(planet, type, amount)` | Bucht höchstens die Menge ab, liefert die verbrauchte |
 | `debitPlayer(player, type, amount)` | Über alle Planeten des Spielers, ganz oder gar nicht |
@@ -231,8 +228,9 @@ mit Namespace oder Alias) und Schreibzugriffe über SQL, DBAL, DQL und QueryBuil
 | `mine(planet, deposit, amount, now)` | Vorkommen → Lager, höchstens was passt. Das Vorkommen sinkt nur um diese Menge |
 | `refine(planet, recipe, units, now)` | Zutaten → Erzeugnis, höchstens was danach passt. Liefert die erzeugten Einheiten |
 | `createDeposit(planet, type, amount)` | Legt ein neues Vorkommen an, samt leerer Bestandszeile (T-262) |
-| `unloadToPlanet(ship, planet, type, amount, now)` | Fracht → Planet. Ohne Raumhafen kommen nur 80 % an (abgerundet, T-331), was nicht ins Lager passt, verfällt mit Hinweis. Wirft `LogicException`, wenn der Rohstoff nicht landet; der Aufrufer prüft vorher mit `Planet::getUnloadableQuantity()` |
-| `unloadAllToPlanet(ship, planet, now)` | Gründung (T-296): ganze Rohstoff-Fracht → Planet, ohne Verlust (T-331 gilt hier nicht), Überschuss verfällt mit Hinweis |
+| `unloadToPlanet(ship, planet, type, amount, now)` | Fracht → Planet. Ohne Raumhafen kommen nur 80 % an (abgerundet, T-331), was nicht ins Lager passt, verfällt mit Hinweis, Schüttgut bleibt dagegen an Bord (T-357). Wirft `LogicException`, wenn der Rohstoff nicht landet; der Aufrufer prüft vorher mit `Planet::getUnloadableQuantity()` |
+| `unloadAllToPlanet(ship, planet, now)` | Gründung (T-296): ganze Rohstoff-Fracht → Planet, ohne Verlust (T-331 gilt hier nicht), Überschuss verfällt mit Hinweis. Der Anteil im Schüttgutlager zählt hier nicht (T-357) |
+| `discard(planet, type, amount)` | Bestand abwerfen (T-357): reine Abbuchung ohne Gegenwert |
 | `grantTank(ship, level)` | Tank alter Spielstände ohne Bestand auffüllen, auch über seine Größe (T-295) |
 | `loadColonySupplies(from, ship, amounts)` | Planet → Kolonieschiff, füllt bis zu diesen Mengen auf, alles oder nichts (T-227, T-294) |
 | `unloadColonySupplies(ship, colony)` | Gründung (T-294, T-320): alles ins Lager, auch über die Grenze der Lagerart hinaus, ohne Verfall. Kein `$now` |
@@ -248,7 +246,7 @@ mit Namespace oder Alias) und Schreibzugriffe über SQL, DBAL, DQL und QueryBuil
 - **Fehlende Bestandszeile** (T-227): zählt als Bestand 0 und wird beim ersten Buchen angelegt. Gelesen wird
   mit `Planet::getResourceAmount()`. `Planet::getResource()` wirft weiterhin `OutOfBoundsException` und gehört
   nicht in Spiellogik, die auf jedem Planeten laufen muss (Tick-Prozessoren).
-- **Überschuss verfällt** mit Hinweis bei Recycling, Abbruch-Erstattung und Entladen.
+- **Überschuss verfällt** mit Hinweis bei Recycling, Abbruch-Erstattung und Entladen. Entladenes Schüttgut bleibt an Bord (T-357).
 - **Produktion pausiert** bei vollem Lager oder an der Grenze des Rohstoffs, ohne Hinweis: Minen, Hütten und Versorger erzeugen nur, was passt.
   Vorkommen und Zutaten sinken nur um den genutzten Teil.
 - Bei der Verhüttung zählt der Platz mit, den Zutaten derselben Lagerart freigeben (z. B. Eisenbarren → Stahl).

@@ -32,7 +32,7 @@ Die Vorkommen an Kohle und Kupfer lassen sich nutzen, sobald die Grundlagen des 
 
 Aluminium und Titan braucht man für die [[Raumwerft]] und damit für das [[Kolonisationsschiff]]. Die Vorkommen sind klein: Eine Mine auf Stufe 5 leert sie in gut zwei Monaten, mit [[Fördertechnik]] schneller. Für mehr muss man andere Planeten besiedeln. Auch erdähnliche Planeten haben diese kleinen Vorkommen, dazu Eisen und Kohle in normaler Menge.
 
-Uran braucht man für den [[Hyperraum Antrieb]], den Weg in andere Sonnensysteme. Das kleine Vorkommen reicht dafür. Die Uranmine füllt anfangs nur 4 % des Lagers, das sind gerade die 80 Uranerz für diese Forschung. Ist das Lager mit anderem voll, pausiert sie: dann eine Lagergrenze senken oder ein Depot bauen.
+Uran braucht man für den [[Hyperraum Antrieb]], den Weg in andere Sonnensysteme. Das kleine Vorkommen reicht dafür. Uranerz hat anfangs 7 % des Schüttgutlagers, das reicht für die 80 Uranerz dieser Forschung. Ist das Lager mit anderem voll, pausiert die Mine: dann Bestand abwerfen oder ein Depot bauen.
 
 Jeder Planet hat seine Lage im System: äußere sind nah am Rand, innere weiter weg. Das bestimmt, wie lange ein Flug von dort in ein anderes System braucht, siehe [[Flotte]]. Dein Heimatplanet liegt im äußeren Teil.
 
@@ -40,4 +40,4 @@ Das nächste fremde System liegt einen Schritt entfernt, jedes weitere einen Sch
 
 Alle [[Rohstoffvorkommen]] sind endlich, halten aber Jahre. Die Minen fördern, solange Platz im Lager ist.
 
-Erze, Kohle und Silizium teilen sich ein [[Lager]]. Auf dem Heimatplaneten füllt jede Mine davon anfangs höchstens 16 %, Eisenerz 35 %, und pausiert dann, bis etwas verbraucht wird. Diese Grenze lässt sich einstellen. Die Raumwerft (500 Eisenerz) passt in die Grenze fürs Eisenerz, für mehr hebt man die Grenze an oder baut ein Depot. Wasser und Nahrung haben eigene Lager und laufen weiter.
+Erze, Kohle und Silizium teilen sich ein [[Lager]]. Auf dem Heimatplaneten hat Eisenerz davon anfangs 55 %, die übrigen Vorkommen teilen sich den Rest. Ist der Anteil voll, pausiert die Mine, bis etwas verbraucht wird. Die Anteile teilst du selbst auf, zusammen sind es immer 100 %. Für die Raumwerft (200 Aluminiumerz) und den Ausbau des Hauptquartiers auf Stufe 3 (400 Kohle) musst du anfangs umverteilen oder ein Depot bauen. Wasser und Nahrung haben eigene Lager und laufen weiter.

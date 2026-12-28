@@ -307,16 +307,17 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
 
         $output = $this->play(
             new DemoActionLogger($this->tmpDir),
-            ['Status', 'Lagergrenzen', 'Eisenerz', '40', 'Status', 'Beenden'],
+            ['Status', 'Lagergrenzen', 'Eisenbarren', '40', 'Status', 'Beenden'],
         );
 
-        // T-308: die Demo startet mit 35 % von 5.275 m³ / 2 m³ = 923, danach 40 % = 1055
-        self::assertStringContainsString('Eisenerz 35 % (900/923)', $output);
-        self::assertStringContainsString('Grenze in % von Schüttgutlager (0-100)', $output);
-        self::assertStringContainsString('Eisenerz 40 % (900/1055)', $output);
+        // T-357: Eisenerz startet mit 55 % von 5.275 m³ / 2 m³ = 1450, das Lagerhaus fasst 2.000 m³ zu 1,5 m³
+        self::assertStringContainsString('Eisenerz 55 % (900/1450)', $output);
+        self::assertStringContainsString('Eisenbarren 25 % (100/333)', $output);
+        self::assertStringContainsString('Grenze in % von Lagerhaus (0-100)', $output);
+        self::assertStringContainsString('Eisenbarren 40 % (100/533)', $output);
         self::assertStringNotContainsString('[ERROR]', $output);
         $this->em->clear();
-        self::assertSame(40, $this->em->find(Planet::class, $planetId)->getStorageLimitPercent(ResourceType::IRON_ORE));
+        self::assertSame(40, $this->em->find(Planet::class, $planetId)->getStorageLimitPercent(ResourceType::IRON_BAR));
     }
 
     #[DataProvider('invalidLimitAnswers')]
@@ -326,14 +327,13 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $planetId = $player->getPlanets()->first()->getId();
         $logger = new DemoActionLogger($this->tmpDir);
 
-        $output = $this->play($logger, ['Lagergrenzen', 'Eisenerz', $answer, 'Beenden']);
+        $output = $this->play($logger, ['Lagergrenzen', 'Eisenbarren', $answer, 'Beenden']);
 
         self::assertStringContainsString('[ERROR]', $output);
         self::assertStringContainsString('Eine Lagergrenze liegt zwischen 0 und 100 %.', $output);
         self::assertSame([false], array_column($logger->readLast(10), 'success'));
         $this->em->clear();
-        // T-308: die abgelehnte Eingabe lässt die Grenze vom Demo-Start stehen
-        self::assertSame(35, $this->em->find(Planet::class, $planetId)->getStorageLimitPercent(ResourceType::IRON_ORE));
+        self::assertSame(25, $this->em->find(Planet::class, $planetId)->getStorageLimitPercent(ResourceType::IRON_BAR));
     }
 
     /**

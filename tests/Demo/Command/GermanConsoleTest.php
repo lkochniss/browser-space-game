@@ -27,6 +27,7 @@ use App\Probe\ValueObject\ProbeType;
 use App\Research\Model\PlayerResearch;
 use App\Research\Service\ResearchTree;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
@@ -52,7 +53,9 @@ final class GermanConsoleTest extends IntegrationTestCase
         'Gebäude ausbauen' => [['0'], ['Gebäude zum Ausbauen', 'Hauptquartier Stufe 1', 'Ausbau gestartet: Hauptquartier']],
         'Bau abbrechen' => [['0'], ['Bau zum Abbrechen', 'Neubau', 'Auftrag abgebrochen']],
         'Gebäude abreißen' => [['{shipyard}'], ['Gebäude zum Abreißen', 'Abriss gestartet']],
-        'Lagergrenzen' => [['Eisenerz', '50'], ['Rohstoff', 'Grenze in % von', 'Eisenerz wird bis 50 %']],
+        'Lagergrenzen' => [['Eisenbarren', '50'], ['Rohstoff', 'Grenze in % von', 'Eisenbarren wird bis 50 %']],
+        'Schüttgut aufteilen' => [['60', '40', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0'], ['Eisenerz in %', 'noch 40 % frei', 'Summe: 100 %', 'Schüttgutlager neu verteilt.']],
+        'Bestand abwerfen' => [['Eisenerz', '5', 'ja'], ['Rohstoff', 'unwiderruflich', '5 Eisenerz abgeworfen.']],
         'Schiff bauen' => [['Kleiner Transporter'], ['Schiffstyp', 'Fracht 200 m³', 'Bau gestartet: Kleiner Transporter']],
         'Sonde bauen' => [['Systemsonde'], ['Sondentyp', 'Orbitalsonde', 'Bau gestartet: Systemsonde']],
         'Flotte bilden' => [['{freeShip}'], ['Schiff für die neue Flotte', 'Flotte ', ' gebildet auf ']],
@@ -242,6 +245,8 @@ final class GermanConsoleTest extends IntegrationTestCase
         foreach (ResourceType::cases() as $type) {
             $home->ensureResource($type)->setAmount(match (true) {
                 in_array($type, [ResourceType::WATER, ResourceType::FOOD, ResourceType::OXYGEN], true) => 3000,
+                // T-357: Platz im Schüttgutlager, sonst bleibt entladenes Erz an Bord.
+                $type->getStorageKind() === StorageKind::BULK && $type !== ResourceType::IRON_ORE => 200,
                 default => 700,
             });
         }

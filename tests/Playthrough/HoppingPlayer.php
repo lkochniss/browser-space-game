@@ -155,8 +155,12 @@ final class HoppingPlayer extends ScriptPlayer
         $this->journal->refused($step, $cause);
         if ($cause instanceof InsufficientColonyProvisionsException) {
             // Enlarging the store comes before saving for the provisions, or it could never be paid.
-            foreach ($port->isHomePlanet() ? $preview->provisions : [] as $resource => $amount) {
-                $room = $this->makeRoom($port, ResourceType::from($resource), $this->storeFor($port, ResourceType::from($resource), $amount + (int) $preview->supplies));
+            $stores = [];
+            foreach ($preview->provisions as $resource => $amount) {
+                $stores[$resource] = $this->storeFor($port, ResourceType::from($resource), $amount + (int) $preview->supplies);
+            }
+            foreach ($port->isHomePlanet() ? $stores : [] as $resource => $amount) {
+                $room = $this->makeRoom($port, ResourceType::from($resource), $amount, $stores);
                 if ($room !== null && $room !== self::DONE) {
                     $this->blocked($port, $step, 'Lager zu klein für ' . ResourceType::from($resource)->getLabel(), [], 0);
                     yield $room;
@@ -250,8 +254,23 @@ final class HoppingPlayer extends ScriptPlayer
         $port = $ship->getPlanet();
         if (!$port->isHomePlanet()) {
             foreach ([$ship, ...$this->transportsAt($port)] as $loaded) {
+                $fits = fn (int $amount, string $resource): bool
+                    => $port->getUnloadableQuantity(ResourceType::from($resource), $amount, $this->game->now()) > 0;
                 if ($loaded->getCargo()->getResources() !== []) {
-                    yield $this->hop($port, 'Entladen', new UnloadCargoCommand($loaded->getId(), $loaded->getCargo()->getResources()));
+                    // Freight stays on board above its share.
+                    $provisions = $this->provisions($ship, $target);
+                    foreach (array_intersect_key($provisions, $port->getBulkShares()) as $resource => $amount) {
+                        if ($port->getDeliverableQuantity(ResourceType::from($resource), $this->game->now()) < $amount) {
+                            yield $this->splitBulk($port, $provisions) ?? self::BLOCKED;
+
+                            return;
+                        }
+                    }
+                    $freight = array_filter($loaded->getCargo()->getResources(), $fits, ARRAY_FILTER_USE_BOTH);
+                    if ($freight === []) {
+                        continue;
+                    }
+                    yield $this->hop($port, 'Entladen', new UnloadCargoCommand($loaded->getId(), $freight));
 
                     return;
                 }

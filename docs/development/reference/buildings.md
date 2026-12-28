@@ -236,24 +236,19 @@ cap(Art) = Art.getBaseVolume() + Σ building.getStorageVolume(Art, $now)
 ### Volles Lager (T-213)
 
 Produktion pausiert, wenn das Lager ihrer Art voll oder die Grenze des Rohstoffs erreicht ist: Vorkommen und Zutaten bleiben erhalten. Überschuss aus
-Recycling, Erstattung und Entladen verfällt. Die Grenze setzt `StockLedger` durch, siehe
-[resources.md](resources.md#bestandsänderungen-t-213).
+Recycling und Erstattung verfällt. Beim Entladen verfällt er nur außerhalb des Schüttgutlagers, Schüttgut bleibt an Bord (T-357).
+Die Grenze setzt `StockLedger` durch, siehe [resources.md](resources.md#bestandsänderungen-t-213).
 
 ### Grenze je Rohstoff
 
 Damit der erste Rohstoff eine geteilte Art nicht allein füllt, hat jeder Rohstoff je Planet eine Grenze in Prozent
-der Kapazität seiner Lagerart. Sie wächst mit dem Depot.
+der Kapazität seiner Lagerart. Sie wächst mit dem Depot. Schüttgut hat eigene Regeln, siehe
+[Schüttgut aufteilen](#schüttgut-aufteilen-t-357). Für die übrigen Lagerarten gilt:
 
-- Vorgabe (`StorageKind::getDefaultLimitPercent()`): 25 % in Arten mit mehreren Rohstoffen (Schüttgutlager,
-  Lagerhaus), sonst 100 %. Im Grundlager sind das 625 Erz, 694 Kohle oder Silizium und 333 Barren.
-- T-262: Im Schüttgutlager ist die Vorgabe `min(25, ⌊100 / Schüttgut-Vorkommen des Planeten⌋)`, damit die
-  Vorkommen zusammen höchstens 100 % belegen (Heimat mit sechs: 16 %, dazu Uran fest 4 %, T-292).
-  Sie gilt je Planet für alle
-  Schüttgut-Stoffe ohne eigenen Wert. Gesetzte Werte bleiben und verkleinern die Vorgabe der anderen nicht.
-  Eisenerz auf der Heimat ist ab dem Claim auf 35 % gesetzt (923 Einheiten, T-318), die Summe liegt damit bewusst über 100 %.
-- T-339: Kleine Vorkommen erdähnlicher Planeten (Aluminium, Titan, Uran) zählen nicht in ⌊100 / Schüttgut-Vorkommen⌋, sondern haben je 16 % fest. Eisen und Kohle bleiben dort bei 25 %.
+- Vorgabe (`StorageKind::getDefaultLimitPercent()`): 25 % im Lagerhaus (333 Barren im Grundlager), sonst 100 %.
 - Der Spieler setzt 0 bis 100 % mit `SetStorageLimitCommand(playerId, planetId, resource, percent)`. Andere Werte:
-  `InvalidStorageLimitException`. Fremder Planet: `PlanetNotFoundException`. Die Summe darf über 100 % liegen.
+  `InvalidStorageLimitException`. Fremder Planet: `PlanetNotFoundException`. Schüttgut: `BulkStorageLimitException`.
+  Die Summe darf über 100 % liegen.
 - Die Grenze bremst nur die Produktion (`mine`, `refine`, `produce`). Entladen, Recycling und Erstattung begrenzt
   allein die Lagerart. Ein Bestand über der Grenze bleibt, bis er verbraucht ist, pausiert die Produktion.
 - `planets.storage_limits` (JSON, Rohstoff → Prozent) enthält nur gesetzte Werte. `NULL` heißt: überall die Vorgabe.
@@ -262,24 +257,53 @@ der Kapazität seiner Lagerart. Sie wächst mit dem Depot.
 
 | Methode auf `Planet` | Zweck |
 |----------------------|-------|
-| `getStorageLimitPercent(R): int` | gesetzter Wert oder Vorgabe |
-| `setStorageLimitPercent(R, percent)` | setzen, 0 bis 100 |
+| `getStorageLimitPercent(R): int` | gesetzter Wert oder Vorgabe, bei Schüttgut der Anteil |
+| `setStorageLimitPercent(R, percent)` | setzen, 0 bis 100, nicht für Schüttgut |
+| `getBulkShares(): array` | alle Anteile im Schüttgutlager, zusammen 100 |
+| `setBulkShares(percents)` | alle Anteile auf einmal, fehlende Stoffe bekommen 0 % |
 | `getStorageLimitQuantity(R, ?now): int` | Grenze als Menge, abgerundet |
+| `getDeliverableQuantity(R, ?now): int` | wie viel von R höchstens liegen kann, wenn es geliefert wird: bei Schüttgut der Anteil, sonst die Lagerart |
 | `maxProducibleQuantity(R, qty, ?now): int` | wie viel die Produktion noch einlagern darf (Lagerart und Grenze) |
+| `maxAddableQuantity(R, qty, ?now): int` | wie viel jede andere Gutschrift einlagern darf: Lagerart, bei Schüttgut auch der Anteil |
+| `physicalRoom(R, ?now): int` | freier Platz der Lagerart, ohne Blick auf die Grenze |
 
 `PlanetStatus::$storageLimits` liefert je Rohstoff Prozent, Bestand, Grenze und ob der Spieler sie gesetzt hat.
+
+### Schüttgut aufteilen (T-357)
+
+Alle Schüttgut-Stoffe eines Planeten teilen das Schüttgutlager unter sich auf. Die Anteile ergeben immer genau 100 %.
+
+- **Startwert:** Eisenerz 55 %, die übrigen Schüttgut-Vorkommen zusammen 45 % zu gleichen Teilen (der Teilungsrest geht an die ersten
+  in der Reihenfolge des Enums), alles andere 0 %. Heimat mit sechs weiteren Vorkommen: Kohle, Kupfer und Silizium 8 %, Aluminium, Titan
+  und Uran 7 %. Ohne weiteres Vorkommen hat Eisenerz 100 %. Der Startwert steht nicht in der Datenbank, solange der Spieler nichts setzt.
+- **Setzen:** `SetBulkSharesCommand(playerId, planetId, percents)` setzt alle Anteile in einem Schritt. Jeder ist eine ganze Zahl von 0 bis 100,
+  sonst `InvalidBulkSharesException` (`$sum` ist gesetzt, wenn nur die Summe nicht stimmt). Fremder Planet: `PlanetNotFoundException`. Umverteilen kostet nichts.
+- **Der Anteil gilt für jeden Weg:** Förderung, Entladen, Handelsroute, Recycling und Erstattung füllen einen Stoff höchstens bis zu
+  seinem Anteil. Bei 0 % kommt nichts an. Beim Entladen und auf Routen bleibt der Rest an Bord, bei Recycling und Erstattung verfällt er mit Hinweis.
+- **Ausnahme Gründung:** Vorräte und Fracht des Kolonieschiffs begrenzt nur das Lager, nicht der Anteil. Das Schiff ist danach weg, und der
+  Spieler konnte vorher nichts verteilen. Ebenso das Startguthaben der Demo.
+- **Bestand über dem Anteil** bleibt liegen. Andere Stoffe wachsen weiter, bis das Lager voll ist. Dann hilft [Bestand abwerfen](#bestand-abwerfen-t-357).
+- **Alte Spielstände:** Beim Lesen rechnet `getBulkShares()` gesetzte Werte und alte Vorgaben der Vorkommen im gleichen Verhältnis auf 100 % um (größte Reste
+  zuerst). Eine Heimat, auf der nur die 35 % aus dem Claim (T-318) stehen, und ein Stand ohne eigene Werte bekommen den Startwert. Bestände ändern sich nicht.
+- **0 % ist nie endgültig:** Wartet ein Schiff mit Fracht, deren Anteil voll oder 0 % ist, verteilt der Spieler neu.
+
+### Bestand abwerfen (T-357)
+
+`DiscardStockCommand(playerId, planetId, resource, amount)` wirft eine gewählte Menge jedes Rohstoffs weg, auch außerhalb des Schüttgutlagers.
+Gutgeschrieben wird nichts. Menge unter 1: `InvalidDiscardAmountException`, mehr als der Bestand: `InsufficientStockException`,
+fremder Planet: `PlanetNotFoundException`. `DiscardStockCommandService::check()` prüft dasselbe ohne Buchung, für die Rückfrage in Web und Konsole.
 
 ### Hinweis auf fehlenden Lagerplatz (T-263)
 
 `StorageShortfallService::find(planets, cost, now, onlyMissing)` (in `GameState`, ändert nichts) liefert je
 Rohstoff mit Kosten über der Grenzmenge einen `StorageShortfall` (Rohstoff, Lagerart, Kosten, Grenze,
-`raiseLimitSuffices`: fassen 100 % der Lagerart die Kosten). Kosten gleich der Grenze zählen nicht. Bei
+`raiseLimitSuffices`: fassen 100 % der Lagerart die Kosten). Kosten gleich der Grenze zählen nicht. Schüttgut-Kosten eines Baus müssen gemeinsam ins Lager passen, damit Umverteilen reicht (T-357). Bei
 Forschungen zählt die Summe über alle Planeten des Spielers, wie bei der Bezahlung.
 
 | Ort in der Konsole | Verhalten |
 |--------------------|-----------|
 | Menüs `Gebäude bauen`, `Gebäude ausbauen`, `Schiff bauen`, `Sonde bauen`, `Forschung` | Eintrag erhält ` [über Lagergrenze: iron_bar 333]` (Rohstoff und Grenze), auch wenn der Bestand reicht. Bereits gebaute einmalige Gebäude nicht. |
-| Ablehnung wegen fehlender Rohstoffe | Die Fehlermeldung nennt für jeden Rohstoff über der Grenze, dessen Bestand nicht reicht: `Lagerplatz fehlt: <R> kostet <K>, die Grenze ist <G>.` plus `Grenze anheben (Lagergrenzen).` oder `Depot der Art <Lagerart> ausbauen.` |
+| Ablehnung wegen fehlender Rohstoffe | Die Fehlermeldung nennt für jeden Rohstoff über der Grenze, dessen Bestand nicht reicht: `Lagerplatz fehlt: <R> kostet <K>, die Grenze ist <G>.` plus `Grenze anheben (Lagergrenzen).`, bei Schüttgut `Anteile neu verteilen (Schüttgut aufteilen), bei vollem Lager auch Bestand abwerfen.`, oder `Depot der Art <Lagerart> ausbauen.` |
 
 Grenzen werden nicht selbst geändert. Ein gekennzeichneter Eintrag im Ausbau-Menü lässt sich über die Nummer
 oder den vollen Text samt Kennzeichen wählen.

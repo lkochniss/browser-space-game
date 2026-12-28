@@ -127,7 +127,8 @@ readonly class PlayerStatusService
                     $planet->getStorageLimitPercent($type),
                     $resources[$type->value] ?? 0,
                     $planet->getStorageLimitQuantity($type, $now),
-                    $planet->hasCustomStorageLimit($type),
+                    // T-357: Beim Verteilen bekommt jedes Schüttgut einen Wert, 0 % ohne Bestand ist keine Zeile wert.
+                    $planet->hasCustomStorageLimit($type) && ($type->getStorageKind() !== StorageKind::BULK || $planet->getStorageLimitPercent($type) > 0),
                     $preview->changeOf($type),
                     $preview->pauseOf($type),
                 ),

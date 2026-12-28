@@ -91,17 +91,17 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
 | Gebäude, sofort fertig | HQ L1, HUB L1, IRON_MINE L5 (T-266) |
 | Bevölkerung | 50 (Obergrenze 225) |
 | Bestand | 600 IRON_ORE (T-318, vorher 300), 1.950 WATER und FOOD (T-305), 100 OXYGEN, COAL / COPPER_ORE / SILICON / ALUMINUM_ORE / TITANIUM_ORE / URANIUM_ORE 0 |
-| Lagergrenze | IRON_ORE 35 % (923 Einheiten), ab dem Claim (T-318). Die übrigen Erze 16 % (Vorgabe der Heimat) |
+| Schüttgut-Anteile | IRON_ORE 55 % (1.450 Einheiten), COAL, COPPER_ORE und SILICON je 8 %, ALUMINUM_ORE, TITANIUM_ORE und URANIUM_ORE je 7 % (T-357) |
 | Vorkommen | 5.256.000 IRON_ORE (T-318, vorher 3.504.000), 5.256.000 COAL, 2.803.200 COPPER_ORE, 2.102.400 SILICON, klein: 280.320 ALUMINUM_ORE, 140.160 TITANIUM_ORE, 70.080 URANIUM_ORE (T-292, siehe [planets.md](planets.md#laufzeit-der-vorkommen-t-255)) |
 
 - Die 600 IRON_ORE reichen für `water_reclaimer`, `agri_dome` und `atmospheric_processor` (je 100). Diese
   baut der Spieler selbst. Ohne sie reicht der Startvorrat 96 Ticks (Bedarf 1.920, die Bevölkerung wächst dabei auf 225, T-305).
 - Der HUB liefert den Strom (75), ohne ihn fördert die Eisenmine nichts. Sie verbraucht auf Stufe 5 15 davon.
-- Die Start-Mine (Stufe 5) fördert 75 IRON_ORE je Tick (150 Eisen in 30 Minuten), bis zur Lagergrenze von 923
-  (35 % von 5.275 m³, Eisenerz 2 m³). Vom Start aus sind die drei Versorger und das `RESEARCH_LAB` aus dem Startvorrat
+- Die Start-Mine (Stufe 5) fördert 75 IRON_ORE je Tick (150 Eisen in 30 Minuten), bis zum Anteil von 1.450
+  (55 % von 5.275 m³, Eisenerz 2 m³). Vom Start aus sind die drei Versorger und das `RESEARCH_LAB` aus dem Startvorrat
   bezahlbar (500 von 600 Erz), ohne Förderung. Ihr Vorkommen reicht bei Stufe 5 zwei Jahre.
-- Ihr Ausbau auf L6 kostet 1.600 IRON_ORE und 5 freie Bevölkerung. Dafür muss die
-  Lagergrenze bzw. ein Depot erst wachsen; bis dahin bringt eine zweite Eisenmine mehr Förderung.
+- Ihr Ausbau auf L6 kostet 1.600 IRON_ORE und 5 freie Bevölkerung. Dafür muss der
+  Spieler das [Schüttgut neu aufteilen](buildings.md#schüttgut-aufteilen-t-357) oder das Lager vergrößern; bis dahin bringt eine zweite Eisenmine mehr Förderung.
   Die Voraussetzung `IRON_MINE` L2 für `metallurgy` erfüllt die Start-Mine ohne Ausbau.
 - Zu jedem Vorkommen gehört eine Bestandszeile, sonst bricht der Tick mit der passenden Mine ab.
   `StockLedger::createDeposit()` legt sie an (T-262).
@@ -109,8 +109,8 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
   (400 IRON_ORE, 200 SILICON, 100 COPPER_ORE) vom Start aus erreichbar (T-252).
 - Die Vorkommen reichen für Jahre (T-255) und sind im Einstieg kein Engpass.
 - **Bekannte Lücke:** Der Weg ist eng. Nachgespielt ist er mit zwei Wasser- und zwei Nahrungsgebäuden. Ein Depot ist
-  nicht nötig: Wasser und Nahrung haben eigene Lager (T-257), und jedes Erz außer Eisen füllt höchstens
-  16 % des Schüttgutlagers (sechs Vorkommen, T-262; Uran 4 %, T-292), Eisenerz 35 % (T-318) ([Grenze je Rohstoff](buildings.md#grenze-je-rohstoff)). Dort pausiert die Mine,
+  nicht nötig: Wasser und Nahrung haben eigene Lager (T-257), und jedes Erz füllt höchstens
+  seinen [Anteil am Schüttgutlager](buildings.md#schüttgut-aufteilen-t-357). Dort pausiert die Mine,
   das Vorkommen bleibt erhalten (T-213).
 - Die Kohlemine braucht `basic_mining`. Das `RESEARCH_LAB` L1 (200 IRON_ORE) und die Forschung (100 IRON_ORE)
   sind aus dem Startvorrat bzw. der Eisenförderung bezahlbar (T-251).
@@ -121,8 +121,8 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
 Aluminium- und Titanmine (`advanced_mining`) liefern die Erze für die Werft. Nachgespielt in
 `StartPlanetPlayableTest`. Eng ist dabei:
 
-- Die Werft kostet 500 IRON_ORE. Das passt seit T-318 in die Eisen-Grenze (923). Ihre 200 ALUMINUM_ORE und 50 TITANIUM_ORE
-  liegen unter den 16 %-Grenzen der anderen Erze.
+- Die Werft kostet 500 IRON_ORE. Das passt in den Eisen-Anteil. Ihre 200 ALUMINUM_ORE passen im Grundlager nicht in
+  den Startwert von 7 % (184), der Spieler muss vorher umverteilen (T-357). Auch HQ L3 (400 COAL) und `RESEARCH_LAB` L2 brauchen mehr als den Startwert, wenn das Lager klein ist.
 - Die 22 Bauplätze (MEDIUM 18 plus 4 für die Heimat, T-319) reichen für eine Minimalbelegung. Eine zweite Farm braucht HQ L2.
 - Für die Besatzung braucht es freie Bevölkerung. Die Versorger müssen mehr erzeugen als die Bevölkerung am Limit verbraucht.
 

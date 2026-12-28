@@ -647,7 +647,7 @@ readonly class DemoSession
         foreach ($this->em->getRepository(Planet::class)->findAll() as $planet) {
             $amount = $planet->getPlayer() === null ? 0 : $needOf($planet);
             if ($amount > 0) {
-                $this->stock->grantColonyStock($planet, ResourceType::OXYGEN, $amount);
+                $this->stock->grantStock($planet, ResourceType::OXYGEN, $amount);
                 $planet->setOxygenGrant($amount);
             }
         }
@@ -787,8 +787,8 @@ readonly class DemoSession
         foreach ($targets as $value => $target) {
             $type = ResourceType::from($value);
             $missing = max(0, $target - $startPlanet->ensureResource($type)->getAmount());
-            // Ohne Spielzeit zählt nur das Grundlager: das Guthaben passt auch dort hinein.
-            $this->stock->credit($startPlanet, $type, $missing, null);
+            // T-357: Geschenkt, darum auch über den Anteil hinaus (Kohle). Ins Grundlager passt alles zusammen.
+            $this->stock->grantStock($startPlanet, $type, $missing);
         }
 
         $this->em->flush();

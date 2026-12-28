@@ -29,6 +29,7 @@ use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\Planet\BulkShares;
 use App\Tests\Trade\BindsRoutes;
 use App\Tick\Service\TimeAdvanceService;
 use App\Trade\Command\CancelRouteCommand;
@@ -74,6 +75,8 @@ final class TradeRouteFillTest extends IntegrationTestCase
         $this->homeId = $home->getId();
         $this->colonyId = $this->addPlanet()->getId();
         $this->colony()->addBuilding(Building::createNewBuilding(BuildingType::SPACEPORT));
+        BulkShares::set($home, [ResourceType::IRON_ORE->value => 50, ResourceType::COAL->value => 40, ResourceType::SILICON->value => 10]);
+        BulkShares::set($this->colony(), [ResourceType::IRON_ORE->value => 50, ResourceType::COAL->value => 50]);
         foreach (ResourceType::cases() as $type) {
             $home->ensureResource($type)->setAmount(0);
         }
@@ -814,6 +817,7 @@ final class TradeRouteFillTest extends IntegrationTestCase
     private function addPlanet(PlanetType $type = PlanetType::TERRAN): Planet
     {
         $planet = Planet::generatePlanet(PlanetId::generate(), $type);
+        BulkShares::set($planet, [ResourceType::IRON_ORE->value => 50, ResourceType::COAL->value => 50]);
         $this->em->find(Player::class, $this->playerId)->claimPlanet($planet);
         $this->home()->getSolarSystem()->addPlanet($planet);
         $this->em->persist($planet);

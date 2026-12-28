@@ -22,6 +22,7 @@ use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\Planet\BulkShares;
 use App\Tick\Service\TimeAdvanceService;
 use App\Trade\Command\CreateFixedRouteCommand;
 use App\Trade\Command\CreateSingleTripCommand;
@@ -65,6 +66,7 @@ final class IndustrialWorldTest extends IntegrationTestCase
         $colony = Planet::generatePlanet(PlanetId::generate(), PlanetType::TERRAN, PlanetSize::MEDIUM);
         $player->claimPlanet($colony);
         $home->getSolarSystem()->addPlanet($colony);
+        BulkShares::set($colony, ['iron_ore' => 50, 'coal' => 40, 'silicon' => 10]);
         foreach ([
             [BuildingType::HUB, 2], [BuildingType::WATER_RECLAIMER, 4], [BuildingType::AGRI_DOME, 4],
             // Auch eine erdähnliche Kolonie braucht ihn: Die Transporter tanken hier Sauerstoff für den Rückweg.

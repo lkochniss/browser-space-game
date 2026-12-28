@@ -33,6 +33,7 @@ use App\Ship\Service\SalvageProcessor;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\Planet\BulkShares;
 use App\Tests\Tick\WorldSnapshots;
 use App\Tick\Engine\TickEngine;
 use App\Tick\Service\DueOrderService;
@@ -422,6 +423,8 @@ final class WorldTickServiceTest extends IntegrationTestCase
         $silo->startDemolition($now->modify('+2 hours'));
         $home->addBuilding($silo, $now);
         $home->ensureResource(ResourceType::DEBRIS_LOW)->setAmount(150);
+        // T-357: Platz für das Recycling, sonst verfällt jeder Wurf und der Zufall bliebe unsichtbar.
+        BulkShares::set($home, [ResourceType::IRON_ORE->value => 60, ResourceType::COAL->value => 40]);
 
         $colony = Planet::generatePlanet(PlanetId::generate());
         $player->claimPlanet($colony);

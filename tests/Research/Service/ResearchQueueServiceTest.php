@@ -33,6 +33,7 @@ use App\Research\ValueObject\ResearchId;
 use App\Research\ValueObject\ResearchQueueItem;
 use App\Resource\ValueObject\ResourceType;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\Planet\BulkShares;
 use App\Tick\Service\TimeAdvanceService;
 use DateTimeImmutable;
 
@@ -294,9 +295,7 @@ final class ResearchQueueServiceTest extends IntegrationTestCase
         $this->bus->dispatch(new ClaimStartPlanetCommand($playerId, $homeId));
         $home = $this->em->find(Planet::class, $homeId);
         $home->addBuilding(new Building(BuildingId::generate(), BuildingType::RESEARCH_LAB, 1));
-        foreach ([ResourceType::IRON_ORE, ResourceType::COAL] as $type) {
-            $home->setStorageLimitPercent($type, 50);
-        }
+        BulkShares::set($home, [ResourceType::IRON_ORE->value => 50, ResourceType::COAL->value => 50]);
         $this->em->flush();
 
         return [$playerId, $homeId];

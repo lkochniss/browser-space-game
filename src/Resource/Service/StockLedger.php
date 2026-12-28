@@ -31,9 +31,9 @@ use Symfony\Contracts\Service\ResetInterface;
  * Planeten, Schiffen, Stationen und in Vorkommen).
  *
  * - Kein Bestand wird negativ.
- * - Gutschriften enden am Volumen der Lagerart (T-257), der Überschuss verfällt und steht in
- *   `pullOverflow()` für den Hinweis bereit.
- *   Ausnahme: der Vorrat einer Gründung kommt ganz an (T-320).
+ * - Gutschriften enden am Volumen der Lagerart (T-257), bei Schüttgut schon am Anteil des Rohstoffs (T-357). Der Überschuss
+ *   verfällt und steht in `pullOverflow()` für den Hinweis bereit. Ausnahmen: der Vorrat einer Gründung kommt ganz an (T-320),
+ *   ihre Fracht bis zum vollen Lager, und Schüttgut, das beim Entladen nicht passt, bleibt im Schiff.
  * - Produktion verliert nichts: Minen, Hütten und Versorger pausieren bei vollem Lager
  *   und an der Grenze, die der Spieler für den Rohstoff setzt (T-257).
  * - Gebundene Bevölkerung (Besatzung, Passagiere) wird an ihrem Heimatplaneten
@@ -68,8 +68,14 @@ class StockLedger implements ResetInterface
     public function credit(Planet $planet, ResourceType $type, int $amount, ?DateTimeImmutable $now): int
     {
         $this->requireNonNegative($amount);
+
+        return $this->creditUpTo($planet, $type, $amount, $planet->maxAddableQuantity($type, $amount, $now));
+    }
+
+    private function creditUpTo(Planet $planet, ResourceType $type, int $amount, int $room): int
+    {
         $resource = $planet->ensureResource($type);
-        $credited = $planet->maxAddableQuantity($type, $amount, $now);
+        $credited = min($amount, $room);
         $resource->setAmount($resource->getAmount() + $credited);
         $this->recordOverflow($planet, $type, $amount - $credited);
 
@@ -251,8 +257,8 @@ class StockLedger implements ResetInterface
     }
 
     /**
-     * Entlädt genau diese Menge. Ohne Raumhafen geht ein Teil beim Eintritt verloren (T-331), und was nicht
-     * ins Lager passt, verfällt. Nur der zweite Teil steht in `pullOverflow()`.
+     * Entlädt diese Menge. Ohne Raumhafen geht ein Teil beim Eintritt verloren (T-331). Was nicht ins Lager passt, verfällt
+     * und steht in `pullOverflow()`. T-357: Schüttgut verfällt nicht, was über Anteil oder Platz liegt, bleibt im Schiff.
      *
      * @return int die tatsächlich gutgeschriebene Menge
      */
@@ -267,6 +273,13 @@ class StockLedger implements ResetInterface
         if (!$landing->accepts($type)) {
             throw new LogicException(sprintf('Planet has no spaceport for %s', $type->value));
         }
+        if ($type->getStorageKind() === StorageKind::BULK) {
+            $this->requireAvailable($type->value, $amount, $ship->getCargo()->getResource($type));
+            $amount = $planet->getUnloadableQuantity($type, $amount, $now);
+            if ($amount === 0) {
+                return 0;
+            }
+        }
         $ship->unloadResourceCargo($type, $amount);
 
         return $this->credit($planet, $type, $landing->landed($type, $amount), $now);
@@ -274,14 +287,15 @@ class StockLedger implements ResetInterface
 
     /**
      * T-296: Gründung, entlädt die ganze Rohstoff-Fracht. Das Kolonieschiff landet selbst, darum gilt die Regel für
-     * Raumhäfen (T-331) hier nicht. Was nicht ins Lager passt, verfällt.
+     * Raumhäfen (T-331) hier nicht. Was nicht ins Lager passt, verfällt. T-357: Die Anteile gelten hier nicht: das Schiff
+     * verschwindet danach, und vor der Gründung konnte der Spieler sie nicht verteilen.
      */
     public function unloadAllToPlanet(Ship $ship, Planet $planet, ?DateTimeImmutable $now): void
     {
         foreach ($ship->getCargo()->getResources() as $value => $amount) {
             $type = ResourceType::from($value);
             $ship->unloadResourceCargo($type, $amount);
-            $this->credit($planet, $type, $amount, $now);
+            $this->creditUpTo($planet, $type, $amount, $planet->physicalRoom($type, $now));
         }
     }
 
@@ -383,11 +397,11 @@ class StockLedger implements ResetInterface
         }
     }
 
-    /** T-338: Einmalig für alte Spielstände: ein Vorrat wie bei einer Gründung, auch über die Lagergrenze hinaus. */
-    public function grantColonyStock(Planet $colony, ResourceType $type, int $amount): void
+    /** T-338: Geschenkter Vorrat (alte Spielstände, Demo-Guthaben), auch über die Lagergrenze hinaus. */
+    public function grantStock(Planet $planet, ResourceType $type, int $amount): void
     {
         $this->requireNonNegative($amount);
-        $stock = $colony->ensureResource($type);
+        $stock = $planet->ensureResource($type);
         $stock->setAmount($stock->getAmount() + $amount);
     }
 
@@ -412,6 +426,12 @@ class StockLedger implements ResetInterface
         }
         $ship->unloadResourceCargo($type, $amount);
         $station->getStorage()->loadResource($type, $amount);
+    }
+
+    /** T-357: Abgeworfen ist verloren, der Platz im Lager ist frei. */
+    public function discard(Planet $planet, ResourceType $type, int $amount): void
+    {
+        $this->debit($planet, $type, $amount);
     }
 
     /** T-350: Abgeworfen ist verloren, nichts landet auf einem Planeten oder im All. */

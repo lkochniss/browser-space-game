@@ -9,7 +9,9 @@ use App\Building\Command\CancelBuildCommand;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandBusInterface;
 use App\Planet\Command\ClaimStartPlanetCommand;
+use App\Planet\Command\SetBulkSharesCommand;
 use App\Planet\Command\SetStorageLimitCommand;
+use App\Planet\Exception\BulkStorageLimitException;
 use App\Planet\Exception\InvalidStorageLimitException;
 use App\Planet\Exception\PlanetNotFoundException;
 use App\Planet\Model\Planet;
@@ -36,14 +38,14 @@ final class SetStorageLimitCommandTest extends IntegrationTestCase
     {
         [$playerId, $planetId] = $this->claim();
 
-        $this->bus()->dispatch(new SetStorageLimitCommand($playerId, $planetId, ResourceType::IRON_ORE, $percent));
+        $this->bus()->dispatch(new SetStorageLimitCommand($playerId, $planetId, ResourceType::IRON_BAR, $percent));
 
         $planet = $this->planet($planetId);
-        self::assertSame($percent, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
-        self::assertTrue($planet->hasCustomStorageLimit(ResourceType::IRON_ORE));
-        self::assertSame($quantity, $planet->getStorageLimitQuantity(ResourceType::IRON_ORE, new DateTimeImmutable('+1 day')));
-        // Nur dieser Rohstoff, die Vorgabe bei sechs Vorkommen bleibt
-        self::assertSame(16, $planet->getStorageLimitPercent(ResourceType::COAL));
+        self::assertSame($percent, $planet->getStorageLimitPercent(ResourceType::IRON_BAR));
+        self::assertTrue($planet->hasCustomStorageLimit(ResourceType::IRON_BAR));
+        self::assertSame($quantity, $planet->getStorageLimitQuantity(ResourceType::IRON_BAR, new DateTimeImmutable('+1 day')));
+        // Nur dieser Rohstoff, die Vorgabe der anderen bleibt
+        self::assertSame(25, $planet->getStorageLimitPercent(ResourceType::STEEL));
     }
 
     /**
@@ -52,23 +54,23 @@ final class SetStorageLimitCommandTest extends IntegrationTestCase
     public static function validPercents(): iterable
     {
         yield '0 %' => [0, 0];
-        // 5.275 m³ Schüttgut / 2 m³
-        yield '100 %' => [100, 2637];
+        // 2.000 m³ Lagerhaus / 1,5 m³
+        yield '100 %' => [100, 1333];
     }
 
     #[DataProvider('invalidPercents')]
     public function test_a_percent_outside_the_range_is_rejected_and_keeps_the_old_limit(int $percent): void
     {
         [$playerId, $planetId] = $this->claim();
-        $this->bus()->dispatch(new SetStorageLimitCommand($playerId, $planetId, ResourceType::IRON_ORE, 40));
+        $this->bus()->dispatch(new SetStorageLimitCommand($playerId, $planetId, ResourceType::IRON_BAR, 40));
 
         try {
-            $this->bus()->dispatch(new SetStorageLimitCommand($playerId, $planetId, ResourceType::IRON_ORE, $percent));
+            $this->bus()->dispatch(new SetStorageLimitCommand($playerId, $planetId, ResourceType::IRON_BAR, $percent));
             self::fail('Die Grenze muss abgelehnt werden');
         } catch (InvalidStorageLimitException) {
         }
 
-        self::assertSame(40, $this->planet($planetId)->getStorageLimitPercent(ResourceType::IRON_ORE));
+        self::assertSame(40, $this->planet($planetId)->getStorageLimitPercent(ResourceType::IRON_BAR));
     }
 
     /**
@@ -86,13 +88,12 @@ final class SetStorageLimitCommandTest extends IntegrationTestCase
         [$playerId] = $this->claim();
 
         try {
-            $this->bus()->dispatch(new SetStorageLimitCommand($playerId, $foreignPlanetId, ResourceType::IRON_ORE, 0));
+            $this->bus()->dispatch(new SetStorageLimitCommand($playerId, $foreignPlanetId, ResourceType::IRON_BAR, 0));
             self::fail('Fremde Planeten dürfen nicht eingestellt werden');
         } catch (PlanetNotFoundException) {
         }
 
-        // T-318: the claim already sets 35 % on the home planet, the rejected 0 must not replace it
-        self::assertSame(35, $this->planet($foreignPlanetId)->getStorageLimitPercent(ResourceType::IRON_ORE));
+        self::assertSame(25, $this->planet($foreignPlanetId)->getStorageLimitPercent(ResourceType::IRON_BAR));
     }
 
     public function test_an_unowned_planet_is_rejected_without_changes(): void
@@ -104,21 +105,33 @@ final class SetStorageLimitCommandTest extends IntegrationTestCase
         $unownedId = $unowned->getId();
 
         try {
-            $this->bus()->dispatch(new SetStorageLimitCommand($playerId, $unownedId, ResourceType::IRON_ORE, 0));
+            $this->bus()->dispatch(new SetStorageLimitCommand($playerId, $unownedId, ResourceType::IRON_BAR, 0));
             self::fail('Unbewohnte Planeten dürfen nicht eingestellt werden');
         } catch (PlanetNotFoundException) {
         }
 
-        self::assertFalse($this->planet($unownedId)->hasCustomStorageLimit(ResourceType::IRON_ORE));
+        self::assertFalse($this->planet($unownedId)->hasCustomStorageLimit(ResourceType::IRON_BAR));
     }
 
-    public function test_player_limits_on_the_start_planet_survive_reload_and_ticks(): void
+    public function test_bulk_is_rejected_because_its_shares_are_set_together(): void
     {
-        // T-262: 40 % liegt über der Vorgabe (16 %), 25 % entspricht der alten Vorgabe
         [$playerId, $planetId] = $this->claim();
-        $this->bus()->dispatch(new SetStorageLimitCommand($playerId, $planetId, ResourceType::IRON_ORE, 40));
-        $this->bus()->dispatch(new SetStorageLimitCommand($playerId, $planetId, ResourceType::COAL, 25));
-        self::assertCount(7, $this->planet($planetId)->getResourceDeposits());
+        $before = $this->planet($planetId)->getBulkShares();
+
+        try {
+            $this->bus()->dispatch(new SetStorageLimitCommand($playerId, $planetId, ResourceType::IRON_ORE, 40));
+            self::fail('Schüttgut lässt sich nicht einzeln setzen');
+        } catch (BulkStorageLimitException) {
+        }
+
+        self::assertSame($before, $this->planet($planetId)->getBulkShares());
+        self::assertFalse($this->planet($planetId)->hasCustomStorageLimit(ResourceType::IRON_ORE));
+    }
+
+    public function test_shares_on_the_start_planet_survive_reload_and_ticks(): void
+    {
+        [$playerId, $planetId] = $this->claim();
+        $this->bus()->dispatch(new SetBulkSharesCommand($playerId, $planetId, ['iron_ore' => 70, 'coal' => 30]));
 
         $time = self::getContainer()->get(TimeAdvanceService::class);
         for ($i = 0; $i < 150; $i++) {
@@ -126,19 +139,18 @@ final class SetStorageLimitCommandTest extends IntegrationTestCase
         }
 
         $planet = $this->planet($planetId);
-        self::assertSame(40, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
-        self::assertSame(25, $planet->getStorageLimitPercent(ResourceType::COAL));
-        self::assertSame(16, $planet->getStorageLimitPercent(ResourceType::SILICON));
-        // Die Start-Mine füllt bis zur eigenen Grenze, weit über die Vorgabe (422) hinaus
+        self::assertSame(70, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
+        self::assertSame(30, $planet->getStorageLimitPercent(ResourceType::COAL));
+        self::assertSame(0, $planet->getStorageLimitPercent(ResourceType::SILICON));
         $limit = $planet->getStorageLimitQuantity(ResourceType::IRON_ORE, new DateTimeImmutable('+30 days'));
-        self::assertGreaterThan(1000, $limit);
+        self::assertGreaterThan(1800, $limit);
         self::assertSame($limit, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
     }
 
-    public function test_unloading_a_ship_goes_above_the_limit_up_to_the_storage_kind(): void
+    public function test_unloading_leaves_bulk_above_the_share_on_board(): void
     {
         [$playerId, $planetId] = $this->claim();
-        $this->bus()->dispatch(new SetStorageLimitCommand($playerId, $planetId, ResourceType::IRON_ORE, 0));
+        $this->bus()->dispatch(new SetBulkSharesCommand($playerId, $planetId, ['coal' => 100]));
         $ship = new Ship(ShipId::generate(), ShipType::TRANSPORT_SMALL, 15, cargoVolumeCapacity: 100);
         $ship->setPlanet($this->planet($planetId));
         $ship->loadResourceCargo(ResourceType::IRON_ORE, 40);
@@ -148,23 +160,24 @@ final class SetStorageLimitCommandTest extends IntegrationTestCase
 
         $this->bus()->dispatch(new UnloadCargoCommand($ship->getId(), [ResourceType::IRON_ORE->value => 40]));
 
-        self::assertSame($before + 40, $this->iron($planetId));
+        self::assertSame($before, $this->iron($planetId));
+        self::assertSame(40, $this->em->find(Ship::class, $ship->getId())->getCargo()->getResource(ResourceType::IRON_ORE));
     }
 
-    public function test_a_cancel_refund_goes_above_the_limit(): void
+    public function test_a_cancel_refund_above_the_share_expires(): void
     {
         [$playerId, $planetId] = $this->claim();
-        $this->bus()->dispatch(new SetStorageLimitCommand($playerId, $planetId, ResourceType::IRON_ORE, 0));
+        $this->bus()->dispatch(new SetBulkSharesCommand($playerId, $planetId, ['coal' => 100]));
         // Der Startplanet hat keine Kohle
         $this->planet($planetId)->getResource(ResourceType::COAL)->setAmount(25);
         $this->em->flush();
         $before = $this->iron($planetId);
-        // HUB kostet 50 Eisen und 25 Kohle, die Hälfte kommt zurück
+        // HUB kostet 50 Eisen und 25 Kohle, die Hälfte käme zurück
         $hub = $this->bus()->dispatch(new BuildBuildingCommand($planetId, BuildingType::HUB));
 
         $this->bus()->dispatch(new CancelBuildCommand($planetId, $hub->getId()));
 
-        self::assertSame($before - 25, $this->iron($planetId));
+        self::assertSame($before - 50, $this->iron($planetId));
     }
 
     /**

@@ -29,6 +29,7 @@ use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\Planet\BulkShares;
 use App\Tick\Service\TimeAdvanceService;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -388,6 +389,7 @@ final class ColonyProvisionsTest extends IntegrationTestCase
     private function ownPlanet(Player $player, array $stock): Planet
     {
         $planet = Planet::generatePlanet(PlanetId::generate());
+        BulkShares::set($planet, [ResourceType::IRON_ORE->value => 50, ResourceType::COAL->value => 50]);
         $this->system()->addPlanet($planet);
         $first = $player->getPlanets()->isEmpty();
         $player->claimPlanet($planet);

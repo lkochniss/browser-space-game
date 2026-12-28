@@ -18,6 +18,8 @@ use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandInterface;
 use App\Fleet\Model\Fleet;
 use App\Fleet\ValueObject\ColonyFlight;
+use App\Planet\Command\DiscardStockCommand;
+use App\Planet\Command\SetBulkSharesCommand;
 use App\Planet\Command\SetStorageLimitCommand;
 use App\Fleet\Exception\JumpRangeExceededException;
 use App\Planet\Model\Planet;
@@ -60,10 +62,14 @@ abstract class ScriptPlayer
     protected const ACTED = 'acted';
     protected const BLOCKED = 'blocked';
 
-    private const MAX_BULK_PERCENT = 45;
+    private const BULK_WEIGHTS = ['iron_ore' => 30, 'coal' => 20, 'copper_ore' => 10, 'silicon' => 10, 'aluminum_ore' => 10, 'titanium_ore' => 10, 'uranium_ore' => 10];
 
     /** @var array<string, array<string, int>> planet => resource (or "people") => saved for an earlier step */
     private array $saved = [];
+    /** @var array<string, array<string, int>> planet => resource => the most a single earlier step needs */
+    private array $needs = [];
+    /** @var array<string, true> planets whose bulk store was split against an earlier step in this visit */
+    private array $split = [];
     private ?string $firstBlocker = null;
     /** @var array<string, true> refused although the preview had no objection, not again during this visit */
     protected array $failed = [];
@@ -81,7 +87,7 @@ abstract class ScriptPlayer
     /** @return string what the first step of the plan waits for until the next visit */
     public function visit(): string
     {
-        $this->failed = [];
+        $this->failed = $this->split = [];
         for ($look = 0; $look < self::LOOKS; ++$look) {
             $actions = 0;
             while ($actions < 80 && $this->act()) {
@@ -99,7 +105,7 @@ abstract class ScriptPlayer
     /** One action, the first possible one of the plan. */
     private function act(): bool
     {
-        $this->saved = [];
+        $this->saved = $this->needs = [];
         $this->reserve();
         foreach ($this->game->planets() as $planet) {
             foreach ($planet->isHomePlanet() ? [] : $this->colonyPlan($planet) as $result) {
@@ -135,6 +141,7 @@ abstract class ScriptPlayer
             }
         }
 
+        yield from $this->roomForQueuedResearch($home);
         yield $this->build($home, BuildingType::RESEARCH_LAB);
         yield $this->build($home, BuildingType::WATER_RECLAIMER);
         yield $this->build($home, BuildingType::AGRI_DOME);
@@ -258,6 +265,25 @@ abstract class ScriptPlayer
             : new UpgradeBuildingCommand($planet->getId(), $building->getId(), $kind));
     }
 
+    /**
+     * A queued research waits for its stock, and no step asks for it any more.
+     *
+     * @return iterable<string>
+     */
+    private function roomForQueuedResearch(Planet $home): iterable
+    {
+        foreach ($this->game->service(ResearchQueueService::class)->list($home->getPlayer()) as $entry) {
+            $node = $this->game->service(ResearchTree::class)->get($entry->nodeSlug);
+            $cost = $this->game->service(ResearchDurationConfig::class)->resourceCost($node, $entry->targetLevel, max(1, $home->getResearchLabLevel($this->game->now())), []);
+            foreach ($cost as $resource => $amount) {
+                $room = $this->makeRoom($home, ResourceType::from($resource), $amount, $cost);
+                if ($room !== null) {
+                    yield $room;
+                }
+            }
+        }
+    }
+
     private function research(string $slug, int $level = 1): string
     {
         $home = $this->game->home();
@@ -289,7 +315,7 @@ abstract class ScriptPlayer
             return $this->blocked($home, $step, 'Voraussetzung fehlt', [], 0);
         }
         foreach ($cost as $resource => $amount) {
-            $room = $this->makeRoom($home, ResourceType::from($resource), $amount);
+            $room = $this->makeRoom($home, ResourceType::from($resource), $amount, $cost);
             if ($room !== null) {
                 return $room === self::DONE ? $this->blocked($home, $step, 'Lager zu klein', $cost, 0) : $room;
             }
@@ -414,12 +440,12 @@ abstract class ScriptPlayer
             }
         } elseif ($blocker instanceof TooFewResources || $blocker instanceof TooFewShipResources) {
             foreach ($cost as $resource => $amount) {
-                $help = $this->makeRoom($planet, ResourceType::from($resource), $amount) ?? $help;
+                $help = $this->makeRoom($planet, ResourceType::from($resource), $amount, $cost) ?? $help;
                 if ($help === self::ACTED) {
                     break;
                 }
                 if ($planet->isHomePlanet() && $planet->getResourceAmount(ResourceType::from($resource)) < $amount && $this->isBulkFull($planet)) {
-                    $help = $this->spendIron($planet);
+                    $help = $this->discardExcess($planet) ?? $this->spendIron($planet);
                     break;
                 }
             }
@@ -514,22 +540,28 @@ abstract class ScriptPlayer
         return $this->build($planet, BuildingType::HQ, $planet->getHqLevel($this->game->now()) + 1);
     }
 
-    /** If a stock can never reach this amount: a higher limit (console) or a depot. NULL: there is room. */
-    protected function makeRoom(Planet $planet, ResourceType $resource, int $amount): ?string
+    /**
+     * If a stock can never reach this amount: a higher limit, a new split of the bulk store or a depot. NULL: there is room.
+     *
+     * @param array<string, int> $cost everything that must lie there at the same time
+     */
+    protected function makeRoom(Planet $planet, ResourceType $resource, int $amount, array $cost = []): ?string
     {
         $now = $this->game->now();
         $kind = $resource->getStorageKind();
         if ($planet->getStorageLimitQuantity($resource, $now) >= $amount) {
+            $id = (string) $planet->getId();
+            $this->needs[$id][$resource->value] = max($this->needs[$id][$resource->value] ?? 0, $amount);
+
             return null;
         }
-        if ($planet->getStorageCapacityQuantity($resource, $now) >= $amount) {
-            $percent = $amount * ResourceVolumeConfig::getMultiForResource($resource) * 100 / $planet->getStorageVolumeCapacity($kind, $now);
-
-            $percent = min(100, (int) ceil($percent) + 1);
-            // Ores share one store: more iron than this crowds out the coal, and nothing can be started any more.
-            if ($kind !== StorageKind::BULK || $percent <= self::MAX_BULK_PERCENT) {
-                return $this->raiseLimit($planet, $resource, $percent);
+        if ($kind === StorageKind::BULK) {
+            $split = $this->splitBulk($planet, [$resource->value => $amount] + $cost);
+            if ($split !== null) {
+                return $split;
             }
+        } elseif ($planet->getStorageCapacityQuantity($resource, $now) >= $amount) {
+            return $this->raiseLimit($planet, $resource, $this->percentFor($planet, $resource, $amount));
         }
         if ($this->enlargingStore) {
             return self::BLOCKED;
@@ -540,6 +572,89 @@ abstract class ScriptPlayer
         }
 
         return $this->depot($planet, $kind, $built + 1);
+    }
+
+    private function percentFor(Planet $planet, ResourceType $resource, int $amount): int
+    {
+        $volume = $amount * ResourceVolumeConfig::getMultiForResource($resource);
+
+        return min(100, (int) ceil($volume * 100 / $planet->getStorageVolumeCapacity($resource->getStorageKind(), $this->game->now())) + 1);
+    }
+
+    /**
+     * What the cost needs, the rest in proportion to `BULK_WEIGHTS`.
+     *
+     * @param array<string, int> $cost
+     *
+     * @return array<string, int>|null NULL: it does not fit side by side
+     */
+    private function sharesFor(Planet $planet, array $cost): ?array
+    {
+        $needed = [];
+        foreach (array_intersect_key($cost, $planet->getBulkShares()) as $value => $amount) {
+            $needed[$value] = $this->percentFor($planet, ResourceType::from($value), $amount);
+        }
+        $left = 100 - array_sum($needed);
+        if ($left < 0) {
+            return null;
+        }
+        $others = array_diff_key(self::BULK_WEIGHTS, $needed);
+        $sum = max(1, array_sum($others));
+        $shares = $needed + array_map(static fn (int $weight): int => intdiv($weight * $left, $sum), $others);
+        $shares[array_key_first($needed)] += 100 - array_sum($shares);
+
+        return $shares;
+    }
+
+    /**
+     * Keeps the room that earlier steps of the plan save for. If that is too much, the steps take turns, one split per visit.
+     *
+     * @param array<string, int> $cost
+     *
+     * @return string|null NULL: it does not fit side by side
+     */
+    protected function splitBulk(Planet $planet, array $cost): ?string
+    {
+        $alone = $this->sharesFor($planet, $cost);
+        if ($alone === null) {
+            return null;
+        }
+        $id = (string) $planet->getId();
+        foreach (array_intersect_key($this->needs[$id] ?? [], $planet->getBulkShares()) as $resource => $amount) {
+            $cost[$resource] = max($cost[$resource] ?? 0, $amount);
+        }
+        $shares = $this->sharesFor($planet, $cost);
+        if ($shares === null) {
+            if (isset($this->split[$id])) {
+                return self::BLOCKED;
+            }
+            $this->split[$id] = true;
+            $shares = $alone;
+        }
+
+        return $this->dispatch(
+            $planet,
+            'Schüttgut ' . http_build_query(array_filter($shares), '', ' '),
+            new SetBulkSharesCommand($this->game->playerId, $planet->getId(), $shares),
+        );
+    }
+
+    /** Throws away what lies above its share. NULL: nothing does. */
+    private function discardExcess(Planet $planet): ?string
+    {
+        foreach ($planet->getBulkShares() as $value => $share) {
+            $type = ResourceType::from($value);
+            $excess = $planet->getResourceAmount($type) - $planet->getStorageLimitQuantity($type, $this->game->now());
+            if ($excess > 0) {
+                return $this->dispatch(
+                    $planet,
+                    sprintf('Abwerfen %d %s', $excess, $value),
+                    new DiscardStockCommand($this->game->playerId, $planet->getId(), $type, $excess),
+                );
+            }
+        }
+
+        return null;
     }
 
     /** Each level enlarges the chosen kind. */
@@ -595,6 +710,10 @@ abstract class ScriptPlayer
     {
         $this->firstBlocker ??= $step . ': ' . $reason;
         $this->save($planet, $cost + ['people' => $people]);
+        $id = (string) $planet->getId();
+        foreach ($cost as $resource => $amount) {
+            $this->needs[$id][$resource] = max($this->needs[$id][$resource] ?? 0, $amount);
+        }
 
         return self::BLOCKED;
     }

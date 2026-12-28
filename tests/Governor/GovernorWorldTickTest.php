@@ -19,6 +19,7 @@ use App\Player\ValueObject\PlayerId;
 use App\Research\Model\PlayerResearch;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
+use App\Tests\Planet\BulkShares;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
@@ -341,7 +342,7 @@ final class GovernorWorldTickTest extends IntegrationTestCase
         // Mit einem Depot der höchsten Stufe, die er selbst baut, ist er mit dem Bauen fertig.
         $this->built($source, BuildingType::IRON_MINE);
         $this->built($source, BuildingType::DEPOT, 3);
-        $source->setStorageLimitPercent(ResourceType::IRON_ORE, 16);
+        BulkShares::set($source, [ResourceType::IRON_ORE->value => 16]);
 
         return [$source, $target];
     }

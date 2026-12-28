@@ -12,6 +12,7 @@ use App\Demo\Service\DemoActionLogger;
 use App\Demo\Service\DemoSession;
 use App\Planet\Model\Planet;
 use App\Resource\ValueObject\ResourceType;
+use App\Tests\Planet\BulkShares;
 use App\Tests\Integration\IntegrationTestCase;
 use DateTimeImmutable;
 use ReflectionClass;
@@ -49,7 +50,7 @@ final class StorageHintConsoleTest extends IntegrationTestCase
 
         $output = $this->play(['Schiff bauen', 'Großer Transporter', 'Beenden']);
 
-        self::assertMatchesRegularExpression('/Großer Transporter \([^)]*\) \[über Lagergrenze: Eisenbarren 333\]/u', $output);
+        self::assertMatchesRegularExpression('/Großer Transporter \([^)]*\) \[über Lagergrenze: Eisenbarren 333, Aluminiumerz 184\]/u', $output);
         self::assertStringContainsString(
             'Lagerplatz fehlt: Eisenbarren kostet 1000, die Grenze ist 333. Grenze anheben (Lagergrenzen).',
             $output,
@@ -126,7 +127,7 @@ final class StorageHintConsoleTest extends IntegrationTestCase
         (new ReflectionProperty(Building::class, 'level'))->setValue($hq, 8);
         $this->em->flush();
         $label = sprintf('Hauptquartier Stufe 8 (id=%s)', $hq->getId());
-        $this->planet->setStorageLimitPercent(ResourceType::IRON_ORE, 0);
+        BulkShares::set($this->planet, [ResourceType::IRON_ORE->value => 0]);
         $this->em->flush();
 
         $output = $this->play(['Gebäude bauen', 'Eisenmine', 'Beenden']);
@@ -163,7 +164,7 @@ final class StorageHintConsoleTest extends IntegrationTestCase
     {
         $this->addReady(BuildingType::RESEARCH_LAB);
         $this->addReady(BuildingType::IRON_MINE);
-        $this->planet->setStorageLimitPercent(ResourceType::IRON_ORE, 0);
+        BulkShares::set($this->planet, [ResourceType::IRON_ORE->value => 0]);
         $this->planet->getResource(ResourceType::IRON_ORE)->setAmount(0);
         $this->em->flush();
 
@@ -171,7 +172,7 @@ final class StorageHintConsoleTest extends IntegrationTestCase
 
         self::assertMatchesRegularExpression('/Grundlagen-Bergbau Stufe 1 \([^)]*\) \[über Lagergrenze: Eisenerz 0\]/u', $output);
         self::assertStringContainsString(
-            'Lagerplatz fehlt: Eisenerz kostet 100, die Grenze ist 0. Grenze anheben (Lagergrenzen).',
+            'Lagerplatz fehlt: Eisenerz kostet 100, die Grenze ist 0. Anteile neu verteilen (Schüttgut aufteilen), bei vollem Lager auch Bestand abwerfen.',
             $output,
         );
     }

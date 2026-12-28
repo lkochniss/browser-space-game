@@ -294,7 +294,7 @@ Siedlervorräte bleiben unberührt.
 **Entladen auf einem Planeten (T-213):**
 - Nur auf eigenen Planeten (T-335, `UnloadCargoCommandService`): Auf fremden oder freien Planeten bleibt die Fracht an Bord, sie kann
   der Vorrat für den Heimweg sein. Stationen sind davon nicht betroffen
-- Rohstoffe: Was nicht ins Lager passt, verfällt ([resources.md](resources.md#bestandsänderungen-t-213))
+- Rohstoffe: Was nicht ins Lager passt, verfällt. Schüttgut bleibt dagegen an Bord, auch über seinem Anteil (T-357, [resources.md](resources.md#bestandsänderungen-t-213))
 - **Raumhafen (T-331):** Ohne fertigen Raumhafen auf dem Planeten (`Planet::hasSpaceport($now)`, die Heimat zählt immer) landen
   nur Wasser, Nahrung, Sauerstoff, Erze, Kohle, Silizium und Kunstharz, und davon 80 % (abgerundet, `CargoLanding`).
   Barren, Bauteile und Trümmer bleiben an Bord. Das Command wirft `SpaceportRequiredException`, bevor es etwas ändert
@@ -394,13 +394,13 @@ zählt nicht:
   [Versorgung je Typ](planets.md#versorgung-je-typ-t-338))
 - **Zusatzeisen** (T-284): dazu 50 Eisenerz für die erste Eisenmine, bei ICE und OCEAN weitere 100,
   GAS_GIANT 200, DESERT 400. Eisen insgesamt also 300 (TERRAN), 400 (OCEAN, BARREN,
-  VOLCANIC), 500 (ICE), 600 (GAS_GIANT) oder 800 (DESERT). Auf der Heimat passt das in die Vorgabe-Grenze (35 %, gut 900 Eisenerz, T-318).
-  Startet das Schiff von einer Kolonie (25 %, gut 600), muss der Spieler sie für die Wüste anheben
+  VOLCANIC), 500 (ICE), 600 (GAS_GIANT) oder 800 (DESERT). Im Grundlager passt das
+  in den Startanteil von 55 % (gut 1.300 Eisenerz, T-357)
 
 **Ankunft** (`ColonyFlightService::arrive()`, gerufen von `FleetArrivalService`): Player.claimPlanet, Vorräte ins Lager,
 Besatzung und Passagiere ziehen von ihren Heimatplaneten um, Schiff und Flotte werden entfernt. Die Vorräte kommen ganz an, auch
 über die Lagergrenze hinaus (T-320, `StockLedger::unloadColonySupplies(ship, colony)`): Liegt das Lager danach darüber, pausiert
-dort die Produktion, bis es darunter fällt. Die Fracht wird nach den Vorräten ausgeladen (T-296, `StockLedger::unloadAllToPlanet()`). Was nicht ins Lager passt, verfällt mit dem Hinweis aus `pullOverflow()`, den Konsole und Web
+dort die Produktion, bis es darunter fällt. Die Fracht wird nach den Vorräten ausgeladen (T-296, `StockLedger::unloadAllToPlanet()`). Der Anteil im Schüttgutlager zählt bei der Gründung nicht (T-357). Was nicht ins Lager passt, verfällt mit dem Hinweis aus `pullOverflow()`, den Konsole und Web
 nach dem Vorspulen zeigen. Nach einer Umkehr bleibt die Fracht an Bord.
 
 Die Begleiter bleiben mit ihrer restlichen Fracht an der Kolonie, ohne Flotte. Ihre Tanks sind nur für den Hinweg gefüllt worden.

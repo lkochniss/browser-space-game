@@ -20,6 +20,7 @@ use App\Player\ValueObject\PlayerId;
 use App\Research\Command\QueueResearchCommand;
 use App\Research\Model\PlayerResearch;
 use App\Resource\ValueObject\ResourceType;
+use App\Tests\Planet\BulkShares;
 use App\Resource\ValueObject\StorageKind;
 use App\Ship\Exception\FlightOutOfRangeException;
 use App\Ship\Model\Ship;
@@ -79,6 +80,8 @@ final class TradeRouteWorldTickGapTest extends IntegrationTestCase
             }
         }
         $home->ensureResource(ResourceType::COAL)->setAmount(400);
+        BulkShares::set($home, [ResourceType::IRON_ORE->value => 50, ResourceType::COAL->value => 50]);
+        BulkShares::set($colony, [ResourceType::IRON_ORE->value => 50, ResourceType::COAL->value => 50]);
         $this->em->flush();
     }
 
@@ -131,7 +134,7 @@ final class TradeRouteWorldTickGapTest extends IntegrationTestCase
     private function research(): void
     {
         $this->home()->addBuilding(new Building(BuildingId::generate(), BuildingType::RESEARCH_LAB, 1));
-        $this->home()->setStorageLimitPercent(ResourceType::IRON_ORE, 50);
+        BulkShares::set($this->home(), [ResourceType::IRON_ORE->value => 50]);
         $this->home()->ensureResource(ResourceType::IRON_ORE)->setAmount(230);
         $this->em->flush();
         $this->route(ResourceType::IRON_ORE, 60);

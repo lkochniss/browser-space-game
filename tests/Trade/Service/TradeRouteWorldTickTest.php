@@ -36,6 +36,7 @@ use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\Planet\BulkShares;
 use App\Tests\Tick\WorldSnapshots;
 use App\Tests\Trade\BindsRoutes;
 use App\Tick\Service\TimeAdvanceService;
@@ -97,6 +98,8 @@ final class TradeRouteWorldTickTest extends IntegrationTestCase
             }
         }
         $home->ensureResource(ResourceType::COAL)->setAmount(400);
+        BulkShares::set($home, [ResourceType::IRON_ORE->value => 50, ResourceType::COAL->value => 50]);
+        BulkShares::set($colony, [ResourceType::IRON_ORE->value => 50, ResourceType::COAL->value => 50]);
         $this->em->flush();
     }
 
@@ -185,6 +188,7 @@ final class TradeRouteWorldTickTest extends IntegrationTestCase
     public function test_storage_lost_by_a_demolition_between_two_ticks_expires_before_the_route_loads(): void
     {
         $colony = $this->colony();
+        BulkShares::set($colony, [ResourceType::COAL->value => 100]);
         $base = $colony->maxAddableQuantity(ResourceType::COAL, PHP_INT_MAX, $this->clock->now());
         $depot = Building::createNewBuilding(BuildingType::DEPOT, StorageKind::BULK);
         $depot->startDemolition($this->clock->now()->modify('+2000 seconds'));
@@ -567,6 +571,7 @@ final class TradeRouteWorldTickTest extends IntegrationTestCase
     private function planetInHomeSystem(): Planet
     {
         $planet = Planet::generatePlanet(PlanetId::generate());
+        BulkShares::set($planet, [ResourceType::IRON_ORE->value => 50, ResourceType::COAL->value => 50]);
         $this->em->find(Player::class, $this->playerId)->claimPlanet($planet);
         $this->home()->getSolarSystem()->addPlanet($planet);
         $this->em->persist($planet);

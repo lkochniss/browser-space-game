@@ -32,10 +32,11 @@ readonly class StorageRoomService
         $tooSmall = [];
         foreach ($needed as $resource => $required) {
             $type = ResourceType::from($resource);
-            $storable = $planet->getStorageCapacityQuantity($type, $this->clock->now());
+            $now = $this->clock->now();
+            $storable = $planet->getDeliverableQuantity($type, $now);
             $consumption = $this->consumption->getDemandPerTick($type, $planet->getType(), $planet->getPopulation()->getTotal());
             if ($storable - $consumption < $required) {
-                $tooSmall[] = new StorageTooSmall($type, $required, $storable, $consumption);
+                $tooSmall[] = new StorageTooSmall($type, $required, $storable, $consumption, $planet->getStorageCapacityQuantity($type, $now) - $consumption >= $required);
             }
         }
 

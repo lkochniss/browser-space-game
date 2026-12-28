@@ -21,6 +21,7 @@ use App\Resource\Service\RenewableProductionConfig;
 use App\Resource\Service\ResourceProductionConfig;
 use App\Building\Service\RecyclingTable;
 use App\Resource\ValueObject\ResourceType;
+use App\Tests\Planet\BulkShares;
 use App\Resource\ValueObject\StorageKind;
 use App\Tick\Policy\BasicResourceExtractionPolicy;
 use App\Tick\Processor\RecyclingProcessor;
@@ -82,13 +83,14 @@ final class StoragePerKindTest extends TestCase
         self::assertSame(2500, $this->amount($planet, ResourceType::IRON_ORE));
     }
 
-    public function test_mine_stops_at_the_default_limit_and_leaves_the_rest_in_the_deposit(): void
+    public function test_mine_stops_at_its_share_and_leaves_the_rest_in_the_deposit(): void
     {
         $planet = $this->planetWith(BuildingType::IRON_MINE);
         // 25 % von 5.050 m³ Schüttgut / 2 m³ = 631 Eisenerz
         $this->stock($planet, ResourceType::IRON_ORE, 625);
         $deposit = ResourceDeposit::generateDepositWithAmount(ResourceType::IRON_ORE, 1000);
         $planet->addDeposit($deposit);
+        BulkShares::set($planet, [ResourceType::IRON_ORE->value => 25]);
         $processor = $this->mining();
 
         $processor->process($planet, $this->now());
@@ -108,7 +110,7 @@ final class StoragePerKindTest extends TestCase
         $this->stock($planet, ResourceType::IRON_ORE, 0);
         $deposit = ResourceDeposit::generateDepositWithAmount(ResourceType::IRON_ORE, 1000);
         $planet->addDeposit($deposit);
-        $planet->setStorageLimitPercent(ResourceType::IRON_ORE, 0);
+        BulkShares::set($planet, [ResourceType::IRON_ORE->value => 0]);
 
         $this->mining()->process($planet, $this->now());
 
@@ -153,11 +155,12 @@ final class StoragePerKindTest extends TestCase
         self::assertSame(12, $this->amount($planet, ResourceType::FOOD));
     }
 
-    public function test_recycling_credits_above_the_resource_limit(): void
+    public function test_recycling_credits_only_up_to_the_share(): void
     {
         $planet = $this->planetWith(BuildingType::RECYCLING_PLANT);
-        $planet->setStorageLimitPercent(ResourceType::IRON_ORE, 0);
-        $this->stock($planet, ResourceType::IRON_ORE, 0);
+        // 1 % von 5.100 m³ sind 25 Eisenerz, also ist Platz für zwei.
+        BulkShares::set($planet, [ResourceType::IRON_ORE->value => 1]);
+        $this->stock($planet, ResourceType::IRON_ORE, 23);
         $this->stock($planet, ResourceType::DEBRIS_LOW, 1);
         // Immer der kleinste Wurf: erster Eintrag (Eisenerz), Mindestmenge 5
         $randomizer = new class () extends Randomizer {
@@ -169,7 +172,8 @@ final class StoragePerKindTest extends TestCase
 
         (new RecyclingProcessor(new RecyclingTable(), $randomizer))->process($planet, $this->now());
 
-        self::assertSame(5, $this->amount($planet, ResourceType::IRON_ORE));
+        self::assertSame(25, $this->amount($planet, ResourceType::IRON_ORE));
+        self::assertSame(0, $this->amount($planet, ResourceType::DEBRIS_LOW));
     }
 
     private function mining(): ResourceProductionProcessor

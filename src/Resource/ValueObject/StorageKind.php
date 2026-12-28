@@ -40,12 +40,16 @@ enum StorageKind: string
      */
     public function getDefaultLimitPercent(): int
     {
-        $resources = array_filter(
+        return count($this->getResources()) > 1 ? 25 : 100;
+    }
+
+    /** @return list<ResourceType> in Enum-Reihenfolge */
+    public function getResources(): array
+    {
+        return array_values(array_filter(
             ResourceType::cases(),
             fn (ResourceType $type): bool => $type->getStorageKind() === $this,
-        );
-
-        return count($resources) > 1 ? 25 : 100;
+        ));
     }
 
     public function getLabel(): string

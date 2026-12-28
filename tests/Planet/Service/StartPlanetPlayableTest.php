@@ -19,6 +19,7 @@ use App\Fleet\Command\CreateFleetCommand;
 use App\Fleet\Command\MoveFleetCommand;
 use App\Planet\Command\ClaimStartPlanetCommand;
 use App\Planet\Command\ColonizePlanetCommand;
+use App\Planet\Command\SetBulkSharesCommand;
 use App\Planet\Command\SetStorageLimitCommand;
 use App\Planet\Exception\InsufficientColonyProvisionsException;
 use App\Planet\Exception\ShipNotReadyException;
@@ -366,8 +367,8 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         );
         self::assertNotContains(ResourceType::ALUMINUM_ORE->value, $rows);
         self::assertNotContains(ResourceType::TITANIUM_ORE->value, $rows);
-        // 4 % gehen an das nachgerüstete Uran (T-292)
-        self::assertSame(24, $planet->getStorageLimitPercent(ResourceType::COAL));
+        // 45 % für Kohle, Kupfer, Silizium und das nachgerüstete Uran (T-292)
+        self::assertSame(12, $planet->getStorageLimitPercent(ResourceType::COAL));
         self::assertFalse($planet->hasCustomStorageLimit(ResourceType::COAL));
     }
 
@@ -583,7 +584,7 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $planet = $this->em->find(Planet::class, $planetId);
         self::assertSame(375, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
         self::assertSame(3_504_000 - 75, $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(16, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
+        self::assertSame(55, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
         self::assertFalse($planet->hasCustomStorageLimit(ResourceType::IRON_ORE));
     }
 
@@ -626,6 +627,7 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
     {
         $player = $this->claimFreshPlayer();
         // Je ein Versorger mit Ausbau sofort: so passt alles auf die 18 Bauplätze
+        $this->splitForTheShipyard($player);
         $this->build($player, BuildingType::WATER_RECLAIMER);
         $this->build($player, BuildingType::AGRI_DOME);
         $this->upgrade($player, BuildingType::AGRI_DOME);
@@ -643,8 +645,6 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $this->research($player, 'advanced_mining');
         $this->build($player, BuildingType::ALUMINUM_MINE);
         $this->build($player, BuildingType::TITANIUM_MINE);
-        // Die Werft kostet mehr Eisenerz, als die Vorgabe-Grenze bei sechs Rohstoffen zulässt
-        $this->setStorageLimit($player, ResourceType::IRON_ORE, 25);
         $this->build($player, BuildingType::SHIPYARD);
         // T-338: Siedler ohne Atemluft nehmen Sauerstoff für zwei Tage mit
         $this->build($player, BuildingType::ATMOSPHERIC_PROCESSOR);
@@ -662,7 +662,6 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
             ->dispatch(new BuildShipCommand($this->planet($this->reload($player))->getId(), ShipType::COLONY_SHIP)));
 
         // T-320: Vorräte für zwei Tage, dafür braucht die Heimat Überschuss
-        $this->setStorageLimit($player, ResourceType::IRON_ORE, 35);
         $this->upgrade($player, BuildingType::WATER_RECLAIMER);
         $this->upgrade($player, BuildingType::AGRI_DOME);
 
@@ -750,7 +749,12 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
     {
         $player = $this->playToHyperdrive();
         $this->setStorageLimit($player, ResourceType::IRON_BAR, 80);
-        $this->setStorageLimit($player, ResourceType::IRON_ORE, 35);
+        // T-357: 150 Uranerz für Warp, dafür braucht Kupfer kaum noch Platz
+        self::getContainer()->get(CommandBusInterface::class)->dispatch(new SetBulkSharesCommand(
+            $player->getId(),
+            $this->planet($player)->getId(),
+            ['iron_ore' => 38, 'coal' => 16, 'copper_ore' => 5, 'silicon' => 14, 'aluminum_ore' => 9, 'titanium_ore' => 8, 'uranium_ore' => 10],
+        ));
         // Kupfer liegt genug im Lager: die Mine macht der Raffinerie Platz
         $planet = $this->planet($player);
         self::getContainer()->get(CommandBusInterface::class)->dispatch(new DemolishBuildingCommand(
@@ -760,10 +764,7 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $this->build($player, BuildingType::TITANIUM_REFINERY);
         // Eine Raffinerie auf Stufe 1 steht schon bei 98 % Strom still
         $this->upgrade($player, BuildingType::HUB);
-        $this->setStorageLimit($player, ResourceType::URANIUM_ORE, 8);
         $this->upgrade($player, BuildingType::RESEARCH_LAB);
-        // Zurück zur Vorgabe, sonst findet das Uran keinen Platz
-        $this->setStorageLimit($player, ResourceType::IRON_ORE, 16);
         $this->research($player, 'ftl_warp');
         $this->tick($player, 100); // 1.000 Eisenbarren
         $this->retry($player, 'large transporter', fn () => self::getContainer()->get(CommandBusInterface::class)
@@ -777,6 +778,7 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
     private function playToHyperdrive(): Player
     {
         $player = $this->claimFreshPlayer();
+        $this->splitForTheShipyard($player);
         $this->build($player, BuildingType::WATER_RECLAIMER);
         $this->build($player, BuildingType::AGRI_DOME);
         $this->upgrade($player, BuildingType::AGRI_DOME);
@@ -794,7 +796,6 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $this->build($player, BuildingType::TITANIUM_MINE);
         $this->build($player, BuildingType::SILICON_MINE);
         $this->upgrade($player, BuildingType::RESEARCH_LAB);
-        $this->setStorageLimit($player, ResourceType::IRON_ORE, 40);
         // Versorgung, Wohnraum und Bauplätze für Werft und Uranmine
         $this->upgrade($player, BuildingType::AGRI_DOME);
         $this->upgrade($player, BuildingType::WATER_RECLAIMER);
@@ -802,8 +803,6 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $this->upgrade($player, BuildingType::HQ);
         $this->build($player, BuildingType::URANIUM_MINE);
         $this->build($player, BuildingType::SHIPYARD);
-        // Zurück zur Vorgabe, sonst füllt das Eisen das Lager und das Uran findet keinen Platz
-        $this->setStorageLimit($player, ResourceType::IRON_ORE, 16);
         foreach (['propulsion_hydrogen', 'propulsion_ion', 'propulsion_fusion', 'ftl_hyperdrive'] as $slug) {
             $this->research($player, $slug);
         }
@@ -924,6 +923,8 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $breath = $oxygen->getAmount();
         $oxygen->setAmount(0);
         $this->em->flush();
+        // T-357: Kohle braucht auf der Kolonie einen Anteil.
+        $bus->dispatch(new SetBulkSharesCommand($player->getId(), $colonyId, ['iron_ore' => 60, 'coal' => 40]));
         $bus->dispatch(new LoadCargoCommand($shipId, [ResourceType::COAL->value => 10]));
         $bus->dispatch(new MoveFleetCommand($fleetId, $colonyId));
         $this->tick($player, 2);
@@ -980,9 +981,6 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
             $this->planet($player)->addBuilding(new Building(BuildingId::generate(), $type, 1));
         }
         $this->planet($player)->getResource(ResourceType::IRON_ORE)->setAmount(0);
-        // T-318: the home starts with iron at 35 %, which adds up to more than 100 % with the other ores.
-        // This test is about the default limits, so iron goes back to its default here.
-        $this->planet($player)->setStorageLimitPercent(ResourceType::IRON_ORE, 16);
         $this->em->flush();
 
         $this->tick($player, 200);
@@ -991,7 +989,6 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $now = self::getContainer()->get(ClockInterface::class)->now();
         foreach ($planet->getResourceDeposits() as $deposit) {
             $type = $deposit->getResourceType();
-            self::assertSame($type === ResourceType::URANIUM_ORE ? 4 : 16, $planet->getStorageLimitPercent($type), $type->value);
             self::assertSame(
                 $planet->getStorageLimitQuantity($type, $now),
                 $planet->getResource($type)->getAmount(),
@@ -1037,6 +1034,16 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
             static fn (int $i, ResourceDeposit $d): bool => $d->getResourceType() === ResourceType::IRON_ORE,
         ));
         self::assertGreaterThanOrEqual(2, $withIron->count());
+    }
+
+    /** Genug für Hauptquartier Stufe 3 (400 Kohle) und Raumwerft (200 Aluminiumerz): beides passt nicht in die Startaufteilung. */
+    private function splitForTheShipyard(Player $player): void
+    {
+        self::getContainer()->get(CommandBusInterface::class)->dispatch(new SetBulkSharesCommand(
+            $player->getId(),
+            $this->planet($this->reload($player))->getId(),
+            ['iron_ore' => 38, 'coal' => 16, 'copper_ore' => 10, 'silicon' => 14, 'aluminum_ore' => 9, 'titanium_ore' => 7, 'uranium_ore' => 6],
+        ));
     }
 
     private function setStorageLimit(Player $player, ResourceType $resource, int $percent): void

@@ -17,7 +17,7 @@ final readonly class StorageShortfall
         public StorageKind $kind,
         public int $required,
         public int $limit,
-        /** true: 100 % der Lagerart fassen die Kosten. false: die Lagerart ist zu klein. */
+        /** true: 100 % der Lagerart fassen die Kosten, bei Schüttgut alle Schüttgut-Kosten zusammen (T-357). false: die Lagerart ist zu klein. */
         public bool $raiseLimitSuffices,
     ) {
     }
@@ -30,9 +30,11 @@ final readonly class StorageShortfall
             $resourceName,
             $this->required,
             $this->limit,
-            $this->raiseLimitSuffices
-                ? 'Grenze anheben (Lagergrenzen).'
-                : sprintf('Depot der Art %s ausbauen.', $this->kind->getLabel()),
+            match (true) {
+                !$this->raiseLimitSuffices => sprintf('Depot der Art %s ausbauen.', $this->kind->getLabel()),
+                $this->kind === StorageKind::BULK => 'Anteile neu verteilen (Schüttgut aufteilen), bei vollem Lager auch Bestand abwerfen.',
+                default => 'Grenze anheben (Lagergrenzen).',
+            },
         );
     }
 }

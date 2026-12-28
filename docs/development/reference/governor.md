@@ -69,6 +69,12 @@ als fertig, wenn sie binnen 96 Ticks fertig werden.
 
 Auf einer [Industriewelt](buildings.md#industriekomplex-t-340) baut er keine Minen.
 
+## Schüttgut (T-357)
+
+Er verteilt keine Anteile und wirft nichts ab. Hat der Spieler die Anteile selbst gesetzt, gilt ein kleiner Anteil als Absicht: Für diesen
+Stoff baut er erst dann ein Depot, wenn das ganze Schüttgutlager zu 90 % voll ist (`GovernorPlanner::isIntended()`), bei 0 % nie.
+Lieferziele misst er an `Planet::getDeliverableQuantity()`: Was am Ziel keinen Anteil hat, liefert er nicht.
+
 ## Was ihn aufhält
 
 `GovernorBlocker(need, reason, project, resource, required, limit, cause)`, deutsch über `RefusalText::forGovernor()`:
@@ -85,7 +91,7 @@ Auf einer [Industriewelt](buildings.md#industriekomplex-t-340) baut er keine Min
 ## Überschuss
 
 Nur wenn nichts zu bauen ist. Überschuss ist ein Bestand ab 90 % seiner Lagergrenze, der hier nachkommt (Mine mit Vorkommen, Verarbeitung, oder Versorger über dem Bedarf bei voller Kolonie)
-und auf den er nicht selbst spart. Das Eisenerz einer Gründung zählt also nicht.
+und auf den er nicht selbst spart. Beim Schüttgut ist die Grenze der [Anteil](buildings.md#schüttgut-aufteilen-t-357). Das Eisenerz einer Gründung zählt also nicht.
 
 - **Ziel:** ein eigener Planet, dem die Ware fehlt und den keine offene Route damit beliefert, auch keine pausierte. Es fehlen: Versorger unter 96 Ticks,
   Zutaten der Verarbeitung für unter 96 Ticks, und worauf der Gouverneur dort spart. Versorger bekommt ein Planet mit Gouverneur nur, wenn dieser

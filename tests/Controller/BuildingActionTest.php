@@ -12,6 +12,7 @@ use App\Planet\ValueObject\PlanetId;
 use App\Planet\ValueObject\PlanetSize;
 use App\Planet\ValueObject\PlanetType;
 use App\Resource\ValueObject\ResourceType;
+use App\Tests\Planet\BulkShares;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -250,7 +251,7 @@ final class BuildingActionTest extends WebTestCase
     {
         $token = $this->token();
         $this->planet()->getResource(ResourceType::IRON_ORE)->setAmount(0);
-        $this->planet()->setStorageLimitPercent(ResourceType::IRON_ORE, 0);
+        BulkShares::set($this->planet(), [ResourceType::IRON_ORE->value => 0]);
         $this->flush();
 
         $crawler = $this->client->request('GET', '/');

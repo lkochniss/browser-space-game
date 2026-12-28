@@ -11,6 +11,7 @@ use App\Common\Service\AdjustableClock;
 use App\Demo\Service\DemoSession;
 use App\Planet\Model\Planet;
 use App\Resource\ValueObject\ResourceType;
+use App\Tests\Planet\BulkShares;
 use App\Tick\Service\TimeAdvanceService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -74,11 +75,11 @@ final class PerTickColumnTest extends WebTestCase
         $this->addBuilding($planet, BuildingType::ATMOSPHERIC_PROCESSOR, 1);
         $this->addBuilding($planet, BuildingType::IRON_MINE, 1);
         $planet->setStorageLimitPercent(ResourceType::OXYGEN, 0);
-        $planet->setStorageLimitPercent(ResourceType::IRON_ORE, 100);
+        BulkShares::set($planet, [ResourceType::IRON_ORE->value => 100]);
         // Schüttgutlager bis zum Rand: Eisenerz liegt unter seiner Grenze und hat doch keinen Platz.
         $coal = $planet->ensureResource(ResourceType::COAL);
         $now = self::getContainer()->get(AdjustableClock::class)->now();
-        $coal->setAmount($coal->getAmount() + $planet->maxAddableQuantity(ResourceType::COAL, PHP_INT_MAX, $now));
+        $coal->setAmount($coal->getAmount() + $planet->physicalRoom(ResourceType::COAL, $now));
         $this->save();
 
         $crawler = $this->client->request('GET', '/');
@@ -117,7 +118,7 @@ final class PerTickColumnTest extends WebTestCase
     public function test_a_labour_shortage_shows_the_percentage_and_halves_the_preview(): void
     {
         $planet = $this->planet();
-        $planet->setStorageLimitPercent(ResourceType::IRON_ORE, 100);
+        BulkShares::set($planet, [ResourceType::IRON_ORE->value => 100]);
         $planet->getResource(ResourceType::IRON_ORE)->setAmount(0);
         $this->addBuilding($planet, BuildingType::HUB, 10);
         $this->save();

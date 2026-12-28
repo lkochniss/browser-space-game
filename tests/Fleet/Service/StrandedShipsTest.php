@@ -34,6 +34,7 @@ use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\Planet\BulkShares;
 use App\Trade\Command\CancelRouteCommand;
 use App\Trade\Command\CreateFixedRouteCommand;
 use App\Trade\Command\PauseRouteCommand;
@@ -450,6 +451,7 @@ final class StrandedShipsTest extends IntegrationTestCase
     private function waitingAtTarget(): array
     {
         $target = $this->planet($this->player);
+        BulkShares::set($target, [ResourceType::IRON_ORE->value => 100]);
         foreach (Ship::TANK_RESOURCES as $type) {
             $target->ensureResource($type)->setAmount(300);
         }
@@ -518,6 +520,7 @@ final class StrandedShipsTest extends IntegrationTestCase
     private function planet(?Player $owner): Planet
     {
         $planet = Planet::generatePlanet(PlanetId::generate());
+        BulkShares::set($planet, [ResourceType::IRON_ORE->value => 50, ResourceType::COAL->value => 50]);
         $this->system->addPlanet($planet);
         $owner?->claimPlanet($planet);
         if ($owner !== null) {

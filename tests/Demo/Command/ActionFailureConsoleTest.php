@@ -12,6 +12,7 @@ use App\Demo\Service\DemoActionLogger;
 use App\Demo\Service\DemoSession;
 use App\Planet\Model\Planet;
 use App\Resource\ValueObject\ResourceType;
+use App\Tests\Planet\BulkShares;
 use App\Tests\Integration\IntegrationTestCase;
 use Closure;
 use DateTimeImmutable;
@@ -111,7 +112,7 @@ final class ActionFailureConsoleTest extends IntegrationTestCase
 
     private function changeLimit(): void
     {
-        $this->planet()->setStorageLimitPercent(ResourceType::IRON_ORE, 7);
+        BulkShares::set($this->planet(), [ResourceType::IRON_ORE->value => 7]);
     }
 
     /** Liest frisch aus der Datenbank. */

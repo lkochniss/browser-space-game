@@ -10,6 +10,7 @@ use App\Resource\Service\PopulationConsumptionConfig;
 use App\Resource\Service\ResourceVolumeConfig;
 use App\Resource\ValueObject\ResourceCategory;
 use App\Resource\ValueObject\ResourceType;
+use App\Resource\ValueObject\StorageKind;
 use App\Trade\Model\TradeRoute;
 use App\Trade\ValueObject\RouteGood;
 use App\Trade\ValueObject\RouteGoodBlocker;
@@ -89,7 +90,11 @@ readonly class TradeRouteLoadPlanner
                 $blockers[$type->value] = RouteGoodBlocker::NEEDS_SPACEPORT;
                 continue;
             }
-            $goal += ($route->isSingleTrip() ? $good->target : $landing->wholeLots($good->target)) * $volume;
+            // T-357: Über den Anteil am Ziel hinaus kommt nie etwas zusammen.
+            $reachable = $type->getStorageKind() === StorageKind::BULK
+                ? min($good->target, $landing->cargoFor($to->getDeliverableQuantity($type, $now)))
+                : $good->target;
+            $goal += ($route->isSingleTrip() ? $good->target : $landing->wholeLots($reachable)) * $volume;
             $wanted = $route->isSingleTrip() ? $good->target : $good->target - $to->getResourceAmount($type);
             if ($wanted <= 0) {
                 $blockers[$type->value] = RouteGoodBlocker::TARGET_FILLED;
@@ -99,7 +104,7 @@ readonly class TradeRouteLoadPlanner
                 // Waren derselben Lagerart teilen sich den Platz.
                 $kind = $type->getStorageKind();
                 $room[$kind->value] ??= (float) $to->getStorageVolumeFree($kind, $now);
-                $fits = (int) Rounding::floor($room[$kind->value] / $volume);
+                $fits = min((int) Rounding::floor($room[$kind->value] / $volume), $to->maxAddableQuantity($type, PHP_INT_MAX, $now));
                 $wanted = $landing->landed($type, $wanted) <= $fits ? $wanted : $landing->cargoFor($fits);
                 if ($wanted <= 0) {
                     $blockers[$type->value] = RouteGoodBlocker::TARGET_STORAGE_FULL;

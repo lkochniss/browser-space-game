@@ -236,5 +236,5 @@ Exceptions: `InvalidTradeRouteException` (Grund in `TradeRouteRefusal`), `ShipAl
 |--------|---------|
 | Ship (T-012) | Ship.fleet wird durch Solo-Fleet gesetzt; Lock-Check |
 | Fleet (T-017) | TradeRouteProcessor ruft `MoveFleetCommandService` mit der Tick-Zeit; FleetArrivalService materialisiert Ankünfte |
-| Planet (T-177) | Volume-Cap je Lagerart (T-257) clampt Unload-Quantity via `maxAddableQuantity`: der Rest bleibt an Bord, anders als beim Entladen von Hand verfällt nichts (T-213) |
+| Planet (T-177) | Volume-Cap je Lagerart (T-257), bei Schüttgut der Anteil (T-357), clampt Unload-Quantity via `maxAddableQuantity`: der Rest bleibt an Bord, anders als beim Entladen von Hand verfällt nichts (T-213) |
 | Resource (T-002) | Umladen via `StockLedger` |

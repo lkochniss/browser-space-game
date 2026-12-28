@@ -16,13 +16,33 @@ Die [[Bevölkerung]] braucht nur Wohnraum und belegt kein Lager. Sie trinkt und 
 
 In Schüttgutlager und Lagerhaus teilen sich viele Stoffe den Platz. Damit [[Eisenerz]] nicht alles füllt, bevor Kupfer und Silizium Platz finden, hat jeder Stoff eine eigene Grenze. Sie ist ein Anteil seiner Lagerart und wächst mit, wenn man die Lagerart vergrößert.
 
-- Anfangs liegt sie bei 25 % in Schüttgutlager und Lagerhaus und bei 100 % für Wasser, Sauerstoff und Nahrung.
-- Hat ein Planet mehr als vier Vorkommen fürs Schüttgutlager, sinkt die anfängliche Grenze im Schüttgutlager, damit für jedes Platz bleibt. Der Heimatplanet hat sechs, dort sind es 16 %, dazu 4 % für das wenige Uran. Eisenerz ist dort ab dem Start auf 35 % gesetzt. Selbst gesetzte Grenzen bleiben unverändert. Auf erdähnlichen Planeten bekommen Aluminium, Titan und Uran je nur 16 %, Eisen und Kohle bleiben bei 25 %.
-- Man kann sie für jeden Planeten und jeden Stoff zwischen 0 und 100 % einstellen. Zusammen dürfen die Grenzen mehr als 100 % ergeben. Im Web geschieht das unter „Lagergrenzen ändern“ auf der Planetenkarte.
-- Ist die Grenze erreicht, pausieren Mine, Hütte oder Versorgungsgebäude. Verloren geht nichts.
-- Sie bremst nur die Produktion. Entladen, [[Recycling-Anlage|Recycling]] und Erstattungen dürfen darüber hinausgehen, solange die Lagerart Platz hat.
+Für Lagerhaus, Wassertank, Gasbehälter und Kühllager gilt:
 
-Kostet ein Bau mehr, als die Grenze zulässt, muss man sie erhöhen oder ein Depot bauen. Solche Gebäude, Schiffe, Sonden und Forschungen sind im Menü mit „über Lagergrenze“ gekennzeichnet. Scheitert der Bau an fehlenden Rohstoffen, nennt die Meldung Rohstoff, Grenze und den nächsten Schritt: Grenze anheben, oder das Depot der Lagerart ausbauen, wenn auch 100 % nicht reichen. Mit 0 % schaltet man die Produktion eines Stoffs ab, auch die von Wasser oder Nahrung.
+- Anfangs liegt die Grenze im Lagerhaus bei 25 % und bei 100 % für Wasser, Sauerstoff und Nahrung.
+- Man kann sie für jeden Planeten und jeden Stoff zwischen 0 und 100 % einstellen. Zusammen dürfen die Grenzen mehr als 100 % ergeben. Im Web geschieht das unter „Lagergrenzen ändern“ auf der Planetenkarte.
+- Ist die Grenze erreicht, pausieren Hütte oder Versorgungsgebäude. Verloren geht nichts.
+- Sie bremst nur die Produktion. Entladen und Erstattungen dürfen darüber hinausgehen, solange die Lagerart Platz hat.
+
+## Schüttgut aufteilen
+
+Das Schüttgutlager teilst du unter allen seinen Stoffen auf. Die Anteile ergeben zusammen immer genau 100 %.
+
+- Am Anfang bekommt Eisenerz 55 %. Die übrigen Stoffe, von denen der Planet ein [[Rohstoffvorkommen|Vorkommen]] hat, teilen sich 45 % zu gleichen Teilen. Alles andere, auch Trümmer, hat 0 %.
+- Mehr Platz für einen Stoff heißt weniger für einen anderen. Du setzt darum alle Anteile auf einmal, so oft du willst und kostenlos: in der Konsole mit „Schüttgut aufteilen“, im Web unter demselben Namen auf der Planetenkarte.
+- Der Anteil gilt für jeden Weg ins Lager: Mine, Entladen, [[Handel]], [[Recycling-Anlage|Recycling]] und Erstattung. Bei 0 % kommt nichts an.
+- Beim Entladen und im Handel bleibt an Bord, was nicht mehr in den Anteil passt. Beim Recycling und bei Erstattungen verfällt es.
+- Verkleinerst du einen Anteil, bleibt der Bestand darüber liegen. Er belegt weiter Platz, bis er verbraucht oder abgeworfen ist.
+- Nur was ein [[Kolonisationsschiff]] zur Gründung mitbringt, kommt auch ohne Anteil an.
+
+Wer eine Kolonie mit Kohle, Silizium oder Trümmern beliefern will, die sie nicht selbst fördert, gibt dem Stoff dort zuerst einen Anteil. Sonst wartet das Schiff.
+
+## Bestand abwerfen
+
+Ist das Lager mit dem Falschen voll, wirfst du eine Menge davon weg, in jeder Lagerart. Sie ist verloren, zurück gibt es nichts. Konsole und Web fragen vorher nach.
+
+## Zu teuer für das Lager
+
+Kostet ein Bau mehr, als die Grenze zulässt, muss man sie erhöhen oder ein Depot bauen. Solche Gebäude, Schiffe, Sonden und Forschungen sind im Menü mit „über Lagergrenze“ gekennzeichnet. Scheitert der Bau an fehlenden Rohstoffen, nennt die Meldung Rohstoff, Grenze und den nächsten Schritt: Grenze anheben, beim Schüttgut Anteile neu verteilen, oder das Depot der Lagerart ausbauen, wenn auch 100 % nicht reichen. Mit 0 % schaltet man die Produktion eines Stoffs ab, auch die von Wasser oder Nahrung.
 
 ## Depot
 

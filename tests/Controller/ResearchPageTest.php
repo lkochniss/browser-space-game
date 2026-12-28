@@ -20,6 +20,7 @@ use App\Research\Model\QueuedResearch;
 use App\Research\Service\ResearchTree;
 use App\Research\ValueObject\ResearchId;
 use App\Resource\ValueObject\ResourceType;
+use App\Tests\Planet\BulkShares;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -282,7 +283,7 @@ final class ResearchPageTest extends WebTestCase
     {
         $this->addLab(1);
         $this->setResource(ResourceType::IRON_ORE, 0);
-        $this->home()->setStorageLimitPercent(ResourceType::IRON_ORE, 0);
+        BulkShares::set($this->home(), [ResourceType::IRON_ORE->value => 0]);
         $this->em()->flush();
 
         $this->assertRejected('/research/start', 'basic_mining', 'Lagerplatz fehlt: Eisenerz');

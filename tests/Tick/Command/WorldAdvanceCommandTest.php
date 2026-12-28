@@ -22,6 +22,7 @@ use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\Planet\BulkShares;
 use App\Tick\Command\WorldAdvanceCommand;
 use App\Tick\Service\WorldTickService;
 use App\Tick\Service\WorldTickStore;
@@ -271,6 +272,7 @@ final class WorldAdvanceCommandTest extends IntegrationTestCase
     private function colony(Player $owner): Planet
     {
         $colony = Planet::generatePlanet(PlanetId::generate());
+        BulkShares::set($colony, [ResourceType::IRON_ORE->value => 50, ResourceType::COAL->value => 50]);
         $owner->claimPlanet($colony);
         $this->home()->getSolarSystem()->addPlanet($colony);
         $this->em->persist($colony);

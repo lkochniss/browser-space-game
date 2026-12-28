@@ -45,6 +45,7 @@ use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\Planet\BulkShares;
 use App\Tick\Service\TimeAdvanceService;
 use App\Trade\Command\CreateFixedRouteCommand;
 use App\Trade\Command\PauseRouteCommand;
@@ -1162,6 +1163,7 @@ final class FlightRouteTest extends IntegrationTestCase
     private function planet(int $x, ?Player $owner = null, int $y = 0): Planet
     {
         $planet = Planet::generatePlanet(PlanetId::generate());
+        BulkShares::set($planet, [ResourceType::IRON_ORE->value => 50, ResourceType::COAL->value => 50]);
         $key = $x . ':' . $y;
         if (!isset($this->systems[$key])) {
             $this->systems[$key] = SolarSystem::generate(SolarSystemId::generate());

@@ -28,6 +28,7 @@ use App\Resource\Model\ResourceDeposit;
 use App\Resource\Service\MiningResearch;
 use App\Resource\Service\RefinementConfig;
 use App\Resource\ValueObject\ResourceType;
+use App\Tests\Planet\BulkShares;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tick\Processor\RefinementProductionProcessor;
 use App\Tick\Processor\ResourceProductionProcessor;
@@ -81,7 +82,7 @@ final class MiningResearchTest extends IntegrationTestCase
     public function test_every_mine_digs_forty_percent_more_with_level_one(ResourceType $ore): void
     {
         $planet = $this->minePlanet($this->player(), $ore);
-        $planet->setStorageLimitPercent($ore, 100);
+        BulkShares::set($planet, [$ore->value => 100]);
         $before = $this->dig($planet, $ore);
         $this->research($planet->getPlayer(), 1);
 
@@ -119,7 +120,7 @@ final class MiningResearchTest extends IntegrationTestCase
         $planet = $this->minePlanet($this->player(), ResourceType::IRON_ORE);
         $this->research($planet->getPlayer(), 4);
         $limit = $planet->maxAddableQuantity(ResourceType::IRON_ORE, 1_000_000);
-        $planet->setStorageLimitPercent(ResourceType::IRON_ORE, 100);
+        BulkShares::set($planet, [ResourceType::IRON_ORE->value => 100]);
         $planet->ensureResource(ResourceType::IRON_ORE)->setAmount($limit - 30);
         $deposit = $planet->getResourceDeposit(ResourceType::IRON_ORE)->getAmount();
 
@@ -137,7 +138,7 @@ final class MiningResearchTest extends IntegrationTestCase
     {
         $planet = $this->minePlanet($this->player(), ResourceType::IRON_ORE);
         $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::DEPOT, 5000));
-        $planet->setStorageLimitPercent(ResourceType::IRON_ORE, 100);
+        BulkShares::set($planet, [ResourceType::IRON_ORE->value => 100]);
         $planet->ensureResource(ResourceType::IRON_ORE)->setAmount(700_000);
         $this->research($planet->getPlayer(), 4);
 

@@ -66,7 +66,10 @@ use App\POI\Model\Wormhole;
 use App\POI\Repository\PoiRepository;
 use App\Planet\Command\AbortColonyFlightCommand;
 use App\Planet\Command\ColonizePlanetCommand;
+use App\Planet\Command\DiscardStockCommand;
+use App\Planet\Command\SetBulkSharesCommand;
 use App\Planet\Command\SetStorageLimitCommand;
+use App\Planet\Exception\InvalidBulkSharesException;
 use App\Planet\Exception\InvalidStorageLimitException;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\Service\ColonizePlanetCommandService;
@@ -191,6 +194,7 @@ class InteractiveDemoCommand extends Command
         private readonly FleetRouteService $routes,
         private readonly RefusalText $refusals,
         private readonly \App\Ship\Service\JettisonCargoCommandService $jettisonCargoService,
+        private readonly \App\Planet\Service\DiscardStockCommandService $discardStockService,
         private readonly WorldLock $worldLock,
     ) {
         parent::__construct();
@@ -277,6 +281,8 @@ class InteractiveDemoCommand extends Command
                     'Bau abbrechen' => $this->cancelBuild($io, $player),
                     'Gebäude abreißen' => $this->demolishBuilding($io, $player),
                     'Lagergrenzen' => $this->setStorageLimit($io, $player),
+                    'Schüttgut aufteilen' => $this->setBulkShares($io, $player),
+                    'Bestand abwerfen' => $this->discardStock($io, $player),
                     'Schiff bauen' => $this->buildShip($io, $player),
                     'Sonde bauen' => $this->buildProbe($io, $player),
                     'Flotte bilden' => $this->createFleet($io, $player),
@@ -413,6 +419,8 @@ class InteractiveDemoCommand extends Command
             'Bau abbrechen',
             'Gebäude abreißen',
             'Lagergrenzen',
+            'Schüttgut aufteilen',
+            'Bestand abwerfen',
             'Schiff bauen',
             'Sonde bauen',
             'Flotte bilden',
@@ -959,7 +967,7 @@ class InteractiveDemoCommand extends Command
     }
 
     /**
-     * T-257: Bis zu welchem Anteil der Lagerart ein Rohstoff produziert wird.
+     * T-257: Bis zu welchem Anteil der Lagerart ein Rohstoff produziert wird. Für Schüttgut gilt `setBulkShares()`.
      */
     private function setStorageLimit(SymfonyStyle $io, Player $player): bool
     {
@@ -974,7 +982,10 @@ class InteractiveDemoCommand extends Command
                 continue;
             }
             foreach ($status->storageLimits as $limit) {
-                $choices[$limit->resource->value] = $this->storageLimitLabel($limit);
+                // T-357: Schüttgut wird nur im Ganzen verteilt.
+                if ($limit->resource->getStorageKind() !== StorageKind::BULK) {
+                    $choices[$limit->resource->value] = $this->storageLimitLabel($limit);
+                }
             }
         }
         $resource = ResourceType::from($this->pick($io, 'Rohstoff', $choices, $this->names(array_map(ResourceType::from(...), array_keys($choices)))));
@@ -994,6 +1005,84 @@ class InteractiveDemoCommand extends Command
 
         $this->dispatch(new SetStorageLimitCommand($player->getId(), $planet->getId(), $resource, $percent));
         $io->success(sprintf('%s wird bis %d %% von %s produziert.', $resource->getLabel(), $percent, $resource->getStorageKind()->getLabel()));
+
+        return true;
+    }
+
+    /** T-357: Fragt den Anteil jedes Schüttgut-Stoffs ab, die Summe läuft mit. Gesetzt wird alles zusammen. */
+    private function setBulkShares(SymfonyStyle $io, Player $player): bool
+    {
+        $planet = $this->choosePlayerPlanet($io, $player);
+        if ($planet === null) {
+            return true;
+        }
+
+        $now = $this->clock->now();
+        $io->text([
+            sprintf(
+                '%s: %d von %d m³ belegt. Die Anteile ergeben zusammen genau 100 %%, Enter behält den Wert.',
+                StorageKind::BULK->getLabel(),
+                $planet->getStorageVolumeUsed(StorageKind::BULK),
+                $planet->getStorageVolumeCapacity(StorageKind::BULK, $now),
+            ),
+            'Über seinen Anteil wächst ein Bestand nicht. Was schon darüber liegt, bleibt.',
+        ]);
+
+        $percents = [];
+        foreach ($planet->getBulkShares() as $value => $current) {
+            $type = ResourceType::from($value);
+            $answer = trim((string) $io->ask(
+                sprintf('%s in %% (Bestand %d, noch %d %% frei)', $type->getLabel(), $planet->getResourceAmount($type), 100 - array_sum($percents)),
+                (string) $current,
+            ));
+            $percent = filter_var($answer, FILTER_VALIDATE_INT);
+            if ($percent === false) {
+                throw InvalidBulkSharesException::forEntry($value, $answer);
+            }
+            $percents[$value] = $percent;
+        }
+        $io->text(sprintf('Summe: %d %%', array_sum($percents)));
+        $this->lastActionParams = ['planet_id' => (string) $planet->getId(), 'percents' => $percents];
+
+        $this->dispatch(new SetBulkSharesCommand($player->getId(), $planet->getId(), $percents));
+        $io->success(sprintf('%s neu verteilt.', StorageKind::BULK->getLabel()));
+
+        return true;
+    }
+
+    /** T-357: Bestand eines Planeten verwerfen, um Platz zu schaffen. */
+    private function discardStock(SymfonyStyle $io, Player $player): bool
+    {
+        $planet = $this->choosePlayerPlanet($io, $player);
+        if ($planet === null) {
+            return true;
+        }
+        $names = $labels = [];
+        foreach ($planet->getResources() as $stock) {
+            if ($stock->getAmount() > 0) {
+                $names[$stock->getType()->value] = $stock->getType()->getLabel();
+                $labels[$stock->getType()->value] = sprintf('%s (%d)', $stock->getType()->getLabel(), $stock->getAmount());
+            }
+        }
+        if ($labels === []) {
+            $io->note('Hier liegt kein Bestand.');
+
+            return true;
+        }
+
+        $resource = ResourceType::from($this->pick($io, 'Rohstoff', $labels, $names));
+        $amount = (int) filter_var(trim((string) $io->ask('Menge', '0')), FILTER_VALIDATE_INT);
+        $this->lastActionParams = ['planet_id' => (string) $planet->getId(), 'resources' => [$resource->value => $amount]];
+        // Vor der Rückfrage: was abgelehnt wird, muss man nicht erst bestätigen.
+        $this->discardStockService->check($player->getId(), $planet->getId(), $resource, $amount);
+        if (!$this->confirm($io, sprintf('%d %s unwiderruflich abwerfen?', $amount, $resource->getLabel()), false)) {
+            $this->lastActionParams['confirmed'] = false;
+            $io->note('Nichts abgeworfen.');
+
+            return true;
+        }
+        $this->dispatch(new DiscardStockCommand($player->getId(), $planet->getId(), $resource, $amount));
+        $io->success(sprintf('%d %s abgeworfen.', $amount, $resource->getLabel()));
 
         return true;
     }
@@ -1539,9 +1628,23 @@ class InteractiveDemoCommand extends Command
             shipId: $ship->getId(),
             resources: [$resourceVal => $amount],
         ));
-        $landed = $landing->landed(ResourceType::from($resourceVal), $amount);
-        $io->success(sprintf('%d %s entladen', $amount, ResourceType::from($resourceVal)->getLabel())
-            . ($landed === $amount ? '' : sprintf(': %d kamen an, %d gingen beim Eintritt verloren (kein Raumhafen)', $landed, $amount - $landed)));
+        $type = ResourceType::from($resourceVal);
+        // T-357: Schüttgut über Anteil oder Platz bleibt an Bord. Neu laden: Die Weltsperre leert den EntityManager.
+        $kept = ($this->shipRepository->find($ship->getId()) ?? $ship)->getCargo()->getResource($type) - ($contents[$resourceVal] - $amount);
+        $unloaded = $amount - $kept;
+        if ($unloaded > 0) {
+            $landed = $landing->landed($type, $unloaded);
+            $io->success(sprintf('%d %s entladen', $unloaded, $type->getLabel())
+                . ($landed === $unloaded ? '' : sprintf(': %d kamen an, %d gingen beim Eintritt verloren (kein Raumhafen)', $landed, $unloaded - $landed)));
+        }
+        if ($kept > 0) {
+            $io->warning(sprintf(
+                '%d %s bleiben an Bord: Der Anteil im %s oder das Lager ist voll. Verteile die Anteile neu (Schüttgut aufteilen) oder wirf Bestand ab.',
+                $kept,
+                $type->getLabel(),
+                StorageKind::BULK->getLabel(),
+            ));
+        }
 
         return true;
     }

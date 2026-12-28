@@ -18,6 +18,7 @@ use App\Player\ValueObject\PlayerId;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ProductionPause;
 use App\Resource\ValueObject\ResourceType;
+use App\Tests\Planet\BulkShares;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tick\Service\TimeAdvanceService;
 use DateTimeImmutable;
@@ -46,6 +47,7 @@ final class TickPreviewServiceTest extends IntegrationTestCase
     public function test_change_equals_the_real_tick_with_mine_supplier_consumption_and_smelter(): void
     {
         $this->buildEconomy($this->home());
+        BulkShares::set($this->home(), [ResourceType::IRON_ORE->value => 50, ResourceType::COAL->value => 50]);
         $this->save();
 
         $preview = $this->previewChanges();
@@ -114,6 +116,7 @@ final class TickPreviewServiceTest extends IntegrationTestCase
     public function test_power_shortage_is_included(): void
     {
         $this->buildEconomy($this->home());
+        BulkShares::set($this->home(), [ResourceType::IRON_ORE->value => 50, ResourceType::COAL->value => 50]);
         $this->save();
         $supplied = $this->previewChanges()[$this->homeId];
         // Werft Stufe 40 braucht 600 Strom, der HUB liefert viel weniger.
@@ -134,7 +137,7 @@ final class TickPreviewServiceTest extends IntegrationTestCase
         $home = $this->home();
         // Sauerstoff: Erzeuger, kein Verbrauch. Kupfer: kein Erzeuger.
         $home->setStorageLimitPercent(ResourceType::OXYGEN, 0);
-        $home->setStorageLimitPercent(ResourceType::COPPER_ORE, 0);
+        BulkShares::set($home, [ResourceType::COPPER_ORE->value => 0]);
         $this->save();
 
         $oxygen = $this->limitOf(ResourceType::OXYGEN);
@@ -150,7 +153,7 @@ final class TickPreviewServiceTest extends IntegrationTestCase
     {
         $home = $this->home();
         $this->addBuilding($home, BuildingType::IRON_MINE, 3);
-        $home->setStorageLimitPercent(ResourceType::IRON_ORE, 100);
+        BulkShares::set($home, [ResourceType::IRON_ORE->value => 100]);
         $this->fill($home, ResourceType::COAL);
         $this->save();
 
@@ -355,7 +358,7 @@ final class TickPreviewServiceTest extends IntegrationTestCase
     {
         $stock = $planet->ensureResource($type);
         $now = $this->clock->now();
-        $stock->setAmount($stock->getAmount() + $planet->maxAddableQuantity($type, PHP_INT_MAX, $now));
+        $stock->setAmount($stock->getAmount() + $planet->physicalRoom($type, $now));
         self::assertSame(0, $planet->maxAddableQuantity($type, 1, $now));
     }
 

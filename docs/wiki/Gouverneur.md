@@ -31,7 +31,7 @@ Mit jedem [[Tick]] schaut er, was der Kolonie fehlt, das Wichtigste zuerst:
 - Er baut nur eine Sache zur selben Zeit.
 - Je Bau gibt er höchstens die Hälfte jedes Bestands aus. Der Rest bleibt dir. Nur der allererste Hub einer Kolonie darf alles kosten, denn ohne Strom überlebt sie nicht.
 - Er reißt nichts ab, baut keine Schiffe und forscht nicht. Minen, für die Forschung fehlt, wartet er ab.
-- Lagergrenzen, die du setzt, lässt er in Ruhe.
+- Lagergrenzen und Schüttgut-Anteile, die du setzt, lässt er in Ruhe. Er verteilt nicht um und wirft nichts ab. Einen Stoff mit 0 % liefert er nicht dorthin.
 - Auf einer [[Industriewelt]] baut er keine Minen.
 
 ## Überschuss verteilen

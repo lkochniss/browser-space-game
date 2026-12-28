@@ -213,10 +213,7 @@ final class DemolishActionTest extends WebTestCase
         $hints = implode(' ', $page->filter($hq . ' [data-upgrade] [data-storage-hint]')->each(static fn (Crawler $n): string => $n->text()));
         self::assertStringContainsString('Lagerplatz fehlt: Eisenerz', $hints);
         self::assertStringContainsString('Lagerplatz fehlt: Kohle', $hints);
-        foreach (['iron_ore' => '60', 'coal' => '40'] as $resource => $percent) {
-            $page = $this->submit($page->filter('[data-limits] form'), ['resource' => $resource, 'percent' => $percent]);
-            self::assertCount(1, $page->filter('[data-flash="success"]'));
-        }
+        $page = $this->split($page, ['iron_ore' => 60, 'coal' => 40]);
         self::assertCount(0, $page->filter($hq . ' [data-upgrade] [data-storage-hint]'));
 
         $page = $this->waitFor($page, $hq . ' [data-upgrade] button:not([disabled])');
@@ -232,28 +229,22 @@ final class DemolishActionTest extends WebTestCase
     {
         $this->makeStuck();
         $now = $this->clock()->now();
-        $costs = ['iron_ore' => ['Eisenerz', 1600, '60'], 'coal' => ['Kohle', 800, '40']];
+        $costs = ['iron_ore' => ['Eisenerz', 1600], 'coal' => ['Kohle', 800]];
         $hq = sprintf('[data-building="%s"] [data-upgrade]', $this->first(BuildingType::HQ)->getId());
         $hints = [];
         $limits = [];
         foreach ($costs as $value => [$label, $required]) {
             $limits[$value] = $this->home()->getStorageLimitQuantity(ResourceType::from($value), $now);
             self::assertLessThan($required, $limits[$value], $label);
-            $hints[] = sprintf('Lagerplatz fehlt: %s kostet %d, die Grenze ist %d. Grenze anheben (Lagergrenzen).', $label, $required, $limits[$value]);
+            $hints[] = sprintf('Lagerplatz fehlt: %s kostet %d, die Grenze ist %d. Anteile neu verteilen (Schüttgut aufteilen), bei vollem Lager auch Bestand abwerfen.', $label, $required, $limits[$value]);
         }
         $texts = static fn (Crawler $page): array => $page->filter($hq . ' [data-storage-hint]')->each(static fn (Crawler $n): string => $n->text());
 
         $page = $this->load();
         self::assertSame($hints, $texts($page));
-        self::assertStringContainsString('Lagergrenzen ändern', $page->filter('[data-limits] summary')->text());
-        foreach ($limits as $value => $limit) {
-            self::assertStringContainsString(sprintf('(%d)', $limit), $page->filter(sprintf('[data-limits] option[value="%s"]', $value))->text());
-        }
+        self::assertCount(0, $page->filter('[data-limits] option[value="iron_ore"]'));
 
-        foreach ($costs as $value => [$label, , $percent]) {
-            $page = $this->submit($page->filter('[data-limits] form'), ['resource' => $value, 'percent' => $percent]);
-            self::assertStringContainsString($label . ' ' . $percent . ' %', $page->filter('[data-flash="success"]')->text());
-        }
+        $page = $this->split($page, ['iron_ore' => 60, 'coal' => 40]);
 
         self::assertSame([], $texts($page));
         $this->entities()->clear();
@@ -278,7 +269,7 @@ final class DemolishActionTest extends WebTestCase
         $token = $this->token();
         $before = $this->dump();
 
-        $this->client->request('POST', $this->url('/storage-limits'), ['_token' => $token, 'resource' => 'coal', 'percent' => $percent]);
+        $this->client->request('POST', $this->url('/storage-limits'), ['_token' => $token, 'resource' => 'iron_bar', 'percent' => $percent]);
 
         self::assertResponseRedirects('/', 303);
         self::assertStringContainsString('zwischen 0 und 100 %', $this->client->followRedirect()->filter('[data-flash="error"]')->text());
@@ -289,11 +280,42 @@ final class DemolishActionTest extends WebTestCase
     {
         $token = $this->token();
         foreach ([0, 100] as $percent) {
-            $this->client->request('POST', $this->url('/storage-limits'), ['_token' => $token, 'resource' => 'coal', 'percent' => (string) $percent]);
+            $this->client->request('POST', $this->url('/storage-limits'), ['_token' => $token, 'resource' => 'iron_bar', 'percent' => (string) $percent]);
             self::assertCount(1, $this->client->followRedirect()->filter('[data-flash="success"]'));
             $this->entities()->clear();
-            self::assertSame($percent, $this->home()->getStorageLimitPercent(ResourceType::COAL));
+            self::assertSame($percent, $this->home()->getStorageLimitPercent(ResourceType::IRON_BAR));
         }
+    }
+
+    /** T-357: Erst die Rückfrage, dann das Abwerfen. */
+    public function test_discarding_asks_first_and_then_takes_the_stock(): void
+    {
+        $amount = $this->home()->getResourceAmount(ResourceType::IRON_ORE);
+        $before = $this->dump();
+        $this->client->submit($this->load()->filter('[data-discard] form')->form(), ['resource' => 'iron_ore', 'amount' => '100']);
+        self::assertResponseIsSuccessful();
+        $page = $this->client->getCrawler();
+        self::assertStringContainsString('100 Eisenerz', $page->filter('[data-question]')->text());
+        self::assertSame($before, $this->dump());
+
+        $page = $this->submit($page->filter('form[data-confirm]'));
+
+        self::assertCount(1, $page->filter('[data-flash="success"]'));
+        $this->entities()->clear();
+        self::assertSame($amount - 100, $this->home()->getResourceAmount(ResourceType::IRON_ORE));
+    }
+
+    /** T-357 */
+    public function test_a_wrong_sum_is_refused_and_changes_nothing(): void
+    {
+        $token = $this->token();
+        $before = $this->dump();
+
+        $this->client->request('POST', $this->url('/bulk-shares'), ['_token' => $token, 'shares' => ['iron_ore' => '60', 'coal' => '39']]);
+
+        self::assertResponseRedirects('/', 303);
+        self::assertStringContainsString('zusammen 99 %', $this->client->followRedirect()->filter('[data-flash="error"]')->text());
+        self::assertSame($before, $this->dump());
     }
 
     public function test_unknown_resource_is_a_bad_request(): void
@@ -454,6 +476,19 @@ final class DemolishActionTest extends WebTestCase
         self::assertResponseRedirects('/', 303);
 
         return $this->client->followRedirect();
+    }
+
+    /** @param array<string, int> $shares der Rest bekommt 0 % */
+    private function split(Crawler $page, array $shares): Crawler
+    {
+        $values = [];
+        foreach (StorageKind::BULK->getResources() as $type) {
+            $values[sprintf('shares[%s]', $type->value)] = (string) ($shares[$type->value] ?? 0);
+        }
+        $page = $this->submit($page->filter('[data-shares] form'), $values);
+        self::assertCount(1, $page->filter('[data-flash="success"]'));
+
+        return $page;
     }
 
     private function token(): string

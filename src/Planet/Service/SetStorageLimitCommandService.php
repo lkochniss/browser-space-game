@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Planet\Service;
 
+use App\Planet\Exception\BulkStorageLimitException;
 use App\Planet\Exception\InvalidStorageLimitException;
 use App\Planet\Exception\PlanetNotFoundException;
 use App\Planet\Model\Planet;
@@ -27,6 +28,7 @@ readonly class SetStorageLimitCommandService
     /**
      * @throws PlanetNotFoundException auch bei fremden Planeten
      * @throws InvalidStorageLimitException
+     * @throws BulkStorageLimitException Schüttgut verteilt `SetBulkSharesCommandService`
      */
     public function __invoke(PlayerId $playerId, PlanetId $planetId, ResourceType $resource, int $percent): Planet
     {
