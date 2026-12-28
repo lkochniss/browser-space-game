@@ -46,10 +46,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt.
-- [ ] Nach der Spielerpause setzt der Gouverneur die Route nicht fort (Test).
-- [ ] Die Handelsseite bietet bei Gouverneurspause "Pausieren" an (Test).
-- [ ] Volle Suite grün; Referenz beschreibt den Stand.
+- [x] Zuerst ein Test, der ohne die Änderung fehlschlägt.
+- [x] Nach der Spielerpause setzt der Gouverneur die Route nicht fort (Test).
+- [x] Die Handelsseite bietet bei Gouverneurspause "Pausieren" an (Test).
+- [x] Volle Suite grün; Referenz beschreibt den Stand.
 
 ## Manual Verification
 
@@ -72,7 +72,7 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -85,3 +85,5 @@ None
 - 2026-12-28 01:34 · base cda08f7, branch wip/354, zusammen mit 345
 - 2026-12-28 01:34 · Ready → In Progress
 - 2026-12-28 01:48 · In Progress → In QA
+- 2026-12-28 01:52 · In QA → In Acceptance · QA pass
+- 2026-12-28 01:52 · In Acceptance → Done

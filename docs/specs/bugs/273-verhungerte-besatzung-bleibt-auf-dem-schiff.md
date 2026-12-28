@@ -67,3 +67,4 @@ description: "Hunger tötet gebundene Besatzung und Passagiere, sie bleiben aber
 - 2026-12-24 14:48 · created as Draft
 
 - 2026-12-24 · QA 260: Geister-Besatzung an der Heimat kann nach der Neubesiedlung die neuen Siedler binden oder töten (StockLedger::removeBound, CancelBuildCommandService).
+- 2026-12-28 01:52 · Aus 345-QA: Passagiere einer ausgehungerten Heimat koennen sie leeren, die Aussterbe-Regel vergisst dann die Stellen; danach wieder Doppelbindung moeglich.

@@ -506,3 +506,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-28 | 345 | sonnet | dev | pitfall | Planet | Stellen (positions) statt assigned: Regeln auf free() gegen Hungerfaelle pruefen, auch Neusiedlung und GovernorPlanner::findBlocker() (eigene Arbeiterpruefung). |
 | 2026-12-28 | 345 | sonnet | dev | fit | Planet | hard: Hunger, Neusiedlung, Gouverneur |
 | 2026-12-28 | 354 | sonnet | dev | fit | Trade | easy: portierter Fix |
+| 2026-12-28 | 345 | sonnet | qa | pitfall | Planet | Abfluege (removeBound) koennen eine ausgehungerte Heimat leeren und per Aussterbe-Regel die Stellen vergessen (273). |
+| 2026-12-28 | 345 | sonnet | qa | fit | Planet | hard: viele Stellen |

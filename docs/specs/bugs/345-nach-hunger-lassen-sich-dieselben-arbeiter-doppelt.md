@@ -46,11 +46,11 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt.
-- [ ] Nach Hunger und Erholung entspricht `frei` dem Wert ohne Hunger (Test).
-- [ ] Eine hungernde Kolonie kann weiterhin ein Versorger-Gebäude bauen, wenn sie vor dem Hunger freie Einwohner hatte (Test).
-- [ ] Ein Altstand mit bereits doppelt gebundenen Arbeitern lädt und kann durch Abriss oder Wohnraum zu 100 % zurück (Test).
-- [ ] Volle Suite grün; Referenz und Spielerwiki beschreiben den Stand.
+- [x] Zuerst ein Test, der ohne die Änderung fehlschlägt.
+- [x] Nach Hunger und Erholung entspricht `frei` dem Wert ohne Hunger (Test).
+- [x] Eine hungernde Kolonie kann weiterhin ein Versorger-Gebäude bauen, wenn sie vor dem Hunger freie Einwohner hatte (Test).
+- [x] Ein Altstand mit bereits doppelt gebundenen Arbeitern lädt und kann durch Abriss oder Wohnraum zu 100 % zurück (Test).
+- [x] Volle Suite grün; Referenz und Spielerwiki beschreiben den Stand.
 
 ## Manual Verification
 
@@ -73,12 +73,14 @@ Kolonie mit Bedarf knapp am Wohnraum.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-28 · dev · pitfall · Stellen (positions) statt assigned: Regeln auf free() gegen Hungerfaelle pruefen, auch Neusiedlung und GovernorPlanner::findBlocker() (eigene Arbeiterpruefung).
 - 2026-12-28 · dev · fit · hard: Hunger, Neusiedlung, Gouverneur
+- 2026-12-28 · qa · pitfall · Abfluege (removeBound) koennen eine ausgehungerte Heimat leeren und per Aussterbe-Regel die Stellen vergessen (273).
+- 2026-12-28 · qa · fit · hard: viele Stellen
 
 ## Progress Log
 
@@ -88,3 +90,5 @@ Kolonie mit Bedarf knapp am Wohnraum.
 - 2026-12-28 01:34 · Ready → In Progress · delivery started
 - 2026-12-28 01:48 · PO: ausgehungerte Kolonie (Stellen > Einwohner) darf Strom und Versorger ohne freie Einwohner bauen; ausgestorbener Planet vergisst Stellen; keine Reparatur alter Staende.
 - 2026-12-28 01:48 · In Progress → In QA
+- 2026-12-28 01:52 · In QA → In Acceptance · QA pass: 2468 PHP, 42 JS
+- 2026-12-28 01:52 · In Acceptance → Done
