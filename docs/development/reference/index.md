@@ -1,13 +1,13 @@
 ---
 title: "Referenz"
-date: 2026-12-24
+date: 2026-12-28
 description: "Ist-Stand: Referenz"
 ---
 
 # Referenz
 
 Index aller Domain-Docs. Reflektiert was implementiert ist (Done-Tickets), nicht
-Vision. Vision-Konzepte liegen unter `/docs/*.md` (Obsidian-Notes, DE).
+Vision. Die Spielersicht samt Geplantem steht im [Spiel-Wiki](../../wiki/index.md).
 
 | File | Domain | Summary |
 |------|--------|---------|
@@ -15,7 +15,7 @@ Vision. Vision-Konzepte liegen unter `/docs/*.md` (Obsidian-Notes, DE).
 | [resources.md](resources.md) | Resource | 24 ResourceTypes (FINITE, RENEWABLE, REFINED, DEBRIS), Mining, Refinement, SoftCap |
 | [population.md](population.md) | Planet | Population-VO (total/assigned/cap), Operations, Invarianten, Hydration-Caveat |
 | [planets.md](planets.md) | Planet | Aggregat, PlanetType (7), PlanetSize (5), Generierung, Pop-Cap |
-| [buildings.md](buildings.md) | Building | 39 BuildingTypes, Cost/Duration-Config, Bauprozess, Storage-Cap, Tick-Reihenfolge |
+| [buildings.md](buildings.md) | Building | 41 BuildingTypes, Cost/Duration-Config, Bauprozess, Storage-Cap, Tick-Reihenfolge |
 | [ships.md](ships.md) | Ship | 6 ShipTypes + 15 Combat-Klassen, Bau (Shipyard-Gate), Tank und Reichweite, Cargo, Salvage (polymorph), Colonize |
 | [crew.md](crew.md) | Crew | T-104a Foundation: Captain, Akademie/Officer-Quarters, Wallclock-Training, XP-Level-Up, Assign, Permadeath |
 | [governor.md](governor.md) | Governor | T-348 Gouverneure: Amt, Baureihenfolge im Welt-Tick, Überschuss-Routen, Bericht |
@@ -24,7 +24,7 @@ Vision. Vision-Konzepte liegen unter `/docs/*.md` (Obsidian-Notes, DE).
 | [fleets.md](fleets.md) | Fleet | DOCKED ↔ IN_TRANSIT, Create/Move/Disband, FleetArrivalService (Tick-Resolver), Travel-Speed |
 | [poi.md](poi.md) | POI | STI-Foundation + 5 Subtypes (Asteroid/Debris/Nebula/Wormhole/Station), SalvageableField-Interface |
 | [probes.md](probes.md) | Probe | 3 ProbeTypes + ProbeLab-Gate; Foundation, Effekte folgen mit T-018/T-027/T-087 |
-| [tick.md](tick.md) | Tick | Nummerierte Welt-Ticks mit Nachholen, TickEngine, 8 Processors + globale Tick-Services, Reihenfolge |
+| [tick.md](tick.md) | Tick | Nummerierte Welt-Ticks mit Nachholen, TickEngine, 7 Processors + globale Tick-Services, Reihenfolge |
 | [discovery.md](discovery.md) | Discovery | T-018 PlayerSystemDiscovery + Telescope-Reveal, Galaxy-Fog-of-War-Foundation |
 | [research.md](research.md) | Research | T-025 Wallclock-Forschungs-Framework + RESEARCH_LAB + Stub-Nodes; Tree-Erweiterungen via Folge-Tickets |
 | [factions.md](factions.md) | Faction | NPC-Faction-Foundation + Reputation-Service; aktuell nicht aktiv konsumiert |
@@ -34,10 +34,10 @@ Vision. Vision-Konzepte liegen unter `/docs/*.md` (Obsidian-Notes, DE).
 | [dependencies.md](dependencies.md) | (meta) | Cross-Domain Dependency-Graph |
 | [glossary.md](glossary.md) | (meta) | Begriffs-Definitionen |
 
-## Abgrenzung
+## Nur angelegt, ohne Wirkung im Spiel
 
-Die Spielsicht (Konzepte, Spieler-Wiki) liegt unter [docs/wiki](../../wiki/index.md). Die Seiten hier beschreiben,
-was implementiert ist.
+Code und Tests gibt es, aber weder Web noch Konsole erreichen eine Wirkung: Kampf (`Battle/`, Verteidigungsgebäude, Kampfschiffe,
+Captains), Sonden, Fraktionen und Ruf, Herkunfts-Boni, Raumstationen, Nebel, `TEMPLE`.
 
 ## Domains in `src/`
 
@@ -46,7 +46,7 @@ was implementiert ist.
 | `Battle/` | [combat.md](combat.md) |
 | `Building/` | [buildings.md](buildings.md) |
 | `Common/` | [persistence.md](persistence.md), [tick.md](tick.md) |
-| `Controller/` | Web: `HomeController` (Startseite `/`), `BuildingController`, `TimeController`, `GalaxyController` (`/galaxy`), `TradeController` (`/trade`) und `GovernorController` (`/crew`), siehe [demo.md](demo.md); weitere Seiten nach [Guideline](../frontend-guideline.md) |
+| `Controller/` | Web: `HomeController` (`/`), `BuildingController`, `TimeController`, `ResearchController` (`/research`), `FleetController` (`/fleets`), `GalaxyController` (`/galaxy`), `TradeController` (`/trade`), `GovernorController` (`/crew`), siehe [demo.md](demo.md) und [Guideline](../frontend-guideline.md) |
 | `Crew/` | [crew.md](crew.md) |
 | `DataFixtures/` | [persistence.md](persistence.md) |
 | `Demo/` | [demo.md](demo.md) |

@@ -1,6 +1,6 @@
 ---
 title: "Crew (T-104a Foundation)"
-date: 2026-12-27
+date: 2026-12-28
 description: "Ist-Stand: Crew (T-104a Foundation)"
 ---
 
@@ -17,7 +17,7 @@ Officer-Quarters cappt die Gesamtzahl.
 | `GOVERNOR` | T-348 Done, führt eine Kolonie ([governor.md](governor.md)). XP, Level und Boost wirken bei ihm nicht | Effizienz → T-254 |
 | `ENGINEER` | — | T-194 |
 | `DIPLOMAT` | — | T-194 |
-| `SPY` | — | T-131 |
+| Spion (noch kein Fall im Enum) | — | T-131 |
 
 ## CrewStatus
 
@@ -142,7 +142,7 @@ Seite Kader `/crew` (T-348): Liste, belegte Plätze, Gouverneure ausbilden ([dem
 
 ## Geplant
 
-- **T-104b** Captain-Skill-Trees (free-allocation, strict Tier-Lock)
-- **T-194** Engineer + Diplomat (Forscher gestrichen via T-025c)
-- **T-103** Battle-Resolver konsumiert Stats-Multi + dispatches Permadeath-Roll
-- **T-131** Spy-Crew (komplexe Mission-Logik)
+- **T-104b** Wirkung der Captain-Skills im Kampf (Vergabe und Lese-API gibt es, siehe [combat.md](combat.md#captain-skill-trees-t-104b))
+- **T-194** Ingenieur und Diplomat
+- **T-103** Folge: Kampf aus Web oder Konsole auslösbar (T-208)
+- **T-131** Spion

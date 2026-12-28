@@ -1,6 +1,6 @@
 ---
 title: "Population"
-date: 2026-12-27
+date: 2026-12-28
 description: "Ist-Stand: Population"
 ---
 
@@ -217,9 +217,8 @@ Anzeige bei Quote unter 100 %: Konsole `[WORKERS LOW: …]` im Status, Web `data
 
 ## Geplant
 
-- T-179 Pop als Storage-Item
-- Pop-Cap-Basis abhängig von der Planetengröße (heute fix 100)
-- Sauerstoff-Verbrauch der Bevölkerung (heute keiner; Schiffe verbrauchen ihn im Flug)
+- **T-179** Bevölkerung als Lagerposten
+- Basis-Limit abhängig von der Planetengröße (heute fest 100)
 
 ## Hydration-Caveat
 

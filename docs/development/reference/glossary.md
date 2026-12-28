@@ -1,53 +1,41 @@
 ---
-title: "Glossary (DE → Domain Term)"
-date: 2026-12-24
-description: "Ist-Stand: Glossary (DE → Domain Term)"
+title: "Glossar (Deutsch → Code)"
+date: 2026-12-28
+description: "Spielbegriffe und ihre Namen im Code"
 ---
 
-# Glossary (DE → Domain Term)
+# Glossar (Deutsch → Code)
 
-User-Konzepte sind DE. Code nutzt EN. Mapping:
+Oberfläche und Wiki sind deutsch, der Code ist englisch. Die deutschen Namen liefert `getLabel()` an `ResourceType`,
+`BuildingType`, `ShipType`, `PlanetType`, `PlanetSize` und `StorageKind`.
 
-| DE (Obsidian) | EN (Code/Domain) |
-|---------------|------------------|
-| Sonnensystem | SolarSystem |
-| Planet | Planet |
-| Bevölkerung | Population |
-| Hub | Hub (Building) |
-| Rohstoff | Resource |
-| Erzeugnis | RefinedProduct (oder Resource mit `isRefined` flag — TBD) |
-| Eisenerz | IronOre |
-| Eisenbarren | IronBar |
-| Kohle | Coal |
-| Kupfererz | CopperOre |
-| Silizium | Silicon |
-| Aluminiumerz | AluminumOre |
-| Titanerz | TitaniumOre |
-| Uranerz | UraniumOre |
-| Wasser | Water |
-| Nahrung | Food |
-| Sauerstoff | Oxygen |
-| Eisenhütte | IronSmelter |
-| Raumwerft | Shipyard |
-| Recycling-Anlage | RecyclingPlant |
-| Teleskop | Telescope |
-| Forschung | Research |
-| Planetologie | Planetology |
-| Antriebstechnologie | PropulsionTech |
-| Raumschiff | Spaceship / Ship |
-| Flotte | Fleet |
-| Sonde | Probe |
-| Systemsonde | SystemProbe |
-| Orbitalsonde | OrbitalProbe |
-| Tiefenscan-Sonde | DeepScanProbe |
-| Kolonisationsschiff | ColonyShip |
-| Transportschiff | TransportShip |
-| Bergungsschiff | SalvageShip |
-| Raumstation | SpaceStation |
-| Raumschlacht | SpaceBattle |
-| Trümmer | Debris |
-| Trümmerfeld | DebrisField |
-| Asteroidenfeld | AsteroidField |
-| Nebel | Nebula |
-| POI | POI |
-| Tick | Tick |
+## Welt und Kolonie
+
+| Deutsch | Code |
+|---------|------|
+| Sonnensystem, Rand | `SolarSystem`, Rim (`origin_rim_id`, `target_rim_id`) |
+| Planet, Umlaufbahn | `Planet`, `orbit` |
+| Bevölkerung, Arbeitskräfte | `Population`, `Workforce` |
+| Gebäude, Bauplatz, Bauschlange | `Building`, Slot, Build Queue |
+| Rohstoff, Erzeugnis | `ResourceType` mit `ResourceCategory` `FINITE`, `RENEWABLE`, `REFINED`, `DEBRIS` |
+| Vorkommen | `ResourceDeposit` |
+| Lager, Schüttgutlager, Lagerhaus | `StorageKind`, `BULK`, `WAREHOUSE` |
+| Versorger | Renewable-Producer (`WATER_RECLAIMER`, `AGRI_DOME`, `ATMOSPHERIC_PROCESSOR`) |
+| Industriewelt | `INDUSTRIAL_COMPLEX` |
+| Heimat | `Planet::isHomePlanet()` |
+
+## Raumfahrt und Spiel
+
+| Deutsch | Code |
+|---------|------|
+| Schiff, Flotte | `Ship`, `Fleet` |
+| Transporter, Kolonieschiff, Bergungsschiff | `ShipType` `TRANSPORT_*`, `COLONY_SHIP`, `SALVAGE` |
+| Kampfschiff | `ShipClass` |
+| Antrieb | `PropulsionType`, `Drive` |
+| Handelsroute, Zielmenge, Mindestbestand | `TradeRoute`, `RouteGood` |
+| Fracht abwerfen, Bestand abwerfen | `JettisonCargoCommand`, `DiscardStockCommand` |
+| Forschung, Fördertechnik | `ResearchNode`, `MiningResearch` |
+| Gouverneur, Captain, Kader | `CrewType::GOVERNOR`, `CrewType::CAPTAIN`, `Crew` |
+| Herkunft | `PlayerBackground` |
+| Besondere Orte | POI: `AsteroidField`, `DebrisField`, `Nebula`, `Wormhole`, `SpaceStation` |
+| Tick, Spielzeit | `WorldTickStore`, `ClockInterface` |

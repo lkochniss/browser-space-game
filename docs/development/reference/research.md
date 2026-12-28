@@ -8,13 +8,12 @@ description: "Ist-Stand: Research (Forschungs-Framework)"
 
 ## Zweck (T-025)
 
-Wallclock-basierte Forschung. Pro Player läuft maximal **1 aktive Forschung**, 3 weitere lassen sich [vormerken](#warteschlange-t-303);
+Forschung in Echtzeit. Pro Player läuft maximal **1 aktive Forschung**, 3 weitere lassen sich [vormerken](#warteschlange-t-303);
 RESEARCH_LAB-Building auf einem Player-Planeten ist Voraussetzung; höheres
 Lab-Level reduziert Forschungs-Dauer multiplikativ.
 
-T-025 ist Foundation: Domain + Stub-Nodes + Demo-Action. Echte Tech-Trees mit
-Wirkung folgen via Branch-Tickets (T-026 Antrieb, T-027 Planetologie, T-064
-Bauzeit-Boost, T-127 Mining-Branch …).
+Die Knoten stehen in `ResearchTree`: Gebäude-Freischaltungen, Fördertechnik, Bauverfahren, Logistik und Antriebe sind wirksam.
+Ein Teil der Knoten (vor allem Kampfschiff-Stufen) hat noch keine Wirkung im Spiel (T-362).
 
 ## Decisions (2026-06-19, ergänzt 2026-06-22 T-025c)
 
@@ -328,12 +327,8 @@ Player-Planeten (Booster-Labs siehe Multi-Lab Opt-In).
 
 ## Geplant
 
-- **T-025b superseded durch T-025c** Multi-Lab Opt-In + Cost (Done)
-- **T-026** Antrieb-Tree (echte FTL-Nodes inkl. ftl_tier_2 Unlock)
-- **T-027** Planetologie-Forschung (Probe-Boost)
-- **T-064** Bauzeit-Boost (Decisions vorab dokumentiert)
-- **T-069 Done** Lab-Tier-Mechanik (requiredLabLevel-Gates pro Node)
-- **T-098** Specialist-Tracks (Branch-spezifischer Speed-Multiplier)
-- **T-117** Allianz-Forschung (Cross-Player-Donate)
-- **T-126/T-128/T-127/T-129/T-134/T-135/T-136/T-137/T-138** Echte Tech-Branches
-- **T-139** Tech-Tree Master-Design (Cap, Branch-Lock-Konsistenz)
+- **T-027** Planetologie (Sonden)
+- **T-098** Specialist-Tracks
+- **T-117** Allianz-Forschung
+- Weitere Zweige und das Tree-Design: T-126 bis T-139
+- **T-365** mehr vormerken, sehr späte Stufe mit zwei parallelen Bauten

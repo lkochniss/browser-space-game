@@ -1,6 +1,6 @@
 ---
 title: "Persistence"
-date: 2026-12-25
+date: 2026-12-28
 description: "Ist-Stand: Persistence"
 ---
 
@@ -12,12 +12,14 @@ Doctrine ORM 3.x klassisch + Custom UUID-Types. MySQL 8 (Prod), In-Memory SQLite
 
 Attribute-Mapping über ganz `src/`, Entities liegen unter `src/<Domain>/Model/`.
 Vollständige Liste: `bin/console doctrine:mapping:info --env=demo`. Je Entity gibt es einen UUID-Type
-(`config/packages/doctrine.yaml`, 16 Types). Ausnahmen: `Common\Model\WorldClock` und `Tick\Model\WorldTicks` (`world_clock`, `world_ticks`, je eine Zeile,
+(`config/packages/doctrine.yaml`, 17 Types). Ausnahmen: `Common\Model\WorldClock` und `Tick\Model\WorldTicks` (`world_clock`, `world_ticks`, je eine Zeile,
 Integer-ID), gelesen und geschrieben per DBAL in `StoredClock` und `WorldTickStore`.
 
 ## Custom Doctrine Types
 
 `src/Common/Doctrine/Type/AbstractUuidType.php` — Basis. `getStringTypeDeclarationSQL([length: 36, fixed: true])` ergibt `CHAR(36)` auf MySQL und SQLite.
+
+Beispiele:
 
 | Name | Klasse | VO |
 |------|--------|----|

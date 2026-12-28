@@ -1,6 +1,6 @@
 ---
 title: "Player + Galaxy-Bootstrap"
-date: 2026-12-25
+date: 2026-12-28
 description: "Ist-Stand: Player + Galaxy-Bootstrap"
 ---
 
@@ -46,7 +46,7 @@ Default `NULL` = noch nicht gewählt (alle Multi ×1.0). Wahl via
 — `Player::setBackground()` wirft `BackgroundAlreadySetException` bei Re-Spec.
 
 Foundation-only: Multiplier-Hooks (Mining/Rep/RP/Pop/Ship/Probe/Trade) folgen
-in T-196. Onboarding-UI in T-046 (Open). Demo-CLI deckt Wahl-Flow interim ab.
+in T-196. Onboarding-UI in T-046. Demo-CLI deckt Wahl-Flow interim ab.
 
 Migration `Version20260622000005` fügt das nullable `background`-Feld.
 
@@ -171,7 +171,7 @@ haben je einen Planeten.
 
 ## Geplant
 
-- **T-036** User-Entity (separater Account-Layer; Player wird Spielfigur)
-- **T-043** User-vs-Player-Trennung
-- **T-101** Planet-Cap pro Player (max 5, erweiterbar via Forschung)
-- **T-122** Player-Background (5 Backgrounds, +5%/-2% Identity-Boni)
+- **T-036** User-Entity (Account, Player wird Spielfigur)
+- **T-043** Trennung User und Player
+- **T-196** Wirkung der Herkunft
+- **T-197** Wirkung des Bubble-Schutzes
