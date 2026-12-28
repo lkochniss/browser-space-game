@@ -94,10 +94,12 @@ Je Planetentyp ein Planet mit den meisten möglichen Schüttgut-Vorkommen (klein
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-28 08:52 · created as Draft
 - 2026-12-28 08:52 · Draft → Blocked
 - 2026-12-28 10:26 · Blocked → Ready · 357 done
+- 2026-12-28 10:26 · base af7e295
+- 2026-12-28 10:26 · Ready → In Progress · delivery started
