@@ -543,3 +543,14 @@ Ohne Gouverneur sind alle Kolonien nach 5 Tagen leer.
 ### Nicht geprüft
 
 Verbände aus vielen Kolonien und Transportern in fremden Systemen, sehr kleine und gigantische Planeten über 30 Tage.
+
+## 2026-12-28, seltene Besuche nach den Lagerregeln (Ticket 357)
+
+Gemessen: 8 Galaxien, 31 Spieltage, Besuch alle 8 oder 24 Stunden. Das Skript verteilt die Schüttgut-Anteile um und
+wirft Überzähliges ab. „Vorher“ ist Szenario F der Nacht.
+
+| Ziel | alle 8 h | alle 24 h |
+|---|---|---|
+| 2. und 3. Heimatkolonie, Hyperantrieb, System S1 (vorher 2 von 8 und 0 von 8) | 8 von 8 | 8 von 8 |
+| System S4 | 7 von 8 | 1 von 8 |
+| Hyperantrieb erforscht, Median | Tick 864 | Tick 2400 |
