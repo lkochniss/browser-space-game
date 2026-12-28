@@ -229,7 +229,7 @@ cap(Art) = Art.getBaseVolume() + Σ building.getStorageVolume(Art, $now)
 | `getStorageVolumeCapacity(StorageKind, ?now): int` | Grenze der Art in m³ |
 | `getStorageVolumeUsed(StorageKind): int` | Σ Menge × m³ der Rohstoffe dieser Art |
 | `getStorageVolumeFree(StorageKind, ?now): int` | freier Platz, mindestens 0 |
-| `maxAddableQuantity(R, qty, ?now): int` | wie viel davon in das Lager der Art von R passt |
+| `maxAddableQuantity(R, qty, ?now): int` | wie viel davon in das Lager der Art von R passt, bei Schüttgut höchstens bis zum Anteil |
 
 `PlanetStatus::$storages` liefert Belegung und Grenze je Art, `BuildingStatus::$storageKinds` die Arten eines Depots.
 

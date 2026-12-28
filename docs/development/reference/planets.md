@@ -96,7 +96,7 @@ ein Zehntel: Mine Stufe 5 fördert 0,2 Jahre. Wer mehr braucht, muss expandieren
 Startanteil ist 7 %, im Lager der Heimat 147 Stück (T-357). Für teurere
 Forschung (`ftl_warp` 150) muss der Spieler umverteilen oder das Lager vergrößern. Platz: Der ganze Weg passt mit
 HQ-Ausbauten auf den Startplaneten. Spielstände von vorher bekommen das Vorkommen beim Laden, genau einmal (die Zeile bleibt
-auch leer bestehen); mit vier Vorkommen sinkt ihre Vorgabe von 25 auf 24 %.
+auch leer bestehen).
 
 Mining-Boni und mehrere Minen verkürzen die Laufzeit. Bestehende Spielstände behalten ihre Mengen.
 Asteroidenfelder: [poi.md](poi.md#asteroidfield-t-020).
