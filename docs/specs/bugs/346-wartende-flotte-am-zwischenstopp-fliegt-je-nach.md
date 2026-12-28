@@ -73,7 +73,7 @@ None
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
@@ -81,3 +81,5 @@ None
 - 2026-12-27 19:50 · Aus 290: gleiche Ursache bei Forschung: completeOrders() laeuft vor der Baubuchung; braucht die naechste Forschung eine faellige Abriss-Erstattung, kann der Start abweichen.
 - 2026-12-27 20:14 · Draft → Ready · refined by PO
 - 2026-12-27 21:47 · Aus 044: der Lauf versucht wartende Flotten alle 5 s zwischen den Ticks; dringlicher.
+- 2026-12-28 01:53 · base d6ed548, branch wip/346
+- 2026-12-28 01:53 · Ready → In Progress · delivery started
