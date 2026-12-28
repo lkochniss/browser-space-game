@@ -74,6 +74,10 @@ Eine Version fasst eine Lieferwelle zusammen. Jedes gelieferte Ticket steht gena
 Lieferwelle bekommt die nächste Nummer (0.6, 0.7, ...): das erste Ticket, das an einem späteren Tag als dem Datum der
 neuesten Version auf Done geht. 
 
+**Vor jedem Push gilt: Es könnte der letzte sein.** Changelog, Seite der Version und die Nummer auf der Wiki-Startseite
+passen dann zum gepushten Stand. Nichts davon wird auf das Ende eines Laufs oder auf morgen verschoben. Je Tag gibt es
+höchstens eine Version.
+
 **Teil jeder Lieferung, auch bei `/deliver` und `/ticket`:**
 
 - Geschrieben wird beim Abnehmen, im selben Commit wie der Wechsel auf Done, auch wenn ein Ticket erst nach einem
@@ -83,7 +87,7 @@ neuesten Version auf Done geht.
 - Die Übersicht ändert sich nur, wenn ein Spieler die Neuerung selbst nennen würde. Kleine Fehlerbehebungen bleiben auf der
   Unterseite.
 - Bei einer neuen Version auch die Nummer auf der Wiki-Startseite ändern.
-- Am Ende eines Lieferlaufs prüfen, dass jedes dabei auf Done gegangene Ticket genau einmal vorkommt, und die Version im
+- Zusätzlich am Ende eines Lieferlaufs prüfen, dass jedes dabei auf Done gegangene Ticket genau einmal vorkommt, und die Version im
   Abschlussbericht nennen.
 
 ### Spielläufe festhalten
