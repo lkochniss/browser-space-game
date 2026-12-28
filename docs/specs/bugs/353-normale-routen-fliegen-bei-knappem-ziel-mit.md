@@ -84,9 +84,11 @@ Quelle mit wenig Ware, knappes Ziel, drei Frachtergrößen.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-28 01:26 · created as Draft
 - 2026-12-28 09:18 · Draft → Ready · Startregel mit User 2026-12-28
+- 2026-12-28 10:44 · base cc15a32
+- 2026-12-28 10:44 · Ready → In Progress · delivery started
