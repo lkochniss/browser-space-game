@@ -69,7 +69,7 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -81,3 +81,4 @@ None
 - 2026-12-28 03:18 · Draft → Ready · small clear bug
 - 2026-12-28 03:18 · base 53b97fa, branch wip/355, zusammen
 - 2026-12-28 03:18 · Ready → In Progress
+- 2026-12-28 03:40 · In Progress → In QA
