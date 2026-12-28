@@ -11,57 +11,89 @@ description: "Die Kolonie muss den Rueckflug betanken; ohne Sauerstoff oder bei 
 - **Type**: Bug
 - **Epic**: None
 - **Domain**: Trade
-- **Blocked By**: None
-- **Dev Model**: sonnet
+- **Blocked By**: 353
+- **Dev Model**: opus
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Eine Route nimmt den Rückflug schon an der Quelle mit, und ein Schiff, das doch liegen bleibt, kehrt nach einem Tag von selbst heim.
+So bleibt kein Schiff für immer stehen. Referenz: [trade.md](../../development/reference/trade.md), [ships.md](../../development/reference/ships.md#tank-und-reichweite-t-287).
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+1. Route mit einem Transporter auf eine Kolonie zwei Schritte entfernt, die keinen Sauerstoff hat oder hungert.
+2. Nach der Lieferung bleibt das Schiff am Ziel.
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Erwartet: Das Schiff kommt zurück. Ist: Es wartet für immer, auch 11 von 17 Gouverneursrouten.
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+Ab zwei Schritten reicht der Tank nicht für hin und zurück, am Ziel muss die Kolonie den Rückflug stellen.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Rückflug an der Quelle (2026-12-28, User)
+
+Die Route lädt die Vorräte für den Rückflug an der Quelle. Was nicht in den Tank passt, belegt Laderaum. Dem Ziel wird nichts genommen. Verworfen: Vorräte vom Ziel.
+
+### Notheimflug (2026-12-28, User)
+
+Ein Schiff, das wegen fehlender Vorräte 96 Ticks festsitzt, fliegt ohne Fracht zum Heimatort der Route (sonst zur nächsten eigenen Kolonie) mit halber Geschwindigkeit und ohne Verbrauch. Gilt auch für Flüge von Hand. Fracht an Bord verfällt. Verworfen: Schiff bleibt verloren.
+
+### Auslegung (2026-12-28, PO)
+
+Ein leerer Flug in halber Geschwindigkeit darf nie lohnender sein als ein versorgter: Frachtverlust und doppelte Zeit genügen. Passagiere bleiben an Bord und fliegen mit. Ohne eigene Kolonie wartet das Schiff.
+
+### Dev-Modell (2026-12-28, PO)
+
+opus: Flugplanung, Tank, Laderaum und Routenzustände greifen ineinander.
+
+### Dev-Hinweise
+
+- `FlightPlanner`, `FlightRouter`, `FlightRoute::withoutWayBack()` (Heimflug-Regel entfällt für Routen), `RouteLoad` mit der Startregel aus 353.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
 
-- [ ] 
+- [ ] Eine Route lädt an der Quelle die Vorräte für Hin- und Rückflug; am Ziel wird nichts entnommen.
+- [ ] Reicht der Tank nicht, sinkt die Ladung um den Platz der Rückflugvorräte. Bleibt kein Platz für Fracht, meldet die Route `OUT_OF_RANGE`.
+- [ ] Ein Schiff, das 96 Ticks wegen fehlender Vorräte wartet, fliegt leer heim, mit halber Geschwindigkeit, ohne Verbrauch, auch ohne Spieler.
+- [ ] Alte Spielstände: festsitzende Schiffe kommen nach derselben Regel heim.
+- [ ] Langlauf mit Zielen in 1 bis 4 Schritten, auch hungernd und ohne Sauerstoff: Am Ende sitzt kein Schiff fest.
+- [ ] Referenz und Wiki beschreiben beide Regeln.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Größere Tanks | Balance, später |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| Flug- und Routentests | Rückflugvorrat, Notheimflug |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Ziele in 1 bis 4 Schritten, eines ohne Sauerstoff, eines hungernd.
+
+## Status
+
+`Blocked`
 
 ## Progress Log
 
 - 2026-12-28 03:44 · created as Draft
+- 2026-12-28 09:20 · Draft → Ready · mit User 2026-12-28
+- 2026-12-28 09:20 · Ready → Blocked

@@ -1,0 +1,26 @@
+# Spieler-Wiki als Website: nur docs/wiki, veröffentlicht über GitHub Pages (.github/workflows/wiki.yml).
+site_name: Browser Space Game – Wiki
+site_url: https://lkochniss.github.io/browser-space-game/
+repo_url: https://github.com/lkochniss/browser-space-game
+edit_uri: ""
+docs_dir: docs/wiki
+site_dir: site
+theme:
+  name: material
+  language: de
+  features:
+    - navigation.instant
+    - navigation.top
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle: {icon: material/weather-night, name: Dunkel}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle: {icon: material/weather-sunny, name: Hell}
+hooks:
+  - docs/wiki-build/wikilinks.py
+plugins:
+  - search:
+      lang: de

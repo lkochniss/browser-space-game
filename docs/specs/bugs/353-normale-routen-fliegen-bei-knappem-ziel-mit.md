@@ -1,10 +1,10 @@
 ---
-title: "Normale Routen fliegen bei knappem Ziel mit Kleinstladungen"
+title: "Eine Startregel für alle Routen"
 date: 2026-12-28
-description: "T-341-Routen (auch Ueberschussrouten des Gouverneurs) starten bei knappem Versorger mit jeder Ladung; bei Sauerstoff verbrennt der Tank den Ueberschuss."
+description: "Eine Route fliegt ab 10 % Ladung, spätestens einmal am Tag mit dem, was da ist."
 ---
 
-# 353 — Normale Routen fliegen bei knappem Ziel mit Kleinstladungen
+# 353 — Eine Startregel für alle Routen
 
 ## Type, Epic, Domain
 
@@ -12,56 +12,81 @@ description: "T-341-Routen (auch Ueberschussrouten des Gouverneurs) starten bei 
 - **Epic**: None
 - **Domain**: Trade
 - **Blocked By**: None
-- **Dev Model**: sonnet
+- **Dev Model**: opus
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Alle Handelsrouten folgen einer einzigen Startregel: abfliegen, sobald 10 % des Laderaums gefüllt werden können, spätestens aber einmal am Tag mit dem, was da ist. Das ersetzt die Kleinstflüge bei knappem Ziel und ist die Grundlage für 349.
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+1. Versorgungsroute zu einem Ziel mit knappem Sauerstoff.
+2. Die Route startet mit jeder Ladung, bis 48 Flüge je Tag.
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Erwartet: wenige, sinnvolle Flüge. Ist: Kleinstflüge, die den Überschuss als Treibstoff verbrennen.
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+Die Dringlichkeitsregel (`RouteLoad::isUrgent`) umgeht jede Mindestladung.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Eine Regel (2026-12-28, User)
+
+Ab 10 % Laderaum, spätestens einmal am Tag mit allem, was da ist. Gelegentliche fast leere Flüge sind in Ordnung: Der Spieler bekommt das durch passende Gebäude selbst in den Griff. Verworfen: Sonderregeln je Fall.
+
+### Auslegung (2026-12-28, PO)
+
+Gilt für jede Route, auch die des Gouverneurs. Gefüllt wird, was Quelle und Ziel zulassen. "Einmal am Tag": 96 Ticks seit dem letzten Abflug und mindestens 1 Einheit ladbar. Spielerpause geht vor.
+
+### Dev-Modell (2026-12-28, PO)
+
+opus: Startregeln haben in 349 dreimal zu Verklemmungen geführt.
+
+### Dev-Hinweise
+
+- `RouteLoad`, Startgrenzen in den Routen- und Gouverneursdiensten. Ladevolumen ist bruchzahlig (Nahrung 1,2; Kohle 1,8): in Volumen mit Abrundung rechnen, "voller Laderaum" nie verlangen.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
 
-- [ ] 
+- [ ] Eine Route fliegt ab, sobald die ladbare Menge 10 % des Laderaums erreicht.
+- [ ] Darunter fliegt sie höchstens einmal je 96 Ticks, dann mit allem Ladbaren; bei 0 gar nicht.
+- [ ] Das gilt auch bei knappem Ziel und für Gouverneursrouten.
+- [ ] Matrix Ware (auch Sauerstoff, Nahrung, Kohle, Barren) mal Frachtergröße mal Entfernung 1 bis 3 über 8 Spieltage: keine Route steht trotz ladbarer Ware länger als einen Tag.
+- [ ] Referenz und Wiki beschreiben die Regel.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Stranden am Ziel | 358 |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| Routentests | Startregel und Matrix |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Quelle mit wenig Ware, knappes Ziel, drei Frachtergrößen.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-28 01:26 · created as Draft
+- 2026-12-28 09:18 · Draft → Ready · Startregel mit User 2026-12-28
