@@ -73,7 +73,7 @@ Kolonie mit Bedarf knapp am Wohnraum.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -87,3 +87,4 @@ Kolonie mit Bedarf knapp am Wohnraum.
 - 2026-12-28 01:34 · base cda08f7, branch wip/354, zusammen mit 354
 - 2026-12-28 01:34 · Ready → In Progress · delivery started
 - 2026-12-28 01:48 · PO: ausgehungerte Kolonie (Stellen > Einwohner) darf Strom und Versorger ohne freie Einwohner bauen; ausgestorbener Planet vergisst Stellen; keine Reparatur alter Staende.
+- 2026-12-28 01:48 · In Progress → In QA

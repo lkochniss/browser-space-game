@@ -72,7 +72,7 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -84,3 +84,4 @@ None
 - 2026-12-28 01:34 · Draft → Ready · clear bug from 348 QA
 - 2026-12-28 01:34 · base cda08f7, branch wip/354, zusammen mit 345
 - 2026-12-28 01:34 · Ready → In Progress
+- 2026-12-28 01:48 · In Progress → In QA
