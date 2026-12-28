@@ -94,7 +94,18 @@ Bedingungen, Messwerten und dem nicht Geprüften. Dazu kommt eine Zeile mit Kern
 [playthroughs.md](playthroughs.md) unter der Version. Version ist die, zu der der gemessene Stand gehört.
 
 In „Leistung je Version“ kommen nur Zahlen aus demselben Skript unter gleichen Bedingungen. Zu jeder neuen Version läuft
-`tests/Playthrough/run.php` einmal und bekommt dort eine Zeile.
+`tests/Playthrough/run.php` einmal und bekommt dort eine Zeile. Frühere Versionen werden nicht nachgemessen.
+
+### Abschluss eines Lieferlaufs
+
+Gehört in diesem Repo zu jedem `/deliver`, vor dem Abschlussbericht, sobald mindestens ein Ticket Done wurde:
+
+1. Changelog prüfen: jedes gelieferte Ticket steht genau einmal auf der Seite seiner Version.
+2. `tests/Playthrough/run.php` auf dem gelieferten Stand laufen lassen.
+3. Ergebnis als Spiellauf-Seite mit Version ablegen und im Index samt „Leistung je Version“ eintragen. Wurde dieselbe
+   Version schon gemessen, kommt eine weitere Zeile mit neuem Stand dazu.
+4. Im Abschlussbericht die Version und die Veränderung zur vorigen Messung nennen. Wird das Spiel langsamer oder
+   erreicht ein Szenario sein Ziel nicht mehr, ist das ein Befund und bekommt ein Ticket.
 
 ## Setup
 

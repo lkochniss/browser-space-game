@@ -6,6 +6,7 @@
 - Jede Mechanik-Änderung pflegt `docs/development/reference/` und `docs/wiki/`.
 - Jedes Ticket, das Done wird, kommt in den Changelog (`docs/wiki/Changelog.md`, Handbuch „Versionen und Changelog“).
 - Jeder Spiellauf: eigene Seite mit Version plus Zeile im Index (Handbuch „Spielläufe festhalten“).
+- `/deliver` endet hier mit Changelog-Prüfung und Messlauf (Handbuch „Abschluss eines Lieferlaufs“).
 - Neue Mechaniken auf Sackgassen und Schlupflöcher testen (Handbuch).
 - Repo ist öffentlich: keine Secrets, keine privaten Daten.
 - Nie `Co-Authored-By` in Commits.
