@@ -6,8 +6,17 @@ description: "Setup, Befehle, Projektregeln, Projektkarte"
 
 # Handbuch
 
-Browser-Weltraumspiel (Aufbau, Forschung, Flotten). PHP 8.2+ und Symfony 7.3. Spiellogik und eine
-Konsolen-Demo gibt es, das Web-Frontend besteht aus der Statusseite mit Bauen, Ausbauen, Abbrechen und Vorspulen der Zeit, der Forschungsseite (Starten, Vormerken) und der Seite Schiffe (Schiffe bauen, Flotten bilden, fliegen, abbrechen und auflösen) sowie der Galaxie-Seite (entdeckte Systeme ansehen, Planeten kolonisieren, Kolonieflüge abbrechen) und der Seite Handel (Handelsrouten anlegen, pausieren, fortsetzen, beenden) und der Seite Kader (Gouverneure ausbilden).
+Browser-Weltraumspiel (Aufbau, Forschung, Flotten). PHP 8.2+ und Symfony 7.3. Spiellogik, Konsolen-Demo und
+Web-Demo gibt es. Die Web-Demo hat diese Seiten:
+
+| Route | Inhalt |
+|-------|--------|
+| `/` | Planeten: Status, bauen, ausbauen, abbrechen, abreißen, Lager, Zeit vorspulen |
+| `/research` | Forschen und vormerken |
+| `/fleets` | Schiffe bauen, Flotten, Flüge, Fracht |
+| `/galaxy` | Entdeckte Systeme, kolonisieren |
+| `/trade` | Handelsrouten |
+| `/crew` | Gouverneure |
 
 ## Projektregeln
 
@@ -95,6 +104,7 @@ run() { docker compose run --rm --no-deps -u "$(id -u):$(id -g)" "$@"; }
 | Hintergrundlauf allein, alle 5 s | `run php bin/console app:world:advance --env=demo --loop=5` |
 | Lager-Volumen je Rohstoff | `run php bin/console app:debug:resource-volume` |
 | Container-Prüfung | `run php bin/console lint:container` |
+| Spiel-Wiki lokal bauen (Ergebnis in `site/`, braucht Netz) | `docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/src -w /src python:3.12-slim sh -c "pip install -q --user -r docs/wiki-build/requirements.txt && python -m mkdocs build"` |
 
 - `-e APP_ENV=test` ist nötig, weil Compose `APP_ENV=dev` setzt. Ohne schlagen viele Tests fehl.
 - `tests/Playthrough/` spielt ganze Spiele per Skript (Speicher-Datenbank, echter Start, nur Spielaktionen) und gehört nicht zur
@@ -102,7 +112,7 @@ run() { docker compose run --rm --no-deps -u "$(id -u):$(id -g)" "$@"; }
   (Ereignisse, Bestände, Ablehnungen) landet in `var/playthrough/`, Auswertungen stehen in [playthroughs.md](playthroughs.md).
 - `--env=demo` ist nötig, sonst ruft sich die Demo endlos selbst auf.
 - Lint- oder Static-Analysis-Werkzeuge sind nicht eingerichtet, eine CI auch nicht. Maßgeblich ist die
-  volle Testsuite (rund 2545 Tests, mit paratest ca. 3 min). Die Zahl der Assertions schwankt, weil Tests
+  volle Testsuite (rund 2570 Tests, mit paratest ca. 3 bis 5 min). Die Zahl der Assertions schwankt, weil Tests
   zufällige Galaxien erzeugen.
 - Versionen: `composer.json` / `composer.lock`, Testkonfiguration `phpunit.dist.xml`. Tests nutzen
   SQLite im Speicher (`.env.test`).
@@ -144,6 +154,13 @@ zurzeit nicht durch (siehe [Bug-Tickets](../specs/bugs/index.md)).
 
 Secrets gehören nicht ins Repo (es ist öffentlich): lokale Werte in `.env.local` (gitignored).
 
+## Spiel-Wiki veröffentlichen
+
+Ein Push nach `main`, der `docs/wiki/`, `docs/wiki-build/` oder `mkdocs.yml` ändert, baut und veröffentlicht das Wiki
+über `.github/workflows/wiki.yml` (MkDocs Material, GitHub Pages). `docs/wiki-build/wikilinks.py` übersetzt die
+Obsidian-Links `[[Seite]]` und `[[Seite|Text]]`. Eine fehlende Zielseite erscheint als normaler Text mit einer Warnung im
+Build. In Tabellen wird der senkrechte Strich als `[[Seite\|Text]]` geschrieben.
+
 ## Projektkarte
 
 | Pfad | Inhalt |
@@ -162,6 +179,7 @@ Secrets gehören nicht ins Repo (es ist öffentlich): lokale Werte in `.env.loca
 | `migrations/` | Doctrine-Migrationen |
 | `docs/development/` | technische Doku |
 | `docs/wiki/` | Spiel-Wiki (Obsidian-Vault) |
+| `docs/wiki-build/`, `mkdocs.yml` | Wiki als Website |
 | `docs/specs/` | Tickets |
 
 Neue Spielaktion: Command und `...CommandHandler` in `Command/`, Logik in `Service/`, Aufruf über den

@@ -10,4 +10,7 @@ description: "Technische Dokumentation"
 - [Referenz](reference/index.md)
 - [ADR](adr/index.md)
 - [Frontend-Guideline](frontend-guideline.md)
-- [Architektur-Review 2026-12-24](architecture-review-2026-12-24.md)
+- [Spielläufe](playthroughs.md): simulierte Partien und Befunde
+- [Berichte](reports/2026-12-28-nachtlauf.md): Nachtläufe
+- [Learnings](learnings.md) und [Modell-Reviews](model-reviews.md): Erfahrungen aus der Lieferung
+- [Architektur-Review 2026-12-24](architecture-review-2026-12-24.md) (historisch)
