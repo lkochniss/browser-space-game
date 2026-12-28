@@ -119,9 +119,11 @@ Heimat mit sechs Vorkommen nahe vollem Lager; Kolonie ohne Eisenvorkommen; Plane
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-28 03:44 · created as Draft
 - 2026-12-28 08:49 · Draft → Ready · Entscheidungen mit User 2026-12-28: Schuettgut-Anteile immer 100 %
+- 2026-12-28 08:49 · base f401f43
+- 2026-12-28 08:49 · Ready → In Progress · delivery started
