@@ -18,7 +18,7 @@ description: "Besuch alle 8 oder 24 Stunden: 16 von 16 Testspielen haengen nach 
 
 Die Anteile der Rohstoffe im Schüttgutlager ergeben künftig immer genau 100 % und gelten als fester Platz je Rohstoff. So kann kein Erz ein anderes verdrängen.
 Wer Platz für einen anderen Rohstoff braucht, verteilt die Anteile neu und wirft Bestand ab, der dann verloren ist.
-Referenz: [buildings.md](../../development/reference/buildings.md#grenze-je-rohstoff), [Nachtlauf F1](../../development/reports/2026-12-28-szenarien-wirtschaft.md).
+Referenz: [buildings.md](../../development/reference/buildings.md#grenze-je-rohstoff), [Nachtlauf F1](../../development/playthroughs/2026-12-28-1-wirtschaft.md).
 
 ## Repro Steps
 

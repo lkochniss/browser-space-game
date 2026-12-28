@@ -115,7 +115,7 @@ Gezeigt werden höchstens 3 Hinweise zum Bauen und einer zum Überschuss.
 
 ## Grenzen
 
-- Ohne Eisenerz und ohne Lieferung schrumpft eine Kolonie auf das, was die Versorger aus der Mitgift tragen, und bleibt dort ([Zahlen](../playthroughs.md#2026-12-27-30-tage-nur-mit-gouverneuren-ticket-348)).
+- Ohne Eisenerz und ohne Lieferung schrumpft eine Kolonie auf das, was die Versorger aus der Mitgift tragen, und bleibt dort ([Zahlen](../playthroughs/2026-12-27-4-gouverneure.md)).
 
 ## Files
 

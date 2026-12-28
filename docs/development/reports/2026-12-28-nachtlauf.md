@@ -35,7 +35,7 @@ Der Gouverneur soll „X je Tag an Planet Y“ liefern. Liegt auf dem Zweig `wip
 
 ## Wirtschaftsläufe
 
-Ausführlich mit allen Tabellen: [Szenarien Wirtschaft](2026-12-28-szenarien-wirtschaft.md). Läufe A bis C (8 Galaxien) unverändert: A 68/118, B 73/118, C 68/143 Ticks bis zum 3./4. System.
+Ausführlich mit allen Tabellen: [Szenarien Wirtschaft](../playthroughs/2026-12-28-1-wirtschaft.md). Läufe A bis C (8 Galaxien) unverändert: A 68/118, B 73/118, C 68/143 Ticks bis zum 3./4. System.
 
 | Schwere | Befund | Ticket |
 |---|---|---|
@@ -49,7 +49,7 @@ Ausführlich mit allen Tabellen: [Szenarien Wirtschaft](2026-12-28-szenarien-wir
 
 ## Spieler- und Schlupfloch-Läufe
 
-Ausführlich: [Szenarien Spieler](2026-12-28-szenarien-spieler.md). Kein Absturz, keine Verdopplung von Rohstoffen oder Menschen (14 Zufallspartien, gezielte Schleifen).
+Ausführlich: [Szenarien Spieler](../playthroughs/2026-12-28-2-spieler.md). Kein Absturz, keine Verdopplung von Rohstoffen oder Menschen (14 Zufallspartien, gezielte Schleifen).
 
 | Schwere | Befund | Ticket |
 |---|---|---|

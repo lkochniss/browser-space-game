@@ -86,6 +86,16 @@ neuesten Version auf Done geht.
 - Am Ende eines Lieferlaufs prüfen, dass jedes dabei auf Done gegangene Ticket genau einmal vorkommt, und die Version im
   Abschlussbericht nennen.
 
+### Spielläufe festhalten
+
+Jeder Spiellauf mit Ergebnis bekommt eine eigene Seite in `docs/development/playthroughs/`
+(`JJJJ-MM-TT-kurzname.md`) mit `version` im Frontmatter, Link auf die Versionsseite im Wiki, Stand (Commit), Skript,
+Bedingungen, Messwerten und dem nicht Geprüften. Dazu kommt eine Zeile mit Kernzahl im Index
+[playthroughs.md](playthroughs.md) unter der Version. Version ist die, zu der der gemessene Stand gehört.
+
+In „Leistung je Version“ kommen nur Zahlen aus demselben Skript unter gleichen Bedingungen. Zu jeder neuen Version läuft
+`tests/Playthrough/run.php` einmal und bekommt dort eine Zeile.
+
 ## Setup
 
 Alles läuft in Docker, PHP muss nicht lokal installiert sein. Das Image kommt aus

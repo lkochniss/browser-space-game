@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Playthrough;
 
-/** The results of several games as Markdown tables, ready for docs/development/playthroughs.md. */
+/** The results of several games as Markdown tables, ready for a page in docs/development/playthroughs/. */
 final readonly class Report
 {
     private const HOPS = ['S3', 'S4'];
