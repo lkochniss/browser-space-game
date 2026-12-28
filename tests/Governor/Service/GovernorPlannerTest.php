@@ -194,6 +194,23 @@ final class GovernorPlannerTest extends IntegrationTestCase
         self::assertNotSame(GovernorNeed::STORAGE, $this->plan($colony)->need);
     }
 
+    /** @return iterable<string, array{int, bool}> Anteil Eisenerz, Depot */
+    public static function sharesOfAFullStore(): iterable
+    {
+        yield '0 % ist Absicht' => [0, false];
+        yield 'verteilt, aber fast voll' => [5, true];
+    }
+
+    /** T-357 */
+    #[DataProvider('sharesOfAFullStore')]
+    public function test_a_full_split_store_gets_a_depot_unless_the_share_is_0(int $percent, bool $depot): void
+    {
+        $colony = $this->mining(ironStock: 9999);
+        BulkShares::set($colony, [ResourceType::IRON_ORE->value => $percent]);
+
+        self::assertSame($depot, $this->plan($colony)->need === GovernorNeed::STORAGE);
+    }
+
     public function test_he_stops_at_three_depot_levels(): void
     {
         $colony = $this->mining(ironStock: 9999);

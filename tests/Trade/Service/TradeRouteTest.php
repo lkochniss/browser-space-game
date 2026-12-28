@@ -671,6 +671,30 @@ final class TradeRouteTest extends IntegrationTestCase
     }
 
     /** Laden, hinfliegen, als angekommen vormerken. Das Entladen macht der nächste Tick. */
+    /** T-357: Bei 0 % lädt die Route nichts, nach dem Neuaufteilen kommt die Ware an. */
+    public function test_a_route_waits_for_a_share_at_the_target(): void
+    {
+        [$player, $source, $target, $ship] = $this->seedTwoPlanetSetup();
+        BulkShares::set($target, [ResourceType::COAL->value => 100]);
+        $this->em->flush();
+        $this->bus->dispatch(new CreateFixedRouteCommand(
+            $player->getId(), $ship->getId(), $source->getId(), $target->getId(), [new RouteGood(ResourceType::IRON_ORE, 50, 0)],
+        ));
+
+        $this->flyLeg();
+
+        self::assertSame(1000, $source->getResourceAmount(ResourceType::IRON_ORE));
+        self::assertSame(0, $ship->getCargo()->getTotalUnits());
+        self::assertSame(0, $target->getResourceAmount(ResourceType::IRON_ORE));
+
+        BulkShares::set($target, [ResourceType::IRON_ORE->value => 50]);
+        $this->em->flush();
+        $this->flyLeg();
+        $this->flyLeg();
+
+        self::assertSame(50, $target->getResourceAmount(ResourceType::IRON_ORE));
+    }
+
     private function flyLeg(): void
     {
         $this->processor->runTick();

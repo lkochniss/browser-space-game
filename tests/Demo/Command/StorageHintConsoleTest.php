@@ -190,6 +190,18 @@ final class StorageHintConsoleTest extends IntegrationTestCase
         self::assertStringNotContainsString('Lagerplatz fehlt', $output);
     }
 
+    /** T-357 */
+    public function test_discarding_without_confirmation_keeps_the_stock(): void
+    {
+        $before = $this->planet->getResourceAmount(ResourceType::IRON_ORE);
+
+        $output = $this->play(['Bestand abwerfen', 'Eisenerz', '5', 'no', 'Beenden']);
+
+        self::assertStringContainsString('5 Eisenerz unwiderruflich abwerfen?', $output);
+        self::assertStringContainsString('Nichts abgeworfen.', $output);
+        self::assertSame($before, $this->planet->getResourceAmount(ResourceType::IRON_ORE));
+    }
+
     private function addReady(BuildingType $type): void
     {
         $building = Building::createNewBuilding($type);

@@ -305,6 +305,18 @@ final class DemolishActionTest extends WebTestCase
         self::assertSame($amount - 100, $this->home()->getResourceAmount(ResourceType::IRON_ORE));
     }
 
+    /** T-357: Ein Feld je Schüttgut-Stoff, dazu die Summe. */
+    public function test_the_split_form_has_every_bulk_resource_and_the_sum(): void
+    {
+        $form = $this->load()->filter('[data-shares] form');
+
+        self::assertSame(
+            array_map(static fn (ResourceType $type): string => sprintf('shares[%s]', $type->value), StorageKind::BULK->getResources()),
+            $form->filter('input[type="number"]')->extract(['name']),
+        );
+        self::assertSame('100', $form->filter('[data-share-sum]')->text());
+    }
+
     /** T-357 */
     public function test_a_wrong_sum_is_refused_and_changes_nothing(): void
     {
