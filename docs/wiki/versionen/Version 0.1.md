@@ -24,6 +24,15 @@ Der Stand der damaligen Version; vieles davon wurde später geändert.
 - Konsolen-Demo mit Zurücksetzen (082, 168, 169)
 - Handelsrouten zwischen eigenen Planeten (110)
 - Lager nach Volumen, auch für Schiffsfracht (061, 177, 178, 180)
+- Fracht und Passagiere zwischen Schiffen und Raumstationen (015b, 015c)
+- Wurmlöcher und Nebel beeinflussen Flüge (017b)
+- Forschen mit mehreren Laboren, wahlweise gegen höhere Kosten (025b, 025c)
+- Antriebsarten je Schiff (026c)
+- Konstruktionszentrum für schnelleres Bauen (064b)
+- Abbruch in der Bauschlange mit Rückerstattung, mehr Bauplätze in der Schlange durch Hauptquartier und Forschung (094b, 094c, 094d)
+- Wasseraufbereiter, Agrarkuppel und Atmosphärenprozessor (097a)
+- Akademie, Offiziersquartiere und Captains mit Fähigkeiten (104a, 104b)
+- Konsolen-Demo: Übersicht und Kostenvorschau, Startguthaben, Demo-Ziele (082b, 082c, 082e)
 
 ## Geändert
 
@@ -34,4 +43,5 @@ Der Stand der damaligen Version; vieles davon wurde später geändert.
 
 ## Unter der Haube
 
+- Feste Testgalaxie und ein Protokoll der Demo-Aktionen für die Auswertung (049a, 082d, 082f)
 - Aufräumen, Datenbank, Tests und Werkzeuge (028, 029, 030, 031, 032, 033, 058, 059, 060, 167, 181)
