@@ -74,6 +74,11 @@ SQLite mit `PRAGMA foreign_keys=ON`.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-28 · dev · pitfall · SQLite in Tests prueft keine Fremdschluessel: tests/Integration/EnforcesForeignKeys nutzen, wenn Entitaeten geloescht werden.
+- 2026-12-28 · dev · fit · right: ein Aufruf plus Tests
+
 ## Progress Log
 
 - 2026-12-27 19:38 · created as Draft

@@ -41,6 +41,9 @@ use App\Tests\Trade\BindsRoutes;
 use App\Tick\Service\TimeAdvanceService;
 use App\Trade\Exception\ShipAlreadyBoundException;
 use App\Trade\ValueObject\RouteGood;
+use App\Tests\Integration\EnforcesForeignKeys;
+use App\Trade\Command\CancelRouteCommand;
+use App\Trade\Model\TradeRoute;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -50,6 +53,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 final class ColonyFlightTest extends IntegrationTestCase
 {
     use BindsRoutes;
+    use EnforcesForeignKeys;
 
     private const LOAD = ['water' => 1920, 'food' => 1920, 'iron_ore' => 300, 'coal' => 25];
 
@@ -462,6 +466,24 @@ final class ColonyFlightTest extends IntegrationTestCase
         $ship->setPlanet($this->home);
         $this->bindRoute($ship, $this->home, $this->planet(0, $this->player), new RouteGood(ResourceType::COAL, 1, 0));
         $this->assertRejected(ShipAlreadyBoundException::class, $ship, $target);
+    }
+
+    /** T-347 */
+    public function test_a_ship_with_an_ended_route_can_found_a_colony(): void
+    {
+        $target = $this->planet(0);
+        $ship = $this->colonyShip($this->home);
+        $route = $this->bindRoute($ship, $this->home, $this->planet(0, $this->player), new RouteGood(ResourceType::COAL, 1, 0));
+        $this->bus->dispatch(new CancelRouteCommand($route->getId()));
+        [$shipId, $routeId] = [$ship->getId(), $route->getId()];
+        $this->enforceForeignKeys();
+
+        $this->arrive($this->colonize($ship, $target));
+
+        $this->em->clear();
+        self::assertNotNull($this->em->find(Planet::class, $target->getId())->getPlayer());
+        self::assertNull($this->em->find(Ship::class, $shipId));
+        self::assertNull($this->em->find(TradeRoute::class, $routeId));
     }
 
     public function test_the_preview_names_time_and_reason_without_changing_anything(): void

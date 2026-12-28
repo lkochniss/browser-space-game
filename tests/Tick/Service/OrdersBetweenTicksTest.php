@@ -112,6 +112,27 @@ final class OrdersBetweenTicksTest extends IntegrationTestCase
         $this->assertDeparture($fleet, (self::TICK_BEFORE_STOP + 1) * self::TICK);
     }
 
+    /** T-347: Der Tick versucht die wartenden Flotten aller Spieler, nicht nur die des ersten. */
+    public function test_a_waiting_fleet_of_a_second_player_leaves_at_the_tick_too(): void
+    {
+        [$first, $firstStop] = $this->fleetToStop(oxygen: 0);
+        $this->player = new Player(PlayerId::generate());
+        $this->em->persist($this->player);
+        $this->home = $this->planet(0);
+        [$second, $secondStop] = $this->fleetToStop(oxygen: 0);
+        $this->advanceTo(self::LEG);
+        foreach ([$firstStop, $secondStop] as $stop) {
+            $this->em->find(Planet::class, $stop->getId())->ensureResource(ResourceType::OXYGEN)->setAmount(500);
+        }
+        $this->em->flush();
+
+        $this->advanceTo(self::LEG + 800);
+
+        $departure = (self::TICK_BEFORE_STOP + 1) * self::TICK;
+        $this->assertDeparture($first, $departure);
+        $this->assertDeparture($second, $departure);
+    }
+
     /** @return iterable<string, array{int, int}> */
     public static function lossesAtTheStop(): iterable
     {

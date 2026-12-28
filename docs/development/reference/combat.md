@@ -42,7 +42,8 @@ Synchroner Resolver. Loop bis max 10 Rounds oder eine Seite leer:
    - Pro alive Ship: `damage_per_ship = floor(remaining / N_alive)`
 4. Damage gegen Attacker: gleich, aber ohne Shield-Buffer (asymmetrisch
    zugunsten Defender)
-5. Kill-Marker: `Ship.battleCurrentHp <= 0` → `em->remove($ship)`
+5. Kill-Marker: `Ship.battleCurrentHp <= 0` → `em->remove($ship)`. Vorher löscht `TradeRouteRepository::removeOf()` alle Routen des Schiffs,
+   auch aktive (T-347, siehe [Handel](trade.md#fleet-binding))
 6. Captain-Permadeath-Roll pro Killed Ship
 7. Increment Round + Win-Check
 

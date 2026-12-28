@@ -34,10 +34,22 @@ use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Common\Interface\CommandBusInterface;
+use App\Resource\ValueObject\ResourceType;
+use App\Tests\Integration\EnforcesForeignKeys;
+use App\Tests\Trade\BindsRoutes;
+use App\Tick\Service\WorldTickService;
+use App\Tick\Service\WorldTickStore;
+use App\Trade\Model\TradeRoute;
+use App\Trade\Repository\TradeRouteRepository;
+use App\Trade\ValueObject\RouteGood;
 use DateTimeImmutable;
 
 final class BattleResolverTest extends IntegrationTestCase
 {
+    use BindsRoutes;
+    use EnforcesForeignKeys;
+
     private BattleResolver $resolver;
 
     protected function setUp(): void
@@ -153,6 +165,7 @@ final class BattleResolverTest extends IntegrationTestCase
             self::getContainer()->get(ShipBlueprintRegistry::class),
             self::getContainer()->get(CrewRepository::class),
             self::getContainer()->get(AdjustableClock::class),
+            self::getContainer()->get(TradeRouteRepository::class),
             new class extends BattleRandomizer {
                 public function roll(): int
                 {
@@ -187,6 +200,7 @@ final class BattleResolverTest extends IntegrationTestCase
             self::getContainer()->get(ShipBlueprintRegistry::class),
             self::getContainer()->get(CrewRepository::class),
             self::getContainer()->get(AdjustableClock::class),
+            self::getContainer()->get(TradeRouteRepository::class),
             new class extends BattleRandomizer {
                 public function roll(): int
                 {
@@ -211,6 +225,41 @@ final class BattleResolverTest extends IntegrationTestCase
 
         $this->em->refresh($captain);
         self::assertSame(\App\Crew\ValueObject\CrewStatus::IDLE, $captain->getStatus());
+    }
+
+    /** T-347: Mit geprüften Fremdschlüsseln darf keine Route auf das zerstörte Schiff zeigen. */
+    public function test_a_destroyed_ship_takes_its_active_route_with_it(): void
+    {
+        $clock = self::getContainer()->get(AdjustableClock::class);
+        $clock->reset(new DateTimeImmutable('2030-01-01 12:00:00'));
+        self::getContainer()->get(WorldTickStore::class)->start($clock->now());
+
+        $player = $this->newPlayer();
+        $source = $this->planetForPlayer($player);
+        $target = $this->planetForPlayer($player);
+        $attacker = $this->seedFleetWithShips(1, ShipClass::BATTLESHIP_MK1);
+        $system = new SolarSystem(SolarSystemId::generate(), 'Sol-Test');
+        foreach ([$source, $target, $attacker->getOriginPlanet()] as $planet) {
+            $system->addPlanet($planet);
+            $this->em->persist($planet);
+        }
+        $this->em->persist($system);
+        $ship = $this->makeShip(ShipClass::FRIGATE_MK1, $source);
+        $route = $this->bindRoute($ship, $source, $target, new RouteGood(ResourceType::COAL, 10, 0));
+        [$shipId, $routeId] = [$ship->getId(), $route->getId()];
+        $this->enforceForeignKeys();
+
+        $battle = self::getContainer()->get(CommandBusInterface::class)
+            ->dispatch(new StartBattleCommand($attacker->getId(), $ship->getFleet()->getId()));
+
+        self::assertSame(BattleStatus::ENDED_ATTACKER_WIN, $battle->getStatus());
+        $this->em->clear();
+        self::assertNull($this->em->find(Ship::class, $shipId));
+        self::assertNull($this->em->find(TradeRoute::class, $routeId));
+
+        $clock->reset(new DateTimeImmutable('2030-01-01 12:30:00'));
+        $result = self::getContainer()->get(WorldTickService::class)->advanceTo($clock->now());
+        self::assertSame(2, $result->ticksProcessed);
     }
 
     // === Helpers ===

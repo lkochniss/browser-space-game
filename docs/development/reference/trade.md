@@ -171,8 +171,8 @@ Beim Route-Create wird das Schiff in eine **dedizierte Solo-Fleet** gewrappt
 (direkt im Service ohne `CreateFleetCommand`-Validation-Stack). Cancel-Route
 detached das Ship aus dieser Fleet, aber nur, wenn die Fleet an einem eigenen Planeten liegt (T-335). Im Flug und am [Systemrand](fleets.md#abschnitte-und-systemrand-t-333) bleibt die Fleet, damit das Schiff ankommt; auf fremdem oder freiem Planeten bleibt sie, damit das Schiff nicht festsitzt. Ist die Fleet danach leer, wird sie removed. An einem eigenen Planeten danach auflösen.
 
-Die Zeile einer beendeten Route bleibt und zeigt weiter auf das Schiff. Verschwindet das Schiff bei einer Koloniegründung, löscht `TradeRouteRepository::removeOf()`
-seine Routen mit (T-341), MySQL lehnte das Löschen sonst ab.
+Die Zeile einer beendeten Route bleibt und zeigt weiter auf das Schiff. Wer ein Schiff löscht, löscht vorher mit `TradeRouteRepository::removeOf()` seine Routen, auch aktive, sonst lehnt MySQL das Löschen ab.
+Das tun die Koloniegründung (T-341) und der [Kampf](combat.md) (T-347). Die leere Flotte bleibt nach einem Kampf stehen.
 
 Ship-Lock-Validation:
 

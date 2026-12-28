@@ -512,3 +512,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-28 | 346 | opus | dev | fit | Fleet | right: Reihenfolge brauchte Urteil |
 | 2026-12-28 | 346 | opus | qa | pitfall | Fleet | Von globaler auf Spieler-Abfrage umgestellt: Test mit zweitem Spieler noetig, sonst bleibt Ueberspringen unbemerkt. |
 | 2026-12-28 | 346 | opus | qa | fit | Fleet | right: Buchungsreihenfolge |
+| 2026-12-28 | 347 | sonnet | dev | pitfall | Trade | SQLite in Tests prueft keine Fremdschluessel: tests/Integration/EnforcesForeignKeys nutzen, wenn Entitaeten geloescht werden. |
+| 2026-12-28 | 347 | sonnet | dev | fit | Trade | right: ein Aufruf plus Tests |

@@ -14,6 +14,7 @@ use App\Planet\Model\Planet;
 use App\Ship\Model\Ship;
 use App\Ship\Service\ShipBlueprintRegistry;
 use App\Ship\ValueObject\ShipClass;
+use App\Trade\Repository\TradeRouteRepository;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -28,7 +29,7 @@ use Doctrine\ORM\EntityManagerInterface;
  *  - Round = Σ Side-Damage, gleichmäßig auf Gegner-Schiffe verteilt
  *  - Planet-Defense (T-068): Shield-HP absorbiert vor Schiff-Damage;
  *    Turret + AA-Damage zählt zu Defender-Side
- *  - Schiff stirbt bei HP <= 0 → `em->remove()`; Captain-Permadeath-Roll
+ *  - Schiff stirbt bei HP <= 0 → `em->remove()` samt seinen Handelsrouten; Captain-Permadeath-Roll
  *
  * Round-Limit: 10. Draw wenn beide Seiten leben nach Limit.
  */
@@ -43,6 +44,7 @@ readonly class BattleResolver
         private ShipBlueprintRegistry $blueprints,
         private CrewRepository $crewRepo,
         private ClockInterface $clock,
+        private TradeRouteRepository $tradeRoutes,
         private BattleRandomizer $randomizer = new BattleRandomizer(),
     ) {
     }
@@ -188,6 +190,8 @@ readonly class BattleResolver
                 continue;
             }
             $this->captainPermadeathRoll($ship);
+            // T-347: auch aktive Routen, die Zeilen zeigen auf das Schiff.
+            $this->tradeRoutes->removeOf($ship);
             $this->em->remove($ship);
         }
     }
