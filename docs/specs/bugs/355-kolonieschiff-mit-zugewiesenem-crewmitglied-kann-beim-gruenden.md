@@ -44,9 +44,9 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt (oder belegt, dass der Fall nicht eintreten kann).
-- [ ] Mitglied wird verfügbar (Test).
-- [ ] Volle Suite grün; Referenz beschreibt den Stand.
+- [x] Zuerst ein Test, der ohne die Änderung fehlschlägt (oder belegt, dass der Fall nicht eintreten kann).
+- [x] Mitglied wird verfügbar (Test).
+- [x] Volle Suite grün; Referenz beschreibt den Stand.
 
 ## Manual Verification
 
@@ -69,11 +69,12 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-28 · dev · fit · right: klein
+- 2026-12-28 · qa · fit · right: klein
 
 ## Progress Log
 
@@ -82,3 +83,5 @@ None
 - 2026-12-28 03:18 · base 53b97fa, branch wip/355, zusammen
 - 2026-12-28 03:18 · Ready → In Progress
 - 2026-12-28 03:40 · In Progress → In QA
+- 2026-12-28 03:44 · In QA → In Acceptance · QA pass: 2530 PHP, 42 JS
+- 2026-12-28 03:44 · In Acceptance → Done

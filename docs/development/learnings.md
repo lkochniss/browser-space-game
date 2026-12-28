@@ -522,3 +522,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-28 | 356 | sonnet | dev | pitfall | Demo | setValidator auf ChoiceQuestion ersetzt das Mehrfachauswahl-Parsing; fuer optionale Mehrfachauswahl 'keine' als Default wie chooseEscorts. |
 | 2026-12-28 | 355 | sonnet | dev | fit | Crew | right: klein |
 | 2026-12-28 | 356 | sonnet | dev | fit | Demo | right: klein |
+| 2026-12-28 | 355 | sonnet | qa | fit | Crew | right: klein |
+| 2026-12-28 | 356 | sonnet | qa | fit | Demo | right: klein |
