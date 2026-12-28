@@ -36,10 +36,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Alle Menüeinträge, Fragen und Tabellenköpfe sind deutsch (Test je Menü).
-- [ ] Rohstoffe, Gebäude, Schiffe, Forschungen und Zustände erscheinen mit ihrem deutschen Namen aus derselben Quelle wie im Web (Test).
-- [ ] Ein Durchlauf aller Menüpunkte gibt keinen Enum-Wert aus (Test).
-- [ ] Volle Suite grün; Referenz und Spielerwiki nennen die neuen Menünamen.
+- [x] Alle Menüeinträge, Fragen und Tabellenköpfe sind deutsch (Test je Menü).
+- [x] Rohstoffe, Gebäude, Schiffe, Forschungen und Zustände erscheinen mit ihrem deutschen Namen aus derselben Quelle wie im Web (Test).
+- [x] Ein Durchlauf aller Menüpunkte gibt keinen Enum-Wert aus (Test).
+- [x] Volle Suite grün; Referenz und Spielerwiki nennen die neuen Menünamen.
 
 ## Manual Verification
 
@@ -63,12 +63,14 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-28 · dev · pitfall · tests/Controller/ResearchPageTest faehrt auch die Konsole; Endlosschleife kommt vom Menue-Default Status, sobald Eingaben ausgehen.
 - 2026-12-28 · dev · fit · right: mechanisch
+- 2026-12-28 · qa · pitfall · app:demo:run per Pipe ohne 'Beenden' laeuft im Container weiter; Eingaben mit Beenden beenden und docker ps pruefen.
+- 2026-12-28 · qa · fit · right: breit, mechanisch
 
 ## Progress Log
 
@@ -78,3 +80,5 @@ None
 - 2026-12-28 02:24 · Ready → In Progress · delivery started
 - 2026-12-28 03:13 · PO: Log-Anzeige ohne Parameter, nummerierte Listen akzeptiert.
 - 2026-12-28 03:13 · In Progress → In QA
+- 2026-12-28 03:18 · In QA → In Acceptance · QA pass: 2526 PHP, 42 JS
+- 2026-12-28 03:18 · In Acceptance → Done
