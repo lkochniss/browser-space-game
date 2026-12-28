@@ -447,20 +447,20 @@ class StockLedger implements ResetInterface
         $planet->getPopulation()->kill($amount);
     }
 
-    public function bindPopulation(Planet $planet, int $amount): void
+    public function bindPopulation(Planet $planet, int $amount, bool $keepsAlive = false): void
     {
-        $planet->getPopulation()->assign($amount);
+        $planet->getPopulation()->assign($amount, $keepsAlive);
     }
 
     /**
-     * Gibt gebundene Bevölkerung frei. Sind durch Hunger schon weniger gebunden,
-     * werden nur diese frei.
+     * Gibt gebundene Stellen frei, höchstens so viele wie es gibt. Frei wird erst jemand, wenn die Einwohner
+     * die übrigen Stellen decken (T-345).
      *
      * @return int die tatsächlich freigegebene Zahl
      */
     public function releasePopulation(Planet $planet, int $amount): int
     {
-        $released = min($amount, $planet->getPopulation()->getAssigned());
+        $released = min($amount, $planet->getPopulation()->getPositions());
         $planet->getPopulation()->release($released);
 
         return $released;
@@ -495,7 +495,7 @@ class StockLedger implements ResetInterface
         $returning = min(
             $amount,
             $ship->getCargo()->getPopOrigins()[(string) $homeId] ?? 0,
-            $planet->getPopulation()->getAssigned(),
+            $planet->getPopulation()->getPositions(),
         );
         $arriving = min($amount - $returning, $this->populationRoom($planet));
         if ($returning + $arriving === 0) {

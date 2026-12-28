@@ -82,6 +82,29 @@ final class PopulationTest extends TestCase
         self::assertSame(0, $pop->getFree());
     }
 
+    /** T-345: Zuwachs nach einem Hunger besetzt erst die offenen Stellen. */
+    public function test_growth_after_starvation_fills_open_positions_before_anyone_is_free(): void
+    {
+        $pop = new Population(total: 100, assigned: 100, cap: 200);
+        $pop->kill(90);
+        self::assertSame([10, 10, 0], [$pop->getTotal(), $pop->getAssigned(), $pop->getFree()]);
+
+        $pop->grow(90);
+        self::assertSame([100, 100, 0], [$pop->getTotal(), $pop->getAssigned(), $pop->getFree()]);
+
+        $pop->grow(30);
+        self::assertSame(30, $pop->getFree());
+    }
+
+    public function test_an_extinct_planet_forgets_its_positions(): void
+    {
+        $pop = new Population(total: 100, assigned: 80, cap: 200);
+        $pop->kill(100);
+        $pop->grow(50);
+
+        self::assertSame(50, $pop->getFree());
+    }
+
     public function test_kill_more_than_total_clamps_to_zero(): void
     {
         $pop = new Population(total: 10, assigned: 5, cap: 100);

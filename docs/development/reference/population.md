@@ -13,14 +13,14 @@ description: "Ist-Stand: Population"
 | Feld | DB-Spalte | Typ | Beschreibung |
 |------|-----------|-----|--------------|
 | `total` | `population_total` | integer | Gesamtbevölkerung |
-| `assigned` | `population_assigned` | integer | gebunden durch Buildings/Schiffe |
+| `assigned` | `population_assigned` | integer | gebundene Stellen durch Buildings/Schiffe, nach Hunger auch mehr als `total` (T-345) |
 | `cap` | `population_cap` | integer | maximale Pop auf dem Planet (HQ, Hub, Hospital erhöhen) |
-| `free` (computed) | — | int | `total - assigned` |
+| `free` (computed) | — | int | `max(0, total - assigned)` |
 
 ## Invarianten
 
 - Alle Werte ≥ 0
-- `assigned ≤ total`
+- `assigned ≤ total` gilt beim Erzeugen und beim Binden, nach Hunger nicht mehr für die gespeicherte Zahl (T-345). `getAssigned()` liefert höchstens `total`, `getPositions()` alle Stellen
 - `total ≤ cap` gilt beim Erzeugen und für Wachstum, aber nicht nach einem sinkenden Cap: `total` darf dann über `cap` liegen
 - Verletzung im Constructor → `InvalidArgumentException` (der Constructor prüft auch `total ≤ cap`; geladene Spielstände umgehen ihn, siehe Hydration-Caveat)
 
@@ -29,10 +29,10 @@ description: "Ist-Stand: Population"
 | Methode | Effekt |
 |---------|--------|
 | `Population::empty(int $cap = 100)` | Factory: `(0, 0, $cap)` |
-| `assign(int $amount)` | Erhöht `assigned`. Wirft, wenn `> free` |
-| `release(int $amount)` | Reduziert `assigned`. Wirft, wenn `> assigned` |
+| `assign(int $amount, bool $keepsAlive = false)` | Erhöht `assigned`. Wirft, wenn `> free`, außer für Überlebensgebäude einer verhungerten Kolonie (T-345) |
+| `release(int $amount)` | Reduziert die Stellen. Wirft, wenn mehr als `getPositions()` |
 | `grow(int $amount)` | Erhöht `total` höchstens bis `cap`. Liegt `total` schon bei oder über `cap`, ändert sich nichts |
-| `kill(int $amount)` | Tötet zuerst aus `free`, dann aus `assigned`. Cappt bei 0 |
+| `kill(int $amount)` | Senkt `total`, cappt bei 0. Die Stellen bleiben, frei sterben also zuerst. Bei `total` 0 sind auch die Stellen 0 |
 | `setCap(int $cap)` | Setzt nur `cap`. `total` und `assigned` bleiben, auch wenn `cap` darunter sinkt |
 
 ## Defaults
@@ -56,7 +56,7 @@ Implementiert via `PopulationConsumptionProcessor` (`src/Tick/Processor/Populati
 | Wachstumsformel | `delta = max(1, round(r * P * (1 - P/cap)))` unter dem Limit, sonst 0 (T-285) |
 | Mangel → Tote / Tick (T-265) | `max(1, floor(total × 0.01 × Fehlanteil))`, siehe [Hunger](#hunger-t-265) |
 | Fehlanteil | `max(Fehlmenge / Bedarf)` über Wasser, Nahrung und Sauerstoff, zählt also nicht doppelt |
-| Tot-Reihenfolge | free first, dann assigned (`Population::kill`) |
+| Tot-Reihenfolge | free first, dann die Besetzten (`Population::kill`); ihre Stellen bleiben offen |
 | Mangel + Wachstum | Mangel stoppt Wachstum (early return nach kill) |
 | Type-Multiplier (T-008) | `effPerCap = baseCap × planet.type.getConsumptionMultiplier(resource)` |
 
@@ -173,7 +173,17 @@ Alle Änderungen laufen über `StockLedger` ([resources.md](resources.md#bestand
 | Ziel voll | aufgenommen wird bis zum Bevölkerungslimit, der Rest bleibt an Bord. Lagerplatz spielt keine Rolle (T-257) |
 | Kolonisation | Besatzung und Passagiere ziehen bei Ankunft vom Heimatplaneten ans Ziel, Vorräte und Baumaterial kommen vom Abflugplaneten ([ships.md](ships.md#kolonisation-t-014)) |
 
-Hat der Heimatplanet durch Hunger schon weniger Gebundene, wird nur so viel freigegeben, wie noch da ist.
+Freigegeben werden höchstens so viele Stellen, wie es gibt.
+
+### Offene Stellen nach Hunger (T-345)
+
+Hunger lässt die Stellen stehen. Zuwachs (Wachstum oder Passagiere) besetzt sie zuerst, frei ist erst wieder jemand, wenn `total` über den Stellen liegt. Nach der Erholung ist `free` damit so groß wie ohne Hunger.
+
+- Abriss, Abbruch, Verschrotten und Aussteigen entfernen Stellen. Frei wird dabei nur, was danach über den Stellen liegt.
+- Sinkt `total` auf 0, verfallen die Stellen: neue Siedler sind alle frei (sonst könnte eine tote Heimat keine Versorger mehr bauen).
+- Ausnahme Überleben: Gibt es mehr Stellen als Einwohner (`Population::isStarved()`), lassen sich Hub, Wasseraufbereiter, Agrarkuppel und Atmosphärenprozessor (`BuildingType::keepsAlive()`) ohne freie Einwohner bauen und ausbauen. Sie binden trotzdem ihre Stellen (`assign(..., keepsAlive: true)`), senken also die Arbeiterquote der übrigen Gebäude, und laufen selbst voll. Abbruch und Abriss entfernen nur diese Stellen. Alle anderen Gebäude und Schiffe brauchen freie Einwohner.
+- Grenze: Trägt die Versorgung dauerhaft weniger Menschen als es Stellen gibt, ist für alles andere niemand frei. Es helfen mehr Versorger, Lieferungen über die Stellenzahl hinaus oder Abriss.
+- Spielstände von vorher haben nach einem Hunger weniger Stellen gespeichert. Die bleiben so (auch doppelt gebundene), die [Arbeiterquote](#arbeiterquote-t-271) zählt den Bedarf aus den Gebäuden, Abriss oder Wohnraum bringen sie auf 100 %.
 
 Auch das natürliche Wachstum begrenzt nur `cap`. Schiffe, die im Kampf
 zerstört werden, geben ihre Bevölkerung noch nicht frei (T-239).
@@ -188,7 +198,7 @@ berechnet die Quote je Planet:
 | Begriff | Regel |
 |---------|-------|
 | Arbeiterbedarf | Summe der Bindung aller Gebäude des Planeten mit wirksamer Stufe (`getEffectiveLevel`), ohne geschenkte Startgebäude. Kosten je Stufe: `BuildingCostConfig::getWorkers()` |
-| Einwohner | `Population::getTotal()`, also gebundene und freie. Hunger senkt `assigned`, deshalb zählt `assigned` nicht |
+| Einwohner | `Population::getTotal()`, also gebundene und freie. `assigned` zählt nicht: in Spielständen von vor T-345 senkte Hunger es |
 | Geschenke | Nur auf der Heimat: HQ (Stufe 1) und Start-Mine (Stufe 5). Sie haben nie jemanden gebunden und zählen nicht zum Bedarf. In Spielständen ohne `paidLevels` gelten nur diese Stufen als unbezahlt |
 | Ohne Einwohner | Quote 0, sobald ein Gebäude Arbeiter braucht. Dann stehen auch die Geschenke still |
 | Erholung | Wächst die Bevölkerung wieder auf den Bedarf, ist die Quote ohne Zutun 1 |

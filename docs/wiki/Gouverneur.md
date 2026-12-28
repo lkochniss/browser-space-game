@@ -40,7 +40,7 @@ Ist nichts zu bauen und ein Lager fast voll, sucht er einen deiner Planeten, dem
 braucht er einen leeren [[Transportschiff|Transporter]], der auf seiner Kolonie liegt und keine Aufgabe hat. Stell ihm einen hin, wenn du das willst.
 
 Seine Routen stehen auf der Seite Handel, du kannst sie pausieren oder beenden. Eine beendete legt er mit diesem Schiff nicht wieder an. Wird auf seiner Kolonie die
-Versorgung knapp, hält er seine Routen an und lässt sie später weiterfahren.
+Versorgung knapp, hält er seine Routen an und lässt sie später weiterfahren. Pausierst du sie selbst, auch nach ihm, bleibt sie stehen.
 
 ## Bericht
 

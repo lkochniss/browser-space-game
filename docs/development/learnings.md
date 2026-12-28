@@ -503,3 +503,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-28 | 349 | opus | dev | pitfall | Crew | Dringlichkeits-Abkuerzungen um Mindestladungen sind riskant, wenn die Ware Treibstoff ist; Fallback-Grund 'Schiff zu klein' muss pruefen, ob der Rat hilft. |
 | 2026-12-28 | 349 | opus | qa | pitfall | Crew | Startgrenze = voller Laderaum ist bei Bruchvolumen (Nahrung 1,2; Kohle 1,8; Barren 1,5) unerreichbar; Kolonien im Nachbarsystem testen (grosse Tanks). |
 | 2026-12-28 | 349 | opus | qa | fit | Crew | hard: drei Ablehnungen |
+| 2026-12-28 | 345 | sonnet | dev | pitfall | Planet | Stellen (positions) statt assigned: Regeln auf free() gegen Hungerfaelle pruefen, auch Neusiedlung und GovernorPlanner::findBlocker() (eigene Arbeiterpruefung). |
+| 2026-12-28 | 345 | sonnet | dev | fit | Planet | hard: Hunger, Neusiedlung, Gouverneur |
+| 2026-12-28 | 354 | sonnet | dev | fit | Trade | easy: portierter Fix |

@@ -311,7 +311,9 @@ readonly class GovernorPlanner
 
         $spare = in_array($need, [GovernorNeed::STORAGE, GovernorNeed::MINING, GovernorNeed::EXPORT], true) ? self::SPARE_WORKERS : 0;
         $free = $planet->getPopulation()->getFree();
-        if ($free < $cost->populationCost + $spare) {
+        // T-345: wie die Spielaktion, eine verhungerte Kolonie baut Strom und Versorger auch ohne freie Einwohner.
+        $needsNoWorkers = $spare === 0 && $project->type->keepsAlive() && $planet->getPopulation()->isStarved();
+        if (!$needsNoWorkers && $free < $cost->populationCost + $spare) {
             return new GovernorBlocker($need, GovernorBlockerReason::NO_WORKERS, $project, null, $cost->populationCost + $spare, $free);
         }
 

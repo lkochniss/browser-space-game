@@ -21,6 +21,7 @@ use App\Trade\Service\TradeRouteLoadPlanner;
 use App\Trade\Service\TradeRouteProcessor;
 use App\Trade\ValueObject\RouteGood;
 use App\Trade\ValueObject\TradeRouteLeg;
+use App\Trade\ValueObject\TradeRoutePauseReason;
 use App\Trade\ValueObject\TradeRouteStatus;
 use App\Trade\ValueObject\TradeRouteWaitReason;
 
@@ -135,6 +136,7 @@ readonly class TradeOverviewService
                     => $route->getBoundShip()->getCargo()->getResources() === [] ? null : (string) $route->getBoundShip()->getId(),
                 default => null,
             },
+            !$isPaused || $route->getPauseReason() === TradeRoutePauseReason::GOVERNOR,
         );
     }
 

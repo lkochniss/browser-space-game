@@ -17,6 +17,15 @@ use App\Player\ValueObject\PlayerId;
 use App\Resource\ValueObject\ResourceType;
 use App\Tests\Governor\GovernedColonies;
 use App\Tick\Service\TimeAdvanceService;
+use App\Ship\Model\Ship;
+use App\Ship\ValueObject\ShipId;
+use App\Ship\ValueObject\ShipType;
+use App\Trade\Service\CreateTradeRouteCommandService;
+use App\Governor\Service\GovernorExportPlanner;
+use App\Trade\Model\TradeRoute;
+use App\Trade\ValueObject\RouteGood;
+use App\Trade\ValueObject\TradeRoutePauseReason;
+use App\Trade\ValueObject\TradeRouteStatus;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -172,6 +181,30 @@ final class GovernorPageTest extends WebTestCase
         $this->govern($colony);
 
         self::assertStringContainsString('Strom: Hub Stufe 1 wartet auf Kohle: 24 von 25.', $this->card($colony)->filter('[data-blocker]')->first()->text());
+    }
+
+    public function test_the_trade_page_can_pause_what_the_governor_paused_and_he_does_not_resume_it(): void
+    {
+        $colony = $this->colony($this->player, stock: ['water' => 2000, 'food' => 2000]);
+        $ship = new Ship(ShipId::generate(), ShipType::TRANSPORT_SMALL, 0, cargoVolumeCapacity: 200);
+        $ship->setPlanet($colony);
+        $this->em->persist($ship);
+        $post = $this->govern($colony);
+        // Die ID macht sie zu seiner Route, nur solche setzt er fort.
+        $route = self::getContainer()->get(CreateTradeRouteCommandService::class)->createFixed(
+            $this->player->getId(), $ship->getId(), $colony->getId(), $this->home->getId(), [new RouteGood(ResourceType::WATER, 100)], [],
+            routeId: GovernorExportPlanner::routeId($post, $ship, $this->home),
+        );
+        $route->pause(TradeRoutePauseReason::GOVERNOR);
+        $this->em->flush();
+
+        $this->client->submit($this->client->request('GET', '/trade')->filter('[data-pause]')->form());
+
+        self::assertCount(0, $this->client->request('GET', '/trade')->filter('[data-pause]'));
+        // Am Start ist nichts knapp: eine eigene Pause setzte der Gouverneur jetzt fort.
+        $this->advance(900);
+        $route = $this->em->find(TradeRoute::class, $route->getId());
+        self::assertSame([TradeRouteStatus::PAUSED, TradeRoutePauseReason::PLAYER], [$route->getStatus(), $route->getPauseReason()]);
     }
 
     private function people(): Planet

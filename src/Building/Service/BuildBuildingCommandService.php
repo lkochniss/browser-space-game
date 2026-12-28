@@ -99,7 +99,7 @@ readonly class BuildBuildingCommandService
         $cost = $this->costConfig->getCost($type);
 
         $this->debitResources($planet, $cost);
-        $this->stock->bindPopulation($planet, $cost->populationCost);
+        $this->stock->bindPopulation($planet, $cost->populationCost, $type->keepsAlive());
 
         $duration = $this->getDurationSeconds($planet, $type, $now);
 
@@ -207,7 +207,7 @@ readonly class BuildBuildingCommandService
 
         $cost = $this->costConfig->getCost($type);
         $this->checkResources($planet, $cost);
-        $this->checkPopulation($planet, $cost);
+        $this->checkPopulation($planet, $cost, $type);
     }
 
     private function checkUnlock(Planet $planet, BuildingType $type): void
@@ -240,8 +240,13 @@ readonly class BuildBuildingCommandService
         }
     }
 
-    private function checkPopulation(Planet $planet, BuildingCost $cost): void
+    private function checkPopulation(Planet $planet, BuildingCost $cost, BuildingType $type): void
     {
+        // T-345: sonst bliebe eine verhungerte Kolonie ohne den Versorger, der ihr fehlt.
+        if ($type->keepsAlive() && $planet->getPopulation()->isStarved()) {
+            return;
+        }
+
         $free = $planet->getPopulation()->getFree();
         if ($free < $cost->populationCost) {
             throw new InsufficientPopulationException($cost->populationCost, $free);

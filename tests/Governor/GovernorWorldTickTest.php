@@ -17,6 +17,7 @@ use App\Planet\ValueObject\PlanetType;
 use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
 use App\Research\Model\PlayerResearch;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
@@ -70,6 +71,22 @@ final class GovernorWorldTickTest extends IntegrationTestCase
         self::assertSame(['hub'], $this->buildings($alone));
         self::assertSame(300, $this->fresh($governed)->getResourceAmount(ResourceType::IRON_ORE));
         self::assertSame(5, $this->fresh($governed)->getPopulation()->getAssigned());
+    }
+
+    /** T-345: Nach tiefem Hunger ist niemand frei, den fehlenden Versorger baut er trotzdem. */
+    public function test_he_builds_the_missing_supplier_of_a_starved_colony(): void
+    {
+        $colony = $this->colony($this->player(), stock: ['iron_ore' => 400, 'water' => 30, 'food' => 2000]);
+        $this->built($colony, BuildingType::HUB);
+        $this->built($colony, BuildingType::COAL_MINE, 10);
+        (new StockLedger())->killPopulation($colony, 90);
+        $this->em->flush();
+        $this->govern($colony);
+
+        $this->advance(self::TICK);
+
+        self::assertContains('water_reclaimer', $this->buildings($colony));
+        self::assertSame(55, $this->fresh($colony)->getPopulation()->getPositions());
     }
 
     /** Genau die Mitgift einer Gründung auf einem erdähnlichen Planeten, kein Gebäude. */

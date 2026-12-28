@@ -190,6 +190,15 @@ enum BuildingType: string
         };
     }
 
+    /** T-345: Strom und Versorger. Sie laufen auch unbesetzt voll und lassen sich deshalb ohne freie Einwohner bauen. */
+    public function keepsAlive(): bool
+    {
+        return match ($this) {
+            self::HUB, self::WATER_RECLAIMER, self::AGRI_DOME, self::ATMOSPHERIC_PROCESSOR => true,
+            default => false,
+        };
+    }
+
     /**
      * T-065 Power-Production pro Building (gegeben Level).
      * Foundation: nur HUB ist Bootstrap-Producer (`50 + 25 × level` pro Instance).

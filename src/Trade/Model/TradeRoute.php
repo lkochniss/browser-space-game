@@ -235,9 +235,12 @@ class TradeRoute
         $this->resendFleet = $resendFleet;
     }
 
-    /** T-290: Pausiert sie schon, bleibt der erste Grund stehen. */
+    /** T-290: Pausiert sie schon, bleibt der erste Grund stehen. T-354: Nur die Pause des Spielers löst die des Gouverneurs ab, sonst setzte er sie fort. */
     public function pause(TradeRoutePauseReason $reason): void
     {
+        if ($reason === TradeRoutePauseReason::PLAYER && $this->status === TradeRouteStatus::PAUSED && $this->pauseReason === TradeRoutePauseReason::GOVERNOR) {
+            $this->pauseReason = $reason;
+        }
         if (!$this->status->isRunning()) {
             return;
         }

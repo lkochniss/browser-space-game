@@ -65,7 +65,7 @@ als fertig, wenn sie binnen 96 Ticks fertig werden.
   nur ausgeben, was darüber liegt. Ausnahme: die Mine für genau diesen Rohstoff.
 - Fördert auf der Kolonie nichts Eisenerz, ist es endlich. Dann bleibt vor Wohnraum, Depots und Minen so viel liegen, wie die Versorger bis zur
   Einwohnergrenze noch kosten.
-- Neben Depots und Minen bleiben 20 Einwohner frei, für den nächsten Versorger.
+- Neben Depots und Minen bleiben 20 Einwohner frei, für den nächsten Versorger. Sie sterben bei Hunger zuerst. Solange mehr [Stellen offen](population.md#offene-stellen-nach-hunger-t-345) als Einwohner da sind, baut er Strom und Versorger trotzdem, alles andere ist mit `NO_WORKERS` blockiert (T-345).
 
 Auf einer [Industriewelt](buildings.md#industriekomplex-t-340) baut er keine Minen.
 
@@ -100,7 +100,7 @@ Die ID einer Route ist `uuid5` aus Amt, Schiff und Ziel (`GovernorExportPlanner:
 
 - Beendet der Spieler sie, legt er sie in dieser Amtszeit mit diesem Schiff nicht wieder an.
 - Wird an der Quelle ein Versorger knapp, pausiert er sie am Start (`TradeRoutePauseReason::GOVERNOR`), denn der Tank zehrt am selben Vorrat. Reicht er wieder, fährt sie weiter.
-- Pausen des Spielers fasst er nicht an. Nach der Abberufung setzt niemand eine von ihm pausierte Route fort, das macht der Spieler auf der Seite Handel.
+- Pausen des Spielers fasst er nicht an, auch wenn er die Route vorher selbst angehalten hatte (T-354, [trade.md](trade.md#pausengründe-t-290)). Nach der Abberufung setzt niemand eine von ihm pausierte Route fort, das macht der Spieler auf der Seite Handel.
 
 ## Im Web
 

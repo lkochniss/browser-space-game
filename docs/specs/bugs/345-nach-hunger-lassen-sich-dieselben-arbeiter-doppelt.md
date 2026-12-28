@@ -75,9 +75,15 @@ Kolonie mit Bedarf knapp am Wohnraum.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-28 · dev · pitfall · Stellen (positions) statt assigned: Regeln auf free() gegen Hungerfaelle pruefen, auch Neusiedlung und GovernorPlanner::findBlocker() (eigene Arbeiterpruefung).
+- 2026-12-28 · dev · fit · hard: Hunger, Neusiedlung, Gouverneur
+
 ## Progress Log
 
 - 2026-12-27 17:58 · created as Draft
 - 2026-12-27 20:14 · Draft → Ready · refined by PO
 - 2026-12-28 01:34 · base cda08f7, branch wip/354, zusammen mit 354
 - 2026-12-28 01:34 · Ready → In Progress · delivery started
+- 2026-12-28 01:48 · PO: ausgehungerte Kolonie (Stellen > Einwohner) darf Strom und Versorger ohne freie Einwohner bauen; ausgestorbener Planet vergisst Stellen; keine Reparatur alter Staende.

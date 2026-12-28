@@ -13,6 +13,7 @@ use App\Building\Exception\InsufficientPopulationException;
 use App\Building\Exception\InsufficientResourcesException;
 use App\Building\Exception\PlanetNotFoundException;
 use App\Building\Model\Building;
+use App\Building\ValueObject\BuildingType;
 use App\Building\ValueObject\BuildingCost;
 use App\Building\ValueObject\BuildingId;
 use App\Common\Interface\ClockInterface;
@@ -69,7 +70,7 @@ readonly class UpgradeBuildingCommandService
         $duration = $this->getDurationSeconds($planet, $building, $now);
 
         $this->debitResources($planet, $cost);
-        $this->stock->bindPopulation($planet, $cost->populationCost);
+        $this->stock->bindPopulation($planet, $cost->populationCost, $building->getType()->keepsAlive());
 
         $building->raiseLevel($storageKind);
         $building->recordPaidLevel();
@@ -132,7 +133,7 @@ readonly class UpgradeBuildingCommandService
 
         $cost = $this->costConfig->getCost($building->getType(), $building->getLevel());
         $this->checkResources($planet, $cost);
-        $this->checkPopulation($planet, $cost);
+        $this->checkPopulation($planet, $cost, $building->getType());
     }
 
     private function findBuilding(Planet $planet, BuildingId $buildingId): ?Building
@@ -156,8 +157,13 @@ readonly class UpgradeBuildingCommandService
         }
     }
 
-    private function checkPopulation(Planet $planet, BuildingCost $cost): void
+    private function checkPopulation(Planet $planet, BuildingCost $cost, BuildingType $type): void
     {
+        // T-345: sonst bliebe eine verhungerte Kolonie ohne den Versorger, der ihr fehlt.
+        if ($type->keepsAlive() && $planet->getPopulation()->isStarved()) {
+            return;
+        }
+
         $free = $planet->getPopulation()->getFree();
         if ($free < $cost->populationCost) {
             throw new InsufficientPopulationException($cost->populationCost, $free);

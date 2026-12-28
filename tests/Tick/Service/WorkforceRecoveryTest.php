@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace App\Tests\Tick\Service;
 
 use App\Building\Command\BuildBuildingCommand;
+use App\Building\Command\CancelBuildCommand;
+use App\Building\Command\DemolishBuildingCommand;
+use App\Building\Command\UpgradeBuildingCommand;
+use App\Building\Exception\InsufficientPopulationException;
 use App\Building\Model\Building;
 use App\Building\Service\Workforce;
 use App\Building\ValueObject\BuildingId;
@@ -86,6 +90,96 @@ final class WorkforceRecoveryTest extends IntegrationTestCase
         self::assertSame(1.0, (new Workforce())->ratioOf($this->home(), $this->now()));
         // Ohne neu gebundene Arbeiter: die freien Einwohner stehen für neue Aufträge bereit.
         self::assertSame(0, $this->home()->getPopulation()->getAssigned());
+    }
+
+    /** T-345: Frei ist nach Hunger und Erholung so viel wie ohne Hunger, auch wenn inzwischen abgerissen wurde. */
+    public function test_recovery_after_starvation_leaves_as_many_free_as_without(): void
+    {
+        $home = $this->home();
+        $home->getPopulation()->setCap(200);
+        $stock = new StockLedger();
+        $stock->growPopulation($home, 100);
+        $stock->bindPopulation($home, 100);
+        $free = $home->getPopulation()->getFree();
+
+        $stock->killPopulation($home, 140);
+        self::assertSame(0, $home->getPopulation()->getFree());
+        $stock->releasePopulation($home, 30);
+        $stock->growPopulation($home, 140);
+
+        self::assertSame($free + 30, $home->getPopulation()->getFree());
+    }
+
+    /** T-345: Sterben nur so viele, wie frei waren, bleiben Freie für einen Versorger. */
+    public function test_a_starving_colony_with_free_people_left_can_still_build_a_supplier(): void
+    {
+        $home = $this->home();
+        $stock = new StockLedger();
+        $stock->bindPopulation($home, 20);
+        $stock->killPopulation($home, 10);
+        $this->em->flush();
+
+        self::getContainer()->get(CommandBusInterface::class)
+            ->dispatch(new BuildBuildingCommand($this->homeId, BuildingType::WATER_RECLAIMER));
+
+        self::assertSame(25, $this->home()->getPopulation()->getAssigned());
+    }
+
+    /** T-345: Auch ohne freie Einwohner lassen sich Versorger bauen und ausbauen, sonst nichts. */
+    public function test_a_deeply_starved_colony_can_only_build_and_upgrade_what_keeps_it_alive(): void
+    {
+        $home = $this->home();
+        $stock = new StockLedger();
+        $stock->bindPopulation($home, 50);
+        $stock->killPopulation($home, 40);
+        foreach ([ResourceType::IRON_ORE, ResourceType::COAL] as $resource) {
+            $home->ensureResource($resource)->setAmount(1000);
+        }
+        $this->em->flush();
+        $bus = self::getContainer()->get(CommandBusInterface::class);
+
+        try {
+            $bus->dispatch(new BuildBuildingCommand($this->homeId, BuildingType::IRON_MINE));
+            self::fail('Eine Mine braucht freie Einwohner');
+        } catch (InsufficientPopulationException) {
+        }
+        $farm = $bus->dispatch(new BuildBuildingCommand($this->homeId, BuildingType::AGRI_DOME))->getId();
+        self::assertSame(55, $this->home()->getPopulation()->getPositions());
+
+        $this->ticks(96);
+        $bus->dispatch(new UpgradeBuildingCommand($this->homeId, $farm));
+        self::assertSame(60, $this->home()->getPopulation()->getPositions());
+
+        // Abbrechen und Abreißen geben nur zurück, was gebunden wurde: niemand wird dadurch frei.
+        $bus->dispatch(new CancelBuildCommand($this->homeId, $farm));
+        self::assertSame(55, $this->home()->getPopulation()->getPositions());
+        $bus->dispatch(new DemolishBuildingCommand($this->homeId, $farm));
+        $this->ticks(96);
+        self::assertSame(50, $this->home()->getPopulation()->getPositions());
+        self::assertSame(max(0, $this->home()->getPopulation()->getTotal() - 50), $this->home()->getPopulation()->getFree());
+    }
+
+    /**
+     * T-345: Ein Altstand hat nach dem Hunger dieselben Arbeiter noch einmal gebunden. Abriss bringt ihn zurück auf 100 %.
+     */
+    public function test_an_old_save_with_doubly_bound_workers_loads_and_recovers_by_demolishing(): void
+    {
+        $home = $this->home();
+        $mines = [$this->paid(BuildingType::COAL_MINE, 10), $this->paid(BuildingType::COAL_MINE, 10)];
+        foreach ($mines as $mine) {
+            $home->addBuilding($mine, $this->now());
+        }
+        // 50 Einwohner, alle gebunden, für 100 Stellen.
+        (new StockLedger())->bindPopulation($home, $home->getPopulation()->getTotal());
+        $this->em->flush();
+        $this->em->clear();
+        self::assertLessThan(1.0, (new Workforce())->ratioOf($this->home(), $this->now()));
+
+        self::getContainer()->get(CommandBusInterface::class)
+            ->dispatch(new DemolishBuildingCommand($this->homeId, $mines[0]->getId()));
+        $this->ticks(96);
+
+        self::assertSame(1.0, (new Workforce())->ratioOf($this->home(), $this->now()));
     }
 
     /** Die 50 Siedler sind frei: auch eine tote Heimat ohne Versorger kann welche bauen. */

@@ -14,6 +14,7 @@ class Population
         #[ORM\Column(name: 'total', type: 'integer')]
         private int $total,
 
+        /** T-345: die besetzten Stellen. Hunger lässt sie stehen, deshalb dürfen es mehr sein als Einwohner. */
         #[ORM\Column(name: 'assigned', type: 'integer')]
         private int $assigned,
 
@@ -33,7 +34,14 @@ class Population
         return $this->total;
     }
 
+    /** Einwohner, die gerade eine Stelle haben. */
     public function getAssigned(): int
+    {
+        return min($this->assigned, $this->total);
+    }
+
+    /** T-345: Alle gebundenen Stellen, auch die nach einem Hunger unbesetzten. */
+    public function getPositions(): int
     {
         return $this->assigned;
     }
@@ -43,15 +51,22 @@ class Population
         return $this->cap;
     }
 
-    public function getFree(): int
+    /** T-345: Nach einem Hunger sind mehr Stellen gebunden als Einwohner da. */
+    public function isStarved(): bool
     {
-        return $this->total - $this->assigned;
+        return $this->assigned > $this->total;
     }
 
-    public function assign(int $amount): void
+    public function getFree(): int
+    {
+        return max(0, $this->total - $this->assigned);
+    }
+
+    /** @param bool $keepsAlive T-345: Für Strom und Versorger darf eine verhungerte Kolonie Stellen ohne freie Einwohner binden. */
+    public function assign(int $amount, bool $keepsAlive = false): void
     {
         $this->requireNonNegative($amount, 'assign');
-        if ($amount > $this->getFree()) {
+        if ($amount > $this->getFree() && !($keepsAlive && $this->isStarved())) {
             throw new InvalidArgumentException(
                 sprintf('Cannot assign %d: only %d free', $amount, $this->getFree())
             );
@@ -78,21 +93,16 @@ class Population
     }
 
     /**
-     * Kills population. Order: free first, then assigned (assigned units mean buildings/ships
-     * lose their workers). Caller is responsible for resolving downstream effects.
+     * Kills population. T-345: die Stellen bleiben, Zuwachs besetzt sie zuerst, erst danach ist wieder jemand frei.
+     * Ein ausgestorbener Planet vergisst sie: neue Siedler sind alle frei und können bauen, was fehlt.
      */
     public function kill(int $amount): void
     {
         $this->requireNonNegative($amount, 'kill');
 
-        $killFromFree = min($amount, $this->getFree());
-        $this->total -= $killFromFree;
-        $remaining = $amount - $killFromFree;
-
-        if ($remaining > 0) {
-            $killFromAssigned = min($remaining, $this->assigned);
-            $this->assigned -= $killFromAssigned;
-            $this->total -= $killFromAssigned;
+        $this->total -= min($amount, $this->total);
+        if ($this->total === 0) {
+            $this->assigned = 0;
         }
     }
 

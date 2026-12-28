@@ -74,6 +74,10 @@ None
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-28 · dev · fit · easy: portierter Fix
+
 ## Progress Log
 
 - 2026-12-28 01:34 · created as Draft

@@ -43,7 +43,7 @@ Sonst wartet sie. Beim Warten verbraucht das Schiff keinen Vorrat. Ist die ganze
 
 Die Seite zeigt je Route, ob sie läuft, wartet oder pausiert, auf welcher Etappe das Schiff ist und warum es nicht weitergeht.
 
-- **Pausieren** hält die Route an. Ein laufender Flug geht noch bis zu seinem Ziel.
+- **Pausieren** hält die Route an. Ein laufender Flug geht noch bis zu seinem Ziel. Das geht auch, wenn ein [[Gouverneur]] sie schon angehalten hat: Dann setzt er sie nicht mehr fort.
 - **Fortsetzen** schickt die Flotte, wenn nötig, erst zum Ziel der laufenden Etappe.
 - **Beenden** gibt das Schiff frei, wenn es auf einem deiner Planeten liegt. Sonst bleibt es in seiner Flotte, bis du sie auf einem deiner Planeten auflöst.
 

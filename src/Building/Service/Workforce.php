@@ -11,7 +11,7 @@ use DateTimeImmutable;
 
 /**
  * T-271: Fehlen Arbeiter, sinken Förderung und Verarbeitung anteilig. Gezählt werden alle Einwohner, nicht die
- * gebundenen: Hunger senkt `assigned`, und Wachstum bringt es nie zurück. Versorger und Strom fragen hier nicht,
+ * gebundenen: Spielstände von vor T-345 haben nach einem Hunger weniger gebunden, als die Gebäude brauchen. Versorger und Strom fragen hier nicht,
  * sonst käme eine verhungernde Kolonie nicht mehr hoch.
  *
  * Geschenkte Startgebäude haben nie jemanden gebunden und zählen nicht. Damit liegt der Bedarf nie über den
