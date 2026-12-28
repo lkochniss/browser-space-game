@@ -63,7 +63,7 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -77,3 +77,4 @@ None
 - 2026-12-28 02:24 · base 84d4f5c, branch wip/343
 - 2026-12-28 02:24 · Ready → In Progress · delivery started
 - 2026-12-28 03:13 · PO: Log-Anzeige ohne Parameter, nummerierte Listen akzeptiert.
+- 2026-12-28 03:13 · In Progress → In QA
