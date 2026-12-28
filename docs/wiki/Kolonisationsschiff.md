@@ -28,7 +28,7 @@ Kolonieschiffe unterwegs belegen schon einen Platz in deinem Planeten-Limit.
 
 Baue die Gebäude gleich nach der Ankunft, auf Welten ohne Atemluft auch den Atmosphärenprozessor. Der Hub liefert den Strom. Mit nur je einem Versorger trägt die Kolonie auf erdähnlichen Planeten und Ozeanwelten 100 bis 120 Einwohner, auf allen anderen nur 13 bis 30, siehe [[Planet]]. Wächst sie darüber hinaus, schrumpft sie später wieder. Für mehr braucht sie weitere Versorger oder Lieferungen.
 
-Die Vorräte kommen bei der Gründung ganz an, auch wenn das Lager der Kolonie kleiner ist. Liegt das Lager danach darüber, produziert die Kolonie dort nichts mehr, bis es wieder darunter liegt. Zusätzliche Fracht wird ausgeladen und gehört der Kolonie. Was dort nicht ins Lager passt, verfällt, und du erfährst, wie viel. Bei der Gründung braucht es keinen [[Raumhafen]]: Vorräte und Fracht, auch Barren, kommen ohne Verlust an.
+Die Vorräte kommen bei der Gründung ganz an, auch wenn das Lager der Kolonie oder der Anteil eines Schüttguts kleiner ist. Liegt das Lager danach darüber, produziert die Kolonie dort nichts mehr, bis es wieder darunter liegt. Zusätzliche Fracht wird ausgeladen und gehört der Kolonie. Was dort nicht ins Lager passt, verfällt, und du erfährst, wie viel. Bei der Gründung braucht es keinen [[Raumhafen]]: Vorräte und Fracht, auch Barren, kommen ohne Verlust an.
 
 Die Vorräte sind für zwei Tage bemessen. Weil die Kolonie wächst, beginnt der Mangel ohne Besuch auf Welten ohne Atemluft nach gut einem Tag (28 bis 32 Stunden), auf erdähnlichen Planeten und Ozeanwelten erst nach über zwei Tagen. Wer einmal am Tag hineinschaut, kommt also rechtzeitig.
 
