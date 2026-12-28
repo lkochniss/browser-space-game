@@ -524,3 +524,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-28 | 356 | sonnet | dev | fit | Demo | right: klein |
 | 2026-12-28 | 355 | sonnet | qa | fit | Crew | right: klein |
 | 2026-12-28 | 356 | sonnet | qa | fit | Demo | right: klein |
+| 2026-12-28 | 357 | opus | dev | pitfall | Planet | InteractiveDemoCommand: dispatch() macht vorher geladene Entities veraltet, vor dem Lesen neu laden; Ship::unloadResourceCargo wirft bei Menge 0. |
+| 2026-12-28 | 357 | opus | dev | aha | Planet | tests/Playthrough/run.php findet Endlosschleifen, die die Suite nicht sieht. |
+| 2026-12-28 | 357 | opus | po | gap | Planet | Ticket nannte weder Gruendungsfracht noch Demo-Startbestand noch den Gebaeudestand fuer AC 10. |
+| 2026-12-28 | 357 | opus | dev | fit | Planet | hard: Anteil beruehrt jeden Lagerzugang, Gouverneur, Routen und 35 Fixtures |

@@ -121,9 +121,17 @@ Heimat mit sechs Vorkommen nahe vollem Lager; Kolonie ohne Eisenvorkommen; Plane
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-28 · dev · pitfall · InteractiveDemoCommand: dispatch() macht vorher geladene Entities veraltet, vor dem Lesen neu laden; Ship::unloadResourceCargo wirft bei Menge 0.
+- 2026-12-28 · dev · aha · tests/Playthrough/run.php findet Endlosschleifen, die die Suite nicht sieht.
+- 2026-12-28 · po · gap · Ticket nannte weder Gruendungsfracht noch Demo-Startbestand noch den Gebaeudestand fuer AC 10.
+- 2026-12-28 · dev · fit · hard: Anteil beruehrt jeden Lagerzugang, Gouverneur, Routen und 35 Fixtures
+
 ## Progress Log
 
 - 2026-12-28 03:44 · created as Draft
 - 2026-12-28 08:49 · Draft → Ready · Entscheidungen mit User 2026-12-28: Schuettgut-Anteile immer 100 %
 - 2026-12-28 08:49 · base f401f43
 - 2026-12-28 08:49 · Ready → In Progress · delivery started
+- 2026-12-28 10:11 · dev done: Anteile 100 %, Abwerfen, Umrechnung beim Lesen; 2545 Tests gruen. PO: Gruendungsvorraete duerfen ueber den Anteil (Schiff ist danach weg); AC 10 gilt mit dem Gebaeudestand aus Nachtlauf F1 (HQ 3, Minen ausgebaut)
