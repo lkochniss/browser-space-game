@@ -514,3 +514,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-28 | 346 | opus | qa | fit | Fleet | right: Buchungsreihenfolge |
 | 2026-12-28 | 347 | sonnet | dev | pitfall | Trade | SQLite in Tests prueft keine Fremdschluessel: tests/Integration/EnforcesForeignKeys nutzen, wenn Entitaeten geloescht werden. |
 | 2026-12-28 | 347 | sonnet | dev | fit | Trade | right: ein Aufruf plus Tests |
+| 2026-12-28 | 347 | sonnet | qa | fit | Trade | easy: ein Aufruf |

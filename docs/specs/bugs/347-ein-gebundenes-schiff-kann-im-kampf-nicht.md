@@ -46,10 +46,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Zuerst ein Test mit eingeschalteten Fremdschlüsseln, der ohne die Änderung fehlschlägt.
-- [ ] Koloniegründung mit einem Schiff, das eine beendete Route hatte, gelingt (Test).
-- [ ] Ein im Kampf zerstörtes Schiff mit aktiver Route verschwindet samt Route, der Tick läuft durch (Test).
-- [ ] Volle Suite grün; Referenz beschreibt den Stand.
+- [x] Zuerst ein Test mit eingeschalteten Fremdschlüsseln, der ohne die Änderung fehlschlägt.
+- [x] Koloniegründung mit einem Schiff, das eine beendete Route hatte, gelingt (Test).
+- [x] Ein im Kampf zerstörtes Schiff mit aktiver Route verschwindet samt Route, der Tick läuft durch (Test).
+- [x] Volle Suite grün; Referenz beschreibt den Stand.
 
 ## Manual Verification
 
@@ -72,12 +72,13 @@ SQLite mit `PRAGMA foreign_keys=ON`.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-28 · dev · pitfall · SQLite in Tests prueft keine Fremdschluessel: tests/Integration/EnforcesForeignKeys nutzen, wenn Entitaeten geloescht werden.
 - 2026-12-28 · dev · fit · right: ein Aufruf plus Tests
+- 2026-12-28 · qa · fit · easy: ein Aufruf
 
 ## Progress Log
 
@@ -88,3 +89,5 @@ SQLite mit `PRAGMA foreign_keys=ON`.
 - 2026-12-28 02:13 · base 9ab07b2, branch wip/347
 - 2026-12-28 02:13 · Ready → In Progress · delivery started
 - 2026-12-28 02:21 · In Progress → In QA
+- 2026-12-28 02:24 · In QA → In Acceptance · QA pass: 2491 PHP, 42 JS
+- 2026-12-28 02:24 · In Acceptance → Done
