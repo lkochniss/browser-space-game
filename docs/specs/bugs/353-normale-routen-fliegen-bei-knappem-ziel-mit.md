@@ -56,11 +56,11 @@ None
 ## Acceptance Criteria
 
 
-- [ ] Eine Route fliegt ab, sobald die ladbare Menge 10 % des Laderaums erreicht.
-- [ ] Darunter fliegt sie höchstens einmal je 96 Ticks, dann mit allem Ladbaren; bei 0 gar nicht.
-- [ ] Das gilt auch bei knappem Ziel und für Gouverneursrouten.
-- [ ] Matrix Ware (auch Sauerstoff, Nahrung, Kohle, Barren) mal Frachtergröße mal Entfernung 1 bis 3 über 8 Spieltage: keine Route steht trotz ladbarer Ware länger als einen Tag.
-- [ ] Referenz und Wiki beschreiben die Regel.
+- [x] Eine Route fliegt ab, sobald die ladbare Menge 10 % des Laderaums erreicht.
+- [x] Darunter fliegt sie höchstens einmal je 96 Ticks, dann mit allem Ladbaren; bei 0 gar nicht.
+- [x] Das gilt auch bei knappem Ziel und für Gouverneursrouten.
+- [x] Matrix Ware (auch Sauerstoff, Nahrung, Kohle, Barren) mal Frachtergröße mal Entfernung 1 bis 3 über 8 Spieltage: keine Route steht trotz ladbarer Ware länger als einen Tag.
+- [x] Referenz und Wiki beschreiben die Regel.
 
 ## Manual Verification
 
@@ -84,12 +84,14 @@ Quelle mit wenig Ware, knappes Ziel, drei Frachtergrößen.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-28 · dev · pitfall · Langlaeufe: Schiffe tanken Wasser, Nahrung, Sauerstoff an der Quelle, alle drei auffuellen; Ziele ohne Raumhafen nehmen nur 5er-Lose.
 - 2026-12-28 · dev · fit · right: Stillstandsfaelle und Matrix
+- 2026-12-28 · qa · pitfall · Neue Routen fliegen sofort: Tests fuer 'wartet unter 10 %' brauchen ein frisches lastDepartureAt.
+- 2026-12-28 · qa · fit · right: Startregel, Lose und Wartegruende
 
 ## Progress Log
 
@@ -99,3 +101,5 @@ Quelle mit wenig Ware, knappes Ziel, drei Frachtergrößen.
 - 2026-12-28 10:44 · Ready → In Progress · delivery started
 - 2026-12-28 11:08 · dev done: 2570 Tests gruen. PO: Pause des Gouverneurs (348) bleibt als Ausnahme; neue Route fliegt sofort, sobald etwas ladbar ist
 - 2026-12-28 11:08 · In Progress → In QA
+- 2026-12-28 11:14 · In QA → In Acceptance · QA pass: 2570 PHP, 43 JS
+- 2026-12-28 11:14 · In Acceptance → Done

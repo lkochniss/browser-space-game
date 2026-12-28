@@ -90,10 +90,11 @@ Ziele in 1 bis 4 Schritten, eines ohne Sauerstoff, eines hungernd.
 
 ## Status
 
-`Blocked`
+`Ready`
 
 ## Progress Log
 
 - 2026-12-28 03:44 · created as Draft
 - 2026-12-28 09:20 · Draft → Ready · mit User 2026-12-28
 - 2026-12-28 09:20 · Ready → Blocked
+- 2026-12-28 11:14 · Blocked → Ready · 353 done

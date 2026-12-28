@@ -534,3 +534,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-28 | 357 | opus | qa | fit | Planet | hard: alle Lagerzugaenge und beide Oberflaechen |
 | 2026-12-28 | 353 | opus | dev | pitfall | Trade | Langlaeufe: Schiffe tanken Wasser, Nahrung, Sauerstoff an der Quelle, alle drei auffuellen; Ziele ohne Raumhafen nehmen nur 5er-Lose. |
 | 2026-12-28 | 353 | opus | dev | fit | Trade | right: Stillstandsfaelle und Matrix |
+| 2026-12-28 | 353 | opus | qa | pitfall | Trade | Neue Routen fliegen sofort: Tests fuer 'wartet unter 10 %' brauchen ein frisches lastDepartureAt. |
+| 2026-12-28 | 353 | opus | qa | fit | Trade | right: Startregel, Lose und Wartegruende |
