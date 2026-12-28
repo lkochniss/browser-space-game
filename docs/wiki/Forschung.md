@@ -6,6 +6,10 @@ Die ersten Stufen einer Forschung bringen viel, spätere immer weniger. Große S
 
 Auf schmalen Bildschirmen zeigt die Forschungsseite jede Forschung als eigene Karte.
 
+## Hilfslabore
+
+Hast du fertige Labore auf mehreren Planeten, wählst du in der Konsole beim Starten ein Hauptlabor und auf Wunsch Hilfslabore. Sie verkürzen die Forschung, kosten aber Aufschlag, umso mehr, je schwächer sie gegenüber dem Hauptlabor sind. Im Web forscht nur das stärkste Labor.
+
 ## Vormerken
 
 Es läuft immer nur eine Forschung. Drei weitere kannst du vormerken, auch mehrere Stufen derselben. Ist die laufende fertig, beginnt sofort die nächste, auch während du weg bist.

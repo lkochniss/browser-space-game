@@ -71,6 +71,11 @@ Zwei Labore.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-28 · dev · pitfall · setValidator auf ChoiceQuestion ersetzt das Mehrfachauswahl-Parsing; fuer optionale Mehrfachauswahl 'keine' als Default wie chooseEscorts.
+- 2026-12-28 · dev · fit · right: klein
+
 ## Progress Log
 
 - 2026-12-28 03:18 · created as Draft

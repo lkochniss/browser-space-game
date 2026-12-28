@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Planet\Service;
 
 use App\Common\Interface\ClockInterface;
+use App\Crew\Repository\CrewRepository;
 use App\Fleet\Model\Fleet;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\Service\FleetRouteService;
@@ -35,6 +36,7 @@ readonly class ColonyFlightService
         private ClockInterface $clock,
         private FleetRouteService $routes,
         private TradeRouteRepository $tradeRoutes,
+        private CrewRepository $crew,
     ) {
     }
 
@@ -120,6 +122,10 @@ readonly class ColonyFlightService
 
         $fleet->detachShip($ship);
         $this->tradeRoutes->removeOf($ship);
+        // T-355: Das Schiff verschwindet, seine Besatzung ist wieder frei.
+        foreach ($this->crew->findBy(['assignedShip' => $ship]) as $member) {
+            $member->unassign();
+        }
         $this->em->remove($ship);
         // T-328: Die Begleiter bleiben mit ihrer restlichen Fracht an der Kolonie.
         foreach ($fleet->getShips()->toArray() as $escort) {

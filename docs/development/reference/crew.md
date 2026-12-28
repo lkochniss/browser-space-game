@@ -74,6 +74,9 @@ L1=0, L2=100, L3=250, L4=500, L5=1000, L6=1750, L7=2500, L8=3250, L9=4000, L10=5
 
 `UnassignCrewCommand(crewId)`: Status → IDLE, assignedShip = null.
 
+Gründet ein Kolonieschiff eine Kolonie und wird dabei verbraucht, ist sein Captain wieder `IDLE` (T-355,
+`ColonyFlightService::arrive()`).
+
 Zuweisen, Abziehen und Boosten lehnen alle anderen Typen mit `NotACaptainException` ab (T-348). Gouverneure setzt `AssignGovernorCommand` ein ([governor.md](governor.md#amt)).
 
 ## Stats-Multiplier auf Ship

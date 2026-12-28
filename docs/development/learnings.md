@@ -519,3 +519,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-28 | 343 | sonnet | dev | fit | Demo | right: mechanisch |
 | 2026-12-28 | 343 | sonnet | qa | pitfall | Demo | app:demo:run per Pipe ohne 'Beenden' laeuft im Container weiter; Eingaben mit Beenden beenden und docker ps pruefen. |
 | 2026-12-28 | 343 | sonnet | qa | fit | Demo | right: breit, mechanisch |
+| 2026-12-28 | 356 | sonnet | dev | pitfall | Demo | setValidator auf ChoiceQuestion ersetzt das Mehrfachauswahl-Parsing; fuer optionale Mehrfachauswahl 'keine' als Default wie chooseEscorts. |
+| 2026-12-28 | 355 | sonnet | dev | fit | Crew | right: klein |
+| 2026-12-28 | 356 | sonnet | dev | fit | Demo | right: klein |

@@ -6,6 +6,10 @@ namespace App\Tests\Planet\Command;
 
 use App\Common\Interface\CommandBusInterface;
 use App\Common\Service\AdjustableClock;
+use App\Crew\Command\AssignCrewCommand;
+use App\Crew\Model\Crew;
+use App\Crew\ValueObject\CrewStatus;
+use App\Crew\ValueObject\CrewType;
 use App\Fleet\Command\CreateFleetCommand;
 use App\Fleet\Command\MoveFleetCommand;
 use App\Fleet\Exception\InterSystemTravelLockedException;
@@ -115,6 +119,28 @@ final class ColonyFlightTest extends IntegrationTestCase
         self::assertNull($this->em->find(Ship::class, $shipId));
         self::assertNull($this->em->find(Fleet::class, $fleetId));
         self::assertSame(0, $arrivals->resolveArrivedFleets($this->clock->now()->modify('+1 day')), 'nur einmal');
+    }
+
+    /** T-355 */
+    public function test_a_captain_on_the_colony_ship_is_free_again_after_founding(): void
+    {
+        $this->enforceForeignKeys();
+        $target = $this->planet(0);
+        $ship = $this->colonyShip($this->home);
+        $captain = Crew::startTraining($this->player, CrewType::CAPTAIN, $this->clock->now());
+        $captain->completeTraining();
+        $this->em->persist($captain);
+        $this->em->flush();
+        $this->bus->dispatch(new AssignCrewCommand($captain->getId(), $ship->getId()));
+        $fleet = $this->colonize($ship, $target);
+
+        $this->arrive($fleet);
+
+        $this->em->clear();
+        $captain = $this->em->find(Crew::class, $captain->getId());
+        self::assertSame(CrewStatus::IDLE, $captain->getStatus());
+        self::assertNull($captain->getAssignedShip());
+        self::assertEquals($this->player->getId(), $this->em->find(Planet::class, $target->getId())->getPlayer()?->getId());
     }
 
     /** T-296 */

@@ -1981,42 +1981,24 @@ class InteractiveDemoCommand extends Command
             fn (array $entry): bool => (string) $entry['planet']->getId() !== $primaryKey,
         );
         if ($remainingLabs !== []) {
-            $boosterChoices = [];
+            // T-356: kein eigener Validator, sonst bleibt die Antwort ein String.
+            $boosterChoices = ['keine' => 'ohne Hilfslabore'];
             foreach ($remainingLabs as $entry) {
-                $key = (string) $entry['planet']->getId();
-                $boosterChoices[$key] = sprintf(
-                '%s [%s] (Labor Stufe %d)',
-                substr((string) $entry['planet']->getId(), 0, 8),
-                $entry['planet']->getType()->getLabel(),
-                $entry['labLevel'],
-            );
+                $boosterChoices[(string) $entry['planet']->getId()] = sprintf(
+                    '%s [%s] (Labor Stufe %d)',
+                    substr((string) $entry['planet']->getId(), 0, 8),
+                    $entry['planet']->getType()->getLabel(),
+                    $entry['labLevel'],
+                );
             }
-            $question = new ChoiceQuestion(
-                'Hilfslabore (mit Komma getrennt, leer = keine)',
-                $boosterChoices,
-                '',
-            );
+            $question = new ChoiceQuestion('Hilfslabore (mit Komma getrennt, leer = keine)', $boosterChoices, 'keine');
             $question->setMultiselect(true);
             $question->setErrorMessage(self::INVALID_ANSWER);
-            $question->setValidator(static fn ($v) => $v ?? '');
-            $selected = $io->askQuestion($question);
-            if (is_array($selected)) {
-                foreach ($selected as $sel) {
-                    if ($sel === '' || $sel === null) {
-                        continue;
-                    }
-                    $matchedKey = array_search($sel, $boosterChoices, true);
-                    if ($matchedKey === false) {
-                        continue;
-                    }
-                    $boosterKey = (string) $matchedKey;
-                    foreach ($remainingLabs as $entry) {
-                        if ((string) $entry['planet']->getId() === $boosterKey) {
-                            $boosterIds[] = $entry['planet']->getId();
-                            $boosterLvls[] = $entry['labLevel'];
-                            break;
-                        }
-                    }
+            $selected = array_unique($io->askQuestion($question));
+            foreach ($remainingLabs as $entry) {
+                if (in_array((string) $entry['planet']->getId(), $selected, true)) {
+                    $boosterIds[] = $entry['planet']->getId();
+                    $boosterLvls[] = $entry['labLevel'];
                 }
             }
         }

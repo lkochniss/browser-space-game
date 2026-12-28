@@ -71,6 +71,10 @@ None
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-28 · dev · fit · right: klein
+
 ## Progress Log
 
 - 2026-12-28 02:21 · created as Draft

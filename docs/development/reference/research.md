@@ -116,7 +116,8 @@ StartResearch — Lab-Upgrade/-Verlust während laufender Forschung wird ignorie
 ### Demo-CLI Flow (D5)
 
 1. **Primary Research-Lab** — single-choice aus allen Player-Lab-Planeten
-2. **Booster-Labs** — multi-select (Komma-getrennt) aus verbleibenden Lab-Planeten
+2. **Booster-Labs** — multi-select (Komma-getrennt) aus verbleibenden Lab-Planeten; leere Eingabe oder `keine`
+   wählt kein Booster-Lab (T-356)
 3. **Node-Auswahl** — Live-Preview von effectiveLab + finalCost + Duration pro Node
 4. Confirm → `StartResearchCommand(playerId, slug, primary, [boosters])`
 
