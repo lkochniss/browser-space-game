@@ -1,0 +1,65 @@
+---
+title: "Bauaufträge vormerken"
+date: 2026-12-28
+description: "Ein zusaetzlicher vorgemerkter Bauauftrag, per Forschung bis 5; startet von selbst, sobald er kann."
+---
+
+# 365 — Bauaufträge vormerken
+
+## Type, Epic, Domain
+
+- **Type**: Feature
+- **Epic**: None
+- **Domain**: Planet
+- **Blocked By**: None
+- **Dev Model**: sonnet
+
+## Summary
+
+Bauaufträge lassen sich vormerken und starten von selbst, sobald sie können. So kommt auch ein Spieler voran, der selten vorbeischaut.
+
+## Context
+
+Die heutige Bauschlange sind gleichzeitig laufende Aufträge (3, bis 8 durch HQ und Forschung, [buildings.md](../../development/reference/buildings.md#bau-queue-t-094-foundation)). Warten lassen sich nur Forschungen ([research.md](../../development/reference/research.md#warteschlange-t-303)).
+Anlass: Im Testskript braucht ein täglicher Spieler 25 Tage zum Hyperantrieb, ein Spieler mit 8-Stunden-Takt 9, bei etwa gleich vielen Besuchen.
+
+## Decisions
+
+### Umfang (2026-12-28, User)
+
+Am Anfang ein vorgemerkter Bauauftrag, durch Forschung bis 5.
+
+## Open Questions
+
+- Je Planet oder einer für den ganzen Spieler? Vorschlag: je Planet.
+- Welche Forschung? Vorschlag: eine neue mit 4 Stufen, je +1.
+- Bezahlt beim Start oder beim Vormerken? Vorschlag: beim Start, wie bei Forschung.
+- Kann der erste Eintrag nicht starten: warten alle (wie Forschung) oder darf der nächste vor?
+
+## Acceptance Criteria
+
+<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
+
+- [ ] 
+
+## Manual Verification
+
+<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+
+## Fixtures Needed
+
+<!-- fill: "None" or the data that makes the tests prove something -->
+
+## Progress Log
+
+- 2026-12-28 11:22 · created as Draft
