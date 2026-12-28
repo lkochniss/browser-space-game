@@ -84,7 +84,12 @@ Quelle mit wenig Ware, knappes Ziel, drei Frachtergrößen.
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2026-12-28 · dev · pitfall · Langlaeufe: Schiffe tanken Wasser, Nahrung, Sauerstoff an der Quelle, alle drei auffuellen; Ziele ohne Raumhafen nehmen nur 5er-Lose.
+- 2026-12-28 · dev · fit · right: Stillstandsfaelle und Matrix
 
 ## Progress Log
 
@@ -92,3 +97,5 @@ Quelle mit wenig Ware, knappes Ziel, drei Frachtergrößen.
 - 2026-12-28 09:18 · Draft → Ready · Startregel mit User 2026-12-28
 - 2026-12-28 10:44 · base cc15a32
 - 2026-12-28 10:44 · Ready → In Progress · delivery started
+- 2026-12-28 11:08 · dev done: 2570 Tests gruen. PO: Pause des Gouverneurs (348) bleibt als Ausnahme; neue Route fliegt sofort, sobald etwas ladbar ist
+- 2026-12-28 11:08 · In Progress → In QA

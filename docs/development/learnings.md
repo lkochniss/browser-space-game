@@ -532,3 +532,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-28 | 357 | opus | tester | fit | Planet | right: gezielte Luecken-Tests |
 | 2026-12-28 | 357 | opus | qa | pitfall | Planet | Nach Aenderung einer Grenzregel auch nach 'Vorgabe' und 'anheben' in docs und wiki suchen, nicht nur nach alten Prozentwerten. |
 | 2026-12-28 | 357 | opus | qa | fit | Planet | hard: alle Lagerzugaenge und beide Oberflaechen |
+| 2026-12-28 | 353 | opus | dev | pitfall | Trade | Langlaeufe: Schiffe tanken Wasser, Nahrung, Sauerstoff an der Quelle, alle drei auffuellen; Ziele ohne Raumhafen nehmen nur 5er-Lose. |
+| 2026-12-28 | 353 | opus | dev | fit | Trade | right: Stillstandsfaelle und Matrix |
