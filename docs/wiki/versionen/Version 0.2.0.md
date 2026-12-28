@@ -1,4 +1,4 @@
-# Version 0.2: Erste spielbare Web-Demo
+# Version 0.2.0: Erste spielbare Web-Demo
 
 24.12.2026 · [[Changelog|Zurück zur Übersicht]]
 

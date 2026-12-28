@@ -1,13 +1,13 @@
 ---
 title: "Wirtschaftsszenarien der Nacht"
 date: 2026-12-28
-description: "Spiellauf vom 2026-12-28, Version 0.5"
-version: "0.5"
+description: "Spiellauf vom 2026-12-28, Version 0.5.0"
+version: "0.5.0"
 ---
 
 # Wirtschaftsszenarien, Nacht 2026-12-27/28
 
-[Version 0.5](<../../wiki/versionen/Version 0.5.md>) · [alle Läufe](../playthroughs.md)
+[Version 0.5.0](<../../wiki/versionen/Version 0.5.0.md>) · [alle Läufe](../playthroughs.md)
 
 Stand: main 84d4f5c (nach 347), Kopie `browser-space-game-scen`. Ein Tick sind 15 Minuten, 96 Ticks ein Tag. S0 = Heimatsystem, S1 bis S4 = 1 bis 4 Schritte entfernt.
 **Gemessen** heißt: in einem Lauf beobachtet. **Abgeleitet** ist ausdrücklich so markiert. Um 03:18 wechselte die Kopie auf 53b97fa; nur die beiden Gegenproben mit Lagergrenzen in F liefen danach, alles andere auf 84d4f5c. Skripte: `var/scen/` (wegwerfbar).

@@ -1,13 +1,13 @@
 ---
 title: "Industriewelt an einer Handelsroute"
 date: 2026-12-27
-description: "Spiellauf vom 2026-12-27, Version 0.4"
-version: "0.4"
+description: "Spiellauf vom 2026-12-27, Version 0.4.0"
+version: "0.4.0"
 ---
 
 # Industriewelt an einer Handelsroute
 
-2026-12-27 · [Version 0.4](<../../wiki/versionen/Version 0.4.md>) · [alle Läufe](../playthroughs.md)
+2026-12-27 · [Version 0.4.0](<../../wiki/versionen/Version 0.4.0.md>) · [alle Läufe](../playthroughs.md)
 
 `IndustrialWorldTest`, mit Spielaktionen: Eine erdähnliche Kolonie im Heimatsystem baut den Raumhafen, reißt ihre letzte Eisenmine ab, bekommt
 500 Barren und 200 Silizium mit zwei Einzelfahrten und baut den Industriekomplex Stufe 1. Danach pendelt ein großer Transporter: Eisenerz

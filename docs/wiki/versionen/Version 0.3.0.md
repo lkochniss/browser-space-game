@@ -1,4 +1,4 @@
-# Version 0.3: Raumfahrt im Browser
+# Version 0.3.0: Raumfahrt im Browser
 
 25.12.2026 · [[Changelog|Zurück zur Übersicht]]
 

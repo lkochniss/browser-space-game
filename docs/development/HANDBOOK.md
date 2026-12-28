@@ -68,15 +68,19 @@ Jedes Mechanik-Ticket hat dafür ein eigenes AC.
 
 ### Versionen und Changelog
 
-Eine Version fasst eine Lieferwelle zusammen. Jedes gelieferte Ticket steht genau einmal auf der Seite seiner Version
-(`docs/wiki/versionen/Version X.Y.md`, mit Ticket-Nummer), die wichtigsten Features stehen in
-`docs/wiki/Changelog.md`, neueste Version oben. Die laufende Nummer steht auf der Wiki-Startseite. Eine neue
-Lieferwelle bekommt die nächste Nummer (0.6, 0.7, ...): das erste Ticket, das an einem späteren Tag als dem Datum der
-neuesten Version auf Done geht. 
+Versionen folgen SemVer (`0.MINOR.PATCH`). Jedes gelieferte Ticket steht genau einmal auf der Seite seiner Version
+(`docs/wiki/versionen/Version X.Y.Z.md`, mit Ticket-Nummer, auch mit Buchstaben wie 015b), die wichtigsten Features stehen
+in `docs/wiki/Changelog.md`, neueste Version oben. Die laufende Nummer steht auf der Wiki-Startseite. Eingetragen wird beim
+Abnehmen, nur für Tickets im Status Done.
+
+| Stelle | Wann sie steigt |
+|---|---|
+| MINOR (0.6.0) | Das erste Ticket, das an einem späteren Tag als dem Datum der neuesten Version auf Done geht. Spätere Features desselben Tages kommen in dieselbe Version |
+| PATCH (0.6.1) | Hotfix: Ein späterer Push desselben Tages liefert nur Fehlerbehebungen. Jeder solche Push zählt eins hoch und bekommt eine eigene Unterseite |
 
 **Vor jedem Push gilt: Es könnte der letzte sein.** Changelog, Seite der Version und die Nummer auf der Wiki-Startseite
 passen dann zum gepushten Stand. Nichts davon wird auf das Ende eines Laufs oder auf morgen verschoben. Je Tag gibt es
-höchstens eine Version.
+höchstens eine neue MINOR-Version.
 
 **Teil jeder Lieferung, auch bei `/deliver` und `/ticket`:**
 

@@ -1,4 +1,4 @@
-# Version 0.4: Handel und Planetentypen
+# Version 0.4.0: Handel und Planetentypen
 
 27.12.2026 · [[Changelog|Zurück zur Übersicht]]
 

@@ -1,4 +1,4 @@
-# Version 0.1: Fundament
+# Version 0.1.0: Fundament
 
 Juni 2026 · [[Changelog|Zurück zur Übersicht]]
 

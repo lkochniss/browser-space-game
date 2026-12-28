@@ -1,13 +1,13 @@
 ---
 title: "Planetentypen mit Versorgungsfaktoren"
 date: 2026-12-27
-description: "Spiellauf vom 2026-12-27, Version 0.4"
-version: "0.4"
+description: "Spiellauf vom 2026-12-27, Version 0.4.0"
+version: "0.4.0"
 ---
 
 # Planetentypen mit Versorgungsfaktoren
 
-2026-12-27 · [Version 0.4](<../../wiki/versionen/Version 0.4.md>) · [alle Läufe](../playthroughs.md)
+2026-12-27 · [Version 0.4.0](<../../wiki/versionen/Version 0.4.0.md>) · [alle Läufe](../playthroughs.md)
 
 ## Neue Kolonie je Typ, nur eigene Versorger
 

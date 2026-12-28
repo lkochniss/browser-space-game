@@ -1,13 +1,13 @@
 ---
 title: "Seltene Besuche nach den Lagerregeln"
 date: 2026-12-28
-description: "Spiellauf vom 2026-12-28, Version 0.5"
-version: "0.5"
+description: "Spiellauf vom 2026-12-28, Version 0.5.0"
+version: "0.5.0"
 ---
 
 # Seltene Besuche nach den Lagerregeln
 
-2026-12-28 · [Version 0.5](<../../wiki/versionen/Version 0.5.md>) · [alle Läufe](../playthroughs.md)
+2026-12-28 · [Version 0.5.0](<../../wiki/versionen/Version 0.5.0.md>) · [alle Läufe](../playthroughs.md)
 
 Gemessen: 8 Galaxien, 31 Spieltage, Besuch alle 8 oder 24 Stunden. Das Skript verteilt die Schüttgut-Anteile um und
 wirft Überzähliges ab. „Vorher“ ist Szenario F der Nacht.

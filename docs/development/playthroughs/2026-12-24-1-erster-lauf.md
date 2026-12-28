@@ -1,13 +1,13 @@
 ---
 title: "Erster Lauf"
 date: 2026-12-24
-description: "Spiellauf vom 2026-12-24, Version 0.2"
-version: "0.2"
+description: "Spiellauf vom 2026-12-24, Version 0.2.0"
+version: "0.2.0"
 ---
 
 # Erster Lauf
 
-2026-12-24 · [Version 0.2](<../../wiki/versionen/Version 0.2.md>) · [alle Läufe](../playthroughs.md)
+2026-12-24 · [Version 0.2.0](<../../wiki/versionen/Version 0.2.0.md>) · [alle Läufe](../playthroughs.md)
 
 | Befund | Ticket |
 |---|---|

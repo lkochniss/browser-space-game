@@ -1,4 +1,4 @@
-# Version 0.5: Gouverneure und lange Abwesenheit
+# Version 0.5.0: Gouverneure und lange Abwesenheit
 
 28.12.2026 · [[Changelog|Zurück zur Übersicht]]
 

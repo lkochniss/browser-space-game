@@ -1,13 +1,13 @@
 ---
 title: "30 Tage nur mit Gouverneuren"
 date: 2026-12-27
-description: "Spiellauf vom 2026-12-27, Version 0.5"
-version: "0.5"
+description: "Spiellauf vom 2026-12-27, Version 0.5.0"
+version: "0.5.0"
 ---
 
 # 30 Tage nur mit Gouverneuren
 
-2026-12-27 · [Version 0.5](<../../wiki/versionen/Version 0.5.md>) · [alle Läufe](../playthroughs.md)
+2026-12-27 · [Version 0.5.0](<../../wiki/versionen/Version 0.5.0.md>) · [alle Läufe](../playthroughs.md)
 
 `GovernorThirtyDaysTest`: je Planetentyp eine Kolonie mittlerer Größe mit 50 Siedlern und der Mitgift einer Gründung. Der Spieler setzt einen
 Gouverneur ein, baut nichts und tut 30 Tage (2880 Ticks) nichts. Keine Schiffe, keine Forschung.

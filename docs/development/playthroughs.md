@@ -17,22 +17,22 @@ Nur Reihen mit gleichem Skript und gleichen Bedingungen sind vergleichbar. Wenig
 
 | Version, Stand | A: Ticks bis S3 / S4 (erreicht) | B | C |
 |---|---|---|---|
-| [0.4, erster Lauf](playthroughs/2026-12-27-1-kolonie-huepfen.md) | 67 / 134 (8 / 8) | 69 / 137 (8 / 8) | 67 / 118 (8 / 8) |
-| [0.4, mit Versorgungsfaktoren](playthroughs/2026-12-27-2-planetentypen.md) | 68 / 118 (8 / 6) | 73 / 118 (7 / 7) | 68 / 143 (7 / 5) |
-| [0.5, Nacht](playthroughs/2026-12-28-1-wirtschaft.md) | 68 / 118 (8 / 6) | 73 / 118 (7 / 7) | 68 / 143 (7 / 5) |
+| [0.4.0, erster Lauf](playthroughs/2026-12-27-1-kolonie-huepfen.md) | 67 / 134 (8 / 8) | 69 / 137 (8 / 8) | 67 / 118 (8 / 8) |
+| [0.4.0, mit Versorgungsfaktoren](playthroughs/2026-12-27-2-planetentypen.md) | 68 / 118 (8 / 6) | 73 / 118 (7 / 7) | 68 / 143 (7 / 5) |
+| [0.5.0, Nacht](playthroughs/2026-12-28-1-wirtschaft.md) | 68 / 118 (8 / 6) | 73 / 118 (7 / 7) | 68 / 143 (7 / 5) |
 
 ### Seltene Besuche (8 Galaxien, 31 Spieltage): Spiele mit Heimatkolonien, Hyperantrieb und S1
 
 | Version, Stand | alle 8 h | alle 24 h |
 |---|---|---|
-| [0.5, vor Ticket 357](playthroughs/2026-12-28-1-wirtschaft.md) | 2 von 8 | 0 von 8 |
-| [0.5, nach Ticket 357](playthroughs/2026-12-28-3-seltene-besuche.md) | 8 von 8 | 8 von 8 |
+| [0.5.0, vor Ticket 357](playthroughs/2026-12-28-1-wirtschaft.md) | 2 von 8 | 0 von 8 |
+| [0.5.0, nach Ticket 357](playthroughs/2026-12-28-3-seltene-besuche.md) | 8 von 8 | 8 von 8 |
 
-Die Skript-Läufe aus 0.2 und 0.3 nutzen verschiedene Wegwerfskripte; ihre Zahlen stehen unten nur als Anhalt.
+Die Skript-Läufe aus 0.2.0 und 0.3.0 nutzen verschiedene Wegwerfskripte; ihre Zahlen stehen unten nur als Anhalt.
 
 ## Alle Läufe
 
-### [Version 0.5](<../wiki/versionen/Version 0.5.md>)
+### [Version 0.5.0](<../wiki/versionen/Version 0.5.0.md>)
 
 | Datum | Lauf | Kernzahl |
 |---|---|---|
@@ -41,7 +41,7 @@ Die Skript-Läufe aus 0.2 und 0.3 nutzen verschiedene Wegwerfskripte; ihre Zahle
 | 2026-12-28 | [Nacht: Wirtschaft (A bis H)](playthroughs/2026-12-28-1-wirtschaft.md) | A/B/C unverändert; seltene Besuche hängen 16 von 16 |
 | 2026-12-27 | [30 Tage nur mit Gouverneuren](playthroughs/2026-12-27-4-gouverneure.md) | alle Typen leben, 26 bis 200 Einwohner |
 
-### [Version 0.4](<../wiki/versionen/Version 0.4.md>)
+### [Version 0.4.0](<../wiki/versionen/Version 0.4.0.md>)
 
 | Datum | Lauf | Kernzahl |
 |---|---|---|
@@ -49,13 +49,13 @@ Die Skript-Läufe aus 0.2 und 0.3 nutzen verschiedene Wegwerfskripte; ihre Zahle
 | 2026-12-27 | [Planetentypen](playthroughs/2026-12-27-2-planetentypen.md) | kein Typ stirbt aus |
 | 2026-12-27 | [Kolonie-Hüpfen A bis C](playthroughs/2026-12-27-1-kolonie-huepfen.md) | A: S3 in 67, S4 in 134 Ticks |
 
-### [Version 0.3](<../wiki/versionen/Version 0.3.md>)
+### [Version 0.3.0](<../wiki/versionen/Version 0.3.0.md>)
 
 | Datum | Lauf | Kernzahl |
 |---|---|---|
 | 2026-12-25 | [Vergleich 302 bis 311](playthroughs/2026-12-25-vergleich-302-bis-311.md) | Hyperantrieb Tick 225, Heimatkolonien 330 / 395 / 432 |
 
-### [Version 0.2](<../wiki/versionen/Version 0.2.md>)
+### [Version 0.2.0](<../wiki/versionen/Version 0.2.0.md>)
 
 | Datum | Lauf | Kernzahl |
 |---|---|---|

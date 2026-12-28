@@ -1,13 +1,13 @@
 ---
 title: "Dritter Lauf: 7 Tage mit Kolonien"
 date: 2026-12-24
-description: "Spiellauf vom 2026-12-24, Version 0.2"
-version: "0.2"
+description: "Spiellauf vom 2026-12-24, Version 0.2.0"
+version: "0.2.0"
 ---
 
 # Dritter Lauf: 7 Tage mit Kolonien
 
-2026-12-24 · [Version 0.2](<../../wiki/versionen/Version 0.2.md>) · [alle Läufe](../playthroughs.md)
+2026-12-24 · [Version 0.2.0](<../../wiki/versionen/Version 0.2.0.md>) · [alle Läufe](../playthroughs.md)
 
 Skript-Spieler nur mit Spielaktionen, je ein Lauf. Fixture, weil es das im Spiel nicht gibt: Die Kolonieplaneten
 (Größe mittel, Vorkommen nach Typ) wurden dem Heimatsystem hinzugefügt. Hütte einmal ausgebaut.

@@ -8,7 +8,7 @@ description: "Was in welcher Version dazugekommen ist"
 
 Die neueste Version steht oben. Zu jeder gibt es eine Seite mit allen Änderungen.
 
-## Version 0.5: Gouverneure und lange Abwesenheit
+## Version 0.5.0: Gouverneure und lange Abwesenheit
 
 28.12.2026
 
@@ -17,9 +17,9 @@ Die neueste Version steht oben. Zu jeder gibt es eine Seite mit allen Änderunge
 - Eine gemeinsame Startregel für alle [[Handel|Handelsrouten]]
 - Die Konsole ist komplett deutsch
 
-[[Version 0.5|Alle Änderungen in Version 0.5]]
+[[Version 0.5.0|Alle Änderungen in Version 0.5.0]]
 
-## Version 0.4: Handel und Planetentypen
+## Version 0.4.0: Handel und Planetentypen
 
 27.12.2026
 
@@ -29,9 +29,9 @@ Die neueste Version steht oben. Zu jeder gibt es eine Seite mit allen Änderunge
 - [[Industriewelt]], [[Raumhafen]], Routenwahl mit Zwischenstopps
 - Fehlende Arbeitskräfte bremsen die Produktion
 
-[[Version 0.4|Alle Änderungen in Version 0.4]]
+[[Version 0.4.0|Alle Änderungen in Version 0.4.0]]
 
-## Version 0.3: Raumfahrt im Browser
+## Version 0.3.0: Raumfahrt im Browser
 
 25.12.2026
 
@@ -40,9 +40,9 @@ Die neueste Version steht oben. Zu jeder gibt es eine Seite mit allen Änderunge
 - [[Transportschiff|Transporter]] versorgen ihre Flotte unterwegs
 - Viel kürzerer Einstieg: erste Bauten in Sekunden
 
-[[Version 0.3|Alle Änderungen in Version 0.3]]
+[[Version 0.3.0|Alle Änderungen in Version 0.3.0]]
 
-## Version 0.2: Erste spielbare Web-Demo
+## Version 0.2.0: Erste spielbare Web-Demo
 
 24.12.2026
 
@@ -52,9 +52,9 @@ Die neueste Version steht oben. Zu jeder gibt es eine Seite mit allen Änderunge
 - Zwei Antriebe je Schiff, echte Kolonieflüge, Tanks statt Sterben im Hafen
 - Viele Sackgassen und Schlupflöcher geschlossen
 
-[[Version 0.2|Alle Änderungen in Version 0.2]]
+[[Version 0.2.0|Alle Änderungen in Version 0.2.0]]
 
-## Version 0.1: Fundament
+## Version 0.1.0: Fundament
 
 Juni 2026
 
@@ -63,4 +63,4 @@ Juni 2026
 - Lager nach Volumen, Strom, Bauplätze
 - Grundlagen für Kampf, Crew, Fraktionen und Sonden (im Spiel noch ohne Wirkung)
 
-[[Version 0.1|Alle Änderungen in Version 0.1]]
+[[Version 0.1.0|Alle Änderungen in Version 0.1.0]]

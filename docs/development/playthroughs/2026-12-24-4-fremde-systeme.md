@@ -1,13 +1,13 @@
 ---
 title: "Vierter Lauf: fremde Systeme"
 date: 2026-12-24
-description: "Spiellauf vom 2026-12-24, Version 0.2"
-version: "0.2"
+description: "Spiellauf vom 2026-12-24, Version 0.2.0"
+version: "0.2.0"
 ---
 
 # Vierter Lauf: fremde Systeme
 
-2026-12-24 · [Version 0.2](<../../wiki/versionen/Version 0.2.md>) · Stand b3d4b88 · [alle Läufe](../playthroughs.md)
+2026-12-24 · [Version 0.2.0](<../../wiki/versionen/Version 0.2.0.md>) · Stand b3d4b88 · [alle Läufe](../playthroughs.md)
 
 Skript-Spieler nur mit Spielaktionen, immer erdähnlicher Start, keine Fixtures, keine Vorräte von außen. Damit sind
 die früheren Punkte „Heimatsystem" und „fremde Systeme" geprüft. Ein Tag sind 96 Ticks.
