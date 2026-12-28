@@ -8,6 +8,18 @@ description: "Simulierte Partien, Befunde und offene Punkte"
 
 Simulierte Partien in einer Kopie des Stands, nie auf dem Demo-Spielstand. Ein Tick sind 15 Minuten.
 
+## Nachtläufe
+
+Die Läufe aus der Nacht zum 2026-12-28 stehen in eigenen Berichten:
+
+| Bericht | Szenarien |
+|---|---|
+| [Wirtschaft](reports/2026-12-28-szenarien-wirtschaft.md) | A bis C Kolonie-Hüpfen, D Handelsrouten je Planetentyp, E 30 Tage abwesend, F seltene Besuche, G Industriewelt, H Gouverneur |
+| [Spieler und Schlupflöcher](reports/2026-12-28-szenarien-spieler.md) | I Schlupflöcher, J Erkundung, K Forschung, L Krisen, M neuer Spieler, N spätes Spiel, Q zwei Spieler, R ungeduldig, S Verschwender, T ein Spieljahr |
+
+Beide Berichte nennen am Ende, was nicht geprüft ist. Die Skripte dieser Läufe waren Wegwerfskripte und liegen nicht im
+Repo; wiederholbar sind nur die Läufe unter `tests/Playthrough/`.
+
 ## Ziel
 
 Eine Kolonie überlebt mehrere Tage und gründet Kolonien im eigenen System. Der Start ist immer erdähnlich; die
