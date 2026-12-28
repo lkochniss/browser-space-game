@@ -20,7 +20,7 @@ enum BuildingType: string
     // T-172: HQ ist die zentrale Planet-Verwaltung — strikt-unique, gibt Pop-Cap-
     // Foundation + Slot-Bonus (PlanetSize-abhängig, capped) + Trade-Output-Hook.
     // Wird beim ClaimStartPlanet automatisch als L1 errichtet.
-    // T-257: HQ trägt 25 m³/Lvl zum Schüttgutlager bei.
+    // T-364: HQ vergrößert je Stufe Schüttgutlager und Lagerhaus.
     case HQ = 'hq';
 
     // T-172: HUB ist Wohnsiedlung — non-unique, multi-instance Pop-Cap-Booster
@@ -101,6 +101,13 @@ enum BuildingType: string
 
     /** T-257: 1.000 m³ auf 2 Bauplätzen, je Bauplatz so viel wie das frühere Lagerhaus. */
     public const DEPOT_VOLUME_PER_LEVEL = 1000;
+
+    /**
+     * T-364: Kleinste Vielfache von 250 m³, mit denen jeder Bau bis Stufe 4 mit der Startaufteilung ins Lager passt.
+     * Schüttgut: 675 Aluminiumerz (Raumwerft Stufe 4) bei 7 % auf der Heimat. Lagerhaus: 800 Stahl (Planetenschild) bei 25 % und HQ Stufe 4.
+     */
+    private const HQ_BULK_VOLUME_PER_LEVEL = 14_000;
+    private const HQ_WAREHOUSE_VOLUME_PER_LEVEL = 500;
 
     public function getPopulationCapBonusPerLevel(): int
     {
@@ -315,14 +322,21 @@ enum BuildingType: string
     }
 
     /**
-     * T-257: Fester Lagerbeitrag je Stufe in m³, nur für die Art, die das Gebäude selbst
+     * T-257: Fester Lagerbeitrag je Stufe in m³, nur für die Arten, die das Gebäude selbst
      * füllt. Das Depot steht nicht hier: seine Art wird je Stufe gewählt
      * (`Building::getStorageVolume()`).
      */
     public function getStorageContribution(StorageKind $kind): int
     {
+        if ($this === self::HQ) {
+            return match ($kind) {
+                StorageKind::BULK => self::HQ_BULK_VOLUME_PER_LEVEL,
+                StorageKind::WAREHOUSE => self::HQ_WAREHOUSE_VOLUME_PER_LEVEL,
+                default => 0,
+            };
+        }
+
         [$ownKind, $volume] = match ($this) {
-            self::HQ => [StorageKind::BULK, 25],
             self::IRON_MINE,
             self::COAL_MINE,
             self::COPPER_MINE,

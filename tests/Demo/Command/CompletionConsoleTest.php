@@ -79,7 +79,7 @@ final class CompletionConsoleTest extends IntegrationTestCase
     {
         $depot = $this->startDemolitionOfNew(BuildingType::DEPOT, StorageKind::BULK);
         $due = $depot->getDemolishAt();
-        $this->home()->getResource(ResourceType::IRON_ORE)->setAmount(5000);
+        $this->home()->getResource(ResourceType::IRON_ORE)->setAmount(12000);
         $this->entities()->flush();
         $this->advanceTo($due->modify('+1 second'));
         $this->entities()->clear();
@@ -96,7 +96,7 @@ final class CompletionConsoleTest extends IntegrationTestCase
     {
         $depot = $this->startDemolitionOfNew(BuildingType::DEPOT, StorageKind::BULK);
         $due = $depot->getDemolishAt();
-        $this->home()->getResource(ResourceType::IRON_ORE)->setAmount(5000);
+        $this->home()->getResource(ResourceType::IRON_ORE)->setAmount(12000);
         $this->entities()->flush();
 
         [$first, $second] = $this->twoStatusViews(fn () => $this->advanceTo($due->modify('+1 second')), $output);
@@ -153,7 +153,7 @@ final class CompletionConsoleTest extends IntegrationTestCase
     {
         $depot = $this->startDemolitionOfNew(BuildingType::DEPOT, StorageKind::BULK);
         $due = $depot->getDemolishAt();
-        $this->home()->getResource(ResourceType::IRON_ORE)->setAmount(5000);
+        $this->home()->getResource(ResourceType::IRON_ORE)->setAmount(12000);
         $this->entities()->flush();
         $this->entities()->clear();
         $index = null;

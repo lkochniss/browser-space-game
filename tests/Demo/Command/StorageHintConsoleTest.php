@@ -50,9 +50,9 @@ final class StorageHintConsoleTest extends IntegrationTestCase
 
         $output = $this->play(['Schiff bauen', 'Großer Transporter', 'Beenden']);
 
-        self::assertMatchesRegularExpression('/Großer Transporter \([^)]*\) \[über Lagergrenze: Eisenbarren 333, Aluminiumerz 184\]/u', $output);
+        self::assertMatchesRegularExpression('/Großer Transporter \([^)]*\) \[über Lagergrenze: Eisenbarren 416\]/u', $output);
         self::assertStringContainsString(
-            'Lagerplatz fehlt: Eisenbarren kostet 1000, die Grenze ist 333. Grenze anheben (Lagergrenzen).',
+            'Lagerplatz fehlt: Eisenbarren kostet 1000, die Grenze ist 416. Grenze anheben (Lagergrenzen).',
             $output,
         );
         // Unter der Grenze bleibt ein Eintrag ohne Kennzeichen.
@@ -124,9 +124,9 @@ final class StorageHintConsoleTest extends IntegrationTestCase
             }
         }
         self::assertNotNull($hq);
-        (new ReflectionProperty(Building::class, 'level'))->setValue($hq, 8);
+        (new ReflectionProperty(Building::class, 'level'))->setValue($hq, 10);
         $this->em->flush();
-        $label = sprintf('Hauptquartier Stufe 8 (id=%s)', $hq->getId());
+        $label = sprintf('Hauptquartier Stufe 10 (id=%s)', $hq->getId());
         BulkShares::set($this->planet, [ResourceType::IRON_ORE->value => 0]);
         $this->em->flush();
 
@@ -153,9 +153,9 @@ final class StorageHintConsoleTest extends IntegrationTestCase
 
         $output = $this->play(['Sonde bauen', 'Systemsonde', 'Beenden']);
 
-        self::assertMatchesRegularExpression('/Systemsonde \([^)]*\) \[über Lagergrenze: Eisenbarren 13\]/u', $output);
+        self::assertMatchesRegularExpression('/Systemsonde \([^)]*\) \[über Lagergrenze: Eisenbarren 16\]/u', $output);
         self::assertStringContainsString(
-            'Lagerplatz fehlt: Eisenbarren kostet 30, die Grenze ist 13. Grenze anheben (Lagergrenzen).',
+            'Lagerplatz fehlt: Eisenbarren kostet 30, die Grenze ist 16. Grenze anheben (Lagergrenzen).',
             $output,
         );
     }

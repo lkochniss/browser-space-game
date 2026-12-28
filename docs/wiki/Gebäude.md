@@ -10,7 +10,9 @@ Ausbauen lässt sich nur ein fertiges Gebäude. Solange es noch gebaut oder ausg
 
 Das Kulturzentrum lässt Minen mehr fördern und Hütten, Raffinerien und Fabriken mehr herstellen: 2 % je Stufe, höchstens 20 %. Die Verarbeitung braucht dafür nicht mehr [[Rohstoff]]e, bei 20 % werden aus dem Erz für 100 [[Eisenbarren]] also 120.
 
-Jede Stufe kostet doppelt so viele [[Rohstoff]]e wie die vorige, braucht aber nur so viele Arbeitskräfte wie der Neubau. Eine Eisenmine bindet also je Stufe 5 Einwohner. Fehlen Arbeitskräfte, fördern und verarbeiten die Gebäude nur anteilig, siehe [[Bevölkerung]].
+Die Ausbauten auf Stufe 2, 3 und 4 kosten je das 1,5-Fache des vorigen Schritts, ab Stufe 5 verdoppeln sich die Kosten je Stufe. Das Hauptquartier kostet zum Beispiel 200 [[Eisenerz]] und 100 [[Kohle]] als Neubau, dann 300 und 150, 450 und 225, 675 und 338, und auf Stufe 5 schon 1.350 und 675. Bis Stufe 4 passt mit einem Hauptquartier jedes Gebäude, das nur Erze, Kohle und Silizium kostet, ohne Depot ins Lager, siehe [[Lager]].
+
+Jede Stufe braucht nur so viele Arbeitskräfte wie der Neubau. Eine Eisenmine bindet also je Stufe 5 Einwohner. Fehlen Arbeitskräfte, fördern und verarbeiten die Gebäude nur anteilig, siehe [[Bevölkerung]].
 
 Einen laufenden Bau oder Ausbau kann man abbrechen. Dabei gibt es die Hälfte der [[Rohstoff]]e zurück (was nicht ins [[Lager]] passt, verfällt) und die gebundenen Arbeitskräfte werden wieder frei. Ein abgebrochener Neubau verschwindet, ein abgebrochener Ausbau bleibt auf der bisherigen Stufe. Schneller fertig wird durch einen Abbruch nichts.
 

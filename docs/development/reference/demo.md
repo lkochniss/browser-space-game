@@ -304,11 +304,11 @@ Seite `/crew` (`GovernorController`, Template `templates/crew/index.html.twig`) 
 - Startguthaben, die Startbestände aus dem Claim zählen mit:
   - 900 IRON_ORE, 300 COAL, 200 COPPER_ORE, 200 SILICON, 100 IRON_BAR: reicht für die drei Versorger, das Labor und HQ L2
   - 300 Sauerstoff für den Tank der ersten Schiffe. Wasser und Nahrung kommen aus dem Claim (je 1.950, T-305)
-- Es passt je Lagerart ins Grundlager (T-257): 3.100 von 5.000 m³ Schüttgut, 150 von 2.000 m³ Lagerhaus,
+- Es passt je Lagerart schon ins Grundlager ohne HQ (T-257): 3.100 von 5.000 m³ Schüttgut, 150 von 2.000 m³ Lagerhaus,
   Wasser 1.950 von 2.100 m³, Nahrung 2.340 von 2.520 m³, Sauerstoff 90 von 1.000 m³. Die Demo füllt nur auf die
   genannten Werte auf, die 600 Eisenerz aus dem Claim zählen in den 900 mit
-- Anteile im Schüttgutlager: der Startwert der Heimat (T-357), Eisenerz 55 % (1.450). Die 300 COAL liegen über dem Kohle-Anteil von 8 % (234).
-  Der Bestand bleibt, eine Kohlemine fördert erst darunter oder nach dem Umverteilen (`Schüttgut aufteilen`)
+- Anteile im Schüttgutlager: der Startwert der Heimat (T-357), Eisenerz 55 % (5.293), Kohle 8 % (855). Das Guthaben liegt
+  mit dem Lagerplatz des HQ (T-364) ganz darunter
 
 `DemoSession::ensureDemoGalaxyContent()` garantiert:
 - 1 AsteroidField (falls noch keiner) im Heimat-System

@@ -6,7 +6,7 @@ Fördertechnik ist eine [[Forschung]] ohne Stufengrenze. Sie lässt alle deine M
 
 Die ersten Stufen sind ein großer Sprung, danach wird es flacher. Das Dreifache fördert eine Mine nie, egal wie weit du forschst.
 
-Stufe 1 kostet 100 [[Eisenerz]] und 50 [[Kohle]] und dauert 10 Minuten. Jede weitere kostet und dauert das 1,6-Fache der vorigen. Ab Stufe 5 musst du im [[Lager]] des Heimatplaneten die Grenze für Eisenerz anheben, für höhere Stufen auch die für Kohle.
+Stufe 1 kostet 100 [[Eisenerz]] und 50 [[Kohle]] und dauert 10 Minuten. Jede weitere kostet und dauert das 1,6-Fache der vorigen. Mit Hauptquartier Stufe 1 reicht auf dem Heimatplaneten der Kohle-Anteil im [[Lager]] bis Stufe 7 und der für Eisenerz bis Stufe 9. Danach verteilst du das Schüttgut neu oder vergrößerst das Lager.
 
 ## Gut zu wissen
 

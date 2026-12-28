@@ -104,8 +104,8 @@ final class DemolishActionTest extends WebTestCase
         $id = (string) $depot->getId();
 
         $details = $this->load()->filter(sprintf('[data-building="%s"] [data-demolish]', $id));
-        // Stufen 2 und 3: (200 + 400) / 2 Eisen, (100 + 200) / 2 Kohle, 5 + 5 Bevölkerung.
-        self::assertStringContainsString('300 Eisenerz, 150 Kohle, 10 Bevölkerung', $details->filter('[data-refund]')->text());
+        // Stufen 2 und 3: (150 + 225) / 2 Eisen, (75 + 113) / 2 Kohle, 5 + 5 Bevölkerung.
+        self::assertStringContainsString('187 Eisenerz, 94 Kohle, 10 Bevölkerung', $details->filter('[data-refund]')->text());
         self::assertSame('Schüttgutlager verliert 3000 m³.', $details->filter('[data-lost-storage]')->text());
         self::assertNotSame('', $details->filter('[data-duration]')->text());
 
@@ -113,8 +113,8 @@ final class DemolishActionTest extends WebTestCase
         $this->clock()->advanceSeconds(30 * 86400);
         $this->load();
 
-        self::assertSame(300, $this->storedAmounts()['iron_ore']);
-        self::assertSame(150, $this->storedAmounts()['coal']);
+        self::assertSame(187, $this->storedAmounts()['iron_ore']);
+        self::assertSame(94, $this->storedAmounts()['coal']);
         self::assertSame(20, $this->home()->getPopulation()->getAssigned());
     }
 
@@ -178,7 +178,7 @@ final class DemolishActionTest extends WebTestCase
     }
 
     /**
-     * HQ 3, alle Bauplätze belegt (Hubs, Eisenmine, die Kohlemine, ohne die HQ 3 nicht bezahlbar war), kein Depot,
+     * HQ 3, alle Bauplätze belegt (Hubs, Eisenmine, eine Kohlemine), fast das ganze Schüttgutlager für Kupfer verteilt, kein Depot,
      * keine Werft, kein Eisen und keine Kohle. Ab dem ersten
      * Seitenaufruf läuft alles nur über Formulare der Seite, Produktion nur über "Zeit vorspulen".
      */
@@ -209,7 +209,7 @@ final class DemolishActionTest extends WebTestCase
         self::assertCount(1, $page->filter('[data-flash="success"]'));
         $page = $this->waitFor($page, sprintf('[data-building="%s"] [data-upgrade]', $this->first(BuildingType::HQ)->getId()));
 
-        // Eisen und Kohle für HQ 4 liegen auch mit Depot über der Vorgabe-Grenze, die Seite erlaubt das Anheben.
+        // Eisen und Kohle für HQ 4 liegen auch mit Depot über den schlecht gewählten Anteilen, die Seite erlaubt das Umverteilen.
         $hints = implode(' ', $page->filter($hq . ' [data-upgrade] [data-storage-hint]')->each(static fn (Crawler $n): string => $n->text()));
         self::assertStringContainsString('Lagerplatz fehlt: Eisenerz', $hints);
         self::assertStringContainsString('Lagerplatz fehlt: Kohle', $hints);
@@ -229,7 +229,7 @@ final class DemolishActionTest extends WebTestCase
     {
         $this->makeStuck();
         $now = $this->clock()->now();
-        $costs = ['iron_ore' => ['Eisenerz', 1600], 'coal' => ['Kohle', 800]];
+        $costs = ['iron_ore' => ['Eisenerz', 675], 'coal' => ['Kohle', 338]];
         $hq = sprintf('[data-building="%s"] [data-upgrade]', $this->first(BuildingType::HQ)->getId());
         $hints = [];
         $limits = [];
@@ -409,6 +409,8 @@ final class DemolishActionTest extends WebTestCase
         $planet->recalculatePopulationCap($now);
         $planet->getResource(ResourceType::IRON_ORE)->setAmount(0);
         $planet->ensureResource(ResourceType::COAL)->setAmount(0);
+        // T-364: Mit der Startaufteilung passt HQ 4 ins Lager, hier hat der Spieler sich verteilt.
+        $planet->setBulkShares(['iron_ore' => 2, 'coal' => 1, 'copper_ore' => 97]);
         $this->entities()->flush();
 
         self::assertSame([], $this->all(BuildingType::DEPOT));

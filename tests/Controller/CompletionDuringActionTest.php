@@ -44,7 +44,7 @@ final class CompletionDuringActionTest extends WebTestCase
         $this->startGame();
         $depot = $this->startDemolitionOfNew(BuildingType::DEPOT, StorageKind::BULK);
         $due = $depot->getDemolishAt();
-        $this->home()->getResource(ResourceType::IRON_ORE)->setAmount(5000);
+        $this->home()->getResource(ResourceType::IRON_ORE)->setAmount(12000);
         $this->entities()->flush();
         $this->entities()->clear();
         $token = (string) $client->request('GET', '/')->filter('input[name="_token"]')->first()->attr('value');

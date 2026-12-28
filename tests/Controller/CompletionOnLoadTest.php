@@ -200,7 +200,7 @@ final class CompletionOnLoadTest extends WebTestCase
     {
         $depot = $this->startDemolitionOfNew(BuildingType::DEPOT, StorageKind::BULK);
         $due = $depot->getDemolishAt();
-        $this->home()->getResource(ResourceType::IRON_ORE)->setAmount(5000);
+        $this->home()->getResource(ResourceType::IRON_ORE)->setAmount(12000);
         $this->entities()->flush();
         $token = (string) $this->load()->filter('input[name="_token"]')->first()->attr('value');
         $before = $this->storedAmounts();

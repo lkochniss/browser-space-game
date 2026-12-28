@@ -44,12 +44,12 @@ final class StorageCapacityTest extends TestCase
         self::assertSame(8000, $planet->getStorageVolumeCapacity(StorageKind::BULK));
     }
 
-    public function test_hq_l1_adds_25(): void
+    public function test_each_hq_level_adds_bulk_and_warehouse_volume(): void
     {
         $planet = Planet::generatePlanet(PlanetId::generate());
-        $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::HQ, 1));
+        $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::HQ, 2));
 
-        self::assertSame(5025, $planet->getStorageVolumeCapacity(StorageKind::BULK));
+        self::assertSame([2100, 1000, 2520, 33_000, 3000], array_map($planet->getStorageVolumeCapacity(...), StorageKind::cases()));
     }
 
     public function test_iron_mine_adds_50(): void

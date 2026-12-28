@@ -128,7 +128,7 @@ final class GovernorPlannerTest extends IntegrationTestCase
 
     public function test_with_few_slots_left_he_upgrades_and_falls_back_to_the_last_slot(): void
     {
-        $colony = $this->colony($this->player, size: PlanetSize::TINY, stock: ['iron_ore' => 400, 'water' => 0, 'food' => 2000]);
+        $colony = $this->colony($this->player, size: PlanetSize::TINY, stock: ['iron_ore' => 300, 'water' => 0, 'food' => 2000]);
         $this->built($colony, BuildingType::HUB);
         $this->built($colony, BuildingType::WATER_RECLAIMER);
         $this->fillSlots($colony, leave: 1);
@@ -136,8 +136,8 @@ final class GovernorPlannerTest extends IntegrationTestCase
 
         $this->assertNext(GovernorNeed::SUPPLY, BuildingType::WATER_RECLAIMER, 2, $this->plan($colony));
 
-        // Der Ausbau kostet 200, der Neubau 100.
-        $colony->getResource(ResourceType::IRON_ORE)->setAmount(399);
+        // Der Ausbau kostet 150, der Neubau 100.
+        $colony->getResource(ResourceType::IRON_ORE)->setAmount(299);
         $this->assertNext(GovernorNeed::SUPPLY, BuildingType::WATER_RECLAIMER, 1, $this->plan($colony));
     }
 
@@ -272,14 +272,15 @@ final class GovernorPlannerTest extends IntegrationTestCase
     {
         $colony = $this->colony($this->player, stock: ['iron_ore' => 199, 'water' => 0, 'food' => 2000]);
         $this->built($colony, BuildingType::HUB);
-        $this->built($colony, BuildingType::IRON_MINE);
+        // Stufe 2: Der Ausbau (113) ist auch zu teuer und bestimmt, worauf er spart (226).
+        $this->built($colony, BuildingType::IRON_MINE, 2);
 
         $plan = $this->plan($colony);
 
         self::assertNull($plan->project);
         $this->assertBlocked(GovernorNeed::SUPPLY, GovernorBlockerReason::SAVING, $plan->blockers[0]);
         self::assertSame([ResourceType::IRON_ORE, 200, 199], [$plan->blockers[0]->resource, $plan->blockers[0]->required, $plan->blockers[0]->limit]);
-        self::assertSame(200, $plan->missing['iron_ore']);
+        self::assertSame(226, $plan->missing['iron_ore']);
         $colony->getResource(ResourceType::IRON_ORE)->setAmount(200);
         $this->assertNext(GovernorNeed::SUPPLY, BuildingType::WATER_RECLAIMER, 1, $this->plan($colony));
     }
@@ -325,7 +326,7 @@ final class GovernorPlannerTest extends IntegrationTestCase
         $colony = $this->colony($this->player, size: PlanetSize::TINY, stock: ['iron_ore' => 700, 'food' => 2000, 'water' => 0]);
         $this->built($colony, BuildingType::HUB);
         $this->built($colony, BuildingType::IRON_MINE);
-        $this->built($colony, BuildingType::WATER_RECLAIMER, 3);
+        $this->built($colony, BuildingType::WATER_RECLAIMER, 5);
         $this->fillSlots($colony);
         $colony->getPopulation()->grow(80);
         $colony->getBuildings()->first()->startDemolition(new DateTimeImmutable('2030-01-01 12:00:00'));

@@ -244,7 +244,7 @@ Kosten Stufe 1 der FTL-Nodes (T-339, Labor Stufe 3): `ftl_warp` 500 IRON_BAR, 15
 | Dauer im Labor Stufe 2 | | 13 min | 1,4 h | 15 h | 67 Tage |
 
 **Grenzen in der Praxis:** eine Stufengrenze gibt es nicht, die Kosten überholen aber das Lager. Kosten zählen über alle Planeten,
-das Grundlager Lagerhaus fasst 1.333 Barren je Planet: ohne Depots endet es mit 5 Planeten bei Stufe 13, mit 10 bei Stufe 14
+das Grundlager Lagerhaus fasst 1.333 Barren je Planet (jede HQ-Stufe 333 mehr, T-364): ohne Depots und HQ endet es mit 5 Planeten bei Stufe 13, mit 10 bei Stufe 14
 (Booster kosten Aufschlag und senken das). Jede Depot-Stufe gibt 666 Barren mehr, Stufe 20 bräuchte rund 217 Depot-Stufen.
 Ab etwa Stufe 85 sättigen die Kosten bei `PHP_INT_MAX` und sind nie bezahlbar. Das kleine Uranvorkommen der Heimat
 (70.080) reicht für `ftl_efficiency` zusammengerechnet nur bis etwa Stufe 19.
@@ -262,7 +262,7 @@ fördern und alle Schmelzen und Raffinerien verarbeiten (T-302) × (1 + 2 × L /
 | COAL | 50 | 80 | 128 | 205 | 328 | 3.436 | 377.790 |
 | Dauer im Labor Stufe 1 | 10 min | 16 min | 26 min | 41 min | 1,1 h | 11,5 h | 52 Tage |
 
-Stufe 1 bis 6 passen in den anfänglichen Eisen-Anteil der Heimat (55 %, 1.450 Eisenerz, T-357), für Kohle reichen 8 % (234) bis Stufe 4. Darüber muss man umverteilen oder
+Stufe 1 bis 9 passen in den anfänglichen Eisen-Anteil der Heimat mit HQ L1 (55 %, 5.293 Eisenerz, T-364), für Kohle reichen 8 % (855) bis Stufe 7. Darüber muss man umverteilen oder
 Bestände mehrerer Planeten nutzen.
 
 ## Forschung ohne Stufengrenze (T-297)
@@ -292,7 +292,7 @@ Alle extenden `\DomainException`. Validation vor Mutation — kein State-Change 
 ## RESEARCH_LAB-Building
 
 Cost L1: 200 IRON_ORE + 15 pop (T-251)
-Upgrades: (200 IRON_ORE + 100 SILICON + 50 COPPER_ORE + 15 pop) × 2^level
+Upgrades: (200 IRON_ORE + 100 SILICON + 50 COPPER_ORE) × Kostenfaktor ([buildings.md](buildings.md#buildingtypes), T-364) + 15 pop
 Duration: min(90 s × 3^level, 45min × 2^level) (T-311)
 
 `Planet::getResearchLabLevel($now)` Helper liefert höchstes Level eines fertigen

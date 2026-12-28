@@ -55,7 +55,7 @@ final class SetStorageLimitCommandTest extends IntegrationTestCase
     {
         yield '0 %' => [0, 0];
         // 2.000 m³ Lagerhaus / 1,5 m³
-        yield '100 %' => [100, 1333];
+        yield '100 %' => [100, 1666];
     }
 
     #[DataProvider('invalidPercents')]

@@ -983,7 +983,7 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $this->planet($player)->getResource(ResourceType::IRON_ORE)->setAmount(0);
         $this->em->flush();
 
-        $this->tick($player, 200);
+        $this->tick($player, 500);
 
         $planet = $this->planet($this->reload($player));
         $now = self::getContainer()->get(ClockInterface::class)->now();

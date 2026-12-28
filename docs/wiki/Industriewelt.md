@@ -6,7 +6,7 @@ Du machst eine Kolonie dazu, indem du dort einen Industriekomplex baust. Er läs
 |---|---|---|---|---|
 | mehr Verarbeitung | 25 % | 50 % | 75 % | 100 % |
 
-- Kosten: 500 [[Eisenbarren]] und 200 [[Silizium]], dazu 30 [[Bevölkerung]]. Jede weitere Stufe kostet doppelt so viele Rohstoffe wie die vorige
+- Kosten: 500 [[Eisenbarren]] und 200 [[Silizium]], dazu 30 [[Bevölkerung]]. Jede weitere Stufe kostet das 1,5-Fache der vorigen
 - Bauzeit: 2 Minuten
 - Bauplätze: 6, kein Strom
 - Nur einmal je Planet, höchstens Stufe 4

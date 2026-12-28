@@ -15,8 +15,8 @@ final class BuildingCostSoftCapTest extends TestCase
     {
         $config = new BuildingCostConfig();
         $costAtL19 = $config->getCost(BuildingType::IRON_MINE, currentLevel: 19);
-        // Bei lvl 19: nur 2^19 multiplier, kein softcap
-        $expected = (int) ceil(50 * (2 ** 19));
+        // Bei lvl 19: nur der Stufenfaktor 1.5^3 × 2^16 (T-364), kein softcap
+        $expected = (int) ceil(50 * 3.375 * (2 ** 16));
         self::assertSame($expected, $costAtL19->resources[ResourceType::IRON_ORE->value]);
     }
 
@@ -24,8 +24,8 @@ final class BuildingCostSoftCapTest extends TestCase
     {
         $config = new BuildingCostConfig();
         $costAtL20 = $config->getCost(BuildingType::IRON_MINE, currentLevel: 20);
-        // Bei lvl 20: 2^20 × 1.0 (1.05^0)
-        $expected = (int) ceil(50 * (2 ** 20));
+        // Bei lvl 20: 1.5^3 × 2^17 × 1.0 (1.05^0)
+        $expected = (int) ceil(50 * 3.375 * (2 ** 17));
         self::assertSame($expected, $costAtL20->resources[ResourceType::IRON_ORE->value]);
     }
 
@@ -33,8 +33,8 @@ final class BuildingCostSoftCapTest extends TestCase
     {
         $config = new BuildingCostConfig();
         $costAtL21 = $config->getCost(BuildingType::IRON_MINE, currentLevel: 21);
-        // Bei lvl 21: 2^21 × 1.05 (1.05^1)
-        $expected = (int) ceil(50 * (2 ** 21) * 1.05);
+        // Bei lvl 21: 1.5^3 × 2^18 × 1.05 (1.05^1)
+        $expected = (int) ceil(50 * 3.375 * (2 ** 18) * 1.05);
         self::assertSame($expected, $costAtL21->resources[ResourceType::IRON_ORE->value]);
     }
 
@@ -42,8 +42,8 @@ final class BuildingCostSoftCapTest extends TestCase
     {
         $config = new BuildingCostConfig();
         $costAtL30 = $config->getCost(BuildingType::IRON_MINE, currentLevel: 30);
-        // Bei lvl 30: 2^30 × 1.05^10 ≈ 2^30 × 1.629
-        $expected = (int) ceil(50 * (2 ** 30) * (1.05 ** 10));
+        // Bei lvl 30: 1.5^3 × 2^27 × 1.05^10
+        $expected = (int) ceil(50 * 3.375 * (2 ** 27) * (1.05 ** 10));
         self::assertSame($expected, $costAtL30->resources[ResourceType::IRON_ORE->value]);
     }
 }

@@ -115,9 +115,9 @@ final class PlayerStatusServiceTest extends IntegrationTestCase
             StorageKind::WATER_TANK->value => [1950, 2100],
             StorageKind::GAS_TANK->value => [90, 1000],
             StorageKind::COLD_STORAGE->value => [2340, 2520],
-            // Basis 5000 + HQ 25 + Mine 250 + Depot im Ausbau mit alter Stufe 1 x 1000
-            StorageKind::BULK->value => [3100, 6275],
-            StorageKind::WAREHOUSE->value => [150, 2000],
+            // Basis 5000 + HQ 14000 + Mine 250 + Depot im Ausbau mit alter Stufe 1 x 1000
+            StorageKind::BULK->value => [3100, 20250],
+            StorageKind::WAREHOUSE->value => [150, 2500],
         ], $storages);
 
         $second = $planets[(string) $other->getId()];

@@ -787,7 +787,7 @@ readonly class DemoSession
         foreach ($targets as $value => $target) {
             $type = ResourceType::from($value);
             $missing = max(0, $target - $startPlanet->ensureResource($type)->getAmount());
-            // T-357: Geschenkt, darum auch über den Anteil hinaus (Kohle). Ins Grundlager passt alles zusammen.
+            // T-357: Geschenkt, darum ohne Blick auf den Anteil. Ins Grundlager passt alles zusammen.
             $this->stock->grantStock($startPlanet, $type, $missing);
         }
 

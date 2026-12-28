@@ -31,9 +31,9 @@ final class UpgradeBuildingCommandTest extends IntegrationTestCase
         $this->bus = self::getContainer()->get(CommandBusInterface::class);
     }
 
-    public function test_upgrade_iron_mine_l1_to_l2_doubles_cost(): void
+    public function test_upgrade_iron_mine_l1_to_l2_costs_half_as_much_again(): void
     {
-        // L1 → L2 needs 100 Iron (base 50 * 2^1) + 5 Pop (T-304: wie der Neubau)
+        // L1 → L2 needs 75 Iron (base 50 * 1.5, T-364) + 5 Pop (T-304: wie der Neubau)
         [$planet, $building] = $this->seedPlanetWithBuilding(
             type: BuildingType::IRON_MINE,
             iron: 200,
@@ -47,14 +47,14 @@ final class UpgradeBuildingCommandTest extends IntegrationTestCase
 
         $this->em->clear();
         $reloaded = $this->em->find(Planet::class, $planet->getId());
-        self::assertSame(100, $reloaded->getResource(ResourceType::IRON_ORE)->getAmount()); // 200 - 100
+        self::assertSame(125, $reloaded->getResource(ResourceType::IRON_ORE)->getAmount()); // 200 - 75
         self::assertSame(10, $reloaded->getPopulation()->getAssigned()); // 5 (build) + 5 (upgrade)
     }
 
     public function test_upgrade_hub_keeps_old_cap_during_construction(): void
     {
         // T-236: Während des Ausbaus wirkt der Hub mit der alten Stufe weiter.
-        // T-172: HUB +100/Level. L1-Cap=200, Upgrade-Cost(L1→L2) = 50×2=100 IRON + 25×2=50 COAL, keine Bevölkerung (T-285).
+        // T-172: HUB +100/Level. L1-Cap=200, Upgrade-Cost(L1→L2) = 50×1,5=75 IRON + 25×1,5=38 COAL, keine Bevölkerung (T-285).
         [$planet, $building] = $this->seedPlanetWithBuilding(
             type: BuildingType::HUB,
             iron: 500,
@@ -75,8 +75,8 @@ final class UpgradeBuildingCommandTest extends IntegrationTestCase
         self::assertSame(200, $reloaded->getPopulation()->getCap());
         self::assertSame(2, $reloaded->getBuildings()->first()->getLevel());
         self::assertGreaterThan(new \DateTimeImmutable(), $reloaded->getBuildings()->first()->getFinishedAt());
-        self::assertSame(400, $reloaded->getResource(ResourceType::IRON_ORE)->getAmount()); // 500 - 100
-        self::assertSame(150, $reloaded->getResource(ResourceType::COAL)->getAmount()); // 200 - 50
+        self::assertSame(425, $reloaded->getResource(ResourceType::IRON_ORE)->getAmount()); // 500 - 75
+        self::assertSame(162, $reloaded->getResource(ResourceType::COAL)->getAmount()); // 200 - 38
         self::assertSame(0, $reloaded->getPopulation()->getAssigned());
     }
 

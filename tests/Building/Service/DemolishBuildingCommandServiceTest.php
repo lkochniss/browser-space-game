@@ -14,6 +14,8 @@ use App\Building\Exception\BuildingNotInProgressException;
 use App\Building\Exception\BuildingUnderConstructionException;
 use App\Building\Exception\BuildQueueFullException;
 use App\Building\Model\Building;
+use App\Building\Service\BuildingCostConfig;
+use App\Building\Service\DemolitionRefund;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandBusInterface;
 use App\Common\Service\AdjustableClock;
@@ -101,14 +103,14 @@ final class DemolishBuildingCommandServiceTest extends IntegrationTestCase
         $coal = $this->coal();
         $hub = $this->build(BuildingType::HUB); // 50 Eisen, 25 Kohle
         $this->finishJobs();
-        $this->bus->dispatch(new UpgradeBuildingCommand($this->planet->getId(), $hub->getId())); // 100 / 50
+        $this->bus->dispatch(new UpgradeBuildingCommand($this->planet->getId(), $hub->getId())); // 75 / 38
         $this->finishJobs();
 
         $this->demolish($hub);
         $this->finishJobs();
 
-        self::assertSame($iron - 150 + 75, $this->iron());
-        self::assertSame($coal - 75 + 37, $this->coal());
+        self::assertSame($iron - 125 + 62, $this->iron());
+        self::assertSame($coal - 63 + 31, $this->coal());
     }
 
     public function test_free_start_levels_and_cancelled_upgrades_refund_nothing(): void
@@ -169,6 +171,27 @@ final class DemolishBuildingCommandServiceTest extends IntegrationTestCase
             $this->finishJobs();
             self::assertSame($iron - 25 * ($i + 1), $this->iron());
             self::assertSame($coal - 13 * ($i + 1), $this->coal());
+        }
+    }
+
+    /** T-364: Mit den alten Kosten (je Stufe × 2) bezahlte Stufen geben höchstens die Hälfte davon zurück. */
+    public function test_levels_paid_before_the_cheaper_costs_refund_less_than_was_paid(): void
+    {
+        $refund = new DemolitionRefund();
+        foreach (BuildingType::cases() as $type) {
+            $base = (new BuildingCostConfig())->getCost($type, 0)->resources;
+            if ($type === BuildingType::RESEARCH_LAB) {
+                continue; // Ausbau mit eigener Basis, siehe BuildingCostConfigTest
+            }
+            $building = Building::createNewBuilding($type, $type === BuildingType::DEPOT ? StorageKind::BULK : null);
+            $building->recordPaidLevel();
+            for ($level = 1; $level <= 8; ++$level) {
+                foreach ($refund->of($building)->resources as $resource => $amount) {
+                    self::assertLessThanOrEqual($base[$resource] * (2 ** $level - 1) / 2, $amount, "$type->value $level");
+                }
+                $building->raiseLevel($type === BuildingType::DEPOT ? StorageKind::BULK : null);
+                $building->recordPaidLevel();
+            }
         }
     }
 
