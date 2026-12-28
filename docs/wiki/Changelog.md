@@ -1,0 +1,66 @@
+---
+title: "Changelog"
+date: 2026-12-28
+description: "Was in welcher Version dazugekommen ist"
+---
+
+# Changelog
+
+Die neueste Version steht oben. Zu jeder gibt es eine Seite mit allen Änderungen.
+
+## Version 0.5: Gouverneure und lange Abwesenheit
+
+28.12.2026
+
+- [[Gouverneur|Gouverneure]] führen Kolonien, während du weg bist
+- Das Schüttgutlager teilst du selbst auf, zusammen 100 %, und Überzähliges wirfst du ab
+- Eine gemeinsame Startregel für alle [[Handel|Handelsrouten]]
+- Die Konsole ist komplett deutsch
+
+[[Version 0.5|Alle Änderungen in Version 0.5]]
+
+## Version 0.4: Handel und Planetentypen
+
+27.12.2026
+
+- [[Handel|Handelsrouten]] in Web und Konsole, sie füllen das Ziel auf
+- Die Welt tickt im Hintergrund, auch ohne Spieler
+- Wasser, Nahrung und [[Sauerstoff]] hängen stark vom [[Planet|Planetentyp]] ab
+- [[Industriewelt]], [[Raumhafen]], Routenwahl mit Zwischenstopps
+- Fehlende Arbeitskräfte bremsen die Produktion
+
+[[Version 0.4|Alle Änderungen in Version 0.4]]
+
+## Version 0.3: Raumfahrt im Browser
+
+25.12.2026
+
+- Forschen, Schiffe, Flotten und Kolonien im Browser
+- Flüge führen über den Rand eines Systems, mit automatischen Zwischenstopps
+- [[Transportschiff|Transporter]] versorgen ihre Flotte unterwegs
+- Viel kürzerer Einstieg: erste Bauten in Sekunden
+
+[[Version 0.3|Alle Änderungen in Version 0.3]]
+
+## Version 0.2: Erste spielbare Web-Demo
+
+24.12.2026
+
+- Web-Demo: Planeten ansehen, bauen, ausbauen, Zeit vorspulen
+- Welt-Ticks, die nichts auslassen und nichts doppelt zählen
+- Fünf Lagerarten, [[Gebäude]] abreißen, Versorgungswarnungen, neue Siedler
+- Zwei Antriebe je Schiff, echte Kolonieflüge, Tanks statt Sterben im Hafen
+- Viele Sackgassen und Schlupflöcher geschlossen
+
+[[Version 0.2|Alle Änderungen in Version 0.2]]
+
+## Version 0.1: Fundament
+
+Juni 2026
+
+- Spiellogik und Konsolen-Demo: Rohstoffe, Bevölkerung, Gebäude, Bauzeiten
+- Forschung, Antriebe, Schiffe, Flotten, Galaxie mit besonderen Orten
+- Lager nach Volumen, Strom, Bauplätze
+- Grundlagen für Kampf, Crew, Fraktionen und Sonden (im Spiel noch ohne Wirkung)
+
+[[Version 0.1|Alle Änderungen in Version 0.1]]

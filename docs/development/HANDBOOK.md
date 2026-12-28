@@ -63,8 +63,15 @@ Die automatischen Prüfungen dafür sind als Tickets angelegt (Epic `Game Integr
 2. die Spiel-Wiki-Notiz unter [docs/wiki](../wiki/index.md) (Spielersicht, Grundlage für ein Wiki).
 
 Beide laufen parallel und werden nicht zusammengelegt. Im Wiki stehen keine Klassen- oder Dateinamen
-und keine Ticket-Nummern. Ist etwas erst geplant, wird es als **geplant** gekennzeichnet.
+und keine Ticket-Nummern (Ausnahme: der Changelog). Ist etwas erst geplant, wird es als **geplant** gekennzeichnet.
 Jedes Mechanik-Ticket hat dafür ein eigenes AC.
+
+### Versionen und Changelog
+
+Eine Version fasst eine Lieferwelle zusammen. Jedes gelieferte Ticket steht genau einmal auf der Seite seiner Version
+(`docs/wiki/versionen/Version X.Y.md`, mit Ticket-Nummer), die wichtigsten Features stehen in
+`docs/wiki/Changelog.md`, neueste Version oben. Die laufende Nummer steht auf der Wiki-Startseite. Eine neue
+Lieferwelle bekommt die nächste Nummer (0.6, 0.7, ...).
 
 ## Setup
 

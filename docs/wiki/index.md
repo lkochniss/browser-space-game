@@ -13,6 +13,8 @@ Das Wiki beschreibt, was es **heute** im Spiel gibt. Was erst kommen soll, ist m
 <!-- Pflege: Jedes Ticket, das eine Spielmechanik ändert, pflegt die Notiz hier und die technische Referenzseite
 (docs/development/HANDBOOK.md). Der Ordner ist auch ein Obsidian-Vault; Website: mkdocs.yml. -->
 
+**Aktuelle Version: 0.5** vom 28.12.2026, siehe [[Changelog]].
+
 ## Die ersten Schritte
 
 1. Versorgung bauen: Wasseraufbereitung und Agrarkuppel. Ohne sie beginnt nach einem Tag der [[Bevölkerung|Hunger]].
