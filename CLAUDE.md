@@ -4,6 +4,7 @@
 - Tickets in `docs/specs/`, über `/ticket` und `/deliver`. Helfer in `~/.claude/helpers`.
 - Konsolen-Demo ist primär. Web und Konsole nutzen dieselben Spielaktionen.
 - Jede Mechanik-Änderung pflegt `docs/development/reference/` und `docs/wiki/`.
+- Jedes Ticket, das Done wird, kommt in den Changelog (`docs/wiki/Changelog.md`, Handbuch „Versionen und Changelog“).
 - Neue Mechaniken auf Sackgassen und Schlupflöcher testen (Handbuch).
 - Repo ist öffentlich: keine Secrets, keine privaten Daten.
 - Nie `Co-Authored-By` in Commits.

@@ -71,7 +71,8 @@ Jedes Mechanik-Ticket hat dafür ein eigenes AC.
 Eine Version fasst eine Lieferwelle zusammen. Jedes gelieferte Ticket steht genau einmal auf der Seite seiner Version
 (`docs/wiki/versionen/Version X.Y.md`, mit Ticket-Nummer), die wichtigsten Features stehen in
 `docs/wiki/Changelog.md`, neueste Version oben. Die laufende Nummer steht auf der Wiki-Startseite. Eine neue
-Lieferwelle bekommt die nächste Nummer (0.6, 0.7, ...).
+Lieferwelle bekommt die nächste Nummer (0.6, 0.7, ...): das erste Ticket, das an einem späteren Tag als dem Datum der
+neuesten Version auf Done geht. Eingetragen wird beim Abnehmen, nur für Tickets im Status Done.
 
 ## Setup
 
