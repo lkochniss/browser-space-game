@@ -501,3 +501,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-28 | 349 | opus | dev | pitfall | Crew | new Ship() hat Laderaum 0 ohne cargoVolumeCapacity; Ziel in Langlaeufen mehrmals am Tag leeren, sonst verdeckt das volle Lager die Lieferrate. |
 | 2026-12-28 | 349 | opus | qa | pitfall | Crew | RouteLoad::isUrgent umgeht jede Mindestladung; ist die Ware auch Tankvorrat (Sauerstoff), fressen Kleinstfluege den Ueberschuss. In Langlaeufen Fluege je Tag mitzaehlen. |
 | 2026-12-28 | 349 | opus | dev | pitfall | Crew | Dringlichkeits-Abkuerzungen um Mindestladungen sind riskant, wenn die Ware Treibstoff ist; Fallback-Grund 'Schiff zu klein' muss pruefen, ob der Rat hilft. |
+| 2026-12-28 | 349 | opus | qa | pitfall | Crew | Startgrenze = voller Laderaum ist bei Bruchvolumen (Nahrung 1,2; Kohle 1,8; Barren 1,5) unerreichbar; Kolonien im Nachbarsystem testen (grosse Tanks). |
+| 2026-12-28 | 349 | opus | qa | fit | Crew | hard: drei Ablehnungen |

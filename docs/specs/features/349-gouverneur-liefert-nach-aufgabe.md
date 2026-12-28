@@ -70,7 +70,7 @@ Zwei Kolonien, eine mit Vorkommen.
 
 ## Status
 
-`In QA`
+`Pending`
 
 ## Learnings
 
@@ -81,6 +81,8 @@ Zwei Kolonien, eine mit Vorkommen.
 - 2026-12-28 · dev · pitfall · new Ship() hat Laderaum 0 ohne cargoVolumeCapacity; Ziel in Langlaeufen mehrmals am Tag leeren, sonst verdeckt das volle Lager die Lieferrate.
 - 2026-12-28 · qa · pitfall · RouteLoad::isUrgent umgeht jede Mindestladung; ist die Ware auch Tankvorrat (Sauerstoff), fressen Kleinstfluege den Ueberschuss. In Langlaeufen Fluege je Tag mitzaehlen.
 - 2026-12-28 · dev · pitfall · Dringlichkeits-Abkuerzungen um Mindestladungen sind riskant, wenn die Ware Treibstoff ist; Fallback-Grund 'Schiff zu klein' muss pruefen, ob der Rat hilft.
+- 2026-12-28 · qa · pitfall · Startgrenze = voller Laderaum ist bei Bruchvolumen (Nahrung 1,2; Kohle 1,8; Barren 1,5) unerreichbar; Kolonien im Nachbarsystem testen (grosse Tanks).
+- 2026-12-28 · qa · fit · hard: drei Ablehnungen
 
 ## Progress Log
 
@@ -98,3 +100,6 @@ Zwei Kolonien, eine mit Vorkommen.
 - 2026-12-28 01:12 · REJECTED by qa (2/2) · Sauerstoff-Aufgabe an knappes Ziel: bis 48 Kleinstfluege je Tag verbrauchen den Ueberschuss, Menge bleibt dauerhaft darunter, falscher Grund
 - 2026-12-28 01:12 · In QA → In Progress · rework loop 2/2
 - 2026-12-28 01:26 · In Progress → In QA
+- 2026-12-28 01:34 · REJECTED by qa (3/2) · Tank-Untergrenze: ins Nachbarsystem liefern kleine/mittlere Frachter Nahrung/Kohle dauerhaft 0, Startgrenze gleich Laderaum unerreichbar
+- 2026-12-28 01:34 · In QA → Pending · rejection limit reached, needs a second refinement
+- 2026-12-28 01:34 · PO: dritte Ablehnung, wip/349 bleibt ungemerged. Vorschlag naechster Versuch: Untergrenze in ganzen Einheiten/Losen rechnen oder DAILY_PER_TANK streichen und Dringlichkeit erst ab 10 % zaehlen lassen (einfacher); Matrix Ware x Schiff x Entfernung.
