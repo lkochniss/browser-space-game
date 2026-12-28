@@ -1,3 +1,11 @@
-Die Recycling-Anlage erlaubt es aus [[Trümmer]]n [[Erzeugnis]]se zu gewinnen. Dabei ist die Qualität der Trümmer ausschlaggebend für die Chance, was zurückgewonnen werden kann.
+# Recycling-Anlage
 
-Passt ein Ertrag nicht mehr ins [[Lager]], geht der Rest verloren. Bei Schüttgut zählt dabei der Anteil des Rohstoffs, siehe [[Lager]].
+Sie verwertet [[Trümmer]]: je Stufe und [[Tick]] zwei Stück, zuerst die einfachsten. Was dabei herauskommt, ist zufällig.
+
+| Trümmer | Möglicher Ertrag |
+|---------|------------------|
+| niedrige Qualität | meist Eisenerz, manchmal Kohle |
+| mittlere Qualität | Eisenbarren, Silizium, selten Titanerz |
+| hohe Qualität | Titanerz, Uranerz, Eisenbarren, Aluminiumerz |
+
+Sie braucht die Forschung Recycling-Verfahren und Arbeitskräfte. Passt ein Ertrag nicht ins [[Lager]], geht der Rest verloren. Bei Schüttgut zählt dabei der Anteil des Rohstoffs.

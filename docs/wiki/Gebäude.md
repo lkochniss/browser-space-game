@@ -1,21 +1,107 @@
+# Gebäude
+
 Ein Gebäude wird auf einem [[Planet]]en gebaut und braucht dafür Zeit. Erst wenn es fertig ist, wirkt es. Ein Neubau bringt bis dahin weder Lagerplatz noch Boni.
 
-Die Bauzeit ist beim Neubau kurz: eine Eisenmine ist nach 10 s fertig, ein Versorger nach 30 s, ein Forschungslabor nach 90 s und das HQ nach 2 min.
+## Übersicht
 
-Am Anfang dauert jeder Ausbau dreimal so lang wie der vorige, bis einschließlich Stufe 9. Ab dem Ausbau auf Stufe 11 verdoppelt sich die Zeit nur noch je Stufe. In Sekunden: `min(B / 30 × 3^N, B × 2^N)`, mit N als aktueller Stufe (beim Neubau 0) und B als dem Dreißigfachen der Neubauzeit (Eisenmine: B = 300).
+Kosten gelten für die erste Stufe. „Plätze“ sind Bauplätze, „Arbeiter“ die je Stufe gebundene [[Bevölkerung]].
 
-Während eines Ausbaus arbeitet das Gebäude auf der alten Stufe weiter: Es produziert, liefert und verbraucht Strom, verteidigt und kann genutzt werden wie zuvor. Lagerplatz und Boni (zum Beispiel das [[Bevölkerung]]slimit) bleiben ebenfalls erhalten. Die neue Stufe gilt erst nach der Fertigstellung. Auch der Ausbau des einzigen [[Hub]]s oder Versorgers lässt also weder den Strom noch die Versorgung ausfallen.
+### Versorgung und Verwaltung
 
-Ausbauen lässt sich nur ein fertiges Gebäude. Solange es noch gebaut oder ausgebaut wird, muss man warten. Manche Gebäude haben gar keinen Ausbau, etwa der [[Raumhafen]], den es nur in Stufe 1 gibt. Der Industriekomplex geht nur bis Stufe 4, siehe [[Industriewelt]].
+| Gebäude | Wirkung je Stufe | Kosten | Arbeiter | Plätze | Forschung |
+|---------|------------------|--------|----------|--------|-----------|
+| Wasseraufbereitung | 10 [[Wasser]] je Tick | 100 Eisenerz | 5 | 1 | – |
+| Agrarkuppel | 12 [[Nahrung]] je Tick | 100 Eisenerz | 5 | 1 | – |
+| Atmosphärenprozessor | 6 [[Sauerstoff]] je Tick | 100 Eisenerz | 5 | 1 | – |
+| [[Hub]] | [[Strom]] und +100 Wohnraum | 50 Eisenerz, 25 Kohle | 0 | 1 | – |
+| Hauptquartier (einmal) | +25 Wohnraum, mehr Bauplätze und Bauschlange | 200 Eisenerz, 100 Kohle | 20 | 3 | – |
+| Krankenhaus (einmal) | +20 Wohnraum | 250 Eisenerz, 50 Kupfererz | 30 | 1 | – |
+| Kulturzentrum (einmal) | +2 % Förderung und Verarbeitung, höchstens 20 % | 200 Eisenerz, 50 Silizium | 20 | 1 | – |
+| Tempel (einmal) | **noch keine** | 150 Eisenerz | 15 | 1 | – |
+| Depot | +1.000 m³ für eine [[Lager]]art | 100 Eisenerz, 50 Kohle | 5 | 2 | – |
+| Bauhof (einmal) | kürzere Bauzeiten | 200 Eisenbarren, 100 Silizium | 10 | 2 | Metallurgie |
 
-Das Kulturzentrum lässt Minen mehr fördern und Hütten, Raffinerien und Fabriken mehr herstellen: 2 % je Stufe, höchstens 20 %. Die Verarbeitung braucht dafür nicht mehr [[Rohstoff]]e, bei 20 % werden aus dem Erz für 100 [[Eisenbarren]] also 120.
+### Minen
 
-Jede Stufe kostet doppelt so viele [[Rohstoff]]e wie die vorige, braucht aber nur so viele Arbeitskräfte wie der Neubau. Eine Eisenmine bindet also je Stufe 5 Einwohner. Fehlen Arbeitskräfte, fördern und verarbeiten die Gebäude nur anteilig, siehe [[Bevölkerung]].
+| Gebäude | Kosten | Arbeiter | Plätze | Forschung |
+|---------|--------|----------|--------|-----------|
+| Eisenmine | 50 Eisenerz | 5 | 1 | – |
+| Kohlemine | 30 Eisenerz | 5 | 1 | Grundlagen-Bergbau |
+| Kupfermine | 60 Eisenerz | 5 | 1 | Grundlagen-Bergbau |
+| Siliziummine, Aluminiummine | 80 Eisenerz | 5 | 1 | Tier-2-Bergbau |
+| Titanmine | 100 Eisenerz | 5 | 1 | Tier-2-Bergbau |
+| Uranmine | 100 Eisenerz, 30 Kohle | 10 | 1 | Tier-2-Bergbau |
+| Kunstharzmine | 80 Eisenerz | 5 | 1 | – |
+| Tritiummine | 100 Eisenerz, 30 Kohle | 10 | 1 | – |
 
-Einen laufenden Bau oder Ausbau kann man abbrechen. Dabei gibt es die Hälfte der [[Rohstoff]]e zurück (was nicht ins [[Lager]] passt, verfällt) und die gebundenen Arbeitskräfte werden wieder frei. Ein abgebrochener Neubau verschwindet, ein abgebrochener Ausbau bleibt auf der bisherigen Stufe. Schneller fertig wird durch einen Abbruch nichts.
+Eine Mine fördert nur, wenn der Planet das passende [[Rohstoffvorkommen]] hat. Kunstharz- und Tritiummine lassen sich auch ohne bauen und tun dann nichts.
 
-Ein fertiges Gebäude kann man abreißen, um den Bauplatz neu zu belegen. Der Abriss dauert halb so lange wie der Bau der aktuellen Stufe und belegt einen Platz in der Bauschlange. Ab dem Start wirkt das Gebäude nicht mehr. Ist die Zeit um, werden Bauplatz und Arbeitskräfte frei, und es gibt die Hälfte aller für das Gebäude bezahlten [[Rohstoff]]e zurück (was nicht ins [[Lager]] passt, verfällt). Das wird verbucht, sobald das Spiel wieder geladen wird oder man die nächste Bauaktion macht, nicht erst beim nächsten [[Tick]]. Verkleinert der Abriss das Lager, verfällt auch der Bestand, der nicht mehr hineinpasst; das Spiel meldet den Verlust. Die geschenkten Startgebäude bringen für ihre Gratis-Stufen nichts. Im Web steht „Abreißen“ bei jedem fertigen Gebäude. Die Rückfrage nennt Rückgabe, Dauer und den Lagerplatz, der verloren geht, und zeigt einen Grund, falls der Abriss gerade nicht geht. Das HQ, der letzte [[Hub]] und die letzte Eisenmine lassen sich nicht abreißen. Nur auf einer Kolonie mit fertigem [[Raumhafen]] darf auch die letzte Eisenmine weg. Der Raumhafen einer [[Industriewelt]] bleibt stehen, solange dort der Industriekomplex steht. Ein Gebäude im Bau oder Ausbau bricht man stattdessen ab; ein begonnener Abriss lässt sich nicht stoppen.
+### Verarbeitung
 
-Jeder [[Planet]] hat eine feste Zahl Bauplätze. Ein Gebäude belegt je nach Art einen bis sechs Plätze, und wenn kein Platz mehr frei ist, muss man erst etwas abreißen. Der Heimatplanet hat vier Plätze mehr als seine Größe vorgibt, und ein Ausbau des HQ bringt ab Stufe 2 ein paar weitere dazu. Die Raumwerft passt so ohne Abriss auf die Heimat. Die Anzeige zeigt die Zahl, die gerade gilt.
+Was daraus entsteht, steht unter [[Erzeugnis]].
 
-Ohne [[Raumhafen]] auf einem Planeten kommt beim Entladen nur ein Teil der Fracht an, siehe dort.
+| Gebäude | Kosten | Arbeiter | Forschung |
+|---------|--------|----------|-----------|
+| [[Eisenhütte]] | 200 Eisenerz, 100 Kohle | 15 | Metallurgie |
+| Aluminiumraffinerie, Kupferraffinerie | 100 Eisenbarren | 10 | – |
+| Titanraffinerie | 150 Eisenbarren | 15 | – |
+| Stahlwerk | 200 Eisenbarren, 50 Kupfererz | 20 | – |
+| Chipfabrik | 150 Eisenbarren, 100 Silizium | 20 | – |
+| Verbundstoffwerk | 200 Eisenbarren, 50 Aluminiumerz | 20 | – |
+| Rumpfgießerei | 300 Eisenbarren, 100 Titanerz | 30 | – |
+| Schildwerk | 250 Eisenbarren, 100 Silizium | 25 | – |
+| Industriekomplex (einmal, bis Stufe 4) | 500 Eisenbarren, 200 Silizium | 30 | Metallurgie |
+
+Jedes belegt 1 Bauplatz, der Industriekomplex 6, siehe [[Industriewelt]].
+
+### Raumfahrt, Forschung, Crew
+
+| Gebäude | Wirkung | Kosten | Arbeiter | Plätze | Forschung |
+|---------|---------|--------|----------|--------|-----------|
+| Forschungslabor (einmal) | [[Forschung]] | 200 Eisenerz | 15 | 3 | – |
+| [[Raumwerft]] (einmal) | [[Raumschiff\|Schiffe]] bauen | 500 Eisenerz, 100 Kohle, 200 Aluminiumerz, 50 Titanerz | 30 | 3 | Schiffbau |
+| [[Raumhafen]] (einmal, nur Stufe 1) | Fracht kommt ganz an | 500 Eisenerz, 100 Kohle | 10 | 2 | – |
+| [[Teleskop]] (einmal) | deckt Systeme auf | 150 Eisenerz, 200 Silizium, 100 Kupfererz | 10 | 2 | Astronomie |
+| Sondenlabor (einmal) | [[Sonde\|Sonden]] bauen | 200 Eisenerz, 100 Silizium, 50 Kupfererz | 15 | 2 | Astronomie |
+| [[Recycling-Anlage]] (einmal) | verwertet [[Trümmer]] | 250 Eisenerz, 100 Kupfererz, 80 Silizium | 10 | 2 | Recycling-Verfahren |
+| Akademie | [[Crew]] ausbilden | 300 Eisenbarren, 80 Silizium | 30 | 2 | – |
+| Offiziersquartier | 5 Plätze im Kader | 200 Eisenbarren, 50 Kupfererz | 20 | 2 | – |
+
+### Verteidigung
+
+Planetenschild, Geschützturm, Flugabwehrbatterie und Sensorphalanx lassen sich bauen, **bewirken aber noch nichts**: Angriffe gibt es noch nicht, siehe [[Raumschlacht]].
+
+## Bauzeit
+
+Die Bauzeit ist beim Neubau kurz: eine Eisenmine ist nach 10 s fertig, ein Versorger nach 30 s, ein Forschungslabor nach 90 s und das Hauptquartier nach 2 min. Am Anfang dauert jeder Ausbau dreimal so lang wie der vorige, bis einschließlich Stufe 9. Ab dem Ausbau auf Stufe 11 verdoppelt sich die Zeit nur noch je Stufe.
+
+Jede Stufe kostet doppelt so viele [[Rohstoff]]e wie die vorige, braucht aber nur so viele Arbeitskräfte wie der Neubau. Eine Eisenmine bindet also je Stufe 5 Einwohner.
+
+## Bauschlange
+
+Je Planet laufen am Anfang bis zu 3 Bauten, Ausbauten und Abrisse gleichzeitig. Mehr Plätze bringen das Hauptquartier (je 5 Stufen einer) und die Forschung Logistik-Optimierung (je Stufe einer), höchstens 8.
+
+## Ausbauen
+
+Während eines Ausbaus arbeitet das Gebäude auf der alten Stufe weiter: Es produziert, liefert und verbraucht Strom und kann genutzt werden wie zuvor. Lagerplatz und Boni (zum Beispiel das [[Bevölkerung]]slimit) bleiben erhalten. Die neue Stufe gilt erst nach der Fertigstellung. Auch der Ausbau des einzigen [[Hub]]s oder Versorgers lässt also weder den Strom noch die Versorgung ausfallen.
+
+Ausbauen lässt sich nur ein fertiges Gebäude.
+
+## Abbrechen
+
+Einen laufenden Bau oder Ausbau kann man abbrechen. Dabei gibt es die Hälfte der [[Rohstoff]]e zurück (was nicht ins [[Lager]] passt, verfällt) und die gebundenen Arbeitskräfte werden wieder frei. Ein abgebrochener Neubau verschwindet, ein abgebrochener Ausbau bleibt auf der bisherigen Stufe.
+
+## Abreißen
+
+Ein fertiges Gebäude kann man abreißen, um den Bauplatz neu zu belegen. Der Abriss dauert halb so lange wie der Bau der aktuellen Stufe und belegt einen Platz in der Bauschlange. Ab dem Start wirkt das Gebäude nicht mehr. Ist die Zeit um, werden Bauplatz und Arbeitskräfte frei, und es gibt die Hälfte aller für das Gebäude bezahlten Rohstoffe zurück (was nicht ins Lager passt, verfällt). Verkleinert der Abriss das Lager, verfällt auch der Bestand, der nicht mehr hineinpasst. Die geschenkten Startgebäude bringen für ihre Gratis-Stufen nichts. Ein begonnener Abriss lässt sich nicht stoppen.
+
+Das Web nennt vor dem Abriss Rückgabe, Dauer und den Lagerplatz, der verloren geht. Nicht abreißen lassen sich:
+
+- das Hauptquartier,
+- der letzte [[Hub]],
+- die letzte Eisenmine, außer auf einer Kolonie mit fertigem [[Raumhafen]],
+- der Raumhafen einer [[Industriewelt]], solange dort der Industriekomplex steht.
+
+## Bauplätze
+
+Jeder [[Planet]] hat eine feste Zahl Bauplätze nach seiner Größe. Ein Gebäude belegt einen bis sechs Plätze. Die Heimat hat vier Plätze mehr, und ein Ausbau des Hauptquartiers bringt ab Stufe 2 weitere dazu. Die Anzeige zeigt die Zahl, die gerade gilt.

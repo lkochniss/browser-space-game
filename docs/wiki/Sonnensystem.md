@@ -1,0 +1,15 @@
+# Sonnensystem
+
+Die Galaxie besteht aus Sonnensystemen mit mehreren [[Planet|Planeten]]. Dein Heimatsystem hat neben der Heimat drei freie Planeten, mindestens zwei davon mit [[Eisenerz]].
+
+## Entfernung
+
+Zwischen Systemen zählt die Entfernung in **Schritten**. Das nächste fremde System liegt einen Schritt entfernt, die weiteren zwei, drei und vier Schritte. Im selben System sind alle Planeten nur Minuten voneinander entfernt. Jedes System hat einen **Rand**: Dort springen Flotten ab und dort kommen sie an, siehe [[Flotte]].
+
+## Sichtbarkeit
+
+Am Anfang kennst du nur dein eigenes System. Weitere deckt das [[Teleskop]] auf, siehe [[Erkundung]].
+
+## Was es dort gibt
+
+Neben Planeten können in einem System besondere Orte liegen: [[Asteroidenfeld|Asteroidenfelder]], [[Trümmerfeld|Trümmerfelder]], [[Nebel]] und [[Wurmloch|Wurmlöcher]], siehe [[POI]].

@@ -1,4 +1,3 @@
-- Billig
-- Liefert Systemdaten
-- Verbraucht Treibstoff
-- Einmalmission, geht verloren oder bleibt passiv im Orbit
+# Systemsonde
+
+**Geplant.** Die günstigste [[Sonde]]: erkundet ein System. Bauen lässt sie sich schon, sie bewirkt noch nichts.

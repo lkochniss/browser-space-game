@@ -1,3 +1,5 @@
+# Tick
+
 [[Rohstoff]]e und [[Bevölkerung]] wachsen pro Tick. Ein Tick ist 15 Minuten lang, ein Tag hat also 96. Wie die Uhr läuft, steht unter [[Spielzeit]].
 
 ## Reihenfolge in einem Tick
@@ -7,9 +9,11 @@ Fertig gewordene Gebäude wirken sofort. Danach passiert auf jedem [[Planet]]en 
 1. [[Wasser]], [[Nahrung]] und [[Sauerstoff]] werden erzeugt.
 2. Minen fördern [[Rohstoff]]e.
 3. Rohstoffe werden zu [[Erzeugnis]]sen verarbeitet.
-4. Die [[Bevölkerung]] verbraucht Wasser und Nahrung und wächst.
-5. Angedockte [[Raumschiff]]e werden versorgt.
+4. Die [[Bevölkerung]] verbraucht Wasser, Nahrung und gegebenenfalls Sauerstoff und wächst.
+5. Eine leere Heimat bekommt neue Siedler, wenn ihre Frist um ist.
 6. Die [[Recycling-Anlage]] verwertet [[Trümmer]].
+
+Zum Schluss handeln die [[Gouverneur|Gouverneure]].
 
 Was in einem Tick erzeugt wird, steht also noch im selben Tick bereit: frisches Wasser ernährt die Bevölkerung, gefördertes Erz kann gleich verarbeitet werden. Erzeugnisse werden erst im nächsten Tick weiterverarbeitet, Erträge aus dem Recycling sind ebenfalls erst dann nutzbar.
 

@@ -1,5 +1,5 @@
-Planetologie ist eine [[Forschung]], die es Sonden erlaubt, [[Planet]]en besser zu erkunden.
+# Planetologie
 
-Mit ausreichender Stufe können [[Rohstoffvorkommen]] geschätzt werden und somit entschieden, ob man den entsprechenden Planeten besiedeln möchte oder nicht.
+**Geplant.** Eine Forschung, mit der [[Sonde]]n mehr über einen [[Planet]]en herausfinden, etwa seine [[Rohstoffvorkommen]]. Sie soll später auch [[Terraforming]] öffnen.
 
-Mit entsprechender Stufe wird die fortgeschrittene Forschung [[Terraforming]] freigeschaltet, um den Planetentyp zu einem erdähnlichen umzuwandeln.
+Heute siehst du Typ und Größe jedes Planeten eines entdeckten Systems ohne Forschung.

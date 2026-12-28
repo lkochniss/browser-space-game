@@ -1,39 +1,53 @@
 ---
 title: "Spiel-Wiki"
-date: 2026-12-24
-description: "Spieler-Doku der Mechaniken (Obsidian-Vault), Grundlage für ein späteres Wiki"
+date: 2026-12-28
+description: "Was die Mechaniken für Spieler bedeuten, Stand heute"
 ---
 
 # Spiel-Wiki
 
-Die Spielsicht: was eine Mechanik für Spieler bedeutet.
+Ein Weltraum-Aufbauspiel im Browser: Du startest auf einem Heimatplaneten, baust Minen und Versorgung, forschst, baust Schiffe und gründest Kolonien in anderen Sonnensystemen. Die Welt läuft weiter, auch wenn du nicht da bist.
+
+Das Wiki beschreibt, was es **heute** im Spiel gibt. Was erst kommen soll, ist mit **Geplant** markiert.
 
 <!-- Pflege: Jedes Ticket, das eine Spielmechanik ändert, pflegt die Notiz hier und die technische Referenzseite
 (docs/development/HANDBOOK.md). Der Ordner ist auch ein Obsidian-Vault; Website: mkdocs.yml. -->
 
-## Stand
+## Die ersten Schritte
 
-Die Notizen sind zum großen Teil Konzept und beschreiben nicht durchgehend, was implementiert ist.
-Die bekannten Lücken und Widersprüche stehen in den Wiki-Tickets im [Ticket-Index](https://github.com/lkochniss/browser-space-game/blob/main/docs/specs/index.md).
+1. Versorgung bauen: Wasseraufbereitung und Agrarkuppel. Ohne sie beginnt nach einem Tag der [[Bevölkerung|Hunger]].
+2. Forschungslabor bauen und die Grundlagen des Bergbaus erforschen, siehe [[Forschung]].
+3. Kohle- und Kupfermine bauen, dann eine Eisenhütte.
+4. Raumwerft und [[Kolonisationsschiff]] bauen und die erste Kolonie gründen.
+5. Routen und [[Gouverneur|Gouverneure]] einrichten, damit die Kolonien ohne dich laufen.
 
-## Web-Demo
-
-Die Startseite zeigt den Stand aller eigenen Planeten: Rohstoffe und Lager, Bevölkerung, Strom, Gebäude mit
-Stufe und Fertigstellung, Bauschlange und Bauplätze. Sie zeigt denselben Spielstand wie die Konsole.
-Dort lassen sich [[Gebäude]] bauen, ausbauen und abreißen, laufende Aufträge abbrechen und die [[Lager]]grenzen
-einstellen, das Schüttgutlager aufteilen und Bestand abwerfen. Zu jeder Möglichkeit stehen Kosten, Bauzeit und, falls sie gerade nicht geht, der Grund dabei; reicht die
-Lagergrenze für die Kosten nicht, sagt die Seite, was zu tun ist. Forschung, Zeit vorspulen sowie Schiffe und Flotten
-gehen ebenfalls im Web. Laufende Restzeiten zählen sekündlich herunter; ist die Zeit um, lädt die Seite einmal neu.
-
-## Konsole
-
-Die Konsole ist deutsch und nutzt dieselben Namen wie die Web-Demo. Ihr Menü: Status, Ziele, Galaxie, Log anzeigen, Gebäude bauen,
-Gebäude ausbauen, Bau abbrechen, Gebäude abreißen, Lagergrenzen, Schüttgut aufteilen, Bestand abwerfen, Schiff bauen, Sonde bauen, Flotte bilden, Flug starten, Flug
-abbrechen, Flotte auflösen, Fracht laden, Fracht entladen, Fracht abwerfen, Bergung starten, Bergung beenden, Planet kolonisieren,
-Kolonieflug abbrechen, Zeit vorspulen, Forschung, Forschung vormerken, Vormerkung entfernen, Captain ausbilden, Captain zuweisen,
-Captain fördern, Herkunft wählen, Demo zurücksetzen, Beenden. Einträge wählst du mit ihrer Nummer oder ihrem Namen, Fragen beantwortest
-du mit ja oder nein.
+Die Demo führt dazu eine kleine Liste, siehe [[Ziele]].
 
 ## Einstiege
 
-[[Planet]] · [[Gebäude]] · [[Bevölkerung]] · [[Rohstoff]] · [[Lager]] · [[Erzeugnis]] · [[Raumschiff]] · [[Flotte]] · [[Handel]] · [[Gouverneur]] · [[Industriewelt]] · [[POI]] · [[Erkundung]] · [[Forschung]] · [[Tick]] · [[Spielzeit]]
+**Welt:** [[Planet]] · [[Sonnensystem]] · [[Rohstoff]] · [[Rohstoffvorkommen]] · [[Spielzeit]] · [[Tick]]
+
+**Kolonie:** [[Gebäude]] · [[Bevölkerung]] · [[Strom]] · [[Lager]] · [[Erzeugnis]] · [[Industriewelt]]
+
+**Fortschritt:** [[Forschung]] · [[Fördertechnik]] · [[Antriebstechnologie]] · [[Ziele]]
+
+**Raumfahrt:** [[Raumschiff]] · [[Flotte]] · [[Transportschiff]] · [[Kolonisationsschiff]] · [[Bergungsschiff]] · [[Handel]] · [[Erkundung]] · [[POI]]
+
+**Personen:** [[Crew]] · [[Gouverneur]] · [[Herkunft]]
+
+**Geplant:** [[Raumschlacht]] · [[Sonde]] · [[Raumstation]] · [[Terraforming]] · [[Fraktionen]]
+
+## Web und Konsole
+
+Das Spiel läuft als Demo im Browser und in der Konsole, beide mit demselben Spielstand. Die Konsole kann mehr:
+
+| Im Browser | Nur in der Konsole |
+|------------|--------------------|
+| Planeten: bauen, ausbauen, abbrechen, abreißen, Lagergrenzen, Anteile, Abwerfen | Sonden bauen |
+| Forschung starten und vormerken | Hilfslabore wählen |
+| Schiffe bauen, Flotten, Flüge, Fracht laden und abwerfen | Bevölkerung als Passagiere, Bergung |
+| Galaxie ansehen, kolonisieren, Handelsrouten | Ziele, Aktions-Log |
+| Gouverneure ausbilden und einsetzen | Captains, Herkunft |
+| Zeit vorspulen | Demo zurücksetzen |
+
+Im Web steht bei jeder Bau- und Forschungsmöglichkeit, was sie kostet, wie lange sie dauert und, falls sie gerade nicht geht, warum. Restzeiten zählen sekündlich herunter. In der Konsole wählst du Einträge mit Nummer oder Namen und beantwortest Fragen mit ja oder nein.

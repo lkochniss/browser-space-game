@@ -1,1 +1,5 @@
-Trümmer werden von [[Bergungsschiff]]en aus [[Trümmerfeld]]ern gewonnen und in einer [[Recycling-Anlage]] zu [[Erzeugnis]]sen verarbeitet. Trümmer haben mehrere Qualitätsstufen. Abhängig dieser Stufen können andere Erzeugnisse aus ihnen gewonnen werden. Welches Erzeugnis genau entsteht ist zufällig, aber jede Qualitätsstufe hat andere Wahrscheinlichkeiten.
+# Trümmer
+
+Trümmer sammelt ein [[Bergungsschiff]] in [[Trümmerfeld]]ern. Die [[Recycling-Anlage]] macht daraus zufällig Rohstoffe oder Barren. Es gibt drei Qualitäten, bessere bringen wertvollere Stoffe.
+
+Im [[Lager]] sind Trümmer Schüttgut und haben anfangs keinen Anteil. Gib ihnen einen, bevor du sie auslädst.

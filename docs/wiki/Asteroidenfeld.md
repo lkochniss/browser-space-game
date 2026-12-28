@@ -1,3 +1,5 @@
-Asteroidenfelder enthalten eine endliche Zahl an Rohstoffen, die durch ein [[Bergungsschiff]] abgebaut und zu einem [[Planet]]en oder einer [[Raumstation]] transportiert werden können.
+# Asteroidenfeld
 
-Je Rohstoff enthält ein Feld 200.000 bis 500.000 Einheiten. Ein Bergungsschiff im Dauerbetrieb braucht dafür Tage, für ein Feld mit drei Rohstoffen bis etwa drei Wochen.
+Ein Asteroidenfeld enthält endliche Mengen an Erz, je Stoff 200.000 bis 500.000 Einheiten. Ein [[Bergungsschiff]] baut sie ab. Im Dauerbetrieb braucht es dafür Tage, für ein Feld mit drei Stoffen bis etwa drei Wochen.
+
+Bergen geht heute nur in der Konsole.

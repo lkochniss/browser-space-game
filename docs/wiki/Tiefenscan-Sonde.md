@@ -1,3 +1,3 @@
-- Erkennt versteckte POIs
-- Erkennt seltene Ressourcen
-- Nötig für Endgame-Kram (Dunkelmaterie etc.)
+# Tiefenscan-Sonde
+
+**Geplant.** Findet verborgene Orte und seltene Stoffe. Bauen lässt sie sich schon, sie bewirkt noch nichts, siehe [[Sonde]].

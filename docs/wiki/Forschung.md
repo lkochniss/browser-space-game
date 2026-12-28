@@ -1,14 +1,39 @@
-Geforscht wird im Forschungslabor. Das erste Labor kostet nur [[Eisenerz]] (200) und kann direkt nach dem Spielstart gebaut werden. Als erste Forschung schalten die Grundlagen des Bergbaus die Minen für [[Kohle]] und Kupfer frei. Ein Ausbau des Labors kostet zusätzlich Silizium und Kupfer.
+# Forschung
 
-Danach lohnt sich früh die [[Fördertechnik]]: Sie lässt alle Minen mehr fördern und alle Hütten mehr verarbeiten.
+Geforscht wird im Forschungslabor. Das erste kostet nur 200 [[Eisenerz]] und kann direkt nach dem Spielstart gebaut werden. Ein Ausbau des Labors kostet zusätzlich Silizium und Kupfer, verkürzt jede Forschung und schaltet die höheren frei.
 
-Die ersten Stufen einer Forschung bringen viel, spätere immer weniger. Große Sprünge kommen dann nur noch durch neue Technik oder neue [[Rohstoff]]e.
+Die ersten Stufen einer Forschung bringen viel, spätere immer weniger. Große Sprünge kommen nur durch neue Technik oder neue [[Rohstoff]]e.
 
-Auf schmalen Bildschirmen zeigt die Forschungsseite jede Forschung als eigene Karte.
+## Was es gibt
 
-## Hilfslabore
+Kosten der ersten Stufe. „Labor“ ist die nötige Stufe des Forschungslabors.
 
-Hast du fertige Labore auf mehreren Planeten, wählst du in der Konsole beim Starten ein Hauptlabor und auf Wunsch Hilfslabore. Sie verkürzen die Forschung, kosten aber Aufschlag, umso mehr, je schwächer sie gegenüber dem Hauptlabor sind. Im Web forscht nur das stärkste Labor.
+| Forschung | Bringt | Kosten | Voraussetzung | Labor |
+|-----------|--------|--------|---------------|-------|
+| Grundlagen-Bergbau | Kohle- und Kupfermine | 100 Eisenerz | Eisenmine | 1 |
+| [[Fördertechnik]] (ohne Grenze) | mehr Förderung und Verarbeitung | 100 Eisenerz, 50 Kohle | Grundlagen-Bergbau | 1 |
+| Metallurgie | [[Eisenhütte]], Bauhof, Industriekomplex | 200 Eisenerz, 100 Kohle | Eisenmine Stufe 2 | 1 |
+| Tier-2-Bergbau | Silizium-, Aluminium-, Titan- und Uranmine | 150 Eisenbarren, 150 Kupfererz | Metallurgie, Eisenhütte | 1 |
+| Schiffbau | [[Raumwerft]] | 100 Eisenbarren, 100 Kupfererz | Metallurgie, Eisenhütte | 1 |
+| Astronomie | [[Teleskop]], Sondenlabor | 150 Eisenerz, 80 Kupfererz | Hauptquartier Stufe 2 | 1 |
+| Recycling-Verfahren | [[Recycling-Anlage]] | 150 Eisenerz, 100 Kupfererz | Hauptquartier Stufe 2 | 1 |
+| Effiziente Bauverfahren (3 Stufen) | 10 % schneller bauen je Stufe | 150 Eisenbarren, 100 Kupfererz | Metallurgie, Eisenhütte | 1 |
+| Logistik-Optimierung (3 Stufen) | Bauschlange und Planeten-Limit +1 je Stufe | 150 Eisenbarren, 100 Kupfererz | Metallurgie, Eisenhütte | 1 |
+
+Die Antriebe stehen mit ihrer Wirkung unter [[Antriebstechnologie]]:
+
+| Forschung | Kosten | Labor |
+|-----------|--------|-------|
+| Wasserstoff-Antrieb | 80 Eisenbarren, 60 Silizium (braucht die Raumwerft) | 1 |
+| Ionen-Antrieb | 120 Eisenbarren, 80 Kupfererz | 2 |
+| Fusionsantrieb | 200 Eisenbarren, 80 Titanerz | 2 |
+| Antimaterie-Antrieb | 100 Uranerz, 200 Titanerz | 3 |
+| Hyperraum-Antrieb (nach Fusion) | 300 Eisenbarren, 80 Uranerz | 2 |
+| Warp-Antrieb | 500 Eisenbarren, 150 Uranerz, 50 Titanbarren | 3 |
+| Sprungantrieb (nach Warp und Antimaterie) | 300 Uranerz, 200 Titanbarren | 3 |
+| Effizienz im System und Effizienz zwischen Systemen (ohne Grenze) | 20 Eisenbarren und mehr | 2 |
+
+In der Auswahl stehen außerdem Forschungen, die **noch nichts bewirken**, etwa die höheren Ausbaustufen von Kampfschiffen.
 
 ## Vormerken
 
@@ -18,10 +43,8 @@ Es läuft immer nur eine Forschung. Drei weitere kannst du vormerken, auch mehre
 - Fehlen dann [[Rohstoff]]e oder eine Voraussetzung, wartet die erste, und alle dahinter mit ihr. Das Spiel sagt dir, worauf sie wartet, und versucht es jeden [[Tick]] wieder.
 - Willst du nicht warten, entferne den Eintrag oder starte direkt etwas anderes.
 
-## Technologie-Bäume
+Rohstoffe für eine Forschung zählen über alle deine Planeten.
 
-Es gibt verschiedene Technologie-Bäume
+## Hilfslabore
 
-### [[Antriebstechnologie]]
-
-### [[Fördertechnik]]
+Hast du fertige Labore auf mehreren Planeten, wählst du in der Konsole beim Starten ein Hauptlabor und auf Wunsch Hilfslabore. Sie verkürzen die Forschung und helfen, eine höhere Labor-Stufe zu erreichen, kosten aber Aufschlag, umso mehr, je schwächer sie gegenüber dem Hauptlabor sind. Im Web forscht nur das stärkste Labor.

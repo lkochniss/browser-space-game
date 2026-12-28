@@ -1,1 +1,5 @@
-Eine Raumstation kann pro [[Sonnensystem]] gebaut werden. Diese erlaubt es [[Rohstoff]]e und [[Erzeugnis]]se zwischen den [[Planet]]en des Systems besser zu verteilen, gilt als strategischer Sammelpunkt für [[Flotte]]n oder dem [[Handel]] mit anderen Völkern.
+# Raumstation
+
+Raumstationen lassen sich **nicht bauen**: Die Technik dafür gilt in der Spielwelt als verschollen.
+
+**Geplant:** verlassene Stationen finden, übernehmen oder erobern und als Lager und Treffpunkt nutzen.

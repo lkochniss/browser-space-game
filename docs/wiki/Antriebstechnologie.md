@@ -1,17 +1,19 @@
+# Antriebstechnologie
+
 Jedes [[Raumschiff]] hat zwei Antriebe: einen für den Flug in einem [[Sonnensystem]] (auch zum und vom Rand) und einen für den Sprung von Rand zu Rand, siehe [[Flotte]]. Es nutzt immer die besten, die du erforscht hast. Auch schon gebaute Schiffe werden sofort schneller.
 
-### Standardantriebe
-- [[Wasserstoff Antrieb]]: Grundtempo, ohne Forschung
-- [[Ionen Antrieb]]: 1,2-faches Tempo
-- [[Fusionsantrieb]]: 1,4-faches Tempo
-- [[Antimaterie Antrieb]]: 1,6-faches Tempo
+## Antriebe im System
+- Wasserstoff-Antrieb: Grundtempo, ohne Forschung
+- Ionen-Antrieb: 1,2-faches Tempo
+- Fusionsantrieb: 1,4-faches Tempo
+- Antimaterie-Antrieb: 1,6-faches Tempo
 
-### FTL Antriebe
-- [[Hyperraum Antrieb]]: Grundtempo, 2 Schritte weit
-- [[Warp Antrieb]]: 1,3-faches Tempo, 4 Schritte weit
-- [[Sprungantrieb]]: 1,6-faches Tempo, 10 Schritte weit
+## Antriebe zwischen Systemen
+- Hyperraum-Antrieb: Grundtempo, 2 Schritte weit
+- Warp-Antrieb: 1,3-faches Tempo, 4 Schritte weit
+- Sprungantrieb: 1,6-faches Tempo, 10 Schritte weit
 
-Der Hyperraum Antrieb ist mit den Rohstoffen des Startplaneten erforschbar und öffnet den Weg in alle anderen Systeme, siehe [[Flotte]].
+Der Hyperraum-Antrieb ist mit den Rohstoffen des Startplaneten erforschbar und öffnet den Weg in alle anderen Systeme, siehe [[Flotte]].
 
 ## Sprungweite
 

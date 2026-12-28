@@ -1,1 +1,3 @@
-Eisenbarren sind ein [[Erzeugnis]], dass für den Bau von [[Gebäude]]n benötigt wird
+# Eisenbarren
+
+Eisenbarren sind das wichtigste [[Erzeugnis]]. Sie entstehen in der [[Eisenhütte]] und werden für Gebäude, Schiffe und Forschung gebraucht.

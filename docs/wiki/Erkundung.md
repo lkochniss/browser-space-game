@@ -1,13 +1,7 @@
-Die Erkundung der Galaxie wird in zwei Ebenen unterteilt.
+# Erkundung
 
-Meta Ebene
+Am Anfang siehst du nur dein eigenes [[Sonnensystem]].
 
-- Es gilt [[Sonnensystem]] zu entdecken und klassifizieren
-- Die Infos beziehen sich nur auf die Position des Systems relativ zum aktuellen Planeten
-- Die Erkundung geschieht ausschließlich über das [[Gebäude]] [[Teleskop]]
-- Dem Realismus geschuldet kann man so jedoch keine Planeten erkennen, es sei denn, sie sind im selben System
+Das [[Teleskop]] deckt weitere Systeme auf: je [[Tick]] so viele, wie alle deine Teleskope zusammen Stufen haben. Ein aufgedecktes System zeigt sofort seine [[Planet|Planeten]] und besonderen Orte, siehe [[POI]], und du kannst dorthin fliegen oder kolonisieren.
 
-Lokale Ebene
-- Um die [[Planet]]en eines Systems aufzudecken und grob zu klassifizieren (Art, Größe) braucht es ein [[Raumschiff]] oder eine [[Sonde]]. 
-- Sternensysteme können des weiteren [[Flotte]], [[Asteroidenfeld]] oder weitere [[POI]]s enthalten, die durch einen Scan offenbart werden
-- Um weitere Details zu Planeten zu erhalten, wird die Sonde und eine entsprechend hohe [[Forschung]] von [[Planetologie]] benötigt
+**Geplant:** Erkundung in zwei Schritten. Das Teleskop zeigt nur, dass es ein System gibt und wie weit es ist. Erst eine [[Sonde]] zeigt die Planeten.

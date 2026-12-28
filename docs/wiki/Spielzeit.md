@@ -1,3 +1,5 @@
+# Spielzeit
+
 Die Spielzeit läuft wie die echte Zeit weiter, auch wenn das Spiel geschlossen ist. Bau, [[Forschung]], Flüge und das Training der Crew werden also auch fertig, während niemand spielt.
 
 In der Demo kann die Zeit zusätzlich vorgespult werden. Im Browser geht das auf der Statusseite um 15 Minuten, 1 Stunde, 4 Stunden oder 1 Tag, die Konsole erlaubt auch andere Werte. Die Statusseite zeigt, wie lange ein laufender Bau oder Abriss noch dauert. Der Vorsprung bleibt nach dem Beenden erhalten und gilt für Konsole und Browser gemeinsam. Beispiel: Nach einer Stunde Vorspulen geht die Spieluhr dauerhaft eine Stunde vor. Zurückdrehen lässt sie sich nicht, und Vorspulen geht um mindestens eine Sekunde und höchstens 7 Tage auf einmal. Wird die Demo zurückgesetzt, zeigt die Uhr wieder die echte Zeit.

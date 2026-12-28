@@ -1,6 +1,8 @@
-Wird von [[Bevölkerung]] benötigt, um zu überleben.
+# Wasser
 
-Ein Wasseraufbereiter auf Stufe 1 erzeugt 10 Wasser je [[Tick]], je nach [[Planet]]entyp auch weniger:
+Die [[Bevölkerung]] braucht Wasser zum Überleben, [[Raumschiff]]e brauchen es im Flug.
+
+Eine Wasseraufbereitung auf Stufe 1 erzeugt 10 Wasser je [[Tick]], je nach [[Planet]]entyp auch weniger:
 
 | Planetentyp | Ertrag | je Stufe |
 |-------------|--------|----------|

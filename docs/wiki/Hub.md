@@ -1,5 +1,5 @@
-Der Hub ist ein [[Gebäude]], dass die maximale [[Bevölkerung]] eines [[Planet]]en erhöht.
+# Hub
 
-Während eines Ausbaus zählt der Hub mit seiner alten Stufe zum Limit und liefert weiter deren Strom. Ein neuer Hub zählt erst, wenn er fertig ist.
+Der Hub ist das wichtigste [[Gebäude]] einer Kolonie: Er erhöht das [[Bevölkerung]]slimit um 100 je Stufe und erzeugt als einziges Gebäude [[Strom]].
 
-Bau und Ausbau eines Hubs brauchen keine Arbeitskräfte, auch wenn alle [[Bevölkerung]] gebunden ist.
+Bau und Ausbau brauchen keine Arbeitskräfte. Während eines Ausbaus zählt er mit seiner alten Stufe weiter, ein neuer Hub zählt erst, wenn er fertig ist. Der letzte Hub eines Planeten lässt sich nicht abreißen.

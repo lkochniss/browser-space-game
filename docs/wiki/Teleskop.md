@@ -1,1 +1,3 @@
-Ein Teleskop dient der [[Erkundung]] und hat eine festgelegte Reichweite. Es kann in dieser Sterne entdecken, die ein [[Sonnensystem]] anzeigen bzw. im eigenen System Planeten und andere [[POI]]s aufdecken. Um das System weiter zu erkunden wird dann eine [[Sonde]] oder ein [[Raumschiff]] benötigt.
+# Teleskop
+
+Das Teleskop ist ein [[Gebäude]] zur [[Erkundung]]. Es braucht die Forschung Astronomie. Je Stufe findet es mit jedem [[Tick]] ein weiteres unbekanntes [[Sonnensystem]], in zufälliger Reihenfolge und ohne Grenze der Reichweite.

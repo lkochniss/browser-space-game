@@ -4,7 +4,7 @@ import posixpath
 import re
 from urllib.parse import quote
 
-LINK = re.compile(r"\[\[([^\[\]|#]+)(#[^\[\]|]*)?(?:\\?\|([^\[\]]+))?\]\]")
+LINK = re.compile(r"\[\[([^\[\]|#\\]+)(#[^\[\]|]*)?(?:\\?\|([^\[\]]+))?\]\]")
 log = logging.getLogger("mkdocs.hooks.wikilinks")
 
 

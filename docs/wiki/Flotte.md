@@ -1,4 +1,6 @@
-Flotten sind [[Raumschiff]]-Verbände, die sich durch ein [[Sonnensystem]] bewegen oder gemeinschaftlich in ein anderes System springen. Das langsamste Schiff gibt die Geschwindigkeit der gesamten Flotte vor. Für den Flug verbraucht jedes Schiff [[Wasser]], [[Nahrung]] und [[Sauerstoff]] aus dem eigenen Tank, getankt wird beim Abflug von einem eigenen [[Planet]]en, so viel wie Flug und Rückweg brauchen. Die Reichweite jedes einzelnen Schiffs muss für den Flug genügen, siehe [[Raumschiff]], außer [[Transportschiff]]e versorgen die Flotte. **Geplant:** [[Treibstoff]] sowie Halt und Nachfüllen in einem [[Nebel]] oder bei einer [[Raumstation]]. Wenn sie auf gegnerische Flotten stoßen, kommt es zu einer [[Raumschlacht]].
+# Flotte
+
+Flotten sind [[Raumschiff]]-Verbände, die sich durch ein [[Sonnensystem]] bewegen oder gemeinschaftlich in ein anderes System springen. Das langsamste Schiff gibt die Geschwindigkeit der gesamten Flotte vor. Für den Flug verbraucht jedes Schiff [[Wasser]], [[Nahrung]] und [[Sauerstoff]] aus dem eigenen Tank, getankt wird beim Abflug von einem eigenen [[Planet]]en, so viel wie Flug und Rückweg brauchen. Die Reichweite jedes einzelnen Schiffs muss für den Flug genügen, siehe [[Raumschiff]], außer [[Transportschiff]]e versorgen die Flotte. **Geplant:** Treibstoff sowie Halt und Nachfüllen in einem [[Nebel]] oder bei einer [[Raumstation]]. Kämpfe zwischen Flotten sind geplant, siehe [[Raumschlacht]].
 
 ## Versorgung unterwegs
 
@@ -39,7 +41,7 @@ Das gilt auch für dein Heimatsystem. Die Flotte fliegt alles von selbst durch. 
 
 Wie weit es zum Rand ist, hängt vom Planeten ab: Äußere liegen nah am Rand, innere weit weg. Der Weg dauert 8 bis 32 Minuten, geteilt durch das Tempo der Flotte, vom Heimatplaneten 16 Minuten. Für denselben Planeten ist er immer gleich. Schneller machen ihn nur bessere Systemantriebe.
 
-Jeder Sprung reicht so weit wie dein Antrieb: [[Hyperraum Antrieb]] zwei Schritte, [[Warp Antrieb]] vier, [[Sprungantrieb]] zehn. Weitere Ziele erreicht die Flotte in mehreren Sprüngen über Systeme dazwischen. Wie weit sie kommt, bestimmen ihre Vorräte.
+Jeder Sprung reicht so weit wie dein Antrieb: [[Antriebstechnologie|Hyperraum-Antrieb]] zwei Schritte, [[Antriebstechnologie|Warp-Antrieb]] vier, [[Antriebstechnologie|Sprungantrieb]] zehn. Weitere Ziele erreicht die Flotte in mehreren Sprüngen über Systeme dazwischen. Wie weit sie kommt, bestimmen ihre Vorräte.
 
 ### Am Rand halten
 
@@ -49,7 +51,7 @@ Du kannst den Rand eines Systems auch als Ziel wählen. Dort wartet die Flotte, 
 - Ein Flug dorthin startet nur, wenn die Vorräte auch wieder bis zu einem eigenen Planeten reichen.
 - Zurück kommst du immer, auch mit leerem Tank: mit *Zum nächsten eigenen Planeten* im Web oder *Flug abbrechen* in der Konsole.
 - Auflösen kannst du die Flotte dort nicht, nur auf einem deiner Planeten.
-- Ohne [[Hyperraum Antrieb]] erreichst du nur den Rand deines eigenen Systems.
+- Ohne [[Antriebstechnologie|Hyperraum-Antrieb]] erreichst du nur den Rand deines eigenen Systems.
 
 ## Reichweite
 

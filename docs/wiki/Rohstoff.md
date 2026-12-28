@@ -1,22 +1,29 @@
-Rohstoffe werden unterteilt in 
+# Rohstoff
 
-### Erneuerbare Rohstoffe
-- [[Nahrung]]
-- [[Wasser]]
-- [[Sauerstoff]]
+## Erneuerbar
 
-### Endliche Rohstoffe
-- [[Eisenerz]]
-- [[Kohle]]
-- [[Kupfererz]]
-- [[Silizium]]
-- [[Aluminiumerz]]
-- [[Titanerz]]
-- [[Uranerz]]
+[[Wasser]], [[Nahrung]] und [[Sauerstoff]] erzeugen Versorgungsgebäude, ohne Vorkommen und ohne Ende.
 
- Rohstoffe können verbraucht werden oder in entsprechenden Gebäuden zu [[Erzeugnis]]sen verarbeitet werden.
+## Endlich
 
-### Volles Lager
-Jeder [[Planet]] hat fünf [[Lager]]arten mit je eigenem Platz, zum Beispiel einen Wassertank und ein Schüttgutlager für Erze. Ist eine Art voll, laufen die anderen weiter: Erz verdrängt weder Wasser noch Nahrung. Was beim [[Recycling-Anlage|Recycling]], bei der Erstattung nach einem Bauabbruch oder beim Entladen von Schiffen nicht mehr hineinpasst, verfällt (Schüttgut bleibt beim Entladen an Bord), und das Spiel weist darauf hin.
+Diese Stoffe fördert eine Mine aus einem [[Rohstoffvorkommen]] des [[Planet|Planeten]]:
 
-Minen, Hütten und Versorgungsgebäude pausieren, wenn das Lager für ihren Ertrag voll oder die eingestellte Grenze des Stoffs erreicht ist. Dabei geht nichts verloren: Das [[Rohstoffvorkommen]] und die Zutaten bleiben erhalten. Sobald wieder Platz ist, geht es weiter. Mehr Platz schafft ein Depot, Grenzen und Depot erklärt [[Lager]].
+| Stoff | Wofür vor allem |
+|-------|-----------------|
+| [[Eisenerz]] | fast alle Gebäude, Eisenbarren |
+| Kohle | Verarbeitung, Hauptquartier, Hub |
+| Kupfererz | Forschung, Elektronik |
+| Silizium | Forschung, Chips, Teleskop |
+| Aluminiumerz | Raumwerft, größere Schiffe |
+| Titanerz | Raumwerft, Antriebe, Titanbarren |
+| Uranerz | Sprung in andere Systeme |
+| Kunstharz | Verbundstoff |
+| Tritium | Schildmodule |
+
+Daneben gibt es [[Trümmer]]. Aus Rohstoffen entstehen [[Erzeugnis|Erzeugnisse]].
+
+## Volles Lager
+
+Jeder Planet hat fünf [[Lager]]arten mit je eigenem Platz. Ist eine Art voll, laufen die anderen weiter: Erz verdrängt weder Wasser noch Nahrung. Was beim [[Recycling-Anlage|Recycling]], bei der Erstattung nach einem Bauabbruch oder beim Entladen nicht mehr hineinpasst, verfällt (Schüttgut bleibt beim Entladen an Bord), und das Spiel weist darauf hin.
+
+Minen, Hütten und Versorgungsgebäude pausieren, wenn das Lager für ihren Ertrag voll oder die Grenze des Stoffs erreicht ist. Dabei geht nichts verloren: Vorkommen und Zutaten bleiben erhalten. Mehr Platz schafft ein Depot.
