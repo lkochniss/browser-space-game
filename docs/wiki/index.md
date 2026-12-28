@@ -6,18 +6,15 @@ description: "Spieler-Doku der Mechaniken (Obsidian-Vault), Grundlage für ein s
 
 # Spiel-Wiki
 
-Dieser Ordner ist der Obsidian-Vault mit der Spielsicht: was eine Mechanik für Spieler bedeutet.
-Die technische Doku liegt getrennt unter [development](../development/index.md).
+Die Spielsicht: was eine Mechanik für Spieler bedeutet.
 
-**Pflicht:** Jedes Ticket, das eine Spielmechanik ändert, pflegt die Notiz hier *und* die technische
-Referenzseite ([Handbuch](../development/HANDBOOK.md#doku-pflicht-wiki-und-technik)).
-
-In Obsidian diesen Ordner (`docs/wiki`) als Vault öffnen. Die Notizen lagen früher direkt unter `docs/`.
+<!-- Pflege: Jedes Ticket, das eine Spielmechanik ändert, pflegt die Notiz hier und die technische Referenzseite
+(docs/development/HANDBOOK.md). Der Ordner ist auch ein Obsidian-Vault; Website: mkdocs.yml. -->
 
 ## Stand
 
 Die Notizen sind zum großen Teil Konzept und beschreiben nicht durchgehend, was implementiert ist.
-Die bekannten Lücken und Widersprüche stehen in den Wiki-Tickets im [Ticket-Index](../specs/index.md).
+Die bekannten Lücken und Widersprüche stehen in den Wiki-Tickets im [Ticket-Index](https://github.com/lkochniss/browser-space-game/blob/main/docs/specs/index.md).
 
 ## Web-Demo
 
