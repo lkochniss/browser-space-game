@@ -70,7 +70,7 @@ Zwei Kolonien, eine mit Vorkommen.
 
 ## Status
 
-`In QA`
+`In Progress`
 
 ## Learnings
 
@@ -79,6 +79,7 @@ Zwei Kolonien, eine mit Vorkommen.
 - 2026-12-28 · qa · pitfall · Mindestladung immer gegen das Maximum der Quelle (Lagergrenze minus Reserve) und den Platz am Ziel pruefen; isEnding() in jedem Wartezustand; Ware x Schiffsgroesse 8 Tage durchspielen.
 - 2026-12-28 · qa · fit · hard: mehrtaegige Laeufe
 - 2026-12-28 · dev · pitfall · new Ship() hat Laderaum 0 ohne cargoVolumeCapacity; Ziel in Langlaeufen mehrmals am Tag leeren, sonst verdeckt das volle Lager die Lieferrate.
+- 2026-12-28 · qa · pitfall · RouteLoad::isUrgent umgeht jede Mindestladung; ist die Ware auch Tankvorrat (Sauerstoff), fressen Kleinstfluege den Ueberschuss. In Langlaeufen Fluege je Tag mitzaehlen.
 
 ## Progress Log
 
@@ -93,3 +94,5 @@ Zwei Kolonien, eine mit Vorkommen.
 - 2026-12-28 00:40 · REJECTED by qa (1/2) · Aufgabe liefert mit groesseren Frachtern dauerhaft 0: Mindestladung groesser als an der Quelle moeglich
 - 2026-12-28 00:40 · In QA → In Progress · rework loop 1/2
 - 2026-12-28 00:58 · In Progress → In QA
+- 2026-12-28 01:12 · REJECTED by qa (2/2) · Sauerstoff-Aufgabe an knappes Ziel: bis 48 Kleinstfluege je Tag verbrauchen den Ueberschuss, Menge bleibt dauerhaft darunter, falscher Grund
+- 2026-12-28 01:12 · In QA → In Progress · rework loop 2/2

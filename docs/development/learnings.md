@@ -499,3 +499,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-28 | 349 | opus | qa | pitfall | Crew | Mindestladung immer gegen das Maximum der Quelle (Lagergrenze minus Reserve) und den Platz am Ziel pruefen; isEnding() in jedem Wartezustand; Ware x Schiffsgroesse 8 Tage durchspielen. |
 | 2026-12-28 | 349 | opus | qa | fit | Crew | hard: mehrtaegige Laeufe |
 | 2026-12-28 | 349 | opus | dev | pitfall | Crew | new Ship() hat Laderaum 0 ohne cargoVolumeCapacity; Ziel in Langlaeufen mehrmals am Tag leeren, sonst verdeckt das volle Lager die Lieferrate. |
+| 2026-12-28 | 349 | opus | qa | pitfall | Crew | RouteLoad::isUrgent umgeht jede Mindestladung; ist die Ware auch Tankvorrat (Sauerstoff), fressen Kleinstfluege den Ueberschuss. In Langlaeufen Fluege je Tag mitzaehlen. |
