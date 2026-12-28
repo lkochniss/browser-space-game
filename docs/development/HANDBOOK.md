@@ -72,7 +72,19 @@ Eine Version fasst eine Lieferwelle zusammen. Jedes gelieferte Ticket steht gena
 (`docs/wiki/versionen/Version X.Y.md`, mit Ticket-Nummer), die wichtigsten Features stehen in
 `docs/wiki/Changelog.md`, neueste Version oben. Die laufende Nummer steht auf der Wiki-Startseite. Eine neue
 Lieferwelle bekommt die nächste Nummer (0.6, 0.7, ...): das erste Ticket, das an einem späteren Tag als dem Datum der
-neuesten Version auf Done geht. Eingetragen wird beim Abnehmen, nur für Tickets im Status Done.
+neuesten Version auf Done geht. 
+
+**Teil jeder Lieferung, auch bei `/deliver` und `/ticket`:**
+
+- Geschrieben wird beim Abnehmen, im selben Commit wie der Wechsel auf Done, auch wenn ein Ticket erst nach einem
+  manuellen Check Done wird. Abgelehnte, geparkte und auf den Check wartende Tickets stehen nicht drin.
+- Je Ticket eine Zeile aus Spielersicht (was sich für den Spieler ändert, nicht der Ticket-Titel), unter Neu, Geändert,
+  Behoben oder Unter der Haube.
+- Die Übersicht ändert sich nur, wenn ein Spieler die Neuerung selbst nennen würde. Kleine Fehlerbehebungen bleiben auf der
+  Unterseite.
+- Bei einer neuen Version auch die Nummer auf der Wiki-Startseite ändern.
+- Am Ende eines Lieferlaufs prüfen, dass jedes dabei auf Done gegangene Ticket genau einmal vorkommt, und die Version im
+  Abschlussbericht nennen.
 
 ## Setup
 
