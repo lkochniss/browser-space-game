@@ -73,7 +73,7 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -89,3 +89,4 @@ None
 - 2026-12-28 01:53 · base d6ed548, branch wip/346
 - 2026-12-28 01:53 · Ready → In Progress · delivery started
 - 2026-12-28 02:05 · PO: Buchen nach Faelligkeit statt fester Reihenfolge akzeptiert; wartende Flotte fliegt erst beim naechsten Tick (bis 15 Minuten).
+- 2026-12-28 02:05 · In Progress → In QA
