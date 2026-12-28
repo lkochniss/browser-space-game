@@ -133,8 +133,11 @@ Nur [Gouverneure](governor.md#aufgabe-liefern-t-349) legen sie an (`CreateTradeR
 - **Zielmenge** heißt hier: so viel darf je Spieltag (96 Ticks ab Mitternacht UTC) am Ziel ankommen, egal was dort liegt. Gezählt wird beim Abladen nach dem Verlust ohne Raumhafen
   (`recordLanded()`), geladen höchstens der Rest des Tages. So kommt auch über Mitternacht nie mehr an.
 - **Start** (`TradeRouteLoadPlanner::dailyMinimum()`) mit dem ganzen Rest des Tages oder ab der Hälfte dessen, was überhaupt zusammenkommen kann: das Kleinste aus Laderaum,
-  Lagergrenze der Quelle minus Mindestbestand und Tank, und freiem Platz am Ziel. Dazu wie immer bei knappem Versorger am Ziel. Vollere Schiffe sparen der Quelle Vorrat.
+  Lagergrenze der Quelle minus Mindestbestand und Tank, und freiem Platz am Ziel. Vollere Schiffe sparen der Quelle Vorrat.
   Ist am Ziel kaum Platz, müssen es mindestens 10 % sein (von Laderaum, Quelle und Lager des Ziels das Kleinste). Ab 18 Uhr UTC genügen diese 10 % immer: ein Bestand, der nicht nachwächst, bliebe sonst liegen.
+- **Knapper Versorger am Ziel:** senkt die Grenze auf 10 % des Laderaums, hebt sie aber anders als bei gewöhnlichen Routen nicht auf (`RouteLoad::$isLowered`). Sauerstoff, Wasser und Nahrung
+  tankt auch das Schiff: Mit jeder Menge zu starten hieße dutzende Flüge am Tag, die den Überschuss selbst verbrauchen.
+- **Untergrenze:** immer das Fünffache dessen, was der Tank je Vorrat für die Fahrt braucht, soweit die Quelle so viel hergibt.
 - Ist die Menge erreicht, wartet sie mit `RouteGoodBlocker::DAY_DONE`.
 - **Tagesmenge 0** (`isEnding()`): die Route läuft aus. Das Schiff lädt nichts mehr, fliegt nach Hause, und die Route endet dort (`EndTradeRouteService::phaseOut()`). Kann es am Ziel nicht abladen, wartet es nicht, sondern bringt den Rest zurück. Passt er auch an der Quelle nicht ins Lager, bleibt er im frei gewordenen Schiff.
   Eine vom Spieler pausierte Route bleibt pausiert, bis er sie fortsetzt oder beendet. Liegt ihr Schiff leer an der Quelle, endet sie sofort.

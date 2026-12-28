@@ -36,6 +36,9 @@ readonly class TradeRouteLoadPlanner
     /** T-349: Ab dieser Stunde des Spieltags (UTC) genügt `MIN_LOAD`: was bis dahin nicht zusammenkam, wird heute nicht mehr viel mehr. */
     private const DAILY_LAST_HOURS = 18;
 
+    /** T-349: So oft soll eine Fahrt mit Tagesmenge bringen, was sie selbst vom Vorrat der Quelle verbraucht. */
+    private const DAILY_PER_TANK = 5;
+
     public function __construct(private PopulationConsumptionConfig $consumption)
     {
     }
@@ -162,12 +165,14 @@ readonly class TradeRouteLoadPlanner
             // Eine Zielmenge unter der Grenze würde sonst nie geliefert.
             match (true) {
                 $route->isSingleTrip() => 0.0,
-                $route->isDaily() => min($this->dailyMinimum($route, $now, $forTank), $goal),
+                $route->isDaily() => min($this->dailyMinimum($route, $now, $forTank, $isUrgent), $goal),
                 default => min(self::MIN_LOAD * $route->getBoundShip()->getCargoVolumeCapacity(), $goal),
             },
-            $isUrgent,
+            // T-349: Bei einer Tagesmenge senkt der Mangel die Grenze, hebt sie aber nicht auf.
+            $isUrgent && !$route->isDaily(),
             $hold,
             $stuck,
+            $isUrgent && $route->isDaily(),
         );
     }
 
@@ -175,9 +180,12 @@ readonly class TradeRouteLoadPlanner
      * T-349: Startgrenze einer Route mit Tagesmenge in m³: die Hälfte dessen, was überhaupt zusammenkommen kann. Gemessen nur am Laderaum
      * führe ein großes Schiff nie, wenn das Lager der Quelle über dem Mindestbestand weniger fasst.
      *
+     * Ist die Ware am Ziel knapp, genügen 10 % des Laderaums, aber nie jede Menge: ist sie auch Vorrat der Schiffe, fräßen Fahrten mit wenigen
+     * Einheiten den Überschuss auf, und das Ziel bliebe für immer knapp.
+     *
      * @param array<string, int> $forTank
      */
-    private function dailyMinimum(TradeRoute $route, DateTimeImmutable $now, array $forTank): float
+    private function dailyMinimum(TradeRoute $route, DateTimeImmutable $now, array $forTank, bool $isUrgent): float
     {
         $good = $route->getOutboundGoods()[0];
         $type = $good->resource;
@@ -195,7 +203,13 @@ readonly class TradeRouteLoadPlanner
         $least = self::MIN_LOAD * min($most, $landing->cargoFor($target->getStorageCapacityQuantity($type, $now)) * $volume);
         $room = $landing->cargoFor($target->maxAddableQuantity($type, PHP_INT_MAX, $now)) * $volume;
 
-        return $now->getTimestamp() % 86_400 >= self::DAILY_LAST_HOURS * 3600 ? $least : max($least, self::MIN_DAILY_LOAD * min($most, $room));
+        $minimum = $now->getTimestamp() % 86_400 >= self::DAILY_LAST_HOURS * 3600 ? $least : max($least, self::MIN_DAILY_LOAD * min($most, $room));
+        if ($isUrgent) {
+            $minimum = min($minimum, self::MIN_LOAD * $route->getBoundShip()->getCargoVolumeCapacity());
+        }
+
+        // Auch das nur, soweit es zusammenkommen kann: sonst führe sie nie.
+        return max($minimum, min($most, self::DAILY_PER_TANK * max([0, ...array_values($forTank)]) * $volume));
     }
 
     private function isShort(Planet $planet, ResourceType $type): bool

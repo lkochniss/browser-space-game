@@ -133,6 +133,59 @@ final class GovernorTaskWorldTickTest extends IntegrationTestCase
         }
     }
 
+    /**
+     * QA: Ein knappes Ziel ließ das Schiff mit jeder Menge starten. Sauerstoff ist auch Vorrat der Schiffe: bis zu 48 Flüge am Tag fraßen den
+     * Überschuss auf, die Menge wurde nie erreicht. Das Ziel verbraucht hier selbst und bleibt durchgehend knapp.
+     */
+    #[DataProvider('shortTargets')]
+    public function test_a_target_in_need_gets_the_amount_without_a_swarm_of_tiny_flights(
+        PlanetType $type,
+        ResourceType $resource,
+        ShipType $ship,
+        int $perDay,
+        int $fromDay,
+        int $maxFlights,
+    ): void {
+        $colony = $this->founded($type);
+        $supplies = ['water' => 1000, 'food' => 800, 'oxygen' => 2000];
+        $target = $this->colony($this->player(), PlanetType::VOLCANIC, people: 200, stock: $supplies);
+        $this->built($target, BuildingType::HUB);
+        $this->built($target, BuildingType::SPACEPORT);
+        $this->ship($colony, $ship, (new ShipCargoVolumeConfig())->getCargoVolume($ship));
+        $this->order($this->govern($colony), $resource, $perDay, $target);
+        unset($supplies[$resource->value]);
+
+        $this->advance(self::DAY / 2);
+        $trips = 0;
+        for ($day = 1; $day <= 10; ++$day) {
+            for ($hour = 0; $hour < 24; ++$hour) {
+                foreach ($supplies as $other => $amount) {
+                    $this->fresh($target)->ensureResource(ResourceType::from($other))->setAmount($amount);
+                }
+                $this->em->flush();
+                $this->advance(self::DAY / 24);
+            }
+            // Ankunft am Ziel und Rückkehr zählen je einmal.
+            [$before, $trips] = [$trips, $this->openRoute()->getTripCounter()];
+            self::assertLessThanOrEqual($maxFlights, intdiv($trips - $before + 1, 2), "Tag $day");
+            if ($day >= $fromDay) {
+                self::assertSame($perDay, $this->task($colony)->yesterday, "Tag $day");
+            }
+        }
+        self::assertLessThan(100, $this->fresh($target)->getResourceAmount($resource), 'das Ziel blieb knapp');
+    }
+
+    /** @return iterable<string, array{PlanetType, ResourceType, ShipType, int, int, int}> */
+    public static function shortTargets(): iterable
+    {
+        foreach ([ShipType::TRANSPORT_SMALL, ShipType::TRANSPORT_MEDIUM, ShipType::TRANSPORT_LARGE] as $ship) {
+            yield "300 Sauerstoff, {$ship->value}" => [PlanetType::BARREN, ResourceType::OXYGEN, $ship, 300, 2, 8];
+            yield "1000 Sauerstoff, {$ship->value}" => [PlanetType::BARREN, ResourceType::OXYGEN, $ship, 1000, 4, 18];
+            yield "300 Wasser, {$ship->value}" => [PlanetType::TERRAN, ResourceType::WATER, $ship, 300, 2, 4];
+            yield "300 Nahrung, {$ship->value}" => [PlanetType::TERRAN, ResourceType::FOOD, $ship, 300, 2, 4];
+        }
+    }
+
     /** Hier entsteht kein Kupfererz: auf mehr als den Bestand zu warten wäre für immer. */
     public function test_a_stock_that_does_not_grow_is_delivered_by_a_large_ship_too(): void
     {
@@ -496,6 +549,39 @@ final class GovernorTaskWorldTickTest extends IntegrationTestCase
         self::assertGreaterThan(0, $status->yesterday, implode(' | ', $status->reasons));
         self::assertLessThan(400, $status->yesterday);
         self::assertStringContainsString('größeren Transporter', implode(' ', $status->reasons));
+    }
+
+    /** QA: Ein größeres Schiff brächte nichts, wenn hier nichts mehr zu laden ist oder am Ziel kein Platz. */
+    #[DataProvider('limitsInFlight')]
+    public function test_a_larger_ship_is_only_advised_when_it_would_help(int $atSource, int $freeAtTarget, string $expected): void
+    {
+        $colony = $this->richWorld();
+        $target = $this->colony($this->player(), PlanetType::VOLCANIC);
+        // Mehr erreicht er nicht: so bleibt kein Vorhaben als Grund.
+        $this->built($colony, BuildingType::IRON_MINE, 12);
+        $this->ship($colony, cargo: 20);
+        $this->order($this->govern($colony), ResourceType::IRON_ORE, 400, $target);
+        $this->advance(2 * self::DAY);
+        while ($this->openRoute()->getCurrentLeg() !== TradeRouteLeg::GOING_TO_TARGET || $this->fresh($colony)->countActiveBuildJobs($this->clock->now()) > 0) {
+            $this->advance(self::TICK);
+        }
+        $route = $this->openRoute();
+        $this->fresh($colony)->getResource(ResourceType::IRON_ORE)->setAmount($route->getOutboundGoods()[0]->reserve + $atSource);
+        $stock = $this->fresh($target)->ensureResource(ResourceType::IRON_ORE);
+        $stock->setAmount(0);
+        $stock->setAmount($this->fresh($target)->maxAddableQuantity(ResourceType::IRON_ORE, PHP_INT_MAX, $this->clock->now()) - $freeAtTarget);
+        $this->em->flush();
+
+        self::assertNull(self::getContainer()->get(TradeRouteProcessor::class)->waiting($route));
+        self::assertStringContainsString($expected, implode(' ', $this->task($colony)->reasons));
+    }
+
+    /** @return iterable<string, array{int, int, string}> */
+    public static function limitsInFlight(): iterable
+    {
+        yield 'genug hier, Platz dort' => [200, 400, 'größeren Transporter'];
+        yield 'hier fast nichts über dem Mindestbestand' => [2, 400, 'zu wenig Eisenerz für volle Fahrten'];
+        yield 'dort kein Platz' => [200, 2, 'kaum Platz für Eisenerz'];
     }
 
     // --- Langer Sprung -------------------------------------------------------

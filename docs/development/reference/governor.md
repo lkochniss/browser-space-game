@@ -90,7 +90,9 @@ Auf einer [Industriewelt](buildings.md#industriekomplex-t-340) baut er keine Min
 | `NO_SPACEPORT` | T-349: die Ware landet am Ziel nur mit Raumhafen |
 | `ROUTE_ENDED` | T-349: der Spieler hat die Route dieser Aufgabe mit diesem Schiff beendet |
 | `TARGET_LOST` | T-349: das Ziel gehört dem Spieler nicht mehr |
-| `SHIP_TOO_SLOW` | T-349: gestern kam etwas an, aber zu wenig, und kein anderer Grund liegt vor |
+| `SOURCE_LOW` | T-349: gestern kam etwas an, aber zu wenig, und über dem Mindestbestand liegt weniger als eine Schiffsladung |
+| `TARGET_FULL` | T-349: ebenso, am Ziel ist weniger Platz als für eine Schiffsladung oder die Tagesmenge |
+| `SHIP_TOO_SLOW` | T-349: ebenso, aber hier liegt genug und dort ist Platz: ein größeres Schiff hülfe |
 | `REFUSED` | die Spielaktion lehnt ab, `cause` ist ihre Exception |
 
 ## Überschuss
@@ -146,7 +148,7 @@ Nachfolger mit derselben Aufgabe sie samt Zähler.
 
 **Anzeige:** `GovernorTaskStatus`, gerechnet beim Laden der Karte. Erreicht heißt: heute oder gestern kam an, was von der Menge ankommen kann (ohne Raumhafen
 nur Vielfache von 4). Ist die Menge heute da, stehen keine Gründe. Kein Ziel, kein Schiff, kein Raumhafen und eine pausierte Route stehen sonst immer da, die übrigen Gründe
-nur, wenn es gestern zu wenig war: Gründe des Plans (`GovernorPlan::$taskBlockers`), Wartegrund der Route, zuletzt `SHIP_TOO_SLOW`.
+nur, wenn es gestern zu wenig war: Gründe des Plans (`GovernorPlan::$taskBlockers`), Wartegrund der Route, zuletzt, wenn das Schiff unterwegs ist, `TARGET_FULL`, `SOURCE_LOW` oder `SHIP_TOO_SLOW`.
 
 **Laufzeit:** 6 Kolonien, 480 Ticks: 8 ms je Tick ohne Gouverneure, 24 ms mit, 28 ms mit je einer Aufgabe.
 

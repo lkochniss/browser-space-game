@@ -25,6 +25,10 @@ enum GovernorBlockerReason: string
     case ROUTE_ENDED = 'route_ended';
     /** T-349: Das Ziel der Aufgabe gehört dem Spieler nicht mehr. */
     case TARGET_LOST = 'target_lost';
+    /** T-349: Über dem Mindestbestand liegt weniger als eine Schiffsladung: mehr als die Produktion gibt es nicht. */
+    case SOURCE_LOW = 'source_low';
+    /** T-349: Am Ziel ist kaum Platz im Lager. */
+    case TARGET_FULL = 'target_full';
     /** T-349: Nichts hält ihn auf, aber das Schiff schafft nicht genug. */
     case SHIP_TOO_SLOW = 'ship_too_slow';
     /** Die Spielaktion lehnt ab, der Grund steht in `GovernorBlocker::$cause`. */

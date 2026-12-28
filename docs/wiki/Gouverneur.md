@@ -53,6 +53,8 @@ Die Karte zeigt, was heute und gestern angekommen ist. Fehlt etwas, steht der Gr
 | Rohstoffmangel | Die fehlende Zutat mit einer Handelsroute bringen |
 | Kein leerer Transporter | Einen auf der Kolonie abstellen |
 | Kein Raumhafen am Ziel | Dort einen bauen: Erzeugnisse landen nur so |
+| Zu wenig über dem Mindestbestand | Die Menge verringern oder abwarten, bis die Kolonie mehr erzeugt |
+| Am Ziel kaum Platz | Dort ein Depot bauen oder die Menge verringern |
 | Schiff schafft die Menge nicht | Seine Route beenden und einen größeren Transporter hinstellen |
 
 ## Überschuss verteilen

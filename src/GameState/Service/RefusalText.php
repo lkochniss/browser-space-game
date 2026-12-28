@@ -135,6 +135,8 @@ readonly class RefusalText
             GovernorBlockerReason::NO_SPACEPORT => sprintf('%s landet nur auf Planeten mit fertigem %s, am Ziel fehlt er.', $resource, BuildingType::SPACEPORT->getLabel()),
             GovernorBlockerReason::ROUTE_ENDED => sprintf('Du hast seine Route für %s beendet. Stell ihm einen anderen Transporter hin oder lösch die Aufgabe und gib sie neu.', $resource),
             GovernorBlockerReason::TARGET_LOST => 'Der Zielplanet gehört dir nicht mehr. Wähle ein anderes Ziel.',
+            GovernorBlockerReason::SOURCE_LOW => sprintf('Über dem Mindestbestand liegt hier zu wenig %s für volle Fahrten. Er liefert, was nachkommt.', $resource),
+            GovernorBlockerReason::TARGET_FULL => sprintf('Am Ziel ist im Lager kaum Platz für %s. Bau dort ein Depot oder verringere die Menge.', $resource),
             GovernorBlockerReason::SHIP_TOO_SLOW => sprintf('Das Schiff bringt nicht mehr %s an einem Tag ans Ziel. Beende seine Route auf der Seite Handel und stell ihm einen größeren Transporter hin.', $resource),
             GovernorBlockerReason::REFUSED => trim(sprintf('%s: %s', $name === '' ? $resource : $name, $blocker->cause === null ? self::FALLBACK : $this->for($blocker->cause))),
         };
@@ -177,9 +179,10 @@ readonly class RefusalText
             TradeRouteWaitReason::SUPPLIES => $wait->cause === null ? 'Der Flotte fehlt Vorrat für den Flug.' : $this->for($wait->cause),
             TradeRouteWaitReason::NOTHING_TO_LOAD => $this->blockedGoods($wait->load),
             TradeRouteWaitReason::TOO_LITTLE => sprintf(
-                'Die Fahrt lohnt sich noch nicht: %d m³ sind lieferbar, die Route startet ab %d m³ oder wenn am Ziel Wasser, Nahrung oder Sauerstoff knapp wird. %s',
+                'Die Fahrt lohnt sich noch nicht: %d m³ sind lieferbar, die Route startet ab %d m³%s. %s',
                 (int) Rounding::floor($wait->load?->volume ?? 0.0),
                 (int) Rounding::ceil($wait->load?->minimum ?? 0.0),
+                $wait->load?->isLowered === true ? '' : ' oder wenn am Ziel Wasser, Nahrung oder Sauerstoff knapp wird',
                 $this->blockedGoods($wait->load),
             ),
             TradeRouteWaitReason::HOLD_FULL => $this->fullHold($wait->load),

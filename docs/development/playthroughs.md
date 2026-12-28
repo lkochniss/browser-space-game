@@ -552,6 +552,7 @@ und tut 10 Tage nichts. Bergbau ist erforscht. Die ersten vier Zeilen prüft der
 3. **Welten ohne Eisenerz sterben mit und ohne Aufgabe auf dieselbe Größe zurück** (niedrig, aus Ticket 348). 150 Eisenerz bleiben liegen, weil ein Versorger 100 kostet und der Gouverneur nur die Hälfte ausgeben darf.
 
 4. **Mit großen Transportern kam nach drei Tagen nichts mehr an** (behoben, aus der QA). Sie warteten auf einen halb vollen Laderaum, so viel gibt das Lager der Kolonie nie her. Die Grenze richtet sich jetzt danach, was möglich ist.
+5. **Sauerstoff für eine Kolonie in Not kam nie in voller Menge an** (behoben, aus der QA). Das Schiff startete bis zu 48-mal am Tag mit 2 bis 4 Einheiten und verbrauchte den Überschuss selbst. Jetzt sind es anfangs bis zu 17 Flüge für 1000 Sauerstoff, danach 1 bis 2, und die Menge kommt an.
 
 ### Nicht geprüft
 

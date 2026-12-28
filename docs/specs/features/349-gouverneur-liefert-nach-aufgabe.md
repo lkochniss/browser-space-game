@@ -80,6 +80,7 @@ Zwei Kolonien, eine mit Vorkommen.
 - 2026-12-28 · qa · fit · hard: mehrtaegige Laeufe
 - 2026-12-28 · dev · pitfall · new Ship() hat Laderaum 0 ohne cargoVolumeCapacity; Ziel in Langlaeufen mehrmals am Tag leeren, sonst verdeckt das volle Lager die Lieferrate.
 - 2026-12-28 · qa · pitfall · RouteLoad::isUrgent umgeht jede Mindestladung; ist die Ware auch Tankvorrat (Sauerstoff), fressen Kleinstfluege den Ueberschuss. In Langlaeufen Fluege je Tag mitzaehlen.
+- 2026-12-28 · dev · pitfall · Dringlichkeits-Abkuerzungen um Mindestladungen sind riskant, wenn die Ware Treibstoff ist; Fallback-Grund 'Schiff zu klein' muss pruefen, ob der Rat hilft.
 
 ## Progress Log
 

@@ -31,6 +31,7 @@ use App\Governor\ValueObject\GovernorPlan;
 use App\Governor\ValueObject\GovernorTask;
 use App\Planet\Model\Planet;
 use App\Player\Model\Player;
+use App\Resource\Service\ResourceVolumeConfig;
 use App\Resource\ValueObject\ResourceType;
 use App\Trade\Model\TradeRoute;
 use App\Trade\Repository\TradeRouteRepository;
@@ -179,7 +180,20 @@ readonly class GovernorOverviewService
             return [$this->refusals->forWaitingRoute($wait)];
         }
 
-        return $yesterday > 0 && $running === null && $plan->project === null ? [$of(GovernorBlockerReason::SHIP_TOO_SLOW)] : [];
+        return $yesterday > 0 && $running === null && $plan->project === null ? [$of(self::limitOf($route, $now))] : [];
+    }
+
+    /** Das Schiff ist unterwegs, die Menge fehlte trotzdem. Ein größeres hülfe nur, wenn es hier mehr zu laden und dort Platz gäbe. */
+    private static function limitOf(TradeRoute $route, DateTimeImmutable $now): GovernorBlockerReason
+    {
+        $good = $route->getOutboundGoods()[0];
+        $hold = intdiv(100 * $route->getBoundShip()->getCargoVolumeCapacity(), max(1, (int) round(100 * ResourceVolumeConfig::getMultiForResource($good->resource))));
+
+        return match (true) {
+            $route->getTargetPlanet()->maxAddableQuantity($good->resource, $hold, $now) < min($hold, $good->target) => GovernorBlockerReason::TARGET_FULL,
+            $route->getSourcePlanet()->getResourceAmount($good->resource) - (int) $good->reserve < $hold => GovernorBlockerReason::SOURCE_LOW,
+            default => GovernorBlockerReason::SHIP_TOO_SLOW,
+        };
     }
 
     /** @return array<string, string> Crew-ID => Name der freien Gouverneure */
