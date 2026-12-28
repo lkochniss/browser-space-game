@@ -46,11 +46,11 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Zuerst Tests für beide Fälle, die ohne die Änderung fehlschlagen.
-- [ ] Wartende Flotte am Zwischenstopp: ein Sprung und kurze Schritte ergeben denselben Weltzustand (Test).
-- [ ] Vorgemerkte Forschung, die eine fällige Abriss-Erstattung braucht, startet in beiden Fällen gleich (Test).
-- [ ] Fällige Ankünfte werden weiterhin ohne Tick gebucht (Test).
-- [ ] Volle Suite grün; Referenz beschreibt die Reihenfolge.
+- [x] Zuerst Tests für beide Fälle, die ohne die Änderung fehlschlagen.
+- [x] Wartende Flotte am Zwischenstopp: ein Sprung und kurze Schritte ergeben denselben Weltzustand (Test).
+- [x] Vorgemerkte Forschung, die eine fällige Abriss-Erstattung braucht, startet in beiden Fällen gleich (Test).
+- [x] Fällige Ankünfte werden weiterhin ohne Tick gebucht (Test).
+- [x] Volle Suite grün; Referenz beschreibt die Reihenfolge.
 
 ## Manual Verification
 
@@ -73,12 +73,14 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-28 · dev · pitfall · Faellige Auftraege nach Faelligkeit buchen (DueOrderService), nicht nach Art; startNext() braucht das aeussere Ende als latest.
 - 2026-12-28 · dev · fit · right: Reihenfolge brauchte Urteil
+- 2026-12-28 · qa · pitfall · Von globaler auf Spieler-Abfrage umgestellt: Test mit zweitem Spieler noetig, sonst bleibt Ueberspringen unbemerkt.
+- 2026-12-28 · qa · fit · right: Buchungsreihenfolge
 
 ## Progress Log
 
@@ -90,3 +92,5 @@ None
 - 2026-12-28 01:53 · Ready → In Progress · delivery started
 - 2026-12-28 02:05 · PO: Buchen nach Faelligkeit statt fester Reihenfolge akzeptiert; wartende Flotte fliegt erst beim naechsten Tick (bis 15 Minuten).
 - 2026-12-28 02:05 · In Progress → In QA
+- 2026-12-28 02:13 · In QA → In Acceptance · QA pass: 2488 PHP, 42 JS
+- 2026-12-28 02:13 · In Acceptance → Done

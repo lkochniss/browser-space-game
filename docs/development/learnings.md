@@ -510,3 +510,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-28 | 345 | sonnet | qa | fit | Planet | hard: viele Stellen |
 | 2026-12-28 | 346 | opus | dev | pitfall | Fleet | Faellige Auftraege nach Faelligkeit buchen (DueOrderService), nicht nach Art; startNext() braucht das aeussere Ende als latest. |
 | 2026-12-28 | 346 | opus | dev | fit | Fleet | right: Reihenfolge brauchte Urteil |
+| 2026-12-28 | 346 | opus | qa | pitfall | Fleet | Von globaler auf Spieler-Abfrage umgestellt: Test mit zweitem Spieler noetig, sonst bleibt Ueberspringen unbemerkt. |
+| 2026-12-28 | 346 | opus | qa | fit | Fleet | right: Buchungsreihenfolge |
