@@ -16,42 +16,47 @@ description: "crew.assigned_ship_id verweist auf das Schiff; ColonyFlightService
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Ein Kolonieschiff mit zugewiesenem Crewmitglied muss gründen können; das Mitglied wird dabei abberufen.
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+Crew dem Kolonieschiff zuweisen, Kolonie gründen (Fremdschlüssel aktiv).
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Erwartet: Kolonie entsteht, Mitglied wieder verfügbar. Vermutet: Fremdschlüsselfehler. Falls die Zuweisung gar nicht möglich ist, genügt ein Test, der das belegt.
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+`ColonyFlightService` löscht das Schiff ohne Abberufen (gelesen).
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### 2026-12-28 · Abberufen statt ablehnen
+(PO)
+
+### Dev-Modell
+sonnet.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt (oder belegt, dass der Fall nicht eintreten kann).
+- [ ] Mitglied wird verfügbar (Test).
+- [ ] Volle Suite grün; Referenz beschreibt den Stand.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Weitere Umbauten | nicht Teil |
 
 ## Affected Tests
 
@@ -60,8 +65,15 @@ description: "crew.assigned_ship_id verweist auf das Schiff; ColonyFlightService
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+`tests/Integration/EnforcesForeignKeys`.
+
+## Status
+
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-28 02:21 · created as Draft
+- 2026-12-28 03:18 · Draft → Ready · small clear bug
+- 2026-12-28 03:18 · base 53b97fa, branch wip/355, zusammen
+- 2026-12-28 03:18 · Ready → In Progress

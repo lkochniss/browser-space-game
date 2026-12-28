@@ -16,42 +16,47 @@ description: "setValidator ersetzt die Mehrfachauswahl-Pruefung, die Antwort ble
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Die in der Konsole gewählten Hilfslabore werden bei der Forschung angewendet.
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+Konsole: Forschung starten, Hilfslabore wählen.
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Erwartet: Forschung nutzt die Labore. Tatsächlich: werden still verworfen.
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+Eigener Validator ersetzt den der Mehrfachauswahl; die Antwort bleibt ein String.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### 2026-12-28 · Verhalten wie im Web
+(PO)
+
+### Dev-Modell
+sonnet.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Zuerst ein Test, der ohne die Änderung fehlschlägt (oder belegt, dass der Fall nicht eintreten kann).
+- [ ] gewählten Labore werden übernommen; leere Auswahl bleibt möglich (Test).
+- [ ] Volle Suite grün; Referenz beschreibt den Stand.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Weitere Umbauten | nicht Teil |
 
 ## Affected Tests
 
@@ -60,8 +65,15 @@ description: "setValidator ersetzt die Mehrfachauswahl-Pruefung, die Antwort ble
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Zwei Labore.
+
+## Status
+
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-28 03:18 · created as Draft
+- 2026-12-28 03:18 · Draft → Ready · small clear bug
+- 2026-12-28 03:18 · base 53b97fa, branch wip/355, zusammen
+- 2026-12-28 03:18 · Ready → In Progress
