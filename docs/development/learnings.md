@@ -528,3 +528,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-28 | 357 | opus | dev | aha | Planet | tests/Playthrough/run.php findet Endlosschleifen, die die Suite nicht sieht. |
 | 2026-12-28 | 357 | opus | po | gap | Planet | Ticket nannte weder Gruendungsfracht noch Demo-Startbestand noch den Gebaeudestand fuer AC 10. |
 | 2026-12-28 | 357 | opus | dev | fit | Planet | hard: Anteil beruehrt jeden Lagerzugang, Gouverneur, Routen und 35 Fixtures |
+| 2026-12-28 | 357 | opus | tester | pitfall | Planet | Die Eisenmine vom Claim ist Stufe 5 (50 m3 je Stufe); setLevel(4) verkleinert das Lager. |
+| 2026-12-28 | 357 | opus | tester | fit | Planet | right: gezielte Luecken-Tests |

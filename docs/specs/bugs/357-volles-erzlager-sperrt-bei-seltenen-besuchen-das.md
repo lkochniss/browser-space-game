@@ -119,7 +119,7 @@ Heimat mit sechs Vorkommen nahe vollem Lager; Kolonie ohne Eisenvorkommen; Plane
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -127,6 +127,8 @@ Heimat mit sechs Vorkommen nahe vollem Lager; Kolonie ohne Eisenvorkommen; Plane
 - 2026-12-28 · dev · aha · tests/Playthrough/run.php findet Endlosschleifen, die die Suite nicht sieht.
 - 2026-12-28 · po · gap · Ticket nannte weder Gruendungsfracht noch Demo-Startbestand noch den Gebaeudestand fuer AC 10.
 - 2026-12-28 · dev · fit · hard: Anteil beruehrt jeden Lagerzugang, Gouverneur, Routen und 35 Fixtures
+- 2026-12-28 · tester · pitfall · Die Eisenmine vom Claim ist Stufe 5 (50 m3 je Stufe); setLevel(4) verkleinert das Lager.
+- 2026-12-28 · tester · fit · right: gezielte Luecken-Tests
 
 ## Progress Log
 
@@ -135,3 +137,5 @@ Heimat mit sechs Vorkommen nahe vollem Lager; Kolonie ohne Eisenvorkommen; Plane
 - 2026-12-28 08:49 · base f401f43
 - 2026-12-28 08:49 · Ready → In Progress · delivery started
 - 2026-12-28 10:11 · dev done: Anteile 100 %, Abwerfen, Umrechnung beim Lesen; 2545 Tests gruen. PO: Gruendungsvorraete duerfen ueber den Anteil (Schiff ist danach weg); AC 10 gilt mit dem Gebaeudestand aus Nachtlauf F1 (HQ 3, Minen ausgebaut)
+- 2026-12-28 10:16 · tests: 11 neu, 2556 gruen; AC1-11 gemappt
+- 2026-12-28 10:16 · In Progress → In QA
