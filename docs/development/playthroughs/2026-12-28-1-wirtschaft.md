@@ -1,5 +1,5 @@
 ---
-title: "Wirtschaftszenarien der Nacht"
+title: "Wirtschaftsszenarien der Nacht"
 date: 2026-12-28
 description: "Spiellauf vom 2026-12-28, Version 0.5"
 version: "0.5"
