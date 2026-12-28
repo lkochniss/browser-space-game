@@ -73,9 +73,11 @@ Kolonie mit Bedarf knapp am Wohnraum.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-27 17:58 · created as Draft
 - 2026-12-27 20:14 · Draft → Ready · refined by PO
+- 2026-12-28 01:34 · base cda08f7, branch wip/354, zusammen mit 354
+- 2026-12-28 01:34 · Ready → In Progress · delivery started
