@@ -103,3 +103,4 @@ Je Planetentyp ein Planet mit den meisten möglichen Schüttgut-Vorkommen (klein
 - 2026-12-28 10:26 · Blocked → Ready · 357 done
 - 2026-12-28 10:26 · base af7e295
 - 2026-12-28 10:26 · Ready → In Progress · delivery started
+- 2026-12-28 10:43 · dev done, NICHT gemerged: Regel fuer alle Gebaeude ergibt 14000 m3 Schuettgut je HQ-Stufe (Werft 4 Aluminium, Teleskop 4 Silizium). Frage an User: nur Grundgebaeude?
