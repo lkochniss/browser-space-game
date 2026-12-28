@@ -6,6 +6,7 @@ namespace App\Tests\Controller;
 
 use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingType;
+use App\Common\Interface\ClockInterface;
 use App\Common\Interface\CommandBusInterface;
 use App\Common\Service\AdjustableClock;
 use App\Demo\Service\DemoSession;
@@ -134,6 +135,7 @@ final class TradePageTest extends WebTestCase
         $ship->loadResourceCargo(ResourceType::WATER, 190);
         $this->em()->flush();
         $this->addRoute();
+        $this->markDeparted();
 
         $link = $this->client->request('GET', '/trade')->filter('[data-jettison-link]');
 
@@ -170,11 +172,12 @@ final class TradePageTest extends WebTestCase
     public function test_a_waiting_route_names_leg_and_reason(): void
     {
         $this->addRoute(new RouteGood(ResourceType::IRON_BAR, 100, 495));
+        $this->markDeparted();
 
         $route = $this->client->request('GET', '/trade')->filter('[data-route]');
 
         self::assertSame(['waiting', 'Wartet', 'Am Start'], [$route->attr('data-state'), $route->filter('[data-state-label]')->text(), $route->filter('[data-leg]')->text()]);
-        self::assertStringContainsString('lohnt sich noch nicht', $route->filter('[data-reason]')->text());
+        self::assertStringContainsString('ab 20 m³ oder einen Tag nach dem letzten Abflug', $route->filter('[data-reason]')->text());
     }
 
     public function test_a_flying_route_counts_down_and_has_no_reason(): void
@@ -266,6 +269,14 @@ final class TradePageTest extends WebTestCase
         return (string) self::getContainer()->get(CommandBusInterface::class)->dispatch(new CreateFixedRouteCommand(
             $this->player()->getId(), new ShipId($this->shipId), new PlanetId($this->homeId), new PlanetId($this->colonyId), [$good ?? new RouteGood(ResourceType::IRON_BAR, 100, 0)],
         ))->getId();
+    }
+
+    /** T-353: Der nächste Tagesflug ist erst in 96 Ticks fällig. */
+    private function markDeparted(): void
+    {
+        $now = self::getContainer()->get(ClockInterface::class)->now()->format('Y-m-d H:i:s');
+        $this->em()->getConnection()->executeStatement('UPDATE trade_routes SET last_departure_at = ?', [$now]);
+        $this->em()->clear();
     }
 
     private function addPlanet(Player $owner): string

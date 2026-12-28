@@ -103,7 +103,7 @@ readonly class DemoSession
         'resettlement_wait_ticks' => 'INTEGER',
     ];
 
-    /** T-312, T-240, T-290, T-341: Spalten von `trade_routes`, die Spielständen von vorher fehlen dürfen, samt Vorgabe. */
+    /** T-312, T-240, T-290, T-341, T-353: Spalten von `trade_routes`, die Spielständen von vorher fehlen dürfen, samt Vorgabe. */
     private const ADDED_TRADE_ROUTE_COLUMNS = [
         'resend_fleet' => 'BOOLEAN NOT NULL DEFAULT 0',
         'single_trip' => 'BOOLEAN NOT NULL DEFAULT 0',
@@ -111,6 +111,7 @@ readonly class DemoSession
         'outbound_delivered' => 'BOOLEAN NOT NULL DEFAULT 0',
         'outbound_goods' => "CLOB NOT NULL DEFAULT '[]'",
         'return_goods' => "CLOB NOT NULL DEFAULT '[]'",
+        'last_departure_at' => 'DATETIME DEFAULT NULL',
     ];
 
     public function __construct(

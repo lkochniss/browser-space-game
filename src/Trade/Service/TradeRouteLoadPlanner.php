@@ -6,11 +6,11 @@ namespace App\Trade\Service;
 
 use App\Common\ValueObject\Rounding;
 use App\Planet\Model\Planet;
+use App\Planet\ValueObject\CargoLanding;
 use App\Resource\Service\PopulationConsumptionConfig;
 use App\Resource\Service\ResourceVolumeConfig;
 use App\Resource\ValueObject\ResourceCategory;
 use App\Resource\ValueObject\ResourceType;
-use App\Resource\ValueObject\StorageKind;
 use App\Trade\Model\TradeRoute;
 use App\Trade\ValueObject\RouteGood;
 use App\Trade\ValueObject\RouteGoodBlocker;
@@ -28,7 +28,7 @@ readonly class TradeRouteLoadPlanner
     /** So viele Ticks soll ein Versorger reichen: darunter gilt er am Ziel als knapp, und so viel bleibt als Vorgabe an der Quelle. */
     public const SUPPLY_TICKS = 96;
 
-    /** Ab diesem Anteil des Laderaums lohnt sich eine Fahrt. */
+    /** T-353: Ab diesem Anteil des Laderaums startet eine Route sofort, darunter nur einmal am Tag. */
     private const MIN_LOAD = 0.1;
 
     public function __construct(private PopulationConsumptionConfig $consumption)
@@ -42,12 +42,14 @@ readonly class TradeRouteLoadPlanner
     }
 
     /**
-     * Startet die Route jetzt? Ja, wenn sich die Fahrt in einer der beiden Richtungen lohnt: sonst bliebe die Rückfracht liegen,
-     * sobald das Ziel versorgt ist.
+     * T-353: Startet die Route jetzt? Eine Regel für alle: ab 10 % Laderaum, spätestens einmal am Tag mit dem, was da ist, in einer der
+     * beiden Richtungen. Zählte nur die Hinfracht, bliebe die Rückfracht liegen, sobald das Ziel versorgt ist.
      */
     public function isWorthTheTrip(TradeRoute $route, RouteLoad $outbound, DateTimeImmutable $now): bool
     {
-        return $outbound->isWorthTheTrip() || $this->plan($route, false, $now)->isWorthTheTrip();
+        $isDue = $route->isDailyTripDue($now);
+
+        return $outbound->isWorthTheTrip($isDue) || $this->plan($route, false, $now)->isWorthTheTrip($isDue);
     }
 
     /**
@@ -82,7 +84,6 @@ readonly class TradeRouteLoadPlanner
         $cargo = $route->getBoundShip()->getCargo();
 
         $amounts = $blockers = $room = [];
-        $goal = 0.0;
         foreach (self::suppliesFirst($goods) as $good) {
             $type = $good->resource;
             $volume = ResourceVolumeConfig::getMultiForResource($type);
@@ -90,11 +91,6 @@ readonly class TradeRouteLoadPlanner
                 $blockers[$type->value] = RouteGoodBlocker::NEEDS_SPACEPORT;
                 continue;
             }
-            // T-357: Über den Anteil am Ziel hinaus kommt nie etwas zusammen.
-            $reachable = $type->getStorageKind() === StorageKind::BULK
-                ? min($good->target, $landing->cargoFor($to->getDeliverableQuantity($type, $now)))
-                : $good->target;
-            $goal += ($route->isSingleTrip() ? $good->target : $landing->wholeLots($reachable)) * $volume;
             $wanted = $route->isSingleTrip() ? $good->target : $good->target - $to->getResourceAmount($type);
             if ($wanted <= 0) {
                 $blockers[$type->value] = RouteGoodBlocker::TARGET_FILLED;
@@ -142,23 +138,19 @@ readonly class TradeRouteLoadPlanner
         $stuck = array_filter($stuck);
         $free = max(0.0, $this->hold($route));
         $hold = max(0.0, $free - self::volumeOf($stuck));
-        $amounts = self::fit($amounts, $free, $staying);
+        $wanted = $amounts;
+        $amounts = self::fit($wanted, $free, $staying);
         if (!$route->isSingleTrip()) {
             $amounts = array_filter(array_map($landing->wholeLots(...), $amounts));
-        }
-
-        $isUrgent = false;
-        foreach ($amounts as $value => $amount) {
-            $isUrgent = $isUrgent || $this->isShort($to, ResourceType::from($value));
+            // T-353: Teilen sich mehrere Waren einen kleinen Rest, bleibt je Ware weniger als ein Los: dann fährt eine allein.
+            $amounts = $amounts !== [] ? $amounts : self::firstWholeLot($landing, $wanted, $free, $staying);
         }
 
         return new RouteLoad(
             $amounts,
             $blockers,
             self::volumeOf($amounts),
-            // Eine Zielmenge unter der Grenze würde sonst nie geliefert.
-            $route->isSingleTrip() ? 0.0 : min(self::MIN_LOAD * $route->getBoundShip()->getCargoVolumeCapacity(), $goal),
-            $isUrgent,
+            $route->isSingleTrip() ? 0.0 : self::MIN_LOAD * $route->getBoundShip()->getCargoVolumeCapacity(),
             $hold,
             $stuck,
         );
@@ -233,6 +225,26 @@ readonly class TradeRouteLoadPlanner
         }
 
         return array_filter($shared);
+    }
+
+    /**
+     * @param array<string, int> $wanted  Versorger zuerst
+     * @param array<string, int> $staying was in jedem Fall an Bord bleibt
+     *
+     * @return array<string, int> die erste Ware, von der ein ganzes Los in den Laderaum passt
+     */
+    private static function firstWholeLot(CargoLanding $landing, array $wanted, float $hold, array $staying): array
+    {
+        $free = max(0.0, $hold - self::volumeOf($staying));
+        foreach ($wanted as $value => $amount) {
+            $fits = (int) Rounding::floor($free / ResourceVolumeConfig::getMultiForResource(ResourceType::from($value)));
+            $lots = $landing->wholeLots(min($amount, ($staying[$value] ?? 0) + $fits));
+            if ($lots > 0) {
+                return [$value => $lots];
+            }
+        }
+
+        return [];
     }
 
     /**

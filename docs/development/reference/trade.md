@@ -1,6 +1,6 @@
 ---
 title: "Trade"
-date: 2026-12-27
+date: 2026-12-28
 description: "Ist-Stand: Trade"
 ---
 
@@ -26,6 +26,7 @@ zwischen zwei eigenen Planeten.
 | `status: TradeRouteStatus` | ACTIVE / SINGLE_TRIP / PAUSED / CANCELLED |
 | `currentLeg: TradeRouteLeg` | AT_SOURCE / GOING_TO_TARGET / AT_TARGET / GOING_TO_SOURCE |
 | `lastTripAt`, `tripCounter` | History. Jede Lieferung am Ziel und jede Rückkehr zählt einmal, eine volle Runde also 2 |
+| `lastDepartureAt` (Spalte `last_departure_at`) | T-353: Letzter Abflug von der Quelle, NULL ohne einen (auch bei Routen von vorher). `startOutbound()` setzt ihn |
 | `pauseReason` (Spalte `pause_reason`) | T-290: `TradeRoutePauseReason`, warum die Route pausiert. NULL, solange sie läuft, und bei Pausen von vorher |
 | `outboundDelivered` (Spalte `outbound_delivered`) | T-290: Die Hinfracht dieser Runde ist abgeladen und gezählt. Verhindert, dass Warten am Ziel weiterzählt. Wird beim Abflug vom Ziel gelöscht (`startReturn()`) |
 | `singleTrip` (Spalte `single_trip`) | T-240: Art der Route. Bleibt beim Pausieren erhalten, `resume()` stellt daraus `SINGLE_TRIP` oder `ACTIVE` wieder her |
@@ -52,7 +53,7 @@ Pro Tick + Route: Loop bis State stabil (max 5 Iterations/Route). Reihenfolge de
   ein Datenbankfehler den `EntityManager` geschlossen, wird sie weitergeworfen und der Tick zurückgerollt.
 
 ```
-AT_SOURCE        → lohnt sich die Fahrt? sonst warten (T-341)
+AT_SOURCE        → 10 % Laderaum oder Tagesflug fällig? sonst warten (T-353)
                    load outbound + MoveFleet → GOING_TO_TARGET
 GOING_TO_TARGET  → wait for Fleet.DOCKED at target
 AT_TARGET        → unload outbound (nur, wenn die Flotte am eigenen Ziel liegt, T-335)
@@ -70,7 +71,7 @@ Transitions chainen wenn alle Bedingungen erfüllt sind.
 
 Graceful stops (kein State-Change, kein Throw):
 
-- Fahrt lohnt sich nicht (T-341) → Route bleibt in AT_SOURCE, ohne zu laden
+- Weniger als 10 % ladbar und noch kein Tag vorbei, oder nichts ladbar (T-353) → Route bleibt in AT_SOURCE, ohne zu laden
 - Tank und Bestand decken den Flug nicht (T-287) → Route wartet in AT_SOURCE bzw. AT_TARGET, ohne zu laden. Ist die
   Fracht Wasser, Nahrung oder Sauerstoff, geht der [Bedarf](ships.md#tank-und-reichweite-t-287) des Tanks vor
 - Target-Volume voll (T-240) → abgeladen wird, was passt, der Rest bleibt an Bord. Die Route wartet in AT_TARGET, die Flotte liegt
@@ -107,11 +108,20 @@ teilen sie ihn im Verhältnis ihrer Mengen. Ohne Raumhafen am Ziel gehen nur gan
 Fracht der Route, die an der Quelle nicht von Bord kann (Lager voll, kein Raumhafen) und am Ziel nicht gebraucht wird, belegt den Laderaum
 (`RouteLoad::$stuck`). Geladen wird nur in den Rest. Bleibt nichts Nützliches, startet die Route nicht und nennt `HOLD_FULL`.
 
-**Start** (`isWorthTheTrip()`), eins davon genügt:
+### Startregel (T-353)
 
-- die Hin- oder die Rückfracht füllt mindestens 10 % des Laderaums. Ist das ganze Ziel kleiner als 10 %, genügt die ganze Zielmenge
-- in dieser Fracht ist ein Versorger, der dort für weniger als `SUPPLY_TICKS` = 96 Ticks reicht (`supplyNeed()`). Sauerstoff
-  zählt nur, wo Einwohner ihn atmen (T-338), auf TERRAN und OCEAN ist er nie knapp
+Eine Regel für alle Routen, auch die der [Gouverneure](governor.md#eigene-routen) (`isWorthTheTrip()`). Eins davon genügt:
+
+- die Hin- oder die Rückfracht füllt mindestens 10 % des Laderaums (`MIN_LOAD`, gerechnet in m³)
+- der letzte Abflug ist mindestens `TradeRoute::DAILY_TRIP_TICKS` = 96 Ticks her, oder es gab noch keinen (`isDailyTripDue()`), und in einer
+  der beiden Richtungen ist mindestens 1 Stück ladbar (ohne Raumhafen am Ziel ein Los von 5). Dann fliegt alles mit, was ladbar ist
+
+Ist nichts ladbar, fliegt sie nicht. Eine Sonderregel für knappe Versorger oder kleine Zielmengen gibt es nicht mehr: gelegentliche fast leere
+Flüge sind gewollt, Kleinstflüge in jedem Tick nicht. Gezählt wird jeder Abflug von der Quelle, auch der mit mehr als 10 %. Eine neue Route fliegt
+sofort, sobald etwas ladbar ist. Pausen gehen vor, der Tagesflug wird mit dem ersten Tick nach dem Fortsetzen nachgeholt.
+
+Bleibt ohne Raumhafen am Ziel von einem kleinen freien Laderaum nach dem Teilen je Ware weniger als ein Los, fährt die erste Ware allein,
+von der ein Los hineinpasst (`firstWholeLot()`). Sonst stünde die Route trotz ladbarer Ware für immer.
 
 **Mindestbestand:** Ohne Angabe der Bedarf der Einwohner für 96 Ticks am Ladeort (Wasser, Nahrung, ohne Atemluft auch Sauerstoff,
 T-338), sonst 0. Er wird beim Anlegen festgeschrieben und wächst nicht mit der Bevölkerung. Routen von vor T-338 behalten für
@@ -130,7 +140,7 @@ Planeten, Tank oder Fracht ändern. 672 Ticks mit 10 Routen dauern so unter 10 s
 `TradeRouteProcessor::waiting()` nennt für eine laufende Route den Grund, ohne etwas zu ändern (`TradeRouteWait`), NULL heißt: sie macht
 weiter. Den Satz liefert `RefusalText::forWaitingRoute()`.
 
-Bedingungen, an denen `advance()` stehen bleibt, stehen nur einmal da und gelten für Tick und Anzeige: `refusalToLeave()` (Fahrt lohnt sich nicht),
+Bedingungen, an denen `advance()` stehen bleibt, stehen nur einmal da und gelten für Tick und Anzeige: `refusalToLeave()` ([Startregel](#startregel-t-353)),
 `restAtTarget()` (Rest bleibt an Bord), `refused()` (Raumhafen fehlt), `TradeRouteDepartures` (Vorrat) und
 `Planet::getRouteUnloadQuantity()` (was abgeladen wird, ohne Raumhafen in ganzen Losen). Eine neue Bedingung gehört dorthin, sonst steht
 die Route ohne Grund still. Der Test `test_a_route_without_progress_always_has_a_reason` prüft das über viele Lagerstände.
@@ -145,7 +155,7 @@ Hinfracht am Ziel abgeworfen, zählt die Fahrt als Lieferung, eine Einzelfahrt e
 | `FLEET_UNDERWAY` | Die Flotte ist auf einem anderen Flug |
 | `SUPPLIES` | Vorrat für den Flug fehlt, auch an einem Zwischenstopp |
 | `NOTHING_TO_LOAD` | Keine Ware lieferbar, je Ware ein `RouteGoodBlocker` (Zielmenge erreicht, Lager voll, Raumhafen fehlt, Quelle leer, ohne Raumhafen weniger als ein Los von 5) |
-| `TOO_LITTLE` | Weniger als die Startgrenze |
+| `TOO_LITTLE` | Weniger als 10 % des Laderaums, und der letzte Abflug ist noch keinen Tag her |
 | `HOLD_FULL` | Fracht belegt den Laderaum: fremde oder eigene, die nicht von Bord kann (dann mit Ware und Menge) |
 | `UNLOAD_STORAGE_FULL` | Am Ziel passt nicht die ganze Fracht ins Lager. Auch, wenn es häppchenweise abladen kann, weil Verbrauch Platz schafft |
 | `UNLOAD_NEEDS_SPACEPORT` | Das Schiff wartet mit Fracht an Bord, die ohne Raumhafen nicht landet |
@@ -229,6 +239,7 @@ Exceptions: `InvalidTradeRouteException` (Grund in `TradeRouteRefusal`), `ShipAl
 - Migration `Version20261227000003` (`trade_routes.single_trip`, T-240)
 - Migration `Version20261227000004` (`trade_routes.pause_reason`, `trade_routes.outbound_delivered`, T-290)
 - Migration `Version20261227000005` (`outbound_goods`, `return_goods` statt fester Mengen, T-341: aus der Menge wird die Zielmenge, Mindestbestand 0)
+- Migration `Version20261228000001` (`trade_routes.last_departure_at`, T-353)
 
 ## Cross-Domain
 

@@ -334,7 +334,7 @@ readonly class TradeRouteProcessor
                 }
                 $this->load($route->getSourcePlanet(), $ship, $load);
                 $this->departures->launch($flight);
-                $route->setLeg(TradeRouteLeg::GOING_TO_TARGET);
+                $route->startOutbound($now);
 
                 return;
 

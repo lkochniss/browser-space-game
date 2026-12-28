@@ -46,7 +46,7 @@ readonly class GovernorExportPlanner
 
     /**
      * So viel Prozent der Lagergrenze behält der eigene Planet, und bis dahin füllt die Route das Ziel auf. Bis zum Rand gefüllt führe das
-     * Schiff jeden Tick wegen einer Handvoll Waren und verbrauchte dabei den Vorrat für den Flug.
+     * Schiff jeden Tag wegen einer Handvoll Waren und verbrauchte dabei den Vorrat für den Flug.
      */
     private const RESERVE_PERCENT = 75;
 

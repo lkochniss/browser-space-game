@@ -179,7 +179,7 @@ final class TradeRouteWorldTickTest extends IntegrationTestCase
 
         self::assertSame($atOnce, $this->comparable($this->dump()));
         foreach ($this->routes() as $route) {
-            self::assertGreaterThan(2, $route->getTripCounter());
+            self::assertGreaterThanOrEqual(2, $route->getTripCounter());
         }
         self::assertNotSame($this->comparable($save)['pois'], $atOnce['pois']);
     }

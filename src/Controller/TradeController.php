@@ -81,7 +81,7 @@ final class TradeController extends AbstractController
                 $return->goods(),
             ));
 
-            return sprintf('Handelsroute von %s nach %s angelegt. Das Schiff startet mit dem nächsten Tick, wenn sich die Fahrt lohnt.', ObjectLabel::planet($source), ObjectLabel::planet($target));
+            return sprintf('Handelsroute von %s nach %s angelegt. Das Schiff startet mit dem nächsten Tick, sobald etwas zu laden ist.', ObjectLabel::planet($source), ObjectLabel::planet($target));
         });
         if ($error === null) {
             return $this->toPage();

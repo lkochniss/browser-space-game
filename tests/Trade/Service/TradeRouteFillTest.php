@@ -204,7 +204,7 @@ final class TradeRouteFillTest extends IntegrationTestCase
     public function test_a_route_starts_from_ten_percent_of_the_hold(int $bars, bool $starts): void
     {
         $this->stock($this->home(), ResourceType::IRON_BAR, $bars);
-        $route = $this->route([new RouteGood(ResourceType::IRON_BAR, 500, 0)]);
+        $route = $this->justDeparted($this->route([new RouteGood(ResourceType::IRON_BAR, 500, 0)]));
 
         $this->advance();
 
@@ -212,32 +212,6 @@ final class TradeRouteFillTest extends IntegrationTestCase
         self::assertSame($starts ? null : TradeRouteWaitReason::TOO_LITTLE, $this->waiting($route)?->reason);
         // Eine wartende Route hat nichts geladen.
         self::assertSame($starts ? $bars : 0, $this->aboard($route, ResourceType::IRON_BAR));
-    }
-
-    /** @return iterable<string, array{int, bool}> */
-    public static function aroundTheNeed(): iterable
-    {
-        yield 'genau für 96 Ticks' => [0, false];
-        yield 'eins darunter' => [-1, true];
-    }
-
-    /** Gefragt wird der Planer: ein Tick verschöbe den Bestand der Kolonie. */
-    #[DataProvider('aroundTheNeed')]
-    public function test_a_scarce_supply_starts_a_small_load(int $offset, bool $starts): void
-    {
-        $colony = $this->colony();
-        $colony->getPopulation()->grow(20);
-        $planner = self::getContainer()->get(TradeRouteLoadPlanner::class);
-        $need = $planner->supplyNeed($colony, ResourceType::WATER);
-        self::assertGreaterThan(100, $need);
-        $this->stock($colony, ResourceType::WATER, $need + $offset);
-        // Nur 5 m³ fehlen bis zur Zielmenge.
-        $route = $this->route([new RouteGood(ResourceType::WATER, $need + $offset + 5, 0), new RouteGood(ResourceType::IRON_BAR, 500, 0)]);
-
-        $load = $planner->plan($route, true, $this->clock->now());
-
-        self::assertSame(['water' => 5], $load->amounts);
-        self::assertSame($starts, $load->isWorthTheTrip());
     }
 
     public function test_a_target_quantity_below_the_minimum_is_still_delivered(): void
@@ -340,7 +314,7 @@ final class TradeRouteFillTest extends IntegrationTestCase
         $ship = $this->ship();
         $ship->getCargo()->loadResource(ResourceType::WATER, 190);
         $this->em->flush();
-        $route = $this->route([new RouteGood(ResourceType::IRON_BAR, 500, 0)], ship: $ship);
+        $route = $this->justDeparted($this->route([new RouteGood(ResourceType::IRON_BAR, 500, 0)], ship: $ship));
 
         $this->advance();
 
@@ -563,7 +537,7 @@ final class TradeRouteFillTest extends IntegrationTestCase
             $ship = $this->ship();
             $ship->getCargo()->loadResource(ResourceType::WATER, 190);
             $this->em->flush();
-            $route = $this->route([new RouteGood(ResourceType::IRON_BAR, 500, 0)], ship: $ship);
+            $route = $this->justDeparted($this->route([new RouteGood(ResourceType::IRON_BAR, 500, 0)], ship: $ship));
             $this->advance(2);
             self::assertSame(TradeRouteWaitReason::HOLD_FULL, $this->waiting($route)?->reason);
         }
@@ -716,26 +690,6 @@ final class TradeRouteFillTest extends IntegrationTestCase
         self::assertSame(960, $goods[0]->reserve);
     }
 
-    /** T-338: Knapper Sauerstoff macht eine kleine Fahrt so dringend wie knappes Wasser. */
-    public function test_a_shortage_of_oxygen_starts_a_small_trip_only_where_people_breathe_it(): void
-    {
-        foreach ([[PlanetType::GAS_GIANT, true], [PlanetType::OCEAN, false]] as [$type, $starts]) {
-            $target = $this->addPlanet($type);
-            $target->getPopulation()->grow(20);
-            foreach ([ResourceType::WATER, ResourceType::FOOD] as $supply) {
-                $this->stock($target, $supply, 1000);
-            }
-            $target->addBuilding(Building::createNewBuilding(BuildingType::SPACEPORT));
-            $this->stock($this->home(), ResourceType::OXYGEN, 30);
-            $route = $this->route([new RouteGood(ResourceType::OXYGEN, 1000, 0)], target: $target);
-
-            $this->advance();
-
-            self::assertSame($starts, $this->reload($route)->getCurrentLeg() === TradeRouteLeg::GOING_TO_TARGET, $type->value);
-            $this->stock($this->home(), ResourceType::OXYGEN, 0);
-        }
-    }
-
     // --- Beendete Route ----------------------------------------------------
 
     public function test_a_colony_ship_with_an_ended_route_can_still_found_a_colony(): void
@@ -802,6 +756,16 @@ final class TradeRouteFillTest extends IntegrationTestCase
         return $this->bus->dispatch(new CreateFixedRouteCommand(
             $this->playerId, ($ship ?? $this->ship())->getId(), $this->homeId, $target?->getId() ?? $this->colonyId, $outbound, $return,
         ));
+    }
+
+    /** T-353: Der nächste Tagesflug ist erst in 96 Ticks fällig, bis dahin zählen nur die 10 %. */
+    private function justDeparted(TradeRoute $route): TradeRoute
+    {
+        $route->startOutbound($this->clock->now());
+        $route->setLeg(TradeRouteLeg::AT_SOURCE);
+        $this->em->flush();
+
+        return $route;
     }
 
     private function ship(ShipType $type = ShipType::TRANSPORT_SMALL): Ship

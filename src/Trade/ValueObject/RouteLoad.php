@@ -11,8 +11,7 @@ final readonly class RouteLoad
      * @param array<string, int>              $amounts  ResourceType-Wert => Menge an Bord beim Abflug, nur was größer als 0 ist
      * @param array<string, RouteGoodBlocker> $blockers ResourceType-Wert => Grund, für Waren ohne Menge
      * @param float                           $volume   m³ dieser Mengen
-     * @param float                           $minimum  m³, ab denen die Route startet
-     * @param bool                            $isUrgent am Ziel ist ein Versorger knapp, und von ihm ist etwas lieferbar
+     * @param float                           $minimum  m³, ab denen die Route sofort startet
      * @param float                           $hold     m³ Laderaum, die diese Richtung nutzen kann
      * @param array<string, int>              $stuck    ResourceType-Wert => Menge an Bord, die nicht gebraucht wird und nicht von Bord kann
      */
@@ -21,15 +20,15 @@ final readonly class RouteLoad
         public array $blockers,
         public float $volume,
         public float $minimum,
-        public bool $isUrgent,
         public float $hold,
         public array $stuck = [],
     ) {
     }
 
-    public function isWorthTheTrip(): bool
+    /** @param bool $isDailyTripDue T-353: Einmal am Tag genügt, was da ist */
+    public function isWorthTheTrip(bool $isDailyTripDue): bool
     {
         // Volumen sind Summen von Kommazahlen: der Rest darf die Grenze nicht verschieben.
-        return $this->amounts !== [] && ($this->isUrgent || $this->volume >= $this->minimum - 1e-6);
+        return $this->amounts !== [] && ($isDailyTripDue || $this->volume >= $this->minimum - 1e-6);
     }
 }

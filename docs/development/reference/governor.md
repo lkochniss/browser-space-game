@@ -102,7 +102,7 @@ und auf den er nicht selbst spart. Beim Schüttgut ist die Grenze der [Anteil](b
 
 ### Eigene Routen
 
-Die ID einer Route ist `uuid5` aus Amt, Schiff und Ziel (`GovernorExportPlanner::routeId()`). Daran erkennt er sie wieder:
+Die ID einer Route ist `uuid5` aus Amt, Schiff und Ziel (`GovernorExportPlanner::routeId()`). Sie startet nach derselben [Regel](trade.md#startregel-t-353) wie jede andere. An der ID erkennt er sie wieder:
 
 - Beendet der Spieler sie, legt er sie in dieser Amtszeit mit diesem Schiff nicht wieder an.
 - Wird an der Quelle ein Versorger knapp, pausiert er sie am Start (`TradeRoutePauseReason::GOVERNOR`), denn der Tank zehrt am selben Vorrat. Reicht er wieder, fährt sie weiter.

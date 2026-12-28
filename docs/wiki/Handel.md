@@ -1,6 +1,6 @@
 ---
 title: "Handel"
-date: 2026-12-27
+date: 2026-12-28
 description: "Spielersicht: Handelsrouten zwischen deinen eigenen Planeten, Stand heute"
 ---
 
@@ -26,12 +26,14 @@ Eine Route geht nur zu einem Ziel, das dein Schiff erreichen kann, notfalls mit 
 
 ## Wann sie fährt
 
-Mit jedem Tick schaut die Route, was am Ziel bis zur Zielmenge fehlt und was an der Quelle über dem Mindestbestand liegt. Sie startet, wenn
+Mit jedem Tick schaut die Route, was am Ziel bis zur Zielmenge fehlt und was an der Quelle über dem Mindestbestand liegt. Für alle Routen gilt dieselbe Regel. Sie startet, wenn
 
 - mindestens 10 % des Laderaums zusammenkommen, für die Hinfahrt oder für die Rückfahrt, oder
-- am Ziel Wasser, Nahrung oder, wo Einwohner ihn atmen, Sauerstoff für weniger als einen Tag reicht. Dann fährt sie auch mit wenig.
+- der letzte Abflug einen Tag (96 Ticks) her ist. Dann nimmt sie mit, was da ist, auch wenn es nur ein Stück ist.
 
-Sonst wartet sie. Beim Warten verbraucht das Schiff keinen Vorrat. Ist die ganze Zielmenge kleiner als 10 % des Laderaums, startet sie, sobald alles beisammen ist.
+Sonst wartet sie. Gibt es gar nichts zu laden, fliegt sie nicht. Beim Warten verbraucht das Schiff keinen Vorrat. Eine neue Route fliegt gleich los, sobald etwas zu laden ist.
+
+Das gilt auch, wenn am Ziel ein Vorrat knapp ist: Kommt an der Quelle nur wenig zusammen, kommt am Ziel auch nur einmal am Tag etwas an. Bau dann an der Quelle mehr davon oder versorg die Kolonie mit eigenen Gebäuden.
 
 - **Laderaum:** Wasser, Nahrung und [[Sauerstoff]] gehen vor, danach zählt die Reihenfolge deiner Liste. Passen nicht einmal die Vorräte ganz hinein, kommt von jedem ein Teil mit.
 - **Vorrat für den Flug:** Den tankt das Schiff an der Quelle zusätzlich, auch unter den Mindestbestand. Am Ziel nimmt es nur, was es für den Heimweg braucht.

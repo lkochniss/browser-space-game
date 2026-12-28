@@ -273,6 +273,36 @@ final class GovernorWorldTickTest extends IntegrationTestCase
     }
 
     /** Schiffe tanken Sauerstoff, den eine Kolonie mit Atemluft sonst nicht hat: ohne ihn käme die Route nie los. */
+    /** T-353: Für seine Routen gilt dieselbe Startregel: Ein Los von 5 Erzen (10 von 200 m³) ist keinen Flug je Tick wert, aber einen am Tag. */
+    public function test_his_route_flies_a_handful_once_a_day(): void
+    {
+        [$source, $target] = $this->ironWorlds();
+        $this->ship($source);
+        $this->advance(self::TICK);
+        [$route] = $this->routes();
+        self::assertNull($route->getPauseReason());
+        [$good] = $route->getOutboundGoods();
+
+        $departures = [];
+        for ($tick = 0; $tick < 300; ++$tick) {
+            $this->setSupply($source, 3000);
+            $this->fresh($source)->ensureResource(ResourceType::IRON_ORE)->setAmount($good->reserve + 7);
+            $this->fresh($target)->ensureResource(ResourceType::IRON_ORE)->setAmount(100);
+            $this->em->flush();
+            $this->advance(self::TICK);
+            $departure = $this->routes()[0]->getLastDepartureAt()?->getTimestamp();
+            if ($departure !== null) {
+                $departures[$departure] = true;
+            }
+        }
+
+        $departures = array_keys($departures);
+        self::assertGreaterThanOrEqual(3, count($departures));
+        foreach (array_slice($departures, 1) as $index => $departure) {
+            self::assertSame(96 * self::TICK, $departure - $departures[$index]);
+        }
+    }
+
     public function test_a_colony_with_breathable_air_first_builds_what_the_ships_need(): void
     {
         [$source] = $this->ironWorlds(PlanetType::TERRAN);

@@ -39,7 +39,7 @@ Mit jedem [[Tick]] schaut er, was der Kolonie fehlt, das Wichtigste zuerst:
 Ist nichts zu bauen und ein Lager fast voll, sucht er einen deiner Planeten, dem die Ware fehlt, und legt eine [[Handel|Handelsroute]] dorthin an. Dafür
 braucht er einen leeren [[Transportschiff|Transporter]], der auf seiner Kolonie liegt und keine Aufgabe hat. Stell ihm einen hin, wenn du das willst.
 
-Seine Routen stehen auf der Seite Handel, du kannst sie pausieren oder beenden. Eine beendete legt er mit diesem Schiff nicht wieder an. Wird auf seiner Kolonie die
+Seine Routen fahren nach derselben Regel wie deine und stehen auf der Seite Handel, du kannst sie pausieren oder beenden. Eine beendete legt er mit diesem Schiff nicht wieder an. Wird auf seiner Kolonie die
 Versorgung knapp, hält er seine Routen an und lässt sie später weiterfahren. Pausierst du sie selbst, auch nach ihm, bleibt sie stehen.
 
 ## Bericht

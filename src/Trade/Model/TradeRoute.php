@@ -10,6 +10,7 @@ use App\Planet\Model\Planet;
 use App\Player\Model\Player;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
+use App\Tick\ValueObject\TickLength;
 use App\Trade\Repository\TradeRouteRepository;
 use App\Trade\ValueObject\RouteGood;
 use App\Trade\ValueObject\TradeRouteId;
@@ -31,6 +32,9 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'trade_routes')]
 class TradeRoute
 {
+    /** T-353: So lange wartet eine Route höchstens auf eine lohnende Ladung. */
+    public const DAILY_TRIP_TICKS = 96;
+
     /** @var list<array{resource: string, target: int, reserve: int}> T-341: siehe `RouteGood` */
     #[ORM\Column(name: 'outbound_goods', type: 'json')]
     private array $outboundGoods = [];
@@ -66,6 +70,10 @@ class TradeRoute
     /** T-290: Die Hinfracht dieser Runde ist abgeladen und gezählt, die Route wartet am Ziel nur noch auf Rückfracht oder Vorrat. */
     #[ORM\Column(name: 'outbound_delivered', type: 'boolean', options: ['default' => false])]
     private bool $outboundDelivered = false;
+
+    /** T-353: Letzter Abflug von der Quelle. NULL: noch keiner, auch bei Routen von vorher. */
+    #[ORM\Column(name: 'last_departure_at', type: 'datetime_immutable', nullable: true)]
+    private ?DateTimeImmutable $lastDepartureAt = null;
 
     public function __construct(
         #[ORM\Id]
@@ -276,6 +284,25 @@ class TradeRoute
         }
         $this->outboundDelivered = true;
         $this->recordCompletedLeg($now);
+    }
+
+    /** T-353: Die Flotte verlässt die Quelle. */
+    public function startOutbound(DateTimeImmutable $now): void
+    {
+        $this->currentLeg = TradeRouteLeg::GOING_TO_TARGET;
+        $this->lastDepartureAt = $now;
+    }
+
+    public function getLastDepartureAt(): ?DateTimeImmutable
+    {
+        return $this->lastDepartureAt;
+    }
+
+    /** T-353: Der letzte Abflug ist einen Tag her, oder es gab noch keinen: jetzt genügt jede Ladung. */
+    public function isDailyTripDue(DateTimeImmutable $now): bool
+    {
+        return $this->lastDepartureAt === null
+            || $now->getTimestamp() - $this->lastDepartureAt->getTimestamp() >= self::DAILY_TRIP_TICKS * TickLength::SECONDS;
     }
 
     /** T-290: Die Flotte verlässt das Ziel, die nächste Hinfahrt zählt wieder. */
