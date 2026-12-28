@@ -11,7 +11,7 @@ description: "Ein Gouverneur erhaelt die Aufgabe, Rohstoff X je Tag an Planet Y 
 - **Type**: Feature
 - **Epic**: None
 - **Domain**: Crew
-- **Blocked By**: 348
+- **Blocked By**: 353
 - **Dev Model**: opus
 
 ## Summary
@@ -33,8 +33,15 @@ Er tut, was geht, und nennt Grund und erreichte Menge je Tag (User).
 ### 2026-12-27 · Umfang
 (PO) Eine Aufgabe je Gouverneur. Die Aufgabe geht der Pflege vor, nicht dem Überleben: knappe Versorger auf dem eigenen Planeten werden zuerst behoben. Für die Aufgabe darf er den ganzen Bestand über dem Versorgungsbedarf ausgeben.
 
+### 2026-12-28 · Startregel aus 353
+Die Aufgabe hat keine eigene Startgrenze: Ihre Route folgt der einen Regel aus 353 (User). Spielerpause gewinnt gegen den Gouverneur.
+
 ### Dev-Modell
 opus.
+
+### Dev-Hinweise
+- Vorhandene Arbeit auf Branch `wip/349` auf `main` nachziehen, dort die eigenen Startgrenzen (`DAILY_PER_TANK`, Untergrenze Tank) entfernen.
+- Siehe Learnings unten.
 
 ## Open Questions
 
@@ -47,6 +54,8 @@ None
 - [ ] Er legt die Route zum Zielplaneten an und liefert höchstens die Tagesmenge (Test).
 - [ ] Die Seite zeigt erreichte Menge je Tag und den Grund, wenn das Ziel verfehlt wird: kein Vorkommen, kein Schiff, kein Raumhafen, Rohstoffmangel (Test je Grund).
 - [ ] Ein Spiellauf erfüllt eine Aufgabe ohne Spieleraktion.
+- [ ] Eine Spielerpause der Route bleibt bestehen (Test).
+- [ ] Ware mal Frachtergröße mal Entfernung: Keine Aufgabe liefert über 8 Spieltage 0, obwohl Ware ladbar ist (Test).
 - [ ] Volle Suite grün; Referenz und Spielerwiki beschreiben den Stand.
 
 ## Manual Verification
@@ -70,7 +79,7 @@ Zwei Kolonien, eine mit Vorkommen.
 
 ## Status
 
-`Pending`
+`Blocked`
 
 ## Learnings
 
@@ -103,3 +112,5 @@ Zwei Kolonien, eine mit Vorkommen.
 - 2026-12-28 01:34 · REJECTED by qa (3/2) · Tank-Untergrenze: ins Nachbarsystem liefern kleine/mittlere Frachter Nahrung/Kohle dauerhaft 0, Startgrenze gleich Laderaum unerreichbar
 - 2026-12-28 01:34 · In QA → Pending · rejection limit reached, needs a second refinement
 - 2026-12-28 01:34 · PO: dritte Ablehnung, wip/349 bleibt ungemerged. Vorschlag naechster Versuch: Untergrenze in ganzen Einheiten/Losen rechnen oder DAILY_PER_TANK streichen und Dringlichkeit erst ab 10 % zaehlen lassen (einfacher); Matrix Ware x Schiff x Entfernung.
+- 2026-12-28 09:18 · Pending → Ready · zweite Verfeinerung: Startregel aus 353
+- 2026-12-28 09:18 · Ready → Blocked
