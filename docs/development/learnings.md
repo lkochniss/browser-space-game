@@ -494,3 +494,12 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-27 | 348 | opus | dev | fit | Crew | hard: Planer brauchte mehrere 30-Tage-Laeufe |
 | 2026-12-28 | 348 | opus | qa | pitfall | Crew | TradeRoute::pause() ignoriert einen zweiten Grund: die Pause des Spielers muss die der Automatik ueberschreiben; 30-Tage-Laeufe auch mit winzigen Planeten. |
 | 2026-12-28 | 348 | opus | qa | fit | Crew | hard: lange Simulationen |
+| 2026-12-28 | 349 | opus | dev | pitfall | Crew | Schiffstanks zehren vom Kolonievorrat (Deadlock mit Routenpause); Reserve kann groesser als das Depot sein; AdjustableClock::advance statt reset im Test. |
+| 2026-12-28 | 349 | opus | dev | fit | Crew | hard: Planer, Handel, mehrtaegige Laeufe |
+| 2026-12-28 | 349 | opus | qa | pitfall | Crew | Mindestladung immer gegen das Maximum der Quelle (Lagergrenze minus Reserve) und den Platz am Ziel pruefen; isEnding() in jedem Wartezustand; Ware x Schiffsgroesse 8 Tage durchspielen. |
+| 2026-12-28 | 349 | opus | qa | fit | Crew | hard: mehrtaegige Laeufe |
+| 2026-12-28 | 349 | opus | dev | pitfall | Crew | new Ship() hat Laderaum 0 ohne cargoVolumeCapacity; Ziel in Langlaeufen mehrmals am Tag leeren, sonst verdeckt das volle Lager die Lieferrate. |
+| 2026-12-28 | 349 | opus | qa | pitfall | Crew | RouteLoad::isUrgent umgeht jede Mindestladung; ist die Ware auch Tankvorrat (Sauerstoff), fressen Kleinstfluege den Ueberschuss. In Langlaeufen Fluege je Tag mitzaehlen. |
+| 2026-12-28 | 349 | opus | dev | pitfall | Crew | Dringlichkeits-Abkuerzungen um Mindestladungen sind riskant, wenn die Ware Treibstoff ist; Fallback-Grund 'Schiff zu klein' muss pruefen, ob der Rat hilft. |
+| 2026-12-28 | 349 | opus | qa | pitfall | Crew | Startgrenze = voller Laderaum ist bei Bruchvolumen (Nahrung 1,2; Kohle 1,8; Barren 1,5) unerreichbar; Kolonien im Nachbarsystem testen (grosse Tanks). |
+| 2026-12-28 | 349 | opus | qa | fit | Crew | hard: drei Ablehnungen |
