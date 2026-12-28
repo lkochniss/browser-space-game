@@ -1,10 +1,27 @@
 ---
 title: "Architektur- und Design-Entscheidungen"
-date: 2026-12-24
+date: 2026-12-28
 description: "Entscheidungs-Log"
 ---
 
 # Architektur- und Design-Entscheidungen
+
+Ein Log in der Reihenfolge der Entscheidungen. Ein Eintrag beschreibt den Stand seines Tages und wird nicht
+umgeschrieben. Was heute gilt, steht in der [Referenz](../reference/index.md).
+
+## Überholt
+
+| Eintrag | Heute |
+|---------|-------|
+| In-memory models, kein ORM | Doctrine ORM mit Attributen ([persistence.md](../reference/persistence.md)) |
+| Tick = 900s aus `docs/Tick.md` | Wert gilt, die Notiz liegt jetzt im Wiki ([tick.md](../reference/tick.md)) |
+| Domain-Events über Messenger | noch nicht gebaut (T-057), Services ändern den Zustand direkt |
+| PropulsionType je Schiff (T-026c) | Jedes Schiff nutzt die besten erforschten Antriebe (T-295) |
+| Caveman-Tickets | Tickets in ganzen deutschen Sätzen |
+| Trade-Routes: Cargo-Menge je Flug (T-110) | Zielmenge und Mindestbestand (T-341), eine Startregel (T-353) |
+| Generic Volume-Storage, ein Pool (T-177) | Fünf Lagerarten (T-257) |
+
+## Log
 
 | Date | Decision | Reason |
 |------|----------|--------|
@@ -51,3 +68,11 @@ description: "Entscheidungs-Log"
 | 2026-12-24 | **Unendliche Forschung: sinkender Nutzen, steigende Kosten (T-297)** | Gilt für alle künftigen Forschungen ohne Stufengrenze. (1) Der Nutzen nähert sich einer festen Obergrenze, die er nie erreicht, z. B. `Grenze × L² / (L² + k)`. (2) Kosten und Dauer wachsen je Stufe um Faktor 1,6, ohne Überlauf (sättigen). (3) Mehrere Boni auf denselben Wert: erst die Stufen bzw. Punkte addieren, dann einmal durch die Kurve, nie Kurven addieren oder multiplizieren. (4) Mindestpreis: eine verbilligte Aktion kostet immer mindestens 1 Einheit, aufgerundet. (5) Ab höheren Stufen verlangen die Kosten seltene Rohstoffe, sobald diese im Spiel erreichbar sind; vorher nicht, sonst Sackgasse. Verworfen: feste 10 Stufen; Verbrauch quadratisch ohne Grenze (irgendwann gratis) (User) |
 | 2026-12-24 | **Große Sprünge am Anfang, danach flacher (T-301)** | Ergänzt T-297: neue unendliche Forschungen sollen ab Stufe 1 spürbar sein. Form `Grenze × L / (L + 4)` (`BenefitCurve::early()`): ein Fünftel des Nutzens mit Stufe 1, die Hälfte mit Stufe 4. Gilt für das Tempo der Antriebe (Grenze +100 %) und die neue Fördertechnik (Abbau +200 %). Der Verbrauch behält seine späte Kurve. Weitere große Sprünge kommen nur aus neuer Technik oder neuen Rohstoffen, deshalb wächst der Tank mit dem Sternenantrieb (Warp × 1,5, Sprungantrieb × 3) und nicht mit der Effizienz; er reicht damit bei jedem Schiff einfach bis an die Sprungweite. Boni aus anderen Quellen (Planetentyp, Kulturzentrum, Drosseln) sind keine Kurven und werden multipliziert (User) |
 | 2026-12-25 | **Ein Flug ist eine Liste von Abschnitten, ein System als Ort meint seinen Rand (T-333)** | Sternenantrieb nur von Rand zu Rand, zum Planeten mit dem Systemantrieb (User). Wo ein Ort Start oder Ziel sein kann, ist er `Planet\|SolarSystem`; es gibt keine eigene Rand-Entität. Dauer, Verbrauch, Vorschau und Heimweg rechnen aus `FlightPlan::$segments`, neue Wegarten sind neue Abschnitte. Am Rand gibt es weder Vorrat noch Besitzer, deshalb muss man von dort immer wegkommen |
+| 2026-12-24 | **Feste Arbeiterbindung und Arbeiterquote (T-271, T-304)** | Jede Stufe bindet so viele Einwohner wie der Neubau, die Kosten verdoppeln sich nur bei Rohstoffen. Fehlen Arbeiter, läuft alles anteilig statt stillzustehen |
+| 2026-12-25 | **Transporter versorgen die Flotte (T-328)** | Vorrat im Flug kommt erst aus dem Tank, dann aus der Fracht der Transporter. Damit sind weite Flüge eine Frage der Begleitung |
+| 2026-12-26 | **Sauerstoff und Ertrag je Planetentyp (T-338)** | Feindliche Welten brauchen Versorger mit mehr Stufen oder Lieferungen, dadurch lohnen Handelsrouten (User). Ein Versorger je Gut hält jede Kolonie klein am Leben, keine stirbt von selbst |
+| 2026-12-26 | **Industriewelt durch Bau, kein Schalter (T-340)** | Ein Industriekomplex schließt Minen aus, Rohstoffe müssen geliefert werden (User) |
+| 2026-12-26 | **Routen füllen auf (T-341)** | Zielmenge am Ziel, Mindestbestand an der Quelle. Eine Route tut nichts Unnötiges und leert die Quelle nicht |
+| 2026-12-27 | **Gouverneure handeln im Welt-Tick (T-348)** | Person aus dem Kader, hält den Planeten gesund, gibt höchstens die Hälfte je Bestand aus, meldet, was ihn aufhält (User). Er benutzt dieselben Aktionen wie der Spieler, keine Sonderbuchungen |
+| 2026-12-28 | **Eine Startregel für alle Routen (T-353)** | Ab 10 % Laderaum sofort, sonst höchstens einmal je Spieltag. Keine Sonderregeln je Ware: gelegentliche kleine Flüge sind gewollt, Kleinstflüge je Tick nicht (User) |
+| 2026-12-28 | **Schüttgut-Anteile ergeben 100 % (T-357)** | Der Spieler verteilt den Platz bewusst, der Anteil gilt für jeden Weg ins Lager. Wer das Falsche hat, wirft ab (User) |
