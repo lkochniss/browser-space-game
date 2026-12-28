@@ -72,7 +72,7 @@ SQLite mit `PRAGMA foreign_keys=ON`.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -87,3 +87,4 @@ SQLite mit `PRAGMA foreign_keys=ON`.
 - 2026-12-27 20:26 · Aus 341: BattleResolver ca. Zeile 191 loescht Schiffe ohne ihre Routen; TradeRouteRepository::removeOf() nutzen.
 - 2026-12-28 02:13 · base 9ab07b2, branch wip/347
 - 2026-12-28 02:13 · Ready → In Progress · delivery started
+- 2026-12-28 02:21 · In Progress → In QA
