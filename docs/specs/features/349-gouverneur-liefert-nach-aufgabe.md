@@ -11,7 +11,7 @@ description: "Ein Gouverneur erhaelt die Aufgabe, Rohstoff X je Tag an Planet Y 
 - **Type**: Feature
 - **Epic**: None
 - **Domain**: Crew
-- **Blocked By**: 353
+- **Blocked By**: 353, 358
 - **Dev Model**: opus
 
 ## Summary
@@ -114,3 +114,5 @@ Zwei Kolonien, eine mit Vorkommen.
 - 2026-12-28 01:34 · PO: dritte Ablehnung, wip/349 bleibt ungemerged. Vorschlag naechster Versuch: Untergrenze in ganzen Einheiten/Losen rechnen oder DAILY_PER_TANK streichen und Dringlichkeit erst ab 10 % zaehlen lassen (einfacher); Matrix Ware x Schiff x Entfernung.
 - 2026-12-28 09:18 · Pending → Ready · zweite Verfeinerung: Startregel aus 353
 - 2026-12-28 09:18 · Ready → Blocked
+- 2026-12-28 09:20 · Blocked → Ready · Reihenfolge
+- 2026-12-28 09:20 · Ready → Blocked
