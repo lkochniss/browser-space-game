@@ -291,6 +291,7 @@ final class GovernorWorldTickTest extends IntegrationTestCase
     public static function splits(): iterable
     {
         yield 'einzelne Ticks' => [array_fill(0, 60, self::TICK)];
+        yield 'Hintergrundlauf' => [array_fill(0, 180, 300)];
         yield 'ungleiche Schritte neben der Tick-Grenze' => [[60, 840, 1, 899, 7200, 13, 23_000, 20_000, 1987]];
     }
 

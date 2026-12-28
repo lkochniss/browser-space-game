@@ -75,6 +75,11 @@ None
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-28 · dev · pitfall · Faellige Auftraege nach Faelligkeit buchen (DueOrderService), nicht nach Art; startNext() braucht das aeussere Ende als latest.
+- 2026-12-28 · dev · fit · right: Reihenfolge brauchte Urteil
+
 ## Progress Log
 
 - 2026-12-27 19:38 · created as Draft
@@ -83,3 +88,4 @@ None
 - 2026-12-27 21:47 · Aus 044: der Lauf versucht wartende Flotten alle 5 s zwischen den Ticks; dringlicher.
 - 2026-12-28 01:53 · base d6ed548, branch wip/346
 - 2026-12-28 01:53 · Ready → In Progress · delivery started
+- 2026-12-28 02:05 · PO: Buchen nach Faelligkeit statt fester Reihenfolge akzeptiert; wartende Flotte fliegt erst beim naechsten Tick (bis 15 Minuten).

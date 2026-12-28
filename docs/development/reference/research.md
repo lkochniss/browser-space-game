@@ -1,6 +1,6 @@
 ---
 title: "Research (Forschungs-Framework)"
-date: 2026-12-24
+date: 2026-12-28
 description: "Ist-Stand: Research (Forschungs-Framework)"
 ---
 
@@ -172,7 +172,7 @@ auch dieselbe mehrfach für mehrere Stufen. `QueueResearchCommand(playerId, slug
 - **Beim Vormerken** geprüft: freier Platz, Forschung bekannt, Stufe erlaubt (laufende und vorgemerkte zählen mit), Labore vorhanden.
   Bestand und Voraussetzungen dürfen fehlen. Bezahlt wird nichts, Entfernen kostet nichts
 - **Start** mit allen Prüfungen und Kosten von `StartResearchCommandService`, genau zur Zeit, zu der die vorige fertig wurde, auch
-  mehrere je Tick und beim Vorspulen. Nie vor der Vormerkung: sonst wäre die Zeit davor geschenkt
+  mehrere je Tick und beim Vorspulen. Es zählt der Bestand zu dieser Zeit, samt früher fälliger Abriss-Erstattung ([tick.md](tick.md#fällige-aufträge-t-346)). Nie vor der Vormerkung: sonst wäre die Zeit davor geschenkt
 - **Warten:** Kann der erste Eintrag nicht starten, warten alle. Neu versucht wird nach jedem Welt-Tick (`WorldTickService`), nach Vormerken und
   Entfernen. `ResearchQueueService::list()` nennt den Grund, die Konsole zeigt ihn in Status, Forschung und nach `Tick Forward`
 - **Keine Sackgasse:** Solange die Schlange wartet, geht der direkte Start weiter. Ein Eintrag, der nie mehr möglich ist

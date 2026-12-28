@@ -11,7 +11,6 @@ use App\Common\Service\AdjustableClock;
 use App\Common\Service\DiscardChanges;
 use App\Common\Service\Randomizer;
 use App\Crew\Model\Crew;
-use App\Crew\Service\CrewTrainingCompletionService;
 use App\Crew\ValueObject\CrewType;
 use App\Demo\Service\DemoSession;
 use App\Discovery\Service\TelescopeDiscoveryService;
@@ -27,7 +26,6 @@ use App\Player\ValueObject\PlayerId;
 use App\POI\Model\AsteroidField;
 use App\POI\ValueObject\PoiId;
 use App\Research\Model\ActiveResearch;
-use App\Research\Service\ResearchCompletionService;
 use App\Research\Service\ResearchQueueService;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
@@ -37,7 +35,7 @@ use App\Ship\ValueObject\ShipType;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tests\Tick\WorldSnapshots;
 use App\Tick\Engine\TickEngine;
-use App\Tick\Processor\ConstructionCompletionProcessor;
+use App\Tick\Service\DueOrderService;
 use App\Tick\Service\TimeAdvanceService;
 use App\Tick\Service\WorldTickService;
 use App\Tick\Service\WorldTickStore;
@@ -76,6 +74,7 @@ final class WorldTickServiceTest extends IntegrationTestCase
     public static function splits(): iterable
     {
         yield '96 × 15 min' => [array_fill(0, 96, 900)];
+        yield 'Hintergrundlauf zwischen den Ticks' => [array_fill(0, 288, 300)];
         yield 'ungleiche Schritte neben der Tick-Grenze' => [[60, 840, 1, 899, 7200, 13, 5000, 70_000, 2387]];
     }
 
@@ -373,11 +372,9 @@ final class WorldTickServiceTest extends IntegrationTestCase
             $container->get(FleetArrivalService::class),
             $container->get(SalvageProcessor::class),
             $container->get(TelescopeDiscoveryService::class),
-            $container->get(ResearchCompletionService::class),
-            $container->get(CrewTrainingCompletionService::class),
             $container->get(Randomizer::class),
             $container->get(ResearchQueueService::class),
-            new ConstructionCompletionProcessor(),
+            $container->get(DueOrderService::class),
             $container->get(TradeRouteProcessor::class),
             $container->get(GovernorStewardService::class),
         );

@@ -213,7 +213,7 @@ final class RimTravelTest extends IntegrationTestCase
         self::assertSame(['water' => 36, 'food' => 36, 'oxygen' => 36], $cause->missing);
 
         $this->stock($stop, 36);
-        self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets();
+        self::getContainer()->get(FleetArrivalService::class)->retryWaitingFleets($this->player, $this->clock->now());
         $this->arrive($fleet);
         self::assertSame($rim, $fleet->getOrigin());
         self::assertNull($fleet->getRouteDestination());

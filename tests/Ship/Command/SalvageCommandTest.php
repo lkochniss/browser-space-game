@@ -458,7 +458,7 @@ final class SalvageCommandTest extends IntegrationTestCase
         if ($byCommand) {
             $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), $target->getId()));
         } else {
-            self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets();
+            $this->retryWaitingFleets($ship);
         }
 
         [$reloaded, $reloadedField] = $this->reload($ship, $field);
@@ -527,6 +527,7 @@ final class SalvageCommandTest extends IntegrationTestCase
         for ($i = 0; $i < 10; ++$i) {
             $clock->advanceSeconds(2);
             $world->advanceTo($clock->now(), $playerId);
+            $this->retryWaitingFleets($ship);
         }
 
         [$ship, $field] = $this->reload($ship, $field);
@@ -551,11 +552,20 @@ final class SalvageCommandTest extends IntegrationTestCase
         $this->em->flush();
         $clock->advanceSeconds(2);
         $world->advanceTo($clock->now(), $playerId);
+        $this->retryWaitingFleets($ship);
 
         [$ship] = $this->reload($ship, $field);
         self::assertTrue($ship->getFleet()->isInTransit());
         self::assertFalse($ship->isSalvaging());
         self::assertSame(min(18, $inField), $ship->getCargo()->getResource(ResourceType::IRON_ORE));
+    }
+
+    /** T-346: Der neue Versuch, den sonst nur der Welt-Tick macht, hier zu einer beliebigen Zeit. */
+    private function retryWaitingFleets(Ship $ship): void
+    {
+        $player = $this->em->find(Player::class, $ship->getOwner()->getId());
+        self::getContainer()->get(FleetArrivalService::class)
+            ->retryWaitingFleets($player, self::getContainer()->get(AdvanceableClockInterface::class)->now());
     }
 
     /** @return iterable<string, array{int, int}> */
@@ -585,9 +595,8 @@ final class SalvageCommandTest extends IntegrationTestCase
         $this->em->flush();
 
         self::getContainer()->get(AdvanceableClockInterface::class)->advanceSeconds(600);
-        $arrivals = self::getContainer()->get(FleetArrivalService::class);
-        $arrivals->resolveArrivedFleets();
-        $arrivals->resolveArrivedFleets();
+        $this->retryWaitingFleets($ship);
+        $this->retryWaitingFleets($ship);
 
         [$reloaded, $reloadedField] = $this->reload($ship, $field);
         self::assertTrue($reloaded->getFleet()->isInTransit());

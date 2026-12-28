@@ -10,6 +10,7 @@ use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FleetStatus;
 use App\Planet\Model\Planet;
 use App\Planet\Service\ColonyFlightService;
+use App\Player\Model\Player;
 use App\Resource\Service\StockLedger;
 use App\SolarSystem\Model\SolarSystem;
 use DateTimeImmutable;
@@ -28,7 +29,7 @@ use Doctrine\ORM\EntityManagerInterface;
  *   departedAt/arrivedAt bleiben für History
  * - T-333: Ziel kann der Rand eines Systems sein, die Schiffe haben dort keinen Planeten
  * - Kolonieflüge (T-294): siehe `ColonyFlightService::arrive()`
- * - T-307: An einem Zwischenstopp fliegt die Flotte weiter, sonst wartet sie und versucht es bei jedem Aufruf erneut
+ * - T-307: An einem Zwischenstopp fliegt die Flotte weiter, sonst wartet sie. T-346: Neu versucht sie es nur je Tick (`retryWaitingFleets()`)
  */
 readonly class FleetArrivalService
 {
@@ -77,12 +78,25 @@ readonly class FleetArrivalService
             $this->em->flush();
         }
 
-        foreach ($this->fleetRepository->findWaitingFleets() as $fleet) {
-            $this->routes->continueRoute($fleet, $now);
+        return $count;
+    }
+
+    /** T-346: Früheste Ankunft bis zu dieser Zeit, die noch nicht gebucht ist, auch an einem Zwischenstopp. */
+    public function nextArrival(DateTimeImmutable $until): ?DateTimeImmutable
+    {
+        return ($this->fleetRepository->findArrivedFleets($until)[0] ?? null)?->getArrivedAt();
+    }
+
+    /**
+     * T-346: Nur im Welt-Tick aufrufen, nach dessen Produktion. Zwischen zwei Ticks hinge der Abflug davon ab, wie oft die Welt
+     * gebucht wird.
+     */
+    public function retryWaitingFleets(Player $player, DateTimeImmutable $at): void
+    {
+        foreach ($this->fleetRepository->findWaitingFleets($player) as $fleet) {
+            $this->routes->continueRoute($fleet, $at);
         }
         $this->em->flush();
-
-        return $count;
     }
 
     private function dock(Fleet $fleet, Planet|SolarSystem|null $port, DateTimeImmutable $at): void

@@ -1,6 +1,6 @@
 ---
 title: "Fleets"
-date: 2026-12-25
+date: 2026-12-28
 description: "Ist-Stand: Fleets"
 ---
 
@@ -70,7 +70,7 @@ Eine Route mit Zwischenstopps (T-307) liegt quer dazu als eigene Zustandsachse a
 | Letzte Etappe | IN_TRANSIT | bleibt gesetzt bis zur Ankunft (Abbruch möglich); nur Direktflüge haben NULL | Ankunft am Endziel beendet die Route |
 
 Übergänge: `launch()` setzt die Route, wenn mehr als eine Etappe nötig ist. `continueRoute()` startet die nächste Etappe
-bei Ankunft an einem Stopp oder bei jedem Aufruf des wartenden Zustands. `endRoute()` beendet sie (Abbruch, Verlust, Ankunft am Endziel). Ob noch ein Stopp folgt, sagen `isFlyingToStopover()` und `isWaitingAtStopover()`, nicht `routeDestination`.
+bei Ankunft an einem Stopp oder im Welt-Tick, solange sie wartet. `endRoute()` beendet sie (Abbruch, Verlust, Ankunft am Endziel). Ob noch ein Stopp folgt, sagen `isFlyingToStopover()` und `isWaitingAtStopover()`, nicht `routeDestination`.
 
 ## CommandFlow (T-017)
 
@@ -101,8 +101,8 @@ Die Flottenseite zeigt statt des Knopfs "Auflösen" einen Hinweis, wenn Schiffe 
 
 ## FleetArrivalService (Tick-Loop)
 
-Globaler Service (kein TickProcessor). `WorldTickService` ruft `resolveArrivedFleets($now)` vor jedem Tick und
-am Ende des Sprungs auf ([tick.md](tick.md#welt-ticks-t-209)):
+Globaler Service (kein TickProcessor). `DueOrderService` ruft `resolveArrivedFleets($now)` zu jeder
+fälligen Ankunftszeit auf, am Anfang jedes Ticks und am Ende des Sprungs ([tick.md](tick.md#fällige-aufträge-t-346)):
 
 - Arbeitet die Ankünfte einzeln ab, früheste zuerst, und flusht nach jeder: die nächste Etappe kann vor anderen Ankünften enden (T-307)
 - Pro Fleet: setzt Status=DOCKED, dockt alle Ships an `targetPlanet` (am Rand ohne Planet), bucht den Verbrauch des Flugs vom Tank und, was er nicht deckt, aus der
@@ -110,7 +110,8 @@ am Ende des Sprungs auf ([tick.md](tick.md#welt-ticks-t-209)):
 - Ist die Ankunft ein Zwischenstopp (`isFlyingToStopover()`) und die Flotte hat Schiffe, dockt sie dort an und startet mit `continueRoute()` zur Ankunftszeit
   weiter oder wartet. Ein großer Zeitsprung verliert so keine Etappe
 - Flotten mit `colonyFlight` gründen bei Ankunft eine Kolonie oder kehren um (T-294, [ships.md](ships.md#kolonisation-t-014))
-- Danach ruft er `continueRoute()` für alle wartenden Flotten (`findWaitingFleets()`): bei jedem Aufruf wird neu geprüft, ob der Tank reicht
+- Wartende Flotten rührt er nicht an. Das macht `retryWaitingFleets($player, $at)` einmal je Welt-Tick nach der Produktion: `continueRoute()` für jede
+  aus `findWaitingFleets($player)`, Abflug zur Tick-Zeit (T-346). Zwischen zwei Ticks startet keine, auch wenn der Vorrat schon da ist
 - Returns Anzahl resolved; Zwischenstopps zählen nicht als Ankunft
 
 ## Zwischenstopps (T-307)
@@ -127,8 +128,8 @@ schnellsten Route zusammen nicht, wird eine andere gesucht, auf der sie reicht. 
 
 - `launch()` rechnet laufende Bergungen ab (T-342), tankt für die erste Etappe und startet. Reicht der Vorrat nach der Abrechnung nicht, ändert sich nichts. Eine Etappe enthält alle ihre Abschnitte; Zwischenstopps sind nur eigene Planeten, nie Ränder. Der Heimweg wird nur am letzten Etappenziel mitgetankt (`routeFullTank` wirkt dort)
 - An jedem Zwischenstopp wird die Route ab dort neu gesucht. Verlorene und neue Planeten und neue Antriebe zählen sofort
-- Fehlt Tank, Bestand und Fracht für die nächste Etappe, wartet die Flotte am Stopp (`DOCKED`, `routeDestination` gesetzt). Bei jedem Aufruf
-  von `FleetArrivalService` wird erneut geprüft, sobald der Vorrat da ist, fliegt sie ohne weitere Aktion los
+- Fehlt Tank, Bestand und Fracht für die nächste Etappe, wartet die Flotte am Stopp (`DOCKED`, `routeDestination` gesetzt). Jeder
+  Welt-Tick prüft erneut (T-346). Ist der Vorrat da, fliegt sie mit diesem Tick ohne weitere Aktion los
 - Die Wartegründe (`waitingReason()`) nennt die Konsole, z. B. welcher Rohstoff fehlt. Ist das Lager eines eigenen Stopps nach Verbrauch zu klein, nennt der Grund auch dort das Depot (T-337)
 
 **Verlorener Stopp:** Ist der Planet nicht mehr eigen und reichen Tank und Fracht nicht weiter, fliegt die Flotte zum nächsten eigenen Planeten

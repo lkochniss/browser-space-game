@@ -203,7 +203,7 @@ readonly class FleetRouteService
 
     /**
      * Rechnet laufende Bergungen ab, tankt für die erste Etappe und startet. Decken Tank und Bestand nach der Abrechnung die Etappe
-     * nicht, ändert sich nichts: wartende Flotten versuchen es bei jedem Zeitsprung erneut.
+     * nicht, ändert sich nichts: wartende Flotten versuchen es bei jedem Welt-Tick erneut (T-346).
      *
      * @param bool $fullTank vor der letzten Etappe ganz volltanken
      * @param int  $leg      Nummer der Etappe, die jetzt beginnt

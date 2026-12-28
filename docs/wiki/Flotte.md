@@ -61,7 +61,7 @@ Liegt ein Ziel außer Reichweite, sucht das Spiel selbst eine Route über deine 
 allein weiter, du musst sie nicht von Hand weiterschicken. Das gilt auch für [[Kolonisationsschiff]]e und für Reisen mit mehreren Stopps. Gewählt wird die schnellste machbare Route, bei Gleichstand die mit weniger Stopps.
 
 - **Vor dem Start** zeigt die Konsole die Stopps, die Gesamtdauer und den Verbrauch. Du bestätigst den Flug über die Stopps.
-- **Am Stopp** wird getankt, was die nächste Etappe braucht. Fehlt dort Vorrat und reicht auch die Fracht nicht, wartet die Flotte und fliegt weiter, sobald er da ist. Reicht das Lager des Stopps dafür nie, nennt der Wartegrund das Depot.
+- **Am Stopp** wird getankt, was die nächste Etappe braucht. Fehlt dort Vorrat und reicht auch die Fracht nicht, wartet die Flotte und fliegt mit dem ersten [[Tick]] weiter, zu dem er da ist. Reicht das Lager des Stopps dafür nie, nennt der Wartegrund das Depot.
   Niemand stirbt dabei. Die Konsole nennt den Grund des Wartens.
 - **Verlierst du einen Stopp**, fliegt die Flotte zum nächsten eigenen Planeten und bleibt dort.
 - **Keine machbare Route:** Der Befehl wird abgelehnt, nichts ändert sich.

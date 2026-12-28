@@ -57,7 +57,7 @@ trait WorldSnapshots
         $result = [];
         foreach ($dump as $table => $rows) {
             $result[$table] = array_map(static function (array $row) use ($table): string {
-                if (in_array($table, ['player_research', 'player_system_discoveries', 'pois', 'resources'], true)) {
+                if (in_array($table, ['active_research', 'player_research', 'player_system_discoveries', 'pois', 'resources'], true)) {
                     unset($row['id']);
                 }
 

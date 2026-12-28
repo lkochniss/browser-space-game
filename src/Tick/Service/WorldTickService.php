@@ -5,18 +5,15 @@ declare(strict_types=1);
 namespace App\Tick\Service;
 
 use App\Common\Service\Randomizer;
-use App\Crew\Service\CrewTrainingCompletionService;
 use App\Discovery\Service\TelescopeDiscoveryService;
 use App\Fleet\Service\FleetArrivalService;
 use App\Governor\Service\GovernorStewardService;
 use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
-use App\Research\Service\ResearchCompletionService;
 use App\Research\Service\ResearchQueueService;
 use App\Ship\Service\SalvageProcessor;
 use App\Tick\Engine\TickEngine;
-use App\Tick\Processor\ConstructionCompletionProcessor;
 use App\Tick\ValueObject\TimeAdvanceResult;
 use App\Tick\ValueObject\WorldTickState;
 use App\Trade\Service\TradeRouteProcessor;
@@ -26,9 +23,9 @@ use Doctrine\ORM\EntityManagerInterface;
 /**
  * T-209: Verarbeitet jeden fälligen Welt-Tick genau einmal, chronologisch und für alle Spieler.
  *
- * Aufträge in Echtzeit (Flug, Forschung, Training, Bauabschluss) wirken zu ihrer Fälligkeit: sie laufen vor dem
- * ersten Tick, der nicht früher liegt, und nach dem letzten Tick bis zur Zielzeit. Bergung, Handelsrouten (T-290) und
- * Teleskop hängen am Tick. Nur so ist ein langer Sprung gleich vielen kurzen.
+ * Aufträge in Echtzeit (Flug, Forschung, Training, Bauabschluss) wirken zu ihrer Fälligkeit (`DueOrderService`): sie laufen vor dem
+ * ersten Tick, der nicht früher liegt, und nach dem letzten Tick bis zur Zielzeit. Bergung, Handelsrouten (T-290), Teleskop und neue
+ * Versuche von allem, was auf Vorrat wartet (T-346), hängen am Tick. Nur so ist ein langer Sprung gleich vielen kurzen.
  */
 readonly class WorldTickService
 {
@@ -43,11 +40,9 @@ readonly class WorldTickService
         private FleetArrivalService $fleetArrival,
         private SalvageProcessor $salvageProcessor,
         private TelescopeDiscoveryService $telescopeDiscovery,
-        private ResearchCompletionService $researchCompletion,
-        private CrewTrainingCompletionService $crewTrainingCompletion,
         private Randomizer $randomizer,
         private ResearchQueueService $researchQueue,
-        private ConstructionCompletionProcessor $constructionCompletion,
+        private DueOrderService $dueOrders,
         private TradeRouteProcessor $tradeRoutes,
         private GovernorStewardService $governors,
     ) {
@@ -93,10 +88,8 @@ readonly class WorldTickService
         if ($pending === 0) {
             $this->em->wrapInTransaction(function () use ($now, $reportFor, &$counts): void {
                 $this->store->lock();
-                $players = $this->reloadPlayers();
-                $this->completeOrders($now, $players, $reportFor, $counts);
                 // T-313: Auch ohne Tick verbuchen, was bis jetzt fällig ist.
-                $this->completeConstruction($now, $players);
+                $this->dueOrders->complete($now, $this->reloadPlayers(), $reportFor, $counts);
             });
         }
 
@@ -144,17 +137,18 @@ readonly class WorldTickService
     ): void {
         $this->randomizer->useSeed($state->seedFor($tick));
         try {
-            $this->completeOrders($at, $players, $reportFor, $counts);
+            // T-290: Auch Abriss, Erstattung und Lagerverlust sind gebucht, bevor eine Route lädt oder entlädt.
+            $this->dueOrders->complete($at, $players, $reportFor, $counts);
             $counts['salvages'] += $this->salvageProcessor->runTick($at);
-            // T-290: Wie nach einem kurzen Sprung: Abriss, Erstattung und Lagerverlust sind gebucht, bevor eine Route lädt oder entlädt.
-            $this->completeConstruction($at, $players);
             // T-290: Vor Produktion und Verbrauch: was ankommt, zählt schon in diesem Tick.
             $this->tradeRoutes->runTick($at);
             foreach ($players as $player) {
                 $this->tickEngine->process($player, $at);
                 $discovered = $this->telescopeDiscovery->runTickForPlayer($player, $at);
                 $counts['systems'] += $reportFor === null || $player->getId()->equals($reportFor) ? $discovered : 0;
-                // T-303: Der Tick kann gebracht haben, worauf ein vorgemerkter Eintrag wartet.
+                // T-346: Der Tick kann gebracht haben, worauf eine Flotte am Zwischenstopp wartet, T-303: oder ein vorgemerkter Eintrag.
+                // Nur hier wird es erneut versucht, nie zwischen zwei Ticks.
+                $this->fleetArrival->retryWaitingFleets($player, $at);
                 $this->researchQueue->startNext($player, $at, $at);
                 // T-348: Zuletzt, wie ein Spieler, der nach dem Tick auf seine Kolonien schaut.
                 $this->governors->runTickForPlayer($player, $at);
@@ -162,33 +156,5 @@ readonly class WorldTickService
         } finally {
             $this->randomizer->useSeed(null);
         }
-    }
-
-    /**
-     * Idempotent: Die TickEngine rechnet den Bauabschluss danach noch einmal und findet nichts mehr.
-     *
-     * @param list<Player> $players
-     */
-    private function completeConstruction(DateTimeImmutable $at, array $players): void
-    {
-        foreach ($players as $player) {
-            foreach ($player->getPlanets() as $planet) {
-                $this->constructionCompletion->process($planet, $at);
-            }
-        }
-    }
-
-    /**
-     * @param list<Player>       $players
-     * @param array<string, int> $counts
-     */
-    private function completeOrders(DateTimeImmutable $at, array $players, ?PlayerId $reportFor, array &$counts): void
-    {
-        $counts['fleets'] += $this->fleetArrival->resolveArrivedFleets($at);
-        foreach ($players as $player) {
-            $researched = $this->researchCompletion->runTickForPlayer($player, $at);
-            $counts['research'] += $reportFor === null || $player->getId()->equals($reportFor) ? $researched : 0;
-        }
-        $counts['crew'] += $this->crewTrainingCompletion->runTick($at);
     }
 }

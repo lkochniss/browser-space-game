@@ -579,9 +579,12 @@ final class EscortSupplyTest extends IntegrationTestCase
         $this->resolve();
     }
 
+    /** Ankünfte und der neue Versuch wartender Flotten, den sonst der Welt-Tick macht (T-346). */
     private function resolve(): void
     {
-        self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets();
+        $arrivals = self::getContainer()->get(FleetArrivalService::class);
+        $arrivals->resolveArrivedFleets();
+        $arrivals->retryWaitingFleets($this->player, $this->clock->now());
     }
 
     /** @return list<int> */

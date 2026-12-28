@@ -508,3 +508,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-28 | 354 | sonnet | dev | fit | Trade | easy: portierter Fix |
 | 2026-12-28 | 345 | sonnet | qa | pitfall | Planet | Abfluege (removeBound) koennen eine ausgehungerte Heimat leeren und per Aussterbe-Regel die Stellen vergessen (273). |
 | 2026-12-28 | 345 | sonnet | qa | fit | Planet | hard: viele Stellen |
+| 2026-12-28 | 346 | opus | dev | pitfall | Fleet | Faellige Auftraege nach Faelligkeit buchen (DueOrderService), nicht nach Art; startNext() braucht das aeussere Ende als latest. |
+| 2026-12-28 | 346 | opus | dev | fit | Fleet | right: Reihenfolge brauchte Urteil |

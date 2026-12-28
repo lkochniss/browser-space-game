@@ -1,6 +1,6 @@
 ---
 title: "Tick-System"
-date: 2026-12-27
+date: 2026-12-28
 description: "Ist-Stand: Tick-System"
 ---
 
@@ -47,19 +47,21 @@ eigene Transaktion:
 1. Tick belegen (`WorldTickStore::claim()`, atomares `UPDATE`). Hat ein anderer Prozess ihn schon verarbeitet, bucht
    dieser Aufruf nichts und macht mit dem nächsten offenen Tick weiter (T-044). Danach alles neu laden (`EntityManager::clear()`), damit
    kein Tick auf Beständen rechnet, die ein anderer Prozess inzwischen geändert hat.
-2. Aufträge in Echtzeit, die bis zur Tick-Zeit fällig sind: Flottenankunft, Forschung, Training.
+2. [Fällige Aufträge](#fällige-aufträge-t-346) bis zur Tick-Zeit: Abriss, Flottenankunft, Forschung, Training.
 3. Bergung (`SalvageProcessor`).
-4. Fälliger [Bauabschluss](#bauabschluss-ohne-tick-t-313) aller Planeten, damit Erstattung und Lagerverlust vor den Routen gebucht sind (T-290), dann [Handelsrouten](trade.md#state-machine-traderouteprocessor) (`TradeRouteProcessor`, T-290).
-5. Je Spieler: Processors, dann Teleskop.
+4. [Handelsrouten](trade.md#state-machine-traderouteprocessor) (`TradeRouteProcessor`, T-290). Erstattung und Lagerverlust aus Schritt 2 sind dann schon gebucht.
+5. Je Spieler: Processors, Teleskop, neue Versuche [wartender Flotten](fleets.md#zwischenstopps-t-307), dann der
+   [vorgemerkten Forschung](research.md#warteschlange-t-303), zuletzt die [Gouverneure](governor.md#ein-tick). Ein Bestand, der in
+   diesem Tick entsteht, reicht also sofort für Abflug oder Forschungsstart, beides zur Tick-Zeit.
 
-Nach dem letzten Tick laufen die Aufträge aus Schritt 2 noch bis `$now`, ebenfalls unter Sperre und neu geladen. Danach
-verbucht der Lauf den [Bauabschluss](#bauabschluss-ohne-tick-t-313) jedes Planeten, sofern keine Ticks offen bleiben.
+Nach dem letzten Tick bucht der Lauf die Aufträge aus Schritt 2 noch bis `$now`, ebenfalls unter Sperre und neu geladen, sofern keine Ticks offen bleiben.
 Vorher geholte Entities sind nach dem Aufruf nicht mehr verwaltet: neu laden, Ungespeichertes geht verloren. Handelsrouten laufen **nur** im Tick, Bergung und Teleskop auch, außer beim
 [Stoppen, Zielwechsel oder Abflug einer Bergung](ships.md#salvage-t-016): das rechnet das Schiff sofort ab (T-281, T-342).
 
 - **Gleichheit:** `1 × 24 h` ergibt denselben Zustand wie `96 × 15 min` oder ungleiche Schritte. Zweimal dieselbe
   Zeit oder eine frühere ändert nichts. Neue globale Services müssen `$now` als Parameter nehmen und nicht
-  die Uhr lesen, sonst gilt das nicht mehr.
+  die Uhr lesen, sonst gilt das nicht mehr. Was auf Bestand oder Platz **wartet**, darf es nur im Tick erneut versuchen (T-346): der
+  Hintergrundlauf bucht alle paar Sekunden, ein langer Sprung nur einmal.
 - **Keine Teil-Ticks:** Ein bis zur Tick-Grenze (einschließlich) fertiges Gebäude liefert den vollen Ertrag dieses Ticks.
   Die Tick-Zeit ist das Ende der Sekunde (`.999999`), weil die Datenbank keine Sekundenbruchteile speichert.
 - **Abbruch:** Frühere Ticks bleiben gespeichert, der abgebrochene wird zurückgerollt und beim nächsten Aufruf
@@ -78,6 +80,23 @@ Vorher geholte Entities sind nach dem Aufruf nicht mehr verwaltet: neu laden, Un
   Seitenaufrufe und Spielaktionen holen keine überfälligen Ticks nach. Sie verbuchen nur den
   [Bauabschluss](#bauabschluss-ohne-tick-t-313).
 
+## Fällige Aufträge (T-346)
+
+`DueOrderService::complete($at, $players, ...)` bucht alles, was bis `$at` fällig ist, **in der Reihenfolge der Fälligkeit und jeweils zu
+seiner Zeit**. `WorldTickService` ruft ihn am Anfang jedes Ticks und nach dem letzten Tick auf.
+
+1. Früheste offene Fälligkeit suchen: Abriss (`demolishAt`), Ankunft (`FleetArrivalService::nextArrival()`), laufende Forschung.
+2. Zu diesem Zeitpunkt buchen: zuerst den Bauabschluss aller Planeten, dann Ankünfte, dann Forschung samt Start der nächsten.
+3. Wiederholen, bis nichts mehr fällig ist. Eine Ankunft am Zwischenstopp oder eine Forschung kann den nächsten Auftrag auslösen.
+4. Training und Einwohnergrenze zu `$at`.
+
+- **Warum nach Zeit:** Ist ein Abriss vor der Forschung fällig, zahlt seine Erstattung die nächste. Ist er danach fällig, wartet sie auf
+  den Tick. Dasselbe gilt für den Lagerverlust und eine Flotte, die am Stopp tankt. Eine feste Reihenfolge je Aufruf ergäbe im langen Sprung andere Bestände.
+- **Sofort** (auch ohne Tick): Ankunft, Weiterflug direkt bei der Ankunft am Stopp, Forschung fertig und die nächste gestartet, Training, Bauabschluss.
+- **Nur im Tick:** der erneute Versuch einer Flotte oder Forschung, die mangels Bestand schon wartet
+  (`FleetArrivalService::retryWaitingFleets()`, `ResearchQueueService::startNext()`).
+- **Tests:** `tests/Tick/Service/OrdersBetweenTicksTest.php`
+
 ## Hintergrundlauf (T-044)
 
 `app:world:advance` (`WorldAdvanceCommand`) bucht alle fälligen Ticks und Aufträge bis jetzt, für alle Spieler, ohne die Weltuhr
@@ -95,8 +114,8 @@ vorzustellen. So laufen Handelsrouten, Produktion, Verbrauch und Hunger bei Abwe
 - **Ohne Spielstand** (keine Tabellen oder kein Spieler) tut er nichts, auch die Zählung beginnt nicht. Einem alten Spielstand fehlende Spalten
   ergänzt erst `DemoSession` beim Laden einer Seite, bis dahin protokolliert der Lauf Fehler.
 - **Verlust-Hinweise** (Lager voll) aus Ticks des Laufs werden verworfen, niemand liest sie.
-- Zwischen zwei Ticks bucht jeder Durchlauf auch fällige Ankünfte, Forschung, Training und Bauabschlüsse und versucht wartende Flotten erneut
-  (Folge für die Tick-Gleichheit: Ticket 346).
+- Zwischen zwei Ticks bucht jeder Durchlauf auch [fällige Aufträge](#fällige-aufträge-t-346): Ankünfte, Forschung, Training und Bauabschlüsse.
+  Wartende Flotten versucht er nur im Tick erneut.
 
 ### Gleichzeitige Prozesse
 
@@ -127,7 +146,7 @@ Erstattung, Lagerverlust) und die Einwohnergrenze, ohne dass ein Tick läuft. Au
 | Laden des Spielstands (Web und Konsole) | `DemoSession::getOrCreatePlayer()` |
 | Vor jeder Bauaktion | Bau, Ausbau, Abbruch, Abriss, Reparatur (`*CommandService`) |
 | Vor jedem Menüpunkt der Konsole | `InteractiveDemoCommand` |
-| Nach dem letzten fälligen Tick | `WorldTickService::advanceTo()`, siehe [Welt-Ticks](#welt-ticks-t-209) |
+| Jeder Tick und nach dem letzten fälligen | `WorldTickService::advanceTo()` über `DueOrderService`, siehe [Fällige Aufträge](#fällige-aufträge-t-346) |
 
 1. Ohne Sperre prüft `ConstructionCompletionProcessor::isDue()` je Planet, ob etwas fällig ist. Wenn nicht, passiert nichts.
 2. Ist etwas fällig, eigene Transaktion: `WorldTickStore::lock()` (dieselbe Sperre wie der Tick), danach jeden fälligen
@@ -225,12 +244,13 @@ Alle Services laufen im `WorldTickService`, nicht im Command, und bekommen die S
 
 | Service | Aufruf in `WorldTickService` |
 |---------|------------------------------|
-| `FleetArrivalService::resolveArrivedFleets()` | ja |
+| `FleetArrivalService::resolveArrivedFleets()` | ja, über `DueOrderService` |
+| `FleetArrivalService::retryWaitingFleets()` | ja, nur im Tick, nach den Processors: wartende Flotten am Zwischenstopp (T-346) |
 | `SalvageProcessor::runTick()` | ja, nur im Tick (einzelne Schiffe: `settle()`, T-281, T-342) |
 | `TelescopeDiscoveryService::runTickForPlayer()` | ja, nur im Tick |
-| `ResearchCompletionService::runTickForPlayer()` | ja, startet auch die [vorgemerkten Forschungen](research.md#warteschlange-t-303) |
+| `ResearchCompletionService::runTickForPlayer()` | ja, über `DueOrderService`, startet auch die [vorgemerkten Forschungen](research.md#warteschlange-t-303) |
 | `ResearchQueueService::startNext()` | ja, nach dem Tick: ein wartender Eintrag wird neu versucht (T-303) |
-| `CrewTrainingCompletionService::runTick()` | ja |
+| `CrewTrainingCompletionService::runTick()` | ja, über `DueOrderService` |
 | `TradeRouteProcessor::runTick()` | ja, nur im Tick, nach Ankünften, Bergung und fälligen Bauten (T-290) |
 | `GovernorStewardService::runTickForPlayer()` | ja, nur im Tick, als letzter Schritt je Spieler ([governor.md](governor.md#ein-tick), T-348) |
 
@@ -245,6 +265,7 @@ Alle Services laufen im `WorldTickService`, nicht im Command, und bekommen die S
 
 - `src/Tick/Service/TimeAdvanceService.php` (Einstieg)
 - `src/Tick/Service/WorldTickService.php` (Nachholen, Reihenfolge), `WorldTickStore.php` (Tabelle `world_ticks`)
+- `src/Tick/Service/DueOrderService.php` (fällige Aufträge nach Fälligkeit, T-346)
 - `src/Tick/Command/WorldAdvanceCommand.php` (Hintergrundlauf, T-044), `bin/demo` (Web und Lauf zusammen)
 - `src/Tick/Service/WorldLock.php`, `src/Tick/EventListener/LockWorldDuringAction.php` (Sperre für Aktionen, T-044)
 - `src/Tick/Service/ConstructionCompletionService.php` (T-313: Bauabschluss ohne Tick, Sperre, Neuladen)

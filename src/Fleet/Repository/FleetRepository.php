@@ -42,16 +42,18 @@ class FleetRepository extends ServiceEntityRepository
     }
 
     /**
-     * T-307: Flotten, die an einem Zwischenstopp liegen.
+     * T-307: Flotten des Spielers, die an einem Zwischenstopp liegen.
      *
      * @return list<Fleet>
      */
-    public function findWaitingFleets(): array
+    public function findWaitingFleets(Player $player): array
     {
         return $this->createQueryBuilder('f')
             ->where('f.status = :status')
+            ->andWhere('f.player = :player')
             ->andWhere('f.routeDestination IS NOT NULL OR f.routeRim IS NOT NULL')
             ->setParameter('status', FleetStatus::DOCKED->value)
+            ->setParameter('player', $player)
             ->orderBy('f.departedAt', 'ASC')
             ->addOrderBy('f.id', 'ASC')
             ->getQuery()

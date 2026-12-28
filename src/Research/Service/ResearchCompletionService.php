@@ -38,8 +38,12 @@ readonly class ResearchCompletionService
     ) {
     }
 
-    /** @param DateTimeImmutable|null $now Stichzeit, ohne Angabe die Spielzeit */
-    public function runTickForPlayer(Player $player, ?DateTimeImmutable $now = null): int
+    /**
+     * @param DateTimeImmutable|null $now    Stichzeit, ohne Angabe die Spielzeit
+     * @param DateTimeImmutable|null $latest T-346: bis hierhin wird gerade gebucht, ohne Angabe die Stichzeit. So startet auch ein Eintrag,
+     *                                       der erst nach der Fertigstellung vorgemerkt wurde
+     */
+    public function runTickForPlayer(Player $player, ?DateTimeImmutable $now = null, ?DateTimeImmutable $latest = null): int
     {
         $now ??= $this->clock->now();
         $completed = 0;
@@ -47,7 +51,7 @@ readonly class ResearchCompletionService
         while ($active !== null && $active->isFinished($now)) {
             $this->complete($player, $active);
             ++$completed;
-            $active = $this->queue->startNext($player, $active->getFinishedAt(), $now);
+            $active = $this->queue->startNext($player, $active->getFinishedAt(), $latest ?? $now);
         }
 
         return $completed;
