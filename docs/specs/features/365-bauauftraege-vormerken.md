@@ -27,11 +27,11 @@ Anlass: Im Testskript braucht ein täglicher Spieler 25 Tage zum Hyperantrieb, e
 
 ### Umfang (2026-12-28, User)
 
-Am Anfang ein vorgemerkter Bauauftrag, durch Forschung bis 5.
+Zuerst ein vorgemerkter Bauauftrag, durch Forschung bis 5; wenig später auf 2 Plätze am Anfang geändert (siehe unten).
 
 ### Nur ein Bau gleichzeitig (2026-12-28, User)
 
-Die heutige Bauschlange (3 bis 8 gleichzeitig) entfällt. Es baut immer nur ein Gebäude, weitere warten in der Warteschlange. Forschung erweitert die Warteschlange bis 5. Eine sehr teure letzte Stufe erlaubt zwei Gebäude gleichzeitig.
+Die heutige Bauschlange (3 bis 8 gleichzeitig) entfällt. Es baut immer nur ein Gebäude, weitere warten in der Warteschlange. Die Warteschlange hat am Anfang 2 Plätze, Forschung erweitert sie bis höchstens 5. Eine sehr teure letzte Stufe erlaubt zwei Gebäude gleichzeitig.
 
 ## Open Questions
 
