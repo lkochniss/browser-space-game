@@ -70,7 +70,7 @@ Zwei Kolonien, eine mit Vorkommen.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -97,3 +97,4 @@ Zwei Kolonien, eine mit Vorkommen.
 - 2026-12-28 00:58 · In Progress → In QA
 - 2026-12-28 01:12 · REJECTED by qa (2/2) · Sauerstoff-Aufgabe an knappes Ziel: bis 48 Kleinstfluege je Tag verbrauchen den Ueberschuss, Menge bleibt dauerhaft darunter, falscher Grund
 - 2026-12-28 01:12 · In QA → In Progress · rework loop 2/2
+- 2026-12-28 01:26 · In Progress → In QA
