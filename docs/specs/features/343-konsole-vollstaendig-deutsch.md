@@ -63,9 +63,11 @@ None
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-27 17:15 · created as Draft
 - 2026-12-27 20:14 · Draft → Ready · refined by PO
+- 2026-12-28 02:24 · base 84d4f5c, branch wip/343
+- 2026-12-28 02:24 · Ready → In Progress · delivery started
