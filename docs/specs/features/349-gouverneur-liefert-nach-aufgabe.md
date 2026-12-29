@@ -79,7 +79,7 @@ Zwei Kolonien, eine mit Vorkommen.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -104,6 +104,7 @@ Zwei Kolonien, eine mit Vorkommen.
 - 2026-12-29 · tester · pitfall · iron_ore takes 2 m3; bulk goods fill a target only up to getStorageLimitQuantity, not getStorageCapacityQuantity.
 - 2026-12-29 · tester · aha · TradeRouteLoadPlanner::plan() is testable without a database (in-memory planets, TradeRoute::createDaily); --log-junit=var/x.xml gives per-class timings.
 - 2026-12-29 · tester · fit · hard: defect only shows across multi-step state
+- 2026-12-29 · dev · pitfall · Capping what is loaded is not enough when cargo can stay on board; the daily limit must also apply at unload (TradeRoute deliverable).
 
 ## Progress Log
 
@@ -134,3 +135,4 @@ Zwei Kolonien, eine mit Vorkommen.
 - 2026-12-29 14:41 · dev done: wip/349 auf main, eigene Startgrenzen entfernt, Matrix Ware x Frachter x Schritte gruen; 2703 Tests
 - 2026-12-29 14:42 · docs done: governor, persistence, trade, wiki
 - 2026-12-29 15:13 · tests: AC1-7 gemappt, 2708 Tests, 1 Produktfehler (Fracht an Bord uebersteigt Tagesmenge), Suite 8:41
+- 2026-12-29 15:24 · In Progress → In QA · rest-on-board fix, 2708 Tests gruen

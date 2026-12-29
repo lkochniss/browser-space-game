@@ -567,3 +567,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-29 | 349 | opus | tester | pitfall | Crew | iron_ore takes 2 m3; bulk goods fill a target only up to getStorageLimitQuantity, not getStorageCapacityQuantity. |
 | 2026-12-29 | 349 | opus | tester | aha | Crew | TradeRouteLoadPlanner::plan() is testable without a database (in-memory planets, TradeRoute::createDaily); --log-junit=var/x.xml gives per-class timings. |
 | 2026-12-29 | 349 | opus | tester | fit | Crew | hard: defect only shows across multi-step state |
+| 2026-12-29 | 349 | opus | dev | pitfall | Crew | Capping what is loaded is not enough when cargo can stay on board; the daily limit must also apply at unload (TradeRoute deliverable). |
