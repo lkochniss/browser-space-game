@@ -545,3 +545,8 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-29 | 358 | opus | doc | aha | Trade | Trade rules live in three places (reference/trade.md, reference/fleets.md Zwischenstopps, wiki Handel.md); a rule change needs a grep for the old phrase across docs/wiki and docs/development/reference. |
 | 2026-12-29 | 358 | opus | doc | pitfall | Trade | Existing wiki prose (Handel.md) still stated the old rule; check for contradicting text, not only for a place to add the new one. |
 | 2026-12-29 | 358 | opus | doc | fit | Trade | right: judging which old wiki text is contradicted needed care |
+| 2026-12-29 | 358 | opus | tester | pitfall | Trade | A hand-flown flight with stopovers is briefly isDocked() at the stop; wait-until-docked helpers must also check getRouteDestination() === null (RoundTripWorld::advanceUntilDocked). |
+| 2026-12-29 | 358 | opus | tester | pitfall | Trade | A fleet arriving with an empty tank gets strandedSince in the arrival tick; count the 96 ticks from getStrandedSince(). |
+| 2026-12-29 | 358 | opus | tester | pitfall | Trade | A long-running route with a non-consumed good fills the target storage and then waits legitimately; empty the target each tick or a 'still trips' assertion fails. |
+| 2026-12-29 | 358 | opus | tester | aha | Trade | tests/Trade/RoundTripWorld.php with tests/Governor/GovernedColonies.php gives distance-based route and governor worlds; move a colony with SolarSystem::addPlanet. |
+| 2026-12-29 | 358 | opus | tester | fit | Trade | right: stranded clock and stopover timing needed care |

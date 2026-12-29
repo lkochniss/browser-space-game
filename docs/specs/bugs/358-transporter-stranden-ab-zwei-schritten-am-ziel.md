@@ -90,7 +90,7 @@ Ziele in 1 bis 4 Schritten, eines ohne Sauerstoff, eines hungernd.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -103,6 +103,11 @@ Ziele in 1 bis 4 Schritten, eines ohne Sauerstoff, eines hungernd.
 - 2026-12-29 · doc · aha · Trade rules live in three places (reference/trade.md, reference/fleets.md Zwischenstopps, wiki Handel.md); a rule change needs a grep for the old phrase across docs/wiki and docs/development/reference.
 - 2026-12-29 · doc · pitfall · Existing wiki prose (Handel.md) still stated the old rule; check for contradicting text, not only for a place to add the new one.
 - 2026-12-29 · doc · fit · right: judging which old wiki text is contradicted needed care
+- 2026-12-29 · tester · pitfall · A hand-flown flight with stopovers is briefly isDocked() at the stop; wait-until-docked helpers must also check getRouteDestination() === null (RoundTripWorld::advanceUntilDocked).
+- 2026-12-29 · tester · pitfall · A fleet arriving with an empty tank gets strandedSince in the arrival tick; count the 96 ticks from getStrandedSince().
+- 2026-12-29 · tester · pitfall · A long-running route with a non-consumed good fills the target storage and then waits legitimately; empty the target each tick or a 'still trips' assertion fails.
+- 2026-12-29 · tester · aha · tests/Trade/RoundTripWorld.php with tests/Governor/GovernedColonies.php gives distance-based route and governor worlds; move a colony with SolarSystem::addPlanet.
+- 2026-12-29 · tester · fit · right: stranded clock and stopover timing needed care
 
 ## Progress Log
 
@@ -114,3 +119,5 @@ Ziele in 1 bis 4 Schritten, eines ohne Sauerstoff, eines hungernd.
 - 2026-12-29 12:38 · Ready → In Progress · delivery started
 - 2026-12-29 13:07 · dev done: Rueckflug an der Quelle, Notheimflug nach 96 Ticks; 2581 Tests gruen
 - 2026-12-29 13:09 · docs done: reference trade/fleets/ships/tick/governor/persistence, wiki Handel/Flotte/Transportschiff
+- 2026-12-29 13:24 · tests: AC1-2 EmergencyFlightTest+RoundTripSuppliesTest, AC3-4 EmergencyFlightTest+StrandedColumnsUpgradeTest, AC5 StrandedLongRunTest; 2610 green
+- 2026-12-29 13:24 · In Progress → In QA
