@@ -31,7 +31,7 @@ zwischen zwei eigenen Planeten.
 | `outboundDelivered` (Spalte `outbound_delivered`) | T-290: Die Hinfracht dieser Runde ist abgeladen und gezählt. Verhindert, dass Warten am Ziel weiterzählt. Wird beim Abflug vom Ziel gelöscht (`startReturn()`) |
 | `singleTrip` (Spalte `single_trip`) | T-240: Art der Route. Bleibt beim Pausieren erhalten, `resume()` stellt daraus `SINGLE_TRIP` oder `ACTIVE` wieder her |
 | `resendFleet` (Spalte `resend_fleet`) | T-312: Route fortgesetzt, die Flotte muss noch zum Ziel der laufenden Etappe. Wird gelöscht, sobald die Flotte dort ist |
-| `daily` (JSON, nullable) | T-349: nur bei [Routen mit Tagesmenge](#routen-mit-tagesmenge-t-349): `day`, `landed`, `before`, was am letzten Liefertag und am Tag davor ankam |
+| `daily` (JSON, nullable) | T-349: nur bei [Routen mit Tagesmenge](#routen-mit-tagesmenge-t-349): `day`, `landed`, `before`, was am letzten Liefertag und am Tag davor ankam; `aboard` ist die beim Abflug geplante Menge, mehr wird am Ziel nicht entladen |
 
 ## Trip-Modi
 
@@ -171,6 +171,7 @@ Nur [Gouverneure](governor.md#aufgabe-liefern-t-349) legen sie an (`CreateTradeR
   (`recordLanded()`), geladen höchstens der Rest des Tages. So kommt auch über Mitternacht nie mehr an.
 - **Start** nach der einen [Startregel](#startregel-t-353), ohne eigene Grenze. Geladen wird je Fahrt, was über Mindestbestand und Flugvorrat liegt, höchstens der Rest des Tages.
   Bliebe danach weniger als 10 % des Laderaums übrig, nimmt die Fahrt etwas weniger mit, soweit beide lohnen (`withDeliverableRest()`). Sonst fehlt der Rest an diesem Tag.
+- **Abgeladen** wird je Fahrt höchstens, was beim Abflug geplant war (`daily.aboard`, `getDeliverable()`). Nahm die Quelle einen Rest nicht zurück, bleibt der Überhang an Bord und zählt bei der nächsten Fahrt.
 - Ist die Menge erreicht, wartet sie mit `RouteGoodBlocker::DAY_DONE`.
 - **Tagesmenge 0** (`isEnding()`): die Route läuft aus. Das Schiff lädt nichts mehr, fliegt nach Hause, und die Route endet dort (`EndTradeRouteService::phaseOut()`). Kann es am Ziel nicht abladen, wartet es nicht, sondern bringt den Rest zurück. Passt er auch an der Quelle nicht ins Lager, bleibt er im frei gewordenen Schiff.
   Eine vom Spieler pausierte Route bleibt pausiert, bis er sie fortsetzt oder beendet. Liegt ihr Schiff leer an der Quelle, endet sie sofort.

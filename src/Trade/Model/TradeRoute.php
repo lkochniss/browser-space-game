@@ -78,9 +78,10 @@ class TradeRoute
 
     /**
      * T-349: NULL, außer bei Routen mit Tagesmenge: dort ist die Zielmenge der einzigen Ware die Menge je Tag, die am Ziel ankommen soll,
-     * egal was dort liegt. Gezählt wird, was landet, am letzten Liefertag und am Tag davor.
+     * egal was dort liegt. Gezählt wird, was landet, am letzten Liefertag und am Tag davor. `aboard` ist, was diese Fahrt noch abladen darf:
+     * mehr kann an Bord sein, wenn es an der Quelle nicht von Bord ging. Es fehlt vor dem ersten Abflug.
      *
-     * @var array{day: int, landed: int, before: int}|null
+     * @var array{day: int, landed: int, before: int, aboard?: int}|null
      */
     #[ORM\Column(name: 'daily', type: 'json', nullable: true)]
     private ?array $daily = null;
@@ -289,7 +290,20 @@ class TradeRoute
         if ($this->daily === null || $amount === 0) {
             return;
         }
-        $this->daily = ['day' => self::dayOf($now), 'landed' => $this->getLandedToday($now) + $amount, 'before' => $this->getLandedYesterday($now)];
+        $this->daily = [...$this->daily, 'day' => self::dayOf($now), 'landed' => $this->getLandedToday($now) + $amount, 'before' => $this->getLandedYesterday($now)];
+    }
+
+    /** T-349: Was die Fahrt ab hier noch abladen darf, ohne Vorrat für den Rückflug. Ohne Tagesmenge gibt es keine Grenze. */
+    public function setDeliverable(int $cargo): void
+    {
+        if ($this->daily !== null) {
+            $this->daily = [...$this->daily, 'aboard' => max(0, $cargo)];
+        }
+    }
+
+    public function getDeliverable(): int
+    {
+        return $this->daily['aboard'] ?? PHP_INT_MAX;
     }
 
     /** T-349: Eine neue Route für dieselbe Aufgabe zählt weiter, sonst käme an diesem Tag mehr als die Tagesmenge. */

@@ -266,8 +266,8 @@ readonly class TradeRouteProcessor
         $supplies = self::returnSupplies($ship);
         $rest = array_values(array_filter(
             $this->aboard($ship, $route->getOutboundGoods(), $supplies),
-            static function (ResourceType $type) use ($ship, $target, $now, $supplies): bool {
-                $aboard = $ship->getCargo()->getResource($type) - ($supplies[$type->value] ?? 0);
+            static function (ResourceType $type) use ($route, $ship, $target, $now, $supplies): bool {
+                $aboard = min($route->getDeliverable(), $ship->getCargo()->getResource($type) - ($supplies[$type->value] ?? 0));
 
                 return $target->getRouteUnloadQuantity($type, $aboard, $now) < $aboard;
             },
@@ -399,6 +399,7 @@ readonly class TradeRouteProcessor
                     return;
                 }
                 $this->load($route->getSourcePlanet(), $ship, $load);
+                $route->setDeliverable(array_sum($load->amounts));
                 $this->departures->launch($flight);
                 $route->startOutbound($now);
 
@@ -422,7 +423,7 @@ readonly class TradeRouteProcessor
 
                     return;
                 }
-                $route->recordLanded($this->unloadGoods($route->getTargetPlanet(), $ship, $route->getOutboundGoods(), $now, self::returnSupplies($ship)), $now);
+                $this->deliver($route, $ship, $now);
                 // T-240: Kein Platz oder kein Raumhafen → die Route wartet mit dem Rest an Bord, die Fahrt ist noch nicht vollendet.
                 // T-341: Außer am Ziel wird ein anderer Versorger knapp: dann fährt sie mit dem Rest zurück und holt ihn.
                 if ($this->restAtTarget($route, $now) !== []) {
@@ -531,19 +532,35 @@ readonly class TradeRouteProcessor
     }
 
     /**
+     * Lädt die Hinfracht am Ziel ab. T-349: Bei einer Tagesmenge nur, was für diese Fahrt geplant war. Was darüber noch an Bord ist, weil
+     * die Quelle es nicht zurücknahm, fliegt wieder mit und zählt bei der nächsten Fahrt.
+     */
+    private function deliver(TradeRoute $route, Ship $ship, \DateTimeImmutable $now): void
+    {
+        $kept = self::returnSupplies($ship);
+        if (!$route->isDaily()) {
+            $this->unloadGoods($route->getTargetPlanet(), $ship, $route->getOutboundGoods(), $now, $kept);
+
+            return;
+        }
+        $type = $route->getOutboundGoods()[0]->resource;
+        $before = $ship->getCargo()->getResource($type);
+        $amount = min($route->getDeliverable(), $before - ($kept[$type->value] ?? 0));
+        $route->recordLanded($this->unloadInto($route->getTargetPlanet(), $ship, $type, $amount, $now), $now);
+        if ($route->getDeliverable() !== PHP_INT_MAX) {
+            $route->setDeliverable($route->getDeliverable() - $before + $ship->getCargo()->getResource($type));
+        }
+    }
+
+    /**
      * @param iterable<RouteGood> $goods
      * @param array<string, int>  $kept  ResourceType-Wert => Menge, die an Bord bleibt
-     *
-     * @return int was davon angekommen ist
      */
-    private function unloadGoods(Planet $planet, Ship $ship, iterable $goods, \DateTimeImmutable $now, array $kept = []): int
+    private function unloadGoods(Planet $planet, Ship $ship, iterable $goods, \DateTimeImmutable $now, array $kept = []): void
     {
-        $landed = 0;
         foreach ($goods as $good) {
-            $landed += $this->unloadInto($planet, $ship, $good->resource, $ship->getCargo()->getResource($good->resource) - ($kept[$good->resource->value] ?? 0), $now);
+            $this->unloadInto($planet, $ship, $good->resource, $ship->getCargo()->getResource($good->resource) - ($kept[$good->resource->value] ?? 0), $now);
         }
-
-        return $landed;
     }
 
     /** Entlädt höchstens `$amount`, und nur, was angenommen wird und passt: der Rest bleibt an Bord, statt zu verfallen. */
