@@ -30,7 +30,7 @@ readonly class TradeRouteLoadPlanner
     public const SUPPLY_TICKS = 96;
 
     /** T-353: Ab diesem Anteil des Laderaums startet eine Route sofort, darunter nur einmal am Tag. */
-    private const MIN_LOAD = 0.1;
+    public const MIN_LOAD = 0.1;
 
     public function __construct(private PopulationConsumptionConfig $consumption)
     {
@@ -95,9 +95,11 @@ readonly class TradeRouteLoadPlanner
                 $blockers[$type->value] = RouteGoodBlocker::NEEDS_SPACEPORT;
                 continue;
             }
-            $wanted = $route->isSingleTrip() ? $good->target : $good->target - $to->getResourceAmount($type);
+            // T-349: Was heute noch ankommen darf, samt dem, was beim Eintritt verloren geht.
+            $ordered = $route->isDaily() ? $landing->cargoFor(max(0, $good->target - $route->getLandedToday($now))) : $good->target;
+            $wanted = $route->isSingleTrip() || $route->isDaily() ? $ordered : $ordered - $to->getResourceAmount($type);
             if ($wanted <= 0) {
-                $blockers[$type->value] = RouteGoodBlocker::TARGET_FILLED;
+                $blockers[$type->value] = $route->isDaily() ? RouteGoodBlocker::DAY_DONE : RouteGoodBlocker::TARGET_FILLED;
                 continue;
             }
             if (!$route->isSingleTrip()) {
@@ -150,6 +152,9 @@ readonly class TradeRouteLoadPlanner
             // T-353: Teilen sich mehrere Waren einen kleinen Rest, bleibt je Ware weniger als ein Los: dann fährt eine allein.
             $amounts = $amounts !== [] ? $amounts : self::firstWholeLot($landing, $wanted, $free, $staying);
         }
+        if ($route->isDaily() && $outbound && $amounts !== []) {
+            $amounts = $this->withDeliverableRest($route, $landing, $amounts, $now);
+        }
 
         return new RouteLoad(
             $amounts,
@@ -162,6 +167,26 @@ readonly class TradeRouteLoadPlanner
             $route->getBoundShip()->getCargoVolumeCapacity() - RouteSupplies::volumeOf($supplies->aboard) - $hold,
             array_filter($supplies->aboard) === [] || self::volumeOf($staying) <= $room + 1e-6,
         );
+    }
+
+    /**
+     * T-349: Bliebe von der Tagesmenge ein Rest unter der Startgrenze, käme er an diesem Tag nie an. Dann nimmt diese Fahrt etwas weniger
+     * mit, soweit beide danach noch lohnen. Ob sie startet, ändert das nicht.
+     *
+     * @param array<string, int> $amounts genau die eine Ware
+     *
+     * @return array<string, int>
+     */
+    private function withDeliverableRest(TradeRoute $route, CargoLanding $landing, array $amounts, DateTimeImmutable $now): array
+    {
+        $good = $route->getOutboundGoods()[0];
+        $amount = $amounts[$good->resource->value];
+        $least = (int) Rounding::ceil(self::MIN_LOAD * $route->getBoundShip()->getCargoVolumeCapacity() / ResourceVolumeConfig::getMultiForResource($good->resource));
+        $least = $landing->wholeLots($least + $landing->smallestLot() - 1);
+        $ordered = $landing->wholeLots($landing->cargoFor(max(0, $good->target - $route->getLandedToday($now))));
+        $rest = $ordered - $amount;
+
+        return $rest > 0 && $rest < $least && $ordered - $least >= $least ? [$good->resource->value => $ordered - $least] : $amounts;
     }
 
     private function isShort(Planet $planet, ResourceType $type): bool

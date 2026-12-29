@@ -32,6 +32,8 @@ final readonly class TradeRouteView
         public bool $isSingleTrip,
         /** T-350: Schiff, dessen Fracht abzuwerfen die Route lösen kann. NULL: hilft hier nicht. */
         public ?string $jettisonShipId = null,
+        /** T-349: Die Zielmenge gilt je Tag, nicht als Bestand. */
+        public bool $isDaily = false,
         /** T-354: Lässt sich pausieren, auch wenn der Gouverneur sie schon angehalten hat: sonst setzte er sie fort. */
         public bool $canPause = true,
     ) {

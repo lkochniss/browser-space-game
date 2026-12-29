@@ -21,9 +21,11 @@ use App\Player\Model\Player;
 use App\Resource\Service\PopulationConsumptionConfig;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Exception\InsufficientShipSuppliesException;
+use App\Ship\Model\Ship;
 use App\Trade\Model\TradeRoute;
 use App\Trade\Repository\TradeRouteRepository;
 use App\Trade\Service\CreateTradeRouteCommandService;
+use App\Trade\ValueObject\RouteGood;
 use App\Trade\ValueObject\TradeRouteLeg;
 use App\Trade\ValueObject\TradeRoutePauseReason;
 use App\Trade\ValueObject\TradeRouteStatus;
@@ -46,6 +48,7 @@ readonly class GovernorStewardService
         private GovernorPostRepository $posts,
         private GovernorPlanner $planner,
         private GovernorExportPlanner $exports,
+        private GovernorTaskPlanner $tasks,
         private BuildBuildingCommandService $build,
         private UpgradeBuildingCommandService $upgrade,
         private CreateTradeRouteCommandService $createRoute,
@@ -62,11 +65,12 @@ readonly class GovernorStewardService
         if ($posts === []) {
             return;
         }
-        $this->guardRoutes($posts, $player, $at);
+        $routes = $this->routes->findOpenByPlayer($player);
+        $this->guardRoutes($posts, $routes, $at);
         $plans = $this->plansFor($posts, $at);
         foreach ($posts as $post) {
             try {
-                $this->act($post, $plans, $at);
+                $this->act($post, $plans, $routes, $at);
             } catch (Throwable $e) {
                 // Wie bei den Handelsrouten: ein Fehler hält nicht die Welt an. Ist der EntityManager zu, muss der Tick zurückrollen.
                 if (!$this->em->isOpen()) {
@@ -87,17 +91,23 @@ readonly class GovernorStewardService
         $plans = [];
         foreach ($posts as $post) {
             $plans[(string) $post->getPlanet()->getId()] = $post->getRunningProject($now) === null
-                ? $this->planner->plan($post->getPlanet(), $now)
+                ? $this->planner->plan($post->getPlanet(), $now, $post->getTask())
                 : new GovernorPlan();
         }
 
         return $plans;
     }
 
-    /** @param array<string, GovernorPlan> $plans */
-    private function act(GovernorPost $post, array $plans, DateTimeImmutable $at): void
+    /**
+     * @param array<string, GovernorPlan> $plans
+     * @param list<TradeRoute>            $routes offene Routen des Spielers
+     */
+    private function act(GovernorPost $post, array $plans, array $routes, DateTimeImmutable $at): void
     {
         $plan = $plans[(string) $post->getPlanet()->getId()];
+        if ($plan->need?->isSurvival() !== true && $this->serveTask($post, $plan, $routes, $at)) {
+            return;
+        }
         if ($plan->project !== null) {
             $this->start($post, $plan->need, $plan->project, $at);
 
@@ -113,6 +123,58 @@ readonly class GovernorStewardService
                 $this->start($post, GovernorNeed::EXPORT, $project, $at);
             }
         }
+    }
+
+    /**
+     * T-349: Legt die Route seiner Aufgabe an und hält ihren Mindestbestand aktuell: worauf er gerade spart, lädt sie nicht.
+     *
+     * @param list<TradeRoute> $routes
+     *
+     * @return bool er hat sie jetzt angelegt
+     */
+    private function serveTask(GovernorPost $post, GovernorPlan $plan, array $routes, DateTimeImmutable $at): bool
+    {
+        $task = $post->getTask();
+        $player = $post->getGovernor()->getOwner();
+        $target = $task?->targetOf($player);
+        if ($target === null) {
+            return false;
+        }
+        $planet = $post->getPlanet();
+        $route = GovernorTaskPlanner::routeOf($post, $task, $routes);
+        if ($route !== null) {
+            // Während er baut, ist der Plan leer: dann bleibt, was vorher galt.
+            if ($post->getRunningProject($at) === null) {
+                $reserve = $this->planner->deliveryReserve($planet, $task->resource, $plan, $at);
+                if ($route->getOutboundGoods()[0]->reserve !== $reserve) {
+                    $route->setDailyAmount($task->perDay, $reserve);
+                    $this->em->flush();
+                }
+            }
+
+            return false;
+        }
+
+        $ship = $this->tasks->findShip($post, $task, $target, $at);
+        if (!$ship instanceof Ship) {
+            return false;
+        }
+        $good = new RouteGood($task->resource, $task->perDay, $this->planner->deliveryReserve($planet, $task->resource, $plan, $at));
+        $this->createRoute->createDaily(
+            $player->getId(),
+            $ship->getId(),
+            $planet->getId(),
+            $target->getId(),
+            $good,
+            $this->routes->findEndedDaily($planet, $target, $task->resource, $at),
+            $at,
+            GovernorTaskPlanner::routeId($post, $task, $ship),
+            new FleetId($this->idFor($post, 'fleet', $at)),
+        );
+        $post->report(GovernorDeed::route($at, new GovernorExport($ship, $target, [$good]), GovernorNeed::TASK));
+        $this->em->flush();
+
+        return true;
     }
 
     private function start(GovernorPost $post, GovernorNeed $need, GovernorProject $project, DateTimeImmutable $at): void
@@ -148,11 +210,12 @@ readonly class GovernorStewardService
      * sie fort, sobald er wieder reicht. Was unterwegs ist, fliegt zu Ende.
      *
      * @param list<GovernorPost> $posts
+     * @param list<TradeRoute>   $routes
      */
-    private function guardRoutes(array $posts, Player $player, DateTimeImmutable $at): void
+    private function guardRoutes(array $posts, array $routes, DateTimeImmutable $at): void
     {
         $changed = false;
-        foreach ($this->routes->findOpenByPlayer($player) as $route) {
+        foreach ($routes as $route) {
             $post = self::postOf($route, $posts);
             if ($post === null || $route->getCurrentLeg() !== TradeRouteLeg::AT_SOURCE) {
                 continue;
@@ -176,7 +239,7 @@ readonly class GovernorStewardService
     {
         foreach ($posts as $post) {
             if ($post->getPlanet() === $route->getSourcePlanet()
-                && GovernorExportPlanner::routeId($post, $route->getBoundShip(), $route->getTargetPlanet())->equals($route->getId())) {
+                && ($route->isDaily() || GovernorExportPlanner::routeId($post, $route->getBoundShip(), $route->getTargetPlanet())->equals($route->getId()))) {
                 return $post;
             }
         }

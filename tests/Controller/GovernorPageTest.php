@@ -12,22 +12,24 @@ use App\Demo\Service\DemoSession;
 use App\Governor\Model\GovernorPost;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
+use App\Planet\ValueObject\PlanetType;
 use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\ValueObject\ResourceType;
-use App\Tests\Governor\GovernedColonies;
-use App\Tick\Service\TimeAdvanceService;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
-use App\Trade\Service\CreateTradeRouteCommandService;
-use App\Governor\Service\GovernorExportPlanner;
+use App\Tests\Governor\GovernedColonies;
+use App\Tick\Service\TimeAdvanceService;
 use App\Trade\Model\TradeRoute;
+use App\Trade\Service\CreateTradeRouteCommandService;
 use App\Trade\ValueObject\RouteGood;
 use App\Trade\ValueObject\TradeRoutePauseReason;
 use App\Trade\ValueObject\TradeRouteStatus;
+use App\Governor\Service\GovernorExportPlanner;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
@@ -205,6 +207,103 @@ final class GovernorPageTest extends WebTestCase
         $this->advance(900);
         $route = $this->em->find(TradeRoute::class, $route->getId());
         self::assertSame([TradeRouteStatus::PAUSED, TradeRoutePauseReason::PLAYER], [$route->getStatus(), $route->getPauseReason()]);
+    }
+
+    // --- Aufgabe (T-349) -----------------------------------------------------
+
+    public function test_a_task_is_given_changed_and_deleted_on_the_card(): void
+    {
+        $colony = $this->colony($this->player, stock: ['iron_ore' => 300, 'coal' => 25, 'water' => 2000, 'food' => 2000]);
+        $this->govern($colony);
+        $form = $this->card($colony)->filter('[data-task-form]')->form(['resource' => 'iron_ore', 'target' => (string) $this->home->getId(), 'per_day' => '120']);
+        self::assertCount(0, $this->card($colony)->filter('[data-task]'));
+
+        $this->client->submit($form);
+        self::assertResponseRedirects('/', 303);
+        self::assertStringContainsString('je Tag 120 Eisenerz', $this->client->followRedirect()->filter('[data-flash="success"]')->text());
+        $card = $this->card($colony);
+        self::assertSame(['120', 'Eisenerz', '0', '0'], array_map(static fn (string $of): string => $card->filter("[data-task] [data-$of]")->text(), ['per-day', 'resource', 'today', 'yesterday']));
+        self::assertStringContainsString('kein leerer Transporter', $card->filter('[data-task-reason]')->first()->text());
+
+        $form = $card->filter('[data-task-form]')->form();
+        self::assertSame(['iron_ore', (string) $this->home->getId(), '120'], [$form['resource']->getValue(), $form['target']->getValue(), $form['per_day']->getValue()]);
+        $this->client->submit($form, ['per_day' => '80']);
+        self::assertSame('80', $this->card($colony)->filter('[data-task] [data-per-day]')->text());
+
+        $this->client->submit($this->card($colony)->filter('[data-task-delete]')->form());
+        self::assertStringContainsString('Aufgabe gelöscht', $this->client->followRedirect()->filter('[data-flash="success"]')->text());
+        self::assertCount(0, $this->card($colony)->filter('[data-task], [data-task-delete]'));
+        self::assertNull($this->posts()[0]->getTask());
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function badAmounts(): iterable
+    {
+        yield 'leer' => ['', 'ganze Zahl von 4 bis 1000000'];
+        yield 'keine Zahl' => ['viel', 'ganze Zahl von 4 bis 1000000'];
+        yield 'Bruch' => ['12.5', 'ganze Zahl von 4 bis 1000000'];
+        yield 'negativ' => ['-10', 'ganze Zahl von 4 bis 1000000'];
+        yield 'zu groß für eine Ganzzahl' => ['99999999999999999999', 'ganze Zahl von 4 bis 1000000'];
+    }
+
+    #[DataProvider('badAmounts')]
+    public function test_a_wrong_amount_is_refused_with_a_text(string $amount, string $text): void
+    {
+        $colony = $this->colony($this->player);
+        $this->govern($colony);
+
+        $crawler = $this->post("/planets/{$colony->getId()}/governor/task", ['resource' => 'iron_ore', 'target' => (string) $this->home->getId(), 'per_day' => $amount]);
+
+        self::assertStringContainsString($text, $crawler->filter('[data-flash="error"]')->text());
+        self::assertNull($this->posts()[0]->getTask());
+    }
+
+    public function test_tasks_check_ids_resource_and_token(): void
+    {
+        $colony = $this->colony($this->player);
+        $alone = $this->colony($this->player);
+        $this->govern($colony);
+        $good = ['resource' => 'iron_ore', 'target' => (string) $this->home->getId(), 'per_day' => '100'];
+        $token = $this->token();
+        foreach ([
+            [$colony->getId(), ['target' => (string) PlanetId::generate()], 404],
+            [$colony->getId(), ['target' => 'quatsch'], 404],
+            [$alone->getId(), [], 404],
+            [PlanetId::generate(), [], 404],
+            [$colony->getId(), ['resource' => 'gold'], 400],
+            [$colony->getId(), ['_token' => 'falsch'], 403],
+        ] as [$planet, $fields, $status]) {
+            $this->client->request('POST', "/planets/$planet/governor/task", [...$good, '_token' => $token, ...$fields]);
+            self::assertResponseStatusCodeSame($status);
+        }
+        $this->client->request('POST', "/planets/{$alone->getId()}/governor/task/delete", ['_token' => $token]);
+        self::assertResponseStatusCodeSame(404);
+        $this->client->request('POST', "/planets/{$colony->getId()}/governor/task/delete");
+        self::assertResponseStatusCodeSame(403);
+        self::assertNull($this->posts()[0]->getTask());
+    }
+
+    public function test_the_trade_page_names_the_daily_amount_and_can_pause_what_the_governor_paused(): void
+    {
+        $colony = $this->colony($this->player, PlanetType::VOLCANIC, stock: ['iron_ore' => 600, 'water' => 2000, 'food' => 2000, 'oxygen' => 3000]);
+        $this->built($colony, BuildingType::HUB);
+        $ship = new Ship(ShipId::generate(), ShipType::TRANSPORT_SMALL, 0, cargoVolumeCapacity: 200);
+        $ship->setPlanet($colony);
+        $this->em->persist($ship);
+        $this->govern($colony);
+        $this->post("/planets/{$colony->getId()}/governor/task", ['resource' => 'iron_ore', 'target' => (string) $this->home->getId(), 'per_day' => '100']);
+        $this->advance(900);
+        $page = $this->client->request('GET', '/trade');
+        self::assertStringContainsString('Menge je Tag', $page->filter('main')->text());
+        self::assertStringNotContainsString('Zielmenge erreicht', $page->filter('main')->text());
+
+        $route = $this->em->getRepository(TradeRoute::class)->findAll()[0];
+        $route->pause(TradeRoutePauseReason::GOVERNOR);
+        $this->em->flush();
+        $this->client->submit($this->client->request('GET', '/trade')->filter('[data-pause]')->form());
+
+        self::assertSame(TradeRoutePauseReason::PLAYER, $this->em->find(TradeRoute::class, $route->getId())->getPauseReason());
+        self::assertCount(0, $this->client->request('GET', '/trade')->filter('[data-pause]'));
     }
 
     private function people(): Planet

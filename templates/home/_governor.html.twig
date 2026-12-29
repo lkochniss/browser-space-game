@@ -32,7 +32,7 @@
                         <li class="text-warning" data-blocker>{{ blocker }}</li>
                     {% endfor %}
                 </ul>
-                <p class="text-muted">Er gibt je Bau höchstens die Hälfte eines Bestands aus, nur der erste Hub darf alles kosten. Du kannst mehr herbringen oder selbst bauen.</p>
+                <p class="text-muted">Er gibt je Bau höchstens die Hälfte eines Bestands aus, nur für den ersten Hub und seine Aufgabe darf es mehr sein. Du kannst mehr herbringen oder selbst bauen.</p>
             </div>
         {% endif %}
         <div class="text-sm">
@@ -47,6 +47,7 @@
                 </ul>
             {% endif %}
         </div>
+        {% include 'home/_governor_task.html.twig' with {planetId: planetId, governor: governor, csrfToken: csrfToken} only %}
         <form method="post" action="{{ path('governor_recall', {planetId: planetId}) }}" data-recall>
             <input type="hidden" name="_token" value="{{ csrfToken }}">
             <button type="submit" class="btn">Abberufen</button>

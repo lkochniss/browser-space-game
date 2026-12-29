@@ -55,6 +55,6 @@ Von selbst pausiert eine Route, wenn ihre Flotte nicht ankommt, etwa nach einem 
 
 ## Siehe auch
 
-- [[Gouverneur]]: legt von seiner Kolonie aus selbst Routen an
+- [[Gouverneur]]: legt von seiner Kolonie aus selbst Routen an. Routen seiner Aufgabe haben statt der Zielmenge eine Menge je Tag: Sie liefern sie jeden Tag, egal was am Ziel liegt
 - [[Flotte]]: wie die Flotte einer Route auf Abbruch und Fortsetzen reagiert
 - [[Raumhafen]]: was beim Entladen auf einem Planeten ankommt

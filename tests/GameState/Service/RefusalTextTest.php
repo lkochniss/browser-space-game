@@ -19,11 +19,13 @@ use App\Fleet\ValueObject\FleetRefusal;
 use App\GameState\Service\RefusalText;
 use App\GameState\ValueObject\ObjectLabel;
 use App\Governor\Exception\GovernorPostRefusedException;
+use App\Governor\Exception\GovernorTaskRefusedException;
 use App\Governor\ValueObject\GovernorBlocker;
 use App\Governor\ValueObject\GovernorBlockerReason;
 use App\Governor\ValueObject\GovernorNeed;
 use App\Governor\ValueObject\GovernorPostRefusal;
 use App\Governor\ValueObject\GovernorProject;
+use App\Governor\ValueObject\GovernorTaskRefusal;
 use App\Planet\Exception as Planet;
 use App\Planet\ValueObject\PlanetId;
 use App\Planet\ValueObject\StorageTooSmall;
@@ -373,6 +375,9 @@ final class RefusalTextTest extends IntegrationTestCase
             [new GovernorPostRefusedException(GovernorPostRefusal::HOME_PLANET), 'Deine Heimat führst du selbst. Gouverneure gibt es nur auf Kolonien.'],
             [new GovernorPostRefusedException(GovernorPostRefusal::PLANET_TAKEN), 'Dieser Planet hat schon einen Gouverneur.'],
             [new GovernorPostRefusedException(GovernorPostRefusal::NOT_IN_OFFICE), 'Dieser Gouverneur führt gerade keinen Planeten.'],
+            [new GovernorTaskRefusedException(GovernorTaskRefusal::SAME_PLANET), 'Das Ziel muss ein anderer Planet sein als der des Gouverneurs.'],
+            [new GovernorTaskRefusedException(GovernorTaskRefusal::INVALID_AMOUNT), 'Die Menge je Tag muss eine ganze Zahl von 4 bis 1000000 sein.'],
+            [new GovernorTaskRefusedException(GovernorTaskRefusal::NOT_PRODUCIBLE), 'Trümmer lassen sich nicht erzeugen. Wähle einen anderen Rohstoff.'],
             [new Crew\NotACaptainException($captain), 'Das geht nur mit einem Captain.'],
             [new Crew\MissingAcademyException(), 'Dafür fehlt eine fertige Akademie.'],
             [new Crew\ShipAlreadyHasCaptainException($shipId), "$name hat schon einen Captain."],

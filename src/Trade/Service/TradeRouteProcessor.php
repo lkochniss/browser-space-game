@@ -69,6 +69,7 @@ readonly class TradeRouteProcessor
         private TradeRouteLoadPlanner $planner,
         private FleetRouteService $fleetRoutes,
         private TradeRouteDepartures $departures,
+        private EndTradeRouteService $ending,
     ) {
     }
 
@@ -186,6 +187,9 @@ readonly class TradeRouteProcessor
                 ? new TradeRouteWait(TradeRouteWaitReason::FLEET_AWAY, planet: $route->getSourcePlanet())
                 : new TradeRouteWait(TradeRouteWaitReason::FLEET_UNDERWAY);
         }
+        if ($route->isEnding()) {
+            return null;
+        }
         $target = $route->getTargetPlanet();
         $departure = self::outboundDeparture($route);
         $load = $this->planner->plan($route, true, $now, $this->departures->lastSupplies($fleet, $target, $departure));
@@ -247,12 +251,16 @@ readonly class TradeRouteProcessor
 
     /**
      * Hinfracht, mit der das Schiff am Ziel liegen bleibt, weil sie jetzt nicht ganz von Bord kann. Leer, wenn die Route weiterfährt:
-     * alles geht ab, oder am Ziel wird ein anderer Versorger knapp, dann holt sie ihn mit dem Rest an Bord.
+     * alles geht ab, oder am Ziel wird ein anderer Versorger knapp, dann holt sie ihn mit dem Rest an Bord. T-349: Eine auslaufende Route
+     * wartet nie, sie bringt den Rest nach Hause.
      *
      * @return list<ResourceType>
      */
     private function restAtTarget(TradeRoute $route, \DateTimeImmutable $now): array
     {
+        if ($route->isEnding()) {
+            return [];
+        }
         $ship = $route->getBoundShip();
         $target = $route->getTargetPlanet();
         $supplies = self::returnSupplies($ship);
@@ -372,6 +380,11 @@ readonly class TradeRouteProcessor
                     // Was jetzt noch an Bord ist, bleibt: nur der übrige Laderaum zählt.
                     $load = $this->planner->plan($route, true, $now, $supplies, canUnload: false);
                 }
+                if ($route->isEnding()) {
+                    $this->ending->end($route);
+
+                    return;
+                }
                 if ($this->refusalToLeave($route, $load, $now) !== null) {
                     return;
                 }
@@ -409,7 +422,7 @@ readonly class TradeRouteProcessor
 
                     return;
                 }
-                $this->unloadGoods($route->getTargetPlanet(), $ship, $route->getOutboundGoods(), $now, self::returnSupplies($ship));
+                $route->recordLanded($this->unloadGoods($route->getTargetPlanet(), $ship, $route->getOutboundGoods(), $now, self::returnSupplies($ship)), $now);
                 // T-240: Kein Platz oder kein Raumhafen → die Route wartet mit dem Rest an Bord, die Fahrt ist noch nicht vollendet.
                 // T-341: Außer am Ziel wird ein anderer Versorger knapp: dann fährt sie mit dem Rest zurück und holt ihn.
                 if ($this->restAtTarget($route, $now) !== []) {
@@ -520,24 +533,28 @@ readonly class TradeRouteProcessor
     /**
      * @param iterable<RouteGood> $goods
      * @param array<string, int>  $kept  ResourceType-Wert => Menge, die an Bord bleibt
+     *
+     * @return int was davon angekommen ist
      */
-    private function unloadGoods(Planet $planet, Ship $ship, iterable $goods, \DateTimeImmutable $now, array $kept = []): void
+    private function unloadGoods(Planet $planet, Ship $ship, iterable $goods, \DateTimeImmutable $now, array $kept = []): int
     {
+        $landed = 0;
         foreach ($goods as $good) {
-            $this->unloadInto($planet, $ship, $good->resource, $ship->getCargo()->getResource($good->resource) - ($kept[$good->resource->value] ?? 0), $now);
+            $landed += $this->unloadInto($planet, $ship, $good->resource, $ship->getCargo()->getResource($good->resource) - ($kept[$good->resource->value] ?? 0), $now);
         }
+
+        return $landed;
     }
 
     /** Entlädt höchstens `$amount`, und nur, was angenommen wird und passt: der Rest bleibt an Bord, statt zu verfallen. */
-    private function unloadInto(Planet $planet, Ship $ship, ResourceType $type, int $amount, \DateTimeImmutable $now): void
+    private function unloadInto(Planet $planet, Ship $ship, ResourceType $type, int $amount, \DateTimeImmutable $now): int
     {
         if ($amount <= 0) {
-            return;
+            return 0;
         }
         $unloadable = $planet->getRouteUnloadQuantity($type, $amount, $now);
-        if ($unloadable > 0) {
-            $this->stock->unloadToPlanet($ship, $planet, $type, $unloadable, $now);
-        }
+
+        return $unloadable > 0 ? $this->stock->unloadToPlanet($ship, $planet, $type, $unloadable, $now) : 0;
     }
 
     /**

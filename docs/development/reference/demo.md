@@ -31,7 +31,7 @@ Spielständen von vor T-199 fehlt die Tabelle `world_clock`, vor T-209 `world_ti
 (leer: die Wartezeit beginnt bei 0), vor T-261 `buildings.demolish_at` und `buildings.paid_levels`
 (leer: kein Abriss, keine Stufe gilt als bezahlt), vor T-303 die Tabelle `research_queue`, vor T-312
 `trade_routes.resend_fleet` (bestehende Routen starten mit 0), vor T-341 `trade_routes.outbound_goods` und `return_goods` (aus der festen
-Menge wird die Zielmenge, Mindestbestand 0, die vier alten Spalten fallen weg), vor T-353 `trade_routes.last_departure_at` (leer: die Route darf sofort fliegen), vor T-338 `planets.oxygen_grant`, vor T-348 die Tabelle `governor_posts`. `DemoSession::findPlayer()` ergänzt alles, der
+Menge wird die Zielmenge, Mindestbestand 0, die vier alten Spalten fallen weg), vor T-353 `trade_routes.last_departure_at` (leer: die Route darf sofort fliegen), vor T-338 `planets.oxygen_grant`, vor T-348 die Tabelle `governor_posts`, vor T-349 `governor_posts.task` und `trade_routes.daily` (leer: keine Aufgabe, keine Tagesmenge). `DemoSession::findPlayer()` ergänzt alles, der
 Spielstand bleibt erhalten. Lagerhäuser werden zu Depots, deren Stufen als Schüttgutlager zählen. Bestände bleiben,
 auch über der neuen Grenze, ebenso zu viele belegte Bauplätze. Heimat alter
 Schiffe ist der Liegeplatz mit Raumwerft, sonst der Startplanet. Passagiere gelten als dort gebunden, außer der
@@ -292,9 +292,13 @@ Seite `/crew` (`GovernorController`, Template `templates/crew/index.html.twig`) 
 | `POST /crew/governors` | `governor_train` | `StartCrewTrainingCommand` mit `GOVERNOR` |
 | `POST /planets/{id}/governor` (`governor`) | `governor_assign` | `AssignGovernorCommand` |
 | `POST /planets/{id}/governor/recall` | `governor_recall` | `RecallGovernorCommand` |
+| `POST /planets/{id}/governor/task` (`resource`, `target`, `per_day`) | `governor_task` | `SetGovernorTaskCommand`, legt an und ändert (T-349) |
+| `POST /planets/{id}/governor/task/delete` | `governor_task_delete` | `ClearGovernorTaskCommand` (T-349) |
 
 - Die Karte zeigt, woran er baut, was ihn aufhält und seine letzten 5 Taten mit Uhrzeit.
 - Fehlen Akademie oder Platz, ist der Knopf gesperrt und der Grund steht daneben.
+- Aufgabe (T-349, `templates/home/_governor_task.html.twig`): Menge je Tag, was heute und gestern ankam, die Gründe, ein Formular zum Anlegen oder Ändern. Ohne zweiten Planeten steht statt des Formulars ein Hinweis.
+  Eine Menge, die keine ganze Zahl ist, lehnt der Service ab. Ein unbekannter Rohstoff ergibt 400.
 - Fremde und unbekannte IDs ergeben 404, die Heimat eine Fehlermeldung.
 
 ## Demo-Buff (T-082b + T-082e)

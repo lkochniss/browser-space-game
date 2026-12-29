@@ -10,6 +10,7 @@ use App\Crew\Model\Crew;
 use App\Governor\Repository\GovernorPostRepository;
 use App\Governor\ValueObject\GovernorDeed;
 use App\Governor\ValueObject\GovernorPostId;
+use App\Governor\ValueObject\GovernorTask;
 use App\Planet\Model\Planet;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
@@ -34,6 +35,10 @@ class GovernorPost
     /** @var list<array<string, mixed>> das Neueste zuerst, `GovernorDeed::toArray()` */
     #[ORM\Column(name: 'report', type: 'json')]
     private array $report = [];
+
+    /** @var array{id: string, resource: string, target: string, per_day: int}|null T-349: `GovernorTask::toArray()` */
+    #[ORM\Column(name: 'task', type: 'json', nullable: true)]
+    private ?array $task = null;
 
     public function __construct(
         #[ORM\Id]
@@ -89,6 +94,16 @@ class GovernorPost
     {
         $this->projectId = (string) $building->getId();
         $this->report($deed);
+    }
+
+    public function getTask(): ?GovernorTask
+    {
+        return $this->task === null ? null : GovernorTask::fromArray($this->task);
+    }
+
+    public function setTask(?GovernorTask $task): void
+    {
+        $this->task = $task?->toArray();
     }
 
     public function report(GovernorDeed $deed): void

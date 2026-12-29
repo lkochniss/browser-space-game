@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Trade\Repository;
 
+use App\Planet\Model\Planet;
 use App\Player\Model\Player;
+use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
 use App\Trade\Model\TradeRoute;
 use App\Trade\ValueObject\TradeRouteStatus;
+use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -47,6 +50,33 @@ class TradeRouteRepository extends ServiceEntityRepository
             ->orderBy('r.id', 'ASC')
             ->getQuery()
             ->getResult();
+    }
+
+    /**
+     * T-349: Offene Routen mit Tagesmenge ab diesem Planeten.
+     *
+     * @return list<TradeRoute>
+     */
+    public function findOpenDailyFrom(Planet $source): array
+    {
+        return array_values(array_filter(
+            $this->findBy(['sourcePlanet' => $source], ['id' => 'ASC']),
+            static fn (TradeRoute $route): bool => $route->isDaily() && $route->getStatus() !== TradeRouteStatus::CANCELLED,
+        ));
+    }
+
+    /** T-349: Die beendete Route mit Tagesmenge für dieselbe Ware zum selben Ziel, die heute am meisten gebracht hat. */
+    public function findEndedDaily(Planet $source, Planet $target, ResourceType $resource, DateTimeImmutable $now): ?TradeRoute
+    {
+        $most = null;
+        foreach ($this->findBy(['sourcePlanet' => $source, 'targetPlanet' => $target, 'status' => TradeRouteStatus::CANCELLED], ['id' => 'ASC']) as $route) {
+            if ($route->isDaily() && $route->getOutboundGoods()[0]->resource === $resource
+                && ($most === null || $route->getLandedToday($now) > $most->getLandedToday($now))) {
+                $most = $route;
+            }
+        }
+
+        return $most;
     }
 
     /**

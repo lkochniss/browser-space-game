@@ -124,6 +124,7 @@ readonly class TradeOverviewService
             match (true) {
                 $isPaused => $this->refusals->forPausedRoute($route->getPauseReason()),
                 $wait !== null => $this->refusals->forWaitingRoute($wait),
+                $route->isEnding() => 'Die Aufgabe des Gouverneurs ist gelöscht. Die Route endet, sobald das Schiff zurück ist.',
                 default => null,
             },
             $fleet?->isInTransit() === true ? DurationLabel::secondsUntil($fleet->getArrivedAt(), $this->clock->now()) : null,
@@ -136,6 +137,7 @@ readonly class TradeOverviewService
                     => $route->getBoundShip()->getCargo()->getResources() === [] ? null : (string) $route->getBoundShip()->getId(),
                 default => null,
             },
+            $route->isDaily(),
             !$isPaused || $route->getPauseReason() === TradeRoutePauseReason::GOVERNOR,
         );
     }

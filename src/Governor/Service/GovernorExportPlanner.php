@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Governor\Service;
 
+use App\Common\ValueObject\Rounding;
 use App\GameState\Service\SupplyForecastService;
 use App\Governor\Model\GovernorPost;
 use App\Governor\ValueObject\GovernorBlocker;
@@ -13,6 +14,7 @@ use App\Governor\ValueObject\GovernorNeed;
 use App\Governor\ValueObject\GovernorPlan;
 use App\Planet\Model\Planet;
 use App\Player\Model\Player;
+use App\Resource\Service\MiningResearch;
 use App\Resource\Service\PopulationConsumptionConfig;
 use App\Resource\Service\RefinementConfig;
 use App\Resource\Service\RenewableProductionConfig;
@@ -59,6 +61,7 @@ readonly class GovernorExportPlanner
         private PopulationConsumptionConfig $consumption,
         private RenewableProductionConfig $renewables,
         private RefinementConfig $refinement,
+        private MiningResearch $research,
         private LocalProduction $local,
         private RoundTripPlanner $roundTrips,
         private ShipTankService $tanks,
@@ -82,7 +85,7 @@ readonly class GovernorExportPlanner
     {
         $planet = $post->getPlanet();
         $player = $post->getGovernor()->getOwner();
-        $surplus = $this->surplus($planet, $plans[(string) $planet->getId()]->missing ?? [], $now);
+        $surplus = $this->surplus($planet, $plans[(string) $planet->getId()]->missing ?? [], $post->getTask()?->resource, $now);
         if ($surplus === []) {
             return null;
         }
@@ -114,16 +117,17 @@ readonly class GovernorExportPlanner
 
     /**
      * @param array<string, int> $missing was der Gouverneur selbst zum Bauen spart
+     * @param ResourceType|null  $ordered T-349: gehört ganz seiner Aufgabe
      *
      * @return array<string, int> ResourceType-Wert => Mindestbestand, der hier bleibt
      */
-    private function surplus(Planet $planet, array $missing, DateTimeImmutable $now): array
+    private function surplus(Planet $planet, array $missing, ?ResourceType $ordered, DateTimeImmutable $now): array
     {
         $surplus = [];
         $local = $this->local->of($planet, $now);
         foreach ($planet->getResources() as $stock) {
             $resource = $stock->getType();
-            if ($stock->getAmount() <= 0 || isset($missing[$resource->value])) {
+            if ($stock->getAmount() <= 0 || $resource === $ordered || isset($missing[$resource->value])) {
                 continue;
             }
             $limit = $planet->getStorageLimitQuantity($resource, $now);
@@ -207,10 +211,16 @@ readonly class GovernorExportPlanner
         foreach ($planet->getBuildings() as $building) {
             $recipe = $this->refinement->getRecipeForBuilding($building->getType());
             foreach ($recipe?->iterateInputs() ?? [] as [$input, $amount]) {
-                $needed[$input->value] = ($needed[$input->value] ?? 0) + $amount * $recipe->outputAmount * $building->getEffectiveLevel($now);
+                if (isset($surplus[$input->value])) {
+                    $needed[$input->value] = ($needed[$input->value] ?? 0) + $amount * $recipe->outputAmount * $building->getEffectiveLevel($now);
+                }
             }
         }
-        $needed = array_map(static fn (int $perTick): int => $perTick * SupplyForecastService::WARNING_TICKS, $needed);
+        if ($needed !== []) {
+            // Forschung und Industriekomplex erhöhen den Durchsatz, der Einsatz wächst mit (T-302, T-340).
+            $throughput = $this->research->multiplierOf($planet->getPlayer()) * $planet->getIndustryMultiplier($now);
+            $needed = array_map(static fn (int $perTick): int => (int) Rounding::ceil($perTick * $throughput * SupplyForecastService::WARNING_TICKS), $needed);
+        }
         // Worauf er spart, während es hier nachkommt, braucht keine Lieferung.
         foreach (array_diff_key($plan->missing ?? [], $this->local->of($planet, $now)) as $value => $amount) {
             $needed[$value] = max($needed[$value] ?? 0, $amount);
@@ -250,13 +260,21 @@ readonly class GovernorExportPlanner
         return false;
     }
 
-    /** @return list<Ship> leere, fertige Transporter ohne Flotte und Route, in fester Reihenfolge */
-    private function freeTransporters(Planet $planet, DateTimeImmutable $now): array
+    /**
+     * T-349: öffentlich für `GovernorTaskPlanner`.
+     *
+     * @param array<string, int> $allowed ResourceType-Wert => Menge, die ein Schiff schon an Bord haben darf
+     *
+     * @return list<Ship> leere, fertige Transporter ohne Flotte und Route, in fester Reihenfolge
+     */
+    public function freeTransporters(Planet $planet, DateTimeImmutable $now, array $allowed = []): array
     {
         $free = array_filter(
             $this->ships->findByPlanet($planet),
             fn (Ship $ship): bool => $ship->isTransport() && $ship->isReady($now) && $ship->getFleet() === null && !$ship->isSalvaging()
-                && $ship->getCargo()->isEmpty() && ($ship->getOwner() ?? $planet->getPlayer()) === $planet->getPlayer()
+                && $ship->getCargo()->getPopCount() === 0
+                && array_filter($ship->getCargo()->getResources(), static fn (int $amount, string $value): bool => $amount > ($allowed[$value] ?? 0), ARRAY_FILTER_USE_BOTH) === []
+                && ($ship->getOwner() ?? $planet->getPlayer()) === $planet->getPlayer()
                 && $this->routes->findByShip($ship) === null,
         );
         usort($free, static fn (Ship $a, Ship $b): int => strcmp((string) $a->getId(), (string) $b->getId()));

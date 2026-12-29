@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Governor\ValueObject;
 
-/** T-348: Worum sich ein Gouverneur ohne Aufgabe kümmert, das Wichtigste zuerst. */
+/** T-348, T-349: Worum sich ein Gouverneur kümmert, das Wichtigste zuerst. */
 enum GovernorNeed: string
 {
     case POWER = 'power';
     case SUPPLY = 'supply';
+    /** T-349: Was seine Lieferaufgabe braucht. */
+    case TASK = 'task';
     case HOUSING = 'housing';
     case STORAGE = 'storage';
     case MINING = 'mining';
@@ -25,6 +27,7 @@ enum GovernorNeed: string
         return match ($this) {
             self::POWER => 'Strom',
             self::SUPPLY => 'Versorgung',
+            self::TASK => 'Aufgabe',
             self::HOUSING => 'Wohnraum',
             self::STORAGE => 'Lager',
             self::MINING => 'Förderung',

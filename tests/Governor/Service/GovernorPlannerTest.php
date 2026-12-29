@@ -18,6 +18,7 @@ use App\Governor\ValueObject\GovernorBlocker;
 use App\Governor\ValueObject\GovernorBlockerReason;
 use App\Governor\ValueObject\GovernorNeed;
 use App\Governor\ValueObject\GovernorPlan;
+use App\Governor\ValueObject\GovernorTask;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetSize;
 use App\Planet\ValueObject\PlanetType;
@@ -397,6 +398,89 @@ final class GovernorPlannerTest extends IntegrationTestCase
             $this->clock->advanceSeconds(900);
         }
         self::assertGreaterThan(1, $i);
+    }
+
+    // --- Aufgabe (T-349) -----------------------------------------------------
+
+    public function test_a_task_builds_the_mine_on_a_deposit_and_grows_it_until_it_is_enough(): void
+    {
+        $colony = $this->suppliedWorld();
+        $this->assertNext(GovernorNeed::TASK, BuildingType::IRON_MINE, 1, $this->planTask($colony, ResourceType::IRON_ORE, 300));
+
+        $mine = $this->built($colony, BuildingType::IRON_MINE);
+        self::assertNotSame(GovernorNeed::TASK, $this->planTask($colony, ResourceType::IRON_ORE, 40)->need, 'reicht für 40 am Tag');
+
+        // Ohne freien Bauplatz baut er die vorhandene Mine aus.
+        $this->fillSlots($colony);
+        $plan = $this->planTask($colony, ResourceType::IRON_ORE, 5000);
+        $this->assertNext(GovernorNeed::TASK, BuildingType::IRON_MINE, 2, $plan);
+        self::assertSame($mine, $plan->project->building);
+    }
+
+    public function test_a_task_builds_a_refinery_and_the_mines_for_it(): void
+    {
+        $this->research('basic_mining');
+        $this->research('metallurgy');
+        $colony = $this->suppliedWorld();
+        $seen = [];
+        while (($plan = $this->planTask($colony, ResourceType::IRON_BAR, 20))->need === GovernorNeed::TASK) {
+            $seen[] = $plan->project->type;
+            $this->built($colony, $plan->project->type);
+            self::assertLessThan(8, count($seen));
+        }
+
+        self::assertContains(BuildingType::IRON_SMELTER, $seen);
+        self::assertContains(BuildingType::IRON_MINE, $seen);
+        self::assertContains(BuildingType::COAL_MINE, $seen);
+        self::assertSame([], $plan->taskBlockers);
+    }
+
+    /** Vor Wohnraum, Lager und Förderung, aber nie vor dem Überleben der eigenen Kolonie. */
+    public function test_a_task_comes_after_survival(): void
+    {
+        $colony = $this->suppliedWorld();
+        $colony->getResource(ResourceType::WATER)->setAmount(50);
+        $this->assertNext(GovernorNeed::SUPPLY, BuildingType::WATER_RECLAIMER, 1, $this->planTask($colony, ResourceType::IRON_ORE, 300));
+
+        $dark = $this->colony($this->player, stock: self::PLENTY);
+        $this->assertNext(GovernorNeed::POWER, BuildingType::HUB, 1, $this->planTask($dark, ResourceType::IRON_ORE, 300));
+    }
+
+    public function test_a_task_may_spend_what_care_must_leave(): void
+    {
+        $colony = $this->suppliedWorld();
+        $cost = (new BuildingCostConfig())->getCost(BuildingType::IRON_MINE)->resources[ResourceType::IRON_ORE->value];
+        $colony->getResource(ResourceType::IRON_ORE)->setAmount($cost);
+
+        self::assertNull($this->plan($colony)->project);
+        $this->assertNext(GovernorNeed::TASK, BuildingType::IRON_MINE, 1, $this->planTask($colony, ResourceType::IRON_ORE, 300));
+    }
+
+    public function test_without_deposit_or_input_he_names_it_and_still_cares_for_the_colony(): void
+    {
+        $this->research('metallurgy');
+        $colony = $this->colony($this->player, PlanetType::VOLCANIC, stock: [...self::PLENTY, 'coal' => 0]);
+        $this->built($colony, BuildingType::HUB);
+        foreach ([[ResourceType::COAL, GovernorBlockerReason::NO_DEPOSIT], [ResourceType::IRON_BAR, GovernorBlockerReason::MISSING_INPUT]] as [$resource, $reason]) {
+            $plan = $this->planTask($colony, $resource, 100);
+            self::assertContains($reason, array_map(static fn (GovernorBlocker $blocker): GovernorBlockerReason => $blocker->reason, $plan->taskBlockers));
+            self::assertNotNull($plan->project);
+        }
+    }
+
+    private function suppliedWorld(): Planet
+    {
+        $colony = $this->colony($this->player, stock: self::PLENTY);
+        $this->built($colony, BuildingType::HUB);
+
+        return $colony;
+    }
+
+    private function planTask(Planet $planet, ResourceType $resource, int $perDay): GovernorPlan
+    {
+        $task = new GovernorTask('aufgabe', $resource, (string) $this->player->getPlanets()->first()->getId(), $perDay);
+
+        return self::getContainer()->get(GovernorPlanner::class)->plan($planet, $this->clock->now(), $task);
     }
 
     private function plan(Planet $colony): GovernorPlan

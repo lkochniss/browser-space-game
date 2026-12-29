@@ -16,9 +16,12 @@ use App\Fleet\ValueObject\FleetId;
 use App\Fleet\ValueObject\FleetRefusal;
 use App\GameState\ValueObject\ObjectLabel;
 use App\Governor\Exception\GovernorPostRefusedException;
+use App\Governor\Exception\GovernorTaskRefusedException;
 use App\Governor\ValueObject\GovernorBlocker;
 use App\Governor\ValueObject\GovernorBlockerReason;
 use App\Governor\ValueObject\GovernorPostRefusal;
+use App\Governor\ValueObject\GovernorTask;
+use App\Governor\ValueObject\GovernorTaskRefusal;
 use App\Planet\Exception as Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
@@ -129,6 +132,15 @@ readonly class RefusalText
                 $name, $blocker->limit, $blocker->required,
             ),
             GovernorBlockerReason::NO_TRANSPORTER => sprintf('%s wird auf einem anderen Planeten gebraucht, aber hier liegt kein leerer Transporter ohne Flotte und Route.', $resource),
+            GovernorBlockerReason::NO_DEPOSIT => sprintf('%s hat hier kein Vorkommen, das noch einen Tag länger reicht, und lässt sich hier nicht herstellen. Er liefert nur, was im Lager liegt.', $resource),
+            GovernorBlockerReason::MISSING_INPUT => sprintf('Rohstoffmangel: %s fehlt für die Verarbeitung und hat hier kein ergiebiges Vorkommen. Bring es mit einer Handelsroute her.', $resource),
+            GovernorBlockerReason::NO_SPACEPORT => sprintf('%s landet nur auf Planeten mit fertigem %s, am Ziel fehlt er.', $resource, BuildingType::SPACEPORT->getLabel()),
+            GovernorBlockerReason::ROUTE_ENDED => sprintf('Du hast seine Route für %s beendet. Stell ihm einen anderen Transporter hin oder lösch die Aufgabe und gib sie neu.', $resource),
+            GovernorBlockerReason::TARGET_LOST => 'Der Zielplanet gehört dir nicht mehr. Wähle ein anderes Ziel.',
+            GovernorBlockerReason::SOURCE_LOW => sprintf('Über dem Mindestbestand liegt hier zu wenig %s für volle Fahrten. Er liefert, was nachkommt.', $resource),
+            GovernorBlockerReason::TARGET_FULL => sprintf('Am Ziel ist im Lager kaum Platz für %s. Bau dort ein Depot oder verringere die Menge.', $resource),
+            GovernorBlockerReason::REST_TOO_SMALL => sprintf('Bis auf einen kleinen Rest kommt alles an. Für weniger als 10 %% des Laderaums startet die Route höchstens einmal am Tag. Ein kleinerer Transporter bringt auch den Rest %s.', $resource),
+            GovernorBlockerReason::SHIP_TOO_SLOW => sprintf('Das Schiff bringt nicht mehr %s an einem Tag ans Ziel. Beende seine Route auf der Seite Handel und stell ihm einen größeren Transporter hin.', $resource),
             GovernorBlockerReason::REFUSED => trim(sprintf('%s: %s', $name === '' ? $resource : $name, $blocker->cause === null ? self::FALLBACK : $this->for($blocker->cause))),
         };
 
@@ -137,6 +149,13 @@ readonly class RefusalText
 
     private function governor(DomainException $e): ?string
     {
+        if ($e instanceof GovernorTaskRefusedException) {
+            return match ($e->refusal) {
+                GovernorTaskRefusal::SAME_PLANET => 'Das Ziel muss ein anderer Planet sein als der des Gouverneurs.',
+                GovernorTaskRefusal::INVALID_AMOUNT => sprintf('Die Menge je Tag muss eine ganze Zahl von %d bis %d sein.', GovernorTask::MIN_PER_DAY, GovernorTask::MAX_PER_DAY),
+                GovernorTaskRefusal::NOT_PRODUCIBLE => 'Trümmer lassen sich nicht erzeugen. Wähle einen anderen Rohstoff.',
+            };
+        }
         if (!$e instanceof GovernorPostRefusedException) {
             return null;
         }
@@ -199,6 +218,7 @@ readonly class RefusalText
         foreach ($load?->blockers ?? [] as $resource => $blocker) {
             $lines[] = sprintf('%s: %s.', self::resourceName($resource), match ($blocker) {
                 RouteGoodBlocker::TARGET_FILLED => 'Zielmenge erreicht',
+                RouteGoodBlocker::DAY_DONE => 'für heute ist die Tagesmenge geliefert',
                 RouteGoodBlocker::TARGET_STORAGE_FULL => ResourceType::from($resource)->getStorageKind() === StorageKind::BULK
                     ? 'kein Platz im Lager am Ziel, prüfe dort den Anteil im Schüttgutlager'
                     : 'kein Platz im Lager am Ziel',

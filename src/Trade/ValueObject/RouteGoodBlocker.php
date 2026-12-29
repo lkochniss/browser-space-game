@@ -8,6 +8,8 @@ namespace App\Trade\ValueObject;
 enum RouteGoodBlocker
 {
     case TARGET_FILLED;
+    /** T-349: Die Tagesmenge ist geliefert. */
+    case DAY_DONE;
     case TARGET_STORAGE_FULL;
     case NEEDS_SPACEPORT;
     /** Ohne Raumhafen am Ziel landen nur ganze Fünfer, so viel ist nicht zu liefern. */

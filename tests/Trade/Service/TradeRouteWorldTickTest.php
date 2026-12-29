@@ -47,6 +47,7 @@ use App\Trade\Command\PauseRouteCommand;
 use App\Trade\Command\ResumeRouteCommand;
 use App\Trade\Model\TradeRoute;
 use App\Trade\Repository\TradeRouteRepository;
+use App\Trade\Service\EndTradeRouteService;
 use App\Trade\Service\RoundTripPlanner;
 use App\Trade\Service\TradeRouteDepartures;
 use App\Trade\Service\TradeRouteLoadPlanner;
@@ -466,6 +467,7 @@ final class TradeRouteWorldTickTest extends IntegrationTestCase
             $this->em, $container->get(TradeRouteRepository::class), $container->get(ClockInterface::class), new StockLedger(), new NullLogger(),
             $container->get(TradeRouteLoadPlanner::class), $container->get(FleetRouteService::class),
             new TradeRouteDepartures($moveFleet, $container->get(PlayerResearchRepository::class), $container->get(RoundTripPlanner::class), $container->get(FleetRouteService::class)),
+            $container->get(EndTradeRouteService::class),
         );
 
         $processor->runTick();

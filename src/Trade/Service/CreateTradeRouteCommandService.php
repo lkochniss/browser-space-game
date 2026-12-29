@@ -103,6 +103,37 @@ readonly class CreateTradeRouteCommandService
         return $this->save($route, $fleetId);
     }
 
+    /**
+     * T-349: Für die Aufgabe eines Gouverneurs. Zeit und IDs wie bei `createFixed()`.
+     *
+     * @param TradeRoute|null $previous eine frühere Route für dieselbe Aufgabe: was sie heute gebracht hat, zählt mit
+     */
+    public function createDaily(
+        PlayerId $playerId,
+        ShipId $shipId,
+        PlanetId $sourceId,
+        PlanetId $targetId,
+        RouteGood $good,
+        ?TradeRoute $previous,
+        DateTimeImmutable $now,
+        TradeRouteId $routeId,
+        FleetId $fleetId,
+    ): TradeRoute {
+        [$player, $source, $target, $ship] = $this->resolveAndValidate($playerId, $shipId, $sourceId, $targetId, $now);
+        $this->assertGoods([$good], []);
+        if ($ship->getCargoVolumeCapacity() <= 0) {
+            throw new InvalidTradeRouteException(TradeRouteRefusal::CARGO_TOO_SMALL);
+        }
+        $this->roundTrips->plan([$ship], $source, $target, $player, [$good], $now);
+
+        $route = TradeRoute::createDaily($routeId, $player, $source, $target, $ship, $this->withReserves([$good], $source)[0]);
+        if ($previous !== null) {
+            $route->continueCountOf($previous);
+        }
+
+        return $this->save($route, $fleetId);
+    }
+
     public function createSingleTrip(
         PlayerId $playerId,
         ShipId $shipId,

@@ -105,7 +105,7 @@ readonly class DemoSession
         'resettlement_wait_ticks' => 'INTEGER',
     ];
 
-    /** T-312, T-240, T-290, T-341, T-353: Spalten von `trade_routes`, die Spielständen von vorher fehlen dürfen, samt Vorgabe. */
+    /** T-312, T-240, T-290, T-341, T-353, T-349: Spalten von `trade_routes`, die Spielständen von vorher fehlen dürfen, samt Vorgabe. */
     private const ADDED_TRADE_ROUTE_COLUMNS = [
         'resend_fleet' => 'BOOLEAN NOT NULL DEFAULT 0',
         'single_trip' => 'BOOLEAN NOT NULL DEFAULT 0',
@@ -114,7 +114,11 @@ readonly class DemoSession
         'outbound_goods' => "CLOB NOT NULL DEFAULT '[]'",
         'return_goods' => "CLOB NOT NULL DEFAULT '[]'",
         'last_departure_at' => 'DATETIME DEFAULT NULL',
+        'daily' => 'CLOB DEFAULT NULL',
     ];
+
+    /** T-349: Spalten von `governor_posts`, die Spielständen von vorher fehlen dürfen. */
+    private const ADDED_GOVERNOR_POST_COLUMNS = ['task' => 'CLOB'];
 
     public function __construct(
         private EntityManagerInterface $em,
@@ -354,7 +358,7 @@ readonly class DemoSession
         });
     }
 
-    /** T-348: Ohne die Tabelle hat noch niemand einen Gouverneur eingesetzt. */
+    /** T-348: Ohne die Tabelle hat noch niemand einen Gouverneur eingesetzt. T-349: Ohne die Spalte hat keiner eine Aufgabe. */
     private function addMissingGovernorPosts(): void
     {
         if (!$this->mayChangeSchema()) {
@@ -362,8 +366,14 @@ readonly class DemoSession
         }
 
         $metadata = $this->em->getClassMetadata(GovernorPost::class);
-        if (!$this->em->getConnection()->createSchemaManager()->tablesExist([$metadata->getTableName()])) {
+        $connection = $this->em->getConnection();
+        if (!$connection->createSchemaManager()->tablesExist([$metadata->getTableName()])) {
             (new SchemaTool($this->em))->createSchema([$metadata]);
+
+            return;
+        }
+        foreach ($this->missingColumns($metadata->getTableName(), self::ADDED_GOVERNOR_POST_COLUMNS) as $column => $type) {
+            $connection->executeStatement(sprintf('ALTER TABLE %s ADD COLUMN %s %s DEFAULT NULL', $metadata->getTableName(), $column, $type));
         }
     }
 
@@ -704,7 +714,7 @@ readonly class DemoSession
 
     /**
      * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
-     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209) und Forschungs-Warteschlange (T-303) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312, T-240, T-290, T-341 (Handelsrouten), T-333 (Flotten, Planeten), T-358 (Flotten) und T-338 (Planeten).
+     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209) und Forschungs-Warteschlange (T-303) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312, T-240, T-290, T-341, T-349 (Handelsrouten), T-349 (Gouverneure), T-333 (Flotten, Planeten), T-358 (Flotten) und T-338 (Planeten).
      *
      * @throws OutdatedSaveException
      */
@@ -721,6 +731,7 @@ readonly class DemoSession
                 'buildings' => self::ADDED_BUILDING_COLUMNS,
                 'planets' => [...self::ADDED_PLANET_COLUMNS, ...self::ADDED_NULL_COLUMNS['planets']],
                 'trade_routes' => self::ADDED_TRADE_ROUTE_COLUMNS,
+                'governor_posts' => self::ADDED_GOVERNOR_POST_COLUMNS,
             ]
             : [];
         $optional = [$this->em->getClassMetadata(WorldClock::class)->getTableName()];

@@ -17,11 +17,14 @@ use App\Governor\ValueObject\GovernorBlockerReason;
 use App\Governor\ValueObject\GovernorNeed;
 use App\Governor\ValueObject\GovernorPlan;
 use App\Governor\ValueObject\GovernorProject;
+use App\Governor\ValueObject\GovernorTask;
+use App\Governor\ValueObject\GovernorTaskSupply;
 use App\Governor\ValueObject\GovernorWish;
 use App\Planet\Model\Planet;
 use App\Resource\Service\PopulationConsumptionConfig;
 use App\Resource\Service\RenewableProductionConfig;
 use App\Resource\Service\ResourceProductionConfig;
+use App\Resource\ValueObject\ResourceCategory;
 use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StorageKind;
 use DateTimeImmutable;
@@ -51,6 +54,12 @@ readonly class GovernorPlanner
 
     /** T-357: Ab diesem Anteil gilt ein vom Spieler verteiltes Schüttgutlager als voll. */
     private const FULL_PERCENT = 90;
+    /**
+     * T-349: Liegt von Wasser, Nahrung oder Sauerstoff weniger hier, sollen für die Flüge seiner Aufgabe `TANK_PER_DAY` je Tag übrig sein.
+     * Beides mindestens, weite Flüge brauchen mehr (`GovernorTaskPlanner::fuel()`).
+     */
+    private const TANK_STOCK = 200;
+    private const TANK_PER_DAY = 400;
 
     private const HUB_CAP = 100;
     private const DAY_SECONDS = 86_400;
@@ -65,29 +74,44 @@ readonly class GovernorPlanner
         private ResourceProductionConfig $production,
         private LocalProduction $local,
         private ResourceBuildingMap $mines,
+        private GovernorTaskSupplyService $taskSupply,
+        private GovernorTaskPlanner $tasks,
     ) {
     }
 
-    public function plan(Planet $planet, DateTimeImmutable $now): GovernorPlan
+    /** @param GovernorTask|null $task T-349: seine Aufgabe, solange ihr Ziel dem Spieler gehört */
+    public function plan(Planet $planet, DateTimeImmutable $now, ?GovernorTask $task = null): GovernorPlan
     {
+        $then = $this->whenBuilt($planet, $now);
+        $supply = $this->supplyFor($planet, $task, $now, $then);
         $blockers = $missing = $kept = [];
+        $taskBlockers = $supply->blockers ?? [];
+        $reserved = null;
         $lookedAhead = false;
-        foreach ($this->wishes($planet, $now, $this->whenBuilt($planet, $now)) as $wish) {
+        foreach ($this->wishes($planet, $now, $then, $supply) as $wish) {
             if (!$wish->need->isSurvival() && !$lookedAhead) {
-                $kept = self::keep($kept, $this->ironForSuppliers($planet, $this->whenBuilt($planet, $now)));
+                $kept = self::keep($kept, $this->ironForSuppliers($planet, $then));
                 $lookedAhead = true;
+            }
+            if (!$wish->need->isSurvival() && !$wish->forTask) {
+                // Was er danach zurücklegt, hält die Lieferung nicht auf.
+                $reserved ??= $kept;
             }
             $blocker = null;
             foreach ($wish->projects as $project) {
-                $found = $this->findBlocker($planet, $wish->need, $project, $kept, $now);
+                $found = $this->findBlocker($planet, $wish, $project, $kept, $now);
                 if ($found === null) {
-                    return new GovernorPlan(array_values($blockers), $missing, $wish->need, $project);
+                    return new GovernorPlan(array_values($blockers), $missing, $wish->need, $project, array_values($taskBlockers), $reserved ?? $kept);
                 }
                 $blocker ??= $found;
             }
-            $blockers[self::keyOf($blocker)] ??= $blocker;
+            if ($wish->forTask) {
+                $taskBlockers[self::keyOf($blocker)] ??= $blocker;
+            } else {
+                $blockers[self::keyOf($blocker)] ??= $blocker;
+            }
             if ($blocker->reason === GovernorBlockerReason::SAVING || $blocker->reason === GovernorBlockerReason::NO_WORKERS) {
-                $share = self::shareOf($planet, $blocker->project);
+                $share = self::shareOf($planet, $blocker->project, $wish->forTask);
                 $needed = array_map(static fn (int $cost): int => $cost * $share, $this->costOf($blocker->project)->resources);
                 $kept = self::keep($kept, $needed);
                 $missing = self::keep($missing, array_filter(
@@ -98,7 +122,30 @@ readonly class GovernorPlanner
             }
         }
 
-        return new GovernorPlan(array_values($blockers), $missing);
+        return new GovernorPlan(array_values($blockers), $missing, taskBlockers: array_values($taskBlockers), reserved: $reserved ?? $kept);
+    }
+
+    /**
+     * T-349: So viel davon lädt die Route seiner Aufgabe nie: Vorrat der Einwohner für einen Tag, das Eisenerz der nächsten Versorger, was
+     * er für Überleben und Aufgabe zurücklegt, und wo der Rohstoff nicht nachkommt, je einmal Hub und Eisenmine.
+     */
+    public function deliveryReserve(Planet $planet, ResourceType $resource, GovernorPlan $plan, DateTimeImmutable $now): int
+    {
+        $then = $this->whenBuilt($planet, $now);
+        $reserve = max($plan->reserved[$resource->value] ?? 0, $this->ironForSuppliers($planet, $then)[$resource->value] ?? 0);
+        if (!$this->isMinedHere($planet, $resource)) {
+            $reserve += $this->costs->getCost(BuildingType::HUB)->resources[$resource->value] ?? 0;
+            $reserve += $resource === ResourceType::IRON_ORE ? $this->costs->getCost(BuildingType::IRON_MINE)->resources[$resource->value] : 0;
+        }
+
+        $demand = $this->demandAtCap($planet, $resource, $then);
+        $supplies = SupplyForecastService::WARNING_TICKS * $demand;
+        // Deckt die Produktion den Verbrauch, genügt ein halbes Lager. Sonst bliebe bei kleinem Lager nie etwas für die Lieferung.
+        if ($demand > 0 && $this->renewables->getOutputPerTick($planet, $resource, $now) >= $demand) {
+            $supplies = min($supplies, intdiv($planet->getStorageLimitQuantity($resource, $now), 2));
+        }
+
+        return $reserve + $supplies;
     }
 
     /**
@@ -115,7 +162,7 @@ readonly class GovernorPlanner
                 continue;
             }
             $project = $this->suppliers($planet, $supply, $now, false)[0];
-            if ($this->findBlocker($planet, GovernorNeed::EXPORT, $project, [], $now) === null) {
+            if ($this->findBlocker($planet, new GovernorWish(GovernorNeed::EXPORT, [$project]), $project, [], $now) === null) {
                 return $project;
             }
         }
@@ -126,11 +173,12 @@ readonly class GovernorPlanner
     /**
      * Alles, was fehlt, das Wichtigste zuerst.
      *
-     * @param DateTimeImmutable $then wenn alles Angefangene steht: was der Spieler schon baut, bestellt er nicht noch einmal
+     * @param DateTimeImmutable       $then    wenn alles Angefangene steht: was der Spieler schon baut, bestellt er nicht noch einmal
+     * @param GovernorTaskSupply|null $forTask was seiner Aufgabe fehlt, NULL ohne eine
      *
      * @return iterable<GovernorWish>
      */
-    private function wishes(Planet $planet, DateTimeImmutable $now, DateTimeImmutable $then): iterable
+    private function wishes(Planet $planet, DateTimeImmutable $now, DateTimeImmutable $then, ?GovernorTaskSupply $forTask): iterable
     {
         if ($planet->getPopulation()->getTotal() === 0) {
             return;
@@ -151,9 +199,12 @@ readonly class GovernorPlanner
             yield new GovernorWish(GovernorNeed::SUPPLY, $this->suppliers($planet, ResourceType::from($supply), $now, true));
         }
 
+        foreach ($forTask->lacking ?? [] as $type) {
+            yield from $this->taskWishes($planet, $type, $now, $then);
+        }
+
         $population = $planet->getPopulation();
-        $cap = $planet->computePopulationCap($then);
-        if ($population->getTotal() * 20 >= $cap * 19 && $population->getFree() < self::HOUSING_WORKERS) {
+        if (self::isCrowded($planet, $then) && $population->getFree() < self::HOUSING_WORKERS) {
             yield $this->growth($planet, $now, $then);
         }
 
@@ -166,20 +217,93 @@ readonly class GovernorPlanner
         }
     }
 
+    /** T-349: Was in seinem Amt für die Aufgabe zu bauen ist, NULL ohne eine. */
+    private function supplyFor(Planet $planet, ?GovernorTask $task, DateTimeImmutable $now, DateTimeImmutable $then): ?GovernorTaskSupply
+    {
+        $target = $planet->getPlayer() === null ? null : $task?->targetOf($planet->getPlayer());
+        if ($target === null) {
+            return null;
+        }
+        $landing = $target->getCargoLanding($now);
+        $fuel = $this->tasks->fuel($planet, $task, $target, $now);
+        // Ist die Ware selbst Vorrat der Schiffe, verbrauchen die Flüge sie mit.
+        $supply = $this->taskSupply->check(
+            $planet,
+            $task->resource,
+            ($landing->accepts($task->resource) ? $landing->cargoFor($task->perDay) : $task->perDay) + ($task->resource->getCategory() === ResourceCategory::RENEWABLE ? $fuel->perDay : 0),
+            $then,
+        );
+
+        // Zuerst, was die Schiffe tanken: ohne Sauerstoff startet auch auf Welten mit Atemluft keins.
+        $forTank = [];
+        foreach ($this->renewables->entries() as $entry) {
+            if ($planet->getResourceAmount($entry['resource']) < max(self::TANK_STOCK, $fuel->perTrip)
+                && ($this->renewables->getOutputPerTick($planet, $entry['resource'], $then) - $this->demandAtCap($planet, $entry['resource'], $then)) * SupplyForecastService::WARNING_TICKS < max(self::TANK_PER_DAY, $fuel->perDay)) {
+                $forTank[$entry['building']->value] = $entry['building'];
+            }
+        }
+
+        return new GovernorTaskSupply([...array_values($forTank), ...array_filter($supply->lacking, static fn (BuildingType $type): bool => !isset($forTank[$type->value]))], $supply->blockers);
+    }
+
+    /**
+     * T-349: Eine Anlage für die Aufgabe, davor die Minen für ihr Baumaterial, sonst nähme die Route ihm den Rohstoff immer wieder weg.
+     * Steht hier Eisenerz an, kommt dessen Mine immer zuerst: er darf alles ausgeben und käme ohne sie nie wieder an welches.
+     *
+     * @return iterable<GovernorWish>
+     */
+    private function taskWishes(Planet $planet, BuildingType $type, DateTimeImmutable $now, DateTimeImmutable $then): iterable
+    {
+        $projects = $this->newOrUpgrade($planet, $type, $now, self::SPARE_SLOTS, false);
+        foreach ([...array_map(static fn (GovernorProject $mine): array => [$mine], $this->minesBefore($planet, $projects[0], $now)), $projects] as $next) {
+            if ($planet->getPowerBalance($then) < $this->powerOf($next[0])) {
+                yield $this->growth($planet, $now, $then, true);
+
+                continue;
+            }
+            if (self::isCrowded($planet, $then) && $planet->getPopulation()->getFree() < $this->costOf($next[0])->populationCost + self::SPARE_WORKERS) {
+                yield $this->growth($planet, $now, $then, true);
+            }
+            yield new GovernorWish(GovernorNeed::TASK, $next, true);
+        }
+    }
+
+    /** @return list<GovernorProject> */
+    private function minesBefore(Planet $planet, GovernorProject $project, DateTimeImmutable $now): array
+    {
+        $before = [];
+        foreach ($this->costOf($project)->iterateResources() as [$resource, $amount]) {
+            if ($this->mines->canProduce($project->type, $resource) || $this->isMinedHere($planet, $resource)
+                || ($resource !== ResourceType::IRON_ORE && $planet->getResourceAmount($resource) >= $amount)) {
+                continue;
+            }
+            foreach ($planet->getResourceDeposits() as $deposit) {
+                foreach ($deposit->getResourceType() === $resource && $deposit->getAmount() > 0 ? $this->mines->getBuildingsForResource($resource) : [] as $value) {
+                    $mine = new GovernorProject(BuildingType::from($value));
+                    if ($this->build->findSiteBlocker($planet, $mine->type, $now) === null) {
+                        array_push($before, ...$this->minesBefore($planet, $mine, $now), ...[$mine]);
+                    }
+                }
+            }
+        }
+
+        return $before;
+    }
+
     /**
      * Ein Hub bringt Strom und Wohnraum, aber auch 100 Einwohner mehr. Reichen die Versorger dafür nicht, kommen sie zuerst: sonst wüchse
      * die Kolonie in den Hunger. Auch ein Hub für mehr Strom zählt deshalb als Wohnraum, nur ein Mangel an Strom geht vor.
      */
-    private function growth(Planet $planet, DateTimeImmutable $now, DateTimeImmutable $then): GovernorWish
+    private function growth(Planet $planet, DateTimeImmutable $now, DateTimeImmutable $then, bool $forTask = false): GovernorWish
     {
         $people = $planet->computePopulationCap($then) + self::HUB_CAP;
         foreach ($this->consumption->getSupplies($planet->getType()) as $supply) {
             if ($this->renewables->getOutputPerTick($planet, $supply, $then) < $this->consumption->getDemandPerTick($supply, $planet->getType(), $people)) {
-                return new GovernorWish(GovernorNeed::HOUSING, $this->suppliers($planet, $supply, $now, false));
+                return new GovernorWish(GovernorNeed::HOUSING, $this->suppliers($planet, $supply, $now, false), $forTask);
             }
         }
 
-        return new GovernorWish(GovernorNeed::HOUSING, $this->hubs($planet, $now, false));
+        return new GovernorWish(GovernorNeed::HOUSING, $this->hubs($planet, $now, false), $forTask);
     }
 
     /** @return non-empty-list<GovernorProject> */
@@ -301,13 +425,14 @@ readonly class GovernorPlanner
     }
 
     /** @param array<string, int> $kept ResourceType-Wert => Bestand, der für Wichtigeres bleibt */
-    private function findBlocker(Planet $planet, GovernorNeed $need, GovernorProject $project, array $kept, DateTimeImmutable $now): ?GovernorBlocker
+    private function findBlocker(Planet $planet, GovernorWish $wish, GovernorProject $project, array $kept, DateTimeImmutable $now): ?GovernorBlocker
     {
+        $need = $wish->need;
         $cost = $this->costOf($project);
         $reserved = null;
         foreach ($cost->iterateResources() as [$resource, $amount]) {
             $stock = $planet->getResourceAmount($resource);
-            $required = $amount * self::shareOf($planet, $project);
+            $required = $amount * self::shareOf($planet, $project, $wish->forTask);
             if ($stock < $required) {
                 $room = $this->isMinedHere($planet, $resource)
                     ? $planet->getStorageLimitQuantity($resource, $now)
@@ -327,7 +452,7 @@ readonly class GovernorPlanner
             return $reserved;
         }
 
-        $spare = in_array($need, [GovernorNeed::STORAGE, GovernorNeed::MINING, GovernorNeed::EXPORT], true) ? self::SPARE_WORKERS : 0;
+        $spare = in_array($need, [GovernorNeed::TASK, GovernorNeed::STORAGE, GovernorNeed::MINING, GovernorNeed::EXPORT], true) ? self::SPARE_WORKERS : 0;
         $free = $planet->getPopulation()->getFree();
         // T-345: wie die Spielaktion, eine verhungerte Kolonie baut Strom und Versorger auch ohne freie Einwohner.
         $needsNoWorkers = $spare === 0 && $project->type->keepsAlive() && $planet->getPopulation()->isStarved();
@@ -377,10 +502,13 @@ readonly class GovernorPlanner
 
     /**
      * Der erste Hub darf den ganzen Bestand kosten: Ohne Strom überlebt keine Kolonie, und eine Gründung bringt genau seine Kosten mit.
-     * Jeder andere Bau, auch ein weiterer Hub, bleibt bei der Hälfte.
+     * T-349: Für seine Aufgabe gilt nur, was für Wichtigeres liegen bleibt. Jeder andere Bau, auch ein weiterer Hub, bleibt bei der Hälfte.
      */
-    private static function shareOf(Planet $planet, GovernorProject $project): int
+    private static function shareOf(Planet $planet, GovernorProject $project, bool $forTask): int
     {
+        if ($forTask) {
+            return 1;
+        }
         if ($project->type->getPowerProduction(1) === 0) {
             return self::COST_SHARE;
         }
@@ -391,6 +519,17 @@ readonly class GovernorPlanner
         }
 
         return 1;
+    }
+
+    /** Höchstens 5 % unter der Einwohnergrenze: ohne Hub kommen keine freien Leute mehr dazu. */
+    private static function isCrowded(Planet $planet, DateTimeImmutable $then): bool
+    {
+        return $planet->getPopulation()->getTotal() * 20 >= $planet->computePopulationCap($then) * 19;
+    }
+
+    private function demandAtCap(Planet $planet, ResourceType $resource, DateTimeImmutable $then): int
+    {
+        return $this->consumption->getDemandPerTick($resource, $planet->getType(), $planet->computePopulationCap($then));
     }
 
     private function costOf(GovernorProject $project): BuildingCost
