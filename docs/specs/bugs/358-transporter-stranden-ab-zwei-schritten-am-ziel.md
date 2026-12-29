@@ -90,7 +90,7 @@ Ziele in 1 bis 4 Schritten, eines ohne Sauerstoff, eines hungernd.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
@@ -98,3 +98,5 @@ Ziele in 1 bis 4 Schritten, eines ohne Sauerstoff, eines hungernd.
 - 2026-12-28 09:20 · Draft → Ready · mit User 2026-12-28
 - 2026-12-28 09:20 · Ready → Blocked
 - 2026-12-28 11:14 · Blocked → Ready · 353 done
+- 2026-12-29 12:38 · base a0c9937
+- 2026-12-29 12:38 · Ready → In Progress · delivery started
