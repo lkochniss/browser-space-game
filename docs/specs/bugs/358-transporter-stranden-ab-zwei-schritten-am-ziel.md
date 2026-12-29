@@ -61,12 +61,12 @@ None
 ## Acceptance Criteria
 
 
-- [ ] Eine Route lädt an der Quelle die Vorräte für Hin- und Rückflug; am Ziel wird nichts entnommen.
-- [ ] Reicht der Tank nicht, sinkt die Ladung um den Platz der Rückflugvorräte. Bleibt kein Platz für Fracht, meldet die Route `OUT_OF_RANGE`.
-- [ ] Ein Schiff, das 96 Ticks wegen fehlender Vorräte wartet, fliegt leer heim, mit halber Geschwindigkeit, ohne Verbrauch, auch ohne Spieler.
-- [ ] Alte Spielstände: festsitzende Schiffe kommen nach derselben Regel heim.
-- [ ] Langlauf mit Zielen in 1 bis 4 Schritten, auch hungernd und ohne Sauerstoff: Am Ende sitzt kein Schiff fest.
-- [ ] Referenz und Wiki beschreiben beide Regeln.
+- [x] Eine Route lädt an der Quelle die Vorräte für Hin- und Rückflug; am Ziel wird nichts entnommen.
+- [x] Reicht der Tank nicht, sinkt die Ladung um den Platz der Rückflugvorräte. Bleibt kein Platz für Fracht, meldet die Route `OUT_OF_RANGE`.
+- [x] Ein Schiff, das 96 Ticks wegen fehlender Vorräte wartet, fliegt leer heim, mit halber Geschwindigkeit, ohne Verbrauch, auch ohne Spieler.
+- [x] Alte Spielstände: festsitzende Schiffe kommen nach derselben Regel heim.
+- [x] Langlauf mit Zielen in 1 bis 4 Schritten, auch hungernd und ohne Sauerstoff: Am Ende sitzt kein Schiff fest.
+- [x] Referenz und Wiki beschreiben beide Regeln.
 
 ## Manual Verification
 
@@ -108,6 +108,11 @@ Ziele in 1 bis 4 Schritten, eines ohne Sauerstoff, eines hungernd.
 - 2026-12-29 · tester · pitfall · A long-running route with a non-consumed good fills the target storage and then waits legitimately; empty the target each tick or a 'still trips' assertion fails.
 - 2026-12-29 · tester · aha · tests/Trade/RoundTripWorld.php with tests/Governor/GovernedColonies.php gives distance-based route and governor worlds; move a colony with SolarSystem::addPlanet.
 - 2026-12-29 · tester · fit · right: stranded clock and stopover timing needed care
+- 2026-12-29 · qa · pitfall · InsufficientShipSuppliesException with port=null (route WAY_BACK) produces the 'only at your own planets' text even at own colonies.
+- 2026-12-29 · qa · gap · Ticket did not say whether a hand-flown fleet may stay at a dry colony after the emergency flight, or whether the player is warned before cargo is lost (now ticket 366).
+- 2026-12-29 · qa · pitfall · paratest --log-junit /dev/stdout crashes in the JUnit writer; write to a file or omit.
+- 2026-12-29 · po · pitfall · Doc-writer's new ships.md table stated the opposite of AC2; check each new doc sentence against the AC it describes. StrandedLongRunTest costs about 110 s of the suite.
+- 2026-12-29 · qa · fit · right: interacting flight, tank, hold and tick states
 
 ## Progress Log
 

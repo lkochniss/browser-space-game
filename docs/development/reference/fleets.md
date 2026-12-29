@@ -93,7 +93,7 @@ sie nicht mehr festsitzt. Festsitzen heißt:
 
 **Nicht festsitzend (Ausnahmen):**
 
-- Zu Hause: am Heimatplaneten oder an der Quelle der Route
+- Zu Hause: eine Flotte mit Route an der Quelle der Route, ohne Route am Heimatplaneten
 - Nie geflogen: Flotte auf eigenem Planeten, ohne Abflug (`departed_at` NULL)
 - Schon in Sicherheit: auf eigenem Planeten, nach einem Notheimflug
 - Keine Schiffe, oder ein Schiff birgt gerade

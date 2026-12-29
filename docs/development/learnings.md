@@ -550,3 +550,8 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-29 | 358 | opus | tester | pitfall | Trade | A long-running route with a non-consumed good fills the target storage and then waits legitimately; empty the target each tick or a 'still trips' assertion fails. |
 | 2026-12-29 | 358 | opus | tester | aha | Trade | tests/Trade/RoundTripWorld.php with tests/Governor/GovernedColonies.php gives distance-based route and governor worlds; move a colony with SolarSystem::addPlanet. |
 | 2026-12-29 | 358 | opus | tester | fit | Trade | right: stranded clock and stopover timing needed care |
+| 2026-12-29 | 358 | opus | qa | pitfall | Trade | InsufficientShipSuppliesException with port=null (route WAY_BACK) produces the 'only at your own planets' text even at own colonies. |
+| 2026-12-29 | 358 | opus | qa | gap | Trade | Ticket did not say whether a hand-flown fleet may stay at a dry colony after the emergency flight, or whether the player is warned before cargo is lost (now ticket 366). |
+| 2026-12-29 | 358 | opus | qa | pitfall | Trade | paratest --log-junit /dev/stdout crashes in the JUnit writer; write to a file or omit. |
+| 2026-12-29 | 358 | opus | po | pitfall | Trade | Doc-writer's new ships.md table stated the opposite of AC2; check each new doc sentence against the AC it describes. StrandedLongRunTest costs about 110 s of the suite. |
+| 2026-12-29 | 358 | opus | qa | fit | Trade | right: interacting flight, tank, hold and tick states |

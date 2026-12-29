@@ -1,12 +1,21 @@
 ---
 title: "Changelog"
-date: 2026-12-28
+date: 2026-12-29
 description: "Was in welcher Version dazugekommen ist"
 ---
 
 # Changelog
 
 Die neueste Version steht oben. Zu jeder gibt es eine Seite mit allen Änderungen.
+
+## Version 0.6.0: Routen, die heimfinden
+
+29.12.2026
+
+- [[Handel|Handelsrouten]] nehmen den Vorrat für den Rückflug selbst mit
+- Festsitzende Schiffe fliegen nach einem Tag von selbst heim, die Fracht geht dabei verloren
+
+[[Version 0.6.0|Alle Änderungen in Version 0.6.0]]
 
 ## Version 0.5.0: Gouverneure und lange Abwesenheit
 

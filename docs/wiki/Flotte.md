@@ -84,7 +84,7 @@ Fehlt einer Flotte Vorrat, und kommt sie auch mit ihrer Fracht nicht weiter, sit
 
 Ein solcher Flug lohnt sich nie gegenüber einem versorgten. Er rettet nur das Schiff.
 
-Nicht betroffen sind die Flotte an deinem Heimatplaneten, eine Flotte, die noch nie geflogen ist, und eine Flotte, die nach einem solchen Flug auf einem deiner Planeten liegt.
+Nicht betroffen sind eine Flotte zu Hause (mit Handelsroute an deren Quelle, sonst an deinem Heimatplaneten), eine Flotte, die noch nie geflogen ist, und eine Flotte, die nach einem solchen Flug auf einem deiner Planeten liegt.
 
 ## Routen zur Wahl
 

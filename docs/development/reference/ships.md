@@ -229,7 +229,7 @@ Wo ein Schiff tankt, hängt davon ab, was der Flug braucht. Das Tanken prüft un
 | Fremder oder freier Planet, Rand | nichts | Heimweg zählt mit, siehe unten |
 | Notheimflug | nichts, kein Verbrauch | halbes Tempo, siehe [Notheimflug](fleets.md#notheimflug-t-358) |
 
-- Der Rückflugvorrat einer Handelsroute (`RoundTripPlanner`) belegt Tank und Laderaum der Quelle. Was nicht in den Tank passt, ist Fracht, die Ware darf dafür nicht sinken.
+- Der Rückflugvorrat einer Handelsroute (`RoundTripPlanner`) belegt Tank und Laderaum der Quelle. Was nicht in den Tank passt, kommt als Fracht mit, und die Ware wird um diesen Platz kleiner.
 - Am Ziel einer Handelsroute nimmt das Schiff nichts dazu. Der Vorrat, den der Tank für den Rückflug nicht deckt, muss in der Fracht sein.
 - Fehlt der Vorrat, wird nicht geflogen (`InsufficientShipSuppliesException`). Reicht die Reichweite nicht einmal mit Tank und Fracht, kommt `FlightOutOfRangeException`.
 
