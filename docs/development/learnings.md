@@ -555,3 +555,9 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-29 | 358 | opus | qa | pitfall | Trade | paratest --log-junit /dev/stdout crashes in the JUnit writer; write to a file or omit. |
 | 2026-12-29 | 358 | opus | po | pitfall | Trade | Doc-writer's new ships.md table stated the opposite of AC2; check each new doc sentence against the AC it describes. StrandedLongRunTest costs about 110 s of the suite. |
 | 2026-12-29 | 358 | opus | qa | fit | Trade | right: interacting flight, tank, hold and tick states |
+| 2026-12-29 | 349 | opus | dev | pitfall | Crew | Fixed supply thresholds (TANK_STOCK 200) deadlock once a trip needs more; a colony producing exactly its use stays below the need forever. |
+| 2026-12-29 | 349 | opus | dev | pitfall | Crew | RoundTripPlanner::plan() costs about 23 ms with 13 planets; called every tick it took 65% of the runtime. Use FlightPlanner::flight() for estimates. |
+| 2026-12-29 | 349 | opus | dev | pitfall | Crew | Since 357 a good without a deposit has a 0% bulk share at the target; tests need setBulkShares(). |
+| 2026-12-29 | 349 | opus | dev | aha | Crew | paratest distributes whole classes, so split long matrices by class. |
+| 2026-12-29 | 349 | opus | dev | gap | Crew | Ticket did not say whether a daily rest below the start limit counts as reached. |
+| 2026-12-29 | 349 | opus | dev | fit | Crew | hard: 25 merge conflicts, deadlock only visible in multi-day matrix runs |

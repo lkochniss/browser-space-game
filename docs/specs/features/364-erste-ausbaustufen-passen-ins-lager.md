@@ -44,6 +44,10 @@ Faktor für `currentLevel` 0 bis 3: 1; 1,5; 2,25; 3,375. Danach je Stufe × 2 (a
 - Gebäude mit Barren oder Fertigwaren sind spätes Spiel: Die Regel gilt für den Neubau, mit HQ Stufe 4.
 - Vorkommen: Rohstoffe, für die der Planet kein Vorkommen und damit 0 % hat (außer Eisen), zählen nicht.
 
+### Nur Grundgebäude (2026-12-29, User)
+
+Die Regel gilt nur für Grundgebäude: HQ, Versorger, Minen und Hütte. Werft, Teleskop und spätere Bauten dürfen ein Depot oder andere Anteile verlangen. Das ersetzt die Geltung für alle Gebäude in "Geltung der Regel" und im zweiten AC ("jedes Gebäude" heißt jedes Grundgebäude). Der HQ-Lagerplatz wird neu berechnet. Verworfen: alle Gebäude (14.000 m³ je HQ-Stufe); Ausreißer billiger machen.
+
 ### Lagerplatz je HQ-Stufe (2026-12-28, PO)
 
 Der Dev wählt die kleinsten runden Werte (Vielfache von 250 m³) für Schüttgutlager und Lagerhaus, mit denen die Regel für alle Planetentypen gilt, und dokumentiert die Rechnung.
@@ -65,7 +69,7 @@ None
 
 
 - [ ] `getCost()` liefert für das HQ: Neubau 200 Eisen und 100 Kohle, Ausbau von 1: 300/150, von 2: 450/225, von 3: 675/338, von 4: 1350/675 (vor SoftCap).
-- [ ] Ein Test prüft die Regel aus den Entscheidungen für jedes Gebäude und jeden Planetentyp mit dessen möglichen Vorkommen: Jede Kostenposition ist höchstens so groß wie die Grenze des Rohstoffs.
+- [ ] Ein Test prüft die Regel aus den Entscheidungen für jedes Grundgebäude (HQ, Versorger, Minen, Hütte) und jeden Planetentyp mit dessen möglichen Vorkommen: Jede Kostenposition ist höchstens so groß wie die Grenze des Rohstoffs.
 - [ ] Die Heimat direkt nach dem Claim kann HQ 2, 3 und 4 nacheinander ausbauen, wenn die Rohstoffe gefördert sind, ohne Depot und ohne Umstellen (Test mit Ticks oder gesetzten Beständen an der Grenze).
 - [ ] Abbruch und Abriss geben nie mehr zurück, als bezahlt wurde; auch nicht bei Aufträgen, die vor der Änderung liefen.
 - [ ] Referenz und Wiki nennen Kostenfaktor, Lagerplatz je HQ-Stufe und die Regel mit Rechnung.
@@ -94,7 +98,7 @@ Je Planetentyp ein Planet mit den meisten möglichen Schüttgut-Vorkommen (klein
 
 ## Status
 
-`Pending`
+`Ready`
 
 ## Progress Log
 
@@ -104,3 +108,4 @@ Je Planetentyp ein Planet mit den meisten möglichen Schüttgut-Vorkommen (klein
 - 2026-12-28 10:26 · base af7e295
 - 2026-12-28 10:26 · Ready → In Progress · delivery started
 - 2026-12-29 12:38 · In Progress → Pending · Frage an User: Die Regel fuer alle Gebaeude ergibt 14000 m3 Schuettgut je HQ-Stufe (Werft Aluminium, Teleskop Silizium). Nur auf Grundgebaeude anwenden? Stand auf Branch wip/364, nicht gemerged.
+- 2026-12-29 14:41 · Pending → Ready · User: Regel nur fuer Grundgebaeude

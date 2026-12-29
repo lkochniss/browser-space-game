@@ -92,6 +92,12 @@ Zwei Kolonien, eine mit Vorkommen.
 - 2026-12-28 · dev · pitfall · Dringlichkeits-Abkuerzungen um Mindestladungen sind riskant, wenn die Ware Treibstoff ist; Fallback-Grund 'Schiff zu klein' muss pruefen, ob der Rat hilft.
 - 2026-12-28 · qa · pitfall · Startgrenze = voller Laderaum ist bei Bruchvolumen (Nahrung 1,2; Kohle 1,8; Barren 1,5) unerreichbar; Kolonien im Nachbarsystem testen (grosse Tanks).
 - 2026-12-28 · qa · fit · hard: drei Ablehnungen
+- 2026-12-29 · dev · pitfall · Fixed supply thresholds (TANK_STOCK 200) deadlock once a trip needs more; a colony producing exactly its use stays below the need forever.
+- 2026-12-29 · dev · pitfall · RoundTripPlanner::plan() costs about 23 ms with 13 planets; called every tick it took 65% of the runtime. Use FlightPlanner::flight() for estimates.
+- 2026-12-29 · dev · pitfall · Since 357 a good without a deposit has a 0% bulk share at the target; tests need setBulkShares().
+- 2026-12-29 · dev · aha · paratest distributes whole classes, so split long matrices by class.
+- 2026-12-29 · dev · gap · Ticket did not say whether a daily rest below the start limit counts as reached.
+- 2026-12-29 · dev · fit · hard: 25 merge conflicts, deadlock only visible in multi-day matrix runs
 
 ## Progress Log
 
@@ -119,3 +125,4 @@ Zwei Kolonien, eine mit Vorkommen.
 - 2026-12-29 13:34 · Blocked → Ready · 353 und 358 done
 - 2026-12-29 13:34 · base 9e67d61
 - 2026-12-29 13:34 · Ready → In Progress · delivery started
+- 2026-12-29 14:41 · dev done: wip/349 auf main, eigene Startgrenzen entfernt, Matrix Ware x Frachter x Schritte gruen; 2703 Tests
