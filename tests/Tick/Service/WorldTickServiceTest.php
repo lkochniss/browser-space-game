@@ -40,6 +40,7 @@ use App\Tick\Service\DueOrderService;
 use App\Tick\Service\TimeAdvanceService;
 use App\Tick\Service\WorldTickService;
 use App\Tick\Service\WorldTickStore;
+use App\Trade\Service\StrandedFleetService;
 use App\Trade\Service\TradeRouteProcessor;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -378,6 +379,7 @@ final class WorldTickServiceTest extends IntegrationTestCase
             $container->get(DueOrderService::class),
             $container->get(TradeRouteProcessor::class),
             $container->get(GovernorStewardService::class),
+            $container->get(StrandedFleetService::class),
         );
     }
 

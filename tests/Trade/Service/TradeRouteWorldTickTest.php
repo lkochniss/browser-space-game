@@ -47,6 +47,7 @@ use App\Trade\Command\PauseRouteCommand;
 use App\Trade\Command\ResumeRouteCommand;
 use App\Trade\Model\TradeRoute;
 use App\Trade\Repository\TradeRouteRepository;
+use App\Trade\Service\RoundTripPlanner;
 use App\Trade\Service\TradeRouteDepartures;
 use App\Trade\Service\TradeRouteLoadPlanner;
 use App\Trade\Service\TradeRouteProcessor;
@@ -440,9 +441,9 @@ final class TradeRouteWorldTickTest extends IntegrationTestCase
             {
             }
 
-            public function planFlight(FleetId $fleetId, PlanetId $targetId, DateTimeImmutable $now, bool $forWayBack = true): PreparedFlight
+            public function planFlight(FleetId $fleetId, PlanetId $targetId, DateTimeImmutable $now, bool $refuel = true): PreparedFlight
             {
-                return $this->real->planFlight($fleetId, $targetId, $now, $forWayBack);
+                return $this->real->planFlight($fleetId, $targetId, $now, $refuel);
             }
 
             public function assertReady(PreparedFlight $flight): void
@@ -462,9 +463,9 @@ final class TradeRouteWorldTickTest extends IntegrationTestCase
         };
         $container = self::getContainer();
         $processor = new TradeRouteProcessor(
-            $this->em, $container->get(TradeRouteRepository::class), $moveFleet, $container->get(ClockInterface::class), new StockLedger(), new NullLogger(),
+            $this->em, $container->get(TradeRouteRepository::class), $container->get(ClockInterface::class), new StockLedger(), new NullLogger(),
             $container->get(TradeRouteLoadPlanner::class), $container->get(FleetRouteService::class),
-            new TradeRouteDepartures($moveFleet, $container->get(PlayerResearchRepository::class)),
+            new TradeRouteDepartures($moveFleet, $container->get(PlayerResearchRepository::class), $container->get(RoundTripPlanner::class), $container->get(FleetRouteService::class)),
         );
 
         $processor->runTick();

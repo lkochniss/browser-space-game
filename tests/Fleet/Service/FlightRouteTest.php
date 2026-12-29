@@ -192,10 +192,10 @@ final class FlightRouteTest extends IntegrationTestCase
         self::assertSame(22, $ship->getTankTicks());
         self::assertStringContainsString('water', (string) $this->reason($fleet));
 
-        // Tage ohne Vorrat: Schiff, Tank und Flotte bleiben.
+        // Fast ein Tag ohne Vorrat (danach T-358): Schiff, Tank und Flotte bleiben.
         $fleetId = $fleet->getId();
         $shipId = $ship->getId();
-        self::getContainer()->get(TimeAdvanceService::class)->advance($this->player->getId(), 5 * 86_400);
+        self::getContainer()->get(TimeAdvanceService::class)->advance($this->player->getId(), 80_000);
         $this->em->clear();
         $fleet = $this->em->find(Fleet::class, $fleetId);
         $ship = $this->em->find(Ship::class, $shipId);
