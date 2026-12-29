@@ -561,3 +561,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-29 | 349 | opus | dev | aha | Crew | paratest distributes whole classes, so split long matrices by class. |
 | 2026-12-29 | 349 | opus | dev | gap | Crew | Ticket did not say whether a daily rest below the start limit counts as reached. |
 | 2026-12-29 | 349 | opus | dev | fit | Crew | hard: 25 merge conflicts, deadlock only visible in multi-day matrix runs |
+| 2026-12-29 | 349 | opus | doc | pitfall | Crew | A new migration needs a row in reference/persistence.md besides the file lists in trade.md/governor.md; 349's row was missing. |
+| 2026-12-29 | 349 | opus | doc | fit | Crew | right: proofread by grepping symbol names |

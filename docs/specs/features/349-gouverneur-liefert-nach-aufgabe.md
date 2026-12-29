@@ -98,6 +98,8 @@ Zwei Kolonien, eine mit Vorkommen.
 - 2026-12-29 · dev · aha · paratest distributes whole classes, so split long matrices by class.
 - 2026-12-29 · dev · gap · Ticket did not say whether a daily rest below the start limit counts as reached.
 - 2026-12-29 · dev · fit · hard: 25 merge conflicts, deadlock only visible in multi-day matrix runs
+- 2026-12-29 · doc · pitfall · A new migration needs a row in reference/persistence.md besides the file lists in trade.md/governor.md; 349's row was missing.
+- 2026-12-29 · doc · fit · right: proofread by grepping symbol names
 
 ## Progress Log
 
@@ -126,3 +128,4 @@ Zwei Kolonien, eine mit Vorkommen.
 - 2026-12-29 13:34 · base 9e67d61
 - 2026-12-29 13:34 · Ready → In Progress · delivery started
 - 2026-12-29 14:41 · dev done: wip/349 auf main, eigene Startgrenzen entfernt, Matrix Ware x Frachter x Schritte gruen; 2703 Tests
+- 2026-12-29 14:42 · docs done: governor, persistence, trade, wiki
