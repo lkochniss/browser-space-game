@@ -1,6 +1,6 @@
 ---
 title: "Spielläufe"
-date: 2026-12-28
+date: 2026-12-29
 description: "Index der simulierten Partien und Leistung je Version"
 ---
 
@@ -20,6 +20,7 @@ Nur Reihen mit gleichem Skript und gleichen Bedingungen sind vergleichbar. Wenig
 | [0.4.0, erster Lauf](playthroughs/2026-12-27-1-kolonie-huepfen.md) | 67 / 134 (8 / 8) | 69 / 137 (8 / 8) | 67 / 118 (8 / 8) |
 | [0.4.0, mit Versorgungsfaktoren](playthroughs/2026-12-27-2-planetentypen.md) | 68 / 118 (8 / 6) | 73 / 118 (7 / 7) | 68 / 143 (7 / 5) |
 | [0.5.0, Nacht](playthroughs/2026-12-28-1-wirtschaft.md) | 68 / 118 (8 / 6) | 73 / 118 (7 / 7) | 68 / 143 (7 / 5) |
+| [0.6.0](playthroughs/2026-12-29-1-kolonie-huepfen.md) | 75 / 127 (8 / 6) | 80 / 132 (7 / 7) | 75 / 144 (7 / 5) |
 
 ### Seltene Besuche (8 Galaxien, 31 Spieltage): Spiele mit Heimatkolonien, Hyperantrieb und S1
 
@@ -31,6 +32,12 @@ Nur Reihen mit gleichem Skript und gleichen Bedingungen sind vergleichbar. Wenig
 Die Skript-Läufe aus 0.2.0 und 0.3.0 nutzen verschiedene Wegwerfskripte; ihre Zahlen stehen unten nur als Anhalt.
 
 ## Alle Läufe
+
+### [Version 0.6.0](<../wiki/versionen/Version 0.6.0.md>)
+
+| Datum | Lauf | Kernzahl |
+|---|---|---|
+| 2026-12-29 | [Kolonie-Hüpfen nach 358 und 349](playthroughs/2026-12-29-1-kolonie-huepfen.md) | A: S3 in 75, S4 in 127 Ticks; langsamer als 0.5.0 |
 
 ### [Version 0.5.0](<../wiki/versionen/Version 0.5.0.md>)
 
