@@ -94,7 +94,7 @@ Je Planetentyp ein Planet mit den meisten möglichen Schüttgut-Vorkommen (klein
 
 ## Status
 
-`In Progress`
+`Pending`
 
 ## Progress Log
 
@@ -103,3 +103,4 @@ Je Planetentyp ein Planet mit den meisten möglichen Schüttgut-Vorkommen (klein
 - 2026-12-28 10:26 · Blocked → Ready · 357 done
 - 2026-12-28 10:26 · base af7e295
 - 2026-12-28 10:26 · Ready → In Progress · delivery started
+- 2026-12-29 12:38 · In Progress → Pending · Frage an User: Die Regel fuer alle Gebaeude ergibt 14000 m3 Schuettgut je HQ-Stufe (Werft Aluminium, Teleskop Silizium). Nur auf Grundgebaeude anwenden? Stand auf Branch wip/364, nicht gemerged.
