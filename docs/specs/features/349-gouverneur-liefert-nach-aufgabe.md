@@ -79,7 +79,7 @@ Zwei Kolonien, eine mit Vorkommen.
 
 ## Status
 
-`Blocked`
+`Ready`
 
 ## Learnings
 
@@ -116,3 +116,4 @@ Zwei Kolonien, eine mit Vorkommen.
 - 2026-12-28 09:18 · Ready → Blocked
 - 2026-12-28 09:20 · Blocked → Ready · Reihenfolge
 - 2026-12-28 09:20 · Ready → Blocked
+- 2026-12-29 13:34 · Blocked → Ready · 353 und 358 done

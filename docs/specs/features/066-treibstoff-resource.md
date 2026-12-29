@@ -60,7 +60,8 @@ Yes — Promethium-Deposits in Test-Planets, H2-Refinery + Promethium-Mine als B
 
 ## Status
 
-`Blocked`
+`Draft`
 
-by T-177.
+## Progress Log
 
+- 2026-12-29 13:34 · Blocked → Draft · blockers done, ready_check nicht sauber

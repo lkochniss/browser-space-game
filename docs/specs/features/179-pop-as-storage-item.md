@@ -134,7 +134,8 @@ T-004 + T-005 sind Done. Was passiert mit `Population.total/assigned/cap`?
 
 ## Status
 
-`Blocked`
+`Draft`
 
-by T-178.
+## Progress Log
 
+- 2026-12-29 13:34 · Blocked → Draft · blockers done, ready_check nicht sauber
