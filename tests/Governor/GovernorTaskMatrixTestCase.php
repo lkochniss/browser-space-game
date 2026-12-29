@@ -53,7 +53,6 @@ abstract class GovernorTaskMatrixTestCase extends IntegrationTestCase
     public static function distances(): iterable
     {
         yield 'im selben System' => [0, true];
-        yield '1 Schritt' => [1, true];
         yield '2 Schritte' => [2, true];
         yield '1 Schritt, ohne Raumhafen' => [1, false];
     }

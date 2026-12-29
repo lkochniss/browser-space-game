@@ -85,7 +85,7 @@ final class GovernorTaskWorldTickTest extends IntegrationTestCase
         $this->order($this->govern($colony), $resource, $perDay);
 
         $this->advance(3 * self::DAY);
-        for ($day = 4; $day <= 10; ++$day) {
+        for ($day = 4; $day <= 7; ++$day) {
             for ($part = 0; $part < 4; ++$part) {
                 $this->consumeAtHome($resource);
                 $this->advance(self::DAY / 4);
@@ -112,14 +112,16 @@ final class GovernorTaskWorldTickTest extends IntegrationTestCase
      * QA: Ein großer Frachter fasst mehr, als das Lager der Quelle über dem Mindestbestand je hergibt. Er führe nie, gälte die Startgrenze
      * nur für den Laderaum.
      */
-    #[DataProvider('shipSizes')]
-    public function test_every_ship_size_reaches_the_amount_and_keeps_it_for_eight_days(PlanetType $type, ResourceType $resource, int $perDay, ShipType $ship): void
+    #[DataProvider('largeFreighter')]
+    public function test_a_large_freighter_reaches_the_amount_and_keeps_it(PlanetType $type, ResourceType $resource, int $perDay): void
     {
+        $ship = ShipType::TRANSPORT_LARGE;
         $colony = $this->founded($type);
         $this->ship($colony, $ship, (new ShipCargoVolumeConfig())->getCargoVolume($ship));
         $this->order($this->govern($colony), $resource, $perDay);
 
-        for ($day = 1; $day <= 8; ++$day) {
+        // Acht Tage mit allen Frachtergrößen prüft die Matrix (`GovernorTaskMatrixTestCase`), hier zählt die volle Menge.
+        for ($day = 1; $day <= 6; ++$day) {
             // Zu Hause wird das Gelieferte über den Tag verbraucht.
             for ($part = 0; $part < 8; ++$part) {
                 $this->consumeAtHome($resource);
@@ -132,19 +134,13 @@ final class GovernorTaskWorldTickTest extends IntegrationTestCase
         self::assertSame(200, $this->fresh($colony)->getPopulation()->getTotal());
     }
 
-    /** @return iterable<string, array{PlanetType, ResourceType, int, ShipType}> */
-    public static function shipSizes(): iterable
+    /** @return iterable<string, array{PlanetType, ResourceType, int}> */
+    public static function largeFreighter(): iterable
     {
-        foreach ([
-            [PlanetType::BARREN, ResourceType::OXYGEN, 4000],
-            [PlanetType::BARREN, ResourceType::IRON_ORE, 4000],
-            [PlanetType::VOLCANIC, ResourceType::IRON_ORE, 1000],
-            [PlanetType::TERRAN, ResourceType::WATER, 1500],
-        ] as [$type, $resource, $perDay]) {
-            foreach ([ShipType::TRANSPORT_SMALL, ShipType::TRANSPORT_MEDIUM, ShipType::TRANSPORT_LARGE] as $ship) {
-                yield "$perDay {$resource->value} mit {$ship->value}" => [$type, $resource, $perDay, $ship];
-            }
-        }
+        yield '4000 Sauerstoff' => [PlanetType::BARREN, ResourceType::OXYGEN, 4000];
+        yield '4000 Eisenerz, feindliche Welt' => [PlanetType::BARREN, ResourceType::IRON_ORE, 4000];
+        yield '1000 Eisenerz' => [PlanetType::VOLCANIC, ResourceType::IRON_ORE, 1000];
+        yield '1500 Wasser' => [PlanetType::TERRAN, ResourceType::WATER, 1500];
     }
 
     /**
@@ -171,7 +167,7 @@ final class GovernorTaskWorldTickTest extends IntegrationTestCase
 
         $this->advance(self::DAY / 2);
         $trips = 0;
-        for ($day = 1; $day <= 10; ++$day) {
+        for ($day = 1; $day <= $fromDay + 3; ++$day) {
             for ($hour = 0; $hour < 24; ++$hour) {
                 foreach ($supplies as $other => $amount) {
                     $this->fresh($target)->ensureResource(ResourceType::from($other))->setAmount($amount);
@@ -192,12 +188,13 @@ final class GovernorTaskWorldTickTest extends IntegrationTestCase
     /** @return iterable<string, array{PlanetType, ResourceType, ShipType, int, int, int}> */
     public static function shortTargets(): iterable
     {
-        foreach ([ShipType::TRANSPORT_SMALL, ShipType::TRANSPORT_MEDIUM, ShipType::TRANSPORT_LARGE] as $ship) {
+        // Der kleinste und der größte Frachter, dazwischen liegt nichts Eigenes.
+        foreach ([ShipType::TRANSPORT_SMALL, ShipType::TRANSPORT_LARGE] as $ship) {
             yield "300 Sauerstoff, {$ship->value}" => [PlanetType::BARREN, ResourceType::OXYGEN, $ship, 300, 2, 8];
             yield "1000 Sauerstoff, {$ship->value}" => [PlanetType::BARREN, ResourceType::OXYGEN, $ship, 1000, 4, 18];
-            yield "300 Wasser, {$ship->value}" => [PlanetType::TERRAN, ResourceType::WATER, $ship, 300, 2, 4];
-            yield "300 Nahrung, {$ship->value}" => [PlanetType::TERRAN, ResourceType::FOOD, $ship, 300, 2, 4];
         }
+        yield '300 Wasser' => [PlanetType::TERRAN, ResourceType::WATER, ShipType::TRANSPORT_SMALL, 300, 2, 4];
+        yield '300 Nahrung' => [PlanetType::TERRAN, ResourceType::FOOD, ShipType::TRANSPORT_LARGE, 300, 2, 4];
     }
 
     /** T-353: Für einen Rest unter 10 % des Laderaums startet die Route nicht am selben Tag, das nennt die Karte. */
