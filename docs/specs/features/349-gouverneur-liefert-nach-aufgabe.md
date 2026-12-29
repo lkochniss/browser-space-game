@@ -49,14 +49,14 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Eine Aufgabe (Rohstoff, Zielplanet, Menge je Tag) lässt sich im Web anlegen, ändern und löschen (Test).
-- [ ] Liegt die Förderung unter dem Ziel und gibt es Vorkommen oder Rezept, baut oder erweitert er die passende Anlage (Test).
-- [ ] Er legt die Route zum Zielplaneten an und liefert höchstens die Tagesmenge (Test).
-- [ ] Die Seite zeigt erreichte Menge je Tag und den Grund, wenn das Ziel verfehlt wird: kein Vorkommen, kein Schiff, kein Raumhafen, Rohstoffmangel (Test je Grund).
-- [ ] Ein Spiellauf erfüllt eine Aufgabe ohne Spieleraktion.
-- [ ] Eine Spielerpause der Route bleibt bestehen (Test).
-- [ ] Ware mal Frachtergröße mal Entfernung: Keine Aufgabe liefert über 8 Spieltage 0, obwohl Ware ladbar ist (Test).
-- [ ] Volle Suite grün; Referenz und Spielerwiki beschreiben den Stand.
+- [x] Eine Aufgabe (Rohstoff, Zielplanet, Menge je Tag) lässt sich im Web anlegen, ändern und löschen (Test).
+- [x] Liegt die Förderung unter dem Ziel und gibt es Vorkommen oder Rezept, baut oder erweitert er die passende Anlage (Test).
+- [x] Er legt die Route zum Zielplaneten an und liefert höchstens die Tagesmenge (Test).
+- [x] Die Seite zeigt erreichte Menge je Tag und den Grund, wenn das Ziel verfehlt wird: kein Vorkommen, kein Schiff, kein Raumhafen, Rohstoffmangel (Test je Grund).
+- [x] Ein Spiellauf erfüllt eine Aufgabe ohne Spieleraktion.
+- [x] Eine Spielerpause der Route bleibt bestehen (Test).
+- [x] Ware mal Frachtergröße mal Entfernung: Keine Aufgabe liefert über 8 Spieltage 0, obwohl Ware ladbar ist (Test).
+- [x] Volle Suite grün; Referenz und Spielerwiki beschreiben den Stand.
 
 ## Manual Verification
 
@@ -79,7 +79,7 @@ Zwei Kolonien, eine mit Vorkommen.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -105,6 +105,10 @@ Zwei Kolonien, eine mit Vorkommen.
 - 2026-12-29 · tester · aha · TradeRouteLoadPlanner::plan() is testable without a database (in-memory planets, TradeRoute::createDaily); --log-junit=var/x.xml gives per-class timings.
 - 2026-12-29 · tester · fit · hard: defect only shows across multi-step state
 - 2026-12-29 · dev · pitfall · Capping what is loaded is not enough when cargo can stay on board; the daily limit must also apply at unload (TradeRoute deliverable).
+- 2026-12-29 · qa · aha · Balance probes over many combinations can run in a scratch copy (docker compose run -v copy:/probe -w /probe) without touching the repo.
+- 2026-12-29 · qa · pitfall · In GovernorTaskMatrixTestCase the amount is passed as '$good, self::PER_DAY'; a probe must replace that exact call or silently runs at 1000.
+- 2026-12-29 · po · gap · Ticket set no runtime budget for the matrix AC; the suite grew from 5 to about 9 minutes.
+- 2026-12-29 · qa · fit · hard: multi-day state
 
 ## Progress Log
 
@@ -136,3 +140,5 @@ Zwei Kolonien, eine mit Vorkommen.
 - 2026-12-29 14:42 · docs done: governor, persistence, trade, wiki
 - 2026-12-29 15:13 · tests: AC1-7 gemappt, 2708 Tests, 1 Produktfehler (Fracht an Bord uebersteigt Tagesmenge), Suite 8:41
 - 2026-12-29 15:24 · In Progress → In QA · rest-on-board fix, 2708 Tests gruen
+- 2026-12-29 15:35 · In QA → In Acceptance · QA pass: 2708 tests, 43 JS
+- 2026-12-29 15:35 · In Acceptance → Done · PO accepted

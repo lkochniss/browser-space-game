@@ -12,6 +12,7 @@ Die neueste Version steht oben. Zu jeder gibt es eine Seite mit allen Änderunge
 
 29.12.2026
 
+- [[Gouverneur|Gouverneure]] übernehmen Lieferaufgaben mit fester Tagesmenge
 - [[Handel|Handelsrouten]] nehmen den Vorrat für den Rückflug selbst mit
 - Festsitzende Schiffe fliegen nach einem Tag von selbst heim, die Fracht geht dabei verloren
 

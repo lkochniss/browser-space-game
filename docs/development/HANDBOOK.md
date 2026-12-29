@@ -139,7 +139,7 @@ run() { docker compose run --rm --no-deps -u "$(id -u):$(id -g)" "$@"; }
 
 | Zweck | Befehl |
 |-------|--------|
-| Alle Tests (parallel, 4 Prozesse, ca. 3 min) | `run -e APP_ENV=test php vendor/bin/paratest --processes=4` |
+| Alle Tests (parallel, 4 Prozesse, ca. 9 min) | `run -e APP_ENV=test php vendor/bin/paratest --processes=4` |
 | Alle Tests seriell (Reihenfolge-Fehler eingrenzen) | `run -e APP_ENV=test php vendor/bin/phpunit` |
 | JS-Tests (reine Module in `assets/`, auf dem Host, nicht im Container) | `node --test tests/js/*.test.mjs` |
 | Ein Test | `run -e APP_ENV=test php vendor/bin/phpunit --filter <Name>` |
@@ -161,7 +161,7 @@ run() { docker compose run --rm --no-deps -u "$(id -u):$(id -g)" "$@"; }
   (Ereignisse, Bestände, Ablehnungen) landet in `var/playthrough/`, Auswertungen stehen in [playthroughs.md](playthroughs.md).
 - `--env=demo` ist nötig, sonst ruft sich die Demo endlos selbst auf.
 - Lint- oder Static-Analysis-Werkzeuge sind nicht eingerichtet, eine CI auch nicht. Maßgeblich ist die
-  volle Testsuite (rund 2570 Tests, mit paratest ca. 3 bis 5 min). Die Zahl der Assertions schwankt, weil Tests
+  volle Testsuite (rund 2700 Tests, mit paratest ca. 7 bis 10 min). Die Zahl der Assertions schwankt, weil Tests
   zufällige Galaxien erzeugen.
 - Versionen: `composer.json` / `composer.lock`, Testkonfiguration `phpunit.dist.xml`. Tests nutzen
   SQLite im Speicher (`.env.test`).
