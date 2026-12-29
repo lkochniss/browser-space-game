@@ -76,6 +76,8 @@ readonly class DemoSession
             'route_rim_id' => 'CHAR(36)',
             'route_stops' => 'CLOB',
             'route_changed' => 'BOOLEAN',
+            'return_supplies' => 'INTEGER',
+            'stranded_since' => 'DATETIME',
         ],
         'planets' => ['orbit' => 'INTEGER', self::OXYGEN_MARKER => 'INTEGER'],
         'solar_systems' => ['position_x' => 'INTEGER', 'position_y' => 'INTEGER'],
@@ -702,7 +704,7 @@ readonly class DemoSession
 
     /**
      * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
-     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209) und Forschungs-Warteschlange (T-303) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312, T-240, T-290, T-341 (Handelsrouten), T-333 (Flotten, Planeten) und T-338 (Planeten).
+     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209) und Forschungs-Warteschlange (T-303) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312, T-240, T-290, T-341 (Handelsrouten), T-333 (Flotten, Planeten), T-358 (Flotten) und T-338 (Planeten).
      *
      * @throws OutdatedSaveException
      */

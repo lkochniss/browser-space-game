@@ -55,10 +55,14 @@ final readonly class FlightRoute
         return new self($this->legs, $this->reserve, $this->wayBack, $this->laterCargo, $this->cargoUse, $this->cargoHome, $this->refuels, array_values($names));
     }
 
-    /** T-341: Ohne Vorrat für den Rückweg: an der Quelle einer Handelsroute wird ohnehin wieder getankt. */
-    public function withoutWayBack(): self
+    /**
+     * T-358: Mit Vorrat für den Rückflug vom Ziel.
+     *
+     * @param int $laterCargo Fracht je Rohstoff, die damit nach der ersten Etappe noch nötig ist
+     */
+    public function withReturnSupplies(int $supplies, int $laterCargo): self
     {
-        return new self($this->legs, $this->reserve, 0, $this->laterCargo, $this->cargoUse, $this->cargoHome, $this->refuels, $this->names);
+        return new self($this->legs, $supplies, $this->wayBack, $laterCargo, $this->cargoUse, $this->cargoHome, $this->refuels, $this->names);
     }
 
     /** T-332: Was der knappste Stopp nach dem Tanken behält. Ohne Stopp wird nirgends etwas knapp. */

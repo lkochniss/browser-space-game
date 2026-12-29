@@ -7,7 +7,6 @@ namespace App\Trade\Service;
 use App\Common\Interface\ClockInterface;
 use App\Fleet\Model\Fleet;
 use App\Fleet\Service\FleetRouteService;
-use App\Fleet\Service\MoveFleetCommandService;
 use App\Planet\Model\Planet;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
@@ -15,6 +14,7 @@ use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Model\Ship;
 use App\Trade\Model\TradeRoute;
 use App\Trade\Repository\TradeRouteRepository;
+use App\Trade\ValueObject\RouteDeparture;
 use App\Trade\ValueObject\RouteGood;
 use App\Trade\ValueObject\RouteLoad;
 use App\Trade\ValueObject\TradeRouteLeg;
@@ -46,6 +46,9 @@ use Psr\Log\LoggerInterface;
  * T-287: Decken Tank und Bestand den Flug nicht, wartet die Route, ohne zu laden. Ein zu weiter
  * Flug pausiert sie.
  *
+ * T-358: Den Vorrat für den Rückflug nimmt die Route an der Quelle mit, was nicht in den Tank passt, im Laderaum (`RoundTripPlanner`).
+ * Am Ziel tankt sie nichts und lässt diesen Vorrat an Bord. Reicht er nicht, wartet sie, bis der `StrandedFleetService` das Schiff heimholt.
+ *
  * T-331: Ohne Raumhafen landen nur Grundstoffe, mit Verlust. Fracht, die das Ziel nicht annimmt, wird nicht geladen:
  * die Route wartet am Start, eine solche Rückfracht bleibt liegen. Fehlt der Raumhafen erst bei der Ankunft,
  * wartet das Schiff dort damit, bis es wieder einen gibt oder der Spieler eingreift.
@@ -60,7 +63,6 @@ readonly class TradeRouteProcessor
     public function __construct(
         private EntityManagerInterface $em,
         private TradeRouteRepository $repo,
-        private MoveFleetCommandService $moveFleet,
         private ClockInterface $clock,
         private StockLedger $stock,
         private LoggerInterface $logger,
@@ -116,14 +118,14 @@ readonly class TradeRouteProcessor
     }
 
     /** T-312: Warum eine fortgesetzte Route ihre Flotte noch nicht losschicken kann. NULL: nichts fehlt. */
-    public function waitingCause(TradeRoute $route): ?InsufficientShipSuppliesException
+    public function waitingCause(TradeRoute $route, ?\DateTimeImmutable $now = null): ?InsufficientShipSuppliesException
     {
         $fleet = $route->getBoundShip()->getFleet();
         if (!$route->isResendingFleet() || $fleet === null || $route->isFleetOnCourse($fleet) || !$this->hasNoFlight($fleet)) {
             return null;
         }
         try {
-            $this->moveFleet->preview($fleet->getId(), $route->getLegDestination()->getId());
+            $this->departures->check($route, $fleet, $route->getLegDestination(), $now ?? $this->clock->now(), self::resendDeparture($route, $fleet));
         } catch (InsufficientShipSuppliesException $e) {
             return $e;
         } catch (\DomainException) {
@@ -139,8 +141,10 @@ readonly class TradeRouteProcessor
      *
      * Bedingungen, an denen `advance()` stehen bleibt, stehen nur einmal da: `refusalToLeave()`, `restAtTarget()`, `refused()` und
      * `TradeRouteDepartures`. Eine neue gehört dorthin, sonst steht die Route ohne Grund still.
+     *
+     * @param \DateTimeImmutable|null $now Stichzeit, ohne Angabe die Spielzeit
      */
-    public function waiting(TradeRoute $route): ?TradeRouteWait
+    public function waiting(TradeRoute $route, ?\DateTimeImmutable $now = null): ?TradeRouteWait
     {
         $ship = $route->getBoundShip();
         $fleet = $ship->getFleet();
@@ -152,7 +156,7 @@ readonly class TradeRouteProcessor
             return new TradeRouteWait(TradeRouteWaitReason::SUPPLIES, $stopover);
         }
         if ($route->isResendingFleet() && !$route->isFleetOnCourse($fleet)) {
-            $cause = $this->waitingCause($route);
+            $cause = $this->waitingCause($route, $now);
 
             return match (true) {
                 $cause !== null => new TradeRouteWait(TradeRouteWaitReason::SUPPLIES, $cause),
@@ -161,7 +165,7 @@ readonly class TradeRouteProcessor
             };
         }
 
-        $now = $this->clock->now();
+        $now ??= $this->clock->now();
         $this->departures->startTick();
 
         return match ($route->getCurrentLeg()) {
@@ -183,13 +187,14 @@ readonly class TradeRouteProcessor
                 : new TradeRouteWait(TradeRouteWaitReason::FLEET_UNDERWAY);
         }
         $target = $route->getTargetPlanet();
-        $load = $this->planner->plan($route, true, $now, $this->departures->lastTankDemands($fleet, $target));
+        $departure = self::outboundDeparture($route);
+        $load = $this->planner->plan($route, true, $now, $this->departures->lastSupplies($fleet, $target, $departure));
         $refusal = $this->refusalToLeave($route, $load, $now);
         if ($refusal !== null) {
             return $refusal;
         }
         try {
-            $flight = $this->departures->check($fleet, $target, $now);
+            $flight = $this->departures->check($route, $fleet, $target, $now, $departure);
         } catch (InsufficientShipSuppliesException $e) {
             return new TradeRouteWait(TradeRouteWaitReason::SUPPLIES, $e);
         } catch (\DomainException) {
@@ -197,18 +202,22 @@ readonly class TradeRouteProcessor
             return null;
         }
 
-        return $this->refusalToLeave($route, $this->planner->plan($route, true, $now, $this->departures->tankDemands($flight)), $now);
+        return $this->refusalToLeave($route, $this->planner->plan($route, true, $now, $this->departures->suppliesFor($flight)), $now);
     }
 
     /** T-341: Warum sich die Fahrt mit dieser Hinfracht nicht lohnt. NULL: sie lohnt sich. */
     private function refusalToLeave(TradeRoute $route, RouteLoad $load, \DateTimeImmutable $now): ?TradeRouteWait
     {
+        if (!$load->suppliesFit) {
+            return new TradeRouteWait(TradeRouteWaitReason::HOLD_FULL, load: $load);
+        }
         if ($this->planner->isWorthTheTrip($route, $load, $now)) {
             return null;
         }
 
         return new TradeRouteWait(match (true) {
-            $load->hold < $load->minimum => TradeRouteWaitReason::HOLD_FULL,
+            // T-358: Nicht, wenn nur der Vorrat für den Rückflug den Platz nimmt.
+            $load->hold < $load->minimum && $load->foreign > 1e-6 => TradeRouteWaitReason::HOLD_FULL,
             $load->amounts === [] && $load->blockers !== [] => TradeRouteWaitReason::NOTHING_TO_LOAD,
             default => TradeRouteWaitReason::TOO_LITTLE,
         }, load: $load);
@@ -222,11 +231,11 @@ readonly class TradeRouteProcessor
         }
         $rest = $this->restAtTarget($route, $now);
         if ($rest !== []) {
-            return self::cannotUnload(TradeRouteWaitReason::UNLOAD_NEEDS_SPACEPORT, $this->refused($target, $route->getBoundShip(), $route->getOutboundGoods(), $now))
+            return self::cannotUnload(TradeRouteWaitReason::UNLOAD_NEEDS_SPACEPORT, $this->refused($target, $route->getBoundShip(), $route->getOutboundGoods(), $now, self::returnSupplies($route->getBoundShip())))
                 ?? self::cannotUnload(TradeRouteWaitReason::UNLOAD_STORAGE_FULL, $rest);
         }
         try {
-            $this->departures->check($fleet, $route->getSourcePlanet(), $now, forWayBack: false);
+            $this->departures->check($route, $fleet, $route->getSourcePlanet(), $now, RouteDeparture::WAY_BACK);
         } catch (InsufficientShipSuppliesException $e) {
             return new TradeRouteWait(TradeRouteWaitReason::SUPPLIES, $e);
         } catch (\DomainException) {
@@ -246,16 +255,17 @@ readonly class TradeRouteProcessor
     {
         $ship = $route->getBoundShip();
         $target = $route->getTargetPlanet();
+        $supplies = self::returnSupplies($ship);
         $rest = array_values(array_filter(
-            $this->aboard($ship, $route->getOutboundGoods()),
-            static function (ResourceType $type) use ($ship, $target, $now): bool {
-                $aboard = $ship->getCargo()->getResource($type);
+            $this->aboard($ship, $route->getOutboundGoods(), $supplies),
+            static function (ResourceType $type) use ($ship, $target, $now, $supplies): bool {
+                $aboard = $ship->getCargo()->getResource($type) - ($supplies[$type->value] ?? 0);
 
                 return $target->getRouteUnloadQuantity($type, $aboard, $now) < $aboard;
             },
         ));
 
-        return $rest !== [] && ($route->isSingleTrip() || !$this->planner->isTargetShort($route, $now)) ? $rest : [];
+        return $rest !== [] && ($route->isSingleTrip() || !$this->planner->isTargetShort($route, $now, $supplies)) ? $rest : [];
     }
 
     /** @param list<ResourceType> $resources */
@@ -277,7 +287,7 @@ readonly class TradeRouteProcessor
             return false;
         }
         $destination = $route->getLegDestination();
-        $flight = $this->hasNoFlight($fleet) ? $this->departures->prepare($fleet, $destination, $now) : null;
+        $flight = $this->hasNoFlight($fleet) ? $this->departures->prepare($route, $fleet, $destination, $now, self::resendDeparture($route, $fleet)) : null;
         if ($flight !== null) {
             $this->departures->launch($flight);
             $route->setLeg($destination === $route->getSourcePlanet() ? TradeRouteLeg::GOING_TO_SOURCE : TradeRouteLeg::GOING_TO_TARGET);
@@ -285,6 +295,46 @@ readonly class TradeRouteProcessor
         }
 
         return true;
+    }
+
+    /** T-358: Eine Einzelfahrt bleibt am Ziel. */
+    private static function outboundDeparture(TradeRoute $route): RouteDeparture
+    {
+        return $route->isSingleTrip() ? RouteDeparture::ONE_WAY : RouteDeparture::ROUND_TRIP;
+    }
+
+    /** T-358: Auch nachgeschickt nimmt die Route dem Ziel nichts. */
+    private static function resendDeparture(TradeRoute $route, Fleet $fleet): RouteDeparture
+    {
+        return $fleet->getOriginPlanet() === $route->getTargetPlanet() ? RouteDeparture::WAY_BACK : RouteDeparture::ONE_WAY;
+    }
+
+    /**
+     * T-358: Was am Ziel im Laderaum bleiben muss, weil der Tank den Rückflug nicht deckt.
+     *
+     * @return array<string, int> ResourceType-Wert => Menge
+     */
+    private static function returnSupplies(Ship $ship): array
+    {
+        $needed = $ship->getFleet()?->getReturnSupplies() ?? 0;
+        $supplies = [];
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $supplies[$type->value] = min($ship->getCargo()->getResource($type), max(0, $needed - $ship->getSupply($type)));
+        }
+
+        return array_filter($supplies);
+    }
+
+    /** T-358: Vorrat, der vom Rückflug übrig ist, kommt zurück ins Lager. Ohne Raumhafen ginge ein Teil verloren, dann bleibt er für die nächste Fahrt. */
+    private function unloadLeftSupplies(TradeRoute $route, Ship $ship, \DateTimeImmutable $now): void
+    {
+        $source = $route->getSourcePlanet();
+        if ($route->isSingleTrip() || !$source->getCargoLanding($now)->hasSpaceport) {
+            return;
+        }
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $this->unloadInto($source, $ship, $type, $ship->getCargo()->getResource($type), $now);
+        }
     }
 
     private function advance(TradeRoute $route, \DateTimeImmutable $now): void
@@ -314,21 +364,24 @@ readonly class TradeRouteProcessor
                 }
                 $this->unloadLeftReturnCargo($route, $ship, $now);
                 // Erst die billige Prüfung: geplant wird nur ein Flug, der sich lohnen kann.
-                $tank = $this->departures->lastTankDemands($fleet, $route->getTargetPlanet());
-                $load = $this->planner->plan($route, true, $now, $tank);
+                $departure = self::outboundDeparture($route);
+                $supplies = $this->departures->lastSupplies($fleet, $route->getTargetPlanet(), $departure);
+                $load = $this->planner->plan($route, true, $now, $supplies);
                 if ($this->aboard($ship, $route->getOutboundGoods()) !== []) {
                     $this->unloadSurplus($route, $load, $now);
                     // Was jetzt noch an Bord ist, bleibt: nur der übrige Laderaum zählt.
-                    $load = $this->planner->plan($route, true, $now, $tank, canUnload: false);
+                    $load = $this->planner->plan($route, true, $now, $supplies, canUnload: false);
                 }
                 if ($this->refusalToLeave($route, $load, $now) !== null) {
                     return;
                 }
-                $flight = $this->departures->prepare($fleet, $route->getTargetPlanet(), $now);
+                $flight = $this->departures->prepare($route, $fleet, $route->getTargetPlanet(), $now, $departure);
                 if ($flight === null) {
                     return;
                 }
-                $load = $this->planner->plan($route, true, $now, $this->departures->tankDemands($flight), canUnload: false);
+                // T-358: Erst jetzt steht fest, wie viel Laderaum der Rückflug braucht.
+                $this->unloadSurplus($route, $this->planner->plan($route, true, $now, $this->departures->suppliesFor($flight)), $now);
+                $load = $this->planner->plan($route, true, $now, $this->departures->suppliesFor($flight), canUnload: false);
                 if ($this->refusalToLeave($route, $load, $now) !== null) {
                     return;
                 }
@@ -356,7 +409,7 @@ readonly class TradeRouteProcessor
 
                     return;
                 }
-                $this->unloadGoods($route->getTargetPlanet(), $ship, $route->getOutboundGoods(), $now);
+                $this->unloadGoods($route->getTargetPlanet(), $ship, $route->getOutboundGoods(), $now, self::returnSupplies($ship));
                 // T-240: Kein Platz oder kein Raumhafen → die Route wartet mit dem Rest an Bord, die Fahrt ist noch nicht vollendet.
                 // T-341: Außer am Ziel wird ein anderer Versorger knapp: dann fährt sie mit dem Rest zurück und holt ihn.
                 if ($this->restAtTarget($route, $now) !== []) {
@@ -370,8 +423,8 @@ readonly class TradeRouteProcessor
                     return;
                 }
 
-                // Getankt wird hier nur für den Heimweg: sonst nähme die Route der Kolonie, was sie ihr bringt.
-                $flight = $this->departures->prepare($fleet, $route->getSourcePlanet(), $now, forWayBack: false);
+                // T-358: Getankt wird hier nichts, der Vorrat für den Rückflug ist an Bord.
+                $flight = $this->departures->prepare($route, $fleet, $route->getSourcePlanet(), $now, RouteDeparture::WAY_BACK);
                 if ($flight === null) {
                     return;
                 }
@@ -379,7 +432,7 @@ readonly class TradeRouteProcessor
                 $this->load(
                     $route->getTargetPlanet(),
                     $ship,
-                    $this->planner->plan($route, false, $now, $this->departures->tankDemands($flight)),
+                    $this->planner->plan($route, false, $now, $this->departures->suppliesFor($flight)),
                 );
                 $this->departures->launch($flight);
                 $route->startReturn();
@@ -392,6 +445,7 @@ readonly class TradeRouteProcessor
                     if ($this->refused($route->getSourcePlanet(), $ship, $route->getReturnGoods(), $now) !== []) {
                         return;
                     }
+                    $this->unloadLeftSupplies($route, $ship, $now);
                     $route->recordCompletedLeg($now);
                     $route->setLeg(TradeRouteLeg::AT_SOURCE);
                 } elseif ($this->hasNoFlight($fleet)) {
@@ -424,12 +478,20 @@ readonly class TradeRouteProcessor
     /** T-290: Füllt bis zur geplanten Menge auf. Was schon an Bord ist, zählt mit: ein liegen gebliebener Rest wächst nicht von Fahrt zu Fahrt. */
     private function load(Planet $planet, Ship $ship, RouteLoad $load): void
     {
+        // T-358: Der Vorrat für die Flüge zuerst, dann die Ware dazu.
+        foreach ($load->supplies as $value => $amount) {
+            $this->loadUpTo($planet, $ship, ResourceType::from($value), $amount);
+        }
         foreach ($load->amounts as $value => $amount) {
-            $type = ResourceType::from($value);
-            $missing = $ship->maxAddableResource($type, $amount - $ship->getCargo()->getResource($type));
-            if ($missing > 0) {
-                $this->stock->loadFromPlanet($planet, $ship, $type, $missing);
-            }
+            $this->loadUpTo($planet, $ship, ResourceType::from($value), $amount + ($load->supplies[$value] ?? 0));
+        }
+    }
+
+    private function loadUpTo(Planet $planet, Ship $ship, ResourceType $type, int $amount): void
+    {
+        $missing = $ship->maxAddableResource($type, $amount - $ship->getCargo()->getResource($type));
+        if ($missing > 0) {
+            $this->stock->loadFromPlanet($planet, $ship, $type, $missing);
         }
     }
 
@@ -441,7 +503,8 @@ readonly class TradeRouteProcessor
         }
         $ship = $route->getBoundShip();
         foreach ($route->getOutboundGoods() as $good) {
-            $surplus = $ship->getCargo()->getResource($good->resource) - ($load->amounts[$good->resource->value] ?? 0);
+            $value = $good->resource->value;
+            $surplus = $ship->getCargo()->getResource($good->resource) - ($load->amounts[$value] ?? 0) - ($load->supplies[$value] ?? 0);
             $this->unloadInto($route->getSourcePlanet(), $ship, $good->resource, $surplus, $now);
         }
     }
@@ -454,11 +517,14 @@ readonly class TradeRouteProcessor
         $this->unloadGoods($route->getSourcePlanet(), $ship, $left, $now);
     }
 
-    /** @param iterable<RouteGood> $goods */
-    private function unloadGoods(Planet $planet, Ship $ship, iterable $goods, \DateTimeImmutable $now): void
+    /**
+     * @param iterable<RouteGood> $goods
+     * @param array<string, int>  $kept  ResourceType-Wert => Menge, die an Bord bleibt
+     */
+    private function unloadGoods(Planet $planet, Ship $ship, iterable $goods, \DateTimeImmutable $now, array $kept = []): void
     {
         foreach ($goods as $good) {
-            $this->unloadInto($planet, $ship, $good->resource, $ship->getCargo()->getResource($good->resource), $now);
+            $this->unloadInto($planet, $ship, $good->resource, $ship->getCargo()->getResource($good->resource) - ($kept[$good->resource->value] ?? 0), $now);
         }
     }
 
@@ -475,28 +541,30 @@ readonly class TradeRouteProcessor
     }
 
     /**
-     * @param list<RouteGood> $goods
+     * @param list<RouteGood>    $goods
+     * @param array<string, int> $supplies T-358: ResourceType-Wert => Vorrat im Laderaum, der keine Ware ist
      *
      * @return list<ResourceType>
      */
-    private function aboard(Ship $ship, array $goods): array
+    private function aboard(Ship $ship, array $goods, array $supplies = []): array
     {
         $types = array_map(static fn (RouteGood $good): ResourceType => $good->resource, $goods);
 
-        return array_values(array_filter($types, static fn (ResourceType $type): bool => $ship->getCargo()->getResource($type) > 0));
+        return array_values(array_filter($types, static fn (ResourceType $type): bool => $ship->getCargo()->getResource($type) > ($supplies[$type->value] ?? 0)));
     }
 
     /**
      * T-331: Fracht an Bord, die hier ohne Raumhafen nicht landet.
      *
-     * @param list<RouteGood> $goods
+     * @param list<RouteGood>    $goods
+     * @param array<string, int> $supplies siehe `aboard()`
      *
      * @return list<ResourceType>
      */
-    private function refused(Planet $planet, Ship $ship, array $goods, \DateTimeImmutable $now): array
+    private function refused(Planet $planet, Ship $ship, array $goods, \DateTimeImmutable $now, array $supplies = []): array
     {
         $landing = $planet->getCargoLanding($now);
 
-        return array_values(array_filter($this->aboard($ship, $goods), static fn (ResourceType $type): bool => !$landing->accepts($type)));
+        return array_values(array_filter($this->aboard($ship, $goods, $supplies), static fn (ResourceType $type): bool => !$landing->accepts($type)));
     }
 }

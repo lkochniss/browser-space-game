@@ -121,11 +121,11 @@ readonly class MoveFleetCommandService
      * @throws FlightOutOfRangeException
      * @throws InsufficientShipSuppliesException
      */
-    private function assertCanStart(Fleet $fleet, array $ships, FlightRoute $route): void
+    private function assertCanStart(Fleet $fleet, array $ships, FlightRoute $route, bool $refuel = true): void
     {
         $this->tanks->assertCovered(
             $ships,
-            $fleet->getOrigin(),
+            $refuel ? $fleet->getOrigin() : null,
             $fleet->getPlayer(),
             $route->first()->flight->supplies(),
             $route->firstReserve(),
@@ -137,13 +137,22 @@ readonly class MoveFleetCommandService
      * T-341: Plant einen Flug, ohne etwas zu ändern. Ob der Vorrat reicht, prüft `assertReady()`. Danach darf der Aufrufer Fracht
      * laden, solange er dem Planeten `tankDemand()` lässt, und mit `launch()` starten.
      *
-     * @param bool $forWayBack ob der Start auch für den Rückweg tankt, wenn der Bestand reicht
+     * @param bool $refuel T-358: FALSE: der Abflugplanet gibt nichts ab, es zählt nur, was an Bord ist
      */
-    public function planFlight(FleetId $fleetId, PlanetId $targetId, DateTimeImmutable $now, bool $forWayBack = true): PreparedFlight
+    public function planFlight(FleetId $fleetId, PlanetId $targetId, DateTimeImmutable $now, bool $refuel = true): PreparedFlight
     {
+        if (!$refuel) {
+            [$fleet, $target] = $this->find($fleetId, $targetId);
+            $ships = $this->routes->settledShips($fleet, $now);
+            try {
+                return new PreparedFlight($fleet, $this->routes->routeFor($fleet, $ships, $target, oneWay: false, refuel: false), $ships, $now, refuel: false);
+            } catch (FlightOutOfRangeException|InsufficientShipSuppliesException) {
+                // Ginge es mit vollem Tank, fehlt nur Vorrat: das meldet `assertReady()`. Sonst wirft die Planung unten den Grund.
+            }
+        }
         [$fleet, $route, $ships] = $this->plan($fleetId, $targetId, $now);
 
-        return new PreparedFlight($fleet, $forWayBack ? $route : $route->withoutWayBack(), $ships, $now);
+        return new PreparedFlight($fleet, $route, $ships, $now, refuel: $refuel);
     }
 
     /**
@@ -152,19 +161,28 @@ readonly class MoveFleetCommandService
      */
     public function assertReady(PreparedFlight $flight): void
     {
-        $this->assertCanStart($flight->fleet, $flight->ships, $flight->route);
+        if ($flight->returnSupplies > 0) {
+            $this->tanks->assertRoundTripStocked($flight->fleet->getOrigin(), $flight->fleet->getPlayer(), $flight->ships, $flight->route, $flight->supplyCargo);
+
+            return;
+        }
+        $this->assertCanStart($flight->fleet, $flight->ships, $flight->route, $flight->refuel);
     }
 
     /** T-341: Startet ohne neue Planung. Speichert nicht selbst. */
     public function launch(PreparedFlight $flight): void
     {
-        $this->routes->launch($flight->fleet, $flight->route, $flight->at);
+        $this->routes->launch($flight->fleet, $flight->route, $flight->at, returnSupplies: $flight->returnSupplies, refuel: $flight->refuel);
         $flight->fleet->setColonyFlight(null);
     }
 
     /** T-306: Was der Start dem Abflugplaneten für die Tanks der Flotte nähme, reichte der Bestand. */
     public function tankDemand(PreparedFlight $flight, ResourceType $type): int
     {
+        if (!$flight->refuel) {
+            return 0;
+        }
+
         return $this->tanks->demandOf(
             $flight->ships,
             $flight->fleet->getPlayer(),

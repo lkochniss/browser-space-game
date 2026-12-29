@@ -59,6 +59,7 @@ readonly class CreateTradeRouteCommandService
         private TradeRouteRepository $routeRepo,
         private FlightRouter $router,
         private TradeRouteLoadPlanner $planner,
+        private RoundTripPlanner $roundTrips,
         private ClockInterface $clock,
     ) {
     }
@@ -86,7 +87,8 @@ readonly class CreateTradeRouteCommandService
         if ($ship->getCargoVolumeCapacity() <= 0) {
             throw new InvalidTradeRouteException(TradeRouteRefusal::CARGO_TOO_SMALL);
         }
-        $this->assertReachable($player, $source, $target, $ship);
+        // T-358: Auch der Vorrat für den Rückflug muss neben der Ware mitkommen. Fehlt er nur im Lager, wartet die Route am Start.
+        $this->roundTrips->plan([$ship], $source, $target, $player, $outbound, $now ?? $this->clock->now());
 
         $route = TradeRoute::createFixed(
             id: $routeId ?? TradeRouteId::generate(),

@@ -60,6 +60,20 @@ class FleetRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /** @return list<Fleet> T-358: alle liegenden Flotten des Spielers mit ihren Schiffen */
+    public function findDockedFleets(Player $player): array
+    {
+        return $this->createQueryBuilder('f')
+            ->leftJoin('f.ships', 's')->addSelect('s')
+            ->where('f.status = :status')
+            ->andWhere('f.player = :player')
+            ->setParameter('status', FleetStatus::DOCKED->value)
+            ->setParameter('player', $player)
+            ->orderBy('f.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
     /**
      * T-294: Kolonieschiffe des Spielers auf dem Hinweg, T-307: auch wartende an einem Zwischenstopp.
      *

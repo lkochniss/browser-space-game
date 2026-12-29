@@ -57,6 +57,8 @@ readonly class FlightRouter
     /**
      * @param iterable<Ship> $ships
      * @param bool           $oneWay Kolonieschiff: es kommt nicht zurück und braucht keinen Heimweg
+     * @param int|null       $reserve T-358: Vorrat, der am Ziel übrig sein muss. NULL: der Heimweg
+     * @param bool           $refuel  T-358: FALSE: am Abflugort wird nicht getankt, auch wenn er eigen ist
      *
      * @throws InterSystemTravelLockedException
      * @throws JumpRangeExceededException
@@ -70,16 +72,18 @@ readonly class FlightRouter
         Player $owner,
         float $speed,
         bool $oneWay = false,
+        ?int $reserve = null,
+        bool $refuel = true,
     ): FlightRoute {
         $drives = $this->drives->drivesOf($owner);
-        $home = $oneWay ? 0 : null;
-        $leg = $this->legPlanner($ships, $origin, $target, $owner, $speed, $drives, $home);
+        $home = $oneWay ? 0 : $reserve;
+        $leg = $this->legPlanner($ships, $origin, $target, $owner, $speed, $drives, $home, $refuel);
 
         $legs = $this->search($origin, $target, $this->stopovers($origin, $target, $owner), $leg);
         // T-328: Jede Etappe ist mit der ganzen Fracht geprüft, zusammen brauchen sie vielleicht mehr davon.
         $fleet = FleetSupplies::of($ships, $drives);
         if ($legs !== null && $fleet->hasCargo()) {
-            $fly = $this->cargoFlight($target, $owner, $home);
+            $fly = $this->cargoFlight($target, $owner, $home, $refuel ? null : $origin);
             if ($this->shortageOn($legs, $origin, $fleet, $fly) !== null) {
                 $legs = $this->searchSupplied($origin, $target, $this->stopovers($origin, $target, $owner), $fleet, $leg, $fly);
             }
@@ -279,15 +283,16 @@ readonly class FlightRouter
      * Tanks und Fracht nach einer Etappe, wenn jeder eigene Planet genug hat: ob die Fracht für alle Etappen reicht.
      *
      * @param int|null $home Verbrauch vom Ziel nach Hause, gesetzt vom `legPlanner()`
+     * @param Planet|SolarSystem|null $dry T-358: hier wird nicht getankt, auch wenn der Planet eigen ist
      *
      * @return \Closure(FleetSupplies, Planet|SolarSystem|null, Planet|SolarSystem, int): FleetSupplies
      */
-    private function cargoFlight(Planet|SolarSystem $target, Player $owner, ?int &$home): \Closure
+    private function cargoFlight(Planet|SolarSystem $target, Player $owner, ?int &$home, Planet|SolarSystem|null $dry = null): \Closure
     {
-        return static function (FleetSupplies $supplies, Planet|SolarSystem|null $from, Planet|SolarSystem $to, int $used) use ($owner, $target, &$home): FleetSupplies {
+        return static function (FleetSupplies $supplies, Planet|SolarSystem|null $from, Planet|SolarSystem $to, int $used) use ($owner, $target, &$home, $dry): FleetSupplies {
             $total = $used + ($to === $target ? $home ?? 0 : 0);
 
-            return $supplies->refuel(self::isOwn($from, $owner) ? null : [], $total)->fly($total);
+            return $supplies->refuel(self::isOwn($from, $owner) && $from !== $dry ? null : [], $total)->fly($total);
         };
     }
 
@@ -405,15 +410,17 @@ readonly class FlightRouter
         float $speed,
         Drives $drives,
         ?int &$home,
+        bool $refuel = true,
     ): \Closure {
-        return function (Planet|SolarSystem|null $from, Planet|SolarSystem $to) use ($ships, $origin, $target, $owner, $speed, $drives, &$home): FlightPlan {
+        return function (Planet|SolarSystem|null $from, Planet|SolarSystem $to) use ($ships, $origin, $target, $owner, $speed, $drives, &$home, $refuel): FlightPlan {
             $flight = $this->planner->flight($from, $to, $owner, $speed, $drives);
             $this->planner->assertInJumpRange($from, $to, $owner, $drives);
             $reserve = $to === $target ? $home ??= $this->planner->suppliesHome($target, $owner, $speed) : 0;
-            if (self::isOwn($from, $owner)) {
+            $canRefuel = $refuel || $from !== $origin;
+            if ($canRefuel && self::isOwn($from, $owner)) {
                 $this->tanks->assertInRange($ships, $drives, $flight->supplies(), $reserve, $from === $origin);
             } else {
-                $this->tanks->assertCovered($ships, $from, $owner, $flight->supplies(), $reserve);
+                $this->tanks->assertCovered($ships, $canRefuel ? $from : null, $owner, $flight->supplies(), $reserve);
             }
 
             return $flight;

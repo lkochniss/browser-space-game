@@ -412,6 +412,13 @@ class StockLedger implements ResetInterface
         $ship->setColonySupply($type, $ship->getColonySupply($type) + $amount);
     }
 
+    /** T-358: Fracht für die Kopie eines Schiffs, mit der ein Flug nur durchgerechnet wird (`Ship::detachedCopy()`). */
+    public function grantCargo(Ship $copy, ResourceType $type, int $amount): void
+    {
+        $this->requireNonNegative($amount);
+        $copy->loadResourceCargo($type, $amount);
+    }
+
     public function loadFromStation(SpaceStation $station, Ship $ship, ResourceType $type, int $amount): void
     {
         $this->requireAvailable($type->value, $amount, $station->getStorage()->getResource($type));

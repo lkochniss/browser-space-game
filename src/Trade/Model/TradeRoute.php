@@ -312,6 +312,15 @@ class TradeRoute
         $this->outboundDelivered = false;
     }
 
+    /** T-358: Notheimflug: die Fracht ist verfallen, die Flotte fliegt leer zur Quelle. Zu Ende gezählt wird die Rückkehr. */
+    public function abandonTrip(): void
+    {
+        $this->resendFleet = false;
+        if ($this->currentLeg !== TradeRouteLeg::AT_SOURCE) {
+            $this->startReturn();
+        }
+    }
+
     public function recordCompletedLeg(DateTimeImmutable $now): void
     {
         $this->lastTripAt = $now;

@@ -15,6 +15,7 @@ use App\Trade\Model\TradeRoute;
 use App\Trade\ValueObject\RouteGood;
 use App\Trade\ValueObject\RouteGoodBlocker;
 use App\Trade\ValueObject\RouteLoad;
+use App\Trade\ValueObject\RouteSupplies;
 use DateTimeImmutable;
 
 /**
@@ -49,19 +50,21 @@ readonly class TradeRouteLoadPlanner
     {
         $isDue = $route->isDailyTripDue($now);
 
-        return $outbound->isWorthTheTrip($isDue) || $this->plan($route, false, $now)->isWorthTheTrip($isDue);
+        return $outbound->isWorthTheTrip($isDue) || $this->plan($route, false, $now, new RouteSupplies(aboard: $outbound->supplies))->isWorthTheTrip($isDue);
     }
 
     /**
      * Ein Versorger der Hinfracht ist am Ziel knapp, und die nächste Fahrt brächte etwas davon. Belegt Fracht, die auch an der Quelle
      * nicht von Bord kann, den Laderaum, brächte sie nichts: dann lohnt der Heimweg nicht.
+     *
+     * @param array<string, int> $supplies T-358: ResourceType-Wert => Vorrat für den Rückflug im Laderaum
      */
-    public function isTargetShort(TradeRoute $route, DateTimeImmutable $now): bool
+    public function isTargetShort(TradeRoute $route, DateTimeImmutable $now, array $supplies = []): bool
     {
-        $cargo = $route->getBoundShip()->getCargo();
-        foreach (array_keys($this->plan($route, true, $now)->amounts) as $value) {
+        $cargo = self::cargoOf($route, $supplies);
+        foreach (array_keys($this->plan($route, true, $now, new RouteSupplies(aboard: $supplies))->amounts) as $value) {
             $type = ResourceType::from($value);
-            if ($cargo->getResource($type) === 0 && self::isSupply($type) && $this->isShort($route->getTargetPlanet(), $type)) {
+            if (!isset($cargo[$value]) && self::isSupply($type) && $this->isShort($route->getTargetPlanet(), $type)) {
                 return true;
             }
         }
@@ -71,17 +74,18 @@ readonly class TradeRouteLoadPlanner
 
     /**
      * @param bool               $outbound Hinfracht, sonst Rückfracht
-     * @param array<string, int> $forTank  ResourceType-Wert => Menge, die der Tank noch vom Startplaneten braucht. Er geht vor
+     * @param RouteSupplies|null $supplies Vorrat für die Flüge in Tank und Laderaum. Er geht vor
      * @param bool               $canUnload FALSE: was an der Quelle von Bord kann, ist schon abgeladen, der Rest bleibt
      */
-    public function plan(TradeRoute $route, bool $outbound, DateTimeImmutable $now, array $forTank = [], bool $canUnload = true): RouteLoad
+    public function plan(TradeRoute $route, bool $outbound, DateTimeImmutable $now, ?RouteSupplies $supplies = null, bool $canUnload = true): RouteLoad
     {
+        $supplies ??= new RouteSupplies();
         [$from, $to] = $outbound
             ? [$route->getSourcePlanet(), $route->getTargetPlanet()]
             : [$route->getTargetPlanet(), $route->getSourcePlanet()];
         $goods = $outbound ? $route->getOutboundGoods() : $route->getReturnGoods();
         $landing = $to->getCargoLanding($now);
-        $cargo = $route->getBoundShip()->getCargo();
+        $cargo = self::cargoOf($route, $supplies->aboard);
 
         $amounts = $blockers = $room = [];
         foreach (self::suppliesFirst($goods) as $good) {
@@ -111,8 +115,8 @@ readonly class TradeRouteLoadPlanner
                 $blockers[$type->value] = RouteGoodBlocker::LESS_THAN_A_LOT;
                 continue;
             }
-            $spare = max(0, $from->getResourceAmount($type) - (int) $good->reserve - ($forTank[$type->value] ?? 0));
-            $amount = min($wanted, $cargo->getResource($type) + $spare);
+            $spare = max(0, $from->getResourceAmount($type) - (int) $good->reserve - ($supplies->fromPlanet[$type->value] ?? 0));
+            $amount = min($wanted, ($cargo[$type->value] ?? 0) + $spare);
             if ($amount <= 0) {
                 $blockers[$type->value] = RouteGoodBlocker::SOURCE_EMPTY;
                 continue;
@@ -129,14 +133,15 @@ readonly class TradeRouteLoadPlanner
             }
         }
 
-        $staying = $this->staying($route, $outbound, $now, $canUnload);
+        $staying = $this->staying($route, $outbound, $now, $canUnload, $supplies->aboard);
         // Was an Bord bleibt und hier nicht gebraucht wird, belegt den Laderaum.
         $stuck = [];
         foreach ($staying as $value => $amount) {
             $stuck[$value] = max(0, $amount - ($amounts[$value] ?? 0));
         }
         $stuck = array_filter($stuck);
-        $free = max(0.0, $this->hold($route));
+        $room = $this->hold($route, $supplies->aboard);
+        $free = max(0.0, $room);
         $hold = max(0.0, $free - self::volumeOf($stuck));
         $wanted = $amounts;
         $amounts = self::fit($wanted, $free, $staying);
@@ -153,6 +158,9 @@ readonly class TradeRouteLoadPlanner
             $route->isSingleTrip() ? 0.0 : self::MIN_LOAD * $route->getBoundShip()->getCargoVolumeCapacity(),
             $hold,
             $stuck,
+            $supplies->aboard,
+            $route->getBoundShip()->getCargoVolumeCapacity() - RouteSupplies::volumeOf($supplies->aboard) - $hold,
+            array_filter($supplies->aboard) === [] || self::volumeOf($staying) <= $room + 1e-6,
         );
     }
 
@@ -161,27 +169,33 @@ readonly class TradeRouteLoadPlanner
         return $planet->getResourceAmount($type) < $this->supplyNeed($planet, $type);
     }
 
-    /** Laderaum ohne Passagiere und Fracht, die nicht zur Route gehört. */
-    private function hold(TradeRoute $route): float
+    /**
+     * Laderaum ohne Passagiere, Vorrat für die Flüge und Fracht, die nicht zur Route gehört.
+     *
+     * @param array<string, int> $supplies was als Vorrat an Bord sein soll. Was davon schon da ist, zählt nicht doppelt
+     */
+    private function hold(TradeRoute $route, array $supplies): float
     {
         $ship = $route->getBoundShip();
-        $hold = (float) ($ship->getCargoVolumeCapacity() - $ship->getCargoVolumeUsed());
-        foreach (self::cargoOf($route) as $value => $amount) {
-            $hold += $amount * ResourceVolumeConfig::getMultiForResource(ResourceType::from($value));
+        $hold = (float) ($ship->getCargoVolumeCapacity() - $ship->getCargoVolumeUsed()) + self::volumeOf(self::cargoOf($route, $supplies));
+        foreach ($supplies as $value => $amount) {
+            $hold += self::volumeOf([$value => min($amount, $ship->getCargo()->getResource(ResourceType::from($value)))]);
         }
 
-        return min($hold, (float) $ship->getCargoVolumeCapacity());
+        return min($hold, (float) $ship->getCargoVolumeCapacity()) - RouteSupplies::volumeOf($supplies);
     }
 
     /**
      * Fracht der Route, die beim Abflug noch an Bord ist, auch wenn sie nicht gebraucht wird. An der Quelle lädt die Route ab, was dort
      * Platz findet, am Ziel vor der Rückfahrt nichts mehr.
      *
+     * @param array<string, int> $supplies
+     *
      * @return array<string, int> ResourceType-Wert => Menge
      */
-    private function staying(TradeRoute $route, bool $outbound, DateTimeImmutable $now, bool $canUnload): array
+    private function staying(TradeRoute $route, bool $outbound, DateTimeImmutable $now, bool $canUnload, array $supplies): array
     {
-        $cargo = self::cargoOf($route);
+        $cargo = self::cargoOf($route, $supplies);
         if (!$outbound || !$canUnload || $route->isSingleTrip()) {
             return $cargo;
         }
@@ -193,12 +207,16 @@ readonly class TradeRouteLoadPlanner
         return array_filter($cargo);
     }
 
-    /** @return array<string, int> ResourceType-Wert => Menge an Bord, von allen Waren der Route */
-    private static function cargoOf(TradeRoute $route): array
+    /**
+     * @param array<string, int> $supplies T-358: Vorrat für die Flüge, er ist keine Ware
+     *
+     * @return array<string, int> ResourceType-Wert => Menge an Bord, von allen Waren der Route
+     */
+    private static function cargoOf(TradeRoute $route, array $supplies): array
     {
         $cargo = [];
         foreach ([...$route->getOutboundGoods(), ...$route->getReturnGoods()] as $good) {
-            $cargo[$good->resource->value] = $route->getBoundShip()->getCargo()->getResource($good->resource);
+            $cargo[$good->resource->value] = max(0, $route->getBoundShip()->getCargo()->getResource($good->resource) - ($supplies[$good->resource->value] ?? 0));
         }
 
         return array_filter($cargo);

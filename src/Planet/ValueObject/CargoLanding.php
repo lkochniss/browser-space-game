@@ -49,6 +49,12 @@ final readonly class CargoLanding
         return $this->hasSpaceport ? $cargo : $cargo - $cargo % self::OF;
     }
 
+    /** T-358: Die kleinste Menge, die `wholeLots()` übrig lässt. */
+    public function smallestLot(): int
+    {
+        return $this->hasSpaceport ? 1 : self::OF;
+    }
+
     /** Die kleinste Fracht, von der diese Menge ankommt. */
     public function cargoFor(int $landed): int
     {

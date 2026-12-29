@@ -157,6 +157,8 @@ readonly class StateSnapshotter
                 'route_destination' => (string) ($f->getRouteDestination()?->getId() ?? ''),
                 'route_stops' => $f->getRouteStops(),
                 'route_changed' => $f->isRouteChanged(),
+                'return_supplies' => $f->getReturnSupplies(),
+                'stranded_since' => $f->getStrandedSince()?->format(\DateTimeInterface::ATOM),
                 'colony_flight' => $f->getColonyFlight()?->value,
                 'arrived_at' => $f->getArrivedAt()?->format(\DateTimeInterface::ATOM),
                 'ship_ids' => $shipIds,

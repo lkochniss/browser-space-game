@@ -98,6 +98,17 @@ class Fleet
     #[ORM\Column(name: 'route_changed', type: 'boolean', nullable: true)]
     private ?bool $routeChanged = null;
 
+    /**
+     * T-358: So viel Wasser, Nahrung und Sauerstoff je Schiff muss am Ziel für den Rückflug noch da sein, in Tank und Fracht zusammen.
+     * Gilt bis zum nächsten Start, gesetzt nur von Handelsrouten.
+     */
+    #[ORM\Column(name: 'return_supplies', type: 'integer', nullable: true)]
+    private ?int $returnSupplies = null;
+
+    /** T-358: Seit diesem Tick kommt die Flotte aus Mangel an Vorrat nicht weg. NULL: sie sitzt nicht fest. */
+    #[ORM\Column(name: 'stranded_since', type: 'datetime_immutable', nullable: true)]
+    private ?DateTimeImmutable $strandedSince = null;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\Column(type: FleetIdType::NAME)]
@@ -198,6 +209,36 @@ class Fleet
     public function setRouteChanged(bool $changed): void
     {
         $this->routeChanged = $changed;
+    }
+
+    /** T-358 */
+    public function getReturnSupplies(): int
+    {
+        return $this->returnSupplies ?? 0;
+    }
+
+    /** T-358 */
+    public function setReturnSupplies(int $returnSupplies): void
+    {
+        $this->returnSupplies = $returnSupplies;
+    }
+
+    /** T-358 */
+    public function getStrandedSince(): ?DateTimeImmutable
+    {
+        return $this->strandedSince;
+    }
+
+    /** T-358 */
+    public function setStrandedSince(?DateTimeImmutable $strandedSince): void
+    {
+        $this->strandedSince = $strandedSince;
+    }
+
+    /** T-358: Der laufende oder letzte Flug war ein Notheimflug: nur er verbraucht nichts. */
+    public function isEmergencyFlight(): bool
+    {
+        return $this->consumptionPermille === 0;
     }
 
     public function getRouteDestination(): Planet|SolarSystem|null

@@ -67,6 +67,58 @@ readonly class ShipTankService
     }
 
     /**
+     * T-358: Prüft, ohne etwas zu ändern, ob der Abflugplanet einer Handelsroute hergibt, was für Hin- und Rückflug in Tank und Fracht
+     * noch fehlt. Bei Zwischenstopps deckt der Tank nur die erste Etappe, an den Stopps wird getankt.
+     *
+     * @param iterable<Ship> $ships
+     * @param int            $supplyCargo Vorrat je Rohstoff, der als Fracht mitfliegt
+     *
+     * @throws InsufficientShipSuppliesException
+     */
+    public function assertRoundTripStocked(Planet|SolarSystem|null $port, Player $owner, iterable $ships, FlightRoute $route, int $supplyCargo): void
+    {
+        $supplies = $route->first()->flight->supplies() + $route->firstReserve();
+        $stock = $this->stockOf($port, $owner);
+        $needed = $this->roundTripNeed($ships, $owner, $supplies, $supplyCargo);
+        $missing = array_filter(array_map(
+            static fn (string $type): int => max(0, $needed[$type] - ($stock[$type] ?? 0)),
+            array_combine(array_keys($needed), array_keys($needed)),
+        ));
+        if ($missing !== []) {
+            $source = $this->ownPort($port, $owner);
+            throw new InsufficientShipSuppliesException(
+                $missing,
+                // Auf der letzten Etappe steckt die Fracht schon in der Reserve.
+                $supplies + ($route->firstReserve() > 0 ? 0 : $supplyCargo),
+                $source !== null,
+                $route->firstReserve(),
+                $source === null ? [] : $this->storageRoom->tooSmall($source, array_intersect_key($needed, $missing)),
+            );
+        }
+    }
+
+    /**
+     * @param iterable<Ship> $ships
+     *
+     * @return array<string, int> ResourceType-Wert => Menge
+     */
+    private function roundTripNeed(iterable $ships, Player $owner, int $supplies, int $supplyCargo): array
+    {
+        $drives = $this->drives->drivesOf($owner);
+        $needed = [];
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $inTanks = $aboard = 0;
+            foreach ($ships as $ship) {
+                $inTanks += max(0, min($drives->tankTicks($ship->getType()), $supplies) - $ship->getSupply($type));
+                $aboard += $ship->isTransport() ? $ship->getCargo()->getResource($type) : 0;
+            }
+            $needed[$type->value] = $inTanks + max(0, $supplyCargo - $aboard);
+        }
+
+        return $needed;
+    }
+
+    /**
      * T-328: Was mindestens aus dem Bestand des Planeten kommen muss, weil Tanks und Fracht es nicht decken.
      *
      * @param iterable<Ship> $ships

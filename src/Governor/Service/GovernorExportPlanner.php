@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Governor\Service;
 
-use App\Fleet\Service\FlightRouter;
 use App\GameState\Service\SupplyForecastService;
 use App\Governor\Model\GovernorPost;
 use App\Governor\ValueObject\GovernorBlocker;
@@ -19,13 +18,13 @@ use App\Resource\Service\RefinementConfig;
 use App\Resource\Service\RenewableProductionConfig;
 use App\Resource\ValueObject\ResourceCategory;
 use App\Resource\ValueObject\ResourceType;
-use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\Service\ShipTankService;
 use App\Trade\Model\TradeRoute;
 use App\Trade\Repository\TradeRouteRepository;
 use App\Trade\Service\CreateTradeRouteCommandService;
+use App\Trade\Service\RoundTripPlanner;
 use App\Trade\ValueObject\RouteGood;
 use App\Trade\ValueObject\TradeRouteId;
 use DateTimeImmutable;
@@ -61,7 +60,7 @@ readonly class GovernorExportPlanner
         private RenewableProductionConfig $renewables,
         private RefinementConfig $refinement,
         private LocalProduction $local,
-        private FlightRouter $router,
+        private RoundTripPlanner $roundTrips,
         private ShipTankService $tanks,
     ) {
     }
@@ -100,7 +99,7 @@ readonly class GovernorExportPlanner
                     continue;
                 }
                 try {
-                    $this->assertCanDepart($ship, $planet, $target, $player);
+                    $this->assertCanDepart($ship, $planet, $target, $player, $goods, $now);
                 } catch (DomainException $e) {
                     $unreachable ??= new GovernorBlocker(GovernorNeed::EXPORT, GovernorBlockerReason::REFUSED, resource: $goods[0]->resource, cause: $e);
                     continue;
@@ -266,21 +265,16 @@ readonly class GovernorExportPlanner
     }
 
     /**
-     * Käme das Schiff nie los, bände eine Route es umsonst.
+     * Käme das Schiff nie los, bände eine Route es umsonst. T-358: Der Vorrat für den Rückflug zählt mit.
+     *
+     * @param list<RouteGood> $goods
      *
      * @throws DomainException Reichweite, Antrieb oder Vorrat fehlen
      */
-    private function assertCanDepart(Ship $ship, Planet $from, Planet $to, Player $player): void
+    private function assertCanDepart(Ship $ship, Planet $from, Planet $to, Player $player, array $goods, DateTimeImmutable $now): void
     {
-        $supplies = $this->router->route([$ship], $from, $to, $player, $ship->getType()->getSpeed())->first()->flight->supplies();
-        $missing = [];
-        foreach ($this->tanks->stockNeed([$ship], $player, $supplies) as $value => $amount) {
-            $missing[$value] = $amount - $from->getResourceAmount(ResourceType::from($value));
-        }
-        $missing = array_filter($missing, static fn (int $amount): bool => $amount > 0);
-        if ($missing !== []) {
-            throw new InsufficientShipSuppliesException($missing, $supplies, true);
-        }
+        $trip = $this->roundTrips->plan([$ship], $from, $to, $player, $goods, $now);
+        $this->tanks->assertRoundTripStocked($from, $player, [$ship], $trip->route, $trip->supplyCargo);
     }
 
     private function demandAtCap(Planet $planet, ResourceType $supply): int

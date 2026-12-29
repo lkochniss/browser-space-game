@@ -103,12 +103,15 @@ readonly class FlightPlanner
         return $least ?? throw new InterSystemTravelLockedException();
     }
 
-    /** T-307: Der schnellste Weg zu einem eigenen Planeten, NULL wenn keiner erreichbar ist. */
+    /** T-307: Der schnellste Weg zu einem anderen eigenen Planeten, NULL wenn keiner erreichbar ist. */
     public function nearestOwnPlanet(Planet|SolarSystem $from, Player $player, float $speed): ?FlightLeg
     {
         $drives = $this->drives->drivesOf($player);
         $nearest = null;
         foreach ($this->ownPlanets($player) as $planet) {
+            if ($planet === $from) {
+                continue;
+            }
             try {
                 $flight = $this->flightWith($drives, $from, $planet, $player, $speed);
             } catch (InterSystemTravelLockedException) {

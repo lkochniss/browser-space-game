@@ -20,6 +20,7 @@ use App\Planet\Model\Planet;
 use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\Service\StockLedger;
+use App\Resource\ValueObject\ResourceType;
 use App\Ship\Exception\FlightOutOfRangeException;
 use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Model\Ship;
@@ -38,6 +39,9 @@ use DomainException;
  */
 readonly class FleetRouteService
 {
+    /** T-358: Halbes Tempo im Notheimflug. */
+    private const EMERGENCY_SLOWDOWN = 2;
+
     public function __construct(
         private FlightRouter $router,
         private FlightPlanner $planner,
@@ -54,14 +58,16 @@ readonly class FleetRouteService
      * T-317: Ein Kolonieschiff nimmt auch am Stopp die schnellste versorgte Route. Gibt es keine mehr (Vorrat unterwegs verbraucht),
      * gilt die schnellste, und es wartet wie jede Flotte.
      *
-     * @param list<Ship> $ships aus `settledShips()`
+     * @param list<Ship> $ships   aus `settledShips()`
+     * @param int|null   $reserve T-358: Vorrat, der am Ziel übrig sein muss. NULL: der Heimweg
+     * @param bool       $refuel  T-358: FALSE: am Abflugort wird nicht getankt
      *
      * @throws InterSystemTravelLockedException
      * @throws JumpRangeExceededException
      * @throws FlightOutOfRangeException
      * @throws InsufficientShipSuppliesException
      */
-    public function routeFor(Fleet $fleet, array $ships, Planet|SolarSystem $target, ?bool $oneWay = null): FlightRoute
+    public function routeFor(Fleet $fleet, array $ships, Planet|SolarSystem $target, ?bool $oneWay = null, ?int $reserve = null, bool $refuel = true): FlightRoute
     {
         $oneWay ??= $fleet->getColonyFlight() !== null;
         if ($oneWay && $ships !== []) {
@@ -78,6 +84,8 @@ readonly class FleetRouteService
             $fleet->getPlayer(),
             $fleet->getMinSpeed(),
             $oneWay,
+            $reserve,
+            $refuel,
         );
     }
 
@@ -169,7 +177,8 @@ readonly class FleetRouteService
             }
         }
 
-        return [$this->routeFor($fleet, $ships, $destination), false];
+        // T-358: Der Vorrat für den Rückflug einer Handelsroute bleibt auch hinter dem Stopp Pflicht.
+        return [$this->routeFor($fleet, $ships, $destination, reserve: $fleet->getReturnSupplies() ?: null), false];
     }
 
     /** @param list<Ship> $ships */
@@ -208,13 +217,15 @@ readonly class FleetRouteService
      * @param bool $fullTank vor der letzten Etappe ganz volltanken
      * @param int  $leg      Nummer der Etappe, die jetzt beginnt
      * @param bool $chosen   T-332: der Spieler hat die Route gewählt, ihre Stopps gelten auch beim Weiterflug
+     * @param int  $returnSupplies T-358: siehe `Fleet::getReturnSupplies()`
+     * @param bool $refuel   T-358: FALSE: der Abflugplanet gibt nichts ab
      *
      * @throws FlightOutOfRangeException
      * @throws InsufficientShipSuppliesException
      */
-    public function launch(Fleet $fleet, FlightRoute $route, DateTimeImmutable $at, bool $fullTank = false, int $leg = 1, bool $chosen = false): void
+    public function launch(Fleet $fleet, FlightRoute $route, DateTimeImmutable $at, bool $fullTank = false, int $leg = 1, bool $chosen = false, int $returnSupplies = 0, bool $refuel = true): void
     {
-        $origin = $fleet->getOrigin();
+        $origin = $refuel ? $fleet->getOrigin() : null;
         $flight = $route->first()->flight;
         // T-342: Erst prüfen, ob der Flug mit dem Vorrat nach der Abrechnung klappt, dann abrechnen, dann tanken.
         $this->tanks->assertCovered(
@@ -247,6 +258,30 @@ readonly class FleetRouteService
             $fleet->endRoute();
         }
         $this->takeOff($fleet, $route->first()->target, $flight->seconds, $flight->permillePerFlownTick(), $at);
+        $fleet->setReturnSupplies($returnSupplies);
+    }
+
+    /**
+     * T-358: Notheimflug einer Flotte, der Vorrat fehlt: leer, mit halbem Tempo und ohne Verbrauch. Die Fracht verfällt, Passagiere und
+     * die Vorräte der Siedler bleiben an Bord. So lohnt er sich nie gegenüber einem versorgten Flug.
+     *
+     * @throws InterSystemTravelLockedException
+     */
+    public function flyHomeEmpty(Fleet $fleet, Planet $home, DateTimeImmutable $at): void
+    {
+        $flight = $this->planner->flight($fleet->getOrigin(), $home, $fleet->getPlayer(), $fleet->getMinSpeed());
+        $this->settleSalvage($fleet, $at);
+        foreach ($fleet->getShips() as $ship) {
+            foreach ($ship->getCargo()->getResources() as $resource => $amount) {
+                $this->stock->jettison($ship, ResourceType::from($resource), $amount);
+            }
+        }
+        $fleet->endRoute();
+        $fleet->setRouteChanged(false);
+        if ($fleet->getColonyFlight() !== null) {
+            $fleet->setColonyFlight(ColonyFlight::RETURNING);
+        }
+        $this->takeOff($fleet, $home, self::EMERGENCY_SLOWDOWN * $flight->seconds, 0, $at);
     }
 
     /**
@@ -280,7 +315,7 @@ readonly class FleetRouteService
         try {
             $hadChoice = $fleet->getRouteStops() !== null;
             [$route, $isChosen] = $this->nextRoute($fleet, $this->settledShips($fleet, $at), $destination);
-            $this->launch($fleet, $route, $at, $fleet->isRouteFullTank(), $fleet->getRouteLeg() + 1, $isChosen);
+            $this->launch($fleet, $route, $at, $fleet->isRouteFullTank(), $fleet->getRouteLeg() + 1, $isChosen, $fleet->getReturnSupplies());
             if ($hadChoice && !$isChosen) {
                 $fleet->setRouteChanged(true);
             }
@@ -450,6 +485,8 @@ readonly class FleetRouteService
         $fleet->setDepartedAt($at);
         $fleet->setArrivedAt($at->modify(sprintf('+%d seconds', $seconds)));
         $fleet->setConsumptionPermille($permille);
+        $fleet->setReturnSupplies(0);
+        $fleet->setStrandedSince(null);
         // Schiffe haben während Flug keinen Planet (siehe T-012 Ship.planet nullable)
         foreach ($fleet->getShips() as $ship) {
             $ship->stopSalvage();

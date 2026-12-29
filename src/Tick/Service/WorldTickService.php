@@ -16,6 +16,7 @@ use App\Ship\Service\SalvageProcessor;
 use App\Tick\Engine\TickEngine;
 use App\Tick\ValueObject\TimeAdvanceResult;
 use App\Tick\ValueObject\WorldTickState;
+use App\Trade\Service\StrandedFleetService;
 use App\Trade\Service\TradeRouteProcessor;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -45,6 +46,7 @@ readonly class WorldTickService
         private DueOrderService $dueOrders,
         private TradeRouteProcessor $tradeRoutes,
         private GovernorStewardService $governors,
+        private StrandedFleetService $strandedFleets,
     ) {
     }
 
@@ -149,6 +151,8 @@ readonly class WorldTickService
                 // T-346: Der Tick kann gebracht haben, worauf eine Flotte am Zwischenstopp wartet, T-303: oder ein vorgemerkter Eintrag.
                 // Nur hier wird es erneut versucht, nie zwischen zwei Ticks.
                 $this->fleetArrival->retryWaitingFleets($player, $at);
+                // T-358: Wer jetzt noch auf Vorrat wartet, fliegt nach einem Tag leer nach Hause.
+                $this->strandedFleets->runTickForPlayer($player, $at);
                 $this->researchQueue->startNext($player, $at, $at);
                 // T-348: Zuletzt, wie ein Spieler, der nach dem Tick auf seine Kolonien schaut.
                 $this->governors->runTickForPlayer($player, $at);

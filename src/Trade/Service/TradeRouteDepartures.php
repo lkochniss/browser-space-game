@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Trade\Service;
 
 use App\Fleet\Model\Fleet;
+use App\Fleet\Service\FleetRouteService;
 use App\Fleet\Service\MoveFleetCommandService;
 use App\Fleet\ValueObject\PreparedFlight;
 use App\Planet\Model\Planet;
@@ -13,6 +14,9 @@ use App\Research\Repository\PlayerResearchRepository;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Model\Ship;
+use App\Trade\Model\TradeRoute;
+use App\Trade\ValueObject\RouteDeparture;
+use App\Trade\ValueObject\RouteSupplies;
 use Symfony\Contracts\Service\ResetInterface;
 use WeakMap;
 
@@ -26,7 +30,7 @@ use WeakMap;
  */
 class TradeRouteDepartures implements ResetInterface
 {
-    /** @var array<string, array{state: string, stock: array<string, int>, demands: array<string, int>}> Flug => was er vom Planeten braucht */
+    /** @var array<string, array{state: string, stock: array<string, int>, supplies: RouteSupplies}> Flug => was er vom Planeten braucht */
     private array $known = [];
 
     /** @var WeakMap<Player, string> Forschung und eigene Planeten, einmal je Tick: danach sind es neue Objekte */
@@ -35,6 +39,8 @@ class TradeRouteDepartures implements ResetInterface
     public function __construct(
         private readonly MoveFleetCommandService $moveFleet,
         private readonly PlayerResearchRepository $research,
+        private readonly RoundTripPlanner $roundTrips,
+        private readonly FleetRouteService $fleetRoutes,
     ) {
         $this->players = new WeakMap();
     }
@@ -56,32 +62,33 @@ class TradeRouteDepartures implements ResetInterface
      *
      * @throws \DomainException wenn der Flug gar nicht geht
      */
-    public function prepare(Fleet $fleet, Planet $target, \DateTimeImmutable $now, bool $forWayBack = true): ?PreparedFlight
+    public function prepare(TradeRoute $route, Fleet $fleet, Planet $target, \DateTimeImmutable $now, RouteDeparture $departure): ?PreparedFlight
     {
-        $known = $this->recall($fleet, $target);
+        $known = $this->recall($fleet, $target, $departure);
         foreach ($known['stock'] ?? [] as $value => $needed) {
             if ($this->stockAt($fleet, $value) < $needed) {
                 return null;
             }
         }
         try {
-            $flight = $this->moveFleet->planFlight($fleet->getId(), $target->getId(), $now, $forWayBack);
+            $flight = $this->plan($route, $fleet, $target, $now, $departure);
         } catch (InsufficientShipSuppliesException) {
             return null;
         }
-        $known = ['state' => $this->stateOf($fleet), 'stock' => [], 'demands' => $this->tankDemands($flight)];
+        $known = ['state' => $this->stateOf($fleet), 'stock' => [], 'supplies' => $this->suppliesFor($flight)];
         $isReady = true;
         try {
             $this->moveFleet->assertReady($flight);
         } catch (InsufficientShipSuppliesException $e) {
             $isReady = false;
             foreach ($e->missing as $value => $missing) {
-                $known['stock'][$value] = $this->stockAt($fleet, $value) + $missing;
+                // T-358: Ohne Tanken hilft kein Bestand, nur Vorrat an Bord. Der steckt in `state`.
+                $known['stock'][$value] = $flight->refuel ? $this->stockAt($fleet, $value) + $missing : PHP_INT_MAX;
             }
         }
         // Eine laufende Bergung ändert Fracht und Laderaum mit der Zeit.
         if ($flight->route->stops() === [] && !$fleet->getShips()->exists(static fn (int|string $key, Ship $ship): bool => $ship->isSalvaging())) {
-            $this->known[self::key($fleet, $target)] = $known;
+            $this->known[self::key($fleet, $target, $departure)] = $known;
         }
         if (!$isReady) {
             return null;
@@ -96,45 +103,65 @@ class TradeRouteDepartures implements ResetInterface
      * @throws InsufficientShipSuppliesException solange Tank und Bestand den Flug nicht decken
      * @throws \DomainException                  wenn der Flug gar nicht geht
      */
-    public function check(Fleet $fleet, Planet $target, \DateTimeImmutable $now, bool $forWayBack = true): PreparedFlight
+    public function check(TradeRoute $route, Fleet $fleet, Planet $target, \DateTimeImmutable $now, RouteDeparture $departure): PreparedFlight
     {
-        $flight = $this->moveFleet->planFlight($fleet->getId(), $target->getId(), $now, $forWayBack);
+        $flight = $this->plan($route, $fleet, $target, $now, $departure);
         $this->moveFleet->assertReady($flight);
 
         return $flight;
     }
 
-    /**
-     * Was der Tank vom Startplaneten braucht. Er geht vor: sonst nähme die Fracht dem Schiff den Vorrat für den Flug.
-     *
-     * @return array<string, int> ResourceType-Wert => Menge
-     */
-    public function tankDemands(PreparedFlight $flight): array
+    /** @throws \DomainException */
+    private function plan(TradeRoute $route, Fleet $fleet, Planet $target, \DateTimeImmutable $now, RouteDeparture $departure): PreparedFlight
     {
-        $demands = [];
-        foreach (Ship::TANK_RESOURCES as $type) {
-            $demands[$type->value] = $this->moveFleet->tankDemand($flight, $type);
+        if ($departure !== RouteDeparture::ROUND_TRIP) {
+            return $this->moveFleet->planFlight($fleet->getId(), $target->getId(), $now, $departure !== RouteDeparture::WAY_BACK);
         }
+        $ships = $this->fleetRoutes->settledShips($fleet, $now);
+        $trip = $this->roundTrips->plan($ships, $route->getSourcePlanet(), $target, $fleet->getPlayer(), $route->getOutboundGoods(), $now);
 
-        return $demands;
+        return new PreparedFlight($fleet, $trip->route, $ships, $now, $trip->returnSupplies, $trip->supplyCargo);
     }
 
-    /** @return array<string, int> Tankbedarf des letzten gleichen Flugplans, leer ohne einen */
-    public function lastTankDemands(Fleet $fleet, Planet $target): array
+    /**
+     * Was Tank und Laderaum als Vorrat brauchen. Er geht vor: sonst nähme die Ware dem Schiff den Vorrat für den Flug. T-358: Vom Ziel
+     * aus kommt nichts dazu, dort bleibt an Bord, was der Tank für den Rückflug nicht deckt.
+     */
+    public function suppliesFor(PreparedFlight $flight): RouteSupplies
     {
-        return $this->recall($fleet, $target)['demands'] ?? [];
+        $fromPlanet = $aboard = [];
+        $needed = $flight->route->first()->flight->supplies() + $flight->route->laterCargo;
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $tank = $cargo = 0;
+            foreach ($flight->ships as $ship) {
+                $tank += $ship->getSupply($type);
+                $cargo += $ship->getCargo()->getResource($type);
+            }
+            $aboard[$type->value] = $flight->refuel ? $flight->supplyCargo : max(0, $needed - $tank);
+            $fromPlanet[$type->value] = $this->moveFleet->tankDemand($flight, $type) + ($flight->refuel ? max(0, $flight->supplyCargo - $cargo) : 0);
+        }
+
+        return new RouteSupplies($fromPlanet, array_filter($aboard));
+    }
+
+    /** Vorrat des letzten gleichen Flugplans, leer ohne einen. */
+    public function lastSupplies(Fleet $fleet, Planet $target, RouteDeparture $departure): RouteSupplies
+    {
+        return $this->recall($fleet, $target, $departure)['supplies'] ?? new RouteSupplies();
     }
 
     public function launch(PreparedFlight $flight): void
     {
-        unset($this->known[self::key($flight->fleet, $flight->route->destination())]);
+        foreach (RouteDeparture::cases() as $departure) {
+            unset($this->known[self::key($flight->fleet, $flight->route->destination(), $departure)]);
+        }
         $this->moveFleet->launch($flight);
     }
 
-    /** @return array{state: string, stock: array<string, int>, demands: array<string, int>}|null */
-    private function recall(Fleet $fleet, Planet $target): ?array
+    /** @return array{state: string, stock: array<string, int>, supplies: RouteSupplies}|null */
+    private function recall(Fleet $fleet, Planet $target, RouteDeparture $departure): ?array
     {
-        $known = $this->known[self::key($fleet, $target)] ?? null;
+        $known = $this->known[self::key($fleet, $target, $departure)] ?? null;
 
         return $known !== null && $known['state'] === $this->stateOf($fleet) ? $known : null;
     }
@@ -144,9 +171,9 @@ class TradeRouteDepartures implements ResetInterface
         return $fleet->getOriginPlanet()?->getResourceAmount(ResourceType::from($resource)) ?? 0;
     }
 
-    private static function key(Fleet $fleet, object $target): string
+    private static function key(Fleet $fleet, object $target, RouteDeparture $departure): string
     {
-        return $fleet->getId() . '>' . $target->getId();
+        return $fleet->getId() . '>' . $target->getId() . ':' . $departure->value;
     }
 
     /** Alles außer dem Bestand, wovon Weg und Tankbedarf abhängen. */
