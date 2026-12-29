@@ -542,3 +542,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-29 | 358 | opus | dev | aha | Trade | consumption_permille = 0 marks an emergency flight without another column. |
 | 2026-12-29 | 358 | opus | dev | gap | Trade | Ticket did not say when a hand-flown fleet counts as stuck, whether single trips carry return supplies, or how stopovers behave. |
 | 2026-12-29 | 358 | opus | dev | fit | Trade | right: tank, hold, router and route states interact |
+| 2026-12-29 | 358 | opus | doc | aha | Trade | Trade rules live in three places (reference/trade.md, reference/fleets.md Zwischenstopps, wiki Handel.md); a rule change needs a grep for the old phrase across docs/wiki and docs/development/reference. |
+| 2026-12-29 | 358 | opus | doc | pitfall | Trade | Existing wiki prose (Handel.md) still stated the old rule; check for contradicting text, not only for a place to add the new one. |
+| 2026-12-29 | 358 | opus | doc | fit | Trade | right: judging which old wiki text is contradicted needed care |

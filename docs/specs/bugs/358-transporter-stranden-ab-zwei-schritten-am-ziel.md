@@ -100,6 +100,9 @@ Ziele in 1 bis 4 Schritten, eines ohne Sauerstoff, eines hungernd.
 - 2026-12-29 · dev · aha · consumption_permille = 0 marks an emergency flight without another column.
 - 2026-12-29 · dev · gap · Ticket did not say when a hand-flown fleet counts as stuck, whether single trips carry return supplies, or how stopovers behave.
 - 2026-12-29 · dev · fit · right: tank, hold, router and route states interact
+- 2026-12-29 · doc · aha · Trade rules live in three places (reference/trade.md, reference/fleets.md Zwischenstopps, wiki Handel.md); a rule change needs a grep for the old phrase across docs/wiki and docs/development/reference.
+- 2026-12-29 · doc · pitfall · Existing wiki prose (Handel.md) still stated the old rule; check for contradicting text, not only for a place to add the new one.
+- 2026-12-29 · doc · fit · right: judging which old wiki text is contradicted needed care
 
 ## Progress Log
 
@@ -110,3 +113,4 @@ Ziele in 1 bis 4 Schritten, eines ohne Sauerstoff, eines hungernd.
 - 2026-12-29 12:38 · base a0c9937
 - 2026-12-29 12:38 · Ready → In Progress · delivery started
 - 2026-12-29 13:07 · dev done: Rueckflug an der Quelle, Notheimflug nach 96 Ticks; 2581 Tests gruen
+- 2026-12-29 13:09 · docs done: reference trade/fleets/ships/tick/governor/persistence, wiki Handel/Flotte/Transportschiff
