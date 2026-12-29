@@ -60,10 +60,11 @@ bin/console doctrine:migrations:diff   # braucht laufenden MySQL
 bin/console doctrine:migrations:migrate
 ```
 
-**Jüngste Migrationen** (T-353):
+**Jüngste Migrationen** (T-358):
 
 | Migration | Inhalt |
 |-----------|--------|
+| `Version20261229000001` | `fleets.return_supplies` (integer, NULL ohne Handelsroute: Rückflugvorrat je Schiff), `fleets.stranded_since` (datetime, NULL: die Flotte sitzt nicht fest), T-358. Bestehende Flotten haben beide NULL. Eine alte Flotte, die festsitzt, beginnt ihren Tag im ersten Welt-Tick nach der Migration |
 | `Version20261228000001` | `trade_routes.last_departure_at` (datetime, NULL ohne Abflug), T-353 |
 | `Version20261227000001` | `fleets.route_stops` (json, NULL ohne Wahl), `fleets.route_changed` (boolean), T-332 |
 | `Version20261225000001` | `fleets.origin_rim_id`, `target_rim_id`, `route_rim_id` (FK auf `solar_systems`, Index), `planets.orbit` |

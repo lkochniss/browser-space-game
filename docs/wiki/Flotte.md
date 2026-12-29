@@ -64,7 +64,7 @@ allein weiter, du musst sie nicht von Hand weiterschicken. Das gilt auch für [[
 
 - **Vor dem Start** zeigt die Konsole die Stopps, die Gesamtdauer und den Verbrauch. Du bestätigst den Flug über die Stopps.
 - **Am Stopp** wird getankt, was die nächste Etappe braucht. Fehlt dort Vorrat und reicht auch die Fracht nicht, wartet die Flotte und fliegt mit dem ersten [[Tick]] weiter, zu dem er da ist. Reicht das Lager des Stopps dafür nie, nennt der Wartegrund das Depot.
-  Niemand stirbt dabei. Die Konsole nennt den Grund des Wartens.
+  Niemand stirbt dabei. Die Konsole nennt den Grund des Wartens. Wartet die Flotte einen Tag lang, fliegt sie leer nach Hause, siehe [Festsitzen und Notheimflug](#festsitzen-und-notheimflug).
 - **Verlierst du einen Stopp**, fliegt die Flotte zum nächsten eigenen Planeten und bleibt dort.
 - **Keine machbare Route:** Der Befehl wird abgelehnt, nichts ändert sich.
 - **Kolonieschiffe:** Fehlt an einem Stopp schon beim Start Vorrat, den die Begleiter nicht ersetzen können, wird der Flug abgelehnt; die Meldung nennt Planet und fehlende Rohstoffe. Gibt es eine andere Route mit genug Vorrat, wird die genommen. Später entstehender Vorrat zählt nicht.
@@ -72,6 +72,19 @@ allein weiter, du musst sie nicht von Hand weiterschicken. Das gilt auch für [[
   nächsten eigenen Planeten, am Start oder am Ziel der laufenden Etappe, je nachdem, was näher ist. Der Rückweg dauert so lange wie der
   bisherige Flug. Eine [[Handel]]-Route mit dieser Flotte pausiert danach. Setzt du die Route fort, fliegt die Flotte zum Ziel der laufenden Etappe, sobald sie liegt und der Vorrat reicht.
   Auch ein Flug zu oder von einem Rand lässt sich abbrechen, die Flotte kehrt dann zum Start um. Nur wer von einem fremden oder freien Planeten zum Rand fliegt, kann erst dort umkehren.
+
+## Festsitzen und Notheimflug
+
+Fehlt einer Flotte Vorrat, und kommt sie auch mit ihrer Fracht nicht weiter, sitzt sie fest. Bleibt das einen Tag lang (96 Ticks) so, fliegt sie von allein nach Hause:
+
+- Ziel ist die Quelle der [[Handel|Handelsroute]], sonst dein nächster eigener Planet. Gibt es keinen, wartet die Flotte weiter.
+- Sie fliegt mit halbem Tempo und verbraucht nichts.
+- Die Fracht an Bord verfällt. Passagiere bleiben an Bord und fliegen mit.
+- Das gilt auch für Flüge, die du von Hand gestartet hast.
+
+Ein solcher Flug lohnt sich nie gegenüber einem versorgten. Er rettet nur das Schiff.
+
+Nicht betroffen sind die Flotte an deinem Heimatplaneten, eine Flotte, die noch nie geflogen ist, und eine Flotte, die nach einem solchen Flug auf einem deiner Planeten liegt.
 
 ## Routen zur Wahl
 

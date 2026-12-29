@@ -127,13 +127,40 @@ von der ein Los hineinpasst (`firstWholeLot()`). Sonst stünde die Route trotz l
 T-338), sonst 0. Er wird beim Anlegen festgeschrieben und wächst nicht mit der Bevölkerung. Routen von vor T-338 behalten für
 Sauerstoff 0: Holen sie ihn von einer Welt ohne Atemluft, muss man sie neu anlegen.
 
-**Heimflug:** Am Ziel tankt das Schiff nur für den Rückweg (`FlightRoute::withoutWayBack()`): sonst nähme die Route der Kolonie, was sie bringt.
+### Rückflugvorrat (T-358)
+
+Die Quelle gibt den Vorrat für Hin- und Rückflug mit. Am Ziel wird nichts getankt und nichts entnommen. Was Tank und Laderaum für den
+Rückflug brauchen, bleibt bis zum Abflug vom Ziel an Bord (`Fleet::getReturnSupplies()`, `RouteSupplies`). Was nicht in den Tank passt,
+belegt Laderaum. Je Rohstoff wird in ganzen m³ gerechnet, aufgerundet plus 1 m³ Luft.
+
+Die Planung liegt in `RoundTripPlanner::plan()` (nur lesend, ohne Fracht an Bord, `RoundTrip`). Die letzte Etappe zum Ziel und die erste
+zurück müssen zusammen in Tank und Laderaum passen. An Zwischenstopps wird wie bei jedem Flug getankt. Passt der Vorrat für die Rückfahrt
+nicht neben die Ware, sucht die Planung einen langsameren Weg über eigene Planeten näher am Ziel (`detour()`). Gibt es keinen, wirft sie
+`FlightOutOfRangeException`.
+
+### Planung je Abflug
+
+`TradeRouteDepartures::prepare()` und `check()` nehmen je Abflug eine Art (`RouteDeparture`):
+
+| Art | Wann | Vorrat |
+|-----|------|--------|
+| `ROUND_TRIP` | Abflug von der Quelle, Route mit Ziel | Hin- und Rückflug (`RoundTripPlanner`), Rückflugvorrat wird an die Flotte gegeben |
+| `ONE_WAY` | Einzelfahrt, oder nachgeschickte Flotte, die nicht am Ziel liegt | wie ein Flug von Hand, Heimweg-Regel gilt |
+| `WAY_BACK` | Abflug vom Ziel zur Quelle, und nachgeschickte Flotte, die am Ziel liegt | nur, was an Bord ist (`RouteSupplies::$aboard`). Der Kolonie wird nichts genommen |
+
+Eine Einzelfahrt endet nach der Lieferung, es gibt keinen Rückflug. Nachgeschickte Flotten nehmen dem Ziel ebenfalls nichts.
 
 **Einzelfahrten** laden ihre feste Menge, ohne Startgrenze, Mindestbestand und Blick auf das Ziel.
 
-**Planung je Abflug:** `TradeRouteDepartures` plant jeden Flug einmal (`MoveFleetCommandService::planFlight()`, dann `launch()`) und merkt
-sich bei Flügen ohne Zwischenstopp den Bedarf. Eine wartende Route sucht den Weg erst neu, wenn der Bestand reicht oder sich Forschung,
+**Planung je Abflug:** `TradeRouteDepartures` plant jeden Flug einmal (`RoundTripPlanner` bzw. `MoveFleetCommandService::planFlight()`, dann `launch()`) und merkt
+sich bei Flügen ohne Zwischenstopp den Bedarf. Der Merkeintrag gilt je Flotte, Ziel und Art. Eine wartende Route sucht den Weg erst neu, wenn der Bestand reicht oder sich Forschung,
 Planeten, Tank oder Fracht ändern. 672 Ticks mit 10 Routen dauern so unter 10 s, davon rund 5,5 s ohne jede Route.
+
+### Anlegen: Reichweite prüfen (T-358)
+
+`CreateTradeRouteCommandService` plant den Hinflug mit `RoundTripPlanner` und prüft mit `ShipTankService::assertRoundTripStocked()`, ob der
+Abflugplanet Tank und Fracht für beide Flüge hergibt. Wirft die Planung `FlightOutOfRangeException`, wird die Route nicht angelegt
+(siehe [Validation](#validation-create)). Fehlt nur Vorrat, wird sie angelegt und wartet am Start (`InsufficientShipSuppliesException`).
 
 ## Wartegründe (T-341)
 
@@ -209,8 +236,8 @@ Ship-Lock-Validation:
 - 1 bis 3 Waren hin, 0 bis 3 zurück, keine doppelt, keine in beide Richtungen (T-341)
 - Zielmenge ab 1, Mindestbestand ab 0, beide höchstens 1.000.000.000 (T-341)
 - Einzelfahrt: Frachtvolumen des Schiffs reicht für die Menge
-- Das Ziel ist mit diesem Schiff erreichbar (T-290), Route wie bei jedem Flug über `FlightRouter`. Sonst `InterSystemTravelLockedException`,
-  `JumpRangeExceededException` oder `FlightOutOfRangeException`. Fehlt nur Vorrat, wird die Route angelegt und wartet am Start
+- Das Ziel ist mit diesem Schiff erreichbar (T-290), Hin- und Rückflug mit Rückflugvorrat (T-358, `RoundTripPlanner`). Sonst `InterSystemTravelLockedException`,
+  `JumpRangeExceededException` oder `FlightOutOfRangeException`. `FlightOutOfRangeException` auch dann, wenn nach dem Vorrat für den Rückflug kein Platz für Ware bleibt. Fehlt nur Vorrat, wird die Route angelegt und wartet am Start
 
 Gouverneure (T-348) rufen `createFixed()` im Welt-Tick mit Tick-Zeit und festen IDs für Route und Flotte auf.
 
@@ -240,6 +267,8 @@ Exceptions: `InvalidTradeRouteException` (Grund in `TradeRouteRefusal`), `ShipAl
 - Migration `Version20261227000004` (`trade_routes.pause_reason`, `trade_routes.outbound_delivered`, T-290)
 - Migration `Version20261227000005` (`outbound_goods`, `return_goods` statt fester Mengen, T-341: aus der Menge wird die Zielmenge, Mindestbestand 0)
 - Migration `Version20261228000001` (`trade_routes.last_departure_at`, T-353)
+- Migration `Version20261229000001` (`fleets.return_supplies`, `fleets.stranded_since`, T-358: Rückflugvorrat der Flotte und Beginn des Festsitzens, siehe [fleets.md](fleets.md#notheimflug-t-358))
+- `src/Trade/Service/{RoundTripPlanner,StrandedFleetService}.php`, `src/Trade/ValueObject/{RoundTrip,RouteSupplies,RouteDeparture}.php` (T-358)
 
 ## Cross-Domain
 

@@ -10,4 +10,6 @@ Fracht lässt sich auch ins All abwerfen, etwa wenn sie nirgends Platz findet un
 
 Im Web lädt und entlädt man Rohstoffe auf der Seite Schiffe unter „Laden und entladen“, bei dem Planeten, auf dem das Schiff steht. Die Seite zeigt den freien Platz in m³. Passt eine Entladung nicht ins Lager, lehnt das Web sie ab, statt Rohstoffe verfallen zu lassen. Ohne Raumhafen zeigt es vorher, was tatsächlich ankommt. Während des Flugs lässt sich nichts laden oder entladen. Bevölkerung geht nur in der Konsole.
 
+Fehlt einem Transporter auf Fahrt der Vorrat, und kommt er mit Tank und Fracht nicht weiter, wartet er. Nach einem Tag (96 Ticks) fliegt er leer nach Hause, mit halbem Tempo und ohne Verbrauch. Die Fracht an Bord ist dann verloren, Passagiere fliegen mit. Siehe [[Flotte]].
+
 Soll ein Transporter dieselbe Strecke immer wieder fahren, leg auf der Seite Handel eine Route an, siehe [[Handel]].

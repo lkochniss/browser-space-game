@@ -22,7 +22,7 @@ Im Web auf der Seite Handel. Du wählst:
 
 Lässt du den Mindestbestand leer, bleibt bei Wasser, Nahrung und auf [[Planet|Welten ohne Atemluft]] Sauerstoff, was die Einwohner in einem Tag (96 [[Tick]]s) verbrauchen, bei allem anderen nichts. Der Wert steht dann fest. Wächst die [[Bevölkerung]] stark, leg die Route mit einem höheren neu an.
 
-Eine Route geht nur zu einem Ziel, das dein Schiff erreichen kann, notfalls mit Zwischenstopps auf deinen Planeten.
+Eine Route geht nur zu einem Ziel, das dein Schiff erreichen kann, notfalls mit Zwischenstopps auf deinen Planeten. Dabei zählt auch der Weg zurück: Reicht der Vorrat für Hin- und Rückfahrt nicht zusammen mit der Fracht, legt das Spiel die Route nicht an und sagt, warum.
 
 ## Wann sie fährt
 
@@ -33,10 +33,12 @@ Mit jedem Tick schaut die Route, was am Ziel bis zur Zielmenge fehlt und was an 
 
 Sonst wartet sie. Gibt es gar nichts zu laden, fliegt sie nicht. Beim Warten verbraucht das Schiff keinen Vorrat. Eine neue Route fliegt gleich los, sobald etwas zu laden ist.
 
+Fehlt Vorrat, und wartet das Schiff einen Tag lang darauf, fliegt es leer nach Hause, zur Quelle der Route. Die Ware an Bord ist dann verloren. Mehr dazu unter [[Flotte]].
+
 Das gilt auch, wenn am Ziel ein Vorrat knapp ist: Kommt an der Quelle nur wenig zusammen, kommt am Ziel auch nur einmal am Tag etwas an. Bau dann an der Quelle mehr davon oder versorg die Kolonie mit eigenen Gebäuden.
 
 - **Laderaum:** Wasser, Nahrung und [[Sauerstoff]] gehen vor, danach zählt die Reihenfolge deiner Liste. Passen nicht einmal die Vorräte ganz hinein, kommt von jedem ein Teil mit.
-- **Vorrat für den Flug:** Den tankt das Schiff an der Quelle zusätzlich, auch unter den Mindestbestand. Am Ziel nimmt es nur, was es für den Heimweg braucht.
+- **Vorrat für den Flug:** Die Route nimmt an der Quelle den Vorrat für Hin- und Rückfahrt mit, auch unter den Mindestbestand. Was nicht in den Tank passt, belegt Laderaum. Am Ziel nimmt das Schiff nichts. Dem Ziel fehlt dadurch nichts.
 - **Volles Lager:** Mehr, als am Ziel ins Lager passt, lädt die Route nicht. Bei Schüttgut zählt dabei der Anteil der Ware, siehe [[Lager]]. Wird es erst unterwegs voll, wartet das Schiff dort mit dem Rest an Bord und lädt ab, sobald wieder Platz ist. Fehlt am Ziel inzwischen ein anderer Vorrat, fährt es mit dem Rest zurück und holt ihn. Findet der Rest auch an der Quelle keinen Platz und füllt er den Laderaum, wartet das Schiff und die Seite nennt die Ware: Schaff dann auf einem der beiden Planeten Platz, oder [[Transportschiff|wirf die Fracht ab]]: Die wartende Route verlinkt dorthin und fährt mit dem nächsten Tick weiter.
 - **Ohne [[Raumhafen]] am Ziel:** Es landen nur Grundstoffe, und davon 80 %. Geladen wird in Schritten von 5 Stück, eine Zielmenge unter 5 wird dort also nie beliefert. Waren, die dort gar nicht landen, bleiben an der Quelle.
 - **Rückfahrt:** Das Schiff nimmt mit, was am Ziel über dem Mindestbestand liegt. Ist nichts da, fliegt es leer zurück.

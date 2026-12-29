@@ -72,6 +72,35 @@ Eine Route mit Zwischenstopps (T-307) liegt quer dazu als eigene Zustandsachse a
 Übergänge: `launch()` setzt die Route, wenn mehr als eine Etappe nötig ist. `continueRoute()` startet die nächste Etappe
 bei Ankunft an einem Stopp oder im Welt-Tick, solange sie wartet. `endRoute()` beendet sie (Abbruch, Verlust, Ankunft am Endziel). Ob noch ein Stopp folgt, sagen `isFlyingToStopover()` und `isWaitingAtStopover()`, nicht `routeDestination`.
 
+## Notheimflug (T-358)
+
+Wer aus Mangel an Vorrat nicht wegkommt, sitzt fest. Hält das `STRANDED_TICKS` = 96 Ticks an (ein Spieltag), fliegt die Flotte leer heim
+(`StrandedFleetService`, `FleetRouteService::flyHomeEmpty()`). Gilt für Routen und für Flüge von Hand.
+
+| Regel | Wert |
+|------|------|
+| Ziel | Quelle der Handelsroute, sonst der nächste eigene Planet (`FlightPlanner::nearestOwnPlanet()`). Ohne einen wartet die Flotte weiter |
+| Tempo | halbes Tempo (`EMERGENCY_SLOWDOWN` = 2) |
+| Verbrauch | keiner: `consumption_permille` = 0 markiert den Notheimflug (`Fleet::isEmergencyFlight()`) |
+| Fracht | verfällt (`stock->jettison`). Passagiere und die Vorräte der Siedler bleiben an Bord und fliegen mit |
+| Lohnt sich nie | ein leerer Flug kostet Fracht und doppelte Zeit, ein versorgter ist immer besser |
+
+**Festsitzen:** Beginn in `Fleet::getStrandedSince()`, gesetzt im ersten Welt-Tick, in dem die Flotte festsitzt, und zurückgesetzt, sobald
+sie nicht mehr festsitzt. Festsitzen heißt:
+
+- Die Route wartet am Stopp oder in AT_SOURCE auf Vorrat (`SUPPLIES`), oder die Flotte wartet am Zwischenstopp auf Vorrat (`waitingCause()`)
+- Oder die Flotte ist gestrandet, weil Tank, Bestand und Fracht nicht bis zum nächsten eigenen Planeten reichen (`cannotLeave()`)
+
+**Nicht festsitzend (Ausnahmen):**
+
+- Zu Hause: am Heimatplaneten oder an der Quelle der Route
+- Nie geflogen: Flotte auf eigenem Planeten, ohne Abflug (`departed_at` NULL)
+- Schon in Sicherheit: auf eigenem Planeten, nach einem Notheimflug
+- Keine Schiffe, oder ein Schiff birgt gerade
+
+Die Prüfung läuft im Welt-Tick nach `retryWaitingFleets()`, siehe [tick.md](tick.md#tick-reihenfolge-ist-stand). Wer nach einem Tag immer noch
+festsitzt, fliegt. Ein Schiff, das nicht mehr festsitzt, verliert den Beginn wieder.
+
 ## CommandFlow (T-017)
 
 | Command | Service | Effekt |

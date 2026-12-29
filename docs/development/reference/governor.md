@@ -97,6 +97,7 @@ und auf den er nicht selbst spart. Beim Schüttgut ist die Grenze der [Anteil](b
   Zutaten der Verarbeitung für unter 96 Ticks, und worauf der Gouverneur dort spart. Versorger bekommt ein Planet mit Gouverneur nur, wenn dieser
   Strom oder Versorger selbst nicht bauen kann. Der dringendste Planet zuerst, bis zu 3 Waren.
 - **Schiff:** ein fertiger, leerer Transporter ohne Flotte und Route, der hier liegt, das Ziel erreicht und dessen Tank der Bestand deckt.
+  Die Prüfung rechnet Hin- und Rückflug wie beim Anlegen einer Route (`RoundTripPlanner`, `ShipTankService::assertRoundTripStocked()`, T-358), siehe [trade.md](trade.md#anlegen-reichweite-prüfen-t-358).
 - **Mengen:** Mindestbestand und Zielmenge sind 75 % der jeweiligen Lagergrenze, bei Versorgern am Ziel höchstens 2 Spieltage, an der Quelle mindestens einer.
 - **Tank:** Fehlt nur ein Vorrat, den die Kolonie nicht erzeugt (Sauerstoff auf Welten mit Atemluft), baut er erst einen Versorger dafür (`GovernorNeed::EXPORT`).
 

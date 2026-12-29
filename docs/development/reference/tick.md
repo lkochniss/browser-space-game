@@ -50,7 +50,8 @@ eigene Transaktion:
 2. [Fällige Aufträge](#fällige-aufträge-t-346) bis zur Tick-Zeit: Abriss, Flottenankunft, Forschung, Training.
 3. Bergung (`SalvageProcessor`).
 4. [Handelsrouten](trade.md#state-machine-traderouteprocessor) (`TradeRouteProcessor`, T-290). Erstattung und Lagerverlust aus Schritt 2 sind dann schon gebucht.
-5. Je Spieler: Processors, Teleskop, neue Versuche [wartender Flotten](fleets.md#zwischenstopps-t-307), dann der
+5. Je Spieler: Processors, Teleskop, neue Versuche [wartender Flotten](fleets.md#zwischenstopps-t-307), dann
+   [Notheimflug](fleets.md#notheimflug-t-358) festsitzender Flotten (`StrandedFleetService`, T-358), dann der
    [vorgemerkten Forschung](research.md#warteschlange-t-303), zuletzt die [Gouverneure](governor.md#ein-tick). Ein Bestand, der in
    diesem Tick entsteht, reicht also sofort für Abflug oder Forschungsstart, beides zur Tick-Zeit.
 
@@ -246,6 +247,7 @@ Alle Services laufen im `WorldTickService`, nicht im Command, und bekommen die S
 |---------|------------------------------|
 | `FleetArrivalService::resolveArrivedFleets()` | ja, über `DueOrderService` |
 | `FleetArrivalService::retryWaitingFleets()` | ja, nur im Tick, nach den Processors: wartende Flotten am Zwischenstopp (T-346) |
+| `StrandedFleetService::runTickForPlayer()` | ja, nur im Tick, direkt nach `retryWaitingFleets()`: Flotten, die einen Tag auf Vorrat warten, fliegen leer heim ([Notheimflug](fleets.md#notheimflug-t-358), T-358) |
 | `SalvageProcessor::runTick()` | ja, nur im Tick (einzelne Schiffe: `settle()`, T-281, T-342) |
 | `TelescopeDiscoveryService::runTickForPlayer()` | ja, nur im Tick |
 | `ResearchCompletionService::runTickForPlayer()` | ja, über `DueOrderService`, startet auch die [vorgemerkten Forschungen](research.md#warteschlange-t-303) |
