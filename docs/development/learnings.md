@@ -536,3 +536,9 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-28 | 353 | opus | dev | fit | Trade | right: Stillstandsfaelle und Matrix |
 | 2026-12-28 | 353 | opus | qa | pitfall | Trade | Neue Routen fliegen sofort: Tests fuer 'wartet unter 10 %' brauchen ein frisches lastDepartureAt. |
 | 2026-12-28 | 353 | opus | qa | fit | Trade | right: Startregel, Lose und Wartegruende |
+| 2026-12-29 | 358 | opus | dev | pitfall | Trade | Ship::maxAddableResource() rounds used hold up to whole m3 on every load, so the last unit of oxygen did not fit and the route paused with OUT_OF_RANGE. Use RouteSupplies::volumeOf() (round up, +1 m3 per resource). |
+| 2026-12-29 | 358 | opus | dev | pitfall | Trade | The flight router counts water, food and oxygen in the hold as range; planning with cargo aboard picks a direct flight that eats the return supply. RoundTripPlanner plans with empty ship copies. |
+| 2026-12-29 | 358 | opus | dev | pitfall | Trade | StockChangesOnlyInLedgerTest also flags changes on detached ship copies; use StockLedger there too. |
+| 2026-12-29 | 358 | opus | dev | aha | Trade | consumption_permille = 0 marks an emergency flight without another column. |
+| 2026-12-29 | 358 | opus | dev | gap | Trade | Ticket did not say when a hand-flown fleet counts as stuck, whether single trips carry return supplies, or how stopovers behave. |
+| 2026-12-29 | 358 | opus | dev | fit | Trade | right: tank, hold, router and route states interact |

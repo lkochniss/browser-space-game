@@ -92,6 +92,15 @@ Ziele in 1 bis 4 Schritten, eines ohne Sauerstoff, eines hungernd.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-29 · dev · pitfall · Ship::maxAddableResource() rounds used hold up to whole m3 on every load, so the last unit of oxygen did not fit and the route paused with OUT_OF_RANGE. Use RouteSupplies::volumeOf() (round up, +1 m3 per resource).
+- 2026-12-29 · dev · pitfall · The flight router counts water, food and oxygen in the hold as range; planning with cargo aboard picks a direct flight that eats the return supply. RoundTripPlanner plans with empty ship copies.
+- 2026-12-29 · dev · pitfall · StockChangesOnlyInLedgerTest also flags changes on detached ship copies; use StockLedger there too.
+- 2026-12-29 · dev · aha · consumption_permille = 0 marks an emergency flight without another column.
+- 2026-12-29 · dev · gap · Ticket did not say when a hand-flown fleet counts as stuck, whether single trips carry return supplies, or how stopovers behave.
+- 2026-12-29 · dev · fit · right: tank, hold, router and route states interact
+
 ## Progress Log
 
 - 2026-12-28 03:44 · created as Draft
@@ -100,3 +109,4 @@ Ziele in 1 bis 4 Schritten, eines ohne Sauerstoff, eines hungernd.
 - 2026-12-28 11:14 · Blocked → Ready · 353 done
 - 2026-12-29 12:38 · base a0c9937
 - 2026-12-29 12:38 · Ready → In Progress · delivery started
+- 2026-12-29 13:07 · dev done: Rueckflug an der Quelle, Notheimflug nach 96 Ticks; 2581 Tests gruen
