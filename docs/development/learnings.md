@@ -563,3 +563,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-29 | 349 | opus | dev | fit | Crew | hard: 25 merge conflicts, deadlock only visible in multi-day matrix runs |
 | 2026-12-29 | 349 | opus | doc | pitfall | Crew | A new migration needs a row in reference/persistence.md besides the file lists in trade.md/governor.md; 349's row was missing. |
 | 2026-12-29 | 349 | opus | doc | fit | Crew | right: proofread by grepping symbol names |
+| 2026-12-29 | 349 | opus | tester | pitfall | Crew | Ship cargo of the task good that the source cannot take back bypasses the daily amount (GovernorTaskPlanner::largestFirst, unloadGoods). |
+| 2026-12-29 | 349 | opus | tester | pitfall | Crew | iron_ore takes 2 m3; bulk goods fill a target only up to getStorageLimitQuantity, not getStorageCapacityQuantity. |
+| 2026-12-29 | 349 | opus | tester | aha | Crew | TradeRouteLoadPlanner::plan() is testable without a database (in-memory planets, TradeRoute::createDaily); --log-junit=var/x.xml gives per-class timings. |
+| 2026-12-29 | 349 | opus | tester | fit | Crew | hard: defect only shows across multi-step state |

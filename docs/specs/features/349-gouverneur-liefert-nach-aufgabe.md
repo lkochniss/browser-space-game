@@ -100,6 +100,10 @@ Zwei Kolonien, eine mit Vorkommen.
 - 2026-12-29 · dev · fit · hard: 25 merge conflicts, deadlock only visible in multi-day matrix runs
 - 2026-12-29 · doc · pitfall · A new migration needs a row in reference/persistence.md besides the file lists in trade.md/governor.md; 349's row was missing.
 - 2026-12-29 · doc · fit · right: proofread by grepping symbol names
+- 2026-12-29 · tester · pitfall · Ship cargo of the task good that the source cannot take back bypasses the daily amount (GovernorTaskPlanner::largestFirst, unloadGoods).
+- 2026-12-29 · tester · pitfall · iron_ore takes 2 m3; bulk goods fill a target only up to getStorageLimitQuantity, not getStorageCapacityQuantity.
+- 2026-12-29 · tester · aha · TradeRouteLoadPlanner::plan() is testable without a database (in-memory planets, TradeRoute::createDaily); --log-junit=var/x.xml gives per-class timings.
+- 2026-12-29 · tester · fit · hard: defect only shows across multi-step state
 
 ## Progress Log
 
@@ -129,3 +133,4 @@ Zwei Kolonien, eine mit Vorkommen.
 - 2026-12-29 13:34 · Ready → In Progress · delivery started
 - 2026-12-29 14:41 · dev done: wip/349 auf main, eigene Startgrenzen entfernt, Matrix Ware x Frachter x Schritte gruen; 2703 Tests
 - 2026-12-29 14:42 · docs done: governor, persistence, trade, wiki
+- 2026-12-29 15:13 · tests: AC1-7 gemappt, 2708 Tests, 1 Produktfehler (Fracht an Bord uebersteigt Tagesmenge), Suite 8:41
