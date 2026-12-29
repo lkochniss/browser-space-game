@@ -1,6 +1,6 @@
 ---
 title: "Trade"
-date: 2026-12-28
+date: 2026-12-29
 description: "Ist-Stand: Trade"
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Gouverneure"
-date: 2026-12-28
+date: 2026-12-29
 description: "Ist-Stand: Gouverneure halten eine Kolonie im Welt-Tick am Leben (T-348) und liefern täglich eine Menge (T-349)"
 ---
 
@@ -160,7 +160,7 @@ Nachfolger mit derselben Aufgabe sie samt Zähler.
 nur Vielfache von 4). Ist die Menge heute da, stehen keine Gründe. Kein Ziel, kein Schiff, kein Raumhafen und eine pausierte Route stehen sonst immer da, die übrigen Gründe
 nur, wenn es gestern zu wenig war: Gründe des Plans (`GovernorPlan::$taskBlockers`), Wartegrund der Route, zuletzt, wenn das Schiff unterwegs ist, `REST_TOO_SMALL`, `TARGET_FULL`, `SOURCE_LOW` oder `SHIP_TOO_SLOW`.
 
-**Laufzeit:** 6 Kolonien, 480 Ticks: 8 ms je Tick ohne Gouverneure, 24 ms mit, 28 ms mit je einer Aufgabe.
+**Laufzeit:** Die Aufgabe rechnet den Flug nur direkt (`GovernorTaskPlanner::fuel()`, `RoundTripPlanner` nur beim Anlegen und Abfliegen). Eine volle Routensuche je Tick wäre zu teuer; keine Zahlen auf dieser Seite, sie veralten.
 
 ## Im Web
 

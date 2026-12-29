@@ -1,6 +1,6 @@
 ---
 title: "Persistence"
-date: 2026-12-28
+date: 2026-12-29
 description: "Ist-Stand: Persistence"
 ---
 
@@ -60,10 +60,11 @@ bin/console doctrine:migrations:diff   # braucht laufenden MySQL
 bin/console doctrine:migrations:migrate
 ```
 
-**Jüngste Migrationen** (T-358):
+**Jüngste Migrationen** (T-349, T-358):
 
 | Migration | Inhalt |
 |-----------|--------|
+| `Version20261229000002` | `governor_posts.task` (json, NULL: keine Aufgabe), `trade_routes.daily` (json, NULL: keine Tagesmenge), T-349. Bestehende Zeilen haben beide NULL |
 | `Version20261229000001` | `fleets.return_supplies` (integer, NULL ohne Handelsroute: Rückflugvorrat je Schiff), `fleets.stranded_since` (datetime, NULL: die Flotte sitzt nicht fest), T-358. Bestehende Flotten haben beide NULL. Eine alte Flotte, die festsitzt, beginnt ihren Tag im ersten Welt-Tick nach der Migration |
 | `Version20261228000001` | `trade_routes.last_departure_at` (datetime, NULL ohne Abflug), T-353 |
 | `Version20261227000001` | `fleets.route_stops` (json, NULL ohne Wahl), `fleets.route_changed` (boolean), T-332 |
