@@ -90,7 +90,7 @@ Ziele in 1 bis 4 Schritten, eines ohne Sauerstoff, eines hungernd.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -126,3 +126,5 @@ Ziele in 1 bis 4 Schritten, eines ohne Sauerstoff, eines hungernd.
 - 2026-12-29 13:09 · docs done: reference trade/fleets/ships/tick/governor/persistence, wiki Handel/Flotte/Transportschiff
 - 2026-12-29 13:24 · tests: AC1-2 EmergencyFlightTest+RoundTripSuppliesTest, AC3-4 EmergencyFlightTest+StrandedColumnsUpgradeTest, AC5 StrandedLongRunTest; 2610 green
 - 2026-12-29 13:24 · In Progress → In QA
+- 2026-12-29 13:34 · In QA → In Acceptance · QA pass: 2610 tests, 43 JS
+- 2026-12-29 13:34 · In Acceptance → Done · PO accepted
