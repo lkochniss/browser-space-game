@@ -15,3 +15,4 @@ Die Nummern in Klammern sind die Tickets im [Ticket-Index](https://github.com/lk
 ## Unter der Haube
 
 - Abgesichert: Eine Kolonie entsteht erst, wenn das Kolonieschiff am Ziel angekommen ist (230)
+- Abgesichert: Vorspulen bringt nur Ertrag, wenn dabei eine Tick-Grenze überschritten wird (234)

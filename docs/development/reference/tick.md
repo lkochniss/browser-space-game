@@ -236,7 +236,7 @@ ihn gleich auf, das Web mit [vier festen Sprüngen](demo.md#web-zeit-vorspulen-t
 
 Je 15 Minuten läuft ein Tick. Ein Sprung unter 15 Minuten kann ohne Tick bleiben. Ertrag (Produktion, Verbrauch, Bergung,
 Teleskop) gibt es nur für überschrittene Tick-Grenzen: Ohne sie bleiben die Bestände gleich, beliebig viele kurze Aufrufe
-bringen nicht mehr als ein langer (T-234, `tests/Tick/Service/FreeTickExploitTest.php`). Fällige Aufträge wirken trotzdem zu ihrer Zeit. Flotten, Bergungen und Crew
+bringen nicht mehr als ein langer (T-234, `tests/Tick/Service/FreeTickExploitTest.php`). Fällige Aufträge wirken trotzdem zu ihrer Zeit. Flotten, Bergungen und Crew Ausnahme Bergung: Abbruch, Zielwechsel und Abflug rechnen die angefangene Zeit anteilig ab (`SalvageSettlement`, T-281/T-342).
 zählen für die ganze Welt, Entdeckungen, Erkundungen und Forschungen für den angegebenen Spieler.
 Der Spieler wird per ID geladen (`PlayerNotFoundException`, wenn er fehlt).
 0, negative und mehr als 604.800 Sekunden (7 Tage) lehnt der Service mit `InvalidTimeAdvanceException` ab, bevor sich etwas ändert.

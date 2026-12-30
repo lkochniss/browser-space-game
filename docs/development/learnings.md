@@ -616,3 +616,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-30 | 234 | sonnet | dev | pitfall | Tick | A mutation calling TickEngine::process() without flush changes no stocks because advanceTo clears the EntityManager, so assertions pass falsely; use TickEngine::run(). |
 | 2026-12-30 | 234 | sonnet | dev | gap | Tick | Ticket described the bug as open although notPositive guard and T-209 had fixed it; other architecture-review tickets may be stale too. |
 | 2026-12-30 | 234 | sonnet | dev | fit | Tick | easy: check of current code, one test file, two doc lines |
+| 2026-12-30 | 234 | sonnet | qa | pitfall | Tick | 'No yield between ticks' is not true for salvage: SalvageSettlement books partial time on stop, retarget and departure. |
+| 2026-12-30 | 234 | sonnet | qa | fit | Tick | easy: one test file, two doc paragraphs |
