@@ -37,7 +37,7 @@ Der Eintrag existiert = entdeckt. `explored_at` gesetzt = erkundet (`isExplored(
 
 | Methode | Zweck |
 |---------|-------|
-| `markDiscovered(player, system)` | Idempotent. Heimatsystem beim Claim |
+| `SystemExplorationService::markExplored(player, system)` | Idempotent. Heimatsystem beim Claim (T-363) |
 | `runTickForPlayer(player, now?): int` | Pro Tick `N = Σ telescopeLevel` Systeme entdecken |
 
 Auswahl (T-363): die unbekannten Systeme mit den **wenigsten Schritten vom Heimatsystem** (`HomeDistance`, `SolarSystem::stepsTo()`)

@@ -604,3 +604,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-30 | 363 | opus | tester | aha | Galaxy | FleetController place() returns 404 before the game action runs, so web tests cannot prove the service check; use a command bus test. |
 | 2026-12-30 | 363 | opus | tester | gap | Galaxy | AC9 does not say whether the departure rim of an in-flight fleet counts as in use; ExploredSystemsUpgrade counts origin rims only for docked fleets. |
 | 2026-12-30 | 363 | opus | tester | fit | Galaxy | right: AC5 and AC9 needed every target and source to fail on its own |
+| 2026-12-30 | 363 | opus | qa | gap | Galaxy | Removing markDiscovered and changing visibility left stale lines in poi.md, POI.md, player.md, demo.md, discovery.md; grep for removed method names and 'entdeckt' after such a change. |
+| 2026-12-30 | 363 | opus | qa | fit | Galaxy | right: opus suits: new state, save upgrade, target checks in many places |

@@ -93,7 +93,7 @@ danach kann der ganze Build-Path hart entfernt werden.
 
 - **SolarSystem**: Poi.solarSystem ManyToOne (FK), `SolarSystem.addPoi`
 - **Ship/Salvage**: SalvageableField-Targets (Asteroid + Debris)
-- **Discovery (T-018/T-087)**: aktuell zeigt Galaxie alle POIs in entdeckten Systemen — POI-Discovery kommt mit T-087 separat
+- **Discovery (T-018/T-087)**: aktuell zeigt Galaxie alle POIs in erkundeten Systemen (T-363) — POI-Discovery kommt mit T-087 separat
 
 ## Geplant
 

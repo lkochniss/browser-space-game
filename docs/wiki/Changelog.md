@@ -8,10 +8,11 @@ description: "Was in welcher Version dazugekommen ist"
 
 Die neueste Version steht oben. Zu jeder gibt es eine Seite mit allen Änderungen.
 
-## Version 0.7.0: Ausbauen ohne Lagerärger
+## Version 0.7.0: Erkunden und ausbauen
 
 30.12.2026
 
+- Fremde [[Sonnensystem|Sonnensysteme]] musst du erst mit einer [[Systemsonde]] erkunden, bevor du hinfliegen kannst
 - Frühe Ausbaustufen sind günstiger, und das Hauptquartier bringt viel mehr [[Lager|Lagerplatz]]
 
 [[Version 0.7.0|Alle Änderungen in Version 0.7.0]]

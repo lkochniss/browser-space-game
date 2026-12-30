@@ -253,10 +253,10 @@ losschicken, Planeten kolonisieren und Kolonieflüge abbrechen. Dieselben Comman
 | `POST /galaxy/systems/{systemId}/probe` | `probe_launch` | `LaunchProbeCommand` |
 
 - Die Seite zeigt zuerst die Kolonieflüge (mit Abbruch-Knopf), dann das Formular "Planet kolonisieren" mit den
-  startbereiten Kolonieschiffen. Liegen an deren Planeten Transporter, lassen sie sich als Begleiter ankreuzen (T-328). Darunter die entdeckten Systeme mit ihren Planeten und Besitzer; freie Planeten
+  startbereiten Kolonieschiffen. Liegen an deren Planeten Transporter, lassen sie sich als Begleiter ankreuzen (T-328). Darunter die erkundeten Systeme mit ihren Planeten und Besitzer; freie Planeten
   haben einen Link "Kolonisieren". Unbekannte Systeme stehen als Zähler da.
 - Planeten sind nur wählbar, wenn ihr System erkundet ist (`GalaxyOverviewService::isVisible()`). Fremde oder
-  unbekannte Schiffs-IDs und Planeten unentdeckter Systeme ergeben 404, fremde Flotten ebenso.
+  unbekannte Schiffs-IDs und Planeten unerkundeter Systeme ergeben 404, fremde Flotten ebenso.
 - Die Vorschau nennt die Begleiter und zeigt Flugzeit, Abschnitte (Namen unentdeckter Systeme verdeckt), Stopps, Verbrauch und den Anteil aus der Fracht, dazu je Vorrat und Baumaterial den Bedarf, die Menge an Bord
   und am Abflugplaneten (`ColonyFlightPreview::provisions`). Ist der Flug nicht möglich, steht der Grund auf der Seite
   und es gibt keinen Start-Knopf.

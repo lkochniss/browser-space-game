@@ -77,16 +77,16 @@ None
 ## Acceptance Criteria
 
 
-- [ ] Nach dem Claim ist genau das Heimatsystem erkundet.
-- [ ] Ein entdecktes, nicht erkundetes System zeigt in Konsole und Web nur Name und Entfernung, keine Planeten. Unentdeckte Systeme stehen in keiner Zielliste.
-- [ ] Eine neue Spielaktion schickt eine fertige Systemsonde in ein entdecktes, nicht erkundetes System. Sie kommt nach 600 Sekunden je Schritt an, auch ohne Spieler über den Welt-Lauf; danach ist das System erkundet und die Sonde verbraucht.
-- [ ] Abgelehnt ohne Zustandsänderung: fremde oder unfertige Sonde, unentdecktes System, bereits erkundet, eine Sonde dorthin unterwegs.
-- [ ] Jeder Flug und jede Kolonisation auf ein System oder einen Planeten in einem nicht erkundeten System wird in der Spielaktion abgelehnt.
-- [ ] Orbital- und Tiefensonde lassen sich nicht mehr bauen.
-- [ ] Das Teleskop deckt das System mit den wenigsten Schritten vom Heimatsystem zuerst auf.
-- [ ] Konsole und Web bieten Sonde bauen und losschicken, mit Ankunftszeit unterwegs.
-- [ ] Alte Spielstände werden nach der Entscheidung umgestellt; kein laufender Flug hängt.
-- [ ] Referenz und Wiki beschreiben beide Schritte.
+- [x] Nach dem Claim ist genau das Heimatsystem erkundet.
+- [x] Ein entdecktes, nicht erkundetes System zeigt in Konsole und Web nur Name und Entfernung, keine Planeten. Unentdeckte Systeme stehen in keiner Zielliste.
+- [x] Eine neue Spielaktion schickt eine fertige Systemsonde in ein entdecktes, nicht erkundetes System. Sie kommt nach 600 Sekunden je Schritt an, auch ohne Spieler über den Welt-Lauf; danach ist das System erkundet und die Sonde verbraucht.
+- [x] Abgelehnt ohne Zustandsänderung: fremde oder unfertige Sonde, unentdecktes System, bereits erkundet, eine Sonde dorthin unterwegs.
+- [x] Jeder Flug und jede Kolonisation auf ein System oder einen Planeten in einem nicht erkundeten System wird in der Spielaktion abgelehnt.
+- [x] Orbital- und Tiefensonde lassen sich nicht mehr bauen.
+- [x] Das Teleskop deckt das System mit den wenigsten Schritten vom Heimatsystem zuerst auf.
+- [x] Konsole und Web bieten Sonde bauen und losschicken, mit Ankunftszeit unterwegs.
+- [x] Alte Spielstände werden nach der Entscheidung umgestellt; kein laufender Flug hängt.
+- [x] Referenz und Wiki beschreiben beide Schritte.
 
 ## Manual Verification
 
@@ -112,7 +112,7 @@ Galaxie mit Systemen in 1, 2 und mehr Schritten; alter Spielstand mit Kolonie un
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -133,6 +133,8 @@ Galaxie mit Systemen in 1, 2 und mehr Schritten; alter Spielstand mit Kolonie un
 - 2026-12-30 · tester · aha · FleetController place() returns 404 before the game action runs, so web tests cannot prove the service check; use a command bus test.
 - 2026-12-30 · tester · gap · AC9 does not say whether the departure rim of an in-flight fleet counts as in use; ExploredSystemsUpgrade counts origin rims only for docked fleets.
 - 2026-12-30 · tester · fit · right: AC5 and AC9 needed every target and source to fail on its own
+- 2026-12-30 · qa · gap · Removing markDiscovered and changing visibility left stale lines in poi.md, POI.md, player.md, demo.md, discovery.md; grep for removed method names and 'entdeckt' after such a change.
+- 2026-12-30 · qa · fit · right: opus suits: new state, save upgrade, target checks in many places
 
 ## Progress Log
 
@@ -143,3 +145,5 @@ Galaxie mit Systemen in 1, 2 und mehr Schritten; alter Spielstand mit Kolonie un
 - 2026-12-30 11:25 · dev done: telescope discovers, system probe explores, targets checked; suite 2724 green, migrations not run on MySQL
 - 2026-12-30 11:38 · tests: AC1-9 mapped (6 new files), AC10 docs; 2769 green, migrations pass on SQLite
 - 2026-12-30 11:38 · In Progress → In QA
+- 2026-12-30 11:49 · In QA → In Acceptance · QA pass: 2769 PHP + 43 JS green
+- 2026-12-30 11:49 · In Acceptance → Done

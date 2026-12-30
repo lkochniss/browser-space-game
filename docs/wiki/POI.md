@@ -1,6 +1,6 @@
 # Besondere Orte
 
-Neben [[Planet]]en liegen in manchen [[Sonnensystem]]en besondere Orte. Sie lassen sich nicht besiedeln. Du siehst sie, sobald das System entdeckt ist.
+Neben [[Planet]]en liegen in manchen [[Sonnensystem]]en besondere Orte. Sie lassen sich nicht besiedeln. Du siehst sie, sobald das System erkundet ist, also eine [[Systemsonde]] dort war.
 
 | Ort | Heute |
 |-----|-------|

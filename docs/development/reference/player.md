@@ -80,7 +80,7 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
    - **Nebulae** (T-022): 30% Chance pro System, Concealment 3-9
    - **Wormhole-Pair** (T-085): 1 Paar zwischen 2 random Systems, FTL-Tier-2-Lock
 5. **Persistieren** (`em->flush`)
-6. **T-018**: `TelescopeDiscoveryService::markDiscovered($player, $homeSystem)` — Heimat-System sofort entdeckt
+6. **T-018**: `SystemExplorationService::markExplored($player, $homeSystem)`: Heimat-System sofort erkundet (T-363)
 
 ## Startausstattung
 
