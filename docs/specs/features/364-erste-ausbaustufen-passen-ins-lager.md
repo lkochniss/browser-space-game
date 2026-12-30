@@ -98,7 +98,7 @@ Je Planetentyp ein Planet mit den meisten möglichen Schüttgut-Vorkommen (klein
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -110,6 +110,10 @@ Je Planetentyp ein Planet mit den meisten möglichen Schüttgut-Vorkommen (klein
 - 2026-12-30 · doc · aha · The ADR index is append-only: superseded facts go into the 'Ueberholt' table plus a new dated Log row; old rows are not rewritten.
 - 2026-12-30 · doc · aha · Cost numbers in the docs can be checked without tests: levelFactor() in BuildingCostConfig and ResourceVolumeConfig are enough for every table and wiki figure.
 - 2026-12-30 · doc · fit · right: bounded proofread against a few code constants
+- 2026-12-30 · tester · aha · An order placed before a price change can be simulated with setLevel(n) plus setFinishedAt(now + 1h), without dispatching a command (CancelBuildCommandServiceTest).
+- 2026-12-30 · tester · pitfall · RESEARCH_LAB has its own upgrade base (upgradeCosts in BuildingCostConfig); 'old price = base * 2^N' loops must handle it, not skip it.
+- 2026-12-30 · tester · gap · Full suite now takes up to 11.5 min, longer than the 10 min foreground limit; start it in the background.
+- 2026-12-30 · tester · fit · easy: AC tests existed, review plus two small additions
 
 ## Progress Log
 
@@ -123,3 +127,5 @@ Je Planetentyp ein Planet mit den meisten möglichen Schüttgut-Vorkommen (klein
 - 2026-12-30 10:07 · base 07dc15e
 - 2026-12-30 10:07 · Ready → In Progress · delivery resumed, scope decided
 - 2026-12-30 10:25 · dev done: cost factor 1.5 up to level 4, HQ 2500 m3 bulk per level, suite 2721 green
+- 2026-12-30 10:38 · tests: AC1-3 existing cost/fit tests, AC4 demolish+cancel refunds, AC5 docs; 2722 green
+- 2026-12-30 10:38 · In Progress → In QA

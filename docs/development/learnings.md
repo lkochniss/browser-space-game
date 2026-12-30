@@ -580,3 +580,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-30 | 364 | opus | doc | aha | Planet | The ADR index is append-only: superseded facts go into the 'Ueberholt' table plus a new dated Log row; old rows are not rewritten. |
 | 2026-12-30 | 364 | opus | doc | aha | Planet | Cost numbers in the docs can be checked without tests: levelFactor() in BuildingCostConfig and ResourceVolumeConfig are enough for every table and wiki figure. |
 | 2026-12-30 | 364 | opus | doc | fit | Planet | right: bounded proofread against a few code constants |
+| 2026-12-30 | 364 | opus | tester | aha | Planet | An order placed before a price change can be simulated with setLevel(n) plus setFinishedAt(now + 1h), without dispatching a command (CancelBuildCommandServiceTest). |
+| 2026-12-30 | 364 | opus | tester | pitfall | Planet | RESEARCH_LAB has its own upgrade base (upgradeCosts in BuildingCostConfig); 'old price = base * 2^N' loops must handle it, not skip it. |
+| 2026-12-30 | 364 | opus | tester | gap | Planet | Full suite now takes up to 11.5 min, longer than the 10 min foreground limit; start it in the background. |
+| 2026-12-30 | 364 | opus | tester | fit | Planet | easy: AC tests existed, review plus two small additions |
