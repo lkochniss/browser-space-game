@@ -587,3 +587,11 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-30 | 364 | opus | qa | aha | Planet | tests/Playthrough/run.php takes over 3 min while the full suite runs alongside (about 1.5 min alone); run it in the background then. |
 | 2026-12-30 | 364 | opus | qa | gap | Planet | The fit rule counts one level-1 mine per deposit; a fresh colony has fewer mines, so wiki claims 'fits up to level 4' need that condition. |
 | 2026-12-30 | 364 | opus | qa | fit | Planet | right: small code change, balance rule and refund safety needed many checks |
+| 2026-12-30 | 363 | opus | dev | pitfall | Galaxy | A console test whose target is missing from a ChoiceQuestion does not fail, it loops until 128 MB are used and aborts the whole paratest run (RouteConsoleTest). |
+| 2026-12-30 | 363 | opus | dev | pitfall | Galaxy | Every DemoSession::getOrCreatePlayer() call reloads the save and drops unflushed changes; in WebTestCases fetch the player once, then flush. |
+| 2026-12-30 | 363 | opus | dev | pitfall | Galaxy | A data migration that needs a new column must be separate from the one adding it through the Schema API. |
+| 2026-12-30 | 363 | opus | dev | aha | Galaxy | A check in MoveFleetCommandService::find() and ColonizePlanetCommandService::plan() covers action, preview and suggestions together. |
+| 2026-12-30 | 363 | opus | dev | aha | Galaxy | For a new rule on flight targets, adapt the private planet() fixture helpers; that fixed most of 60+ broken tests at once. |
+| 2026-12-30 | 363 | opus | dev | gap | Galaxy | Ticket did not say that nearly all flight tests and playthrough scripts use unexplored targets (largest part of the work); names of undiscovered systems in route previews are not covered. |
+| 2026-12-30 | 363 | opus | dev | fit | Galaxy | hard: small rule, but flights, colonising, world run, console, web, save upgrade, scripts and about 20 test files |
+| 2026-12-30 | 363 | opus | po | gap | Galaxy | Fleet preview and console still name undiscovered systems on multi-jump routes; follow-up draft. |

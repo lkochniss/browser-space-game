@@ -114,9 +114,21 @@ Galaxie mit Systemen in 1, 2 und mehr Schritten; alter Spielstand mit Kolonie un
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-30 · dev · pitfall · A console test whose target is missing from a ChoiceQuestion does not fail, it loops until 128 MB are used and aborts the whole paratest run (RouteConsoleTest).
+- 2026-12-30 · dev · pitfall · Every DemoSession::getOrCreatePlayer() call reloads the save and drops unflushed changes; in WebTestCases fetch the player once, then flush.
+- 2026-12-30 · dev · pitfall · A data migration that needs a new column must be separate from the one adding it through the Schema API.
+- 2026-12-30 · dev · aha · A check in MoveFleetCommandService::find() and ColonizePlanetCommandService::plan() covers action, preview and suggestions together.
+- 2026-12-30 · dev · aha · For a new rule on flight targets, adapt the private planet() fixture helpers; that fixed most of 60+ broken tests at once.
+- 2026-12-30 · dev · gap · Ticket did not say that nearly all flight tests and playthrough scripts use unexplored targets (largest part of the work); names of undiscovered systems in route previews are not covered.
+- 2026-12-30 · dev · fit · hard: small rule, but flights, colonising, world run, console, web, save upgrade, scripts and about 20 test files
+- 2026-12-30 · po · gap · Fleet preview and console still name undiscovered systems on multi-jump routes; follow-up draft.
+
 ## Progress Log
 
 - 2026-12-28 04:07 · created as Draft
 - 2026-12-28 08:54 · Draft → Ready · Erkundung mit User 2026-12-28 entschieden
 - 2026-12-30 10:49 · base 4a218f2
 - 2026-12-30 10:49 · Ready → In Progress · delivery started
+- 2026-12-30 11:25 · dev done: telescope discovers, system probe explores, targets checked; suite 2724 green, migrations not run on MySQL
