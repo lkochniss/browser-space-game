@@ -16,7 +16,7 @@ description: "Zwei Wege bleiben ohne Heimflug, Fracht verfaellt ohne Vorwarnung,
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Kein Schiff bleibt für immer an einer leeren Kolonie liegen, vor dem Frachtverlust beim Notheimflug steht eine Warnung mit Restzeit, und zwei Tank-Meldungen nennen den richtigen Grund.
 
 ## Repro Steps
 
@@ -29,42 +29,71 @@ Erwartet laut 358: Kein Schiff bleibt für immer stehen. Ist (aus dem Code geles
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+`StrandedFleetService::cannotLeave()` nimmt eigene Planeten aus, wenn `departedAt` NULL ist oder die Flotte schon per Notheimflug da ist (Schutz gegen Pendeln zwischen zwei leeren Kolonien).
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Warnung (2026-12-30, User)
+
+Vor dem Notheimflug steht eine Warnung mit Restzeit und dem Hinweis, dass Fracht verfällt. Verworfen: ohne Vorwarnung.
+
+### Geparkte Flotten (2026-12-30, User)
+
+Auch absichtlich geparkte Flotten fliegen heim, aber nur, wenn sie aus eigener Kraft nicht wegkommen, und mit derselben Warnung. Verworfen: nie; immer.
+
+### Meldungstexte (2026-12-30, User)
+
+Beide irreführenden Meldungen werden korrigiert.
+
+### Kein Pendeln (2026-12-30, PO)
+
+An einer leeren Kolonie, die nicht die Heimat ist, zählen auch frisch gebildete und schon einmal notgeflogene Flotten als festsitzend. Ein zweiter Notheimflug und der erste aus frisch gebildeter Flotte gehen zum Heimatplaneten: dort sitzt niemand fest, also kein Pendeln. Verworfen: nächster eigener Planet (pendelt).
+
+### Dev-Modell (2026-12-30, PO)
+
+sonnet: eng begrenzte Regel und Texte.
 
 ## Open Questions
 
-- Soll vor dem Frachtverlust eine Warnung mit Restzeit erscheinen (`strandedSince` wird nirgends angezeigt)?
-- Sollen absichtlich geparkte Flotten (Kriegsschiffe, beladene Transporter) an einer leeren eigenen Kolonie auch heimfliegen?
-- Meldung am Ziel einer Route: "Schiffe tanken nur auf deinen eigenen Planeten" ist an eigenen Kolonien irreführend (`RefusalText`), ebenso der Tank-Text, wenn nur der Laderaum zu klein ist (`RoundTripPlanner`).
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Eine Flotte, die an einer leeren eigenen Kolonie (nicht Heimat) neu gebildet wurde und nicht einmal den nächsten eigenen Planeten erreicht, fliegt nach 96 Ticks zum Heimatplaneten (Test).
+- [ ] Eine Flotte, die nach einem Notheimflug an einer leeren Kolonie liegt und dort nicht wegkommt, fliegt nach weiteren 96 Ticks zum Heimatplaneten; dort startet kein weiterer Notheimflug (Test über mindestens 300 Ticks).
+- [ ] Eine geparkte Flotte, die den nächsten eigenen Planeten aus eigenem Tank und Bestand erreicht, fliegt nicht von selbst (Test).
+- [ ] Solange eine Flotte als festsitzend zählt, zeigen `/fleets` und die Konsolen-Demo eine Warnung mit der Restzeit bis zum Notheimflug und dem Hinweis, dass Fracht an Bord verfällt; kommt die Flotte weg, verschwindet sie (Tests Web und Konsole).
+- [ ] Ist das Ziel ein eigener Planet, enthält die Ablehnung wegen fehlender Vorräte oder Reichweite nicht den Satz "Schiffe tanken nur auf deinen eigenen Planeten" (Test für beide Ausnahmen).
+- [ ] Scheitert eine Route nur am zu kleinen Laderaum für den Rückflugvorrat, nennt die Meldung den Laderaum und nicht den Tank als Grund (Test).
+- [ ] Referenz (`fleets.md`, `trade.md`) und Wiki beschreiben Warnung und Heimflug-Regel.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Dauer (96 Ticks) und Tempo des Notheimflugs | entschieden in 358 |
+| Frachtverlust abschaffen | Teil der Regel aus 358 |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| Notheimflug-Tests (`tests/Trade`) | beide Lücken, Pendeln, geparkt mit Vorrat |
+| Web-, Konsolen- und `RefusalText`-Tests | Warnung und Texte |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Heimat mit Vorrat und zwei leere Kolonien, davon eine näher an der gestrandeten Flotte als die Heimat.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-29 13:33 · created as Draft
+- 2026-12-30 10:21 · Draft → Ready · User: Warnung ja, geparkte nur wenn festsitzend, Texte ja
