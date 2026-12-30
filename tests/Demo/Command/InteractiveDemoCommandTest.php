@@ -470,6 +470,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $this->em->flush();
         $target = $home->getSolarSystem()->getPlanets()->filter(static fn (Planet $p): bool => $p !== $home)->first();
         [$shipId, $targetId] = [(string) $ship->getId(), (string) $target->getId()];
+        $this->explore($player);
 
         $output = $this->play(new DemoActionLogger($this->tmpDir), [
             'Galaxie', 'Kolonieflug abbrechen', 'Planet kolonisieren', $shipId, $targetId, 'Status', 'Beenden',

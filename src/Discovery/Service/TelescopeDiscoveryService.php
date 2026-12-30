@@ -8,6 +8,7 @@ use App\Common\Interface\ClockInterface;
 use App\Common\Service\Randomizer;
 use App\Discovery\Model\PlayerSystemDiscovery;
 use App\Discovery\Repository\PlayerSystemDiscoveryRepository;
+use App\GameState\ValueObject\HomeDistance;
 use App\Player\Model\Player;
 use App\SolarSystem\Repository\SolarSystemRepository;
 use DateTimeImmutable;
@@ -18,11 +19,11 @@ use Doctrine\ORM\EntityManagerInterface;
  *
  * Pro Tick:
  * - Summiert Telescope-Level über alle Planets des Players
- * - Wählt N=Total-Level zufällige unbekannte SolarSystems aus
+ * - Wählt N=Total-Level unbekannte SolarSystems aus, T-363: die mit den wenigsten Schritten vom Heimatsystem zuerst,
+ *   bei Gleichstand zufällig aus Seed und Tick
  * - Persistiert PlayerSystemDiscovery-Einträge
  *
- * Initial-Discovery (Heimat-System) wird bei ClaimStartPlanet via separater
- * markDiscovered()-Methode gesetzt.
+ * Entdeckt heißt nur: das System existiert. Seine Planeten zeigt erst eine Sonde (`SystemExplorationService`).
  */
 readonly class TelescopeDiscoveryService
 {
@@ -33,19 +34,6 @@ readonly class TelescopeDiscoveryService
         private ClockInterface $clock,
         private Randomizer $randomizer,
     ) {
-    }
-
-    /**
-     * Markiert ein einzelnes System als entdeckt für den Player. No-op wenn schon
-     * entdeckt. Genutzt von ClaimStartPlanet für Heimat-System.
-     */
-    public function markDiscovered(Player $player, \App\SolarSystem\Model\SolarSystem $system): void
-    {
-        if ($this->discoveryRepository->isDiscovered($player, $system)) {
-            return;
-        }
-        $entry = PlayerSystemDiscovery::generate($player, $system, $this->clock->now());
-        $this->em->persist($entry);
     }
 
     /**
@@ -89,6 +77,10 @@ readonly class TelescopeDiscoveryService
             $j = $this->randomizer->intBetween(0, $i);
             [$indexes[$i], $indexes[$j]] = [$indexes[$j], $indexes[$i]];
         }
+
+        // usort() ist stabil: gleich weit entfernte bleiben in der gemischten Reihenfolge.
+        $distance = HomeDistance::of($player);
+        usort($indexes, static fn (int $a, int $b): int => ($distance->steps($unknown[$a]) ?? 0) <=> ($distance->steps($unknown[$b]) ?? 0));
 
         for ($i = 0; $i < $reveal; $i++) {
             $entry = PlayerSystemDiscovery::generate($player, $unknown[$indexes[$i]], $now);

@@ -24,6 +24,12 @@ use App\Planet\Command\SetStorageLimitCommand;
 use App\Fleet\Exception\JumpRangeExceededException;
 use App\Planet\Model\Planet;
 use App\Planet\Service\PlayerPlanetCapCalculator;
+use App\Probe\Command\BuildProbeCommand;
+use App\Probe\Command\LaunchProbeCommand;
+use App\Probe\Exception\InsufficientResourcesException as TooFewProbeResources;
+use App\Probe\Service\BuildProbeCommandService;
+use App\Probe\Service\ProbeCostConfig;
+use App\Probe\ValueObject\ProbeType;
 use App\Research\Command\QueueResearchCommand;
 use App\Research\Model\Prerequisite\BuildingLevelPrerequisite;
 use App\Research\Repository\ActiveResearchRepository;
@@ -44,6 +50,7 @@ use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Service\BuildShipCommandService;
 use App\Ship\Service\ShipCostConfig;
 use App\Ship\ValueObject\ShipType;
+use App\SolarSystem\Model\SolarSystem;
 use DomainException;
 
 /**
@@ -180,6 +187,7 @@ abstract class ScriptPlayer
         if (!$this->allDiscovered()) {
             yield $this->build($home, BuildingType::TELESCOPE);
         }
+        yield from $this->explore($home);
         yield $this->build($home, BuildingType::IRON_SMELTER, 3);
         yield $this->research('logistics_1');
         yield $this->research('mining_efficiency', 4);
@@ -214,6 +222,61 @@ abstract class ScriptPlayer
     }
 
     // --- Steps ---
+
+    /**
+     * T-363: One probe per wanted system, sent as soon as the telescope has found it.
+     *
+     * @return iterable<string>
+     */
+    private function explore(Planet $home): iterable
+    {
+        $unexplored = $this->unexplored();
+        if ($unexplored === []) {
+            return;
+        }
+        yield $this->build($home, BuildingType::PROBE_LAB);
+        if (!$home->hasProbeLab($this->game->now())) {
+            return;
+        }
+        $waiting = $underway = [];
+        foreach ($this->game->probes() as $probe) {
+            if ($probe->isLaunched()) {
+                $underway[] = $probe->getTargetSystem();
+            } else {
+                $waiting[] = $probe;
+            }
+        }
+        $targets = array_values(array_filter(
+            $unexplored,
+            fn (SolarSystem $system): bool => $this->game->isDiscovered($system) && !in_array($system, $underway, true),
+        ));
+        foreach ($waiting as $probe) {
+            if ($targets !== [] && $probe->isReady($this->game->now())) {
+                yield $this->dispatch($home, 'Sonde nach S' . $home->getSolarSystem()->stepsTo($targets[0]), new LaunchProbeCommand($this->game->playerId, $probe->getId(), $targets[0]->getId()));
+            }
+        }
+        if (count($waiting) < count($targets)) {
+            $cost = (new ProbeCostConfig())->getResourceCost(ProbeType::SYSTEM);
+            if (!$this->isLeftOver($home, $cost, 0)) {
+                yield $this->blocked($home, 'Systemsonde', 'gespart für früheren Schritt', $cost, 0);
+
+                return;
+            }
+            $blocker = $this->game->service(BuildProbeCommandService::class)->findBlocker($home, ProbeType::SYSTEM);
+            yield $blocker !== null
+                ? $this->resolve($home, 'Systemsonde', $blocker, $cost, 0)
+                : $this->dispatch($home, 'Systemsonde', new BuildProbeCommand($home->getId(), ProbeType::SYSTEM));
+        }
+    }
+
+    /** @return list<SolarSystem> wanted systems that no probe has reached yet, nearest first */
+    private function unexplored(): array
+    {
+        return array_values(array_filter(
+            $this->game->systems(),
+            fn (SolarSystem $system): bool => $this->wantsToExplore($this->game->home()->getSolarSystem()->stepsTo($system)) && !$this->game->isExplored($system),
+        ));
+    }
 
     private function build(Planet $planet, BuildingType $type, int $level = 1, int $nth = 0, ?StorageKind $kind = null): string
     {
@@ -405,6 +468,9 @@ abstract class ScriptPlayer
     /** Ships that are done abroad. */
     abstract protected function sendHome(): string;
 
+    /** Whether settlers will ever go to a system so many steps away. */
+    abstract protected function wantsToExplore(int $steps): bool;
+
     /** @return list<Planet> free planets still to be settled, the next one first */
     abstract protected function targets(): array;
 
@@ -438,7 +504,7 @@ abstract class ScriptPlayer
             if ($planet->isHomePlanet() && $planet->getPopulation()->getTotal() >= $planet->getPopulation()->getCap() - 5) {
                 $help = $this->moreRoomToLive($planet);
             }
-        } elseif ($blocker instanceof TooFewResources || $blocker instanceof TooFewShipResources) {
+        } elseif ($blocker instanceof TooFewResources || $blocker instanceof TooFewShipResources || $blocker instanceof TooFewProbeResources) {
             foreach ($cost as $resource => $amount) {
                 $help = $this->makeRoom($planet, ResourceType::from($resource), $amount, $cost) ?? $help;
                 if ($help === self::ACTED) {
@@ -520,6 +586,7 @@ abstract class ScriptPlayer
         $obsolete = [
             [BuildingType::ALUMINUM_MINE, $this->journal->has('shipyard')],
             [BuildingType::TELESCOPE, $this->allDiscovered()],
+            [BuildingType::PROBE_LAB, $this->unexplored() === []],
             [BuildingType::SILICON_MINE, $done('propulsion_hydrogen') && $lab >= 2 && $planet->getResourceAmount(ResourceType::SILICON) >= 200],
             [BuildingType::URANIUM_MINE, $done('ftl_hyperdrive') && $planet->getResourceAmount(ResourceType::URANIUM_ORE) >= 40],
             [BuildingType::TITANIUM_MINE, $done('propulsion_fusion') && $planet->getResourceAmount(ResourceType::TITANIUM_ORE) >= 150],

@@ -10,6 +10,7 @@ use App\Building\ValueObject\IndustrialComplexRefusal;
 use App\Common\Exception\InvalidTimeAdvanceException;
 use App\Common\ValueObject\Rounding;
 use App\Crew\Exception as Crew;
+use App\Discovery\Exception as Discovery;
 use App\Fleet\Exception as Fleet;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FleetId;
@@ -536,6 +537,14 @@ readonly class RefusalText
                 $this->planet($e->planetId),
                 BuildingType::PROBE_LAB->getLabel(),
             ),
+            $e instanceof Probe\ProbeTypeNotAvailableException => sprintf('Die %s hat noch keine Wirkung und lässt sich nicht nutzen.', $e->type->getLabel()),
+            $e instanceof Probe\ProbeNotFoundException => 'Diese Sonde gibt es nicht.',
+            $e instanceof Probe\ProbeNotReadyException => 'Diese Sonde ist noch im Bau.',
+            $e instanceof Probe\ProbeAlreadyLaunchedException => 'Diese Sonde ist schon unterwegs.',
+            $e instanceof Probe\ProbeAlreadyUnderwayException => 'In dieses System ist schon eine Sonde von dir unterwegs.',
+            $e instanceof Discovery\SystemNotExploredException => 'Dieses System ist noch nicht erkundet. Schick zuerst eine Systemsonde hin.',
+            $e instanceof Discovery\SystemNotDiscoveredException => 'Dieses System ist dir noch unbekannt. Ein Teleskop deckt weitere Systeme auf.',
+            $e instanceof Discovery\SystemAlreadyExploredException => 'Dieses System ist schon erkundet.',
             $e instanceof Ship\NotASalvageShipException => sprintf('%s kann nicht bergen, das kann nur ein Bergungsschiff.', $this->shipName($e->shipId)),
             $e instanceof Ship\InvalidSalvageTargetException => $e->emptyOf === null
                 ? 'Bergen geht nur bei Asteroidenfeldern und Trümmerfeldern.'

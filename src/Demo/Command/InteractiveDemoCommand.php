@@ -22,6 +22,7 @@ use App\Demo\Service\DemoGoalChecker;
 use App\Demo\Service\DemoSession;
 use App\Demo\Service\StateSnapshotter;
 use App\Discovery\Repository\PlayerSystemDiscoveryRepository;
+use App\Discovery\Service\SystemExplorationService;
 use App\Research\Command\QueueResearchCommand;
 use App\Research\Command\RemoveQueuedResearchCommand;
 use App\Research\Command\StartResearchCommand;
@@ -48,6 +49,7 @@ use App\Fleet\ValueObject\FlightSegment;
 use App\Fleet\ValueObject\FlightSegmentKind;
 use App\Fleet\ValueObject\RouteName;
 use App\GameState\Service\PlayerStatusService;
+use App\GameState\Service\ProbeOverviewService;
 use App\GameState\Service\RefusalText;
 use App\GameState\ValueObject\ObjectLabel;
 use App\GameState\ValueObject\HomeDistance;
@@ -78,6 +80,10 @@ use App\Probe\Service\ProbeCostConfig;
 use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
 use App\Probe\Command\BuildProbeCommand;
+use App\Probe\Command\LaunchProbeCommand;
+use App\Probe\Model\Probe;
+use App\Probe\Repository\ProbeRepository;
+use App\Probe\ValueObject\ProbeId;
 use App\Probe\ValueObject\ProbeType;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
@@ -196,6 +202,9 @@ class InteractiveDemoCommand extends Command
         private readonly \App\Ship\Service\JettisonCargoCommandService $jettisonCargoService,
         private readonly \App\Planet\Service\DiscardStockCommandService $discardStockService,
         private readonly WorldLock $worldLock,
+        private readonly SystemExplorationService $exploration,
+        private readonly ProbeOverviewService $probeOverview,
+        private readonly ProbeRepository $probeRepository,
     ) {
         parent::__construct();
     }
@@ -285,6 +294,7 @@ class InteractiveDemoCommand extends Command
                     'Bestand abwerfen' => $this->discardStock($io, $player),
                     'Schiff bauen' => $this->buildShip($io, $player),
                     'Sonde bauen' => $this->buildProbe($io, $player),
+                    'Sonde losschicken' => $this->launchProbe($io, $player),
                     'Flotte bilden' => $this->createFleet($io, $player),
                     'Flug starten' => $this->moveFleet($io, $player),
                     'Flug abbrechen' => $this->abortFlight($io, $player),
@@ -423,6 +433,7 @@ class InteractiveDemoCommand extends Command
             'Bestand abwerfen',
             'Schiff bauen',
             'Sonde bauen',
+            'Sonde losschicken',
             'Flotte bilden',
             'Flug starten',
             'Flug abbrechen',
@@ -632,6 +643,14 @@ class InteractiveDemoCommand extends Command
             }
         }
 
+        $probes = $this->probeOverview->probes($player);
+        if ($probes !== []) {
+            $io->text('Sonden:');
+            foreach ($probes as $probe) {
+                $io->text('  ' . $this->probeLabel($probe));
+            }
+        }
+
         // POIs in player's systems
         $systemIds = [];
         foreach ($player->getPlanets() as $planet) {
@@ -750,12 +769,9 @@ class InteractiveDemoCommand extends Command
             return true;
         }
 
-        // T-018: nur entdeckte Systeme zeigen
-        $discoveries = $this->discoveryRepository->findByPlayer($player);
-        $discoveredIds = [];
-        foreach ($discoveries as $d) {
-            $discoveredIds[$d->getSolarSystem()->getId()->__toString()] = true;
-        }
+        // T-018: nur entdeckte Systeme zeigen, T-363: Planeten nur in erkundeten
+        $unexplored = $this->unexploredSystems($player);
+        $discoveredIds = $unexplored + $this->exploration->exploredSystems($player);
 
         $systems = array_filter(
             $allSystems,
@@ -775,6 +791,15 @@ class InteractiveDemoCommand extends Command
         }
 
         foreach ($systems as $system) {
+            if (isset($unexplored[(string) $system->getId()])) {
+                $io->text(sprintf('<info>System</info> %s%s', $system->getName(), $this->distanceLabel($player, $system)));
+                $probe = $this->probeRepository->findUnderwayTo($player, $system);
+                $io->text($probe === null
+                    ? '  Nicht erkundet. Eine Systemsonde zeigt die Planeten (Sonde losschicken).'
+                    : sprintf('  Nicht erkundet. %s.', $this->probeLabel($probe)));
+                $io->newLine();
+                continue;
+            }
             $planets = $system->getPlanets()->toArray();
             $pois = $this->poiRepository->findBySolarSystem($system);
 
@@ -1272,7 +1297,8 @@ class InteractiveDemoCommand extends Command
         }
 
         $choices = [];
-        foreach (ProbeType::cases() as $pt) {
+        $types = array_values(array_filter(ProbeType::cases(), static fn (ProbeType $type): bool => $type->isAvailable()));
+        foreach ($types as $pt) {
             $resources = $this->probeCostConfig->getResourceCost($pt);
             $costParts = [];
             foreach ($resources as $rType => $amount) {
@@ -1282,7 +1308,7 @@ class InteractiveDemoCommand extends Command
             $choices[$pt->value] = sprintf('%s (%s)', $pt->getLabel(), implode(', ', $costParts))
                 . $this->storageMarker([$planet], $resources);
         }
-        $enumValue = $this->pick($io, 'Sondentyp', $choices, $this->names(ProbeType::cases()));
+        $enumValue = $this->pick($io, 'Sondentyp', $choices, $this->names($types));
         $this->lastActionParams = [
             'planet_id' => (string) $planet->getId(),
             'probe_type' => (string) $enumValue,
@@ -1292,6 +1318,66 @@ class InteractiveDemoCommand extends Command
         $io->success(sprintf('Bau gestartet: %s %s', ProbeType::from($enumValue)->getLabel(), $probe->getId()));
 
         return true;
+    }
+
+    /** T-363 */
+    private function launchProbe(SymfonyStyle $io, Player $player): bool
+    {
+        $ready = $this->probeOverview->readyProbes($player);
+        if ($ready === []) {
+            $io->note('Keine fertige Systemsonde. Sonden baust du im Sondenlabor (Sonde bauen).');
+
+            return true;
+        }
+        $targets = [];
+        foreach ($this->unexploredSystems($player) as $id => $system) {
+            if ($this->probeRepository->findUnderwayTo($player, $system) === null) {
+                $targets[$id] = $system;
+            }
+        }
+        if ($targets === []) {
+            $io->note('Kein entdecktes System wartet auf eine Sonde. Ein Teleskop deckt weitere auf.');
+
+            return true;
+        }
+
+        $choices = [];
+        foreach ($targets as $id => $system) {
+            $choices[$id] = $system->getName() . $this->distanceLabel($player, $system);
+        }
+        $systemId = $this->choose($io, 'Ziel', $choices);
+        $probeId = $this->choose($io, 'Sonde', $this->probeOverview->launchChoices($ready, $targets[$systemId]));
+        $this->lastActionParams = ['probe_id' => $probeId, 'system_id' => $systemId];
+        $probe = $this->dispatch(new LaunchProbeCommand($player->getId(), new ProbeId($probeId), new SolarSystemId($systemId)));
+        $io->success(sprintf(
+            '%s fliegt nach %s — Ankunft %s',
+            ObjectLabel::probe($probe),
+            $probe->getTargetSystem()->getName(),
+            $probe->getArrivesAt()->format('Y-m-d H:i:s'),
+        ));
+
+        return true;
+    }
+
+    /** @return array<string, SolarSystem> T-363: entdeckt, aber noch nicht erkundet, System-ID => System */
+    private function unexploredSystems(Player $player): array
+    {
+        $systems = [];
+        foreach ($this->discoveryRepository->findByPlayer($player) as $discovery) {
+            $systems[(string) $discovery->getSolarSystem()->getId()] = $discovery->getSolarSystem();
+        }
+
+        return array_diff_key($systems, $this->exploration->exploredSystems($player));
+    }
+
+    /** T-363 */
+    private function probeLabel(Probe $probe): string
+    {
+        return ObjectLabel::probe($probe) . match (true) {
+            $probe->isLaunched() => sprintf(' ist unterwegs nach %s, Ankunft %s', $probe->getTargetSystem()->getName(), $probe->getArrivesAt()->format('Y-m-d H:i:s')),
+            $probe->isReady($this->clock->now()) => ' ist startbereit',
+            default => sprintf(' ist im Bau, fertig %s', $probe->getFinishedAt()->format('Y-m-d H:i:s')),
+        };
     }
 
     private function createFleet(SymfonyStyle $io, Player $player): bool
@@ -1337,15 +1423,19 @@ class InteractiveDemoCommand extends Command
             return true;
         }
 
-        $allPlanets = $this->planetRepository->findAll();
+        // T-363: Nur was der Spieler kennt.
+        $explored = $this->exploration->exploredSystems($player);
         $choices = [];
-        foreach ($allPlanets as $p) {
+        foreach ($this->planetRepository->findAll() as $p) {
             $sys = $p->getSolarSystem();
+            if ($sys !== null && !isset($explored[(string) $sys->getId()])) {
+                continue;
+            }
             $choices[$p->getId()->__toString()] = sprintf('%s (%s)', $p->getId(), $sys?->getName() ?? '?');
         }
         // T-333: Halt am Rand eines Systems, von dort geht es weiter.
         $systems = [];
-        foreach ($this->solarSystemRepository->findAll() as $system) {
+        foreach ($explored as $system) {
             $systems[(string) $system->getId()] = $system->getId();
             $choices[(string) $system->getId()] = sprintf('Rand von %s (dort kein Tanken)', $system->getName());
         }
@@ -1779,11 +1869,14 @@ class InteractiveDemoCommand extends Command
 
         $escortIds = $this->chooseEscorts($io, $this->shipRepository->find($shipId));
 
-        // Unclaimed Planets
-        $allPlanets = $this->planetRepository->findAll();
-        $unclaimed = array_filter($allPlanets, fn ($p) => $p->getPlayer() === null);
+        // T-363: Freie Planeten der erkundeten Systeme
+        $explored = $this->exploration->exploredSystems($player);
+        $unclaimed = array_filter(
+            $this->planetRepository->findAll(),
+            static fn (Planet $p): bool => $p->getPlayer() === null && ($p->getSolarSystem() === null || isset($explored[(string) $p->getSolarSystem()->getId()])),
+        );
         if ($unclaimed === []) {
-            $io->note('In der Galaxie ist kein Planet frei.');
+            $io->note('In den erkundeten Systemen ist kein Planet frei. Eine Systemsonde zeigt dir weitere.');
 
             return true;
         }
@@ -1923,18 +2016,20 @@ class InteractiveDemoCommand extends Command
             'fleets_arrived' => $result->fleetsArrived,
             'salvages_processed' => $result->salvagesProcessed,
             'systems_discovered' => $result->systemsDiscovered,
+            'systems_explored' => $result->systemsExplored,
             'research_completed' => $result->researchCompleted,
             'crew_trained' => $result->crewTrained,
         ];
 
         $io->success(sprintf(
-            'Vorgespult um %d s — Uhr: %s | Ticks: %d | Flotten angekommen: %d | Bergungen: %d | Systeme entdeckt: %d | Forschungen fertig: %d | Crew ausgebildet: %d',
+            'Vorgespult um %d s — Uhr: %s | Ticks: %d | Flotten angekommen: %d | Bergungen: %d | Systeme entdeckt: %d | Systeme erkundet: %d | Forschungen fertig: %d | Crew ausgebildet: %d',
             $seconds,
             $result->now->format('Y-m-d H:i:s'),
             $result->ticksProcessed,
             $result->fleetsArrived,
             $result->salvagesProcessed,
             $result->systemsDiscovered,
+            $result->systemsExplored,
             $result->researchCompleted,
             $result->crewTrained,
         ));

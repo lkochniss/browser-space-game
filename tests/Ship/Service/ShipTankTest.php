@@ -328,6 +328,7 @@ final class ShipTankTest extends IntegrationTestCase
         $otherSystem->placeAt(1, 0);
         $this->em->persist($otherSystem);
         $this->em->persist($free);
+        $this->explore($this->player, $otherSystem);
         $small = $this->ship($this->home, ShipType::TRANSPORT_SMALL);
         $large = $this->ship($this->home, ShipType::TRANSPORT_LARGE);
         $fleet = $this->fleet($small, $large);

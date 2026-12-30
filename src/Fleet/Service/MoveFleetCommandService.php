@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Fleet\Service;
 
 use App\Common\Interface\ClockInterface;
+use App\Discovery\Service\SystemExplorationService;
 use App\Fleet\Exception\FleetAlreadyInTransitException;
 use App\Fleet\Exception\FleetNotFoundException;
 use App\Fleet\Exception\SameOriginAndTargetException;
@@ -34,6 +35,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * T-017: Schickt eine Fleet von ihrem origin zum targetPlanet.
  *
  * Effekt:
+ * - T-363: nur in erkundete Systeme (`SystemExplorationService`)
  * - status: DOCKED → IN_TRANSIT
  * - departedAt = now, arrivedAt = now + duration
  * - Dauer via FlightPlanner, T-307: Route via FlightRouter, notfalls über eigene Planeten
@@ -56,6 +58,7 @@ readonly class MoveFleetCommandService
         private FleetRouteService $routes,
         private FlightRouter $router,
         private ShipTankService $tanks,
+        private SystemExplorationService $exploration,
     ) {
     }
 
@@ -230,6 +233,8 @@ readonly class MoveFleetCommandService
         if ($origin === $target) {
             throw new SameOriginAndTargetException($targetId);
         }
+
+        $this->exploration->assertExplored($fleet->getPlayer(), $target);
 
         return [$fleet, $target];
     }

@@ -11,6 +11,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 abstract class IntegrationTestCase extends KernelTestCase
 {
+    use ExploresSystems;
+
     protected EntityManagerInterface $em;
 
     protected function setUp(): void

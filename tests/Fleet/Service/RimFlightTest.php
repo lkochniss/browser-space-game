@@ -382,6 +382,9 @@ final class RimFlightTest extends IntegrationTestCase
         $owner?->claimPlanet($planet);
         $this->em->persist($planet);
         $this->em->flush();
+        if ($owner !== $this->player) {
+            $this->explore($this->player, $planet->getSolarSystem());
+        }
 
         return $planet;
     }

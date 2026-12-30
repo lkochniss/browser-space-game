@@ -10,7 +10,6 @@ use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandBusInterface;
 use App\Common\Service\AdjustableClock;
 use App\Demo\Service\DemoSession;
-use App\Discovery\Model\PlayerSystemDiscovery;
 use App\Fleet\Command\CreateFleetCommand;
 use App\Fleet\Command\MoveFleetCommand;
 use App\Fleet\Model\Fleet;
@@ -38,6 +37,7 @@ use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
+use App\Tests\Integration\ExploresSystems;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -50,6 +50,8 @@ use Symfony\Component\DomCrawler\Crawler;
  */
 final class RefusalPagesTest extends WebTestCase
 {
+    use ExploresSystems;
+
     private const NOW = '2030-01-01 12:00:00';
     private const REASONS = ['[data-blocker]', '[data-queue-blocker]', '[data-refusal]', '[data-waiting]', '[data-flash="error"]'];
 
@@ -314,8 +316,8 @@ final class RefusalPagesTest extends WebTestCase
         $owner?->claimPlanet($planet);
         $this->em()->persist($system);
         $this->em()->persist($planet);
-        $this->em()->persist(PlayerSystemDiscovery::generate($this->player(), $system, new DateTimeImmutable(self::NOW)));
         $this->em()->flush();
+        $this->explore($this->player(), $system);
 
         return (string) $planet->getId();
     }

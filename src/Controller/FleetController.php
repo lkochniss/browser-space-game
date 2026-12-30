@@ -9,6 +9,7 @@ use App\Common\Interface\CommandBusInterface;
 use App\Common\Service\CsrfTokens;
 use App\Common\Service\DiscardChanges;
 use App\Demo\Service\DemoSession;
+use App\Discovery\Service\SystemExplorationService;
 use App\Fleet\Command\AbortFlightCommand;
 use App\Fleet\Command\CreateFleetCommand;
 use App\Fleet\Command\DisbandFleetCommand;
@@ -58,7 +59,7 @@ use Throwable;
 
 /**
  * T-315: Schiffe bauen und Flotten bewegen, mit denselben Commands wie die Konsole.
- * Fremde und unbekannte IDs ergeben 404.
+ * Fremde und unbekannte IDs ergeben 404, Ziele in nicht erkundeten Systemen auch (T-363).
  */
 final class FleetController extends AbstractController
 {
@@ -79,6 +80,7 @@ final class FleetController extends AbstractController
         private readonly StockLedger $stock,
         private readonly UnloadStorageCheck $storageCheck,
         private readonly JettisonCargoCommandService $jettison,
+        private readonly SystemExplorationService $exploration,
     ) {
     }
 
@@ -228,7 +230,7 @@ final class FleetController extends AbstractController
     {
         $player = $this->currentPlayer();
         $fleet = $this->ownFleet($player, $fleetId);
-        $target = $this->place($request->query->getString('target'));
+        $target = $this->place($player, $request->query->getString('target'));
 
         $routes = [];
         $error = null;
@@ -255,8 +257,9 @@ final class FleetController extends AbstractController
     #[Route('/fleets/{fleetId}/move', name: 'fleet_move', requirements: ['fleetId' => Requirement::UUID], methods: ['POST'])]
     public function move(Request $request, string $fleetId): Response
     {
-        $fleet = $this->ownFleet($this->player($request), $fleetId);
-        $target = $this->place($request->request->getString('target'));
+        $player = $this->player($request);
+        $fleet = $this->ownFleet($player, $fleetId);
+        $target = $this->place($player, $request->request->getString('target'));
         $fullTank = $request->request->getBoolean('full_tank');
         $stops = ChosenStops::fromRequest($request);
 
@@ -363,10 +366,15 @@ final class FleetController extends AbstractController
         throw $this->createNotFoundException('Schiff nicht gefunden.');
     }
 
-    /** T-333: Ein System steht für seinen Rand. */
-    private function place(string $id): Planet|SolarSystem
+    /** T-333: Ein System steht für seinen Rand. T-363: Was in einem nicht erkundeten System liegt, gibt es für den Spieler nicht. */
+    private function place(Player $player, string $id): Planet|SolarSystem
     {
-        return (Uuid::isValid($id) ? $this->systems->find(new SolarSystemId($id)) : null) ?? $this->planet($id);
+        $place = (Uuid::isValid($id) ? $this->systems->find(new SolarSystemId($id)) : null) ?? $this->planet($id);
+        $system = $place instanceof Planet ? $place->getSolarSystem() : $place;
+
+        return $system === null || $this->exploration->isExplored($player, $system)
+            ? $place
+            : throw $this->createNotFoundException('Ziel nicht gefunden.');
     }
 
     private function planet(string $planetId): Planet

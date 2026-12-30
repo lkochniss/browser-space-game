@@ -68,7 +68,7 @@ readonly class WorldTickService
     ): TimeAdvanceResult {
         $this->store->start($now);
         $interval = $this->tickEngine->getIntervalSeconds();
-        $counts = ['fleets' => 0, 'salvages' => 0, 'systems' => 0, 'research' => 0, 'crew' => 0];
+        $counts = ['fleets' => 0, 'salvages' => 0, 'systems' => 0, 'research' => 0, 'crew' => 0, 'explored' => 0];
         $processed = 0;
 
         // Vor jedem Tick neu lesen: der nächste offene Tick kann schon ein späterer sein.
@@ -104,6 +104,7 @@ readonly class WorldTickService
             crewTrained: $counts['crew'],
             ticksProcessed: $processed,
             ticksPending: $pending,
+            systemsExplored: $counts['explored'],
         );
     }
 

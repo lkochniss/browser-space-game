@@ -551,6 +551,9 @@ final class EscortSupplyTest extends IntegrationTestCase
         $this->em->persist($system);
         $this->em->persist($planet);
         $this->em->flush();
+        if (!$own) {
+            $this->explore($this->player, $planet->getSolarSystem());
+        }
 
         return $planet;
     }

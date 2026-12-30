@@ -13,6 +13,7 @@ use App\Crew\ValueObject\CrewType;
 use App\Demo\Command\InteractiveDemoCommand;
 use App\Demo\Service\DemoActionLogger;
 use App\Demo\Service\DemoSession;
+use App\Discovery\Model\PlayerSystemDiscovery;
 use App\Fleet\Model\Fleet;
 use App\Planet\ValueObject\PlanetId;
 use App\Planet\Model\Planet;
@@ -23,6 +24,8 @@ use App\POI\Model\Nebula;
 use App\POI\Model\SpaceStation;
 use App\POI\Model\Wormhole;
 use App\POI\ValueObject\PoiId;
+use App\Probe\Model\Probe;
+use App\Probe\ValueObject\ProbeId;
 use App\Probe\ValueObject\ProbeType;
 use App\Research\Model\PlayerResearch;
 use App\Research\Service\ResearchTree;
@@ -31,6 +34,7 @@ use App\Resource\ValueObject\StorageKind;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
+use App\SolarSystem\Model\SolarSystem;
 use App\Tests\Integration\IntegrationTestCase;
 use BackedEnum;
 use DateTimeImmutable;
@@ -57,7 +61,8 @@ final class GermanConsoleTest extends IntegrationTestCase
         'Schüttgut aufteilen' => [['60', '40', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0'], ['Eisenerz in %', 'noch 40 % frei', 'Summe: 100 %', 'Schüttgutlager neu verteilt.']],
         'Bestand abwerfen' => [['Eisenerz', '5', 'ja'], ['Rohstoff', 'unwiderruflich', '5 Eisenerz abgeworfen.']],
         'Schiff bauen' => [['Kleiner Transporter'], ['Schiffstyp', 'Fracht 200 m³', 'Bau gestartet: Kleiner Transporter']],
-        'Sonde bauen' => [['Systemsonde'], ['Sondentyp', 'Orbitalsonde', 'Bau gestartet: Systemsonde']],
+        'Sonde bauen' => [['Systemsonde'], ['Sondentyp', 'Systemsonde (30 Eisenbarren, 10 min)', 'Bau gestartet: Systemsonde']],
+        'Sonde losschicken' => [['{found}', '{probe}'], ['Ziel', 'Schritt', 'Sonde', 'Flugzeit', ' fliegt nach Sol-', 'Ankunft 2030-01-01 ']],
         'Flotte bilden' => [['{freeShip}'], ['Schiff für die neue Flotte', 'Flotte ', ' gebildet auf ']],
         'Flug starten' => [['{fleet}', '{target}', 'ja'], ['Flotte', 'Ziel', 'Tanks ganz füllen', '(ja/nein)', 'Flug: ', 'ist unterwegs']],
         'Flug abbrechen' => [[], ['Kein Flug mit Zwischenstopps']],
@@ -155,7 +160,7 @@ final class GermanConsoleTest extends IntegrationTestCase
             'Beenden',
         ]);
 
-        foreach ([...BuildingType::cases(), ...ShipType::cases(), ...ProbeType::cases(), ...ResourceType::cases()] as $case) {
+        foreach ([...BuildingType::cases(), ...ShipType::cases(), ProbeType::SYSTEM, ...ResourceType::cases()] as $case) {
             self::assertStringContainsString('] ' . $case->getLabel(), str_replace(['] 🔒 ', '] ✓ '], '] ', $output));
         }
         foreach (self::getContainer()->get(ResearchTree::class)->all() as $node) {
@@ -276,6 +281,15 @@ final class GermanConsoleTest extends IntegrationTestCase
         $this->em->persist(new Wormhole(PoiId::generate(), $system, 'Riss'));
         $this->em->persist(new SpaceStation(PoiId::generate(), $system, $this->player, 'Außenposten'));
 
+        $found = null;
+        foreach ($this->em->getRepository(SolarSystem::class)->findAll() as $candidate) {
+            $found = $candidate === $system ? $found : $candidate;
+        }
+        $this->em->persist(PlayerSystemDiscovery::generate($this->player, $found, $clock->now()));
+        $probe = new Probe(ProbeId::generate(), ProbeType::SYSTEM);
+        $probe->setPlanet($home);
+        $this->em->persist($probe);
+
         $this->em->persist(PlayerResearch::generate($this->player, 'basic_mining', 1));
         $captain = Crew::startTraining($this->player, CrewType::CAPTAIN, $clock->now());
         $captain->completeTraining();
@@ -296,6 +310,8 @@ final class GermanConsoleTest extends IntegrationTestCase
             '{freeShip}' => $freeShip,
             '{salvage}' => $salvage,
             '{colony}' => $colony,
+            '{found}' => (string) $found->getId(),
+            '{probe}' => (string) $probe->getId(),
             '{debris}' => (string) $debris->getId(),
             '{captain}' => (string) $captain->getId(),
         ];

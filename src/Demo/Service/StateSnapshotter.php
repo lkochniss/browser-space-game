@@ -9,6 +9,8 @@ use App\Discovery\Repository\PlayerSystemDiscoveryRepository;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\Service\DriveService;
 use App\Player\Model\Player;
+use App\Probe\Model\Probe;
+use App\Probe\Repository\ProbeRepository;
 use App\Research\Repository\ActiveResearchRepository;
 use App\Research\Repository\PlayerResearchRepository;
 use App\Resource\ValueObject\ResourceType;
@@ -28,6 +30,7 @@ readonly class StateSnapshotter
         private ShipRepository $shipRepository,
         private FleetRepository $fleetRepository,
         private PlayerSystemDiscoveryRepository $discoveryRepository,
+        private ProbeRepository $probeRepository,
         private PlayerResearchRepository $playerResearchRepository,
         private ActiveResearchRepository $activeResearchRepository,
         private ClockInterface $clock,
@@ -166,9 +169,12 @@ readonly class StateSnapshotter
         }
 
         $discoveries = $this->discoveryRepository->findByPlayer($player);
-        $discoveredIds = [];
+        $discoveredIds = $exploredIds = [];
         foreach ($discoveries as $d) {
             $discoveredIds[] = (string) $d->getSolarSystem()->getId();
+            if ($d->isExplored()) {
+                $exploredIds[] = (string) $d->getSolarSystem()->getId();
+            }
         }
 
         $researchLevels = [];
@@ -193,6 +199,15 @@ readonly class StateSnapshotter
             'ships' => $ships,
             'fleets' => $fleets,
             'discovered_system_ids' => $discoveredIds,
+            'explored_system_ids' => $exploredIds,
+            'probes' => array_map(static fn (Probe $probe): array => [
+                'id' => (string) $probe->getId(),
+                'type' => $probe->getType()->value,
+                'planet' => (string) ($probe->getPlanet()?->getId() ?? ''),
+                'finished_at' => $probe->getFinishedAt()?->format(\DateTimeInterface::ATOM),
+                'target_system' => (string) ($probe->getTargetSystem()?->getId() ?? ''),
+                'arrives_at' => $probe->getArrivesAt()?->format(\DateTimeInterface::ATOM),
+            ], $this->probeRepository->findOwnedBy($player)),
             'research_levels' => $researchLevels,
             'active_research' => $activeResearch,
         ];

@@ -11,6 +11,7 @@ use App\Planet\ValueObject\PlanetId;
 use App\Probe\Exception\InsufficientResourcesException;
 use App\Probe\Exception\MissingProbeLabException;
 use App\Probe\Exception\PlanetNotFoundException;
+use App\Probe\Exception\ProbeTypeNotAvailableException;
 use App\Probe\Model\Probe;
 use App\Probe\ValueObject\ProbeId;
 use App\Probe\ValueObject\ProbeType;
@@ -18,15 +19,16 @@ use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use DateInterval;
 use Doctrine\ORM\EntityManagerInterface;
+use DomainException;
 
 /**
- * T-013 Foundation. Build-Only:
+ * T-013: Baut eine Sonde.
  * - Cost + Bauzeit pro ProbeType (siehe ProbeCostConfig)
  * - Voraussetzung: Planet hat fertige PROBE_LAB (T-013 Building) auf Level >= 1
  * - Wallclock-Build analog T-062
  * - Kein Pop-Cost (Sonden sind unbemannte Geräte, Doc-konform)
  *
- * Discovery-Effekt der Sonde wird in T-018 (Teleskop) / T-087 (Fog-of-War) gebaut.
+ * T-363: Nur Typen mit einer Wirkung. Losgeschickt wird die fertige Sonde mit `LaunchProbeCommandService`.
  */
 readonly class BuildProbeCommandService
 {
@@ -46,16 +48,13 @@ readonly class BuildProbeCommandService
             throw new PlanetNotFoundException($planetId);
         }
 
-        $now = $this->clock->now();
-
-        if (!$planet->hasProbeLab($now)) {
-            throw new MissingProbeLabException($planetId);
+        $blocker = $this->findBlocker($planet, $type);
+        if ($blocker !== null) {
+            throw $blocker;
         }
 
-        $cost = $this->costConfig->getResourceCost($type);
-
-        $this->checkResources($planet, $cost);
-        $this->debitResources($planet, $cost);
+        $now = $this->clock->now();
+        $this->debitResources($planet, $this->costConfig->getResourceCost($type));
 
         $probe = new Probe(
             id: ProbeId::generate(),
@@ -72,18 +71,24 @@ readonly class BuildProbeCommandService
         return $probe;
     }
 
-    /**
-     * @param array<string,int> $cost
-     */
-    private function checkResources(Planet $planet, array $cost): void
+    /** Warum der Bau jetzt nicht geht, NULL: er geht. Ändert nichts. */
+    public function findBlocker(Planet $planet, ProbeType $type): ?DomainException
     {
-        foreach ($cost as $resourceTypeValue => $required) {
+        if (!$type->isAvailable()) {
+            return new ProbeTypeNotAvailableException($type);
+        }
+        if (!$planet->hasProbeLab($this->clock->now())) {
+            return new MissingProbeLabException($planet->getId());
+        }
+        foreach ($this->costConfig->getResourceCost($type) as $resourceTypeValue => $required) {
             $resourceType = ResourceType::from($resourceTypeValue);
             $available = $this->getResourceAmount($planet, $resourceType);
             if ($available < $required) {
-                throw new InsufficientResourcesException($resourceType, $required, $available);
+                return new InsufficientResourcesException($resourceType, $required, $available);
             }
         }
+
+        return null;
     }
 
     /**

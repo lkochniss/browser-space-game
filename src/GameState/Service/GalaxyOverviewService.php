@@ -6,6 +6,7 @@ namespace App\GameState\Service;
 
 use App\Common\Interface\ClockInterface;
 use App\Discovery\Repository\PlayerSystemDiscoveryRepository;
+use App\Discovery\Service\SystemExplorationService;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FlightRoute;
 use App\Fleet\ValueObject\FlightSegment;
@@ -41,6 +42,8 @@ readonly class GalaxyOverviewService
         private FleetRepository $fleets,
         private FleetOverviewService $fleetOverview,
         private ColonizePlanetCommandService $colonize,
+        private SystemExplorationService $exploration,
+        private ProbeOverviewService $probes,
         private RefusalText $refusals,
         private ClockInterface $clock,
     ) {
@@ -84,15 +87,19 @@ readonly class GalaxyOverviewService
             }
         }
 
-        return new GalaxyOverview($systems, $this->systems->count([]) - count($systems), $ready, $other, $flights, self::freePlanets($systems), $escorts);
+        return new GalaxyOverview(
+            $systems, $this->systems->count([]) - count($systems), $ready, $other, $flights, self::freePlanets($systems), $escorts,
+            array_map($this->probes->status(...), $this->probes->probes($player)),
+            $this->probes->yards($player),
+        );
     }
 
-    /** Planeten unentdeckter Systeme sind unsichtbar, wie in `Galaxy Overview` der Konsole. */
+    /** T-363: Planeten nicht erkundeter Systeme sind unsichtbar, wie in `Galaxie` der Konsole. */
     public function isVisible(Player $player, Planet $planet): bool
     {
         $system = $planet->getSolarSystem();
 
-        return $system !== null && $this->discoveries->isDiscovered($player, $system);
+        return $system !== null && $this->exploration->isExplored($player, $system);
     }
 
     /**
@@ -139,14 +146,27 @@ readonly class GalaxyOverviewService
     private function discoveredSystems(Player $player): array
     {
         $distance = HomeDistance::of($player);
-        $systems = [];
+        $systems = $explored = $this->exploration->exploredSystems($player);
         foreach ($this->discoveries->findByPlayer($player) as $discovery) {
-            $systems[] = $discovery->getSolarSystem();
+            $systems[(string) $discovery->getSolarSystem()->getId()] = $discovery->getSolarSystem();
         }
+        $underway = [];
+        foreach ($this->probes->probes($player) as $probe) {
+            if ($probe->isLaunched()) {
+                $underway[(string) $probe->getTargetSystem()->getId()] = $this->probes->status($probe);
+            }
+        }
+        $ready = $this->probes->readyProbes($player);
         usort($systems, static fn (SolarSystem $a, SolarSystem $b): int => [$distance->steps($a) ?? PHP_INT_MAX, $a->getName()]
             <=> [$distance->steps($b) ?? PHP_INT_MAX, $b->getName()]);
 
-        return array_map(static function (SolarSystem $system) use ($player, $distance): GalaxySystem {
+        return array_map(function (SolarSystem $system) use ($player, $distance, $explored, $underway, $ready): GalaxySystem {
+            $id = (string) $system->getId();
+            if (!isset($explored[$id])) {
+                $probe = $underway[$id] ?? null;
+
+                return new GalaxySystem($id, $system->getName(), $distance->label($system), [], false, $probe, $probe === null ? $this->probes->launchChoices($ready, $system) : []);
+            }
             $planets = [];
             foreach ($system->getPlanets() as $planet) {
                 $planets[] = new GalaxyPlanet((string) $planet->getId(), ObjectLabel::planetInSystem($planet), match (true) {
@@ -157,7 +177,7 @@ readonly class GalaxyOverviewService
             }
             usort($planets, static fn (GalaxyPlanet $a, GalaxyPlanet $b): int => $a->label <=> $b->label);
 
-            return new GalaxySystem((string) $system->getId(), $system->getName(), $distance->label($system), $planets);
+            return new GalaxySystem($id, $system->getName(), $distance->label($system), $planets);
         }, $systems);
     }
 

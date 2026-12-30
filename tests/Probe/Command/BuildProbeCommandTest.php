@@ -16,12 +16,14 @@ use App\Probe\Command\BuildProbeCommand;
 use App\Probe\Exception\InsufficientResourcesException;
 use App\Probe\Exception\MissingProbeLabException;
 use App\Probe\Exception\PlanetNotFoundException;
+use App\Probe\Exception\ProbeTypeNotAvailableException;
 use App\Probe\Model\Probe;
 use App\Probe\Repository\ProbeRepository;
 use App\Probe\ValueObject\ProbeType;
 use App\Resource\Model\Resource;
 use App\Resource\ValueObject\ResourceType;
 use App\Tests\Integration\IntegrationTestCase;
+use PHPUnit\Framework\Attributes\TestWith;
 
 final class BuildProbeCommandTest extends IntegrationTestCase
 {
@@ -53,31 +55,23 @@ final class BuildProbeCommandTest extends IntegrationTestCase
         self::assertCount(1, $repo->findByPlanet($reloaded));
     }
 
-    public function test_build_orbital_probe_consumes_silicon_too(): void
-    {
-        $planet = $this->seedPlanetWithLab(ironBar: 200, silicon: 100);
-
-        $this->bus->dispatch(new BuildProbeCommand($planet->getId(), ProbeType::ORBITAL));
-
-        $this->em->clear();
-        $reloaded = $this->em->find(Planet::class, $planet->getId());
-
-        self::assertSame(120, $reloaded->getResource(ResourceType::IRON_BAR)->getAmount());
-        self::assertSame(70, $reloaded->getResource(ResourceType::SILICON)->getAmount());
-    }
-
-    public function test_build_deep_scan_probe_is_endgame_costly(): void
+    #[TestWith([ProbeType::ORBITAL])]
+    #[TestWith([ProbeType::DEEP_SCAN])]
+    public function test_types_without_an_effect_cannot_be_built(ProbeType $type): void
     {
         $planet = $this->seedPlanetWithLab(ironBar: 300, silicon: 100, copperOre: 100);
 
-        $this->bus->dispatch(new BuildProbeCommand($planet->getId(), ProbeType::DEEP_SCAN));
+        try {
+            $this->bus->dispatch(new BuildProbeCommand($planet->getId(), $type));
+            self::fail('The type has no effect yet.');
+        } catch (ProbeTypeNotAvailableException $e) {
+            self::assertSame($type, $e->type);
+        }
 
         $this->em->clear();
         $reloaded = $this->em->find(Planet::class, $planet->getId());
-
-        self::assertSame(100, $reloaded->getResource(ResourceType::IRON_BAR)->getAmount());
-        self::assertSame(20, $reloaded->getResource(ResourceType::SILICON)->getAmount());
-        self::assertSame(50, $reloaded->getResource(ResourceType::COPPER_ORE)->getAmount());
+        self::assertSame(300, $reloaded->getResource(ResourceType::IRON_BAR)->getAmount());
+        self::assertSame([], self::getContainer()->get(ProbeRepository::class)->findAll());
     }
 
     public function test_throws_when_planet_not_found(): void
@@ -100,15 +94,6 @@ final class BuildProbeCommandTest extends IntegrationTestCase
 
         $this->expectException(InsufficientResourcesException::class);
         $this->bus->dispatch(new BuildProbeCommand($planet->getId(), ProbeType::SYSTEM));
-    }
-
-    public function test_throws_when_silicon_missing_for_orbital(): void
-    {
-        // ORBITAL braucht 80 Iron-Bar + 30 Silicon. Iron-Bar reicht, Silicon fehlt komplett.
-        $planet = $this->seedPlanetWithLab(ironBar: 200);
-
-        $this->expectException(InsufficientResourcesException::class);
-        $this->bus->dispatch(new BuildProbeCommand($planet->getId(), ProbeType::ORBITAL));
     }
 
     public function test_no_state_change_on_validation_failure(): void

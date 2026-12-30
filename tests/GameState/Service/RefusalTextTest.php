@@ -13,6 +13,7 @@ use App\Common\Exception\InvalidTimeAdvanceException;
 use App\Crew\Exception as Crew;
 use App\Crew\ValueObject\CrewId;
 use App\Faction\Exception\HostileFactionRepLockedException;
+use App\Discovery\Exception as Discovery;
 use App\Fleet\Exception as Fleet;
 use App\Fleet\ValueObject\FleetId;
 use App\Fleet\ValueObject\FleetRefusal;
@@ -35,6 +36,8 @@ use App\Player\ValueObject\PlayerId;
 use App\POI\Exception\StationConstructionDeprecatedException;
 use App\POI\ValueObject\PoiId;
 use App\Probe\Exception as Probe;
+use App\Probe\ValueObject\ProbeId;
+use App\Probe\ValueObject\ProbeType;
 use App\Research\Exception as Research;
 use App\Research\Model\Prerequisite\BuildingLevelPrerequisite;
 use App\Research\Model\Prerequisite\ResearchLevelPrerequisite;
@@ -386,6 +389,14 @@ final class RefusalTextTest extends IntegrationTestCase
             [new Stock\InsufficientPlayerResourcesException(ResourceType::IRON_BAR, 500, 3), 'Zu wenig Eisenbarren: 500 nötig, 3 vorhanden (auf allen deinen Planeten zusammen).'],
             [new Probe\InsufficientResourcesException(ResourceType::IRON_BAR, 50, 3), 'Zu wenig Eisenbarren: 50 nötig, 3 vorhanden.'],
             [new Probe\MissingProbeLabException($planetId), "Auf dem Planeten $on fehlt ein fertiges Sondenlabor."],
+            [new Probe\ProbeTypeNotAvailableException(ProbeType::ORBITAL), 'Die Orbitalsonde hat noch keine Wirkung und lässt sich nicht nutzen.'],
+            [new Probe\ProbeNotFoundException(ProbeId::generate()), 'Diese Sonde gibt es nicht.'],
+            [new Probe\ProbeNotReadyException(ProbeId::generate()), 'Diese Sonde ist noch im Bau.'],
+            [new Probe\ProbeAlreadyLaunchedException(ProbeId::generate()), 'Diese Sonde ist schon unterwegs.'],
+            [new Probe\ProbeAlreadyUnderwayException(SolarSystemId::generate()), 'In dieses System ist schon eine Sonde von dir unterwegs.'],
+            [new Discovery\SystemNotExploredException(SolarSystemId::generate()), 'Dieses System ist noch nicht erkundet. Schick zuerst eine Systemsonde hin.'],
+            [new Discovery\SystemNotDiscoveredException(SolarSystemId::generate()), 'Dieses System ist dir noch unbekannt. Ein Teleskop deckt weitere Systeme auf.'],
+            [new Discovery\SystemAlreadyExploredException(SolarSystemId::generate()), 'Dieses System ist schon erkundet.'],
             [new Probe\PlanetNotFoundException($planetId), 'Diesen Planeten gibt es nicht.'],
             [new Ship\NotASalvageShipException($shipId, ShipType::COLONY_SHIP), "$name kann nicht bergen, das kann nur ein Bergungsschiff."],
             [new Ship\InvalidSalvageTargetException(PoiId::generate(), 'x'), 'Bergen geht nur bei Asteroidenfeldern und Trümmerfeldern.'],

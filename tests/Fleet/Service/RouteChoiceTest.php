@@ -402,6 +402,9 @@ final class RouteChoiceTest extends IntegrationTestCase
         $this->stock($planet, $stock);
         $this->em->persist($planet);
         $this->em->flush();
+        if (!$own) {
+            $this->explore($this->player, $planet->getSolarSystem());
+        }
 
         return $planet;
     }

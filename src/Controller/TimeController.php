@@ -89,6 +89,7 @@ final class TimeController extends AbstractController
             'Flotten angekommen' => $result->fleetsArrived,
             'Bergungen' => $result->salvagesProcessed,
             'Systeme entdeckt' => $result->systemsDiscovered,
+            'Systeme erkundet' => $result->systemsExplored,
             'Forschungen fertig' => $result->researchCompleted,
             'Crew ausgebildet' => $result->crewTrained,
         ]);

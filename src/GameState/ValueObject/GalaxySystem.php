@@ -11,13 +11,19 @@ final readonly class GalaxySystem
 {
     /**
      * @param string|null        $distance Entfernung vom Heimatsystem, NULL ohne Heimatsystem
-     * @param list<GalaxyPlanet> $planets
+     * @param list<GalaxyPlanet> $planets  leer, solange das System nicht erkundet ist
+     * @param bool               $explored T-363: FALSE: nur entdeckt, die Planeten sind unbekannt
+     * @param ProbeStatus|null   $probe    eigene Sonde auf dem Weg dorthin
+     * @param array<string, string> $launchChoices fertige Sonden für dieses System, ID => Name und Flugzeit
      */
     public function __construct(
         public string $id,
         public string $name,
         public ?string $distance,
         public array $planets,
+        public bool $explored = true,
+        public ?ProbeStatus $probe = null,
+        public array $launchChoices = [],
     ) {
     }
 }

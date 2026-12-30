@@ -22,6 +22,8 @@ readonly class TimeAdvanceResult
         public int $ticksProcessed,
         /** Fällige Ticks über der Obergrenze je Aufruf, das nächste Vorspulen holt sie nach. */
         public int $ticksPending,
+        /** T-363: Von Sonden erkundete Systeme. */
+        public int $systemsExplored = 0,
     ) {
     }
 }

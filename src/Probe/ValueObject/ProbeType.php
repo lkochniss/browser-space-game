@@ -11,8 +11,7 @@ namespace App\Probe\ValueObject;
  * - ORBITAL: bleibt im Orbit, kontinuierliche Telemetrie eines Planeten/POIs.
  * - DEEP_SCAN: Tiefenscan für versteckte POIs + seltene Resources (Endgame-Tier).
  *
- * Discovery-Effekte werden in T-018 (Teleskop) / T-087 (Fog-of-War) materialisiert.
- * T-013 baut nur die Probe-Entity + Capabilities-Stub.
+ * T-363: Nur SYSTEM hat eine Wirkung (`LaunchProbeCommandService`) und lässt sich bauen.
  */
 enum ProbeType: string
 {
@@ -42,6 +41,12 @@ enum ProbeType: string
             self::SYSTEM, self::DEEP_SCAN => true,
             self::ORBITAL => false,
         };
+    }
+
+    /** T-363: Die anderen Typen haben noch keine Wirkung. */
+    public function isAvailable(): bool
+    {
+        return $this === self::SYSTEM;
     }
 
     public function getLabel(): string

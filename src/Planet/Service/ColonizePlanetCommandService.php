@@ -7,6 +7,7 @@ namespace App\Planet\Service;
 use App\Building\Service\BuildingCostConfig;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\ClockInterface;
+use App\Discovery\Service\SystemExplorationService;
 use App\Fleet\Exception\InvalidFleetCompositionException;
 use App\Fleet\Exception\RouteUnavailableException;
 use App\Fleet\Model\Fleet;
@@ -53,6 +54,7 @@ use DomainException;
  *
  * Bedingungen:
  * - Schiff ist COLONY_SHIP, fertig, nicht in einer Handelsroute und liegt an einem Planeten seines Spielers
+ * - T-363: das System des Ziels ist erkundet
  * - Ziel existiert, ist frei und noch nicht Ziel eines eigenen Kolonieflugs
  * - T-101: Planeten-Limit, Kolonieschiffe auf dem Hinweg zählen mit
  * - anderes System: Forschung `ftl_hyperdrive` und jeder Sprung in Sprungweite (T-295, T-333); der Tank muss nur für den Hinweg reichen
@@ -62,7 +64,7 @@ use DomainException;
  * - T-227, T-284, T-320, T-338: der Abflugplanet gibt Wasser, Nahrung und (ohne Atemluft am Ziel) Sauerstoff für PROVISION_TICKS Ticks, das Baumaterial der
  *   SUPPLY_BUILDINGS und Zusatzeisen ab. Was nach einem Abbruch noch an Bord ist, zählt mit
  *
- * Out-of-Scope: Erkundungs-Check (T-087), Planet-Abandon (T-101b Folge).
+ * Out-of-Scope: Planet-Abandon (T-101b Folge).
  */
 readonly class ColonizePlanetCommandService
 {
@@ -91,6 +93,7 @@ readonly class ColonizePlanetCommandService
         private StockLedger $stock,
         private PopulationConsumptionConfig $consumption,
         private BuildingCostConfig $buildingCosts,
+        private SystemExplorationService $exploration,
     ) {
     }
 
@@ -225,6 +228,7 @@ readonly class ColonizePlanetCommandService
         if ($target === null) {
             throw new PlanetNotFoundException($targetPlanetId);
         }
+        $this->exploration->assertExplored($player, $target);
 
         if ($target->getPlayer() !== null) {
             throw new PlanetAlreadyClaimedException($targetPlanetId);

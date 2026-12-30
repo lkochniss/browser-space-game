@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\GameState\Service;
 
 use App\Common\Interface\ClockInterface;
+use App\Discovery\Service\SystemExplorationService;
 use App\Fleet\Model\Fleet;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\Service\DriveService;
@@ -55,6 +56,7 @@ readonly class FleetOverviewService
         private RefusalText $refusals,
         private JettisonCargoCommandService $jettison,
         private ClockInterface $clock,
+        private SystemExplorationService $exploration,
     ) {
     }
 
@@ -154,7 +156,7 @@ readonly class FleetOverviewService
     }
 
     /**
-     * Alle Planeten der Galaxie und die Ränder ihrer Systeme (T-333) wie in der Konsole, das nächste System zur Heimat zuerst.
+     * T-363: Planeten und Ränder (T-333) der erkundeten Systeme wie in der Konsole, das nächste System zur Heimat zuerst.
      *
      * @return list<FlightTargets>
      */
@@ -162,8 +164,12 @@ readonly class FleetOverviewService
     {
         $distance = HomeDistance::of($player);
         $groups = [];
+        $explored = $this->exploration->exploredSystems($player);
         foreach ($this->planets->findAll() as $planet) {
             $system = $planet->getSolarSystem();
+            if ($system !== null && !isset($explored[(string) $system->getId()])) {
+                continue;
+            }
             $key = $system === null ? '' : (string) $system->getId();
             $groups[$key] ??= [
                 'steps' => $distance->steps($system),

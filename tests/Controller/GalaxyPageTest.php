@@ -7,7 +7,6 @@ namespace App\Tests\Controller;
 use App\Common\Interface\CommandBusInterface;
 use App\Common\Service\AdjustableClock;
 use App\Demo\Service\DemoSession;
-use App\Discovery\Model\PlayerSystemDiscovery;
 use App\Fleet\Command\CreateFleetCommand;
 use App\Fleet\Command\MoveFleetCommand;
 use App\Fleet\Model\Fleet;
@@ -29,6 +28,7 @@ use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
+use App\Tests\Integration\ExploresSystems;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -39,7 +39,7 @@ use Symfony\Component\DomCrawler\Crawler;
 /**
  * T-316: Seite Galaxie mit Kolonisieren.
  *
- * Demo-Heimatsystem bei x=1000. Entdeckt: `near` bei 1002 und `far` bei 1004. Unentdeckt: `hidden` bei 1001.
+ * Demo-Heimatsystem bei x=1000. Erkundet: `near` bei 1002 und `far` bei 1004. Unentdeckt: `hidden` bei 1001.
  * Ein Kolonieschiff (Faktor 0,7) braucht je Schritt 6 h / 0,7 und reicht 2 Schritte, nach 1004 geht es also
  * nur über einen eigenen Planeten bei 1002.
  */
@@ -49,6 +49,7 @@ final class GalaxyPageTest extends WebTestCase
     private const SUPPLIES = ['water' => 4000, 'food' => 4000, 'oxygen' => 2500, 'iron_ore' => 800, 'coal' => 100];
 
     use CountdownAssertion;
+    use ExploresSystems;
 
     private KernelBrowser $client;
     private string $homeId;
@@ -805,13 +806,13 @@ final class GalaxyPageTest extends WebTestCase
         return (string) $ship->getId();
     }
 
-    private function addSystem(int $x, bool $discovered): string
+    private function addSystem(int $x, bool $explored): string
     {
         $system = SolarSystem::generate(SolarSystemId::generate());
         $system->placeAt($x, 1000);
         $this->em()->persist($system);
-        if ($discovered) {
-            $this->em()->persist(PlayerSystemDiscovery::generate($this->player(), $system, $this->clock()->now()));
+        if ($explored) {
+            $this->explore($this->player(), $system);
         }
         $this->em()->flush();
 

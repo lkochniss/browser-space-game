@@ -245,7 +245,7 @@ final class MoveFleetCommandTest extends IntegrationTestCase
         $this->em->persist($systemB);
         $this->em->persist($target);
         $this->em->persist($ship);
-        $this->em->flush();
+        $this->explore($player, $systemB);
 
         $fleet = $this->bus->dispatch(new CreateFleetCommand($player->getId(), [$ship->getId()]));
 

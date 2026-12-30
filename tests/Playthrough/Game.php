@@ -8,6 +8,7 @@ use App\Common\Interface\CommandBusInterface;
 use App\Common\Interface\CommandInterface;
 use App\Common\Service\AdjustableClock;
 use App\Discovery\Repository\PlayerSystemDiscoveryRepository;
+use App\Discovery\Service\SystemExplorationService;
 use App\Faction\Service\FactionSeedService;
 use App\Fleet\Model\Fleet;
 use App\Fleet\Repository\FleetRepository;
@@ -17,6 +18,8 @@ use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
+use App\Probe\Model\Probe;
+use App\Probe\Repository\ProbeRepository;
 use App\Research\Repository\PlayerResearchRepository;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
@@ -169,6 +172,18 @@ final class Game
     public function isDiscovered(SolarSystem $system): bool
     {
         return $this->service(PlayerSystemDiscoveryRepository::class)->isDiscovered($this->player(), $system);
+    }
+
+    /** T-363: Only then its planets can be reached. */
+    public function isExplored(SolarSystem $system): bool
+    {
+        return $this->service(SystemExplorationService::class)->isExplored($this->player(), $system);
+    }
+
+    /** @return list<Probe> */
+    public function probes(): array
+    {
+        return $this->service(ProbeRepository::class)->findOwnedBy($this->player());
     }
 
     /** S0 is the home system, S1 to S4 the systems 1 to 4 steps away. */

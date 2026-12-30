@@ -8,6 +8,7 @@ use App\Common\Interface\ClockInterface;
 use App\Common\Interface\CommandBusInterface;
 use App\Common\Model\WorldClock;
 use App\Demo\Exception\OutdatedSaveException;
+use App\Discovery\Service\ExploredSystemsUpgrade;
 use App\Faction\Service\FactionSeedService;
 use App\Fleet\Exception\InterSystemTravelLockedException;
 use App\Fleet\Model\Fleet;
@@ -80,6 +81,8 @@ readonly class DemoSession
             'stranded_since' => 'DATETIME',
         ],
         'planets' => ['orbit' => 'INTEGER', self::OXYGEN_MARKER => 'INTEGER'],
+        'player_system_discoveries' => [self::EXPLORED_MARKER => 'DATETIME'],
+        'probes' => ['target_system_id' => 'CHAR(36)', 'launched_by_id' => 'CHAR(36)', 'arrives_at' => 'DATETIME'],
         'solar_systems' => ['position_x' => 'INTEGER', 'position_y' => 'INTEGER'],
     ];
 
@@ -91,6 +94,9 @@ readonly class DemoSession
 
     /** T-338: Fehlt diese Spalte von `planets`, ist der Spielstand älter als der Sauerstoffverbrauch der Bevölkerung. */
     private const OXYGEN_MARKER = 'oxygen_grant';
+
+    /** T-363: Fehlt diese Spalte von `player_system_discoveries`, unterschied der Spielstand noch nicht zwischen entdeckt und erkundet. */
+    private const EXPLORED_MARKER = 'explored_at';
 
     /** T-257: Spalten von `buildings`, die Spielständen von vorher fehlen dürfen. */
     private const ADDED_BUILDING_COLUMNS = [
@@ -193,9 +199,10 @@ readonly class DemoSession
         };
         $needsTanks = $this->mayChangeSchema() && $this->missingColumns('fleets', [self::DRIVES_MARKER => '', self::RIM_MARKER => '']) !== [];
         $needsOxygen = $this->mayChangeSchema() && $this->missingColumns('planets', [self::OXYGEN_MARKER => '']) !== [];
-        if ($needsTanks || $needsOxygen) {
+        $needsExploration = $this->mayChangeSchema() && $this->missingColumns('player_system_discoveries', [self::EXPLORED_MARKER => '']) !== [];
+        if ($needsTanks || $needsOxygen || $needsExploration) {
             // Spalten und Vorräte gemeinsam, sonst blieben sie nach einem Abbruch aus.
-            $this->em->getConnection()->transactional(function () use ($upgrade, $needsTanks, $needsOxygen): void {
+            $this->em->getConnection()->transactional(function () use ($upgrade, $needsTanks, $needsOxygen, $needsExploration): void {
                 // T-338: Hat ein gleichzeitiger Aufruf die Spalte inzwischen angelegt, gibt es keinen zweiten Vorrat.
                 $needsOxygen = $needsOxygen && $this->missingColumns('planets', [self::OXYGEN_MARKER => '']) !== [];
                 $upgrade();
@@ -204,6 +211,9 @@ readonly class DemoSession
                 }
                 if ($needsOxygen) {
                     $this->grantOxygen();
+                }
+                if ($needsExploration) {
+                    $this->markSystemsInUseExplored();
                 }
             });
         } else {
@@ -674,6 +684,15 @@ readonly class DemoSession
         $this->em->flush();
     }
 
+    /** T-363: Einmal je Spielstand. Sonst käme kein Schiff mehr zu Kolonien und Zielen, die der Spieler längst kennt. */
+    private function markSystemsInUseExplored(): void
+    {
+        $connection = $this->em->getConnection();
+        foreach (ExploredSystemsUpgrade::statements($connection, $this->clock->now()) as [$sql, $values]) {
+            $connection->executeStatement($sql, $values);
+        }
+    }
+
     /** T-283: In Spielständen von vorher besteht das Heimatsystem nur aus dem Startplaneten. */
     private function addMissingHomeSystemPlanets(): void
     {
@@ -714,7 +733,7 @@ readonly class DemoSession
 
     /**
      * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
-     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209) und Forschungs-Warteschlange (T-303) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312, T-240, T-290, T-341, T-349 (Handelsrouten), T-349 (Gouverneure), T-333 (Flotten, Planeten), T-358 (Flotten) und T-338 (Planeten).
+     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209) und Forschungs-Warteschlange (T-303) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312, T-240, T-290, T-341, T-349 (Handelsrouten), T-349 (Gouverneure), T-333 (Flotten, Planeten), T-358 (Flotten), T-363 (Entdeckungen, Sonden) und T-338 (Planeten).
      *
      * @throws OutdatedSaveException
      */

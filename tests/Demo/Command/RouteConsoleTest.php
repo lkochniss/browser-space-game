@@ -506,6 +506,9 @@ final class RouteConsoleTest extends IntegrationTestCase
         $this->em->persist($system);
         $this->em->persist($planet);
         $this->em->flush();
+        if (!$own) {
+            $this->explore($this->player, $system);
+        }
 
         return $planet;
     }

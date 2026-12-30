@@ -48,6 +48,48 @@
         {% endif %}
     </section>
 
+    <section class="card space-y-3" data-probes>
+        <h2>Systemsonden</h2>
+        <p class="text-sm text-muted">Eine Systemsonde fliegt in ein entdecktes System und zeigt dir seine Planeten. Erst dann können Schiffe dorthin fliegen. Die Sonde bleibt dort.</p>
+        {% if overview.probes is not empty %}
+            <ul class="divide-y divide-line">
+                {% for probe in overview.probes %}
+                    <li class="py-2" data-probe="{{ probe.id }}" data-state="{{ probe.state }}">
+                        <span data-name>{{ probe.label }}</span> ·
+                        {% if probe.state is same as('in_flight') %}
+                            unterwegs nach <span data-target>{{ probe.target }}</span>, Ankunft in {% include '_remaining.html.twig' with {seconds: probe.remainingSeconds, label: probe.remainingLabel} only %}
+                        {% elseif probe.state is same as('building') %}
+                            im Bau, fertig in {% include '_remaining.html.twig' with {seconds: probe.remainingSeconds, label: probe.remainingLabel} only %}
+                        {% else %}
+                            startbereit
+                        {% endif %}
+                        {% if probe.location is not null %}
+                            <span class="block text-sm text-muted">Standort: {{ probe.location }}</span>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% for yard in overview.probeYards %}
+            <div class="space-y-1 text-sm" data-probe-yard="{{ yard.planetId }}">
+                <h3 class="text-base font-medium">{{ yard.planet }}</h3>
+                <p class="text-muted" data-cost>Kosten: {% for item in yard.resources %}{{ loop.first ? '' : ', ' }}{{ item.amount }} {{ item.resource.label }}{% endfor %}. Bauzeit: <span data-duration>{{ yard.durationLabel }}</span></p>
+                {% if yard.blocker is not null %}
+                    <p class="text-warning" data-blocker>Gesperrt: {{ yard.blocker }}</p>
+                {% endif %}
+                {% for hint in yard.storageHints %}
+                    <p class="text-warning" data-storage-hint>{{ hint }}</p>
+                {% endfor %}
+                <form method="post" action="{{ path('probe_build', {planetId: yard.planetId}) }}">
+                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                    <button type="submit" class="btn" {{ yard.blocker is not null ? 'disabled' }}>Systemsonde bauen</button>
+                </form>
+            </div>
+        {% else %}
+            <p class="text-warning" data-no-lab>Sonden baust du auf einem Planeten mit fertigem Sondenlabor.</p>
+        {% endfor %}
+    </section>
+
     {% if overview.unknownSystems > 0 %}
         <p class="text-sm text-muted">Unbekannte Systeme: <span data-unknown-systems>{{ overview.unknownSystems }}</span>. Ein Teleskop deckt weitere auf.</p>
     {% endif %}
@@ -59,6 +101,28 @@
             {% if system.distance is not null %}
                 <p class="text-sm text-muted" data-distance>{{ system.distance }}</p>
             {% endif %}
+            {% if not system.explored %}
+                <div class="space-y-2" data-unexplored>
+                    <p class="text-sm">Nicht erkundet. Die Planeten sind unbekannt.</p>
+                    {% if system.probe is not null %}
+                        <p class="text-sm" data-probe-underway>{{ system.probe.label }} ist unterwegs, Ankunft in {% include '_remaining.html.twig' with {seconds: system.probe.remainingSeconds, label: system.probe.remainingLabel} only %}</p>
+                    {% elseif system.launchChoices is empty %}
+                        <p class="text-sm text-muted" data-no-probe>Keine Systemsonde startbereit.</p>
+                    {% else %}
+                        <form method="post" action="{{ path('probe_launch', {systemId: system.id}) }}" class="space-y-2" data-launch-form>
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <label class="block">Sonde
+                                <select class="field block w-full" name="probe">
+                                    {% for id, name in system.launchChoices %}
+                                        <option value="{{ id }}">{{ name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </label>
+                            <button type="submit" class="btn">Sonde losschicken</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% else %}
             <ul class="divide-y divide-line">
                 {% for planet in system.planets %}
                     <li class="flex flex-wrap items-baseline justify-between gap-x-4 py-2" data-planet="{{ planet.id }}" data-owner="{{ planet.owner }}">
@@ -71,6 +135,7 @@
                     <li class="py-2 text-sm text-muted">Keine Planeten.</li>
                 {% endfor %}
             </ul>
+            {% endif %}
         </section>
     {% else %}
         <p class="text-sm text-muted" data-no-systems>Noch keine Systeme entdeckt.</p>

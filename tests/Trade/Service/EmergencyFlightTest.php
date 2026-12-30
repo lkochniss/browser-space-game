@@ -220,6 +220,7 @@ final class EmergencyFlightTest extends IntegrationTestCase
         $colony = $this->planet(2);
         $ship = $this->ship($this->home);
         $this->stockUp($colony, 500);
+        $this->explore($this->player(), $this->em->find(SolarSystem::class, $this->systems[3]->getId()));
         $this->fly($ship, $foreign);
         $this->stockUp($colony, 0);
         self::assertTrue($this->fleetOf($ship)->getOriginPlanet()?->getId()->equals($foreign->getId()));
@@ -232,6 +233,7 @@ final class EmergencyFlightTest extends IntegrationTestCase
     {
         $colony = $this->planet(1);
         $ship = $this->ship($this->home);
+        $this->explore($this->player(), $this->em->find(SolarSystem::class, $this->systems[2]->getId()));
         $this->fly($ship, $this->systems[2]);
         self::assertTrue($this->fleetOf($ship)->isAtRim());
         $this->emptyTank($ship);
@@ -347,6 +349,7 @@ final class EmergencyFlightTest extends IntegrationTestCase
         $this->em->persist($free);
         $this->em->flush();
         $ship = $this->ship($this->home, ShipType::COLONY_SHIP);
+        $this->explore($this->player(), $this->em->find(SolarSystem::class, $this->systems[4]->getId()));
         $this->bus->dispatch(new ColonizePlanetCommand($ship->getId(), $free->getId()));
         $settlers = $this->fresh($ship)->getCargo()->getPopCount();
         $this->stockUp($stop, 0);

@@ -10,6 +10,7 @@ use App\Fleet\Model\Fleet;
 use App\Fleet\ValueObject\FlightSegment;
 use App\Fleet\ValueObject\FlightSegmentKind;
 use App\Planet\Model\Planet;
+use App\Probe\Model\Probe;
 use App\Ship\Model\Ship;
 use App\SolarSystem\Model\SolarSystem;
 
@@ -76,6 +77,11 @@ final class ObjectLabel
     public static function crew(Crew $crew): string
     {
         return sprintf('%s %s', $crew->getType()->getLabel(), self::short($crew->getId()));
+    }
+
+    public static function probe(Probe $probe): string
+    {
+        return sprintf('%s %s', $probe->getType()->getLabel(), self::short($probe->getId()));
     }
 
     private static function short(AbstractUuid $id): string

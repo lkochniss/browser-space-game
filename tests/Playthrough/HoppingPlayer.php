@@ -58,11 +58,16 @@ final class HoppingPlayer extends ScriptPlayer
             }
             $free = $this->freePlanets($system, $underway);
             if ($free !== []) {
-                return $steps === 0 || ($this->game->level('ftl_hyperdrive') > 0 && $this->game->isDiscovered($system)) ? $free : [];
+                return $steps === 0 || ($this->game->level('ftl_hyperdrive') > 0 && $this->game->isExplored($system)) ? $free : [];
             }
         }
 
         return [];
+    }
+
+    protected function wantsToExplore(int $steps): bool
+    {
+        return in_array('S' . $steps, self::SYSTEMS, true);
     }
 
     protected function reserve(): void
@@ -90,7 +95,7 @@ final class HoppingPlayer extends ScriptPlayer
         $target = $this->targets()[0] ?? null;
         if ($target === null) {
             if ($this->outbound() === 0) {
-                $this->blocked($home, 'Kein Ziel', $this->game->level('ftl_hyperdrive') > 0 ? 'System nicht entdeckt' : 'Hyperantrieb fehlt', [], 0);
+                $this->blocked($home, 'Kein Ziel', $this->game->level('ftl_hyperdrive') > 0 ? 'System nicht erkundet' : 'Hyperantrieb fehlt', [], 0);
             }
 
             return;

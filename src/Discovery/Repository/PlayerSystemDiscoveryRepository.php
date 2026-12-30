@@ -33,6 +33,11 @@ class PlayerSystemDiscoveryRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    public function findOneFor(Player $player, SolarSystem $system): ?PlayerSystemDiscovery
+    {
+        return $this->findOneBy(['player' => $player, 'solarSystem' => $system]);
+    }
+
     public function isDiscovered(Player $player, SolarSystem $system): bool
     {
         return $this->createQueryBuilder('d')

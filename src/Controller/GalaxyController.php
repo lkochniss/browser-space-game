@@ -9,6 +9,7 @@ use App\Common\Interface\CommandBusInterface;
 use App\Common\Service\CsrfTokens;
 use App\Common\Service\DiscardChanges;
 use App\Demo\Service\DemoSession;
+use App\Discovery\Repository\PlayerSystemDiscoveryRepository;
 use App\Fleet\Model\Fleet;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FleetId;
@@ -23,9 +24,16 @@ use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
+use App\Probe\Command\BuildProbeCommand;
+use App\Probe\Command\LaunchProbeCommand;
+use App\Probe\Model\Probe;
+use App\Probe\Repository\ProbeRepository;
+use App\Probe\ValueObject\ProbeType;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\ValueObject\ShipId;
+use App\SolarSystem\Repository\SolarSystemRepository;
+use App\SolarSystem\ValueObject\SolarSystemId;
 use Closure;
 use DomainException;
 use Ramsey\Uuid\Uuid;
@@ -39,7 +47,7 @@ use Throwable;
 
 /**
  * T-316: Entdeckte Systeme ansehen und Planeten kolonisieren, mit denselben Commands wie die Konsole.
- * Fremde und unbekannte IDs ergeben 404, Planeten unentdeckter Systeme auch.
+ * Fremde und unbekannte IDs ergeben 404, Planeten nicht erkundeter Systeme auch (T-363).
  */
 #[Route('/galaxy')]
 final class GalaxyController extends AbstractController
@@ -56,6 +64,9 @@ final class GalaxyController extends AbstractController
         private readonly ShipRepository $ships,
         private readonly PlanetRepository $planets,
         private readonly ClockInterface $clock,
+        private readonly SolarSystemRepository $systems,
+        private readonly PlayerSystemDiscoveryRepository $discoveries,
+        private readonly ProbeRepository $probes,
     ) {
     }
 
@@ -106,6 +117,45 @@ final class GalaxyController extends AbstractController
                 ObjectLabel::planet($target),
                 $fleet->isFlyingToStopover() ? 'Erster Zwischenstopp' : 'Ankunft und Gründung',
                 DurationLabel::until($fleet->getArrivedAt(), $this->clock->now()),
+            );
+        });
+    }
+
+    #[Route('/planets/{planetId}/probes', name: 'probe_build', requirements: ['planetId' => Requirement::UUID], methods: ['POST'])]
+    public function buildProbe(Request $request, string $planetId): Response
+    {
+        $player = $this->player($request);
+        $planet = $this->planets->find(new PlanetId($planetId));
+        if ($planet?->isOwnedBy($player) !== true) {
+            throw $this->createNotFoundException('Planet nicht gefunden.');
+        }
+
+        return $this->run(function () use ($planet): string {
+            $probe = $this->bus->dispatch(new BuildProbeCommand($planet->getId(), ProbeType::SYSTEM));
+
+            return sprintf('Bau gestartet: %s. Fertig in %s.', ObjectLabel::probe($probe), DurationLabel::until($probe->getFinishedAt(), $this->clock->now()));
+        });
+    }
+
+    /** Fremde und unbekannte Sonden und unentdeckte Systeme ergeben 404. */
+    #[Route('/systems/{systemId}/probe', name: 'probe_launch', requirements: ['systemId' => Requirement::UUID], methods: ['POST'])]
+    public function launchProbe(Request $request, string $systemId): Response
+    {
+        $player = $this->player($request);
+        $system = $this->systems->find(new SolarSystemId($systemId));
+        if ($system === null || !$this->discoveries->isDiscovered($player, $system)) {
+            throw $this->createNotFoundException('System nicht gefunden.');
+        }
+        $probe = $this->ownProbe($player, $request->request->getString('probe'));
+
+        return $this->run(function () use ($player, $probe, $system): string {
+            $probe = $this->bus->dispatch(new LaunchProbeCommand($player->getId(), $probe->getId(), $system->getId()));
+
+            return sprintf(
+                '%s fliegt nach %s. Ankunft in %s.',
+                ObjectLabel::probe($probe),
+                $system->getName(),
+                DurationLabel::until($probe->getArrivesAt(), $this->clock->now()),
             );
         });
     }
@@ -185,6 +235,17 @@ final class GalaxyController extends AbstractController
         }
 
         return $escorts;
+    }
+
+    private function ownProbe(Player $player, string $probeId): Probe
+    {
+        foreach ($this->probes->findOwnedBy($player) as $probe) {
+            if ((string) $probe->getId() === $probeId) {
+                return $probe;
+            }
+        }
+
+        throw $this->createNotFoundException('Sonde nicht gefunden.');
     }
 
     private function ownFleet(Player $player, string $fleetId): Fleet

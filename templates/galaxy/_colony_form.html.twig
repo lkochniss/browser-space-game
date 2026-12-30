@@ -2,7 +2,7 @@
 {% if ships is empty %}
     <p class="text-warning" data-no-ship>Kein Kolonieschiff startbereit. Kolonieschiffe baust du auf der Seite <a href="{{ path('fleets') }}">Schiffe</a>.</p>
 {% elseif targets is empty %}
-    <p class="text-warning" data-no-target>Kein freier Planet in den bekannten Systemen.</p>
+    <p class="text-warning" data-no-target>Kein freier Planet in den erkundeten Systemen.</p>
 {% else %}
     <form method="get" action="{{ path('colony_flight') }}" class="space-y-3" data-colony-form>
         <label class="block">Kolonieschiff

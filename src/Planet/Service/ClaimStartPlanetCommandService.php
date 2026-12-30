@@ -7,7 +7,7 @@ namespace App\Planet\Service;
 use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\ClockInterface;
-use App\Discovery\Service\TelescopeDiscoveryService;
+use App\Discovery\Service\SystemExplorationService;
 use App\POI\Model\AsteroidField;
 use App\POI\Model\Nebula;
 use App\POI\Model\Wormhole;
@@ -73,7 +73,7 @@ class ClaimStartPlanetCommandService
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly ClockInterface $clock,
-        private readonly TelescopeDiscoveryService $telescopeDiscovery,
+        private readonly SystemExplorationService $exploration,
         private readonly StockLedger $stock,
         private readonly HomeSystemPlanetService $homeSystemPlanets,
         private readonly SystemPlacementService $placement,
@@ -100,10 +100,10 @@ class ClaimStartPlanetCommandService
         $this->em->persist($player);
         $this->em->flush();
 
-        // T-018: Heimat-System sofort als entdeckt markieren
+        // T-018, T-363: Das Heimatsystem ist von Anfang an entdeckt und erkundet
         $homeSystem = $startPlanet->getSolarSystem();
         if ($homeSystem !== null) {
-            $this->telescopeDiscovery->markDiscovered($player, $homeSystem);
+            $this->exploration->markExplored($player, $homeSystem, $this->clock->now());
             $this->em->flush();
         }
 

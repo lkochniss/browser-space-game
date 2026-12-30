@@ -233,7 +233,7 @@ final class SystemDistanceTest extends IntegrationTestCase
             $this->em->persist($system);
         }
         $this->em->persist($planet);
-        $this->em->flush();
+        $this->explore($home->getPlayer(), $planet->getSolarSystem());
 
         return $planet;
     }

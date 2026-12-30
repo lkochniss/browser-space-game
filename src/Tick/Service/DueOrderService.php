@@ -8,13 +8,14 @@ use App\Crew\Service\CrewTrainingCompletionService;
 use App\Fleet\Service\FleetArrivalService;
 use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
+use App\Probe\Service\ProbeArrivalService;
 use App\Research\Repository\ActiveResearchRepository;
 use App\Research\Service\ResearchCompletionService;
 use App\Tick\Processor\ConstructionCompletionProcessor;
 use DateTimeImmutable;
 
 /**
- * T-346: Bucht fällige Aufträge in Echtzeit (Abriss, Ankunft, Forschung, Training) in der Reihenfolge ihrer Fälligkeit, jeden
+ * T-346: Bucht fällige Aufträge in Echtzeit (Abriss, Ankunft, Forschung, Training, Sonden) in der Reihenfolge ihrer Fälligkeit, jeden
  * zu seiner Zeit. Sonst sähe ein langer Sprung andere Bestände als viele kurze: ein Flug tankt vor einem späteren Abriss, die nächste
  * Forschung zahlt mit einer früheren Erstattung.
  *
@@ -28,13 +29,14 @@ readonly class DueOrderService
         private CrewTrainingCompletionService $crewTrainingCompletion,
         private ConstructionCompletionProcessor $constructionCompletion,
         private ActiveResearchRepository $activeResearch,
+        private ProbeArrivalService $probeArrival,
     ) {
     }
 
     /**
      * @param list<Player>       $players
      * @param PlayerId|null      $reportFor nur seine Forschungen zählen, sonst alle
-     * @param array<string, int> $counts    Zähler `fleets`, `research` und `crew`, werden erhöht
+     * @param array<string, int> $counts    Zähler `fleets`, `research`, `crew` und `explored`, werden erhöht
      */
     public function complete(DateTimeImmutable $at, array $players, ?PlayerId $reportFor, array &$counts): void
     {
@@ -47,6 +49,8 @@ readonly class DueOrderService
                 $counts['research'] += $reportFor === null || $player->getId()->equals($reportFor) ? $researched : 0;
             }
         }
+        // T-363: Sonden berühren keinen Bestand, ihre Reihenfolge zu den anderen Aufträgen ist egal.
+        $counts['explored'] += $this->probeArrival->resolveArrivedProbes($at, $reportFor);
         $counts['crew'] += $this->crewTrainingCompletion->runTick($at);
         // T-313: Die Einwohnergrenze fertiger Gebäude gilt auch ohne anderen fälligen Auftrag.
         $this->completeConstruction($at, $players);

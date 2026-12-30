@@ -67,7 +67,7 @@ final class TelescopeDiscoveryServiceTest extends IntegrationTestCase
         // Manuell alle markieren
         $service = $this->makeService();
         foreach ($systems as $sys) {
-            $service->markDiscovered($player, $sys);
+            $this->explore($player, $sys);
         }
         $this->em->flush();
 
@@ -75,18 +75,16 @@ final class TelescopeDiscoveryServiceTest extends IntegrationTestCase
         self::assertSame(0, $revealed, 'alle entdeckt → kein Reveal');
     }
 
-    public function test_mark_discovered_idempotent(): void
+    public function test_mark_explored_idempotent(): void
     {
         [$player, $systems] = $this->seedPlayerWithSystems(systemCount: 1, telescopeLevel: 0);
 
-        $service = $this->makeService();
-        $service->markDiscovered($player, $systems[0]);
-        $service->markDiscovered($player, $systems[0]);
-        $this->em->flush();
+        $this->explore($player, $systems[0]);
+        $this->explore($player, $systems[0]);
 
         /** @var PlayerSystemDiscoveryRepository $repo */
         $repo = self::getContainer()->get(PlayerSystemDiscoveryRepository::class);
-        self::assertCount(1, $repo->findByPlayer($player), 'duplicate markDiscovered = no-op');
+        self::assertCount(1, $repo->findByPlayer($player), 'duplicate markExplored = no-op');
     }
 
     /**
@@ -120,9 +118,7 @@ final class TelescopeDiscoveryServiceTest extends IntegrationTestCase
         $this->em->flush();
 
         // Initial-Discovery: Heimat-System
-        $service = $this->makeService();
-        $service->markDiscovered($player, $homeSystem);
-        $this->em->flush();
+        $this->explore($player, $homeSystem);
 
         return [$player, $systems];
     }
