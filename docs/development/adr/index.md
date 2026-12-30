@@ -18,6 +18,7 @@ umgeschrieben. Was heute gilt, steht in der [Referenz](../reference/index.md).
 | Domain-Events über Messenger | noch nicht gebaut (T-057), Services ändern den Zustand direkt |
 | PropulsionType je Schiff (T-026c) | Jedes Schiff nutzt die besten erforschten Antriebe (T-295) |
 | Caveman-Tickets | Tickets in ganzen deutschen Sätzen |
+| Kosten verdoppeln sich je Stufe (T-271, T-304) | Bis Stufe 4 × 1,5 je Stufe, danach × 2 (T-364, [buildings.md](../reference/buildings.md#buildingtypes)) |
 | Trade-Routes: Cargo-Menge je Flug (T-110) | Zielmenge und Mindestbestand (T-341), eine Startregel (T-353) |
 | Generic Volume-Storage, ein Pool (T-177) | Fünf Lagerarten (T-257) |
 
@@ -76,3 +77,4 @@ umgeschrieben. Was heute gilt, steht in der [Referenz](../reference/index.md).
 | 2026-12-27 | **Gouverneure handeln im Welt-Tick (T-348)** | Person aus dem Kader, hält den Planeten gesund, gibt höchstens die Hälfte je Bestand aus, meldet, was ihn aufhält (User). Er benutzt dieselben Aktionen wie der Spieler, keine Sonderbuchungen |
 | 2026-12-28 | **Eine Startregel für alle Routen (T-353)** | Ab 10 % Laderaum sofort, sonst höchstens einmal je Spieltag. Keine Sonderregeln je Ware: gelegentliche kleine Flüge sind gewollt, Kleinstflüge je Tick nicht (User) |
 | 2026-12-28 | **Schüttgut-Anteile ergeben 100 % (T-357)** | Der Spieler verteilt den Platz bewusst, der Anteil gilt für jeden Weg ins Lager. Wer das Falsche hat, wirft ab (User) |
+| 2026-12-30 | **Grundgebäude passen bis Stufe 4 ins Lager (T-364)** | Für HQ, Versorger, Minen und Hütte gilt: mit der Startaufteilung passt jede Kostenposition bis Stufe 4 ins Schüttgutlager, ohne Depot und ohne Umstellen. Dafür wächst das Lager mit jeder HQ-Stufe um 2.500 m³ (User, PO). Werft, Teleskop und spätere Bauten sind ausgenommen (User). Ändert jemand Kosten, Anteile oder Rauminhalte, muss `FirstUpgradesFitStorageTest` die Regel neu bestätigen |

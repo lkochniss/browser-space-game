@@ -530,8 +530,8 @@ Was von der Erstattung nicht ins Lager passt, verfällt (T-213).
 
 Refund-Rate ist hardcoded 50% — zukünftig via Logistics-Forschung anhebbar (T-094c-Folge).
 
-**Kosten vor T-364:** Abbruch und Abriss rechnen mit den heutigen Kosten. Frühere Stufen waren mit × 2 bezahlt, also nie billiger. Die Rückgabe
-liegt deshalb auch bei alten Aufträgen höchstens bei der Hälfte des Bezahlten. Wer Kosten später **erhöht**, muss das neu lösen.
+**Alte Aufträge (T-364):** Abbruch und Abriss rechnen mit den heutigen Kosten je Stufe (`DemolitionRefund` ruft `getCost()` je Stufe auf).
+Eine vor T-364 bezahlte Stufe (× 2 je Stufe) ist damit nie höher erstattet, als sie bezahlt wurde. Wer Kosten später **erhöht**, muss das neu lösen.
 
 ## Abriss (T-261)
 
