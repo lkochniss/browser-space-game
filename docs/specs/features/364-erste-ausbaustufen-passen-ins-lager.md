@@ -100,6 +100,14 @@ Je Planetentyp ein Planet mit den meisten möglichen Schüttgut-Vorkommen (klein
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-30 · dev · pitfall · Reapplying wip/364 brought test fixtures tuned to 14,000 m3 per HQ level (setAmount(12000), HQ level 10, 70 ticks). When a balance value changes back, compare fixtures with main instead of only fixing red tests.
+- 2026-12-30 · dev · aha · FirstUpgradesFitStorageTest::test_hq_volume_is_the_smallest_that_keeps_the_rule computes the needed value itself; after changes to costs, shares or volumes it shows the new HQ value.
+- 2026-12-30 · dev · aha · The new shipyard (200 aluminium ore) now fits the home planet's start share (271); its upgrade to level 2 (300) does not at HQ level 1.
+- 2026-12-30 · dev · gap · The older decision 'Geltung der Regel' and the 'Lagerhaus' wording remain in the ticket although 'Nur Grundgebaeude' makes the warehouse part pointless.
+- 2026-12-30 · dev · fit · right: small code change, recalculation touched many tests and doc numbers
+
 ## Progress Log
 
 - 2026-12-28 08:52 · created as Draft
@@ -111,3 +119,4 @@ Je Planetentyp ein Planet mit den meisten möglichen Schüttgut-Vorkommen (klein
 - 2026-12-29 14:41 · Pending → Ready · User: Regel nur fuer Grundgebaeude
 - 2026-12-30 10:07 · base 07dc15e
 - 2026-12-30 10:07 · Ready → In Progress · delivery resumed, scope decided
+- 2026-12-30 10:25 · dev done: cost factor 1.5 up to level 4, HQ 2500 m3 bulk per level, suite 2721 green

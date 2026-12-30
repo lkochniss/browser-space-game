@@ -572,3 +572,8 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-29 | 349 | opus | qa | pitfall | Crew | In GovernorTaskMatrixTestCase the amount is passed as '$good, self::PER_DAY'; a probe must replace that exact call or silently runs at 1000. |
 | 2026-12-29 | 349 | opus | po | gap | Crew | Ticket set no runtime budget for the matrix AC; the suite grew from 5 to about 9 minutes. |
 | 2026-12-29 | 349 | opus | qa | fit | Crew | hard: multi-day state |
+| 2026-12-30 | 364 | opus | dev | pitfall | Planet | Reapplying wip/364 brought test fixtures tuned to 14,000 m3 per HQ level (setAmount(12000), HQ level 10, 70 ticks). When a balance value changes back, compare fixtures with main instead of only fixing red tests. |
+| 2026-12-30 | 364 | opus | dev | aha | Planet | FirstUpgradesFitStorageTest::test_hq_volume_is_the_smallest_that_keeps_the_rule computes the needed value itself; after changes to costs, shares or volumes it shows the new HQ value. |
+| 2026-12-30 | 364 | opus | dev | aha | Planet | The new shipyard (200 aluminium ore) now fits the home planet's start share (271); its upgrade to level 2 (300) does not at HQ level 1. |
+| 2026-12-30 | 364 | opus | dev | gap | Planet | The older decision 'Geltung der Regel' and the 'Lagerhaus' wording remain in the ticket although 'Nur Grundgebaeude' makes the warehouse part pointless. |
+| 2026-12-30 | 364 | opus | dev | fit | Planet | right: small code change, recalculation touched many tests and doc numbers |
