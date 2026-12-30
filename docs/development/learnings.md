@@ -595,3 +595,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-30 | 363 | opus | dev | gap | Galaxy | Ticket did not say that nearly all flight tests and playthrough scripts use unexplored targets (largest part of the work); names of undiscovered systems in route previews are not covered. |
 | 2026-12-30 | 363 | opus | dev | fit | Galaxy | hard: small rule, but flights, colonising, world run, console, web, save upgrade, scripts and about 20 test files |
 | 2026-12-30 | 363 | opus | po | gap | Galaxy | Fleet preview and console still name undiscovered systems on multi-jump routes; follow-up draft. |
+| 2026-12-30 | 363 | opus | doc | pitfall | Galaxy | A [[Page/Text]] link inside a wiki table cell splits the row; escape the pipe. |
+| 2026-12-30 | 363 | opus | doc | gap | Galaxy | docs/wiki/POI.md says POIs are visible once a system is discovered, but GalaxyOverviewService has no POI path; needs a check. |
+| 2026-12-30 | 363 | opus | doc | aha | Galaxy | md_lint does not check anchors; verify #links against headings by hand. |
+| 2026-12-30 | 363 | opus | doc | fit | Galaxy | right: docs only, about 20 pages with code checks |
