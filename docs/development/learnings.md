@@ -613,3 +613,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-30 | 230 | sonnet | qa | aha | Planet | tests/Planet/Command/ColonyLocationTest.php (refusal data provider plus full dump() before/after flush) is a template for 'refusal changes nothing' ACs. |
 | 2026-12-30 | 230 | sonnet | qa | fit | Planet | right: tests and docs confirming earlier fixes |
 | 2026-12-30 | 230 | sonnet | po | gap | Planet | Old architecture-review tickets (2026-12-24) may be fixed by later work; check the code before assigning. |
+| 2026-12-30 | 234 | sonnet | dev | pitfall | Tick | A mutation calling TickEngine::process() without flush changes no stocks because advanceTo clears the EntityManager, so assertions pass falsely; use TickEngine::run(). |
+| 2026-12-30 | 234 | sonnet | dev | gap | Tick | Ticket described the bug as open although notPositive guard and T-209 had fixed it; other architecture-review tickets may be stale too. |
+| 2026-12-30 | 234 | sonnet | dev | fit | Tick | easy: check of current code, one test file, two doc lines |
