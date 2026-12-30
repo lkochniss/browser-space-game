@@ -54,7 +54,7 @@ Deine Heimat ist ein mittelgroßer erdähnlicher Planet. Beim Start hat sie:
 - Vorkommen an Eisenerz, Kohle, Kupfer und Silizium und kleine Vorkommen an Aluminium, Titan und Uran,
 - immer einen [[Raumhafen]].
 
-Die drei Versorgungsgebäude baust du selbst, jedes ist nach 30 s fertig. Danach reicht der Rest für das Forschungslabor. Ein weiterer Ausbau der Start-Mine ist teuer (1.600 Eisenerz), eine zweite Eisenmine lohnt sich früher.
+Die drei Versorgungsgebäude baust du selbst, jedes ist nach 30 s fertig. Danach reicht der Rest für das Forschungslabor. Ein weiterer Ausbau der Start-Mine kostet 675 Eisenerz, eine zweite Eisenmine nur 50.
 
 Aluminium und Titan braucht die [[Raumwerft]] und damit das [[Kolonisationsschiff]]. Die Vorkommen sind klein: Eine Mine auf Stufe 5 leert sie in gut zwei Monaten, mit [[Fördertechnik]] schneller. Für mehr musst du andere Planeten besiedeln. Das kleine Uranvorkommen reicht für den Hyperraum-Antrieb, den Weg in andere Systeme.
 
@@ -66,4 +66,4 @@ Jeder Planet hat seine Lage im System: äußere sind nah am Rand, innere weiter 
 
 ## Nichts verteilt sich von selbst
 
-Erze, Kohle und Silizium teilen sich ein [[Lager]]. Wie viel Platz jeder Stoff bekommt, stellst du selbst ein, zusammen sind es immer 100 %.
+Erze, Kohle und Silizium teilen sich ein [[Lager]]. Wie viel Platz jeder Stoff bekommt, stellst du selbst ein, zusammen sind es immer 100 %. Für Hauptquartier, Versorger, Minen und [[Eisenhütte]] reicht die Aufteilung vom Anfang bis Stufe 4.

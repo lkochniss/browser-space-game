@@ -47,8 +47,8 @@ final class ClaimStartPlanetCommandServiceTest extends IntegrationTestCase
         self::assertSame(2_102_400, $planet->getResourceDeposit(ResourceType::SILICON)->getAmount());
     }
 
-    /** T-357: 55 % of 5.275 m³, also for players outside the demo. */
-    public function test_start_planet_has_an_iron_share_of_1450(): void
+    /** T-357: 55 % of 7.750 m³, also for players outside the demo. */
+    public function test_start_planet_has_an_iron_share_of_2131(): void
     {
         $player = $this->claimFreshPlayer();
         $planetId = $player->getPlanets()->first()->getId();
@@ -57,13 +57,13 @@ final class ClaimStartPlanetCommandServiceTest extends IntegrationTestCase
 
         $planet = $this->em->find(Planet::class, $planetId);
         self::assertFalse($planet->hasCustomStorageLimit(ResourceType::IRON_ORE));
-        self::assertSame(1450, $planet->getStorageLimitQuantity(ResourceType::IRON_ORE, new \DateTimeImmutable('+1 day')));
+        self::assertSame(2131, $planet->getStorageLimitQuantity(ResourceType::IRON_ORE, new \DateTimeImmutable('+1 day')));
         self::assertFalse($planet->hasCustomStorageLimit(ResourceType::COAL));
 
-        // 600 + 20 ticks of 75 would be 2100: the mine runs up to the limit and stops there
-        self::getContainer()->get(TimeAdvanceService::class)->advance($playerId, 20 * 900);
+        // 600 + 30 ticks of 75 would be 2850: the mine runs up to the limit and stops there
+        self::getContainer()->get(TimeAdvanceService::class)->advance($playerId, 30 * 900);
         $this->em->clear();
-        self::assertSame(1450, $this->em->find(Planet::class, $planetId)->getResourceAmount(ResourceType::IRON_ORE));
+        self::assertSame(2131, $this->em->find(Planet::class, $planetId)->getResourceAmount(ResourceType::IRON_ORE));
     }
 
     public function test_start_planet_has_provisions_for_the_first_day(): void

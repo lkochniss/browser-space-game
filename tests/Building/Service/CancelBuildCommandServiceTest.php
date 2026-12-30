@@ -76,7 +76,7 @@ final class CancelBuildCommandServiceTest extends IntegrationTestCase
         $clock->advanceSeconds(99999);
         $this->em->refresh($hub);
 
-        // T-172: HUB-Upgrade L1→L2 cost = 50×2 = 100 IRON + 25×2 = 50 COAL + 5×2 = 10 pop
+        // T-172: HUB-Upgrade L1→L2 cost = 50×1,5 = 75 IRON + 25×1,5 = 38 COAL
         $ironBefore = $planet->getResource(ResourceType::IRON_ORE)->getAmount();
         $popFreeBefore = $planet->getPopulation()->getFree();
         $this->bus->dispatch(new UpgradeBuildingCommand($planet->getId(), $hub->getId()));
@@ -90,8 +90,8 @@ final class CancelBuildCommandServiceTest extends IntegrationTestCase
         self::assertNull($result->getFinishedAt(), 'finishedAt cleared → ready');
         self::assertTrue($result->isReady($clock->now()));
 
-        // Upgrade-Cost 100 IRON abgezogen, Refund 50% = 50 zurück → Netto -50
-        self::assertSame($ironBefore - 50, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        // Upgrade-Cost 75 IRON abgezogen, Refund 50% = 37 zurück → Netto -38
+        self::assertSame($ironBefore - 38, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
         // Upgrade-Pop (20) released → free wieder wie vorher
         self::assertSame($popFreeBefore, $planet->getPopulation()->getFree());
     }
@@ -115,14 +115,14 @@ final class CancelBuildCommandServiceTest extends IntegrationTestCase
         $popFree = $planet->getPopulation()->getFree();
 
         $this->bus->dispatch(new UpgradeBuildingCommand($planet->getId(), $mine->getId()));
-        self::assertSame($iron - 400, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame($iron - 169, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
         self::assertSame(3, $mine->getEffectiveLevel($clock->now()));
 
         $result = $this->bus->dispatch(new CancelBuildCommand($planet->getId(), $mine->getId()));
 
         self::assertSame(3, $result->getLevel());
         self::assertSame(3, $result->getEffectiveLevel($clock->now()));
-        self::assertSame($iron - 200, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame($iron - 85, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
         self::assertSame($popFree, $planet->getPopulation()->getFree());
         $clock->advanceSeconds(999_999);
         $this->em->refresh($result);

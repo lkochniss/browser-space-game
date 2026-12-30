@@ -57,9 +57,9 @@ final class ResearchLabCostCommandTest extends IntegrationTestCase
         $this->bus()->dispatch(new UpgradeBuildingCommand($planet->getId(), $lab->getId()));
 
         self::assertSame(2, $lab->getLevel());
-        self::assertSame(600, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
-        self::assertSame(800, $planet->getResource(ResourceType::SILICON)->getAmount());
-        self::assertSame(900, $planet->getResource(ResourceType::COPPER_ORE)->getAmount());
+        self::assertSame(700, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(850, $planet->getResource(ResourceType::SILICON)->getAmount());
+        self::assertSame(925, $planet->getResource(ResourceType::COPPER_ORE)->getAmount());
     }
 
     public function test_lab_cannot_be_damaged_so_repair_is_rejected_and_costs_nothing(): void

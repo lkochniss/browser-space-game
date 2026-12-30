@@ -1,6 +1,6 @@
 ---
 title: "Research (Forschungs-Framework)"
-date: 2026-12-28
+date: 2026-12-30
 description: "Ist-Stand: Research (Forschungs-Framework)"
 ---
 
@@ -258,7 +258,7 @@ fördern und alle Schmelzen und Raffinerien verarbeiten (T-302) × (1 + 2 × L /
 | COAL | 50 | 80 | 128 | 205 | 328 | 3.436 | 377.790 |
 | Dauer im Labor Stufe 1 | 10 min | 16 min | 26 min | 41 min | 1,1 h | 11,5 h | 52 Tage |
 
-Stufe 1 bis 6 passen in den anfänglichen Eisen-Anteil der Heimat (55 %, 1.450 Eisenerz, T-357), für Kohle reichen 8 % (234) bis Stufe 4. Darüber muss man umverteilen oder
+Stufe 1 bis 7 passen in den anfänglichen Eisen-Anteil der Heimat mit HQ L1 (55 %, 2.131 Eisenerz, T-364), für Kohle reichen 8 % (344) bis Stufe 5. Darüber muss man umverteilen oder
 Bestände mehrerer Planeten nutzen.
 
 ## Forschung ohne Stufengrenze (T-297)
@@ -288,7 +288,7 @@ Alle extenden `\DomainException`. Validation vor Mutation — kein State-Change 
 ## RESEARCH_LAB-Building
 
 Cost L1: 200 IRON_ORE + 15 pop (T-251)
-Upgrades: (200 IRON_ORE + 100 SILICON + 50 COPPER_ORE + 15 pop) × 2^level
+Upgrades: (200 IRON_ORE + 100 SILICON + 50 COPPER_ORE) × Kostenfaktor ([buildings.md](buildings.md#buildingtypes), T-364) + 15 pop
 Duration: min(90 s × 3^level, 45min × 2^level) (T-311)
 
 `Planet::getResearchLabLevel($now)` Helper liefert höchstes Level eines fertigen

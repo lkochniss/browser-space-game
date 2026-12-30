@@ -20,7 +20,7 @@ enum BuildingType: string
     // T-172: HQ ist die zentrale Planet-Verwaltung — strikt-unique, gibt Pop-Cap-
     // Foundation + Slot-Bonus (PlanetSize-abhängig, capped) + Trade-Output-Hook.
     // Wird beim ClaimStartPlanet automatisch als L1 errichtet.
-    // T-257: HQ trägt 25 m³/Lvl zum Schüttgutlager bei.
+    // T-364: HQ vergrößert je Stufe das Schüttgutlager.
     case HQ = 'hq';
 
     // T-172: HUB ist Wohnsiedlung — non-unique, multi-instance Pop-Cap-Booster
@@ -101,6 +101,12 @@ enum BuildingType: string
 
     /** T-257: 1.000 m³ auf 2 Bauplätzen, je Bauplatz so viel wie das frühere Lagerhaus. */
     public const DEPOT_VOLUME_PER_LEVEL = 1000;
+
+    /**
+     * T-364: Kleinstes Vielfaches von 250 m³, mit dem jedes Grundgebäude (HQ, Versorger, Minen, Eisenhütte) bis Stufe 4 mit der
+     * Startaufteilung ins Lager passt. Am engsten: 338 Kohle (Eisenhütte Stufe 4) bei 8 % auf der Heimat.
+     */
+    private const HQ_BULK_VOLUME_PER_LEVEL = 2500;
 
     public function getPopulationCapBonusPerLevel(): int
     {
@@ -322,7 +328,7 @@ enum BuildingType: string
     public function getStorageContribution(StorageKind $kind): int
     {
         [$ownKind, $volume] = match ($this) {
-            self::HQ => [StorageKind::BULK, 25],
+            self::HQ => [StorageKind::BULK, self::HQ_BULK_VOLUME_PER_LEVEL],
             self::IRON_MINE,
             self::COAL_MINE,
             self::COPPER_MINE,

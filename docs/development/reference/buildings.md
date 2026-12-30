@@ -1,6 +1,6 @@
 ---
 title: "Buildings"
-date: 2026-12-27
+date: 2026-12-30
 description: "Ist-Stand: Buildings"
 ---
 
@@ -8,7 +8,7 @@ description: "Ist-Stand: Buildings"
 
 ## BuildingTypes
 
-41 Typen, aus `BuildingCostConfig`, `BuildingDurationConfig`, `BuildingType` und `BuildingUnlockConfig` (Stand 2026-12-27).
+41 Typen, aus `BuildingCostConfig`, `BuildingDurationConfig`, `BuildingType` und `BuildingUnlockConfig` (Stand 2026-12-30).
 
 | Type | Kosten (L1) | Pop | Bauzeit L1 | Slots | Unique | Strom je Lvl | Lager m³/Lvl | Forschung |
 |------|-------------|-----|------------|-------|--------|--------------|--------------|-----------|
@@ -19,7 +19,7 @@ description: "Ist-Stand: Buildings"
 | `ALUMINUM_MINE` | 80 IRON_ORE | 5 | 10 s | 1 | nein | -3 | 50 | `advanced_mining` 1 |
 | `TITANIUM_MINE` | 100 IRON_ORE | 5 | 10 s | 1 | nein | -3 | 50 | `advanced_mining` 1 |
 | `URANIUM_MINE` | 100 IRON_ORE, 30 COAL | 10 | 10 s | 1 | nein | -3 | 50 | `advanced_mining` 1 |
-| `HQ` | 200 IRON_ORE, 100 COAL | 20 | 120 s | 3 | ja | -1 | 25 | frei |
+| `HQ` | 200 IRON_ORE, 100 COAL | 20 | 120 s | 3 | ja | -1 | 2.500 | frei |
 | `HUB` | 50 IRON_ORE, 25 COAL | 0 | 30 s | 1 | nein | +75 (L1) | 0 | frei |
 | `IRON_SMELTER` | 200 IRON_ORE, 100 COAL | 15 | 60 s | 1 | nein | -8 | 50 | `metallurgy` 1 |
 | `SHIPYARD` | 500 IRON_ORE, 100 COAL, 200 ALUMINUM_ORE, 50 TITANIUM_ORE | 30 | 120 s | 3 | ja | -15 | 0 | `shipbuilding` 1 |
@@ -57,13 +57,21 @@ description: "Ist-Stand: Buildings"
 Pop-Cap je Level: `HQ` +25, `HUB` +100, `HOSPITAL` +20. `CULTURAL_CENTER` +2 %/Level auf Mining und Refinement (max. +20 %), der Einsatz der Raffinerien bleibt dabei gleich (T-241).
 `TEMPLE` hat noch keinen Effekt. Strom erzeugt nur `HUB` (`50 + 25 × Level`).
 
-Kosten skalieren mit `2^aktuellesLevel` (ab Level 20 zusätzlich Kosten-Soft-Cap). Die Spalte Pop gilt für jede Stufe (T-304).
+Kostenfaktor auf die Basis (T-364, `BuildingCostConfig::getCost()`): Neubau 1, Ausbau von Stufe 1, 2 und 3 je × 1,5, danach je Stufe × 2
+(ab Level 20 zusätzlich Kosten-Soft-Cap), aufgerundet:
+
+| Ausbau von Stufe | 0 (Neubau) | 1 | 2 | 3 | 4 | 5 |
+|------------------|-----------|---|---|---|---|---|
+| Faktor | 1 | 1,5 | 2,25 | 3,375 | 6,75 | 13,5 |
+| HQ, IRON_ORE / COAL | 200 / 100 | 300 / 150 | 450 / 225 | 675 / 338 | 1.350 / 675 | 2.700 / 1.350 |
+
+Die Spalte Pop gilt für jede Stufe (T-304).
 
 Bauzeit in Sekunden (T-311): `min(Basis / 30 × 3^aktuellesLevel, Basis × 2^aktuellesLevel)`. `Basis` ist die Bauzeit ohne Division (Tabellenwert × 30), `aktuellesLevel` ist 0 beim Neubau. Die Spalte Bauzeit L1 zeigt daher `Basis / 30`. Jeder Ausbau dauert bis einschließlich Stufe 9 dreimal so lang wie der vorige, ab dem Ausbau auf Stufe 11 nur noch doppelt so lang (9 → 10 liegt dazwischen).
 
 Ausnahme `RESEARCH_LAB` (T-251): Der Neubau kostet nur Eisen, damit Forschung vom Spielstart aus erreichbar ist.
 Upgrades skalieren von einer eigenen Basis (200 IRON_ORE, 100 SILICON, 50 COPPER_ORE), L1 auf L2 kostet also
-400 / 200 / 100. Reparaturkosten leiten sich vom Neubau ab und sind damit auf jedem Level reine Eisenkosten.
+300 / 150 / 75. Reparaturkosten leiten sich vom Neubau ab und sind damit auf jedem Level reine Eisenkosten.
 
 ## Bauprozess (T-009 + T-062)
 
@@ -85,7 +93,7 @@ Upgrades skalieren von einer eigenen Basis (200 IRON_ORE, 100 SILICON, 50 COPPER
 
 - `UpgradeBuildingCommand(planetId, buildingId)` über CommandBus
 - T-232: Nur ein fertiges Gebäude (`isReady($now)`) kann ausgebaut werden, sonst `BuildingUnderConstructionException` (geprüft vor Bauschlange, Rohstoffen und Pop). Sonst würde `CancelBuildCommand` die vorherige Stufe eines unfertigen Gebäudes sofort fertigstellen
-- Cost skaliert exponentiell: `base × 2^currentLevel`, nur für Resources. Jede Stufe bindet so viele Einwohner wie der Neubau (T-304),
+- Cost: `base × Kostenfaktor` ([Tabelle](#buildingtypes)), nur für Resources. Jede Stufe bindet so viele Einwohner wie der Neubau (T-304),
   Abbruch und Abriss geben genau diese wieder frei
 - Bauzeit: `min(Basis / 30 × 3^level, Basis × 2^level)` Sekunden, `level` ist das aktuelle Level (siehe oben)
 - Während Upgrade-Phase: `level` ist schon das Ziel-Level, `finishedAt` liegt in der Zukunft. Alle Wirkungen und der Stromverbrauch bleiben auf der alten Stufe (`getEffectiveLevel`, siehe [Bauprozess](#bauprozess-t-009--t-062)). Auch der Ausbau des einzigen HUB oder Versorgers unterbricht nichts
@@ -193,7 +201,7 @@ nicht auf. Bevölkerung belegt auf Planeten kein Lager. Fracht von Schiffen und 
 | `WATER_TANK` | Wassertank | WATER | 2100 | — |
 | `GAS_TANK` | Gasbehälter | OXYGEN | 1000 | — |
 | `COLD_STORAGE` | Kühllager | FOOD | 2520 | — |
-| `BULK` | Schüttgutlager | alle FINITE und DEBRIS | 5000 | HQ 25, Minen 50, `RECYCLING_PLANT` 100 |
+| `BULK` | Schüttgutlager | alle FINITE und DEBRIS | 5000 | HQ 2.500, Minen 50, `RECYCLING_PLANT` 100 |
 | `WAREHOUSE` | Lagerhaus | alle REFINED | 2000 | Hütten und Fabriken 50 |
 
 Das `DEPOT` vergrößert je Stufe die dafür gewählte Art um 1000 m³ (`BuildingType::DEPOT_VOLUME_PER_LEVEL`).
@@ -211,6 +219,29 @@ Begründung der Werte:
 ```
 cap(Art) = Art.getBaseVolume() + Σ building.getStorageVolume(Art, $now)
 ```
+
+### Grundgebäude bis Stufe 4 passen ins Lager (T-364)
+
+**Regel:** Für die Grundgebäude ist mit der [Startaufteilung](#schüttgut-aufteilen-t-357) und ohne Depot jede Kostenposition bis Stufe 4 höchstens so groß wie die
+Grenze ihres Rohstoffs. Grundgebäude sind `HQ`, die Versorger (`WATER_RECLAIMER`, `AGRI_DOME`, `ATMOSPHERIC_PROCESSOR`), alle Minen und `IRON_SMELTER`.
+
+- Gezählt werden Grundlager, HQ Stufe 1 (beim HQ-Ausbau die Ausgangsstufe) und je Vorkommen eine Mine Stufe 1.
+- Rohstoffe mit 0 % Anteil (kein Vorkommen auf dem Planeten) zählen nicht. Ohne HQ (Kolonien bekommen keins geschenkt) gilt die Regel nicht.
+- Alle anderen Gebäude (`SHIPYARD`, `TELESCOPE` und spätere) dürfen ein Depot oder andere Anteile verlangen.
+
+Das HQ gibt dafür das kleinste Vielfache von 250 m³ Schüttgutlager, mit dem die Regel auf allen Planetentypen gilt. Nötig je HQ-Stufe =
+(Menge × m³ / Anteil − Lager ohne HQ) / HQ-Stufe. Am engsten ist die Heimat mit sieben Vorkommen (Lager ohne HQ: 5.000 + 7 × 50 = 5.350 m³):
+
+| Position | Menge × m³ / Anteil | nötig je HQ-Stufe | gerundet |
+|----------|---------------------|-------------------|----------|
+| COAL, `IRON_SMELTER` auf Stufe 4 (HQ Stufe 1) | 338 × 1,8 / 8 % = 7.605 | 2.255 | **2.500** |
+| COAL, `HQ` auf Stufe 4 (HQ Stufe 3) | 338 × 1,8 / 8 % = 7.605 | 752 | 1.000 |
+| IRON_ORE, `HQ` und `IRON_SMELTER` auf Stufe 4 | 675 × 2,0 / 55 % = 2.455 | 0 | 0 |
+
+Das Lagerhaus wächst mit dem HQ nicht: Kein Grundgebäude kostet Barren oder Fertigwaren, der kleinste Wert ist 0.
+
+`FirstUpgradesFitStorageTest` prüft Regel und kleinsten Wert für alle Grundgebäude und Planetentypen. Wer Kosten, Anteile oder Rauminhalte ändert,
+muss `BuildingType::HQ_BULK_VOLUME_PER_LEVEL` danach neu bestimmen.
 
 ### Wahl der Lagerart
 
@@ -252,7 +283,7 @@ der Kapazität seiner Lagerart. Sie wächst mit dem Depot. Schüttgut hat eigene
 - Die Grenze bremst nur die Produktion (`mine`, `refine`, `produce`). Entladen, Recycling und Erstattung begrenzt
   allein die Lagerart. Ein Bestand über der Grenze bleibt, bis er verbraucht ist, pausiert die Produktion.
 - `planets.storage_limits` (JSON, Rohstoff → Prozent) enthält nur gesetzte Werte. `NULL` heißt: überall die Vorgabe.
-- Kostet ein Bau mehr als die Grenze, muss der Spieler sie erhöhen oder ein Depot bauen (z. B. `TRANSPORT_LARGE`:
+- Kostet etwas mehr als die Grenze (bei Grundgebäuden erst [ab Stufe 5](#grundgebäude-bis-stufe-4-passen-ins-lager-t-364)), muss der Spieler sie erhöhen oder ein Depot bauen (z. B. `TRANSPORT_LARGE`:
   1000 IRON_BAR, Vorgabe im Grundlager 333). Die Konsole sagt das, siehe [Hinweis](#hinweis-auf-fehlenden-lagerplatz-t-263).
 
 | Methode auf `Planet` | Zweck |
@@ -499,6 +530,9 @@ Was von der Erstattung nicht ins Lager passt, verfällt (T-213).
 
 Refund-Rate ist hardcoded 50% — zukünftig via Logistics-Forschung anhebbar (T-094c-Folge).
 
+**Kosten vor T-364:** Abbruch und Abriss rechnen mit den heutigen Kosten. Frühere Stufen waren mit × 2 bezahlt, also nie billiger. Die Rückgabe
+liegt deshalb auch bei alten Aufträgen höchstens bei der Hälfte des Bezahlten. Wer Kosten später **erhöht**, muss das neu lösen.
+
 ## Abriss (T-261)
 
 `DemolishBuildingCommand(planetId, buildingId)` startet den Abriss eines fertigen Gebäudes.
@@ -575,7 +609,7 @@ Siehe [Feature-Tickets](../../specs/features/index.md), Domain `Building`.
 
 - `src/Building/ValueObject/BuildingType.php` (Enum)
 - `src/Building/ValueObject/BuildingCost.php` (VO, readonly)
-- `src/Building/Service/BuildingCostConfig.php` (Cost je Type, Skalierung 2^level)
+- `src/Building/Service/BuildingCostConfig.php` (Cost je Type, Kostenfaktor je Stufe)
 - `src/Building/Service/BuildingDurationConfig.php` (Bauzeit je Type, Skalierung min(Basis / 30 × 3^level, Basis × 2^level))
 - `src/Building/Service/ResourceBuildingMap.php` (Mine ↔ Resource)
 - `src/Building/Command/BuildBuildingCommand.php` + Handler

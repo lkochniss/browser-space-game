@@ -57,7 +57,7 @@ final class BuildingTypeTest extends TestCase
     public function test_buildings_contribute_only_to_the_storage_kind_they_fill(): void
     {
         // Reihenfolge: Wassertank, Gasbehälter, Kühllager, Schüttgutlager, Lagerhaus
-        self::assertSame([0, 0, 0, 25, 0], $this->storageContributions(BuildingType::HQ));
+        self::assertSame([0, 0, 0, 2500, 0], $this->storageContributions(BuildingType::HQ));
         self::assertSame([0, 0, 0, 50, 0], $this->storageContributions(BuildingType::IRON_MINE));
         self::assertSame([0, 0, 0, 100, 0], $this->storageContributions(BuildingType::RECYCLING_PLANT));
         self::assertSame([0, 0, 0, 0, 50], $this->storageContributions(BuildingType::IRON_SMELTER));

@@ -119,7 +119,7 @@ final class BulkShareLimitsTest extends IntegrationTestCase
         self::assertSame(300, $loaded->getResourceAmount(ResourceType::COAL));
     }
 
-    /** Gebäudestand aus Nachtlauf F1: HQ 3 und 20 Minenstufen, dort 6.075 m³ Schüttgutlager. */
+    /** Gebäudestand aus Nachtlauf F1: HQ 3 und 20 Minenstufen, mit T-364 dort 13.500 m³ Schüttgutlager. */
     public function test_the_home_holds_the_iron_for_hq_4_with_the_buildings_at_hq_3(): void
     {
         $planet = $this->planet();
@@ -133,8 +133,8 @@ final class BulkShareLimitsTest extends IntegrationTestCase
         }
         $now = new DateTimeImmutable('+1 day');
 
-        self::assertSame(6075, $planet->getStorageVolumeCapacity(StorageKind::BULK, $now));
-        self::assertGreaterThanOrEqual(1600, $planet->getStorageLimitQuantity(ResourceType::IRON_ORE, $now));
+        self::assertSame(13_500, $planet->getStorageVolumeCapacity(StorageKind::BULK, $now));
+        self::assertGreaterThanOrEqual(675, $planet->getStorageLimitQuantity(ResourceType::IRON_ORE, $now));
     }
 
     private function dispatch(object $command): mixed

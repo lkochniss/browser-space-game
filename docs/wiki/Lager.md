@@ -44,7 +44,7 @@ Ist das Lager mit dem Falschen voll, wirfst du eine Menge davon weg, in jeder La
 
 ## Zu teuer für das Lager
 
-Kostet ein Bau mehr, als die Grenze zulässt, muss man sie erhöhen oder ein Depot bauen. Solche Gebäude, Schiffe, Sonden und Forschungen sind im Menü mit „über Lagergrenze“ gekennzeichnet. Scheitert der Bau an fehlenden Rohstoffen, nennt die Meldung Rohstoff, Grenze und den nächsten Schritt: Grenze anheben, beim Schüttgut Anteile neu verteilen, oder das Depot der Lagerart ausbauen, wenn auch 100 % nicht reichen. Mit 0 % schaltet man die Produktion eines Stoffs ab, auch die von Wasser oder Nahrung.
+Kostet etwas mehr, als die Grenze zulässt, muss man sie erhöhen oder ein Depot bauen. Solche Gebäude, Schiffe, Sonden und Forschungen sind im Menü mit „über Lagergrenze“ gekennzeichnet. Scheitert der Bau an fehlenden Rohstoffen, nennt die Meldung Rohstoff, Grenze und den nächsten Schritt: Grenze anheben, beim Schüttgut Anteile neu verteilen, oder das Depot der Lagerart ausbauen, wenn auch 100 % nicht reichen. Mit 0 % schaltet man die Produktion eines Stoffs ab, auch die von Wasser oder Nahrung.
 
 ## Depot
 
@@ -52,7 +52,18 @@ Ein Depot belegt 2 Bauplätze und schafft je Stufe 1.000 m³ mehr Platz. Beim Ba
 
 Der neue Platz steht erst nach der Fertigstellung bereit. Wer den Bau oder Ausbau abbricht, nimmt auch die Wahl zurück.
 
-Minen und das Hauptquartier vergrößern nebenbei das Schüttgutlager ein wenig, Hütten und Fabriken das Lagerhaus.
+## Hauptquartier
+
+Jede Stufe des Hauptquartiers bringt 2.500 m³ für das Schüttgutlager. Die Heimat hat damit von Anfang an 7.750 m³ für Schüttgut: 5.000 Grundlager, 2.500 vom Hauptquartier und 250 von der Eisenmine.
+
+Damit gilt für die Grundgebäude (Hauptquartier, Versorger, Minen und [[Eisenhütte]]): Bis Stufe 4 passen ihre Kosten mit der Aufteilung vom Anfang ins Lager, ohne Depot und ohne Umverteilen. Der engste Fall ist die Eisenhütte auf Stufe 4. Sie kostet 338 Kohle zu je 1,8 m³, also rund 608 m³. Kohle hat auf der Heimat 8 %. Mit einer Mine je Vorkommen fasst das Lager 7.850 m³, 8 % davon sind 628 m³: Es passt.
+
+- Andere Gebäude wie [[Raumwerft]] oder [[Teleskop]] können mehr verlangen. Dann verteilst du das Schüttgut neu, baust das Hauptquartier aus oder baust ein Depot.
+- Stoffe ohne Vorkommen auf dem Planeten haben anfangs 0 %. Ihnen musst du zuerst einen Anteil geben.
+- Eine Kolonie hat anfangs kein Hauptquartier. Bis du dort eins baust, ist das Lager kleiner.
+- Ab Stufe 5 verdoppeln sich die Kosten je Stufe. Dann werden Aufteilung und Depots wichtig.
+
+Minen vergrößern nebenbei das Schüttgutlager ein wenig, Hütten und Fabriken das Lagerhaus.
 
 ## Fracht
 

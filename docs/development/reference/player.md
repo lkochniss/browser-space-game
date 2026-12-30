@@ -1,6 +1,6 @@
 ---
 title: "Player + Galaxy-Bootstrap"
-date: 2026-12-28
+date: 2026-12-30
 description: "Ist-Stand: Player + Galaxy-Bootstrap"
 ---
 
@@ -91,22 +91,21 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
 | Gebäude, sofort fertig | HQ L1, HUB L1, IRON_MINE L5 (T-266) |
 | Bevölkerung | 50 (Obergrenze 225) |
 | Bestand | 600 IRON_ORE (T-318, vorher 300), 1.950 WATER und FOOD (T-305), 100 OXYGEN, COAL / COPPER_ORE / SILICON / ALUMINUM_ORE / TITANIUM_ORE / URANIUM_ORE 0 |
-| Schüttgut-Anteile | IRON_ORE 55 % (1.450 Einheiten), COAL, COPPER_ORE und SILICON je 8 %, ALUMINUM_ORE, TITANIUM_ORE und URANIUM_ORE je 7 % (T-357) |
+| Schüttgut-Anteile | IRON_ORE 55 % (2.131 Einheiten), COAL, COPPER_ORE und SILICON je 8 %, ALUMINUM_ORE, TITANIUM_ORE und URANIUM_ORE je 7 % (T-357) |
 | Vorkommen | 5.256.000 IRON_ORE (T-318, vorher 3.504.000), 5.256.000 COAL, 2.803.200 COPPER_ORE, 2.102.400 SILICON, klein: 280.320 ALUMINUM_ORE, 140.160 TITANIUM_ORE, 70.080 URANIUM_ORE (T-292, siehe [planets.md](planets.md#laufzeit-der-vorkommen-t-255)) |
 
 - Die 600 IRON_ORE reichen für `water_reclaimer`, `agri_dome` und `atmospheric_processor` (je 100). Diese
   baut der Spieler selbst. Ohne sie reicht der Startvorrat 96 Ticks (Bedarf 1.920, die Bevölkerung wächst dabei auf 225, T-305).
 - Der HUB liefert den Strom (75), ohne ihn fördert die Eisenmine nichts. Sie verbraucht auf Stufe 5 15 davon.
-- Die Start-Mine (Stufe 5) fördert 75 IRON_ORE je Tick (150 Eisen in 30 Minuten), bis zum Anteil von 1.450
-  (55 % von 5.275 m³, Eisenerz 2 m³). Vom Start aus sind die drei Versorger und das `RESEARCH_LAB` aus dem Startvorrat
+- Die Start-Mine (Stufe 5) fördert 75 IRON_ORE je Tick (150 Eisen in 30 Minuten), bis zum Anteil von 2.131
+  (55 % von 7.750 m³, Eisenerz 2 m³). Vom Start aus sind die drei Versorger und das `RESEARCH_LAB` aus dem Startvorrat
   bezahlbar (500 von 600 Erz), ohne Förderung. Ihr Vorkommen reicht bei Stufe 5 zwei Jahre.
-- Ihr Ausbau auf L6 kostet 1.600 IRON_ORE und 5 freie Bevölkerung. Dafür muss der
-  Spieler das [Schüttgut neu aufteilen](buildings.md#schüttgut-aufteilen-t-357) oder das Lager vergrößern; bis dahin bringt eine zweite Eisenmine mehr Förderung.
+- Ihr Ausbau auf L6 kostet 675 IRON_ORE (T-364) und 5 freie Bevölkerung und passt in den Startanteil. Eine zweite Eisenmine (50 IRON_ORE) ist billiger.
   Die Voraussetzung `IRON_MINE` L2 für `metallurgy` erfüllt die Start-Mine ohne Ausbau.
 - Zu jedem Vorkommen gehört eine Bestandszeile, sonst bricht der Tick mit der passenden Mine ab.
   `StockLedger::createDeposit()` legt sie an (T-262).
 - Die Kupfermine braucht `basic_mining`, die Siliziummine `advanced_mining`. Damit ist `RESEARCH_LAB` L2
-  (400 IRON_ORE, 200 SILICON, 100 COPPER_ORE) vom Start aus erreichbar (T-252).
+  (300 IRON_ORE, 150 SILICON, 75 COPPER_ORE) vom Start aus erreichbar (T-252).
 - Die Vorkommen reichen für Jahre (T-255) und sind im Einstieg kein Engpass.
 - **Bekannte Lücke:** Der Weg ist eng. Nachgespielt ist er mit zwei Wasser- und zwei Nahrungsgebäuden. Ein Depot ist
   nicht nötig: Wasser und Nahrung haben eigene Lager (T-257), und jedes Erz füllt höchstens
@@ -121,8 +120,8 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
 Aluminium- und Titanmine (`advanced_mining`) liefern die Erze für die Werft. Nachgespielt in
 `StartPlanetPlayableTest`. Eng ist dabei:
 
-- Die Werft kostet 500 IRON_ORE. Das passt in den Eisen-Anteil. Ihre 200 ALUMINUM_ORE passen im Grundlager nicht in
-  den Startwert von 7 % (184), der Spieler muss vorher umverteilen (T-357). Auch HQ L3 (400 COAL) und `RESEARCH_LAB` L2 brauchen mehr als den Startwert, wenn das Lager klein ist.
+- Die Werft kostet 500 IRON_ORE. Das passt in den Eisen-Anteil. Auch ihre 200 ALUMINUM_ORE passen in den
+  Startwert von 7 % (271), der Ausbau auf L2 (300) nicht mehr. Für [Grundgebäude](buildings.md#grundgebäude-bis-stufe-4-passen-ins-lager-t-364) reicht die Startaufteilung bis Stufe 4.
 - Die 22 Bauplätze (MEDIUM 18 plus 4 für die Heimat, T-319) reichen für eine Minimalbelegung. Eine zweite Farm braucht HQ L2.
 - Für die Besatzung braucht es freie Bevölkerung. Die Versorger müssen mehr erzeugen als die Bevölkerung am Limit verbraucht.
 

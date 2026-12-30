@@ -63,10 +63,10 @@ final class RoundingCallSitesTest extends TestCase
 
     public function testBuildingCostIsNotRoundedUpByResidue(): void
     {
-        // 250 × 2^23 × 1.05^3 = 2427715584.0000005
+        // 250 × 1.5^3 × 2^20 × 1.05^3 = 1024192512.0000001
         $cost = (new BuildingCostConfig())->getCost(BuildingType::SENSOR_ARRAY, 23);
 
-        self::assertSame(2_427_715_584, $cost->resources[ResourceType::IRON_BAR->value]);
+        self::assertSame(1_024_192_512, $cost->resources[ResourceType::IRON_BAR->value]);
     }
 
     public function testResearchCostIsNotRoundedUpByResidue(): void

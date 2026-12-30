@@ -8,7 +8,7 @@ Fördertechnik ist eine [[Forschung]] ohne Stufengrenze. Sie lässt alle deine M
 
 Die ersten Stufen sind ein großer Sprung, danach wird es flacher. Das Dreifache fördert eine Mine nie, egal wie weit du forschst.
 
-Stufe 1 kostet 100 [[Eisenerz]] und 50 [[Rohstoff|Kohle]] und dauert 10 Minuten. Jede weitere kostet und dauert das 1,6-Fache der vorigen. Stufe 1 bis 4 passen in die anfängliche [[Lager]]aufteilung der Heimat. Ab Stufe 5 braucht Kohle dort einen größeren Anteil, ab Stufe 7 auch Eisenerz, oder du baust ein Depot.
+Stufe 1 kostet 100 [[Eisenerz]] und 50 [[Rohstoff|Kohle]] und dauert 10 Minuten. Jede weitere kostet und dauert das 1,6-Fache der vorigen. Stufe 1 bis 5 passen in die anfängliche [[Lager]]aufteilung der Heimat. Ab Stufe 6 braucht Kohle dort einen größeren Anteil, ab Stufe 8 auch Eisenerz, oder du vergrößerst das Lager mit dem Hauptquartier oder einem Depot.
 
 ## Gut zu wissen
 

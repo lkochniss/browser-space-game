@@ -50,7 +50,7 @@ final class StorageHintConsoleTest extends IntegrationTestCase
 
         $output = $this->play(['Schiff bauen', 'Großer Transporter', 'Beenden']);
 
-        self::assertMatchesRegularExpression('/Großer Transporter \([^)]*\) \[über Lagergrenze: Eisenbarren 333, Aluminiumerz 184\]/u', $output);
+        self::assertMatchesRegularExpression('/Großer Transporter \([^)]*\) \[über Lagergrenze: Eisenbarren 333\]/u', $output);
         self::assertStringContainsString(
             'Lagerplatz fehlt: Eisenbarren kostet 1000, die Grenze ist 333. Grenze anheben (Lagergrenzen).',
             $output,

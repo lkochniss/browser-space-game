@@ -268,7 +268,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $output = $this->play($logger, ['Status', 'Gebäude bauen', 'Depot', 'Wassertank', 'Status', 'Beenden']);
 
         self::assertStringContainsString(
-            'Lager: Wassertank 1950/2100 m³, Gasbehälter 90/1000 m³, Kühllager 2340/2520 m³, Schüttgutlager 3100/5275 m³, Lagerhaus 150/2000 m³',
+            'Lager: Wassertank 1950/2100 m³, Gasbehälter 90/1000 m³, Kühllager 2340/2520 m³, Schüttgutlager 3100/7750 m³, Lagerhaus 150/2000 m³',
             $output,
         );
         self::assertStringContainsString('Lagerart (+1000 m³)', $output);
@@ -310,8 +310,8 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
             ['Status', 'Lagergrenzen', 'Eisenbarren', '40', 'Status', 'Beenden'],
         );
 
-        // T-357: Eisenerz startet mit 55 % von 5.275 m³ / 2 m³ = 1450, das Lagerhaus fasst 2.000 m³ zu 1,5 m³
-        self::assertStringContainsString('Eisenerz 55 % (900/1450)', $output);
+        // T-357: Eisenerz startet mit 55 % von 7.750 m³ / 2 m³ = 2131, das Lagerhaus fasst 2.000 m³ zu 1,5 m³
+        self::assertStringContainsString('Eisenerz 55 % (900/2131)', $output);
         self::assertStringContainsString('Eisenbarren 25 % (100/333)', $output);
         self::assertStringContainsString('Grenze in % von Lagerhaus (0-100)', $output);
         self::assertStringContainsString('Eisenbarren 40 % (100/533)', $output);

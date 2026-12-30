@@ -13,6 +13,9 @@ use LogicException;
 
 class BuildingCostConfig
 {
+    /** T-364: So viele Ausbauten kosten nur das 1,5-Fache des vorigen Schritts. */
+    private const CHEAP_UPGRADES = 3;
+
     /** @var array<string, BuildingCost> */
     private array $costs;
 
@@ -327,11 +330,11 @@ class BuildingCostConfig
     /**
      * Returns the cost to construct or upgrade a building.
      *
-     * - $currentLevel = 0 → initial build cost (base, multiplier 2^0 = 1).
-     * - $currentLevel = N → cost to upgrade from level N to N+1 (base × 2^N).
+     * - $currentLevel = 0 → initial build cost (base).
+     * - $currentLevel = N → cost to upgrade from level N to N+1 (base × levelFactor(N)).
      * - T-304: Die Bevölkerung wächst nicht mit, jede Stufe bindet so viel wie der Neubau.
      * - T-151: Ab Level 20+ kommt zusätzlich Soft-Cap-Multiplier 1.05^(lvl-20)
-     *   on top des base-Doublers.
+     *   on top des Stufenfaktors.
      */
     public function getCost(BuildingType $type, int $currentLevel = 0): BuildingCost
     {
@@ -345,7 +348,7 @@ class BuildingCostConfig
         $base = $currentLevel > 0
             ? $this->upgradeCosts[$type->value] ?? $this->costs[$type->value]
             : $this->costs[$type->value];
-        $multiplier = (2 ** $currentLevel) * $this->softCap->buildingCostMultiplier($currentLevel);
+        $multiplier = self::levelFactor($currentLevel) * $this->softCap->buildingCostMultiplier($currentLevel);
 
         $scaledResources = [];
         foreach ($base->resources as $resourceTypeValue => $amount) {
@@ -356,6 +359,14 @@ class BuildingCostConfig
             resources: $scaledResources,
             populationCost: $base->populationCost,
         );
+    }
+
+    /** T-364: Bis zum Ausbau auf Stufe 4 je Stufe × 1,5, danach × 2. Nie mehr als das frühere 2^N, sonst gäbe ein alter Auftrag beim Abbruch zu viel zurück. */
+    private static function levelFactor(int $currentLevel): float
+    {
+        $cheap = min($currentLevel, self::CHEAP_UPGRADES);
+
+        return 1.5 ** $cheap * 2 ** ($currentLevel - $cheap);
     }
 
     /** T-271: Arbeiter, die alle Stufen bis zu dieser zusammen binden. */

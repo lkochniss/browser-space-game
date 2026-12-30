@@ -14,7 +14,7 @@ Kosten gelten für die erste Stufe. „Plätze“ sind Bauplätze, „Arbeiter�
 | Agrarkuppel | 12 [[Nahrung]] je Tick | 100 Eisenerz | 5 | 1 | – |
 | Atmosphärenprozessor | 6 [[Sauerstoff]] je Tick | 100 Eisenerz | 5 | 1 | – |
 | [[Hub]] | [[Strom]] und +100 Wohnraum | 50 Eisenerz, 25 Kohle | 0 | 1 | – |
-| Hauptquartier (einmal) | +25 Wohnraum, mehr Bauplätze und Bauschlange | 200 Eisenerz, 100 Kohle | 20 | 3 | – |
+| Hauptquartier (einmal) | +25 Wohnraum, +2.500 m³ Schüttgut[[Lager\|lager]], mehr Bauplätze und Bauschlange | 200 Eisenerz, 100 Kohle | 20 | 3 | – |
 | Krankenhaus (einmal) | +20 Wohnraum | 250 Eisenerz, 50 Kupfererz | 30 | 1 | – |
 | Kulturzentrum (einmal) | +2 % Förderung und Verarbeitung, höchstens 20 % | 200 Eisenerz, 50 Silizium | 20 | 1 | – |
 | Tempel (einmal) | **noch keine** | 150 Eisenerz | 15 | 1 | – |
@@ -75,7 +75,18 @@ Planetenschild, Geschützturm, Flugabwehrbatterie und Sensorphalanx lassen sich 
 
 Die Bauzeit ist beim Neubau kurz: eine Eisenmine ist nach 10 s fertig, ein Versorger nach 30 s, ein Forschungslabor nach 90 s und das Hauptquartier nach 2 min. Am Anfang dauert jeder Ausbau dreimal so lang wie der vorige, bis einschließlich Stufe 9. Ab dem Ausbau auf Stufe 11 verdoppelt sich die Zeit nur noch je Stufe.
 
-Jede Stufe kostet doppelt so viele [[Rohstoff]]e wie die vorige, braucht aber nur so viele Arbeitskräfte wie der Neubau. Eine Eisenmine bindet also je Stufe 5 Einwohner.
+## Kosten je Stufe
+
+Die Ausbauten auf Stufe 2, 3 und 4 kosten je das 1,5-Fache des vorigen Schritts. Ab Stufe 5 verdoppeln sich die Kosten je Stufe. Das Hauptquartier zum Beispiel:
+
+| Stufe | 1 | 2 | 3 | 4 | 5 |
+|-------|---|---|---|---|---|
+| [[Eisenerz]] | 200 | 300 | 450 | 675 | 1.350 |
+| Kohle | 100 | 150 | 225 | 338 | 675 |
+
+Hauptquartier, Versorger, Minen und [[Eisenhütte]] passen mit einem Hauptquartier bis Stufe 4 ohne Depot und ohne Umverteilen ins [[Lager]].
+
+Arbeitskräfte braucht jede Stufe nur so viele wie der Neubau. Eine Eisenmine bindet also je Stufe 5 Einwohner.
 
 ## Bauschlange
 

@@ -1,6 +1,6 @@
 ---
 title: "Planets"
-date: 2026-12-24
+date: 2026-12-30
 description: "Ist-Stand: Planets"
 ---
 
@@ -93,8 +93,8 @@ ein Zehntel: Mine Stufe 5 fördert 0,2 Jahre. Wer mehr braucht, muss expandieren
 **Kleine Vorkommen erdähnlicher Planeten (T-339):** dieselbe Menge (Basisförderung × 35.040 × Größenfaktor), je Erz eins. Ihren Anteil am Schüttgutlager beschreibt [buildings.md](buildings.md#schüttgut-aufteilen-t-357). Altstände bekommen sie beim Laden einmalig, siehe [demo.md](demo.md).
 
 **Uran auf dem Startplaneten (T-292):** 70.080 URANIUM_ORE, damit `ftl_hyperdrive` (80) vom Start aus erforschbar ist. Der
-Startanteil ist 7 %, im Lager der Heimat 147 Stück (T-357). Für teurere
-Forschung (`ftl_warp` 150) muss der Spieler umverteilen oder das Lager vergrößern. Platz: Der ganze Weg passt mit
+Startanteil ist 7 %, im Lager der Heimat mit HQ L1 217 Stück (T-364). Das reicht
+auch für `ftl_warp` (150). Platz: Der ganze Weg passt mit
 HQ-Ausbauten auf den Startplaneten. Spielstände von vorher bekommen das Vorkommen beim Laden, genau einmal (die Zeile bleibt
 auch leer bestehen).
 

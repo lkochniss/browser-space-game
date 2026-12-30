@@ -87,14 +87,10 @@ final class DemoSessionTest extends IntegrationTestCase
             self::assertGreaterThanOrEqual($free, $planet->getStorageVolumeFree($kind), $kind->value);
         }
         self::assertSame([], self::getContainer()->get(StockLedger::class)->pullOverflow());
-        // T-357: Nur die geschenkte Kohle liegt über ihrem Anteil, sie bleibt trotzdem liegen.
+        // T-364: Auch die geschenkte Kohle passt in ihren Anteil.
         $now = self::getContainer()->get(ClockInterface::class)->now();
-        self::assertSame(1450, $planet->getStorageLimitQuantity(ResourceType::IRON_ORE, $now));
+        self::assertSame(2131, $planet->getStorageLimitQuantity(ResourceType::IRON_ORE, $now));
         foreach ($planet->getResources() as $resource) {
-            if ($resource->getType() === ResourceType::COAL) {
-                self::assertSame(300, $resource->getAmount());
-                continue;
-            }
             self::assertLessThanOrEqual(
                 $planet->getStorageLimitQuantity($resource->getType(), $now),
                 $resource->getAmount(),
@@ -482,8 +478,8 @@ final class DemoSessionTest extends IntegrationTestCase
         self::assertSame(3, $loaded->getLevel());
         self::assertSame([StorageKind::BULK, StorageKind::BULK, StorageKind::BULK], $loaded->getStorageKinds());
         $planet = $this->em->find(Planet::class, $planetId);
-        // 5.000 Grundlager + 3 Stufen + HQ 25 + Eisenmine 250
-        self::assertSame(8275, $planet->getStorageVolumeCapacity(StorageKind::BULK, new DateTimeImmutable()));
+        // 5.000 Grundlager + 3 Stufen + HQ 2.500 + Eisenmine 250
+        self::assertSame(10750, $planet->getStorageVolumeCapacity(StorageKind::BULK, new DateTimeImmutable()));
         self::assertSame(2100, $planet->getStorageVolumeCapacity(StorageKind::WATER_TANK));
         // T-357: Ohne gesetzte Werte gilt die Startaufteilung
         self::assertSame(55, $planet->getStorageLimitPercent(ResourceType::IRON_ORE));
