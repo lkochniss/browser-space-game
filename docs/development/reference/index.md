@@ -23,9 +23,9 @@ Vision. Die Spielersicht samt Geplantem steht im [Spiel-Wiki](../../wiki/index.m
 | [trade.md](trade.md) | Trade | T-110 Auto-Transport-Routes, füllen das Ziel auf (T-341) — Fixed-Route + Single-Trip + State-Machine |
 | [fleets.md](fleets.md) | Fleet | DOCKED ↔ IN_TRANSIT, Create/Move/Disband, FleetArrivalService (Tick-Resolver), Travel-Speed |
 | [poi.md](poi.md) | POI | STI-Foundation + 5 Subtypes (Asteroid/Debris/Nebula/Wormhole/Station), SalvageableField-Interface |
-| [probes.md](probes.md) | Probe | 3 ProbeTypes + ProbeLab-Gate; noch ohne Wirkung |
+| [probes.md](probes.md) | Probe | Systemsonde: bauen, losschicken, Ankunft erkundet (T-363); Orbital und Tiefenscan nicht baubar |
 | [tick.md](tick.md) | Tick | Nummerierte Welt-Ticks mit Nachholen, TickEngine, 7 Processors + globale Tick-Services, Reihenfolge |
-| [discovery.md](discovery.md) | Discovery | T-018 PlayerSystemDiscovery + Telescope-Reveal |
+| [discovery.md](discovery.md) | Discovery | Entdeckt (Teleskop) und erkundet (Systemsonde), Zielprüfung, Altstand-Umstellung (T-018, T-363) |
 | [research.md](research.md) | Research | Forschung in Echtzeit, Forschungslabor, Warteschlange, Antriebe und Freischaltungen |
 | [factions.md](factions.md) | Faction | NPC-Faction-Foundation + Reputation-Service; aktuell nicht aktiv konsumiert |
 | [player.md](player.md) | Player | Player-Aggregat + Galaxy-Bootstrap (ClaimStartPlanet), Init-Konstanten |
@@ -37,7 +37,7 @@ Vision. Die Spielersicht samt Geplantem steht im [Spiel-Wiki](../../wiki/index.m
 ## Nur angelegt, ohne Wirkung im Spiel
 
 Code und Tests gibt es, aber weder Web noch Konsole erreichen eine Wirkung: Kampf (`Battle/`, Verteidigungsgebäude, Kampfschiffe,
-Captains), Sonden, Fraktionen und Ruf, Herkunfts-Boni, Raumstationen, Nebel, `TEMPLE`.
+Captains), Fraktionen und Ruf, Herkunfts-Boni, Raumstationen, Nebel, `TEMPLE`.
 
 ## Domains in `src/`
 

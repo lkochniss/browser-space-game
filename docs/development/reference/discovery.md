@@ -1,16 +1,23 @@
 ---
-title: "Discovery (Galaxy Fog-of-War Foundation)"
-date: 2026-12-24
-description: "Ist-Stand: Discovery (Galaxy Fog-of-War Foundation)"
+title: "Discovery (Entdeckung und Erkundung)"
+date: 2026-12-30
+description: "Ist-Stand: Discovery in zwei Schritten, Teleskop entdeckt, Systemsonde erkundet"
 ---
 
-# Discovery (Galaxy Fog-of-War Foundation)
+# Discovery (Entdeckung und Erkundung)
 
-## Zweck (T-018)
+## Zwei Schritte (T-018, T-363)
 
-Player kennt nur Systeme, die er entdeckt hat. Heimat-System ist initial
-discovered; alle anderen sind unsichtbar bis Telescope sie aufdeckt.
-Foundation für T-087 Fog-of-War (Tier-Levels + POI-Discovery folgen dort).
+| Stufe | Wer setzt sie | Was der Spieler sieht | Ziel für Flug und Kolonie |
+|-------|---------------|-----------------------|---------------------------|
+| unbekannt | niemand | nichts (Zähler `N unbekannte Systeme`) | nein |
+| entdeckt | Teleskop (`TelescopeDiscoveryService`), Heimatsystem beim Start | Name und Entfernung | nein |
+| erkundet | Systemsonde (`ProbeArrivalService`) | Name, Entfernung, Planeten mit Typ, Größe, Vorkommen, besondere Orte | ja |
+
+Nur erkundete Systeme sind Ziele. Unentdeckte stehen in keiner Zielliste.
+
+Das Heimatsystem ist nach dem Claim erkundet (`ClaimStartPlanetCommandService`). Ein System, in dem der Spieler einen Planeten
+besitzt, gilt immer als erkundet (`SystemExplorationService::isExplored()`), damit Schiffe dorthin finden.
 
 ## PlayerSystemDiscovery-Entity
 
@@ -19,58 +26,73 @@ id (DiscoveryId)
 player_id (FK)
 solar_system_id (FK)
 discovered_at (datetime_immutable)
+explored_at (datetime_immutable, NULL = nur entdeckt)
 
 UNIQUE(player_id, solar_system_id)
 ```
 
-Existence des Eintrags = "discovered". Boolean-Marker, keine Tier-Levels in
-T-018-Foundation.
+Der Eintrag existiert = entdeckt. `explored_at` gesetzt = erkundet (`isExplored()`, `markExplored($at)`).
 
-## TelescopeDiscoveryService
+## Teleskop (`TelescopeDiscoveryService`)
 
-| Method | Zweck |
-|--------|-------|
-| `markDiscovered(player, system)` | Idempotent. Genutzt von ClaimStartPlanet für Heimat-System |
-| `runTickForPlayer(player): int` | Pro Tick reveals N=`Σ telescopeLevel` random unseen Systems via Fisher-Yates × Randomizer |
+| Methode | Zweck |
+|---------|-------|
+| `markDiscovered(player, system)` | Idempotent. Heimatsystem beim Claim |
+| `runTickForPlayer(player, now?): int` | Pro Tick `N = Σ telescopeLevel` Systeme entdecken |
 
-`Planet::getTelescopeLevel($now)` aggregiert max. wirksame Stufe (im Ausbau die alte) aller TELESCOPE-
-Buildings auf dem Planeten. Service summiert über alle Player-Planets.
+Auswahl (T-363): die unbekannten Systeme mit den **wenigsten Schritten vom Heimatsystem** (`HomeDistance`, `SolarSystem::stepsTo()`)
+zuerst. Bei Gleichstand bleibt die Mischung aus Seed und Tick (`Randomizer`, Scope `telescope:<playerId>`).
+Das Tempo (N je Tick) bleibt wie bisher.
 
-## TELESCOPE-Building (T-018)
+`Planet::getTelescopeLevel($now)` aggregiert die wirksame Stufe aller TELESCOPE-Gebäude des Spielers. Siehe [buildings.md](buildings.md).
 
-Cost: 150 IRON_ORE + 200 SILICON + 100 COPPER + 10 pop
-Duration: min(90 s × 3^level, 45min × 2^level) (T-062, T-311)
+## Erkundung (`SystemExplorationService`, T-363)
 
-## Initial-Discovery
+| Methode | Zweck |
+|---------|-------|
+| `isExplored(player, system)` | eigener Planet oder `explored_at` gesetzt |
+| `assertExplored(player, target)` | Wirft `SystemNotExploredException` für Planet oder System in nicht erkundetem System. Aufgerufen in `MoveFleetCommandService::find()` und `ColonizePlanetCommandService::plan()` |
+| `exploredSystems(player)` | erkundete Systeme (Discovery mit `explored_at` plus eigene Planeten) |
+| `markExplored(player, system, at)` | entdeckt das System, falls nötig, und setzt `explored_at`. Speichert nicht selbst |
 
-`ClaimStartPlanetCommandService` callt `markDiscovered($player, $homeSystem)`
-nach Galaxy-Generation + flush. Demo-CLI sieht nach Reset nur 1 entdecktes
-System (Heimat); Galaxie zeigt Counter unbekannter.
+Die Prüfung steckt in den Spielaktionen, damit Web, Konsole, Vorschau und Vorschläge dieselbe Regel haben.
 
-## Demo-Integration
+## Sichtbarkeit
 
-- **Galaxie**: filtert auf entdeckte Systeme + zeigt `<n unbekannte System(e)>`
-- **Zeit vorspulen**: jeder Tick deckt `level` Systeme auf, die Auswahl folgt aus Welt-Seed und Tick-Nummer → Output `Systeme entdeckt: N`
+`GalaxyOverviewService`: entdecktes, nicht erkundetes System liefert nur Name und Entfernung plus Sonden-Status und
+Startauswahl. Erst erkundete Systeme liefern Planeten und Besitzer. `GalaxyOverviewService::isVisible()` gilt für Planeten.
+
+Die Konsole zeigt Planeten nur für erkundete Systeme. `Planet kolonisieren` listet keine Planeten unentdeckter oder
+nicht erkundeter Systeme.
+
+## Alte Spielstände (T-363)
+
+`ExploredSystemsUpgrade::statements()` läuft einmal je Spielstand:
+
+- Systeme mit eigenem Planeten, eigenem Schiff (Flotte oder Station) oder Flugziel (Ziel, Zwischenstopp, Route) werden erkundet
+- alle anderen entdeckten bleiben nur entdeckt
+- Laufende Flüge kommen an
+
+Es läuft in der Migration `Version20261230000002` (Daten) und bei `DemoSession` beim Laden. Die Spalte `explored_at` legt
+`Version20261230000001` per Schema-API an, getrennt davon, weil die Spalte beim Ausführen der Daten schon da sein muss.
 
 ## Files
 
 - `src/Discovery/Model/PlayerSystemDiscovery.php`
-- `src/Discovery/Repository/PlayerSystemDiscoveryRepository.php` (`findByPlayer`, `isDiscovered`)
-- `src/Discovery/Service/TelescopeDiscoveryService.php`
-- `src/Discovery/ValueObject/DiscoveryId.php`
-- `src/Common/Doctrine/Type/DiscoveryIdType.php`
+- `src/Discovery/Repository/PlayerSystemDiscoveryRepository.php` (`findByPlayer`, `findOneFor`, `isDiscovered`)
+- `src/Discovery/Service/{TelescopeDiscoveryService,SystemExplorationService,ExploredSystemsUpgrade}.php`
+- `src/Discovery/Exception/{SystemNotDiscoveredException,SystemNotExploredException,SystemAlreadyExploredException}.php`
+- `src/Discovery/ValueObject/DiscoveryId.php`, `src/Common/Doctrine/Type/DiscoveryIdType.php`
 
 ## Cross-Domain
 
-- **Building/TELESCOPE**: Source für Discovery-Reveals
-- **Player + SolarSystem**: FKs auf Discovery-Entity
-- **ClaimStartPlanet**: Initial-Hook für Heimat-System
-- **Demo-CLI**: Galaxie-Filter. Das Menü `Planet kolonisieren` listet dagegen alle Planeten, ohne Entdeckungsprüfung
-- **Web-Galaxie-Seite** (`/galaxy`, T-316): zeigt nur Systeme und Planeten entdeckter Systeme, auch als Ziel
-  der Kolonisation ([Web: Galaxie](demo.md#web-galaxie-t-316))
+- **Building/TELESCOPE**: Quelle der Entdeckung (N je Tick)
+- **Probe**: Quelle der Erkundung ([probes.md](probes.md))
+- **Fleet und Planet**: Flug- und Kolonieziele prüfen `assertExplored` ([fleets.md](fleets.md), [planets.md](planets.md))
+- **Tick**: Teleskop und Ankunft der Sonden laufen im Welt-Tick ([tick.md](tick.md))
+- **Demo-CLI und Web**: Galaxie-Filter, Menü `Sonde losschicken` ([demo.md](demo.md))
 
 ## Geplant
 
-- **T-087 Fog-of-War**: Tier-Levels (Sichtbarkeit-Quality) + POI-Discovery
-- **T-027 Planetologie**: Probe-Boost zur Discovery
-- **T-018b** Probe-basiertes Discovery (Out-of-scope von T-018)
+- T-087 Fog-of-War: POI-Entdeckung, Tier-Levels
+- Teleskop-Tempo nach dem ersten Spieltest

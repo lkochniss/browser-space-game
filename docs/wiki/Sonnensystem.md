@@ -8,7 +8,7 @@ Zwischen Systemen zählt die Entfernung in **Schritten**. Das nächste fremde Sy
 
 ## Sichtbarkeit
 
-Am Anfang kennst du nur dein eigenes System. Weitere deckt das [[Teleskop]] auf, siehe [[Erkundung]].
+Am Anfang kennst du nur dein eigenes System. Weitere entdeckt das [[Teleskop]], ihre Planeten zeigt erst eine [[Sonde]], siehe [[Erkundung]].
 
 ## Was es dort gibt
 

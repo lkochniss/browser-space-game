@@ -60,10 +60,12 @@ bin/console doctrine:migrations:diff   # braucht laufenden MySQL
 bin/console doctrine:migrations:migrate
 ```
 
-**Jüngste Migrationen** (T-349, T-358):
+**Jüngste Migrationen** (T-349, T-358, T-363):
 
 | Migration | Inhalt |
 |-----------|--------|
+| `Version20261230000002` | Datenmigration: markiert Systeme mit eigenem Planeten, Schiff oder Flugziel als erkundet (`ExploredSystemsUpgrade`). Eigene Migration, weil sie die Spalte der vorigen braucht, T-363 |
+| `Version20261230000001` | `player_system_discoveries.explored_at` (datetime, NULL: nur entdeckt), `probes.target_system_id`, `launched_by_id`, `arrives_at` (NULL ohne Start), T-363 |
 | `Version20261229000002` | `governor_posts.task` (json, NULL: keine Aufgabe), `trade_routes.daily` (json, NULL: keine Tagesmenge), T-349. Bestehende Zeilen haben beide NULL |
 | `Version20261229000001` | `fleets.return_supplies` (integer, NULL ohne Handelsroute: Rückflugvorrat je Schiff), `fleets.stranded_since` (datetime, NULL: die Flotte sitzt nicht fest), T-358. Bestehende Flotten haben beide NULL. Eine alte Flotte, die festsitzt, beginnt ihren Tag im ersten Welt-Tick nach der Migration |
 | `Version20261228000001` | `trade_routes.last_departure_at` (datetime, NULL ohne Abflug), T-353 |

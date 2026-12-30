@@ -1,3 +1,3 @@
 # Tiefenscan-Sonde
 
-**Geplant.** Findet verborgene Orte und seltene Stoffe. Bauen lässt sie sich schon, sie bewirkt noch nichts, siehe [[Sonde]].
+**Geplant.** Findet verborgene Orte und seltene Stoffe. Heute lässt sie sich nicht bauen, siehe [[Sonde]].

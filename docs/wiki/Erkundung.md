@@ -1,7 +1,15 @@
 # Erkundung
 
-Am Anfang siehst du nur dein eigenes [[Sonnensystem]].
+Erkundung geht in zwei Schritten:
 
-Das [[Teleskop]] deckt weitere Systeme auf: je [[Tick]] so viele, wie alle deine Teleskope zusammen Stufen haben. Ein aufgedecktes System zeigt sofort seine [[Planet|Planeten]] und besonderen Orte, siehe [[POI]], und du kannst dorthin fliegen oder kolonisieren.
+| Stufe | Wer bringt sie | Was du siehst |
+|-------|----------------|---------------|
+| unbekannt | | nichts, nur eine Zahl unbekannter Systeme |
+| entdeckt | [[Teleskop]] | Name und Entfernung des [[Sonnensystem]]s |
+| erkundet | [[Sonde]] ([[Systemsonde]]) | die [[Planet\|Planeten]] mit Typ, Größe und Vorkommen |
 
-**Geplant:** Erkundung in zwei Schritten. Das Teleskop zeigt nur, dass es ein System gibt und wie weit es ist. Erst eine [[Sonde]] zeigt die Planeten.
+Am Anfang kennst du nur dein eigenes Sonnensystem, und es ist erkundet. Ein Teleskop deckt je [[Tick]] so viele Systeme auf, wie alle deine Teleskope zusammen Stufen haben.
+
+Nur erkundete Systeme sind Ziele. Dorthin fliegen Schiffe und [[Kolonisationsschiff]]e, und dort kolonisierst du. Unentdeckte Systeme stehen in keiner Zielliste.
+
+Alte Spielstände: Systeme, in denen du einen Planeten, ein Schiff oder ein Flugziel hast, gelten als erkundet. Alle anderen entdeckten bleiben entdeckt.

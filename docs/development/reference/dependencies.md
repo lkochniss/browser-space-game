@@ -18,7 +18,7 @@ Richtungen (`Planet` ⇄ `Building`, `Ship` ⇄ `Fleet`).
 | `Crew` | Common, Player, Resource, Ship |
 | `DataFixtures` | POI, Planet, Resource, SolarSystem |
 | `Demo` | Building, Common, Discovery, Faction, Fleet, GameState, Governor, POI, Planet, Player, Probe, Research, Resource, Ship, SolarSystem, Tick |
-| `Discovery` | Common, Player, SolarSystem |
+| `Discovery` | Common, Planet, Player, SolarSystem |
 | `Faction` | Common, Player |
 | `Fleet` | Common, POI, Planet, Player, Research, Resource, Ship, SolarSystem, Tick |
 | `GameState` | Building, Common, Crew, Discovery, Fleet, Governor, Planet, Player, Probe, Research, Resource, Ship, SolarSystem, Tick, Trade |
@@ -26,7 +26,7 @@ Richtungen (`Planet` ⇄ `Building`, `Ship` ⇄ `Fleet`).
 | `POI` | Common, Player, Resource, Ship, SolarSystem |
 | `Planet` | Building, Common, Crew, Discovery, Fleet, POI, Player, Research, Resource, Ship, SolarSystem, Trade |
 | `Player` | Common, Planet |
-| `Probe` | Common, Planet, Resource |
+| `Probe` | Common, Discovery, Planet, Player, Resource, SolarSystem |
 | `Research` | Building, Common, Fleet, Planet, Player, Resource |
 | `Resource` | Building, Common, POI, Planet, Player, Research, Ship |
 | `Ship` | Common, Crew, Fleet, POI, Planet, Player, Research, Resource, SolarSystem, Tick |

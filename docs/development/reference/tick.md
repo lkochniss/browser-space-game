@@ -235,7 +235,7 @@ ihn gleich auf, das Web mit [vier festen Sprüngen](demo.md#web-zeit-vorspulen-t
 4. liefert `TimeAdvanceResult` (Uhrzeit, Zähler je Service, verarbeitete und offene Ticks)
 
 Je 15 Minuten läuft ein Tick. Ein Sprung unter 15 Minuten kann ohne Tick bleiben. Flotten, Bergungen und Crew
-zählen für die ganze Welt, Entdeckungen und Forschungen für den angegebenen Spieler.
+zählen für die ganze Welt, Entdeckungen, Erkundungen und Forschungen für den angegebenen Spieler.
 Der Spieler wird per ID geladen (`PlayerNotFoundException`, wenn er fehlt).
 0, negative und mehr als 604.800 Sekunden (7 Tage) lehnt der Service mit `InvalidTimeAdvanceException` ab, bevor sich etwas ändert.
 
@@ -250,6 +250,7 @@ Alle Services laufen im `WorldTickService`, nicht im Command, und bekommen die S
 | `StrandedFleetService::runTickForPlayer()` | ja, nur im Tick, direkt nach `retryWaitingFleets()`: Flotten, die einen Tag auf Vorrat warten, fliegen leer heim ([Notheimflug](fleets.md#notheimflug-t-358), T-358) |
 | `SalvageProcessor::runTick()` | ja, nur im Tick (einzelne Schiffe: `settle()`, T-281, T-342) |
 | `TelescopeDiscoveryService::runTickForPlayer()` | ja, nur im Tick |
+| `ProbeArrivalService::resolveArrivedProbes()` | ja, über `DueOrderService`, nach den Aufträgen: angekommene Sonden erkunden ihr System (T-363) |
 | `ResearchCompletionService::runTickForPlayer()` | ja, über `DueOrderService`, startet auch die [vorgemerkten Forschungen](research.md#warteschlange-t-303) |
 | `ResearchQueueService::startNext()` | ja, nach dem Tick: ein wartender Eintrag wird neu versucht (T-303) |
 | `CrewTrainingCompletionService::runTick()` | ja, über `DueOrderService` |

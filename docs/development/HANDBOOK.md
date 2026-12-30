@@ -14,7 +14,7 @@ Web-Demo gibt es. Die Web-Demo hat diese Seiten:
 | `/` | Planeten: Status, bauen, ausbauen, abbrechen, abreißen, Lager, Zeit vorspulen |
 | `/research` | Forschen und vormerken |
 | `/fleets` | Schiffe bauen, Flotten, Flüge, Fracht |
-| `/galaxy` | Entdeckte Systeme, kolonisieren |
+| `/galaxy` | Entdeckte und erkundete Systeme, kolonisieren, Systemsonde bauen und losschicken |
 | `/trade` | Handelsrouten |
 | `/crew` | Gouverneure |
 

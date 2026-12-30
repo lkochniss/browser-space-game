@@ -33,11 +33,11 @@ Die Demo führt dazu eine kleine Liste, siehe [[Ziele]].
 
 **Fortschritt:** [[Forschung]] · [[Fördertechnik]] · [[Antriebstechnologie]] · [[Ziele]]
 
-**Raumfahrt:** [[Raumschiff]] · [[Flotte]] · [[Transportschiff]] · [[Kolonisationsschiff]] · [[Bergungsschiff]] · [[Handel]] · [[Erkundung]] · [[POI]]
+**Raumfahrt:** [[Raumschiff]] · [[Flotte]] · [[Transportschiff]] · [[Kolonisationsschiff]] · [[Bergungsschiff]] · [[Handel]] · [[Erkundung]] · [[Sonde]] · [[POI]]
 
 **Personen:** [[Crew]] · [[Gouverneur]] · [[Herkunft]]
 
-**Geplant:** [[Raumschlacht]] · [[Sonde]] · [[Raumstation]] · [[Terraforming]] · [[Fraktionen]]
+**Geplant:** [[Raumschlacht]] · [[Orbitalsonde]] · [[Tiefenscan-Sonde]] · [[Raumstation]] · [[Terraforming]] · [[Fraktionen]]
 
 ## Web und Konsole
 
@@ -45,10 +45,10 @@ Das Spiel läuft als Demo im Browser und in der Konsole, beide mit demselben Spi
 
 | Im Browser | Nur in der Konsole |
 |------------|--------------------|
-| Planeten: bauen, ausbauen, abbrechen, abreißen, Lagergrenzen, Anteile, Abwerfen | Sonden bauen |
+| Planeten: bauen, ausbauen, abbrechen, abreißen, Lagergrenzen, Anteile, Abwerfen | |
 | Forschung starten und vormerken | Hilfslabore wählen |
 | Schiffe bauen, Flotten, Flüge, Fracht laden und abwerfen | Bevölkerung als Passagiere, Bergung |
-| Galaxie ansehen, kolonisieren, Handelsrouten | Ziele, Aktions-Log |
+| Galaxie ansehen, Systemsonden bauen und losschicken, kolonisieren, Handelsrouten | Ziele, Aktions-Log |
 | Gouverneure ausbilden und einsetzen | Captains, Herkunft |
 | Zeit vorspulen | Demo zurücksetzen |
 

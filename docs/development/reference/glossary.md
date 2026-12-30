@@ -38,4 +38,6 @@ Oberfläche und Wiki sind deutsch, der Code ist englisch. Die deutschen Namen li
 | Gouverneur, Captain, Kader | `CrewType::GOVERNOR`, `CrewType::CAPTAIN`, `Crew` |
 | Herkunft | `PlayerBackground` |
 | Besondere Orte | POI: `AsteroidField`, `DebrisField`, `Nebula`, `Wormhole`, `SpaceStation` |
+| Entdeckt, erkundet | `PlayerSystemDiscovery` ohne / mit `explored_at`, `SystemExplorationService` |
+| Systemsonde | `ProbeType::SYSTEM`, Orbital- und Tiefenscan-Sonde (`ORBITAL`, `DEEP_SCAN`) sind nicht baubar |
 | Tick, Spielzeit | `WorldTickStore`, `ClockInterface` |

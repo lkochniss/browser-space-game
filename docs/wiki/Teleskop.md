@@ -1,3 +1,5 @@
 # Teleskop
 
-Das Teleskop ist ein [[Gebäude]] zur [[Erkundung]]. Es braucht die Forschung Astronomie. Je Stufe findet es mit jedem [[Tick]] ein weiteres unbekanntes [[Sonnensystem]], in zufälliger Reihenfolge und ohne Grenze der Reichweite.
+Das Teleskop ist ein [[Gebäude]] zur [[Erkundung]]. Es braucht die Forschung Astronomie. Je Stufe entdeckt es mit jedem [[Tick]] ein weiteres unbekanntes [[Sonnensystem]]. Dabei nimmt es zuerst die Systeme, die am wenigsten Sprünge von deinem Heimatsystem entfernt liegen.
+
+Das Teleskop zeigt nur, dass ein System da ist und wie weit es entfernt liegt. Seine Planeten zeigt erst eine [[Sonde]].

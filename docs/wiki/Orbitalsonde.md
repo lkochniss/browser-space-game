@@ -1,3 +1,3 @@
 # Orbitalsonde
 
-**Geplant.** Bleibt im Orbit eines Planeten und liefert Einzelheiten wie Vorkommen. Bauen lässt sie sich schon, sie bewirkt noch nichts, siehe [[Sonde]].
+**Geplant.** Bleibt im Orbit eines Planeten und liefert Einzelheiten wie Vorkommen. Heute lässt sie sich nicht bauen, siehe [[Sonde]].

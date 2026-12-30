@@ -240,8 +240,8 @@ vorbereiten und starten, Flotten auflösen. Alles über dieselben Commands wie d
 
 ## Web: Galaxie (T-316)
 
-Seite `/galaxy` (`GalaxyController`, Templates `templates/galaxy/`). Entdeckte Systeme ansehen, Planeten kolonisieren
-und Kolonieflüge abbrechen. Dieselben Commands wie die Konsole, die Vorschau liest nur.
+Seite `/galaxy` (`GalaxyController`, Templates `templates/galaxy/`). Entdeckte Systeme ansehen, Systemsonden bauen und
+losschicken, Planeten kolonisieren und Kolonieflüge abbrechen. Dieselben Commands wie die Konsole, die Vorschau liest nur.
 
 | Route | Name | Command bzw. Service |
 |-------|------|----------------------|
@@ -249,11 +249,13 @@ und Kolonieflüge abbrechen. Dieselben Commands wie die Konsole, die Vorschau li
 | `GET /galaxy/colonize` (`ship`, `target`, `escorts[]`) | `colony_flight` | Vorschau über `GalaxyOverviewService::colonyPreview()` (`ColonizePlanetCommandService::preview()`), kein Command |
 | `POST /galaxy/colonize` (`ship`, `target`, `escorts[]`) | `colony_start` | `ColonizePlanetCommand` |
 | `POST /galaxy/flights/{fleetId}/abort` | `colony_abort` | `AbortColonyFlightCommand` |
+| `POST /galaxy/planets/{planetId}/probes` | `probe_build` | `BuildProbeCommand` (nur Systemsonde) |
+| `POST /galaxy/systems/{systemId}/probe` | `probe_launch` | `LaunchProbeCommand` |
 
 - Die Seite zeigt zuerst die Kolonieflüge (mit Abbruch-Knopf), dann das Formular "Planet kolonisieren" mit den
   startbereiten Kolonieschiffen. Liegen an deren Planeten Transporter, lassen sie sich als Begleiter ankreuzen (T-328). Darunter die entdeckten Systeme mit ihren Planeten und Besitzer; freie Planeten
   haben einen Link "Kolonisieren". Unbekannte Systeme stehen als Zähler da.
-- Planeten sind nur wählbar, wenn ihr System entdeckt ist (`GalaxyOverviewService::isVisible()`). Fremde oder
+- Planeten sind nur wählbar, wenn ihr System erkundet ist (`GalaxyOverviewService::isVisible()`). Fremde oder
   unbekannte Schiffs-IDs und Planeten unentdeckter Systeme ergeben 404, fremde Flotten ebenso.
 - Die Vorschau nennt die Begleiter und zeigt Flugzeit, Abschnitte (Namen unentdeckter Systeme verdeckt), Stopps, Verbrauch und den Anteil aus der Fracht, dazu je Vorrat und Baumaterial den Bedarf, die Menge an Bord
   und am Abflugplaneten (`ColonyFlightPreview::provisions`). Ist der Flug nicht möglich, steht der Grund auf der Seite
@@ -261,7 +263,7 @@ und Kolonieflüge abbrechen. Dieselben Commands wie die Konsole, die Vorschau li
 - CSRF: `POST` mit Feld `_token`, die Vorschau braucht keines. Redirect 303 auf `/galaxy`, Ablehnungen als
   Fehlermeldung, danach verwirft `DiscardChanges` alles Ungespeicherte.
 - Anders als die Konsole: Deren Menü `Planet kolonisieren` listet alle Planeten ohne Sichtbarkeitsprüfung
-  (siehe [discovery.md](discovery.md#demo-integration)).
+  (siehe [discovery.md](discovery.md#sichtbarkeit)).
 
 ## Web: Handel (T-341)
 
@@ -359,7 +361,7 @@ und `RefusalText`. Enum-Werte und Forschungs-Slugs erscheinen nicht.
 |--------|-------------------------|
 | Status | `PlayerStatusService` (Planet, Resources, Belegung je Lagerart, Lagergrenzen der vorhandenen oder eingestellten Rohstoffe, Pop, Arbeitermangel mit Quote und Bedarf ([population.md](population.md#arbeiterquote-t-271)), Buildings, [Versorgungswarnungen](population.md#versorgungswarnung-t-259), diese auch nach `Zeit vorspulen`); Ships, Fleets, POIs liest der Command noch aus den Repositories |
 | **Ziele** (T-082c) | `DemoGoalChecker` — 6 Mini-Quests mit ✓/✗ |
-| Galaxie | `SolarSystemRepository` filterd auf entdeckte (T-018), mit Schritten ab der Heimat (T-293) |
+| Galaxie | `GalaxyOverviewService`: entdeckte Systeme (T-018), erkundete mit Planeten (T-363), mit Schritten ab der Heimat (T-293) |
 | Bau abbrechen | `CancelBuildCommand` |
 | Gebäude abreißen | `DemolishBuildingCommand`; fertig beim nächsten Tick nach Ablauf (T-261) |
 | Lagergrenzen | `SetStorageLimitCommand`: Planet, Rohstoff, dann 0 bis 100 % (T-257), ohne Schüttgut |
@@ -370,7 +372,8 @@ und `RefusalText`. Enum-Werte und Forschungs-Slugs erscheinen nicht.
 | Gebäude bauen | `BuildBuildingCommand` mit Cost-Preview im Label; locked Buildings mit 🔒 + Forschungs-Reason (T-170). Beim Depot folgt die Frage nach der Lagerart (T-257) |
 | Gebäude ausbauen | `UpgradeBuildingCommand`, beim Depot mit Frage nach der Lagerart (T-257) |
 | Schiff bauen | `BuildShipCommand` mit Shipyard-Pre-Check |
-| Sonde bauen | `BuildProbeCommand` mit Probe-Lab-Pre-Check |
+| Sonde bauen | `BuildProbeCommand` mit Probe-Lab-Pre-Check, nur Systemsonde (T-363) |
+| Sonde losschicken | `LaunchProbeCommand`: Sonde und entdecktes, nicht erkundetes System, Ankunft nach 600 s je Schritt ([probes.md](probes.md#losschicken-launchprobecommandservice-t-363)) |
 | Flotte bilden / Flug starten / Flotte auflösen | `Create/Move/DisbandFleetCommand`. Status zeigt je Schiff, auch unterwegs, Inhalt und Größe des Tanks (`Tank 62 von 120`). Move fragt, ob der Tank ganz gefüllt werden soll (Vorgabe nein, T-306). Liegt das Ziel außer Reichweite, zeigt Move vor dem Start Stopps, Dauer und Verbrauch (`MoveFleetCommandService::preview()`, samt Anteil aus der Fracht der Transporter, T-328) und fragt, ob der Flug über die Stopps starten soll (T-307). Gibt es mehrere Routen (T-332), fragt Move nach der Route mit Stopps und Mengen je Stopp, Vorgabe die schnellste. Status zeigt die laufende Etappe bzw. den Grund des Wartens. Ziele sind auch die Ränder ("Rand von …"), Move listet vor dem Start alle Abschnitte mit Dauer und Verbrauch (T-333) |
 | Flug abbrechen (T-307) | `AbortFlightCommand`: listet Flotten mit Route sowie am oder auf dem Weg zum oder vom Rand (T-333), Ziel je Eintrag. Ohne solche Flotte Hinweis auf Kolonieflug abbrechen. Ergebnis: Flotte bleibt am Start, oder erreicht den nächsten eigenen Planeten. Siehe [Zwischenstopps](fleets.md#abbruch-t-307) |
 | Fracht laden / entladen | `Load/UnloadCargoCommand` |

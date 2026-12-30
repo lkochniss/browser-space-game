@@ -42,6 +42,7 @@ Ein Flug ist eine Liste von Abschnitten (`FlightPlan::$segments`, `FlightSegment
   verbraucht, nicht getankt und nicht versorgt. Von dort geht es mit `MoveFleetCommand` weiter, die Sprungweite zählt neu je Sprung.
   Ein Flug zu einem Rand braucht wie zu jedem nicht eigenen Ziel den [Heimweg](ships.md#heimweg)
 - **Weg vom Rand:** `AbortFlightCommand` führt zum nächsten eigenen Planeten, auch mit leerem Tank ([Abbruch](#abbruch-t-307))
+- **Nur erkundete Ziele:** Ziel, Zwischenstopp und Route in einem nicht erkundeten System lehnt `MoveFleetCommandService::find()` ab (`SystemNotExploredException`, T-363), siehe [discovery.md](discovery.md#erkundung-systemexplorationservice-t-363)
 - **Laufende Flüge** aus alten Spielständen behalten Ziel, Ankunft und Verbrauchssatz
 
 **Flugdauer** von der Heimat (Bahn 5) mit Hyperraum- und Wasserstoffantrieb, ohne Effizienz. Zelle: h:min / Vorrat je Schiff:

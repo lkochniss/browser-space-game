@@ -204,7 +204,7 @@ cap = min(HARD_CAP=10, BASE_CAP=5 + logistics_1.level)
 | 4+ (future T-136) | bis zu 10   |
 
 `PlayerPlanetCapCalculator::compute($player)` liefert das aktuelle Cap.
-`ColonizePlanetCommandService` wirft `PlanetCapReachedException` wenn
+`ColonizePlanetCommandService` lehnt Planeten in nicht erkundeten Systemen ab (`SystemNotExploredException`, T-363). Außerdem wirft er `PlanetCapReachedException` wenn
 `currentUsage >= cap`, eigene Kolonieschiffe auf dem Hinweg zählen mit (T-294); bei Ankunft wird erneut geprüft. Heimat-Planet wird gleich gewertet (kein Sonder-Slot).
 
 **Abandon-Mechanik** (Slot freigeben durch Aufgabe) ist in T-189 ausgelagert
