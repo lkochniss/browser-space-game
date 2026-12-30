@@ -363,6 +363,10 @@ Aktiv-Salvage Polymorph (T-021):
 `ColonizePlanetCommand(shipId, targetPlanetId)` startet einen Flug (T-294) und liefert die Flotte. Die Kolonie entsteht erst
 bei Ankunft.
 
+**Ort des Schiffs** (T-230): Gegründet wird nur durch die Ankunft eines Kolonieflugs am Ziel. Ein Kolonieschiff, das als normale Flotte
+(`MoveFleetCommand`) zu einem freien Planeten fliegt, gründet dort nichts und kann von dort auch nicht kolonisieren
+(`ColonyShipNotDockedException`): Start ist nur an einem eigenen Planeten. Tests: `ColonyLocationTest`.
+
 **Start** (`ColonizePlanetCommandService`), alles geprüft vor der ersten Änderung:
 - Schiff = COLONY_SHIP, isReady, an einem Planeten seines Spielers angedockt, in keiner Handelsroute. Liegt es in einer
   Flotte, verlässt es sie; eine leere Flotte wird gelöscht
@@ -372,8 +376,8 @@ bei Ankunft.
   richtet sich nach dem langsamsten Schiff: Kolonieschiff 0,7, klein 1,2, mittel 0,9, groß 0,6 (bremst die Flotte)
 - Ziel frei und noch nicht Ziel eines eigenen Kolonieflugs. Planeten-Limit: Kolonieschiffe auf dem Hinweg zählen mit
 - Anderes System nur mit `ftl_hyperdrive`. Liegt das Ziel außer Reichweite oder ohne [Sprungkette](#antriebe-t-295), plant das Spiel eine einfache Route
-  über eigene Planeten als Stopps (T-307, `FlightRouter`, ohne Rückweg). Ob das Ziel erkundet ist, prüft der Command nicht: Die
-  Web-Seite [Galaxie](demo.md#web-galaxie-t-316) lässt nur sichtbare Planeten zu, die Konsole nicht
+  über eigene Planeten als Stopps (T-307, `FlightRouter`, ohne Rückweg)
+- Das System des Ziels ist erkundet (T-363, `SystemExplorationService::assertExplored()`, sonst `SystemNotExploredException`)
 - Route über Stopps nur, wenn an jedem Stopp Tank, Bestand und Fracht der Begleiter jetzt reichen (T-317, T-328, `FlightRouter::suppliedRoute()`, [Regel](fleets.md#kolonieschiffe-versorgte-route-t-317)). Sonst Ablehnung mit `StopoverSuppliesMissingException`; die Meldung nennt Planet und fehlende Rohstoffe. Eine langsamere versorgte Route wird genommen, falls es sie gibt
 - Der Tank muss nur für die erste Etappe reichen (notfalls samt Fracht) und wird nur so weit gefüllt (`ShipTankService`, Start über
   `FleetRouteService::launch()`): der Rest ginge mit dem Schiff verloren. Getankt wird für alle Schiffe der Flotte

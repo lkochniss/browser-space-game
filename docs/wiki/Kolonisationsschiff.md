@@ -4,6 +4,8 @@ Das Kolonisationsschiff (kurz Kolonieschiff) ist ein [[Raumschiff]] und ermögli
 
 Das Schiff fliegt wirklich hin. Im eigenen [[Sonnensystem]] dauert das mit dem ersten Antrieb knapp 6 Minuten, in andere Systeme fliegt es erst zum Rand, springt (gut eine Stunde je Schritt) und fliegt dann zum Planeten. Die beiden Wege am Rand dauern je nach Planet zusammen etwa 25 bis 90 Minuten, siehe [[Flotte]]. Ins Nachbarsystem sind es von der Heimat etwa 2 Stunden. Bessere [[Antriebstechnologie]] verkürzt das. Für andere Systeme brauchst du den [[Antriebstechnologie|Hyperraum-Antrieb]]. Ziel ist nur ein erkundetes System, siehe [[Erkundung]]. Flugzeit und Verbrauch stehen vor dem Start dabei, und falls der Flug nicht geht, auch der Grund. Die Kolonie entsteht bei der Ankunft.
 
+Gründen kann das Schiff nur auf diesem Weg: Du startest die Kolonisation auf einem deiner Planeten, und es fliegt zum Ziel. Schickst du es als gewöhnliche [[Flotte]] zu einem freien Planeten, entsteht dort nichts, und von dort aus lässt sich auch nicht kolonisieren. Flieg es dafür zurück zu einem deiner Planeten.
+
 Die Besatzung und alle Passagiere verlassen dann ihren Heimatplaneten und werden zur ersten [[Bevölkerung]] der Kolonie. Das Schiff wird dabei verbraucht.
 
 Der Bau kostet 150 [[Eisenbarren]] und 50 [[Bevölkerung]] und dauert 60 Minuten, also 4 [[Tick]]s.
