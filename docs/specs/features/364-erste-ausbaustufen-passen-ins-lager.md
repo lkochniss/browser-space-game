@@ -107,6 +107,9 @@ Je Planetentyp ein Planet mit den meisten möglichen Schüttgut-Vorkommen (klein
 - 2026-12-30 · dev · aha · The new shipyard (200 aluminium ore) now fits the home planet's start share (271); its upgrade to level 2 (300) does not at HQ level 1.
 - 2026-12-30 · dev · gap · The older decision 'Geltung der Regel' and the 'Lagerhaus' wording remain in the ticket although 'Nur Grundgebaeude' makes the warehouse part pointless.
 - 2026-12-30 · dev · fit · right: small code change, recalculation touched many tests and doc numbers
+- 2026-12-30 · doc · aha · The ADR index is append-only: superseded facts go into the 'Ueberholt' table plus a new dated Log row; old rows are not rewritten.
+- 2026-12-30 · doc · aha · Cost numbers in the docs can be checked without tests: levelFactor() in BuildingCostConfig and ResourceVolumeConfig are enough for every table and wiki figure.
+- 2026-12-30 · doc · fit · right: bounded proofread against a few code constants
 
 ## Progress Log
 

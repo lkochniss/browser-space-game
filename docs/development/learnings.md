@@ -577,3 +577,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-30 | 364 | opus | dev | aha | Planet | The new shipyard (200 aluminium ore) now fits the home planet's start share (271); its upgrade to level 2 (300) does not at HQ level 1. |
 | 2026-12-30 | 364 | opus | dev | gap | Planet | The older decision 'Geltung der Regel' and the 'Lagerhaus' wording remain in the ticket although 'Nur Grundgebaeude' makes the warehouse part pointless. |
 | 2026-12-30 | 364 | opus | dev | fit | Planet | right: small code change, recalculation touched many tests and doc numbers |
+| 2026-12-30 | 364 | opus | doc | aha | Planet | The ADR index is append-only: superseded facts go into the 'Ueberholt' table plus a new dated Log row; old rows are not rewritten. |
+| 2026-12-30 | 364 | opus | doc | aha | Planet | Cost numbers in the docs can be checked without tests: levelFactor() in BuildingCostConfig and ResourceVolumeConfig are enough for every table and wiki figure. |
+| 2026-12-30 | 364 | opus | doc | fit | Planet | right: bounded proofread against a few code constants |
