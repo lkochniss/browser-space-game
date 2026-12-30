@@ -234,7 +234,9 @@ ihn gleich auf, das Web mit [vier festen Sprüngen](demo.md#web-zeit-vorspulen-t
 3. `WorldTickService::advanceTo()` ([Welt-Ticks](#welt-ticks-t-209))
 4. liefert `TimeAdvanceResult` (Uhrzeit, Zähler je Service, verarbeitete und offene Ticks)
 
-Je 15 Minuten läuft ein Tick. Ein Sprung unter 15 Minuten kann ohne Tick bleiben. Flotten, Bergungen und Crew
+Je 15 Minuten läuft ein Tick. Ein Sprung unter 15 Minuten kann ohne Tick bleiben. Ertrag (Produktion, Verbrauch, Bergung,
+Teleskop) gibt es nur für überschrittene Tick-Grenzen: Ohne sie bleiben die Bestände gleich, beliebig viele kurze Aufrufe
+bringen nicht mehr als ein langer (T-234, `tests/Tick/Service/FreeTickExploitTest.php`). Fällige Aufträge wirken trotzdem zu ihrer Zeit. Flotten, Bergungen und Crew
 zählen für die ganze Welt, Entdeckungen, Erkundungen und Forschungen für den angegebenen Spieler.
 Der Spieler wird per ID geladen (`PlayerNotFoundException`, wenn er fehlt).
 0, negative und mehr als 604.800 Sekunden (7 Tage) lehnt der Service mit `InvalidTimeAdvanceException` ab, bevor sich etwas ändert.

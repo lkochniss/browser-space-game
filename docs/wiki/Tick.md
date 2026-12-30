@@ -21,6 +21,8 @@ Die Erzeugung kommt vor dem Verbrauch. Bei vollem Lager pausiert sie, nach dem T
 
 ## Jeder Tick zählt genau einmal
 
+Erträge gibt es erst, wenn die Uhr eine Tick-Grenze überschreitet. Kurzes Vorspulen davor ändert keine Vorräte, auch nicht, wenn man es oft wiederholt. Vorspulen um 0 Sekunden wird abgelehnt.
+
 Alle Ticks sind durchnummeriert und laufen nacheinander. Ob man einen Tag auf einmal vorspult oder 96-mal 15 Minuten, macht keinen Unterschied. Ein langer Sprung bringt also auch den ganzen Verbrauch: Ohne Versorgung hungert die [[Bevölkerung]] schon während des Sprungs.
 
 Wird ein [[Gebäude]] kurz vor einem Tick fertig, bringt es in diesem Tick schon den vollen Ertrag. Anteilige Erträge gibt es nicht. Auch eine [[Flotte]], die vor einem Tick ankommt, wird in diesem Tick am Ziel versorgt.
