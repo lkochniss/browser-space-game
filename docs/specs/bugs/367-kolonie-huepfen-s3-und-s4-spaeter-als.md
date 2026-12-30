@@ -81,3 +81,4 @@ None
 - 2026-12-29 15:42 · created as Draft
 - 2026-12-30 10:36 · Messung 2026-12-30: Sprung kommt allein aus 357 (84d4f5c = 56c66e3, 7038082 = eda4b7b). Spalte zaehlt ab S1 (Report.php:146); ab Spielstart ist der Median nach 357 nirgends langsamer: S1 333->312, S3 A 379->371, B 386->385, C 375->360; S4 A 436->428, B 450->448, C 454->453. Einzelne Spiele hoechstens 2 Ticks spaeter. Altes Skript laeuft auf neuem Stand nicht (0 Aktionen).
 - 2026-12-30 11:04 · Draft → Ready · User: so umschreiben und mitliefern
+- 2026-12-30 12:31 · Richtigstellung und Werte ab Spielstart fuer 0.6.0/0.7.0 schon auf den Messseiten (Lauf 2026-12-30); offen: Spalte im Bericht, Vergleichsregel.

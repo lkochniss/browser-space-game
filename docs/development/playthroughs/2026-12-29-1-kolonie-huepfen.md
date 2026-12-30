@@ -26,6 +26,8 @@ Stand af566de, Skript `tests/Playthrough/run.php`, Szenarien A, B, C in den Gala
 3. **Galaxie 8, Szenario C** scheitert auf beiden Ständen. Neu fliegt das Skript viermal statt einmal von Hand nach S1 (35 statt 12
    Schiffsaktionen), vermutlich weil der Notheimflug das Schiff zurückholt. Nicht untersucht.
 
+Nachtrag 2026-12-30: Befund 2 ist falsch. Die Ticks zählen erst ab S1; ab Spielstart ist das Spiel nicht langsamer ([Lauf 2026-12-30](2026-12-30-1-kolonie-huepfen.md)).
+
 ## Nicht geprüft
 
 Seltene Besuche, Gouverneursaufgaben über Verbände, Web-Oberfläche.
