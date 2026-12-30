@@ -65,3 +65,4 @@ Erwartet: nicht langsamer als zuletzt gemessen. Ist: siehe [Spiellauf 2026-12-29
 ## Progress Log
 
 - 2026-12-29 15:42 · created as Draft
+- 2026-12-30 10:36 · Messung 2026-12-30: Sprung kommt allein aus 357 (84d4f5c = 56c66e3, 7038082 = eda4b7b). Spalte zaehlt ab S1 (Report.php:146); ab Spielstart ist der Median nach 357 nirgends langsamer: S1 333->312, S3 A 379->371, B 386->385, C 375->360; S4 A 436->428, B 450->448, C 454->453. Einzelne Spiele hoechstens 2 Ticks spaeter. Altes Skript laeuft auf neuem Stand nicht (0 Aktionen).
