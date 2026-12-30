@@ -61,9 +61,11 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
 - 2026-12-24 13:07 · Draft → Ready · refined: bug batch
+- 2026-12-30 11:50 · base 6d11c5f
+- 2026-12-30 11:50 · Ready → In Progress · delivery started
