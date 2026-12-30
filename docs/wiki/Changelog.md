@@ -1,12 +1,20 @@
 ---
 title: "Changelog"
-date: 2026-12-29
+date: 2026-12-30
 description: "Was in welcher Version dazugekommen ist"
 ---
 
 # Changelog
 
 Die neueste Version steht oben. Zu jeder gibt es eine Seite mit allen Änderungen.
+
+## Version 0.7.0: Ausbauen ohne Lagerärger
+
+30.12.2026
+
+- Frühe Ausbaustufen sind günstiger, und das Hauptquartier bringt viel mehr [[Lager|Lagerplatz]]
+
+[[Version 0.7.0|Alle Änderungen in Version 0.7.0]]
 
 ## Version 0.6.0: Routen, die heimfinden
 

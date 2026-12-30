@@ -56,7 +56,7 @@ Der neue Platz steht erst nach der Fertigstellung bereit. Wer den Bau oder Ausba
 
 Jede Stufe des Hauptquartiers bringt 2.500 m³ für das Schüttgutlager. Die Heimat hat damit von Anfang an 7.750 m³ für Schüttgut: 5.000 Grundlager, 2.500 vom Hauptquartier und 250 von der Eisenmine.
 
-Damit gilt für die Grundgebäude (Hauptquartier, Versorger, Minen und [[Eisenhütte]]): Bis Stufe 4 passen ihre Kosten mit der Aufteilung vom Anfang ins Lager, ohne Depot und ohne Umverteilen. Der engste Fall ist die Eisenhütte auf Stufe 4. Sie kostet 338 Kohle zu je 1,8 m³, also rund 608 m³. Kohle hat auf der Heimat 8 %. Mit einer Mine je Vorkommen fasst das Lager 7.850 m³, 8 % davon sind 628 m³: Es passt.
+Damit gilt für die Grundgebäude (Hauptquartier, Versorger, Minen und [[Eisenhütte]]): Mit je Vorkommen einer Mine passen ihre Kosten bis Stufe 4 mit der Aufteilung vom Anfang ins Lager, ohne Depot und ohne Umverteilen. Der engste Fall ist die Eisenhütte auf Stufe 4. Sie kostet 338 Kohle zu je 1,8 m³, also rund 608 m³. Kohle hat auf der Heimat 8 %. Mit einer Mine je Vorkommen fasst das Lager 7.850 m³, 8 % davon sind 628 m³: Es passt.
 
 - Andere Gebäude wie [[Raumwerft]] oder [[Teleskop]] können mehr verlangen. Dann verteilst du das Schüttgut neu, baust das Hauptquartier aus oder baust ein Depot.
 - Stoffe ohne Vorkommen auf dem Planeten haben anfangs 0 %. Ihnen musst du zuerst einen Anteil geben.

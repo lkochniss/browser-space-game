@@ -68,11 +68,11 @@ None
 ## Acceptance Criteria
 
 
-- [ ] `getCost()` liefert für das HQ: Neubau 200 Eisen und 100 Kohle, Ausbau von 1: 300/150, von 2: 450/225, von 3: 675/338, von 4: 1350/675 (vor SoftCap).
-- [ ] Ein Test prüft die Regel aus den Entscheidungen für jedes Grundgebäude (HQ, Versorger, Minen, Hütte) und jeden Planetentyp mit dessen möglichen Vorkommen: Jede Kostenposition ist höchstens so groß wie die Grenze des Rohstoffs.
-- [ ] Die Heimat direkt nach dem Claim kann HQ 2, 3 und 4 nacheinander ausbauen, wenn die Rohstoffe gefördert sind, ohne Depot und ohne Umstellen (Test mit Ticks oder gesetzten Beständen an der Grenze).
-- [ ] Abbruch und Abriss geben nie mehr zurück, als bezahlt wurde; auch nicht bei Aufträgen, die vor der Änderung liefen.
-- [ ] Referenz und Wiki nennen Kostenfaktor, Lagerplatz je HQ-Stufe und die Regel mit Rechnung.
+- [x] `getCost()` liefert für das HQ: Neubau 200 Eisen und 100 Kohle, Ausbau von 1: 300/150, von 2: 450/225, von 3: 675/338, von 4: 1350/675 (vor SoftCap).
+- [x] Ein Test prüft die Regel aus den Entscheidungen für jedes Grundgebäude (HQ, Versorger, Minen, Hütte) und jeden Planetentyp mit dessen möglichen Vorkommen: Jede Kostenposition ist höchstens so groß wie die Grenze des Rohstoffs.
+- [x] Die Heimat direkt nach dem Claim kann HQ 2, 3 und 4 nacheinander ausbauen, wenn die Rohstoffe gefördert sind, ohne Depot und ohne Umstellen (Test mit Ticks oder gesetzten Beständen an der Grenze).
+- [x] Abbruch und Abriss geben nie mehr zurück, als bezahlt wurde; auch nicht bei Aufträgen, die vor der Änderung liefen.
+- [x] Referenz und Wiki nennen Kostenfaktor, Lagerplatz je HQ-Stufe und die Regel mit Rechnung.
 
 ## Manual Verification
 
@@ -98,7 +98,7 @@ Je Planetentyp ein Planet mit den meisten möglichen Schüttgut-Vorkommen (klein
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -114,6 +114,9 @@ Je Planetentyp ein Planet mit den meisten möglichen Schüttgut-Vorkommen (klein
 - 2026-12-30 · tester · pitfall · RESEARCH_LAB has its own upgrade base (upgradeCosts in BuildingCostConfig); 'old price = base * 2^N' loops must handle it, not skip it.
 - 2026-12-30 · tester · gap · Full suite now takes up to 11.5 min, longer than the 10 min foreground limit; start it in the background.
 - 2026-12-30 · tester · fit · easy: AC tests existed, review plus two small additions
+- 2026-12-30 · qa · aha · tests/Playthrough/run.php takes over 3 min while the full suite runs alongside (about 1.5 min alone); run it in the background then.
+- 2026-12-30 · qa · gap · The fit rule counts one level-1 mine per deposit; a fresh colony has fewer mines, so wiki claims 'fits up to level 4' need that condition.
+- 2026-12-30 · qa · fit · right: small code change, balance rule and refund safety needed many checks
 
 ## Progress Log
 
@@ -129,3 +132,5 @@ Je Planetentyp ein Planet mit den meisten möglichen Schüttgut-Vorkommen (klein
 - 2026-12-30 10:25 · dev done: cost factor 1.5 up to level 4, HQ 2500 m3 bulk per level, suite 2721 green
 - 2026-12-30 10:38 · tests: AC1-3 existing cost/fit tests, AC4 demolish+cancel refunds, AC5 docs; 2722 green
 - 2026-12-30 10:38 · In Progress → In QA
+- 2026-12-30 10:48 · In QA → In Acceptance · QA pass: 2722 PHP + 43 JS green, playthrough goals unchanged
+- 2026-12-30 10:48 · In Acceptance → Done

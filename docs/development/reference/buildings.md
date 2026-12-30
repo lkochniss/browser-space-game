@@ -226,7 +226,7 @@ cap(Art) = Art.getBaseVolume() + Σ building.getStorageVolume(Art, $now)
 Grenze ihres Rohstoffs. Grundgebäude sind `HQ`, die Versorger (`WATER_RECLAIMER`, `AGRI_DOME`, `ATMOSPHERIC_PROCESSOR`), alle Minen und `IRON_SMELTER`.
 
 - Gezählt werden Grundlager, HQ Stufe 1 (beim HQ-Ausbau die Ausgangsstufe) und je Vorkommen eine Mine Stufe 1.
-- Rohstoffe mit 0 % Anteil (kein Vorkommen auf dem Planeten) zählen nicht. Ohne HQ (Kolonien bekommen keins geschenkt) gilt die Regel nicht.
+- Rohstoffe mit 0 % Anteil (kein Vorkommen auf dem Planeten) zählen nicht. Ohne HQ (Kolonien bekommen keins geschenkt) gilt die Regel für Ausbauten nicht.
 - Alle anderen Gebäude (`SHIPYARD`, `TELESCOPE` und spätere) dürfen ein Depot oder andere Anteile verlangen.
 
 Das HQ gibt dafür das kleinste Vielfache von 250 m³ Schüttgutlager, mit dem die Regel auf allen Planetentypen gilt. Nötig je HQ-Stufe =

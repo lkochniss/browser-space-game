@@ -84,7 +84,7 @@ Die Ausbauten auf Stufe 2, 3 und 4 kosten je das 1,5-Fache des vorigen Schritts.
 | [[Eisenerz]] | 200 | 300 | 450 | 675 | 1.350 |
 | Kohle | 100 | 150 | 225 | 338 | 675 |
 
-Hauptquartier, Versorger, Minen und [[Eisenhütte]] passen mit einem Hauptquartier bis Stufe 4 ohne Depot und ohne Umverteilen ins [[Lager]].
+Hauptquartier, Versorger, Minen und [[Eisenhütte]] passen mit einem Hauptquartier und je Vorkommen einer Mine bis Stufe 4 ohne Depot und ohne Umverteilen ins [[Lager]].
 
 Arbeitskräfte braucht jede Stufe nur so viele wie der Neubau. Eine Eisenmine bindet also je Stufe 5 Einwohner.
 

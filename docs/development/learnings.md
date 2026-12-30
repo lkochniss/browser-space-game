@@ -584,3 +584,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-30 | 364 | opus | tester | pitfall | Planet | RESEARCH_LAB has its own upgrade base (upgradeCosts in BuildingCostConfig); 'old price = base * 2^N' loops must handle it, not skip it. |
 | 2026-12-30 | 364 | opus | tester | gap | Planet | Full suite now takes up to 11.5 min, longer than the 10 min foreground limit; start it in the background. |
 | 2026-12-30 | 364 | opus | tester | fit | Planet | easy: AC tests existed, review plus two small additions |
+| 2026-12-30 | 364 | opus | qa | aha | Planet | tests/Playthrough/run.php takes over 3 min while the full suite runs alongside (about 1.5 min alone); run it in the background then. |
+| 2026-12-30 | 364 | opus | qa | gap | Planet | The fit rule counts one level-1 mine per deposit; a fresh colony has fewer mines, so wiki claims 'fits up to level 4' need that condition. |
+| 2026-12-30 | 364 | opus | qa | fit | Planet | right: small code change, balance rule and refund safety needed many checks |
