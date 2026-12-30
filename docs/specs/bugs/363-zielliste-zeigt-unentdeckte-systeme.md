@@ -112,9 +112,11 @@ Galaxie mit Systemen in 1, 2 und mehr Schritten; alter Spielstand mit Kolonie un
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-28 04:07 · created as Draft
 - 2026-12-28 08:54 · Draft → Ready · Erkundung mit User 2026-12-28 entschieden
+- 2026-12-30 10:49 · base 4a218f2
+- 2026-12-30 10:49 · Ready → In Progress · delivery started
