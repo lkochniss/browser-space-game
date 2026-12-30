@@ -34,11 +34,11 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Zuerst ein Regressionstest, der ohne Fix fehlschlägt: kolonisieren vom Heimatplaneten aus gelingt für einen Planeten in einem anderen System
-- [ ] Kolonisieren geht nur, wenn das Schiff am Ziel ist (Test)
-- [ ] Jede Ablehnung ändert keinen Zustand (Test)
-- [ ] Volle Testsuite grün
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
+- [x] Zuerst ein Regressionstest, der ohne Fix fehlschlägt: kolonisieren vom Heimatplaneten aus gelingt für einen Planeten in einem anderen System
+- [x] Kolonisieren geht nur, wenn das Schiff am Ziel ist (Test)
+- [x] Jede Ablehnung ändert keinen Zustand (Test)
+- [x] Volle Testsuite grün
+- [x] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
 
 ## Manual Verification
 
@@ -61,7 +61,7 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -69,6 +69,9 @@ Werden im Refinement festgelegt.
 - 2026-12-30 · dev · aha · To show a test fails without a fix, mount a mutated file over the original with docker compose run -v copy:/var/www/html/src/...:ro; the working tree stays untouched.
 - 2026-12-30 · dev · gap · Ticket 230 (2026-12-24) was never re-checked after T-294 and T-363 had fixed it.
 - 2026-12-30 · dev · fit · right: no production change, only tests and docs
+- 2026-12-30 · qa · aha · tests/Planet/Command/ColonyLocationTest.php (refusal data provider plus full dump() before/after flush) is a template for 'refusal changes nothing' ACs.
+- 2026-12-30 · qa · fit · right: tests and docs confirming earlier fixes
+- 2026-12-30 · po · gap · Old architecture-review tickets (2026-12-24) may be fixed by later work; check the code before assigning.
 
 ## Progress Log
 
@@ -78,3 +81,5 @@ Werden im Refinement festgelegt.
 - 2026-12-30 11:50 · Ready → In Progress · delivery started
 - 2026-12-30 12:01 · dev done: already fixed by T-294/T-363, added tests and docs (tester/doc-writer not needed); 2793 green
 - 2026-12-30 12:01 · In Progress → In QA
+- 2026-12-30 12:10 · In QA → In Acceptance · QA pass: 2793 PHP + 43 JS green
+- 2026-12-30 12:10 · In Acceptance → Done

@@ -610,3 +610,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-30 | 230 | sonnet | dev | aha | Planet | To show a test fails without a fix, mount a mutated file over the original with docker compose run -v copy:/var/www/html/src/...:ro; the working tree stays untouched. |
 | 2026-12-30 | 230 | sonnet | dev | gap | Planet | Ticket 230 (2026-12-24) was never re-checked after T-294 and T-363 had fixed it. |
 | 2026-12-30 | 230 | sonnet | dev | fit | Planet | right: no production change, only tests and docs |
+| 2026-12-30 | 230 | sonnet | qa | aha | Planet | tests/Planet/Command/ColonyLocationTest.php (refusal data provider plus full dump() before/after flush) is a template for 'refusal changes nothing' ACs. |
+| 2026-12-30 | 230 | sonnet | qa | fit | Planet | right: tests and docs confirming earlier fixes |
+| 2026-12-30 | 230 | sonnet | po | gap | Planet | Old architecture-review tickets (2026-12-24) may be fixed by later work; check the code before assigning. |

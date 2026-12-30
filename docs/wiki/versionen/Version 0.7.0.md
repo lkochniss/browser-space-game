@@ -11,3 +11,7 @@ Die Nummern in Klammern sind die Tickets im [Ticket-Index](https://github.com/lk
 ## Behoben
 
 - Unbekannte Systeme sind keine Ziele mehr: Das Teleskop findet Systeme, erst eine Systemsonde zeigt ihre Planeten. Orbital- und Tiefenscan-Sonden lassen sich nicht mehr bauen (363)
+
+## Unter der Haube
+
+- Abgesichert: Eine Kolonie entsteht erst, wenn das Kolonieschiff am Ziel angekommen ist (230)
