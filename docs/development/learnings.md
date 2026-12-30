@@ -606,3 +606,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-30 | 363 | opus | tester | fit | Galaxy | right: AC5 and AC9 needed every target and source to fail on its own |
 | 2026-12-30 | 363 | opus | qa | gap | Galaxy | Removing markDiscovered and changing visibility left stale lines in poi.md, POI.md, player.md, demo.md, discovery.md; grep for removed method names and 'entdeckt' after such a change. |
 | 2026-12-30 | 363 | opus | qa | fit | Galaxy | right: opus suits: new state, save upgrade, target checks in many places |
+| 2026-12-30 | 230 | sonnet | dev | aha | Planet | use App\Tests\Tick\WorldSnapshots gives dump(), a full-database 'nothing changed' assertion. |
+| 2026-12-30 | 230 | sonnet | dev | aha | Planet | To show a test fails without a fix, mount a mutated file over the original with docker compose run -v copy:/var/www/html/src/...:ro; the working tree stays untouched. |
+| 2026-12-30 | 230 | sonnet | dev | gap | Planet | Ticket 230 (2026-12-24) was never re-checked after T-294 and T-363 had fixed it. |
+| 2026-12-30 | 230 | sonnet | dev | fit | Planet | right: no production change, only tests and docs |

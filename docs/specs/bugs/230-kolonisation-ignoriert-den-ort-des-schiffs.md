@@ -61,7 +61,14 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2026-12-30 · dev · aha · use App\Tests\Tick\WorldSnapshots gives dump(), a full-database 'nothing changed' assertion.
+- 2026-12-30 · dev · aha · To show a test fails without a fix, mount a mutated file over the original with docker compose run -v copy:/var/www/html/src/...:ro; the working tree stays untouched.
+- 2026-12-30 · dev · gap · Ticket 230 (2026-12-24) was never re-checked after T-294 and T-363 had fixed it.
+- 2026-12-30 · dev · fit · right: no production change, only tests and docs
 
 ## Progress Log
 
@@ -69,3 +76,5 @@ Werden im Refinement festgelegt.
 - 2026-12-24 13:07 · Draft → Ready · refined: bug batch
 - 2026-12-30 11:50 · base 6d11c5f
 - 2026-12-30 11:50 · Ready → In Progress · delivery started
+- 2026-12-30 12:01 · dev done: already fixed by T-294/T-363, added tests and docs (tester/doc-writer not needed); 2793 green
+- 2026-12-30 12:01 · In Progress → In QA
