@@ -180,14 +180,16 @@ final class DemolishBuildingCommandServiceTest extends IntegrationTestCase
         $refund = new DemolitionRefund();
         foreach (BuildingType::cases() as $type) {
             $base = (new BuildingCostConfig())->getCost($type, 0)->resources;
-            if ($type === BuildingType::RESEARCH_LAB) {
-                continue; // Ausbau mit eigener Basis, siehe BuildingCostConfigTest
-            }
+            // Basis der alten Ausbauten (× 2^Stufe); nur das Forschungslabor hat eine eigene.
+            $upgradeBase = $type === BuildingType::RESEARCH_LAB
+                ? [ResourceType::IRON_ORE->value => 200, ResourceType::SILICON->value => 100, ResourceType::COPPER_ORE->value => 50]
+                : $base;
             $building = Building::createNewBuilding($type, $type === BuildingType::DEPOT ? StorageKind::BULK : null);
             $building->recordPaidLevel();
             for ($level = 1; $level <= 8; ++$level) {
                 foreach ($refund->of($building)->resources as $resource => $amount) {
-                    self::assertLessThanOrEqual($base[$resource] * (2 ** $level - 1) / 2, $amount, "$type->value $level");
+                    $paid = ($base[$resource] ?? 0) + ($upgradeBase[$resource] ?? 0) * (2 ** $level - 2);
+                    self::assertLessThanOrEqual($paid / 2, $amount, "$type->value $level $resource");
                 }
                 $building->raiseLevel($type === BuildingType::DEPOT ? StorageKind::BULK : null);
                 $building->recordPaidLevel();

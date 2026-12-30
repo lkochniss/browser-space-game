@@ -129,6 +129,31 @@ final class CancelBuildCommandServiceTest extends IntegrationTestCase
         self::assertSame(3, $result->getEffectiveLevel($clock->now()), 'the cancelled level 4 never arrives');
     }
 
+    /** T-364: Vor der Änderung kostete Stufe 3 auf 4 der Eisenmine 400 Eisen (50 × 2^3), heute 169. */
+    public function test_cancelling_an_upgrade_ordered_at_the_old_price_refunds_no_more_than_half_of_the_new_one(): void
+    {
+        $planet = $this->bootstrapPlanet();
+        $clock = self::getContainer()->get(AdjustableClock::class);
+        $mine = null;
+        foreach ($planet->getBuildings() as $b) {
+            if ($b->getType() === BuildingType::IRON_MINE) {
+                $mine = $b;
+            }
+        }
+        self::assertNotNull($mine);
+        // Laufender Auftrag von vorher: Stufe schon 4, noch nicht fertig, 400 Eisen sind längst abgebucht.
+        $mine->setLevel(4);
+        $mine->setFinishedAt($clock->now()->modify('+1 hour'));
+        $this->em->flush();
+        $iron = $planet->getResource(ResourceType::IRON_ORE)->getAmount();
+
+        $this->bus->dispatch(new CancelBuildCommand($planet->getId(), $mine->getId()));
+
+        // Hälfte von 169, abgerundet; die Hälfte des alten Preises wären 200.
+        self::assertSame($iron + 84, $planet->getResource(ResourceType::IRON_ORE)->getAmount());
+        self::assertSame(3, $mine->getLevel());
+    }
+
     public function test_cancel_finished_building_throws(): void
     {
         $planet = $this->bootstrapPlanet();
