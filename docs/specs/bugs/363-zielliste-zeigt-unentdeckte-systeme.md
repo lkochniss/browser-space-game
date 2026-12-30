@@ -112,7 +112,7 @@ Galaxie mit Systemen in 1, 2 und mehr Schritten; alter Spielstand mit Kolonie un
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -128,6 +128,11 @@ Galaxie mit Systemen in 1, 2 und mehr Schritten; alter Spielstand mit Kolonie un
 - 2026-12-30 · doc · gap · docs/wiki/POI.md says POIs are visible once a system is discovered, but GalaxyOverviewService has no POI path; needs a check.
 - 2026-12-30 · doc · aha · md_lint does not check anchors; verify #links against headings by hand.
 - 2026-12-30 · doc · fit · right: docs only, about 20 pages with code checks
+- 2026-12-30 · tester · pitfall · SQLite CREATE TABLE AS SELECT yields type NUM and DBAL introspection fails; fake old tables with explicit column types (ExploredSystemsUpgradeTest).
+- 2026-12-30 · tester · aha · The migration down/up pattern of StrandedColumnsUpgradeTest also works for data migrations: call up(new Schema()) and execute each getSql() query.
+- 2026-12-30 · tester · aha · FleetController place() returns 404 before the game action runs, so web tests cannot prove the service check; use a command bus test.
+- 2026-12-30 · tester · gap · AC9 does not say whether the departure rim of an in-flight fleet counts as in use; ExploredSystemsUpgrade counts origin rims only for docked fleets.
+- 2026-12-30 · tester · fit · right: AC5 and AC9 needed every target and source to fail on its own
 
 ## Progress Log
 
@@ -136,3 +141,5 @@ Galaxie mit Systemen in 1, 2 und mehr Schritten; alter Spielstand mit Kolonie un
 - 2026-12-30 10:49 · base 4a218f2
 - 2026-12-30 10:49 · Ready → In Progress · delivery started
 - 2026-12-30 11:25 · dev done: telescope discovers, system probe explores, targets checked; suite 2724 green, migrations not run on MySQL
+- 2026-12-30 11:38 · tests: AC1-9 mapped (6 new files), AC10 docs; 2769 green, migrations pass on SQLite
+- 2026-12-30 11:38 · In Progress → In QA
