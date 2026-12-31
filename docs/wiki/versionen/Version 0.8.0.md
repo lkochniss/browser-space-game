@@ -12,6 +12,7 @@ Die Nummern in Klammern sind die Tickets im [Ticket-Index](https://github.com/lk
 ## Geändert
 
 - Das Sternentor braucht mehr Güter, damit es etwa zwei Wochen dauert (371)
+- In der Konsole lässt sich jede Auswahl abbrechen, Planeten wählt man per Nummer, und die Ausbauliste zeigt Kosten, Bauzeit und Sperrgründe (383)
 
 ## Behoben
 

@@ -65,12 +65,12 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Jede Auswahlfrage zeigt "[0] Zurueck"; 0 und (ohne Vorgabe) Enter kehren ins Hauptmenue zurueck, ohne Zustandsaenderung.
-- [ ] Bei Mengenfragen fuehrt 0 zu keiner Aktion.
-- [ ] Keine Auswahl zeigt oder verlangt eine UUID; Planeten erscheinen als Nummer, Typ und System und werden per Nummer gewaehlt.
-- [ ] Die Ausbauliste zeigt je Gebaeude Zielstufe, Kosten, Bauzeit wie das Neubaumenue, bei gesperrten Ausbauten den Sperrgrund.
-- [ ] Ein Gebaeude im Bau ist in der Ausbauliste mit "im Bau" gekennzeichnet.
-- [ ] Wiki (`index.md`) und Referenz (`demo.md`) beschreiben Abbruch und Auswahl.
+- [x] Jede Auswahlfrage zeigt "[0] Zurueck"; 0 und (ohne Vorgabe) Enter kehren ins Hauptmenue zurueck, ohne Zustandsaenderung.
+- [x] Bei Mengenfragen fuehrt 0 zu keiner Aktion.
+- [x] Keine Auswahl zeigt oder verlangt eine UUID; Planeten erscheinen als Nummer, Typ und System und werden per Nummer gewaehlt.
+- [x] Die Ausbauliste zeigt je Gebaeude Zielstufe, Kosten, Bauzeit wie das Neubaumenue, bei gesperrten Ausbauten den Sperrgrund.
+- [x] Ein Gebaeude im Bau ist in der Ausbauliste mit "im Bau" gekennzeichnet.
+- [x] Wiki (`index.md`) und Referenz (`demo.md`) beschreiben Abbruch und Auswahl.
 
 ## Manual Verification
 
@@ -95,7 +95,7 @@ Zwei Planeten unterschiedlichen Typs, ein Gebaeude im Bau, ein gesperrter Ausbau
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -115,3 +115,5 @@ Zwei Planeten unterschiedlichen Typs, ein Gebaeude im Bau, ein gesperrter Ausbau
 - 2026-12-31 16:28 · dev done
 - 2026-12-31 17:08 · tests: ACs in SelectionBack/UpgradeList/StorageMarker-Tests, volle Suite 2976 gruen; Doku durch dev
 - 2026-12-31 17:08 · In Progress → In QA
+- 2026-12-31 17:10 · In QA → In Acceptance · QA pass, volle Suite 2976
+- 2026-12-31 17:10 · In Acceptance → Done
