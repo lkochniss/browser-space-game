@@ -40,11 +40,11 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Ein fertiges Bergungsschiff an einem Planeten bietet die Felder des Systems mit Rohstoffen an; Start legt die Bergung an.
-- [ ] Ein bergendes Schiff zeigt Feld und Rohstoff und laesst sich stoppen.
-- [ ] Ohne Feld oder mit vollem Laderaum steht der deutsche Grund da, ohne Zustandsaenderung.
-- [ ] Die Galaxie zeigt Felder mit Inhalt nur fuer erkundete Systeme.
-- [ ] Start und Stopp pruefen Besitz und CSRF-Token.
+- [x] Ein fertiges Bergungsschiff an einem Planeten bietet die Felder des Systems mit Rohstoffen an; Start legt die Bergung an.
+- [x] Ein bergendes Schiff zeigt Feld und Rohstoff und laesst sich stoppen.
+- [x] Ohne Feld oder mit vollem Laderaum steht der deutsche Grund da, ohne Zustandsaenderung.
+- [x] Die Galaxie zeigt Felder mit Inhalt nur fuer erkundete Systeme.
+- [x] Start und Stopp pruefen Besitz und CSRF-Token.
 
 ## Manual Verification
 
@@ -68,7 +68,7 @@ System mit Asteroidenfeld, ein unerkundetes System mit Feld, ein fremdes Schiff.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -76,6 +76,7 @@ System mit Asteroidenfeld, ein unerkundetes System mit Feld, ein fremdes Schiff.
 - 2026-12-31 · dev · fit · right: many places, no open design problem
 - 2026-12-31 · tester · pitfall · The demo galaxy puts random fields in the home system; salvage tests need their own SolarSystem with an own planet.
 - 2026-12-31 · tester · fit · right: existing patterns
+- 2026-12-31 · qa · fit · right: existing patterns
 
 ## Progress Log
 
@@ -85,3 +86,5 @@ System mit Asteroidenfeld, ein unerkundetes System mit Feld, ein fremdes Schiff.
 - 2026-12-31 20:32 · Ready → In Progress · delivery started
 - 2026-12-31 21:01 · dev done; Full-Hold-Ablehnung bei Bergung ergaenzt (AC 204-3, PO ok)
 - 2026-12-31 21:13 · In Progress → In QA
+- 2026-12-31 21:16 · In QA → In Acceptance · QA pass, 3094 Tests, 43 JS
+- 2026-12-31 21:16 · In Acceptance → Done

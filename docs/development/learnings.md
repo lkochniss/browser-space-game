@@ -790,3 +790,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 204 | sonnet | tester | pitfall | Fleet | The demo galaxy puts random fields in the home system; salvage tests need their own SolarSystem with an own planet. |
 | 2026-12-31 | 204 | sonnet | tester | fit | Fleet | right: existing patterns |
 | 2026-12-31 | 207 | sonnet | tester | fit | Demo | right: existing patterns |
+| 2026-12-31 | 204 | sonnet | qa | fit | Fleet | right: existing patterns |
+| 2026-12-31 | 207 | sonnet | qa | fit | Demo | right: existing patterns |

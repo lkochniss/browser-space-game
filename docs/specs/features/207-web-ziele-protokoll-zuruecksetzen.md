@@ -83,6 +83,7 @@ Spielstand mit erreichtem und offenem Ziel.
 - 2026-12-31 · dev · fit · right: many places, no open design problem
 - 2026-12-31 · tester · aha · Test env-only routes by booting createKernel(['environment' => 'dev']) and reading the router; call restore_exception_handler() after shutdown().
 - 2026-12-31 · tester · fit · right: existing patterns
+- 2026-12-31 · qa · fit · right: existing patterns
 
 ## Progress Log
 

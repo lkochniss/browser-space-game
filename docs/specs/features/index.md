@@ -202,7 +202,7 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [201-web-zeit-vorspulen.md](201-web-zeit-vorspulen.md) | Feature | Web Demo | Tick | Done | 045, 199 | Knöpfe +15 min, +1 h, +4 h, +1 Tag auf der Statusseite, Anzeige der Spielzeit und Restzeiten |
 | [202-web-forschung.md](202-web-forschung.md) | Feature | Web Demo | Research | Draft | 200 | Forschungsbaum mit Stand, Kosten, Voraussetzungen; Forschung starten inklusive Booster-Labs |
 | [203-web-schiffe-und-sonden-bauen.md](203-web-schiffe-und-sonden-bauen.md) | Feature | Web Demo | Ship | Draft | 200 | Schiffs- und Sondenbau mit Voraussetzungen, Liste der Schiffe mit Fracht |
-| [204-web-flotten-fracht-bergung-kolonisation.md](204-web-flotten-fracht-bergung-kolonisation.md) | Feature | Web Demo | Fleet | In QA | 200 | Bergungsschiffe auf der Flotten-Seite starten und stoppen; die Galaxie zeigt Felder mit Inhalt. |
+| [204-web-flotten-fracht-bergung-kolonisation.md](204-web-flotten-fracht-bergung-kolonisation.md) | Feature | Web Demo | Fleet | Done | 200 | Bergungsschiffe auf der Flotten-Seite starten und stoppen; die Galaxie zeigt Felder mit Inhalt. |
 | [205-web-galaxie-uebersicht.md](205-web-galaxie-uebersicht.md) | Feature | Web Demo | SolarSystem | Draft | 200 | Liste der entdeckten Systeme mit Planeten und POIs |
 | [206-web-crew-und-herkunft.md](206-web-crew-und-herkunft.md) | Feature | Web Demo | Ship | Draft | 200 | Captain ausbilden, zuweisen, boosten; Spieler-Herkunft einmalig wählen |
 | [207-web-ziele-protokoll-zuruecksetzen.md](207-web-ziele-protokoll-zuruecksetzen.md) | Feature | Web Demo | Demo | In QA | 200 | Ziele auf der Startseite, neues Spiel mit Rueckfrage, Web-Aktionen im Protokoll. |
