@@ -11,8 +11,8 @@ description: "Die Lager stehen an der Grenze und die Barren-Forschung dauert run
 - **Type**: Feature
 - **Epic**: None
 - **Domain**: None
-- **Blocked By**: None
-- **Dev Model**: sonnet
+- **Blocked By**: 369
+- **Dev Model**: opus
 
 ## Summary
 
@@ -64,34 +64,80 @@ Transportschiffen. 3 Energiekern (Schildmodule, braucht Eis- oder Vulkanwelt) gi
 (Rumpfplatten, Schildmodule, Titanbarren) öffnet die Aussencluster (370). Mengen und Prozente legt der PO nach
 Messung auf etwa 2 Wochen fest. Die Garantie der Planetentypen ist 369. (User)
 
+### 2026-12-31 · Automatisches Einliefern
+
+Ist eine Stufe begonnen, nimmt das Tor je Tick selbst vom Lager der Heimat, was noch fehlt. Der Spieler kann das
+pausieren, damit er die Güter anders verbauen kann. So läuft es auch ohne Besuch. Verworfen: Einliefern per Klick. (PO)
+
+### 2026-12-31 · Startwerte
+
+Stufe 1: 1000 STEEL. Stufe 2: 200 HULL_PLATE. Stufe 3: 150 SHIELD_MODULE. Boni: +1 Planetenplatz, +25 % Ladung der drei
+Transportschiffe, 20 % kürzere Flüge. Das Messen und Nachstellen ist 371. (PO)
+
+### Dev-Modell
+
+opus: neue Entity mit Migration, Tick-Processor, Web, Konsole und Boni an mehreren Stellen.
+
+### Dev-Hinweise
+
+- Bestände nur über `StockLedger` (`StockChangesOnlyInLedgerTest`); Faktoren über `Rounding`.
+- Neuer TickProcessor braucht `#[AsTaggedItem(priority: N)]` unter `RecyclingProcessor`; `TickPreviewService` rechnet auf Kopien mit.
+- Tests gegen `TickEngine::run()`, nicht `process()` ohne flush (T-234).
+- Flugzeit und Ladung werden auch in Vorschau, Gouverneur und Vorratsrechnung gelesen: eine Stelle, nicht je Aufrufer.
+- Ändernde Aktionen als Command über den `CommandBus`, Ablehnungstexte in `RefusalText`.
+
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Test: Stufe 1 lässt sich erst beginnen, wenn der Spieler mindestens 2 Planeten hat; vorher Ablehnung mit
+      deutschem Satz, ohne Zustandsänderung. Stufe N+1 erst nach fertiger Stufe N.
+- [ ] Test: bei begonnener Stufe nimmt jeder Tick vom Heimatplaneten höchstens die noch fehlende Menge; Güter auf
+      anderen Planeten und auf Schiffen bleiben unberührt. Eingeliefertes kommt nicht zurück.
+- [ ] Test: pausiert nimmt das Tor nichts; nach dem Fortsetzen beim nächsten Tick wieder. Der gelieferte Stand bleibt.
+- [ ] Test: die Mengen sind 1000 STEEL, 200 HULL_PLATE, 150 SHIELD_MODULE und stehen an einer Stelle in einer
+      Config-Klasse.
+- [ ] Test: nach Stufe 1 ist der Planeten-Cap um 1 höher als ohne Tor (Basis und mit `logistics_1`).
+- [ ] Test: nach Stufe 2 fassen TRANSPORT_SMALL, TRANSPORT_MEDIUM und TRANSPORT_LARGE 250, 625 und 2500 m³, alle
+      anderen Schiffe unverändert.
+- [ ] Test: nach Stufe 3 dauert ein Flug 80 % der vorherigen Zeit (abgerundet nach `Rounding`), in Vorschau und Flug
+      gleich. Schon fliegende Schiffe behalten ihre Ankunft.
+- [ ] Test: ab echtem Start in einer Galaxie mit der Garantie aus 369 sind alle für Stufe 1 bis 3 nötigen Gebäude
+      baubar (keine fehlende Forschung, kein fehlendes Vorkommen).
+- [ ] Test: Web und Konsole zeigen je Stufe Menge, gelieferten Stand, Belohnung und Zustand und können beginnen,
+      pausieren und fortsetzen, über dieselben Commands.
+- [ ] `docs/development/reference/` und `docs/wiki/` beschreiben das Sternentor.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Stufe 4 und Aussencluster | 370 |
+| Mengen nach Messung ändern | 371 |
+| Gouverneur baut die Zulieferketten selbst | eigenes Ticket nach der Messung |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| neu `tests/Stargate/` | Stufen, Einliefern, Pause, Boni, Erreichbarkeit |
+| `tests/Controller/` | Seite und Aktionen |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Spieler mit 2 Planeten, Güter auf Heimat und Kolonie (beide nötig, damit "nur Heimat" prüfbar ist).
+
+## Status
+
+`Blocked`
 
 ## Progress Log
 
 - 2026-12-24 16:41 · created as Draft
+- 2026-12-31 07:15 · Draft → Blocked · ACs fertig, wartet auf 369

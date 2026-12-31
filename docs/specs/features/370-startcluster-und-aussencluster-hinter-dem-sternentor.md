@@ -11,12 +11,13 @@ description: "Spieler starten nur in Startclustern; Aussencluster mit mehr oder 
 - **Type**: Feature
 - **Epic**: None
 - **Domain**: None
-- **Blocked By**: None
-- **Dev Model**: sonnet
+- **Blocked By**: 279
+- **Dev Model**: opus
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Zu den Startclustern kommt ein Aussencluster mit reicheren Welten, in dem niemand starten kann. Das Sternentor (Stufe 4)
+öffnet ihn.
 
 ## Context
 
@@ -30,35 +31,85 @@ Sternentors (279) öffnet den Zugang zu den Aussenclustern.
 Startcluster: hier beginnen Spieler. Aussencluster: mehr oder seltene Rohstoffe, dort kann kein Spieler starten. Erreicht
 werden sie durch das Sternentor. (User)
 
+### 2026-12-31 · Erst reicher, nicht neu
+
+Zuerst grössere Planeten und reichere Vorkommen. Verworfen: gleich ein neuer seltener Rohstoff; er kommt später mit
+einem Abnehmer. (User)
+
+### 2026-12-31 · Grösse
+
+3 Systeme mit je 2 bis 3 Planeten. Verworfen: 1 System; 6 und mehr. (User)
+
+### 2026-12-31 · Flug durch das Tor
+
+Ein Flug in den Aussencluster dauert wie ein Flug ins Nachbarsystem, damit Routen und Gouverneure dort sinnvoll sind.
+Verworfen: deutlich längere Flüge. (User)
+
+### 2026-12-31 · Umsetzung
+
+Planeten sind LARGE oder grösser, Minen fördern dort 50 % mehr. Der Cluster entsteht beim Abschluss von Stufe 4, so
+funktionieren vorhandene Spielstände. Stufe 4 kostet 200 HULL_PLATE, 150 SHIELD_MODULE, 300 TITANIUM_BAR. (PO)
+
+### 2026-12-31 · Später hunderte Systeme
+
+Cluster sind die Einheit, in der die Galaxie wächst (372). Die Aussensysteme werden als Block um eine eigene Mitte
+gelegt, nicht als Kette von der Heimat. (User: Ziel; PO: Umsetzung)
+
+### Dev-Modell
+
+opus: Galaxie-Modell mit Migration, Flugzeiten, Entdeckung, Förderung.
+
+### Dev-Hinweise
+
+- Unentdeckte Systeme dürfen nirgends beim Namen stehen (363, 368).
+- Galaxie-Erzeugung liegt in `ClaimStartPlanetCommandService`; die Erzeugung eines Planeten samt Vorkommen wiederverwenden.
+
 ## Open Questions
 
-- Zuerst nur reichere Vorkommen, oder gleich ein neuer seltener Rohstoff (mit welchem Abnehmer)?
-- Wie viele Systeme hat ein Aussencluster, und teilen sich ihn später mehrere Spieler (hängt an 215)?
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Test: Stufe 4 lässt sich erst nach Stufe 3 beginnen, verbraucht 200 HULL_PLATE, 150 SHIELD_MODULE und 300
+      TITANIUM_BAR wie die anderen Stufen (279).
+- [ ] Test: erst beim Abschluss entstehen genau einmal 3 Aussensysteme mit je 2 bis 3 unbesiedelten Planeten, alle
+      mindestens LARGE, darunter eine Ozeanwelt und eine Eis- oder Vulkanwelt.
+- [ ] Test: die Aussensysteme sind danach entdeckt, aber nicht erkundet; Erkundung mit Systemsonde, dann Flug und
+      Kolonie möglich. Vor Stufe 4 taucht nichts davon in Listen oder Zählern auf.
+- [ ] Test: ein neuer Spielstart legt den Heimatplaneten nie in ein Aussensystem, und kein Aussensystem gehört beim
+      Start zur Galaxie.
+- [ ] Test: ein Flug vom Heimatsystem in ein Aussensystem dauert so lange wie zum nächsten Nachbarsystem.
+- [ ] Test: eine Mine auf einem Aussenplaneten fördert 150 % dessen, was dieselbe Mine auf einem gleichen Planeten im
+      Startcluster fördert.
+- [ ] Test: Galaxie-Seite und Konsole kennzeichnen Aussensysteme.
+- [ ] `docs/development/reference/` und `docs/wiki/` beschreiben Start- und Aussencluster.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Neuer seltener Rohstoff | eigenes Ticket mit Abnehmer |
+| Geteilte Aussencluster für mehrere Spieler | 215 |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| `tests/Stargate/` | Stufe 4, Erzeugung, Flugzeit, Förderung |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Spieler mit fertiger Stufe 3 und Gütern für Stufe 4.
+
+## Status
+
+`Blocked`
 
 ## Progress Log
 
 - 2026-12-31 07:11 · created as Draft
+- 2026-12-31 07:15 · Draft → Blocked · ACs fertig, wartet auf 279
