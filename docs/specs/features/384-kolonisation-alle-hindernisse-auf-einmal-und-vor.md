@@ -75,9 +75,15 @@ Zwei Planetentypen mit verschiedenem Bedarf, Heimat mit zwei fehlenden Stoffen.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-31 · dev · pitfall · A changed selection label makes console tests loop until memory runs out and paratest prints no summary; run tests/Demo/Command files one by one.
+- 2026-12-31 · dev · fit · right: old tests expected UUIDs
+
 ## Progress Log
 
 - 2026-12-31 15:44 · created as Draft
 - 2026-12-31 19:40 · Draft → Ready · verfeinert
 - 2026-12-31 19:41 · base 14eb93a
 - 2026-12-31 19:41 · Ready → In Progress · delivery started
+- 2026-12-31 20:05 · dev done
