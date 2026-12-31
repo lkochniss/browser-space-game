@@ -89,7 +89,7 @@ final class RouteConsoleTest extends IntegrationTestCase
         $output = $this->play(['Flug starten', (string) $this->fleet->getId(), (string) $this->target->getId(), '', 'no', 'Beenden']);
 
         self::assertStringContainsString('Flug: 11 h 20 min, 48 Ticks, Verbrauch je Schiff je 342 Wasser, Nahrung und Sauerstoff.', $output);
-        self::assertStringContainsString(sprintf('Zwischenstopps (2): %s, %s', $this->a->getId(), $this->b->getId()), $output);
+        self::assertStringContainsString(sprintf('Zwischenstopps (2): %s; %s', $this->label($this->a), $this->label($this->b)), $output);
         self::assertStringNotContainsString('[ERROR]', $output);
         self::assertTrue($this->fleet->isDocked());
         self::assertNull($this->fleet->getRouteDestination());
@@ -160,7 +160,7 @@ final class RouteConsoleTest extends IntegrationTestCase
         self::assertStringNotContainsString('[ERROR]', $output);
         self::assertStringContainsString('Route: Schnellste, Wenigste Stopps', $output);
         self::assertStringContainsString('Route: Größter Überschuss', $output);
-        self::assertMatchesRegularExpression(sprintf('/%s \([^)]+\) tankt die Flotte: \d+ Wasser, \d+ Nahrung, \d+ Sauerstoff\./', $rich->getId()), $output);
+        self::assertMatchesRegularExpression(sprintf('/%s tankt die Flotte: \d+ Wasser, \d+ Nahrung, \d+ Sauerstoff\./', $this->label($rich)), $output);
         self::assertStringContainsString(sprintf('Etappe 1/2 bis %s', $rich->getId()), $output);
         self::assertSame([], $this->fleet->getRouteStops());
     }
@@ -275,7 +275,7 @@ final class RouteConsoleTest extends IntegrationTestCase
 
         self::assertStringNotContainsString('[ERROR]', $output);
         self::assertMatchesRegularExpression(
-            sprintf('/%s \([^)]*\) — Flug 6 h 28 min, 26 Ticks, [^\[]*? über %s/', $free->getId(), $this->a->getId()),
+            sprintf('/%s — Flug 6 h 28 min, 26 Ticks, [^\[]*? über %s/', $this->label($free), $this->label($this->a)),
             $output,
         );
         self::assertStringContainsString('erster Zwischenstopp erreicht', $output);
@@ -297,7 +297,7 @@ final class RouteConsoleTest extends IntegrationTestCase
 
         $reason = 'Auf dem Zwischenstopp [^\]]*? kann das Schiff nicht genug tanken\. Es fehlt: 78 Sauerstoff';
         self::assertMatchesRegularExpression(
-            sprintf('/%s \([^)]*\) — [^\[]*\[nicht möglich: %s/', $free->getId(), $reason),
+            sprintf('/%s — [^\[]*\[nicht möglich: %s/', $this->label($free), $reason),
             $output,
         );
         self::assertMatchesRegularExpression(sprintf('/\[ERROR\] Fehler: %s/', $reason), $output);
@@ -352,7 +352,7 @@ final class RouteConsoleTest extends IntegrationTestCase
         $output = $this->play(['Planet kolonisieren', (string) $colonyShip->getId(), 'keine', (string) $desert->getId(), 'Beenden']);
 
         self::assertMatchesRegularExpression(
-            sprintf('/%s \([^)]*\) — [^\[]*\[nicht möglich: [^\]]*Das Lager ist zu klein: Wassertank fasst höchstens \d+ Wasser/u', $desert->getId()),
+            sprintf('/%s — [^\[]*\[nicht möglich: [^\]]*Das Lager ist zu klein: Wassertank fasst höchstens \d+ Wasser/u', $this->label($desert)),
             $output,
         );
         self::assertMatchesRegularExpression('/\[ERROR\] Fehler: .*Wassertank fasst .*Kühllager fasst /u', $output);
@@ -388,8 +388,8 @@ final class RouteConsoleTest extends IntegrationTestCase
         // Die Konsole bietet zum Entladen nur Schiffe auf eigenen Planeten an.
         $output = $this->play(['Fracht entladen', $atHome, 'Beenden']);
 
-        self::assertStringContainsString($atHome, $output);
-        self::assertStringNotContainsString((string) $shipId, $output);
+        self::assertStringContainsString('#' . strtoupper(substr($atHome, 0, 4)), $output);
+        self::assertStringNotContainsString('#' . strtoupper(substr((string) $shipId, 0, 4)), $output);
         self::assertSame(20, $this->em->find(Ship::class, $shipId)->getCargo()->getResource(ResourceType::IRON_ORE));
     }
 
@@ -461,8 +461,8 @@ final class RouteConsoleTest extends IntegrationTestCase
         $colony->ensureResource(ResourceType::COAL)->setAmount(1000);
         $this->em->flush();
 
-        $output = $this->play(['Gebäude ausbauen', $planet, '0', 'Beenden']);
-        self::assertStringNotContainsString('Raumhafen Stufe 1', $output);
+        $output = $this->play(['Gebäude ausbauen', $planet, '1', 'Beenden']);
+        self::assertStringNotContainsString('Raumhafen →', $output);
         self::assertStringContainsString('Ausbau gestartet: Hub', $output);
     }
 
@@ -538,6 +538,14 @@ final class RouteConsoleTest extends IntegrationTestCase
         }
 
         return $planet;
+    }
+
+    /** T-383: So heißt ein Planet in Auswahlen und Flugrouten. */
+    private function label(Planet|string $planet): string
+    {
+        $planet = $planet instanceof Planet ? $planet : self::getContainer()->get(\Doctrine\ORM\EntityManagerInterface::class)->find(Planet::class, new PlanetId($planet));
+
+        return \App\GameState\ValueObject\ObjectLabel::planetChoice($planet);
     }
 
     /** @param list<string> $inputs */

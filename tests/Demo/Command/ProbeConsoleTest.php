@@ -123,7 +123,7 @@ final class ProbeConsoleTest extends IntegrationTestCase
     {
         $output = $this->play(['Flug starten', $this->fleetId, $this->places['explored']['planet'], 'ja', 'Beenden']);
 
-        self::assertStringContainsString($this->places['explored']['planet'], $output);
+        self::assertStringContainsString($this->label($this->places['explored']['planet']), $output);
         self::assertStringContainsString('Rand von Kennwort-explored', $output);
         $this->assertHidden($output);
     }
@@ -132,9 +132,9 @@ final class ProbeConsoleTest extends IntegrationTestCase
     {
         $output = $this->play(['Planet kolonisieren', $this->colonyShipId, 'keine', $this->places['explored']['planet'], 'Beenden']);
 
-        self::assertStringContainsString($this->places['explored']['planet'], $output);
-        self::assertStringNotContainsString($this->places['discovered']['planet'], $output);
-        self::assertStringNotContainsString($this->places['unknown']['planet'], $output);
+        self::assertStringContainsString($this->label($this->places['explored']['planet']), $output);
+        self::assertStringNotContainsString($this->label($this->places['discovered']['planet']), $output);
+        self::assertStringNotContainsString($this->label($this->places['unknown']['planet']), $output);
     }
 
     public function test_a_probe_is_built_and_launched_and_the_arrival_time_is_shown_underway(): void
@@ -167,9 +167,19 @@ final class ProbeConsoleTest extends IntegrationTestCase
     private function assertHidden(string $output): void
     {
         self::assertStringNotContainsString($this->places['discovered']['planet'], $output);
+        self::assertStringNotContainsString($this->label($this->places['discovered']['planet']), $output);
         self::assertStringNotContainsString('Rand von Kennwort-discovered', $output);
         self::assertStringNotContainsString($this->places['unknown']['planet'], $output);
+        self::assertStringNotContainsString($this->label($this->places['unknown']['planet']), $output);
         self::assertStringNotContainsString('Kennwort-unknown', $output);
+    }
+
+    /** T-383: So heißt ein Planet in Auswahlen und Flugrouten. */
+    private function label(Planet|string $planet): string
+    {
+        $planet = $planet instanceof Planet ? $planet : self::getContainer()->get(\Doctrine\ORM\EntityManagerInterface::class)->find(Planet::class, new PlanetId($planet));
+
+        return \App\GameState\ValueObject\ObjectLabel::planetChoice($planet);
     }
 
     /** @param list<string> $inputs */

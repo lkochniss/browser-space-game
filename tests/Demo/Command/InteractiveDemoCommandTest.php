@@ -150,7 +150,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $planetId = $player->getPlanets()->first()->getId();
         $building = self::getContainer()->get(CommandBusInterface::class)
             ->dispatch(new BuildBuildingCommand($planetId, BuildingType::WATER_RECLAIMER));
-        $label = sprintf('%s Stufe 1 (id=%s)', BuildingType::WATER_RECLAIMER->getLabel(), $building->getId());
+        $label = sprintf('%s → Stufe 1, im Bau', BuildingType::WATER_RECLAIMER->getLabel());
         $finishedAt = $building->getFinishedAt();
         $logger = new DemoActionLogger($this->tmpDir);
 
@@ -178,7 +178,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $depot = self::getContainer()->get(CommandBusInterface::class)
             ->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::DEPOT, StorageKind::BULK));
         self::getContainer()->get(AdjustableClock::class)->advanceSeconds(99999);
-        $label = sprintf('%s Stufe 1 (id=%s)', BuildingType::DEPOT->getLabel(), $depot->getId());
+        $label = sprintf('%s Stufe 1', BuildingType::DEPOT->getLabel());
 
         $tester = new CommandTester($this->buildCommand(new DemoActionLogger($this->tmpDir)));
         $tester->setInputs(['Gebäude abreißen', $label, 'Status', 'Beenden']);
@@ -202,7 +202,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         // Randvolles Lager: jede Erstattung verfällt ganz.
         $planet->getResource(ResourceType::IRON_ORE)->setAmount(5000);
         $this->em->flush();
-        $label = sprintf('%s Neubau (id=%s)', BuildingType::WATER_RECLAIMER->getLabel(), $building->getId());
+        $label = sprintf('%s Neubau', BuildingType::WATER_RECLAIMER->getLabel());
         $logger = new DemoActionLogger($this->tmpDir);
 
         $tester = new CommandTester($this->buildCommand($logger));
@@ -285,7 +285,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
             }
         }
         self::assertNotNull($depot);
-        $label = sprintf('Depot Stufe 1 (id=%s)', $depot->getId());
+        $label = (string) $depot->getId();
 
         $output = $this->play($logger, ['Gebäude ausbauen', $label, 'Gasbehälter', 'Status', 'Beenden']);
 

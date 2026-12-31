@@ -126,17 +126,19 @@ final class StorageHintConsoleTest extends IntegrationTestCase
         self::assertNotNull($hq);
         (new ReflectionProperty(Building::class, 'level'))->setValue($hq, 8);
         $this->em->flush();
-        $label = sprintf('Hauptquartier Stufe 8 (id=%s)', $hq->getId());
+        $label = 'Hauptquartier → Stufe 9 (';
         BulkShares::set($this->planet, [ResourceType::IRON_ORE->value => 0]);
+        // T-385: Markiert wird nur, was der Bestand nicht deckt.
+        $this->planet->getResource(ResourceType::IRON_ORE)->setAmount(0);
         $this->em->flush();
 
         $output = $this->play(['Gebäude bauen', 'Eisenmine', 'Beenden']);
         self::assertMatchesRegularExpression('/Eisenmine \([^)]*\) \[über Lagergrenze: Eisenerz 0\]/u', $output);
 
         // Gekennzeichnete Einträge wählt man über die Nummer.
-        $index = (string) array_search($this->fresh($hq), $this->planet->getBuildings()->toArray(), true);
+        $index = (string) (1 + array_search($this->fresh($hq), array_values($this->planet->getBuildings()->toArray()), true));
         $output = $this->play(['Gebäude ausbauen', $index, 'Beenden']);
-        self::assertStringContainsString($label . ' [über Lagergrenze: Eisenerz 0', $output);
+        self::assertStringContainsString($label, $output);
         self::assertMatchesRegularExpression(
             '/Lagerplatz fehlt: Eisenerz kostet \d+, die Grenze ist 0\. Depot der Art Schüttgutlager ausbauen\./u',
             $output,

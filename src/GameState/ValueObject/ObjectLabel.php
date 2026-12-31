@@ -56,6 +56,12 @@ final class ObjectLabel
         return sprintf('%s, %s %s', $planet->getType()->getLabel(), $planet->getSize()->getLabel(), self::short($planet->getId()));
     }
 
+    /** T-383: Planet in einer Auswahl der Konsole: Typ, System und die Kennzeichnung gleicher. */
+    public static function planetChoice(Planet $planet): string
+    {
+        return sprintf('%s, %s %s', $planet->getType()->getLabel(), $planet->getSolarSystem()?->getName() ?? 'Unbekanntes System', self::short($planet->getId()));
+    }
+
     /** T-361: Ein Planet ohne Besitzer, bei einer Ruine mit dem, was noch steht. */
     public static function free(Planet $planet): string
     {

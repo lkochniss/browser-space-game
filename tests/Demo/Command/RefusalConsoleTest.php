@@ -166,7 +166,8 @@ final class RefusalConsoleTest extends IntegrationTestCase
 
         $output = $this->play([$action, (string) $ship->getId(), 'Eisenerz', (string) $amount, 'Beenden']);
 
-        self::assertStringContainsString('Die Menge muss mindestens 1 sein.', $output);
+        // T-383: 0 führt ohne Meldung zurück ins Hauptmenü.
+        self::assertSame($amount !== 0, str_contains($output, 'Die Menge muss mindestens 1 sein.'));
         self::assertStringNotContainsString('[ERROR]', $output);
         self::assertStringNotContainsString('Eisenerz geladen auf', $output);
         self::assertStringNotContainsString('Eisenerz entladen', $output);

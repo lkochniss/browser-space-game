@@ -33,7 +33,7 @@ final class RepairConsoleTest extends IntegrationTestCase
         $home->ensureResource(ResourceType::COAL)->setAmount(1000);
         $this->em->flush();
         [$homeId, $smelterId] = [$home->getId(), $smelter->getId()];
-        $label = sprintf('%s Stufe 1, Zustand 40 %% — 120 Eisenerz, 60 Kohle (id=%s)', BuildingType::IRON_SMELTER->getLabel(), $smelterId);
+        $label = sprintf('%s Stufe 1, Zustand 40 %% — 120 Eisenerz, 60 Kohle', BuildingType::IRON_SMELTER->getLabel());
 
         $args = [];
         $tmp = sys_get_temp_dir() . '/repair-console-' . bin2hex(random_bytes(4));

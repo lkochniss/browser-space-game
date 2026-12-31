@@ -54,10 +54,10 @@ final class GermanConsoleTest extends IntegrationTestCase
         'Galaxie' => [[], ['Galaxie', '— eigen', '— Heimat', 'Trümmerfeld, Inhalt', 'Wurmloch, Gegenstück']],
         'Log anzeigen' => [[], ['Aktions-Log der Demo', 'Einträge:']],
         'Gebäude bauen' => [['Eisenmine'], ['Gebäudetyp', 'Eisenmine (', 'Bevölkerung', 'Bau gestartet: Eisenmine']],
-        'Gebäude ausbauen' => [['0'], ['Gebäude zum Ausbauen', 'Hauptquartier Stufe 1', 'Ausbau gestartet: Hauptquartier']],
-        'Bau abbrechen' => [['0'], ['Bau zum Abbrechen', 'Neubau', 'Auftrag abgebrochen']],
+        'Gebäude ausbauen' => [['1'], ['Gebäude zum Ausbauen', 'Hauptquartier → Stufe 2', 'Ausbau gestartet: Hauptquartier']],
+        'Bau abbrechen' => [['1'], ['Bau zum Abbrechen', 'Neubau', 'Auftrag abgebrochen']],
         'Gebäude abreißen' => [['{shipyard}'], ['Gebäude zum Abreißen', 'Abriss gestartet']],
-        'Gebäude reparieren' => [['0'], ['Gebäude zum Reparieren', 'Eisenmine Stufe 5, Zustand 90 %', 'Repariert: Eisenmine, Zustand wieder 100 %.']],
+        'Gebäude reparieren' => [['1'], ['Gebäude zum Reparieren', 'Eisenmine Stufe 5, Zustand 90 %', 'Repariert: Eisenmine, Zustand wieder 100 %.']],
         'Lagergrenzen' => [['Eisenbarren', '50'], ['Rohstoff', 'Grenze in % von', 'Eisenbarren wird bis 50 %']],
         'Schüttgut aufteilen' => [['60', '40', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0'], ['Eisenerz in %', 'noch 40 % frei', 'Summe: 100 %', 'Schüttgutlager neu verteilt.']],
         'Bestand abwerfen' => [['Eisenerz', '5', 'ja'], ['Rohstoff', 'unwiderruflich', '5 Eisenerz abgeworfen.']],
@@ -65,7 +65,7 @@ final class GermanConsoleTest extends IntegrationTestCase
         'Sonde bauen' => [['Systemsonde'], ['Sondentyp', 'Systemsonde (30 Eisenbarren, 10 min)', 'Bau gestartet: Systemsonde']],
         'Sonde losschicken' => [['{found}', '{probe}'], ['Ziel', 'Schritt', 'Sonde', 'Flugzeit', ' fliegt nach Sol-', 'Ankunft 2030-01-01 ']],
         'Flotte bilden' => [['{freeShip}'], ['Schiff für die neue Flotte', 'Flotte ', ' gebildet auf ']],
-        'Flug starten' => [['{fleet}', '{target}', 'ja'], ['Flotte', 'Ziel', 'Tanks ganz füllen', '(ja/nein)', 'Flug: ', 'ist unterwegs']],
+        'Flug starten' => [['{fleet}', '{target}', 'ja'], ['Flotte', 'Ziel', 'Tanks ganz füllen', '(ja/nein, [0] Zurück)', 'Flug: ', 'ist unterwegs']],
         'Flug abbrechen' => [[], ['Kein Flug mit Zwischenstopps']],
         'Flotte auflösen' => [['{fleet}'], ['Flotte aufgelöst.']],
         'Fracht laden' => [['{transport}', 'Eisenerz', '10'], ['Transporter', 'Menge', '10 Eisenerz geladen auf']],
@@ -84,7 +84,7 @@ final class GermanConsoleTest extends IntegrationTestCase
         'Captain zuweisen' => [['{captain}', '{transport}'], ['Captain zuweisen', 'Schiff', 'Kleiner Transporter', 'Captain zugewiesen.']],
         'Captain fördern' => [['{captain}'], ['Captain fördern (500 Eisenbarren', '[Frei]', 'Gefördert']],
         'Herkunft wählen' => [['Aufsteiger', 'ja'], ['Herkunft', 'DAUERHAFT wählen: Aufsteiger?', 'Herkunft gewählt: Aufsteiger']],
-        'Demo zurücksetzen' => [['nein'], ['Wirklich alles löschen und neu beginnen? (ja/nein)']],
+        'Demo zurücksetzen' => [['nein'], ['Wirklich alles löschen und neu beginnen? (ja/nein, [0] Zurück)']],
     ];
 
     private string $tmpDir;
@@ -242,7 +242,7 @@ final class GermanConsoleTest extends IntegrationTestCase
             $building->setFinishedAt($clock->now());
             $home->addBuilding($building, $clock->now());
             if ($type === BuildingType::SHIPYARD) {
-                $this->ids['{shipyard}'] = sprintf('%s Stufe 1 (id=%s)', $type->getLabel(), $building->getId());
+                $this->ids['{shipyard}'] = sprintf('%s Stufe 1', $type->getLabel());
             }
         }
         // Beschädigt, für "Gebäude reparieren".
