@@ -44,7 +44,7 @@ Ist das Lager mit dem Falschen voll, wirfst du eine Menge davon weg, in jeder La
 
 ## Zu teuer für das Lager
 
-Kostet etwas mehr, als die Grenze zulässt, muss man sie erhöhen oder ein Depot bauen. Solche Gebäude, Schiffe, Sonden und Forschungen sind im Menü mit „über Lagergrenze“ gekennzeichnet. Scheitert der Bau an fehlenden Rohstoffen, nennt die Meldung Rohstoff, Grenze und den nächsten Schritt: Grenze anheben, beim Schüttgut Anteile neu verteilen, oder das Depot der Lagerart ausbauen, wenn auch 100 % nicht reichen. Mit 0 % schaltet man die Produktion eines Stoffs ab, auch die von Wasser oder Nahrung.
+Kostet etwas mehr, als die Grenze zulässt, muss man sie erhöhen oder ein Depot bauen. Solche Gebäude, Schiffe, Sonden und Forschungen sind im Menü mit „über Lagergrenze“ gekennzeichnet, solange dein Bestand die Kosten nicht deckt. Scheitert der Bau an fehlenden Rohstoffen, nennt die Meldung Rohstoff, Grenze und den nächsten Schritt: Grenze anheben, beim Schüttgut Anteile neu verteilen, oder das Depot der Lagerart ausbauen, wenn auch 100 % nicht reichen. Mit 0 % schaltet man die Produktion eines Stoffs ab, auch die von Wasser oder Nahrung.
 
 ## Depot
 

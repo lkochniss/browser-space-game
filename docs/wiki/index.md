@@ -53,3 +53,7 @@ Das Spiel läuft als Demo im Browser und in der Konsole, beide mit demselben Spi
 | Zeit vorspulen | Demo zurücksetzen |
 
 Im Web steht bei jeder Bau- und Forschungsmöglichkeit, was sie kostet, wie lange sie dauert und, falls sie gerade nicht geht, warum. Restzeiten zählen sekündlich herunter. In der Konsole wählst du Einträge mit Nummer oder Namen und beantwortest Fragen mit ja oder nein.
+
+In der Konsole kommst du aus jeder Auswahl mit 0 („[0] Zurück“) wieder ins Hauptmenü, ohne dass etwas passiert. Eine leere Eingabe tut dasselbe. Hat die Frage eine Vorgabe (sie steht in eckigen Klammern), nimmt Enter die Vorgabe. Auch bei Mengen, Sekunden und ja/nein-Fragen führt 0 zurück. Prozentwerte (Lagergrenzen, Anteile) sind davon ausgenommen, dort ist 0 ein gültiger Wert.
+
+Planeten erscheinen mit Typ, System und einem kurzen Kennzeichen wie `#1A2B` und werden mit ihrer Nummer gewählt. Beim Ausbauen siehst du je Gebäude die nächste Stufe, Kosten, Bauzeit und, falls es gerade nicht geht, den Grund. Was schon gebaut wird, steht als „im Bau“ in der Liste.

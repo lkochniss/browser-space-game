@@ -354,6 +354,17 @@ und `RefusalText`. Enum-Werte und Forschungs-Slugs erscheinen nicht.
 - Listen mit internen Schlüsseln (Gebäude, Schiffe, Sonden, Rohstoffe, Lagerart, Forschung, Route, Herkunft, Zeitschritt) zeigen
   Nummern ab 1. Angenommen werden Nummer, Name (`Eisenmine`) oder ganze Zeile (`InteractiveDemoCommand::pick()`).
 - Ja/Nein-Fragen: `ja`/`j` oder `yes`/`y`, alles andere ist Nein.
+
+**Abbruch und Auswahl (T-383):** Jede Auswahl außer dem Hauptmenü läuft über `pick()` oder `pickMany()` (Mehrfachauswahl: Begleiter,
+Hilfslabore) und zeigt `[0] Zurück`. `0`, `Zurück` und ohne Vorgabe auch die leere Eingabe werfen `SelectionCancelledException`; die
+Menüschleife fängt sie, loggt `params.cancelled` und dispatcht nichts. Dasselbe gilt für `askAmount()` (Menge, Sekunden) und `confirm()`
+bei `0`; mit Vorgabe nimmt die leere Eingabe die Vorgabe. Prozentfragen (Lagergrenze, Anteile) haben keinen Rückweg, 0 ist dort ein Wert.
+
+- Auswahlen zeigen Nummern ab 1, keine UUID. Planeten heißen `Typ, System #ABCD` (`ObjectLabel::planetChoice()`), auch in Flugrouten.
+  Eine eingetippte Kennung wird weiter angenommen, aber nirgends verlangt.
+- `Gebäude ausbauen`: je Gebäude `Name → Stufe n (Kosten, Bevölkerung, Bauzeit)`, gesperrt mit 🔒 und Grund aus
+  `UpgradeBuildingCommandService::findBlocker()`, laufende Aufträge als `Name → Stufe n, im Bau`.
+- Die Marke `[über Lagergrenze: …]` steht nur, wenn die Kosten über der Grenze liegen **und** der Bestand sie nicht deckt (T-385).
 - Die Symfony-Blockmarken (`[OK]`, `[NOTE]`, `[ERROR]`, `[WARNING]`) bleiben.
 - `Log anzeigen` nennt je Eintrag Zeit, Uhr, OK oder Fehler und den Menünamen. Parameter und Meldungen stehen nur in der Datei.
   Das Feld `action` im Log ist der deutsche Menüname, `params` bleiben technisch.

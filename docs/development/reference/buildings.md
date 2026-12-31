@@ -333,7 +333,7 @@ Forschungen zählt die Summe über alle Planeten des Spielers, wie bei der Bezah
 
 | Ort in der Konsole | Verhalten |
 |--------------------|-----------|
-| Menüs `Gebäude bauen`, `Gebäude ausbauen`, `Schiff bauen`, `Sonde bauen`, `Forschung` | Eintrag erhält ` [über Lagergrenze: iron_bar 333]` (Rohstoff und Grenze), auch wenn der Bestand reicht. Bereits gebaute einmalige Gebäude nicht. |
+| Menüs `Gebäude bauen`, `Gebäude ausbauen`, `Schiff bauen`, `Sonde bauen`, `Forschung` | Eintrag erhält ` [über Lagergrenze: iron_bar 333]` (Rohstoff und Grenze), nur wenn der Bestand die Kosten nicht deckt (T-385, wie im Web). Bereits gebaute einmalige Gebäude nicht. |
 | Ablehnung wegen fehlender Rohstoffe | Die Fehlermeldung nennt für jeden Rohstoff über der Grenze, dessen Bestand nicht reicht: `Lagerplatz fehlt: <R> kostet <K>, die Grenze ist <G>.` plus `Grenze anheben (Lagergrenzen).`, bei Schüttgut `Anteile neu verteilen (Schüttgut aufteilen), bei vollem Lager auch Bestand abwerfen.`, oder `Depot der Art <Lagerart> ausbauen.` |
 
 Grenzen werden nicht selbst geändert. Ein gekennzeichneter Eintrag im Ausbau-Menü lässt sich über die Nummer
