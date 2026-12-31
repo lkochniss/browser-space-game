@@ -94,7 +94,8 @@ class Population
 
     /**
      * Kills population. T-345: die Stellen bleiben, Zuwachs besetzt sie zuerst, erst danach ist wieder jemand frei.
-     * Ein ausgestorbener Planet vergisst sie: neue Siedler sind alle frei und können bauen, was fehlt.
+     * Ein ausgestorbener Planet vergisst sie: neue Siedler der Heimat sind alle frei und können bauen, was fehlt. Eine Kolonie
+     * bekommt die ihrer Gebäude bei der Neubesiedlung zurück (`restorePositions()`).
      */
     public function kill(int $amount): void
     {
@@ -104,6 +105,15 @@ class Population
         if ($this->total === 0) {
             $this->assigned = 0;
         }
+    }
+
+    /**
+     * T-361: Neubesiedlung einer Ruine, vor den ersten Siedlern: ihre Gebäude brauchen wieder ihre Arbeiter, wie nach einem Hunger.
+     */
+    public function restorePositions(int $positions): void
+    {
+        $this->requireNonNegative($positions, 'restorePositions');
+        $this->assigned = $positions;
     }
 
     /**

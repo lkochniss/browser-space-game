@@ -8,6 +8,7 @@ use App\Common\Service\Randomizer;
 use App\Discovery\Service\TelescopeDiscoveryService;
 use App\Fleet\Service\FleetArrivalService;
 use App\Governor\Service\GovernorStewardService;
+use App\Planet\Service\ColonyRuinService;
 use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
@@ -47,6 +48,7 @@ readonly class WorldTickService
         private TradeRouteProcessor $tradeRoutes,
         private GovernorStewardService $governors,
         private StrandedFleetService $strandedFleets,
+        private ColonyRuinService $ruins,
     ) {
     }
 
@@ -142,11 +144,15 @@ readonly class WorldTickService
         try {
             // T-290: Auch Abriss, Erstattung und Lagerverlust sind gebucht, bevor eine Route lädt oder entlädt.
             $this->dueOrders->complete($at, $players, $reportFor, $counts);
+            // T-361: Unabhängig von Spielern, Ruinen gehören niemandem.
+            $this->ruins->decayAll($at);
             $counts['salvages'] += $this->salvageProcessor->runTick($at);
             // T-290: Vor Produktion und Verbrauch: was ankommt, zählt schon in diesem Tick.
             $this->tradeRoutes->runTick($at);
             foreach ($players as $player) {
                 $this->tickEngine->process($player, $at);
+                // T-361: Gleich nach dem Hunger, damit nichts danach noch mit der toten Kolonie rechnet.
+                $this->ruins->abandonExtinct($player, $at);
                 $discovered = $this->telescopeDiscovery->runTickForPlayer($player, $at);
                 $counts['systems'] += $reportFor === null || $player->getId()->equals($reportFor) ? $discovered : 0;
                 // T-346: Der Tick kann gebracht haben, worauf eine Flotte am Zwischenstopp wartet, T-303: oder ein vorgemerkter Eintrag.

@@ -17,6 +17,7 @@ use App\Fleet\ValueObject\ColonyFlight;
 use App\Planet\Command\ClaimStartPlanetCommand;
 use App\Planet\Model\Planet;
 use App\Planet\Service\ColonizePlanetCommandService;
+use App\Planet\Service\ColonyRuinService;
 use App\Planet\Service\HomeSystemPlanetService;
 use App\Planet\ValueObject\PlanetId;
 use App\Planet\ValueObject\PlanetType;
@@ -98,17 +99,23 @@ readonly class DemoSession
     /** T-363: Fehlt diese Spalte von `player_system_discoveries`, unterschied der Spielstand noch nicht zwischen entdeckt und erkundet. */
     private const EXPLORED_MARKER = 'explored_at';
 
+    /** T-361: Fehlt diese Spalte von `planets`, blieben ausgestorbene Kolonien bisher im Besitz ihres Spielers. */
+    private const RUIN_MARKER = 'ruined_at';
+
     /** T-257: Spalten von `buildings`, die Spielständen von vorher fehlen dürfen. */
     private const ADDED_BUILDING_COLUMNS = [
         'storage_kinds' => 'CLOB',
         'demolish_at' => 'DATETIME',
         'paid_levels' => 'INTEGER',
+        'condition_percent' => 'INTEGER',
     ];
 
     /** T-257, T-260: Spalten von `planets`, die Spielständen von vorher fehlen dürfen. */
     private const ADDED_PLANET_COLUMNS = [
         'storage_limits' => 'CLOB',
         'resettlement_wait_ticks' => 'INTEGER',
+        self::RUIN_MARKER => 'DATETIME',
+        'ruin_days' => 'INTEGER',
     ];
 
     /** T-312, T-240, T-290, T-341, T-353, T-349: Spalten von `trade_routes`, die Spielständen von vorher fehlen dürfen, samt Vorgabe. */
@@ -145,6 +152,7 @@ readonly class DemoSession
         private ConstructionCompletionService $construction,
         private RequestStack $requests,
         private PopulationConsumptionConfig $consumption,
+        private ColonyRuinService $ruins,
         private StockLedger $stock = new StockLedger(),
     ) {
     }
@@ -187,6 +195,7 @@ readonly class DemoSession
         $this->addMissingShipColumns();
         $this->enlargeSmallTransporters();
         $this->addMissingBuildingColumns();
+        $needsRuins = $this->mayChangeSchema() && $this->missingColumns('planets', [self::RUIN_MARKER => '']) !== [];
         $this->addMissingPlanetColumns();
         $this->addMissingTradeRouteColumns();
         $upgrade = function (): void {
@@ -221,6 +230,9 @@ readonly class DemoSession
         }
         $this->addMissingResearchQueue();
         $this->addMissingGovernorPosts();
+        if ($needsRuins) {
+            $this->abandonExtinctColonies();
+        }
 
         $player = $this->playerRepository->findAll()[0] ?? null;
         if ($player !== null) {
@@ -693,6 +705,17 @@ readonly class DemoSession
         }
     }
 
+    /**
+     * T-361: Einmal je Spielstand, nach allen anderen Nachrüstungen. Der Verfall zählt ab jetzt, auch wenn noch ältere Ticks offen sind. Bricht
+     * es ab, holt der nächste Welt-Tick es nach.
+     */
+    private function abandonExtinctColonies(): void
+    {
+        foreach ($this->playerRepository->findAll() as $player) {
+            $this->ruins->abandonExtinct($player, $this->clock->now());
+        }
+    }
+
     /** T-283: In Spielständen von vorher besteht das Heimatsystem nur aus dem Startplaneten. */
     private function addMissingHomeSystemPlanets(): void
     {
@@ -733,7 +756,7 @@ readonly class DemoSession
 
     /**
      * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
-     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209) und Forschungs-Warteschlange (T-303) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312, T-240, T-290, T-341, T-349 (Handelsrouten), T-349 (Gouverneure), T-333 (Flotten, Planeten), T-358 (Flotten), T-363 (Entdeckungen, Sonden) und T-338 (Planeten).
+     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209) und Forschungs-Warteschlange (T-303) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312, T-240, T-290, T-341, T-349 (Handelsrouten), T-349 (Gouverneure), T-333 (Flotten, Planeten), T-358 (Flotten), T-363 (Entdeckungen, Sonden), T-338 (Planeten) und T-361 (Planeten, Gebäude).
      *
      * @throws OutdatedSaveException
      */

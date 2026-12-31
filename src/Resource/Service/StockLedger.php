@@ -441,6 +441,14 @@ class StockLedger implements ResetInterface
         $this->debit($planet, $type, $amount);
     }
 
+    /** T-361: Verfall einer Ruine: jeder Bestand verliert diesen Anteil, abgerundet auf ganze Einheiten. Kein Hinweis, der Planet ist frei. */
+    public function decayStocks(Planet $planet, int $percent): void
+    {
+        foreach ($planet->getResources() as $resource) {
+            $resource->setAmount(intdiv($resource->getAmount() * (100 - $percent), 100));
+        }
+    }
+
     /** T-350: Abgeworfen ist verloren, nichts landet auf einem Planeten oder im All. */
     public function jettison(Ship $ship, ResourceType $type, int $amount): void
     {
@@ -491,6 +499,24 @@ class StockLedger implements ResetInterface
         $planet->getPopulation()->release($released);
 
         return $released;
+    }
+
+    /** T-361: Stellen der Gebäude einer Ruine, die gerade neu besiedelt wird. Vor den ersten Siedlern aufrufen. */
+    public function restorePositions(Planet $planet, int $positions): void
+    {
+        $planet->getPopulation()->restorePositions($positions);
+    }
+
+    /**
+     * T-361: Der Heimatplanet des Schiffs ist ausgestorben, die Besatzung lebt noch. Sie gehört jetzt zu `$home` und belegt dort Stellen,
+     * höchstens so viele, wie frei sind.
+     */
+    public function rehomeCrew(Ship $ship, ?Planet $home): void
+    {
+        $ship->moveHome($home);
+        if ($home !== null) {
+            $this->bindPopulation($home, min($ship->getPopulationAssigned(), $home->getPopulation()->getFree()));
+        }
     }
 
     // --- Bevölkerung umladen ---

@@ -28,6 +28,7 @@ use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\Planet\KeepsEmptyColonies;
 use App\Tick\Service\TimeAdvanceService;
 use App\Trade\Repository\TradeRouteRepository;
 use DateTimeImmutable;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 abstract class GovernorTaskMatrixTestCase extends IntegrationTestCase
 {
+    use KeepsEmptyColonies;
     use GovernedColonies;
 
     private const DAY = 86_400;
@@ -61,6 +63,7 @@ abstract class GovernorTaskMatrixTestCase extends IntegrationTestCase
     public function test_no_task_stops_delivering_while_there_is_something_to_load(int $steps, bool $hasSpaceport): void
     {
         $type = $this->shipType();
+        self::keepEmptyColonies();
         self::getContainer()->get(AdjustableClock::class)->reset(new DateTimeImmutable('2030-01-01 12:00:00'));
         $this->playerId = self::getContainer()->get(DemoSession::class)->reset()->getId();
         foreach (['basic_mining', 'advanced_mining', 'metallurgy', 'ftl_hyperdrive'] as $slug) {

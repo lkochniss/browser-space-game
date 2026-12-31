@@ -81,7 +81,8 @@ readonly class RefinementProductionProcessor implements TickProcessorInterface
 
             $throughput ??= ($this->research?->multiplierOf($planet->getPlayer()) ?? 1.0) * $planet->getIndustryMultiplier($now);
             // T-065, T-344: Power-Throttle wirkt vor der Input-Begrenzung, abgerundet wird erst je Tick.
-            $perTick = $desiredOutput * $powerThrottle * $throughput * $workforceRatio;
+            // T-361: Ebenso der Zustand des Gebäudes.
+            $perTick = $desiredOutput * $powerThrottle * $throughput * $workforceRatio * $building->getCondition() / 100;
             $desiredOutput = TickLength::unitsInTick($perTick, $now);
 
             $maxByInputs = $this->maxOutputByAvailableInputs($planet, $recipe, $refinedSnapshot);

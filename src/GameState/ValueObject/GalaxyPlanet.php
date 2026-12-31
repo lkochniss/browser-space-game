@@ -12,11 +12,13 @@ final readonly class GalaxyPlanet
     /**
      * @param string                 $label Typ, Größe und Kürzel
      * @param 'own'|'free'|'foreign' $owner
+     * @param string                 $ownerLabel T-361: eigen, fremd oder frei, bei einer Ruine mit ihren Gebäuden
      */
     public function __construct(
         public string $id,
         public string $label,
         public string $owner,
+        public string $ownerLabel,
     ) {
     }
 

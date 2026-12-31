@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Fleet\Service;
 
+use App\Tests\Planet\KeepsEmptyColonies;
 use App\Trade\Model\TradeRoute;
 use App\Trade\Command\CreateSingleTripCommand;
 use App\Common\Doctrine\Type\TradeRouteIdType;
@@ -67,6 +68,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 final class FlightRouteTest extends IntegrationTestCase
 {
+    use KeepsEmptyColonies;
     private const LEG = 13_600;
 
     private CommandBusInterface $bus;
@@ -79,6 +81,7 @@ final class FlightRouteTest extends IntegrationTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        self::keepEmptyColonies();
         $this->bus = self::getContainer()->get(CommandBusInterface::class);
         $this->clock = self::getContainer()->get(AdjustableClock::class);
         $this->clock->reset(new DateTimeImmutable('2030-01-01 12:00:00'));

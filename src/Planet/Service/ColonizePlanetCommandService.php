@@ -360,14 +360,16 @@ readonly class ColonizePlanetCommandService
     /**
      * Vorräte: bemessen am Bevölkerungslimit des Ziels: die Kolonie wächst vom ersten Tick an.
      * Derselbe Bedarf je Tick wie in `PopulationConsumptionProcessor`.
+     * T-361: Für eine Ruine wie für einen leeren Planeten: ihr Wohnraum höbe den Vorrat sonst über das, was ein Abflugplanet lagern kann.
      *
      * @return array<string, int> ResourceType-Wert => Menge
      */
     private function provisionsFor(Planet $target): array
     {
         $provisions = [];
+        $people = $target->isRuin() ? Planet::BASE_POPULATION_CAP : $target->getPopulation()->getCap();
         foreach ($this->consumption->getSupplies($target->getType()) as $type) {
-            $demand = $this->consumption->getDemandPerTick($type, $target->getType(), $target->getPopulation()->getCap());
+            $demand = $this->consumption->getDemandPerTick($type, $target->getType(), $people);
             $provisions[$type->value] = $demand * self::PROVISION_TICKS;
         }
         // T-338: Ohne Atemluft auch das Material für den Atmosphärenprozessor, Eisen gibt es dort oft nicht.

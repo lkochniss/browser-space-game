@@ -180,7 +180,7 @@ readonly class FleetOverviewService
             ];
             $owner = match (true) {
                 $planet->isOwnedBy($player) => 'eigen',
-                $planet->getPlayer() === null => 'frei',
+                $planet->getPlayer() === null => ObjectLabel::free($planet),
                 default => 'fremd',
             };
             $groups[$key]['planets'][(string) $planet->getId()] = sprintf('%s (%s)', ObjectLabel::planetInSystem($planet), $owner);

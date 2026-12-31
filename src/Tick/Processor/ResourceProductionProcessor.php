@@ -55,6 +55,7 @@ readonly class ResourceProductionProcessor implements TickProcessorInterface
             $resourceType = $deposit->getResourceType();
 
             $desired = 0.0;
+            $worn = 0.0;
             $buildings = $this->resourceProductionHelper->getBuildingsForResourceOnPlanet($planet, $resourceType);
             $typeMulti = $planet->getEffectiveMiningMultiplier($resourceType, $now); // T-063
             // T-151: Stockpile-Soft-Cap drosselt Mining bei großen Lagerbeständen
@@ -63,8 +64,12 @@ readonly class ResourceProductionProcessor implements TickProcessorInterface
             foreach ($buildings as $building) {
                 $baseValue = $this->resourceProductionConfig->getBaseProduction($resourceType);
                 $multiplier = $this->resourceBuildingMap->getMultiplier($resourceType, $building->getType());
-                $desired += $baseValue * $building->getEffectiveLevel($now) * $multiplier * $typeMulti * $stockpileMulti;
+                $output = $baseValue * $building->getEffectiveLevel($now) * $multiplier * $typeMulti * $stockpileMulti;
+                $desired += $output;
+                $worn += $output * (100 - $building->getCondition()) / 100;
             }
+            // T-361: Anteil der Förderung, den beschädigte Minen noch schaffen.
+            $condition = $desired > 0 ? 1.0 - $worn / $desired : 1.0;
 
             // T-301: Abgefragt nur, wenn hier überhaupt eine Mine steht.
             $desired *= $research ??= $this->miningResearch->multiplierOf($planet->getPlayer());
@@ -77,7 +82,7 @@ readonly class ResourceProductionProcessor implements TickProcessorInterface
             $fullyStaffed = (int) round($desired, 6);
             // T-065, T-271, T-344: Strom und Arbeiter drosseln erst hier, Reste verteilen sich auf die Ticks,
             // sonst stünden schwache Minen bei jedem Mangel still.
-            $throttled = $fullyStaffed * $powerThrottle * $workforceRatio;
+            $throttled = $fullyStaffed * $powerThrottle * $workforceRatio * $condition;
             $extracted = min(TickLength::unitsInTick($throttled, $now), $deposit->getAmount());
 
             if ($extracted <= 0) {

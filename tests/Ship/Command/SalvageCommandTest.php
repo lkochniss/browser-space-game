@@ -44,6 +44,7 @@ use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\Planet\KeepsEmptyColonies;
 use App\Tick\Service\WorldTickService;
 use App\Tick\Service\WorldTickStore;
 use DateTimeImmutable;
@@ -51,11 +52,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 final class SalvageCommandTest extends IntegrationTestCase
 {
+    use KeepsEmptyColonies;
     private CommandBusInterface $bus;
 
     protected function setUp(): void
     {
         parent::setUp();
+        self::keepEmptyColonies();
         $this->bus = self::getContainer()->get(CommandBusInterface::class);
     }
 

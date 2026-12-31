@@ -18,6 +18,7 @@ use App\Fleet\Service\FlightPlanner;
 use App\Planet\Service\HomeSystemPlanetService;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
+use App\Planet\Service\ColonyRuinService;
 use App\Player\Repository\PlayerRepository;
 use App\POI\Model\SpaceStation;
 use App\POI\Repository\PoiRepository;
@@ -182,6 +183,7 @@ final class DemoSessionTest extends IntegrationTestCase
             self::getContainer()->get(ConstructionCompletionService::class),
             new RequestStack(),
             new PopulationConsumptionConfig(),
+            self::getContainer()->get(ColonyRuinService::class),
         );
 
         try {
@@ -554,6 +556,7 @@ final class DemoSessionTest extends IntegrationTestCase
             self::getContainer()->get(ConstructionCompletionService::class),
             new RequestStack(),
             new PopulationConsumptionConfig(),
+            self::getContainer()->get(ColonyRuinService::class),
         );
 
         $this->expectException(LogicException::class);

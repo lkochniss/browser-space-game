@@ -184,6 +184,12 @@ class Ship
         return $this->homePlanet;
     }
 
+    /** T-361: Der Heimatplanet ist ausgestorben, die Besatzung gehört jetzt zu diesem. Die Bindung bucht der StockLedger. */
+    public function moveHome(?Planet $planet): void
+    {
+        $this->homePlanet = $planet;
+    }
+
     /** Der Spieler der Flotte, sonst der des Heimatplaneten. */
     public function getOwner(): ?Player
     {

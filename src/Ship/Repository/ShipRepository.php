@@ -30,6 +30,16 @@ class ShipRepository extends ServiceEntityRepository
         return $this->findBy(['planet' => $planet], ['finishedAt' => 'ASC', 'id' => 'ASC']);
     }
 
+    /** @return list<Ship> T-361: mit Passagieren an Bord, egal wo und wem */
+    public function findWithPassengers(): array
+    {
+        return $this->createQueryBuilder('s')
+            ->where('s.cargo.popCount > 0')
+            ->orderBy('s.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
     /**
      * T-315: Alle Schiffe eines Spielers, wo immer sie sind. Besitz wie `Ship::getOwner()`. Schiffe ohne Heimatplanet
      * (alte Spielstände) zählen zum Planeten, an dem sie liegen.

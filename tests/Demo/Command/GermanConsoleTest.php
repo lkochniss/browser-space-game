@@ -57,6 +57,7 @@ final class GermanConsoleTest extends IntegrationTestCase
         'Gebäude ausbauen' => [['0'], ['Gebäude zum Ausbauen', 'Hauptquartier Stufe 1', 'Ausbau gestartet: Hauptquartier']],
         'Bau abbrechen' => [['0'], ['Bau zum Abbrechen', 'Neubau', 'Auftrag abgebrochen']],
         'Gebäude abreißen' => [['{shipyard}'], ['Gebäude zum Abreißen', 'Abriss gestartet']],
+        'Gebäude reparieren' => [['0'], ['Gebäude zum Reparieren', 'Eisenmine Stufe 5, Zustand 90 %', 'Repariert: Eisenmine, Zustand wieder 100 %.']],
         'Lagergrenzen' => [['Eisenbarren', '50'], ['Rohstoff', 'Grenze in % von', 'Eisenbarren wird bis 50 %']],
         'Schüttgut aufteilen' => [['60', '40', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0'], ['Eisenerz in %', 'noch 40 % frei', 'Summe: 100 %', 'Schüttgutlager neu verteilt.']],
         'Bestand abwerfen' => [['Eisenerz', '5', 'ja'], ['Rohstoff', 'unwiderruflich', '5 Eisenerz abgeworfen.']],
@@ -241,6 +242,12 @@ final class GermanConsoleTest extends IntegrationTestCase
             $home->addBuilding($building, $clock->now());
             if ($type === BuildingType::SHIPYARD) {
                 $this->ids['{shipyard}'] = sprintf('%s Stufe 1 (id=%s)', $type->getLabel(), $building->getId());
+            }
+        }
+        // Beschädigt, für "Gebäude reparieren".
+        foreach ($home->getBuildings() as $building) {
+            if ($building->getType() === BuildingType::IRON_MINE) {
+                $building->decay(10);
             }
         }
         // Läuft noch, für "Bau abbrechen".

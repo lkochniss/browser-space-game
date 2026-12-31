@@ -24,6 +24,7 @@ use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\Planet\KeepsEmptyColonies;
 use App\Tick\Service\TimeAdvanceService;
 use App\Trade\Command\CreateFixedRouteCommand;
 use App\Trade\Model\TradeRoute;
@@ -36,6 +37,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /** T-358: Die Route nimmt den Vorrat für den Rückflug mit, und kein Schiff bleibt für immer stehen. */
 final class RoundTripSuppliesTest extends IntegrationTestCase
 {
+    use KeepsEmptyColonies;
     private const TICK = 900;
     private const DAY = 96;
 
@@ -45,6 +47,7 @@ final class RoundTripSuppliesTest extends IntegrationTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        self::keepEmptyColonies();
         self::getContainer()->get(AdjustableClock::class)->reset(new DateTimeImmutable('2030-01-01 12:00:00'));
         $this->bus = self::getContainer()->get(CommandBusInterface::class);
         $this->playerId = self::getContainer()->get(DemoSession::class)->reset()->getId();

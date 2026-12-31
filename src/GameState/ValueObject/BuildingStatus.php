@@ -23,6 +23,8 @@ readonly class BuildingStatus
         public ?DateTimeImmutable $demolishAt = null,
         /** T-201: Sekunden bis zum Ende von Bau, Ausbau oder Abriss, `null` wenn nichts mehr läuft. */
         public ?int $remainingSeconds = null,
+        /** T-361: Zustand in Prozent, unter 100 ist das Gebäude beschädigt. */
+        public int $condition = 100,
     ) {
     }
 

@@ -196,6 +196,17 @@
                                     {{ building.level > 1 ? 'Ausbau' : 'Neubau' }} fertig am {{ building.finishedAt|date }}
                                 {% endif %}
                             </p>
+                            {% if building.condition < 100 %}
+                                <p class="text-sm text-warning" data-condition="{{ building.condition }}">Zustand: {{ building.condition }} %</p>
+                            {% endif %}
+                            {% if options.repairs[building.id] is defined %}
+                                {% include 'home/_repair_option.html.twig' with {
+                                    option: options.repairs[building.id],
+                                    action: path('building_repair', {planetId: planet.id, buildingId: building.id}),
+                                    name: building.type.label,
+                                    csrfToken: csrfToken,
+                                } only %}
+                            {% endif %}
                             {% if building.remainingLabel is not null %}
                                 <p class="text-sm text-muted">Restzeit: {% include '_remaining.html.twig' with {seconds: building.remainingSeconds, label: building.remainingLabel} only %}</p>
                             {% endif %}

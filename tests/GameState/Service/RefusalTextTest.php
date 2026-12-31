@@ -77,8 +77,6 @@ final class RefusalTextTest extends IntegrationTestCase
      */
     private const UNREACHABLE = [
         Battle\InvalidBattleTargetException::class => ['src/Battle/Service/StartBattleCommandService.php'],
-        Building\BuildingNotDamagedException::class => ['src/Building/Service/RepairBuildingCommandService.php'],
-        Building\RepairCooldownActiveException::class => ['src/Building/Service/RepairBuildingCommandService.php'],
         Crew\InsufficientSkillPointsException::class => ['src/Crew/Command/AllocateSkillPointCommandHandler.php'],
         Crew\TierLockViolationException::class => ['src/Crew/Command/AllocateSkillPointCommandHandler.php'],
         HostileFactionRepLockedException::class => ['src/Faction/Service/ReputationService.php'],
@@ -246,7 +244,9 @@ final class RefusalTextTest extends IntegrationTestCase
             [new Building\BuildQueueFullException(4, 3), 'Die Bau-Warteschlange ist voll: 4 von 3 Plätzen belegt. Warte, bis ein laufender Bau fertig ist.'],
             [Building\InvalidStorageKindException::missing(BuildingType::DEPOT), 'Depot: Wähle eine Lagerart, die vergrößert wird.'],
             [Building\InvalidStorageKindException::notSupported(BuildingType::HUB), 'Hub hat keine wählbare Lagerart.'],
-            [new Building\BuildingUnderConstructionException(BuildingType::HUB, $building), 'Hub ist noch im Bau. Ausbau und Abriss gehen erst, wenn der laufende Bau fertig ist.'],
+            [new Building\BuildingNotDamagedException($building), 'Das Gebäude ist nicht beschädigt, es gibt nichts zu reparieren.'],
+            [new Building\RepairCooldownActiveException($building, 3660), 'Das Gebäude wurde gerade erst repariert. Die nächste Reparatur geht in 1 h 1 min.'],
+            [new Building\BuildingUnderConstructionException(BuildingType::HUB, $building), 'Hub ist noch im Bau. Ausbau, Abriss und Reparatur gehen erst, wenn der laufende Bau fertig ist.'],
             [new Building\BuildingBeingDemolishedException(BuildingType::HUB, $building), 'Hub wird gerade abgerissen.'],
             [new Building\BuildingNotDemolishableException(BuildingType::HQ), 'Hauptquartier lässt sich nicht abreißen.'],
             [new Building\BuildingNotDemolishableException(BuildingType::HUB), 'Hub lässt sich nicht abreißen: Ein Planet braucht mindestens ein wirkendes Gebäude dieser Art.'],

@@ -23,6 +23,7 @@ use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tests\Planet\BulkShares;
+use App\Tests\Planet\KeepsEmptyColonies;
 use App\Tick\Command\WorldAdvanceCommand;
 use App\Tick\Service\WorldTickService;
 use App\Tick\Service\WorldTickStore;
@@ -41,6 +42,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  */
 final class WorldAdvanceCommandTest extends IntegrationTestCase
 {
+    use KeepsEmptyColonies;
     private const START = '2030-01-01 12:00:00';
 
     private AdjustableClock $clock;
@@ -50,6 +52,7 @@ final class WorldAdvanceCommandTest extends IntegrationTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        self::keepEmptyColonies();
         $this->clock = self::getContainer()->get(AdjustableClock::class);
         $this->clock->reset(new DateTimeImmutable(self::START));
         $player = self::getContainer()->get(DemoSession::class)->reset();

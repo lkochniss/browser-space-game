@@ -7,9 +7,11 @@ namespace App\Trade\Command;
 use App\Common\Interface\CommandHandlerInterface;
 use App\Fleet\Service\MoveFleetCommandService;
 use App\Ship\Exception\InsufficientShipSuppliesException;
+use App\Trade\Exception\InvalidTradeRouteException;
 use App\Trade\Exception\TradeRouteNotFoundException;
 use App\Trade\Model\TradeRoute;
 use App\Trade\Repository\TradeRouteRepository;
+use App\Trade\ValueObject\TradeRouteRefusal;
 use App\Trade\ValueObject\TradeRouteStatus;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -31,6 +33,12 @@ class ResumeRouteCommandHandler implements CommandHandlerInterface
         $route = $this->repo->find($command->routeId)
             ?? throw new TradeRouteNotFoundException($command->routeId);
         if ($route->getStatus() === TradeRouteStatus::PAUSED) {
+            // T-361: Sonst flöge die Flotte zu einem Planeten, an dem sie nichts laden und nichts entladen darf.
+            foreach ([$route->getSourcePlanet(), $route->getTargetPlanet()] as $planet) {
+                if (!$planet->isOwnedBy($route->getOwner())) {
+                    throw new InvalidTradeRouteException(TradeRouteRefusal::PLANET_NOT_OWNED);
+                }
+            }
             $resend = $this->needsResend($route);
             $route->resume();
             $route->setResendFleet($resend);

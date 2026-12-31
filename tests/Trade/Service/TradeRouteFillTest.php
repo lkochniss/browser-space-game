@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Trade\Service;
 
+use App\Tests\Planet\KeepsEmptyColonies;
 use App\Trade\ValueObject\TradeRouteStatus;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\SolarSystem\Model\SolarSystem;
@@ -53,6 +54,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 final class TradeRouteFillTest extends IntegrationTestCase
 {
+    use KeepsEmptyColonies;
     use BindsRoutes;
 
     private const TICK = 900;
@@ -66,6 +68,7 @@ final class TradeRouteFillTest extends IntegrationTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        self::keepEmptyColonies();
         $this->clock = self::getContainer()->get(AdjustableClock::class);
         $this->clock->reset(new DateTimeImmutable('2030-01-01 12:00:00'));
         $this->bus = self::getContainer()->get(CommandBusInterface::class);

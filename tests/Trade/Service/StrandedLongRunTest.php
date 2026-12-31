@@ -15,6 +15,7 @@ use App\SolarSystem\Model\SolarSystem;
 use App\Tests\Governor\GovernedColonies;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tests\Planet\BulkShares;
+use App\Tests\Planet\KeepsEmptyColonies;
 use App\Tests\Trade\RoundTripWorld;
 use App\Trade\Model\TradeRoute;
 use App\Trade\Repository\TradeRouteRepository;
@@ -23,6 +24,7 @@ use App\Trade\ValueObject\TradeRouteStatus;
 /** T-358: Langlauf mit hungernden Zielen ohne Sauerstoff in 1 bis 4 Schritten. Am Ende sitzt kein Schiff fest. */
 final class StrandedLongRunTest extends IntegrationTestCase
 {
+    use KeepsEmptyColonies;
     use GovernedColonies;
     use RoundTripWorld;
 
@@ -35,6 +37,7 @@ final class StrandedLongRunTest extends IntegrationTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        self::keepEmptyColonies();
         $this->buildWorld();
     }
 

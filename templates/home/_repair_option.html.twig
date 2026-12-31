@@ -1,0 +1,18 @@
+{# T-361: Kosten, Sperrgrund und Knopf für eine Reparatur. #}
+<div class="space-y-1 text-sm" data-repair>
+    <p class="text-muted" data-cost>
+        Reparatur:
+        {% for item in option.resources %}{{ item.amount }} {{ item.resource.label }}{{ loop.last ? '.' : ', ' }}{% else %}kostenlos.{% endfor %}
+        Sofort fertig.
+    </p>
+    {% if option.blocker is not null %}
+        <p class="text-warning" data-blocker>Gesperrt: {{ option.blocker }}</p>
+    {% endif %}
+    {% for hint in option.storageHints %}
+        <p class="text-warning" data-storage-hint>{{ hint }}</p>
+    {% endfor %}
+    <form method="post" action="{{ action }}">
+        <input type="hidden" name="_token" value="{{ csrfToken }}">
+        <button type="submit" class="btn" {{ option.blocker is not null ? 'disabled' }}>{{ name }} reparieren</button>
+    </form>
+</div>

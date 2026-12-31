@@ -15,6 +15,7 @@ use App\Fleet\Exception as Fleet;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FleetId;
 use App\Fleet\ValueObject\FleetRefusal;
+use App\GameState\ValueObject\DurationLabel;
 use App\GameState\ValueObject\ObjectLabel;
 use App\Governor\Exception\GovernorPostRefusedException;
 use App\Governor\Exception\GovernorTaskRefusedException;
@@ -304,8 +305,13 @@ readonly class RefusalText
                 ? sprintf('%s: Wähle eine Lagerart, die vergrößert wird.', $e->type->getLabel())
                 : sprintf('%s hat keine wählbare Lagerart.', $e->type->getLabel()),
             $e instanceof Building\BuildingUnderConstructionException => sprintf(
-                '%s ist noch im Bau. Ausbau und Abriss gehen erst, wenn der laufende Bau fertig ist.',
+                '%s ist noch im Bau. Ausbau, Abriss und Reparatur gehen erst, wenn der laufende Bau fertig ist.',
                 $e->type->getLabel(),
+            ),
+            $e instanceof Building\BuildingNotDamagedException => 'Das Gebäude ist nicht beschädigt, es gibt nichts zu reparieren.',
+            $e instanceof Building\RepairCooldownActiveException => sprintf(
+                'Das Gebäude wurde gerade erst repariert. Die nächste Reparatur geht in %s.',
+                DurationLabel::fromSeconds($e->remainingSeconds),
             ),
             $e instanceof Building\BuildingBeingDemolishedException => sprintf('%s wird gerade abgerissen.', $e->type->getLabel()),
             $e instanceof Building\BuildingNotDemolishableException => match ($e->type) {

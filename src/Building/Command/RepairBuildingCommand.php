@@ -10,8 +10,7 @@ use App\Common\Interface\CommandInterface;
 use App\Planet\ValueObject\PlanetId;
 
 /**
- * T-068: Stellt ein beschädigtes Defense-Building voll wieder her.
- * 30% Initial-Build-Cost auf current-Level + 24h Cooldown.
+ * T-068, T-361: Stellt ein beschädigtes Gebäude voll wieder her. Kosten siehe `RepairBuildingCommandService::getCost()`.
  *
  * @implements CommandInterface<Building>
  */

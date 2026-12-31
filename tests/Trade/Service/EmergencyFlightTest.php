@@ -19,6 +19,7 @@ use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipType;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\Planet\KeepsEmptyColonies;
 use App\Tests\Tick\WorldSnapshots;
 use App\Tests\Trade\BindsRoutes;
 use App\Tests\Trade\RoundTripWorld;
@@ -36,6 +37,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /** T-358: Rückflugvorrat an der Quelle und der Notheimflug. */
 final class EmergencyFlightTest extends IntegrationTestCase
 {
+    use KeepsEmptyColonies;
     use BindsRoutes;
     use RoundTripWorld;
     use WorldSnapshots;
@@ -43,6 +45,7 @@ final class EmergencyFlightTest extends IntegrationTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        self::keepEmptyColonies();
         $this->buildWorld();
     }
 

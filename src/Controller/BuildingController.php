@@ -7,9 +7,11 @@ namespace App\Controller;
 use App\Building\Command\BuildBuildingCommand;
 use App\Building\Command\CancelBuildCommand;
 use App\Building\Command\DemolishBuildingCommand;
+use App\Building\Command\RepairBuildingCommand;
 use App\Building\Command\UpgradeBuildingCommand;
 use App\Building\Exception\InsufficientResourcesException;
 use App\Building\Service\BuildingCostConfig;
+use App\Building\Service\RepairBuildingCommandService;
 use App\Building\ValueObject\BuildingCost;
 use App\Building\ValueObject\BuildingId;
 use App\Building\ValueObject\BuildingType;
@@ -56,6 +58,7 @@ final class BuildingController extends AbstractController
         private readonly RefusalText $refusals,
         private readonly StockLedger $stock,
         private readonly BuildingCostConfig $costConfig,
+        private readonly RepairBuildingCommandService $repairService,
         private readonly BuildOptionService $buildOptions,
         private readonly ClockInterface $clock,
         private readonly DiscardStockCommandService $discardStock,
@@ -119,6 +122,27 @@ final class BuildingController extends AbstractController
             $planet,
             new DemolishBuildingCommand($planet->getId(), new BuildingId($buildingId)),
             'Abriss gestartet. Die Rückgabe folgt, wenn er fertig ist.',
+        );
+    }
+
+    #[Route('/buildings/{buildingId}/repair', name: 'building_repair', requirements: ['buildingId' => Requirement::UUID], methods: ['POST'])]
+    public function repair(Request $request, string $planetId, string $buildingId): Response
+    {
+        $planet = $this->ownPlanet($request, $planetId);
+        $cost = null;
+        $name = 'Gebäude';
+        foreach ($planet->getBuildings() as $building) {
+            if ((string) $building->getId() === $buildingId) {
+                $cost = $this->repairService->getCost($building);
+                $name = $building->getType()->getLabel();
+            }
+        }
+
+        return $this->run(
+            $planet,
+            new RepairBuildingCommand($planet->getId(), new BuildingId($buildingId)),
+            sprintf('Repariert: %s, Zustand wieder 100 %%.', $name),
+            $cost,
         );
     }
 

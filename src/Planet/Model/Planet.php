@@ -122,6 +122,14 @@ class Planet
     #[ORM\Column(name: 'oxygen_grant', type: 'integer', nullable: true)]
     private ?int $oxygenGrant = null;
 
+    /** T-361: Seit wann die Kolonie ausgestorben ist. Der Planet ist dann frei. NULL: keine Ruine. */
+    #[ORM\Column(name: 'ruined_at', type: 'datetime_immutable', nullable: true)]
+    private ?DateTimeImmutable $ruinedAt = null;
+
+    /** T-361: So viele volle Tage der Ruine sind schon verbucht. */
+    #[ORM\Column(name: 'ruin_days', type: 'integer', nullable: true)]
+    private ?int $ruinDays = null;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\Column(type: PlanetIdType::NAME)]
@@ -368,6 +376,40 @@ class Planet
     public function markAsHome(): void
     {
         $this->isHomePlanet = true;
+    }
+
+    /** T-361: Eine ausgestorbene Kolonie mit Resten, frei für jeden. Den Ablauf steuert `ColonyRuinService`. */
+    public function isRuin(): bool
+    {
+        return $this->ruinedAt !== null;
+    }
+
+    public function becomeRuin(DateTimeImmutable $at): void
+    {
+        $this->ruinedAt = $at;
+        $this->ruinDays = 0;
+    }
+
+    public function endRuin(): void
+    {
+        $this->ruinedAt = null;
+        $this->ruinDays = null;
+    }
+
+    /** Volle Tage seit dem Aussterben, 0 ohne Ruine. */
+    public function getRuinAge(DateTimeImmutable $now): int
+    {
+        return $this->ruinedAt === null ? 0 : max(0, intdiv($now->getTimestamp() - $this->ruinedAt->getTimestamp(), 86_400));
+    }
+
+    public function getRuinDays(): int
+    {
+        return $this->ruinDays ?? 0;
+    }
+
+    public function countRuinDay(): void
+    {
+        $this->ruinDays = $this->getRuinDays() + 1;
     }
 
     public function getResettlementWaitTicks(): int

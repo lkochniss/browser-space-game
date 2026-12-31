@@ -8,6 +8,7 @@ use App\Building\Service\BuildBuildingCommandService;
 use App\Building\Service\BuildingCostConfig;
 use App\Building\Service\DemolishBuildingCommandService;
 use App\Building\Service\DemolitionRefund;
+use App\Building\Service\RepairBuildingCommandService;
 use App\Building\Service\UpgradeBuildingCommandService;
 use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingCost;
@@ -16,6 +17,7 @@ use App\Common\Interface\ClockInterface;
 use App\GameState\ValueObject\BuildOption;
 use App\GameState\ValueObject\DemolishOption;
 use App\GameState\ValueObject\PlanetBuildOptions;
+use App\GameState\ValueObject\RepairOption;
 use App\Planet\Model\Planet;
 use App\Player\Model\Player;
 use App\Resource\ValueObject\StorageKind;
@@ -23,7 +25,7 @@ use DateTimeImmutable;
 use DomainException;
 
 /**
- * T-200: Kosten, Bauzeit und Sperrgrund für Neubau und Ausbau, ab T-336 auch Rückgabe und Sperre des Abrisses. Alle Werte und Regeln kommen
+ * T-200: Kosten, Bauzeit und Sperrgrund für Neubau und Ausbau, ab T-336 auch Rückgabe und Sperre des Abrisses, ab T-361 die Reparatur. Alle Werte und Regeln kommen
  * aus den Bau-Services, hier wird nur zusammengestellt. Nur lesend.
  */
 readonly class BuildOptionService
@@ -33,6 +35,7 @@ readonly class BuildOptionService
         private UpgradeBuildingCommandService $upgradeService,
         private DemolishBuildingCommandService $demolishService,
         private DemolitionRefund $demolitionRefund,
+        private RepairBuildingCommandService $repairService,
         private BuildingCostConfig $costConfig,
         private StorageShortfallService $shortfalls,
         private RefusalText $refusals,
@@ -76,16 +79,32 @@ readonly class BuildOptionService
             }
 
             $demolitions = [];
+            $repairs = [];
             foreach ($planet->getBuildings() as $building) {
                 if ($building->isReady($now) && !$building->isBeingDemolished()) {
                     $demolitions[(string) $building->getId()] = $this->demolishOption($planet, $building, $now);
+                    if ($building->getOverallCondition() < 100) {
+                        $repairs[(string) $building->getId()] = $this->repairOption($planet, $building, $now);
+                    }
                 }
             }
 
-            $options[(string) $planet->getId()] = new PlanetBuildOptions($builds, $upgrades, $demolitions);
+            $options[(string) $planet->getId()] = new PlanetBuildOptions($builds, $upgrades, $demolitions, $repairs);
         }
 
         return $options;
+    }
+
+    private function repairOption(Planet $planet, Building $building, DateTimeImmutable $now): RepairOption
+    {
+        $cost = $this->repairService->getCost($building);
+        $resources = [];
+        foreach ($cost->iterateResources() as [$resource, $amount]) {
+            $resources[] = ['resource' => $resource, 'amount' => $amount];
+        }
+        $blocker = $this->repairService->findBlocker($planet, $building);
+
+        return new RepairOption($resources, $blocker === null ? null : $this->refusals->for($blocker), $this->storageHints($planet, $cost, $now));
     }
 
     private function demolishOption(Planet $planet, Building $building, DateTimeImmutable $now): DemolishOption

@@ -24,6 +24,7 @@ use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tests\Planet\BulkShares;
+use App\Tests\Planet\KeepsEmptyColonies;
 use App\Tick\Service\TimeAdvanceService;
 use App\Trade\Command\CreateFixedRouteCommand;
 use App\Trade\Command\PauseRouteCommand;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /** T-353: Eine Route fliegt ab 10 % Laderaum, spätestens einmal am Tag mit dem, was da ist. */
 final class TradeRouteDepartureRuleTest extends IntegrationTestCase
 {
+    use KeepsEmptyColonies;
     private const TICK = 900;
     private const DAY = 96;
     private const SIZES = [
@@ -56,6 +58,7 @@ final class TradeRouteDepartureRuleTest extends IntegrationTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        self::keepEmptyColonies();
         $this->clock = self::getContainer()->get(AdjustableClock::class);
         $this->clock->reset(new DateTimeImmutable('2030-01-01 12:00:00'));
         $this->bus = self::getContainer()->get(CommandBusInterface::class);

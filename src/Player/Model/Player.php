@@ -103,6 +103,13 @@ class Player
         }
     }
 
+    /** T-361: Der Planet ist danach frei. */
+    public function losePlanet(Planet $planet): void
+    {
+        $this->planets->removeElement($planet);
+        $planet->setPlayer(null);
+    }
+
     public function getBackground(): ?PlayerBackground
     {
         return $this->background;

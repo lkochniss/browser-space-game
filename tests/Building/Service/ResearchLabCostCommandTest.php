@@ -10,7 +10,6 @@ use App\Building\Exception\BuildingNotDamagedException;
 use App\Building\Exception\InsufficientResourcesException;
 use App\Building\Model\Building;
 use App\Building\Service\RepairBuildingCommandService;
-use App\Building\ValueObject\BuildingCost;
 use App\Building\ValueObject\BuildingId;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandBusInterface;
@@ -21,7 +20,6 @@ use App\Planet\ValueObject\PlanetId;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\ValueObject\ResourceType;
 use App\Tests\Integration\IntegrationTestCase;
-use ReflectionMethod;
 
 /**
  * T-251: Ausbau und Reparatur des Forschungslabors über die Spielaktionen.
@@ -80,13 +78,11 @@ final class ResearchLabCostCommandTest extends IntegrationTestCase
 
     public function test_repair_cost_of_a_level_3_lab_follows_the_iron_only_build_cost(): void
     {
-        // Über die Spielaktion nicht erreichbar (keine HP), daher direkt die Kostenrechnung
+        // Ohne Verfall nicht erreichbar (keine HP), daher direkt die Kostenrechnung
         $service = self::getContainer()->get(RepairBuildingCommandService::class);
-        $method = new ReflectionMethod($service, 'computeRepairCost');
 
-        $cost = $method->invoke($service, new Building(BuildingId::generate(), BuildingType::RESEARCH_LAB, 3));
+        $cost = $service->getCost(new Building(BuildingId::generate(), BuildingType::RESEARCH_LAB, 3));
 
-        self::assertInstanceOf(BuildingCost::class, $cost);
         self::assertSame([ResourceType::IRON_ORE->value => 60], $cost->resources);
     }
 

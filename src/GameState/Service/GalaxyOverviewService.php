@@ -173,6 +173,10 @@ readonly class GalaxyOverviewService
                     $planet->isOwnedBy($player) => 'own',
                     $planet->getPlayer() === null => 'free',
                     default => 'foreign',
+                }, match (true) {
+                    $planet->isOwnedBy($player) => 'eigen',
+                    $planet->getPlayer() === null => ObjectLabel::free($planet),
+                    default => 'fremd',
                 });
             }
             usort($planets, static fn (GalaxyPlanet $a, GalaxyPlanet $b): int => $a->label <=> $b->label);
@@ -193,7 +197,7 @@ readonly class GalaxyOverviewService
             $free = [];
             foreach ($system->planets as $planet) {
                 if ($planet->isFree()) {
-                    $free[$planet->id] = $planet->label;
+                    $free[$planet->id] = $planet->ownerLabel === 'frei' ? $planet->label : sprintf('%s (%s)', $planet->label, $planet->ownerLabel);
                 }
             }
             if ($free !== []) {

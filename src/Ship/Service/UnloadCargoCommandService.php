@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Ship\Service;
 
 use App\Common\Interface\ClockInterface;
+use App\Planet\Service\ColonyRuinService;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Exception\InsufficientCargoException;
@@ -25,6 +26,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * Cargo-Inhalt nicht reicht. Auf einem Planeten verfällt, was nicht ins Lager passt;
  * Passagiere ohne Platz bleiben an Bord (T-213).
  * T-335: Planeten müssen dem Besitzer des Schiffs gehören, sonst ließe sich der Vorrat für den Heimweg abladen.
+ * T-361: Ausnahme: Steigen Passagiere an einer Ruine aus, besiedeln sie sie neu, sie gehört dann dem Besitzer des Schiffs.
  * T-331: Ohne Raumhafen landen nur Grundstoffe, mit Verlust (`CargoLanding`).
  */
 readonly class UnloadCargoCommandService
@@ -34,6 +36,7 @@ readonly class UnloadCargoCommandService
         private ShipRepository $shipRepository,
         private ClockInterface $clock,
         private StockLedger $stock,
+        private ColonyRuinService $ruins,
     ) {
     }
 
@@ -58,7 +61,10 @@ readonly class UnloadCargoCommandService
             throw new ShipNotDockedException($shipId);
         }
         $owner = $ship->getOwner() ?? $planet?->getPlayer();
-        if ($planet !== null && ($owner === null || !$planet->isOwnedBy($owner))) {
+        $resettles = $popCount > 0 && $owner !== null && $planet?->isRuin() === true;
+        if ($resettles) {
+            $this->ruins->assertMayResettle($owner, $planet);
+        } elseif ($planet !== null && ($owner === null || !$planet->isOwnedBy($owner))) {
             throw new UnloadNotAtOwnPlanetException($shipId);
         }
 
@@ -114,6 +120,9 @@ readonly class UnloadCargoCommandService
         }
 
         // Mutationen
+        if ($resettles) {
+            $this->ruins->settle($owner, $planet);
+        }
         foreach ($resources as $resourceTypeValue => $amount) {
             if ($amount <= 0) {
                 continue;

@@ -10,7 +10,9 @@ use App\Building\Exception\InsufficientResourcesException as InsufficientBuildin
 use App\Ship\Exception\InsufficientResourcesException as InsufficientShipResources;
 use App\Probe\Exception\InsufficientResourcesException as InsufficientProbeResources;
 use App\Research\Exception\InsufficientResearchResourcesException;
+use App\Building\Model\Building;
 use App\Building\Service\BuildBuildingCommandService;
+use App\Building\Service\RepairBuildingCommandService;
 use App\Building\Service\BuildingCostConfig;
 use App\Building\Service\BuildingUnlockConfig;
 use App\Building\ValueObject\BuildingType;
@@ -185,6 +187,7 @@ class InteractiveDemoCommand extends Command
         private readonly PlayerResearchRepository $playerResearchRepository,
         private readonly ActiveResearchRepository $activeResearchRepository,
         private readonly BuildBuildingCommandService $buildService,
+        private readonly RepairBuildingCommandService $repairService,
         private readonly BuildingUnlockConfig $unlockConfig,
         private readonly StockLedger $stock,
         #[Autowire('%kernel.environment%')]
@@ -289,6 +292,7 @@ class InteractiveDemoCommand extends Command
                     'Gebäude ausbauen' => $this->upgradeBuilding($io, $player),
                     'Bau abbrechen' => $this->cancelBuild($io, $player),
                     'Gebäude abreißen' => $this->demolishBuilding($io, $player),
+                    'Gebäude reparieren' => $this->repairBuilding($io, $player),
                     'Lagergrenzen' => $this->setStorageLimit($io, $player),
                     'Schüttgut aufteilen' => $this->setBulkShares($io, $player),
                     'Bestand abwerfen' => $this->discardStock($io, $player),
@@ -428,6 +432,7 @@ class InteractiveDemoCommand extends Command
             'Gebäude ausbauen',
             'Bau abbrechen',
             'Gebäude abreißen',
+            'Gebäude reparieren',
             'Lagergrenzen',
             'Schüttgut aufteilen',
             'Bestand abwerfen',
@@ -544,12 +549,13 @@ class InteractiveDemoCommand extends Command
                 foreach ($planet->buildings as $b) {
                     $kinds = array_map(static fn (StorageKind $kind): string => $kind->getLabel(), $b->storageKinds);
                     $bLines[] = sprintf(
-                        '%s Stufe %d%s (%s)%s',
+                        '%s Stufe %d%s (%s)%s%s',
                         $b->type->getLabel(),
                         $b->level,
                         $kinds === [] ? '' : sprintf(' [%s]', implode(', ', $kinds)),
                         $b->demolishAt !== null ? 'Abriss läuft' : ($b->ready ? 'fertig' : 'im Bau'),
                         isset($planet->supplyPercent[$b->type->value]) ? sprintf(' [Ertrag %d %%]', $planet->supplyPercent[$b->type->value]) : '',
+                        $b->condition < 100 ? sprintf(' <fg=yellow>[Zustand %d %%]</>', $b->condition) : '',
                     );
                 }
                 $io->text('  Gebäude: ' . implode(', ', $bLines));
@@ -809,7 +815,7 @@ class InteractiveDemoCommand extends Command
             foreach ($planets as $planet) {
                 $owner = $planet->getPlayer();
                 $ownerLabel = $owner === null
-                    ? '<comment>frei</comment>'
+                    ? sprintf('<comment>%s</comment>', ObjectLabel::free($planet))
                     : ($owner->getId()->equals($player->getId()) ? '<info>eigen</info>' : 'fremd');
                 $io->text(sprintf(
                     '  Planet %s [%s/%s] — %s',
@@ -1196,6 +1202,62 @@ class InteractiveDemoCommand extends Command
             $building->getType()->getLabel(),
             $building->getDemolishAt()?->format('H:i:s') ?? '—',
         ));
+
+        return true;
+    }
+
+    /** T-361: Zur Wahl steht nur, was beschädigt ist. */
+    private function repairBuilding(SymfonyStyle $io, Player $player): bool
+    {
+        $planet = $this->choosePlayerPlanet($io, $player);
+        if ($planet === null) {
+            return true;
+        }
+
+        $buildings = array_values(array_filter(
+            $planet->getBuildings()->toArray(),
+            static fn (Building $b): bool => $b->getOverallCondition() < 100,
+        ));
+        if ($buildings === []) {
+            $io->note('Auf diesem Planeten ist kein Gebäude beschädigt.');
+
+            return true;
+        }
+
+        $choices = [];
+        foreach ($buildings as $i => $b) {
+            $cost = $this->repairService->getCost($b);
+            $parts = [];
+            foreach ($cost->iterateResources() as [$type, $amount]) {
+                $parts[] = sprintf('%d %s', $amount, $type->getLabel());
+            }
+            $choices[$i] = sprintf(
+                '%s Stufe %d, Zustand %d %% — %s (id=%s)',
+                $b->getType()->getLabel(),
+                $b->getLevel(),
+                $b->getOverallCondition(),
+                $parts === [] ? 'kostenlos' : implode(', ', $parts),
+                $b->getId(),
+            ) . $this->storageMarker([$planet], $cost->resources);
+        }
+        $idx = $this->choose($io, 'Gebäude zum Reparieren', $choices);
+        $building = $buildings[array_search($idx, $choices, true)] ?? null;
+        if ($building === null) {
+            $io->note('Ungültige Auswahl.');
+
+            return true;
+        }
+
+        $this->lastActionParams = [
+            'planet_id' => (string) $planet->getId(),
+            'building_id' => (string) $building->getId(),
+            'building_type' => $building->getType()->value,
+            'level' => $building->getLevel(),
+            'condition' => $building->getOverallCondition(),
+        ];
+        $this->attemptedCost = [[$planet], $this->repairService->getCost($building)->resources];
+        $this->dispatch(new \App\Building\Command\RepairBuildingCommand($planet->getId(), $building->getId()));
+        $io->success(sprintf('Repariert: %s, Zustand wieder 100 %%.', $building->getType()->getLabel()));
 
         return true;
     }
@@ -1886,10 +1948,11 @@ class InteractiveDemoCommand extends Command
         foreach ($unclaimed as $p) {
             $preview = $previews[(string) $p->getId()] = $this->colonize->preview($shipId, $p->getId(), $escortIds);
             $targetChoices[$p->getId()->__toString()] = sprintf(
-                '%s (%s, %s) — %s%s%s%s%s',
+                '%s (%s, %s%s) — %s%s%s%s%s',
                 $p->getId(),
                 $p->getSolarSystem()?->getName() ?? '?',
                 $p->getType()->getLabel(),
+                $p->isRuin() ? ', ' . ObjectLabel::free($p) : '',
                 $preview->durationSeconds === null
                     ? 'kein Flug'
                     : sprintf('Flug %s, %s, je %d Wasser, Nahrung und Sauerstoff', $this->durationLabel($preview->durationSeconds), self::ticks($preview->ticks), $preview->supplies),

@@ -332,10 +332,10 @@ class TradeRoute
         return intdiv($now->getTimestamp(), 86_400);
     }
 
-    /** T-290: Pausiert sie schon, bleibt der erste Grund stehen. T-354: Nur die Pause des Spielers löst die des Gouverneurs ab, sonst setzte er sie fort. */
+    /** T-290: Pausiert sie schon, bleibt der erste Grund stehen. T-354, T-361: Nur die Pause des Spielers und ein verlorener Planet lösen die des Gouverneurs ab, sonst setzte er sie fort. */
     public function pause(TradeRoutePauseReason $reason): void
     {
-        if ($reason === TradeRoutePauseReason::PLAYER && $this->status === TradeRouteStatus::PAUSED && $this->pauseReason === TradeRoutePauseReason::GOVERNOR) {
+        if (in_array($reason, [TradeRoutePauseReason::PLAYER, TradeRoutePauseReason::PLANET_LOST], true) && $this->status === TradeRouteStatus::PAUSED && $this->pauseReason === TradeRoutePauseReason::GOVERNOR) {
             $this->pauseReason = $reason;
         }
         if (!$this->status->isRunning()) {

@@ -37,6 +37,7 @@ use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tests\Planet\BulkShares;
+use App\Tests\Planet\KeepsEmptyColonies;
 use App\Tests\Tick\WorldSnapshots;
 use App\Tests\Trade\BindsRoutes;
 use App\Tick\Service\TimeAdvanceService;
@@ -66,6 +67,7 @@ use Psr\Log\NullLogger;
  */
 final class TradeRouteWorldTickTest extends IntegrationTestCase
 {
+    use KeepsEmptyColonies;
     use BindsRoutes;
     use WorldSnapshots;
 
@@ -80,6 +82,7 @@ final class TradeRouteWorldTickTest extends IntegrationTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        self::keepEmptyColonies();
         $this->clock = self::getContainer()->get(AdjustableClock::class);
         $this->clock->reset(new DateTimeImmutable('2030-01-01 12:00:00'));
         $this->bus = self::getContainer()->get(CommandBusInterface::class);

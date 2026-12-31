@@ -50,9 +50,10 @@ readonly class RecyclingProcessor implements TickProcessorInterface
             if ($b->getType() !== BuildingType::RECYCLING_PLANT) {
                 continue;
             }
-            $totalLevel += $b->getEffectiveLevel($now);
+            // T-361: Eine beschädigte Anlage zählt nur anteilig.
+            $totalLevel += $b->getEffectiveLevel($now) * $b->getCondition() / 100;
         }
-        if ($totalLevel === 0) {
+        if ($totalLevel <= 0) {
             return;
         }
 

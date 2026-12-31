@@ -18,6 +18,7 @@ use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
+use App\Tests\Planet\KeepsEmptyColonies;
 use App\Tick\Service\TimeAdvanceService;
 use App\Trade\Command\CreateFixedRouteCommand;
 use App\Trade\Model\TradeRoute;
@@ -33,6 +34,7 @@ use Symfony\Component\DomCrawler\Crawler;
 /** T-341: Seite Handel. */
 final class TradePageTest extends WebTestCase
 {
+    use KeepsEmptyColonies;
     use CountdownAssertion;
 
     private KernelBrowser $client;
@@ -44,6 +46,7 @@ final class TradePageTest extends WebTestCase
     {
         $this->client = static::createClient();
         $this->client->disableReboot();
+        self::keepEmptyColonies();
         self::getContainer()->get(AdjustableClock::class)->reset(new DateTimeImmutable('2030-01-01 12:00:00'));
         $player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
         $home = $player->getPlanets()->first();

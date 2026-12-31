@@ -52,6 +52,19 @@ class TradeRouteRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /** @return list<TradeRoute> T-361: offene Routen von oder zu diesem Planeten */
+    public function findOpenTouching(Planet $planet): array
+    {
+        return $this->createQueryBuilder('r')
+            ->where('r.sourcePlanet = :planet OR r.targetPlanet = :planet')
+            ->andWhere('r.status != :cancelled')
+            ->setParameter('planet', $planet)
+            ->setParameter('cancelled', TradeRouteStatus::CANCELLED->value)
+            ->orderBy('r.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
     /**
      * T-349: Offene Routen mit Tagesmenge ab diesem Planeten.
      *

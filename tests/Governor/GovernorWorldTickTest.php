@@ -24,6 +24,7 @@ use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\Planet\KeepsEmptyColonies;
 use App\Tests\Tick\WorldSnapshots;
 use App\Tick\Service\TimeAdvanceService;
 use App\Trade\Command\CancelRouteCommand;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /** T-348: Gouverneure handeln im Welt-Tick, ohne dass ein Test ihren Dienst selbst ruft. */
 final class GovernorWorldTickTest extends IntegrationTestCase
 {
+    use KeepsEmptyColonies;
     use GovernedColonies;
     use WorldSnapshots;
 
@@ -50,6 +52,7 @@ final class GovernorWorldTickTest extends IntegrationTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        self::keepEmptyColonies();
         $this->clock = self::getContainer()->get(AdjustableClock::class);
         $this->clock->reset(new DateTimeImmutable('2030-01-01 12:00:00'));
         $this->playerId = self::getContainer()->get(DemoSession::class)->reset()->getId();

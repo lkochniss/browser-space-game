@@ -37,6 +37,7 @@ readonly class ColonyFlightService
         private FleetRouteService $routes,
         private TradeRouteRepository $tradeRoutes,
         private CrewRepository $crew,
+        private ColonyRuinService $ruins,
     ) {
     }
 
@@ -107,18 +108,11 @@ readonly class ColonyFlightService
 
         $this->stock->burnSupplies($fleet->getShips(), $fleet->getUsedSupplies($now));
         // Besatzung und Passagiere ziehen von ihren Heimatplaneten um.
-        $player->claimPlanet($target);
+        $this->ruins->settle($player, $target);
         // Vorräte zuerst: bei vollem Lager verfällt eher die Fracht.
         $this->stock->unloadColonySupplies($ship, $target);
         $this->stock->unloadAllToPlanet($ship, $target, $now);
         $this->stock->settleShipPopulation($ship, $target);
-
-        // T-150: Bubble-Exit-Trigger — ab dem 2. Planeten endet die Tutorial-Phase.
-        if ($player->getPlanets()->count() >= 2) {
-            $player->exitBubble();
-        }
-        // T-096: Lifetime-Counter
-        $player->recordPlanetColonized();
 
         $fleet->detachShip($ship);
         $this->tradeRoutes->removeOf($ship);

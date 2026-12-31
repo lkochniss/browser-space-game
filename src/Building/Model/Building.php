@@ -62,6 +62,10 @@ class Building
     #[ORM\Column(name: 'paid_levels', type: 'integer', nullable: true)]
     private ?int $paidLevels = null;
 
+    /** T-361: Zustand der obersten Stufe in Prozent, er sinkt nur in einer Ruine. NULL = 100. */
+    #[ORM\Column(name: 'condition_percent', type: 'integer', nullable: true)]
+    private ?int $condition = null;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\Column(type: BuildingIdType::NAME)]
@@ -199,6 +203,70 @@ class Building
     public function isBeingDemolished(): bool
     {
         return $this->demolishAt !== null;
+    }
+
+    /** T-361: Anteil in Prozent, mit dem Förderung und Verarbeitung laufen. Schäden aus einem Kampf stehen in `getCurrentHp()`. */
+    public function getCondition(): int
+    {
+        return $this->condition ?? 100;
+    }
+
+    /** T-361: Zustand für Anzeige und Reparatur: bei Verteidigung zählen auch die Trefferpunkte. */
+    public function getOverallCondition(): int
+    {
+        $maxHp = $this->computeMaxHp();
+
+        return $maxHp === 0 ? $this->getCondition() : min($this->getCondition(), intdiv($this->currentHp * 100, $maxHp));
+    }
+
+    /**
+     * T-361: Verfall einer Ruine. Bei 0 ist die oberste Stufe weg, und die darunter beginnt bei 100.
+     *
+     * @return bool FALSE: es war die letzte Stufe, das Gebäude ist weg
+     */
+    public function decay(int $points): bool
+    {
+        $left = $this->getCondition() - $points;
+        if ($left > 0) {
+            $this->condition = $left;
+            $this->setCurrentHp(min($this->currentHp, intdiv($this->computeMaxHp() * $left, 100)));
+
+            return true;
+        }
+        if ($this->level <= 1) {
+            return false;
+        }
+        $this->setLevel($this->level - 1);
+        $this->restore();
+
+        return true;
+    }
+
+    /** T-361: Zustand und Trefferpunkte wieder voll. */
+    public function restore(): void
+    {
+        $this->condition = null;
+        $this->restoreFullHp();
+    }
+
+    /**
+     * T-361: Beendet Bau, Ausbau oder Abriss ohne Rückgabe. Ein Ausbau fällt auf die alte Stufe zurück, ein Abriss findet nicht statt.
+     *
+     * @return bool FALSE: es war ein Neubau, das Gebäude ist weg
+     */
+    public function abandonJob(DateTimeImmutable $now): bool
+    {
+        $this->demolishAt = null;
+        if (!$this->isReady($now)) {
+            if ($this->level <= 1) {
+                return false;
+            }
+            $this->setLevel($this->level - 1);
+            $this->setCurrentHp($this->currentHp);
+        }
+        $this->finishedAt = null;
+
+        return true;
     }
 
     public function getPlanet(): ?Planet

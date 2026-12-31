@@ -56,6 +56,18 @@ final class ObjectLabel
         return sprintf('%s, %s %s', $planet->getType()->getLabel(), $planet->getSize()->getLabel(), self::short($planet->getId()));
     }
 
+    /** T-361: Ein Planet ohne Besitzer, bei einer Ruine mit dem, was noch steht. */
+    public static function free(Planet $planet): string
+    {
+        $buildings = $planet->getBuildings()->count();
+
+        return match (true) {
+            !$planet->isRuin() => 'frei',
+            $buildings === 0 => 'frei, Ruine ohne Gebäude',
+            default => sprintf('frei, Ruine mit %d %s', $buildings, $buildings === 1 ? 'Gebäude' : 'Gebäuden'),
+        };
+    }
+
     public static function ship(Ship $ship): string
     {
         return sprintf('%s %s', self::shipType($ship), self::short($ship->getId()));

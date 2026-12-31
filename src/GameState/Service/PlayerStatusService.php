@@ -88,6 +88,7 @@ readonly class PlayerStatusService
                 storageKinds: $building->getStorageKinds(),
                 demolishAt: $building->getDemolishAt(),
                 remainingSeconds: $this->secondsUntil($building->getDemolishAt() ?? $building->getFinishedAt(), $now),
+                condition: $building->getOverallCondition(),
             );
         }
 

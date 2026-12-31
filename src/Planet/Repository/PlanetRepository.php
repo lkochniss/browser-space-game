@@ -17,4 +17,14 @@ class PlanetRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Planet::class);
     }
+
+    /** @return list<Planet> T-361 */
+    public function findRuins(): array
+    {
+        return $this->createQueryBuilder('p')
+            ->where('p.ruinedAt IS NOT NULL')
+            ->orderBy('p.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
 }

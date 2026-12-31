@@ -175,6 +175,12 @@ class ShipCargo
         return $left;
     }
 
+    /** T-361: Der Heimatplanet dieser Passagiere ist ausgestorben, sie sind nirgends mehr gebunden. */
+    public function forgetPopOrigin(string $originId): void
+    {
+        $this->popOrigins = array_diff_key($this->getPopOrigins(), [$originId => 0]) ?: null;
+    }
+
     private function requirePositive(int $amount, string $op): void
     {
         if ($amount <= 0) {

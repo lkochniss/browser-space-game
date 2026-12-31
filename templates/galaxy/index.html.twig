@@ -94,7 +94,6 @@
         <p class="text-sm text-muted">Unbekannte Systeme: <span data-unknown-systems>{{ overview.unknownSystems }}</span>. Ein Teleskop deckt weitere auf.</p>
     {% endif %}
 
-    {% set owners = {own: 'eigen', free: 'frei', foreign: 'fremd'} %}
     {% for system in overview.systems %}
         <section class="card space-y-2" data-system="{{ system.id }}">
             <h2 data-name>{{ system.name }}</h2>
@@ -126,7 +125,7 @@
             <ul class="divide-y divide-line">
                 {% for planet in system.planets %}
                     <li class="flex flex-wrap items-baseline justify-between gap-x-4 py-2" data-planet="{{ planet.id }}" data-owner="{{ planet.owner }}">
-                        <span><span data-name>{{ planet.label }}</span> · <span data-owner-label>{{ owners[planet.owner] }}</span></span>
+                        <span><span data-name>{{ planet.label }}</span> · <span data-owner-label>{{ planet.ownerLabel }}</span></span>
                         {% if planet.free and overview.readyShips is not empty %}
                             <a href="{{ path('colony_flight', {ship: (overview.readyShips|first).id, target: planet.id}) }}" aria-label="Kolonisieren: {{ planet.label }}" data-colonize-link>Kolonisieren</a>
                         {% endif %}

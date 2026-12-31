@@ -20,6 +20,7 @@ use App\Fleet\Service\FleetArrivalService;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
 use App\Governor\Service\GovernorStewardService;
+use App\Planet\Service\ColonyRuinService;
 use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
@@ -380,6 +381,7 @@ final class WorldTickServiceTest extends IntegrationTestCase
             $container->get(TradeRouteProcessor::class),
             $container->get(GovernorStewardService::class),
             $container->get(StrandedFleetService::class),
+            $container->get(ColonyRuinService::class),
         );
     }
 
