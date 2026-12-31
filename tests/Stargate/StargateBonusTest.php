@@ -203,7 +203,7 @@ final class StargateBonusTest extends IntegrationTestCase
         self::assertLessThan($normal, $route->seconds());
         self::assertSame(
             DurationLabel::fromSeconds($route->seconds()),
-            self::getContainer()->get(FleetOverviewService::class)->flightPreview($route)->durationLabel,
+            self::getContainer()->get(FleetOverviewService::class)->flightPreview($player, $route)->durationLabel,
         );
         $this->fly($late, $far);
         self::assertSame($route->seconds(), $late->getArrivedAt()->getTimestamp() - $late->getDepartedAt()->getTimestamp());

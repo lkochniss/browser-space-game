@@ -96,8 +96,8 @@ readonly class CreateTradeRouteCommandService
             source: $source,
             target: $target,
             ship: $ship,
-            outbound: $this->withReserves($outbound, $source),
-            return: $this->withReserves($return, $target),
+            outbound: $this->withReserves($outbound, $source, $now),
+            return: $this->withReserves($return, $target, $now),
         );
 
         return $this->save($route, $fleetId);
@@ -126,7 +126,7 @@ readonly class CreateTradeRouteCommandService
         }
         $this->roundTrips->plan([$ship], $source, $target, $player, [$good], $now);
 
-        $route = TradeRoute::createDaily($routeId, $player, $source, $target, $ship, $this->withReserves([$good], $source)[0]);
+        $route = TradeRoute::createDaily($routeId, $player, $source, $target, $ship, $this->withReserves([$good], $source, $now)[0]);
         if ($previous !== null) {
             $route->continueCountOf($previous);
         }
@@ -237,16 +237,19 @@ readonly class CreateTradeRouteCommandService
     }
 
     /**
-     * Ohne Angabe bleiben Wasser, Nahrung und (ohne Atemluft) Sauerstoff für `TradeRouteLoadPlanner::SUPPLY_TICKS` Ticks am Startplaneten, sonst nichts.
+     * Ohne Angabe bleiben Wasser, Nahrung und (ohne Atemluft) Sauerstoff für `TradeRouteLoadPlanner::SUPPLY_TICKS` Ticks am Startplaneten, höchstens die halbe
+     * Lagergrenze dort (T-359), sonst nichts.
      *
      * @param list<RouteGood> $goods
      *
      * @return list<RouteGood>
      */
-    private function withReserves(array $goods, Planet $from): array
+    private function withReserves(array $goods, Planet $from, ?DateTimeImmutable $now): array
     {
+        $now ??= $this->clock->now();
+
         return array_map(
-            fn (RouteGood $good): RouteGood => $good->withReserve($good->reserve ?? $this->planner->supplyNeed($from, $good->resource)),
+            fn (RouteGood $good): RouteGood => $good->withReserve($good->reserve ?? $this->planner->defaultReserve($from, $good->resource, $now)),
             $goods,
         );
     }

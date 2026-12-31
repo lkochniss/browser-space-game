@@ -20,7 +20,7 @@ final readonly class FlightSegmentView
     }
 
     /** @param bool $known FALSE: der Name des Systems darf nicht dastehen */
-    public static function of(FlightSegment $segment, bool $known = true): self
+    public static function of(FlightSegment $segment, bool $known): self
     {
         return new self($known ? ObjectLabel::segment($segment) : 'Sprung zum Rand eines unentdeckten Systems', DurationLabel::fromSeconds($segment->seconds), $segment->supplies());
     }

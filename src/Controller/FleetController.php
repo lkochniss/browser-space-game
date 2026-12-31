@@ -236,7 +236,7 @@ final class FleetController extends AbstractController
         $error = null;
         try {
             $routes = array_map(
-                fn (FlightRoute $route): FlightPreview => $this->overview->flightPreview($route),
+                fn (FlightRoute $route): FlightPreview => $this->overview->flightPreview($player, $route),
                 $this->movement->suggestions($fleet->getId(), $target->getId()),
             );
         } catch (DomainException $e) {

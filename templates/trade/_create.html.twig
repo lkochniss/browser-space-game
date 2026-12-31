@@ -72,7 +72,7 @@
 
                 <div class="space-y-1 text-sm text-muted">
                     <p>Zielmenge: bis zu diesem Bestand füllt die Route den Planeten auf, zu dem sie die Ware bringt. In Klammern steht der Bestand der Quelle.</p>
-                    <p>Mindestbestand: so viel bleibt dort, wo die Ware geladen wird. Vorgabe ist bei Wasser, Nahrung und (auf Planeten ohne Atemluft) Sauerstoff der Bedarf der Einwohner für einen Tag, sonst 0.
+                    <p>Mindestbestand: so viel bleibt dort, wo die Ware geladen wird. Vorgabe ist bei Wasser, Nahrung und (auf Planeten ohne Atemluft) Sauerstoff der Bedarf der Einwohner für einen Tag, höchstens die halbe Lagergrenze der Quelle, sonst 0.
                         {%- if options.reserves is not empty %} An dieser Quelle: <span data-default-reserves>{% for name, amount in options.reserves %}{{ loop.first ? '' : ', ' }}{{ amount }} {{ name }}{% endfor %}</span>.{% endif %}
                     </p>
                     <p>Das Schiff tankt für den Flug aus dem Bestand der Quelle, auch unter den Mindestbestand.</p>

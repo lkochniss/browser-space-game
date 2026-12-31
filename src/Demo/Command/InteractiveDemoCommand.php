@@ -222,6 +222,7 @@ class InteractiveDemoCommand extends Command
         private readonly ProbeOverviewService $probeOverview,
         private readonly ProbeRepository $probeRepository,
         private readonly UpgradeBuildingCommandService $upgradeService,
+        private readonly \App\GameState\Service\FleetOverviewService $fleetOverview,
     ) {
         parent::__construct();
     }
@@ -1537,7 +1538,7 @@ class InteractiveDemoCommand extends Command
             isset($systems[$targetId]) ? 'target_rim_id' : 'target_planet_id' => $targetId,
         ];
         // T-307: Stopps, Dauer und Verbrauch vor dem Start. Wirft dieselben Ablehnungen wie der Start.
-        [$chosen, $chosenStops] = $this->chooseRoute($io, $this->movement->suggestions($fleet->getId(), $target));
+        [$chosen, $chosenStops] = $this->chooseRoute($io, $player, $this->movement->suggestions($fleet->getId(), $target));
         $stops = $chosen->stops();
         // T-306: sonst nur Flug, Rückweg und Bergung
         $fullTank = $this->confirm($io, 'Tanks ganz füllen (für weitere Ziele ohne eigenen Planeten dazwischen)?', false);
@@ -1563,7 +1564,7 @@ class InteractiveDemoCommand extends Command
      *
      * @return array{FlightRoute, list<\App\Planet\ValueObject\PlanetId>|null} Route und Stopps für das Command, NULL ohne Wahl
      */
-    private function chooseRoute(SymfonyStyle $io, array $routes): array
+    private function chooseRoute(SymfonyStyle $io, Player $player, array $routes): array
     {
         $choices = [];
         $byName = [];
@@ -1572,7 +1573,7 @@ class InteractiveDemoCommand extends Command
             if (count($routes) > 1) {
                 $io->text(sprintf('<info>Route: %s</info>', $names));
             }
-            $this->showRoute($io, $route);
+            $this->showRoute($io, $player, $route);
             $key = $route->names[0]->value;
             $byName[$key] = $route;
             $choices[$key] = sprintf(
@@ -1597,7 +1598,7 @@ class InteractiveDemoCommand extends Command
         return [$route, $stops];
     }
 
-    private function showRoute(SymfonyStyle $io, FlightRoute $route): void
+    private function showRoute(SymfonyStyle $io, Player $player, FlightRoute $route): void
     {
         $stops = $route->stops();
         $io->text(sprintf(
@@ -1608,7 +1609,7 @@ class InteractiveDemoCommand extends Command
         ) . $this->cargoLabel(' Aus der Fracht der Transporter für die ganze Flotte', $route->cargoUse)
             . $this->cargoLabel(' Für den Rückweg bleibt in der Fracht', $route->cargoHome));
         foreach ($route->segments() as $segment) {
-            $io->text('  ' . $this->segmentLabel($segment));
+            $io->text('  ' . $this->segmentLabel($player, $segment));
         }
         if ($stops === []) {
             return;
@@ -1686,11 +1687,11 @@ class InteractiveDemoCommand extends Command
     }
 
     /** T-333 */
-    private function segmentLabel(FlightSegment $segment): string
+    private function segmentLabel(Player $player, FlightSegment $segment): string
     {
         return sprintf(
             '%s: %s, je %d Wasser, Nahrung und Sauerstoff',
-            ObjectLabel::segment($segment),
+            $this->fleetOverview->segmentView($player, $segment)->label,
             $this->durationLabel($segment->seconds),
             $segment->supplies(),
         );
@@ -2005,7 +2006,7 @@ class InteractiveDemoCommand extends Command
                 $preview->durationSeconds === null
                     ? 'kein Flug'
                     : sprintf('Flug %s, %s, je %d Wasser, Nahrung und Sauerstoff', $this->durationLabel($preview->durationSeconds), self::ticks($preview->ticks), $preview->supplies),
-                $preview->segments === [] ? '' : sprintf(' (%s)', implode('; ', array_map($this->segmentLabel(...), $preview->segments))),
+                $preview->segments === [] ? '' : sprintf(' (%s)', implode('; ', array_map(fn (FlightSegment $segment): string => $this->segmentLabel($player, $segment), $preview->segments))),
                 $preview->stops === [] ? '' : sprintf(' über %s', $this->planetList($preview->stops)),
                 $this->cargoLabel(', aus der Fracht der Transporter', $preview->cargoUse),
                 $preview->cause === null ? '' : sprintf(' [nicht möglich: %s]', $this->refusals->for($preview->cause)),
@@ -2020,7 +2021,7 @@ class InteractiveDemoCommand extends Command
         ];
         $chosenStops = null;
         if ($previews[$targetIdStr]->stops !== []) {
-            [, $chosenStops] = $this->chooseRoute($io, $this->colonize->suggestions($shipId, new \App\Planet\ValueObject\PlanetId($targetIdStr), $escortIds));
+            [, $chosenStops] = $this->chooseRoute($io, $player, $this->colonize->suggestions($shipId, new \App\Planet\ValueObject\PlanetId($targetIdStr), $escortIds));
         }
         $fleet = $this->dispatch(new ColonizePlanetCommand(
             shipId: $shipId,

@@ -64,7 +64,7 @@ readonly class TradeOverviewService
 
         $reserves = [];
         foreach (ResourceType::cases() as $type) {
-            $reserves[$type->getLabel()] = $this->planner->supplyNeed($source, $type);
+            $reserves[$type->getLabel()] = $this->planner->defaultReserve($source, $type, $this->clock->now());
         }
         $names = array_map(ObjectLabel::planet(...), $planets);
 

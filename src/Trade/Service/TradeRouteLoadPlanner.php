@@ -26,7 +26,7 @@ use DateTimeImmutable;
  */
 readonly class TradeRouteLoadPlanner
 {
-    /** So viele Ticks soll ein Versorger reichen: darunter gilt er am Ziel als knapp, und so viel bleibt als Vorgabe an der Quelle. */
+    /** So viele Ticks soll ein Versorger reichen: darunter gilt er am Ziel als knapp, und so viel bleibt als Vorgabe an der Quelle (`defaultReserve()`). */
     public const SUPPLY_TICKS = 96;
 
     /** T-353: Ab diesem Anteil des Laderaums startet eine Route sofort, darunter nur einmal am Tag. */
@@ -40,6 +40,12 @@ readonly class TradeRouteLoadPlanner
     public function supplyNeed(Planet $planet, ResourceType $type): int
     {
         return self::SUPPLY_TICKS * $this->consumption->getDemandPerTick($type, $planet->getType(), $planet->getPopulation()->getTotal());
+    }
+
+    /** T-359: Vorgabe des Mindestbestands, höchstens die halbe Lagergrenze der Quelle, sonst führe die Route nie. */
+    public function defaultReserve(Planet $from, ResourceType $type, DateTimeImmutable $now): int
+    {
+        return min($this->supplyNeed($from, $type), intdiv($from->getStorageLimitQuantity($type, $now), 2));
     }
 
     /**

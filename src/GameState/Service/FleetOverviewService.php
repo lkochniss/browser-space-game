@@ -39,7 +39,6 @@ use App\Ship\ValueObject\FleetSupplies;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\Trade\Service\StrandedFleetService;
-use Closure;
 use DateTimeImmutable;
 
 /**
@@ -123,8 +122,15 @@ readonly class FleetOverviewService
         return $this->ship($ship, $this->drives->drivesOf($player), $this->clock->now());
     }
 
-    /** @param (Closure(FlightSegment): bool)|null $isKnown ob der Name des Systems dastehen darf, NULL: immer */
-    public function flightPreview(FlightRoute $route, ?Closure $isKnown = null): FlightPreview
+    /** T-368: Die einzige Stelle, die einen Abschnitt benennt: unentdeckte Systeme bleiben ohne Namen. */
+    public function segmentView(?Player $player, FlightSegment $segment): FlightSegmentView
+    {
+        $to = $segment->to;
+
+        return FlightSegmentView::of($segment, !$to instanceof SolarSystem || ($player !== null && $this->exploration->isKnown($player, $to)));
+    }
+
+    public function flightPreview(?Player $player, FlightRoute $route): FlightPreview
     {
         return new FlightPreview(
             DurationLabel::fromSeconds($route->seconds()),
@@ -134,7 +140,7 @@ readonly class FleetOverviewService
             self::byLabel($route->cargoUse),
             self::byLabel($route->cargoHome),
             array_map(
-                static fn (FlightSegment $segment): FlightSegmentView => FlightSegmentView::of($segment, $isKnown === null || $isKnown($segment)),
+                fn (FlightSegment $segment): FlightSegmentView => $this->segmentView($player, $segment),
                 $route->segments(),
             ),
             array_map(static fn (RouteName $name): string => $name->getLabel(), $route->names),

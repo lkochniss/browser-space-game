@@ -31,6 +31,12 @@ readonly class SystemExplorationService
         return $this->hasOwnPlanet($player, $system) || $this->discoveries->findOneFor($player, $system)?->isExplored() === true;
     }
 
+    /** T-368: Ob der Spieler das System beim Namen kennt: entdeckt oder mit eigenem Planeten. */
+    public function isKnown(Player $player, SolarSystem $system): bool
+    {
+        return $this->hasOwnPlanet($player, $system) || $this->discoveries->isDiscovered($player, $system);
+    }
+
     /**
      * Ein System steht für seinen Rand. Ein Planet ohne System lässt sich nicht erkunden und bleibt erreichbar.
      *

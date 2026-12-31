@@ -9,7 +9,6 @@ use App\Discovery\Repository\PlayerSystemDiscoveryRepository;
 use App\Discovery\Service\SystemExplorationService;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FlightRoute;
-use App\Fleet\ValueObject\FlightSegment;
 use App\GameState\ValueObject\ColonyPreview;
 use App\GameState\ValueObject\ColonyProvision;
 use App\GameState\ValueObject\FlightPreview;
@@ -133,10 +132,7 @@ readonly class GalaxyOverviewService
         }
 
         $routes = $preview->cause !== null ? [] : array_map(
-            fn (FlightRoute $route): FlightPreview => $this->fleetOverview->flightPreview(
-                $route,
-                fn (FlightSegment $segment): bool => !$segment->to instanceof SolarSystem || ($owner !== null && $this->discoveries->isDiscovered($owner, $segment->to)),
-            ),
+            fn (FlightRoute $route): FlightPreview => $this->fleetOverview->flightPreview($owner, $route),
             $this->colonize->suggestions($ship->getId(), $target->getId(), $escortIds),
         );
 
