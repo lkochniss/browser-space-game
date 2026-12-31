@@ -79,9 +79,15 @@ Route mit zwei Spruengen, mittleres System unentdeckt.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-31 · dev · aha · Flight segment names come only from FleetOverviewService::segmentView(); TradeRouteLoadPlanner::supplyNeed() also drives isShort(), cap the default elsewhere.
+- 2026-12-31 · dev · fit · right: two local fixes
+
 ## Progress Log
 
 - 2026-12-30 11:25 · created as Draft
 - 2026-12-31 15:51 · Draft → Ready · mit dem User verfeinert
 - 2026-12-31 17:10 · base 3c21fde
 - 2026-12-31 17:10 · Ready → In Progress · delivery started
+- 2026-12-31 17:21 · dev done, volle Suite 2976 gruen

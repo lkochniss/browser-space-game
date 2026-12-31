@@ -127,6 +127,7 @@ von der ein Los hineinpasst (`firstWholeLot()`). Sonst stünde die Route trotz l
 **Mindestbestand:** Ohne Angabe der Bedarf der Einwohner für 96 Ticks am Ladeort (Wasser, Nahrung, ohne Atemluft auch Sauerstoff,
 T-338), sonst 0. Er wird beim Anlegen festgeschrieben und wächst nicht mit der Bevölkerung. Routen von vor T-338 behalten für
 Sauerstoff 0: Holen sie ihn von einer Welt ohne Atemluft, muss man sie neu anlegen.
+T-359: Die Vorgabe ist höchstens die halbe Lagergrenze der Quelle (abgerundet, `TradeRouteLoadPlanner::defaultReserve()`); eine eigene Angabe bleibt, auch 0.
 
 ### Rückflugvorrat (T-358)
 

@@ -20,7 +20,7 @@ Im Web auf der Seite Handel. Du wählst:
 | Zielmenge | Bis zu diesem Bestand füllt die Route den Planeten auf, zu dem sie die Ware bringt |
 | Mindestbestand | So viel bleibt dort liegen, wo die Ware geladen wird |
 
-Lässt du den Mindestbestand leer, bleibt bei Wasser, Nahrung und auf [[Planet|Welten ohne Atemluft]] Sauerstoff, was die Einwohner in einem Tag (96 [[Tick]]s) verbrauchen, bei allem anderen nichts. Der Wert steht dann fest. Wächst die [[Bevölkerung]] stark, leg die Route mit einem höheren neu an.
+Lässt du den Mindestbestand leer, bleibt bei Wasser, Nahrung und auf [[Planet|Welten ohne Atemluft]] Sauerstoff, was die Einwohner in einem Tag (96 [[Tick]]s) verbrauchen, bei allem anderen nichts. Höchstens ist es aber die halbe Lagergrenze dieses [[Planet]]en, damit die Route auch bei großen Kolonien fährt. Der Wert steht dann fest. Wächst die [[Bevölkerung]] stark, leg die Route mit einem höheren neu an.
 
 Eine Route geht nur zu einem Ziel, das dein Schiff erreichen kann, notfalls mit Zwischenstopps auf deinen Planeten. Dabei zählt auch der Weg zurück: Reicht der Vorrat für Hin- und Rückfahrt nicht zusammen mit der Fracht, legt das Spiel die Route nicht an und sagt, warum.
 

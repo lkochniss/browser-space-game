@@ -49,7 +49,7 @@ None
 
 - [ ] Die Vorgabe ist das Minimum aus Tagesbedarf und halber Lagergrenze (abgerundet) der Quelle, in beiden Richtungen und bei Routen mit Tagesmenge.
 - [ ] Ein eingegebener Mindestbestand bleibt unveraendert, auch 0.
-- [ ] Web und Konsole zeigen beim Anlegen die gedeckelte Vorgabe.
+- [ ] Das Web zeigt beim Anlegen die gedeckelte Vorgabe (die Konsole kann keine Routen anlegen).
 - [ ] Eine Route ab einer Kolonie mit 300 Einwohnern und vollem Grundlager faehrt.
 
 ## Manual Verification
@@ -77,9 +77,16 @@ Quelle mit 300 Einwohnern und eine mit 50.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-31 · dev · aha · Flight segment names come only from FleetOverviewService::segmentView(); TradeRouteLoadPlanner::supplyNeed() also drives isShort(), cap the default elsewhere.
+- 2026-12-31 · dev · fit · right: two local fixes
+- 2026-12-31 · po · gap · AC asked the console to show the default, but the console cannot create trade routes; check which surface has an action before writing the AC.
+
 ## Progress Log
 
 - 2026-12-28 03:44 · created as Draft
 - 2026-12-31 15:51 · Draft → Ready · mit dem User verfeinert
 - 2026-12-31 17:10 · base 53c52c3
 - 2026-12-31 17:10 · Ready → In Progress · delivery started
+- 2026-12-31 17:21 · dev done, volle Suite 2976 gruen

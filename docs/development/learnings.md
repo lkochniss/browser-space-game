@@ -738,3 +738,8 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 383 | sonnet | qa | fit | - | right: one file, many places |
 | 2026-12-31 | 385 | sonnet | qa | pitfall | - | Selection labels without id are identical for non-unique buildings (depot, mines): add a distinguishing attribute such as the storage kind. |
 | 2026-12-31 | 385 | sonnet | qa | fit | - | right: one file, many places |
+| 2026-12-31 | 368 | sonnet | dev | aha | Galaxy | Flight segment names come only from FleetOverviewService::segmentView(); TradeRouteLoadPlanner::supplyNeed() also drives isShort(), cap the default elsewhere. |
+| 2026-12-31 | 368 | sonnet | dev | fit | Galaxy | right: two local fixes |
+| 2026-12-31 | 359 | sonnet | dev | aha | Trade | Flight segment names come only from FleetOverviewService::segmentView(); TradeRouteLoadPlanner::supplyNeed() also drives isShort(), cap the default elsewhere. |
+| 2026-12-31 | 359 | sonnet | dev | fit | Trade | right: two local fixes |
+| 2026-12-31 | 359 | sonnet | po | gap | Trade | AC asked the console to show the default, but the console cannot create trade routes; check which surface has an action before writing the AC. |
