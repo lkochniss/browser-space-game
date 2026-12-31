@@ -53,10 +53,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Beim Anlegen nutzt eine Route als Tankstopp nur Planeten, die jeden fehlenden Vorrat im Bestand haben oder selbst herstellen.
-- [ ] Gibt es keinen solchen Weg, wird die Route abgelehnt und die Meldung nennt Planet und fehlenden Vorrat.
-- [ ] Eine laufende Route plant die naechste Fahrt nach derselben Regel und sagt, warum sie nicht faehrt.
-- [ ] Einzelne Fluege verhalten sich wie bisher.
+- [x] Beim Anlegen nutzt eine Route als Tankstopp nur Planeten, die jeden fehlenden Vorrat im Bestand haben oder selbst herstellen.
+- [x] Gibt es keinen solchen Weg, wird die Route abgelehnt und die Meldung nennt Planet und fehlenden Vorrat.
+- [x] Eine laufende Route plant die naechste Fahrt nach derselben Regel und sagt, warum sie nicht faehrt.
+- [x] Einzelne Fluege verhalten sich wie bisher.
 
 ## Manual Verification
 
@@ -80,7 +80,7 @@ Zwei moegliche Stopps, nur einer mit Sauerstoff.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -96,6 +96,7 @@ Zwei moegliche Stopps, nur einer mit Sauerstoff.
 - 2026-12-31 · qa · fit · hard: bug in the cache the ticket warned about
 - 2026-12-31 · dev · pitfall · TradeRouteDepartures compares a hand-built state string: every new input of RoundTripPlanner or FlightRouter::tradeRoute() must be added; prove it by removing the field and seeing the test fail.
 - 2026-12-31 · dev · fit · right: rework: small fix, much reading
+- 2026-12-31 · qa · fit · right: narrow re-check
 
 ## Progress Log
 
@@ -110,3 +111,5 @@ Zwei moegliche Stopps, nur einer mit Sauerstoff.
 - 2026-12-31 18:30 · In QA → In Progress · rework loop 1/2
 - 2026-12-31 18:45 · rework done, volle Suite 3025 gruen
 - 2026-12-31 18:45 · In Progress → In QA
+- 2026-12-31 18:53 · In QA → In Acceptance · QA pass nach Nacharbeit, volle Suite 3025
+- 2026-12-31 18:53 · In Acceptance → Done
