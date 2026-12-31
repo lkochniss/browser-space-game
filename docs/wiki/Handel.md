@@ -1,6 +1,6 @@
 ---
 title: "Handel"
-date: 2026-12-28
+date: 2026-12-31
 description: "Spielersicht: Handelsrouten zwischen deinen eigenen Planeten, Stand heute"
 ---
 
@@ -23,6 +23,17 @@ Im Web auf der Seite Handel. Du wählst:
 Lässt du den Mindestbestand leer, bleibt bei Wasser, Nahrung und auf [[Planet|Welten ohne Atemluft]] Sauerstoff, was die Einwohner in einem Tag (96 [[Tick]]s) verbrauchen, bei allem anderen nichts. Höchstens ist es aber die halbe Lagergrenze dieses [[Planet]]en, damit die Route auch bei großen Kolonien fährt. Der Wert steht dann fest. Wächst die [[Bevölkerung]] stark, leg die Route mit einem höheren neu an.
 
 Eine Route geht nur zu einem Ziel, das dein Schiff erreichen kann, notfalls mit Zwischenstopps auf deinen Planeten. Dabei zählt auch der Weg zurück: Reicht der Vorrat für Hin- und Rückfahrt nicht zusammen mit der Fracht, legt das Spiel die Route nicht an und sagt, warum.
+
+### Tankstopps
+
+Eine Route tankt nur auf Planeten, die alles, was dem Schiff dort fehlt ([[Wasser]], [[Nahrung]], [[Sauerstoff]]), im Lager haben oder selbst herstellen. Herstellen heißt: mehr, als die Einwohner dort verbrauchen. Was das Schiff als Ware an Bord hat und was andere Routen dorthin bringen, zählt nicht.
+
+Gibt es keinen solchen Weg, legt das Spiel die Route nicht an. Eine laufende Route wartet. In beiden Fällen nennt die Meldung den Planeten und den fehlenden Vorrat. Dann hilft eines davon:
+
+- Bring den Vorrat auf diesen Planeten.
+- Bau dort ein Gebäude, das ihn herstellt, und zwar mehr, als die Einwohner verbrauchen.
+
+Fehlt Vorrat nur an der Quelle, wird die Route angelegt und wartet dort. Leert sich ein Stopp erst, während das Schiff unterwegs ist, sucht es dort einen anderen versorgten Weg. Gibt es keinen, wartet es am Stopp. Flüge, die du selbst startest, halten sich nicht an diese Regel, siehe [[Flotte]].
 
 ## Wann sie fährt
 

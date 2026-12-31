@@ -75,6 +75,7 @@ Graceful stops (kein State-Change, kein Throw):
 - Weniger als 10 % ladbar und noch kein Tag vorbei, oder nichts ladbar (T-353) → Route bleibt in AT_SOURCE, ohne zu laden
 - Tank und Bestand decken den Flug nicht (T-287) → Route wartet in AT_SOURCE bzw. AT_TARGET, ohne zu laden. Ist die
   Fracht Wasser, Nahrung oder Sauerstoff, geht der [Bedarf](ships.md#tank-und-reichweite-t-287) des Tanks vor
+- Kein Weg, dessen Zwischenstopps das Schiff versorgen (T-379) → ebenso warten, Grund `SUPPLIES`, keine Pause, siehe [Tankstopps](#tankstopps-t-379)
 - Target-Volume voll (T-240) → abgeladen wird, was passt, der Rest bleibt an Bord. Die Route wartet in AT_TARGET, die Flotte liegt
   am Ziel, und lädt in jedem Tick nach, sobald Platz ist. Erst wenn die Hinfracht ganz abgeladen ist, zählt der Trip, die Route fährt
   zurück bzw. die Einzelfahrt endet. Ohne Raumhafen geht eine Teilmenge nur in ganzen Fünfern ab (`CargoLanding::wholeLots()`,
@@ -137,8 +138,23 @@ belegt Laderaum. Je Rohstoff wird in ganzen m³ gerechnet, aufgerundet plus 1 m�
 
 Die Planung liegt in `RoundTripPlanner::plan()` (nur lesend, ohne Fracht an Bord, `RoundTrip`). Die letzte Etappe zum Ziel und die erste
 zurück müssen zusammen in Tank und Laderaum passen. An Zwischenstopps wird wie bei jedem Flug getankt. Passt der Vorrat für die Rückfahrt
-nicht neben die Ware, sucht die Planung einen langsameren Weg über eigene Planeten näher am Ziel (`detour()`). Gibt es keinen, wirft sie
+nicht neben die Ware, oder fehlt einem Stopp hin oder zurück etwas (T-379), sucht die Planung einen anderen, langsameren Weg über eigene
+Planeten (`detour()`). Gibt es keinen, wirft sie `StopoverSuppliesMissingException`, wenn nur ein Stopp ohne Vorrat im Weg ist, sonst
 `FlightOutOfRangeException`.
+
+### Tankstopps (T-379)
+
+Eine Route tankt nur an Stopps, die jeden Vorrat, der dem Schiff dort fehlt, **haben oder herstellen**. Einzelne Flüge von Hand warten wie bisher.
+
+| Regel | Verhalten |
+|-------|-----------|
+| Haben | Bestand des Stopps |
+| Herstellen | Ertrag je Tick größer als der Verbrauch der Einwohner dort. Dann zählt bis zu Lagergrenze minus ein Tick Verbrauch (`StopoverSupplyService::available()`) |
+| Zählt nicht | Waren an Bord und Lieferungen anderer Routen |
+| Abflugort | Fehlt nur dort Vorrat, gilt der Weg trotzdem, die Route wartet am Start (`RoundTripPlanner::assertStopsCovered()`) |
+| Wahl | Die schnellste Route, wenn ihre Stopps reichen, sonst die schnellste versorgte (`FlightRouter::tradeRoute()`, `tradeShortage()`) |
+| Kein Weg | Anlegen wird abgelehnt, eine laufende Route wartet. Die Meldung nennt den ersten unversorgten Stopp der schnellsten Route und was fehlt |
+| Am Stopp | Das Schiff plant an jedem Stopp neu nach derselben Regel (`FleetRouteService::nextRoute()`). Gibt es keinen versorgten Weg mehr, plant es wie jede Flotte und wartet dort, bis hin zum [Notheimflug](fleets.md#notheimflug-t-358) |
 
 ### Planung je Abflug
 
@@ -147,7 +163,7 @@ nicht neben die Ware, sucht die Planung einen langsameren Weg über eigene Plane
 | Art | Wann | Vorrat |
 |-----|------|--------|
 | `ROUND_TRIP` | Abflug von der Quelle, Route mit Ziel | Hin- und Rückflug (`RoundTripPlanner`), Rückflugvorrat wird an die Flotte gegeben |
-| `ONE_WAY` | Einzelfahrt, oder nachgeschickte Flotte, die nicht am Ziel liegt | wie ein Flug von Hand, Heimweg-Regel gilt |
+| `ONE_WAY` | Einzelfahrt, oder nachgeschickte Flotte, die nicht am Ziel liegt | wie ein Flug von Hand, Heimweg-Regel gilt, Stopps nach [Tankstopps](#tankstopps-t-379) |
 | `WAY_BACK` | Abflug vom Ziel zur Quelle, und nachgeschickte Flotte, die am Ziel liegt | nur, was an Bord ist (`RouteSupplies::$aboard`). Der Kolonie wird nichts genommen |
 
 Eine Einzelfahrt endet nach der Lieferung, es gibt keinen Rückflug. Nachgeschickte Flotten nehmen dem Ziel ebenfalls nichts.
@@ -156,13 +172,16 @@ Eine Einzelfahrt endet nach der Lieferung, es gibt keinen Rückflug. Nachgeschic
 
 **Planung je Abflug:** `TradeRouteDepartures` plant jeden Flug einmal (`RoundTripPlanner` bzw. `MoveFleetCommandService::planFlight()`, dann `launch()`) und merkt
 sich bei Flügen ohne Zwischenstopp den Bedarf. Der Merkeintrag gilt je Flotte, Ziel und Art. Eine wartende Route sucht den Weg erst neu, wenn der Bestand reicht oder sich Forschung,
-Planeten, Tank oder Fracht ändern. 672 Ticks mit 10 Routen dauern so unter 10 s, davon rund 5,5 s ohne jede Route.
+Planeten, Tank oder Fracht ändern. Hängt der Weg am Vorrat von Stopps (`FlightRoute::$dependsOnStops`, auch bei direktem Weg), wird nichts gemerkt.
+Fehlt nur an Stopps etwas (T-379), merkt sie sich den Stand samt dem, was die möglichen Stopps hergeben (bis zu einem vollen Tank), und sucht
+erst wieder, wenn er sich ändert. Während einer Bergung wird nichts gemerkt. 672 Ticks mit 10 Routen dauern so unter 10 s, davon rund 5,5 s ohne jede Route.
 
 ### Anlegen: Reichweite prüfen (T-358)
 
-`CreateTradeRouteCommandService` plant den Hinflug mit `RoundTripPlanner` und prüft mit `ShipTankService::assertRoundTripStocked()`, ob der
-Abflugplanet Tank und Fracht für beide Flüge hergibt. Wirft die Planung `FlightOutOfRangeException`, wird die Route nicht angelegt
-(siehe [Validation](#validation-create)). Fehlt nur Vorrat, wird sie angelegt und wartet am Start (`InsufficientShipSuppliesException`).
+`CreateTradeRouteCommandService` plant Routen mit fester Strecke und Tagesmenge mit `RoundTripPlanner`, Einzelfahrten mit
+`FlightRouter::tradeRoute()`. Wirft die Planung `FlightOutOfRangeException` oder `StopoverSuppliesMissingException` (T-379), wird die Route
+nicht angelegt (siehe [Validation](#validation-create)). Fehlt nur am Start Vorrat, wird sie angelegt und wartet dort
+(`InsufficientShipSuppliesException`).
 
 ## Routen mit Tagesmenge (T-349)
 
@@ -196,7 +215,7 @@ Hinfracht am Ziel abgeworfen, zählt die Fahrt als Lieferung, eine Einzelfahrt e
 |-------|------|
 | `FLEET_AWAY` | Route in AT_SOURCE, die Flotte liegt woanders. Sie wartet, bis der Spieler sie zurückschickt |
 | `FLEET_UNDERWAY` | Die Flotte ist auf einem anderen Flug |
-| `SUPPLIES` | Vorrat für den Flug fehlt, auch an einem Zwischenstopp |
+| `SUPPLIES` | Vorrat für den Flug fehlt, auch an einem Zwischenstopp. T-379: oder kein Weg hat versorgte [Tankstopps](#tankstopps-t-379); der Satz nennt Stopp und fehlenden Vorrat |
 | `NOTHING_TO_LOAD` | Keine Ware lieferbar, je Ware ein `RouteGoodBlocker` (Zielmenge erreicht, Tagesmenge erreicht, Lager voll, Raumhafen fehlt, Quelle leer, ohne Raumhafen weniger als ein Los von 5) |
 | `TOO_LITTLE` | Weniger als 10 % des Laderaums, und der letzte Abflug ist noch keinen Tag her |
 | `HOLD_FULL` | Fracht belegt den Laderaum: fremde oder eigene, die nicht von Bord kann (dann mit Ware und Menge) |
@@ -254,7 +273,8 @@ Ship-Lock-Validation:
 - Zielmenge ab 1, Mindestbestand ab 0, beide höchstens 1.000.000.000 (T-341)
 - Einzelfahrt: Frachtvolumen des Schiffs reicht für die Menge
 - Das Ziel ist mit diesem Schiff erreichbar (T-290), Hin- und Rückflug mit Rückflugvorrat (T-358, `RoundTripPlanner`). Sonst `InterSystemTravelLockedException`,
-  `JumpRangeExceededException` oder `FlightOutOfRangeException`. `FlightOutOfRangeException` auch dann, wenn nach dem Vorrat für den Rückflug kein Platz für Ware bleibt. Fehlt nur Vorrat, wird die Route angelegt und wartet am Start
+  `JumpRangeExceededException` oder `FlightOutOfRangeException`. `FlightOutOfRangeException` auch dann, wenn nach dem Vorrat für den Rückflug kein Platz für Ware bleibt. Fehlt nur am Start Vorrat, wird die Route angelegt und wartet dort
+- T-379: Es gibt einen Weg mit versorgten [Tankstopps](#tankstopps-t-379). Sonst `StopoverSuppliesMissingException` mit Planet und fehlendem Vorrat
 
 Gouverneure (T-348) rufen `createFixed()` und `createDaily()` (T-349) im Welt-Tick mit Tick-Zeit und festen IDs für Route und Flotte auf.
 
@@ -286,6 +306,7 @@ Exceptions: `InvalidTradeRouteException` (Grund in `TradeRouteRefusal`), `ShipAl
 - Migration `Version20261228000001` (`trade_routes.last_departure_at`, T-353)
 - Migration `Version20261229000001` (`fleets.return_supplies`, `fleets.stranded_since`, T-358: Rückflugvorrat der Flotte und Beginn des Festsitzens, siehe [fleets.md](fleets.md#notheimflug-t-358))
 - `src/Trade/Service/{RoundTripPlanner,StrandedFleetService}.php`, `src/Trade/ValueObject/{RoundTrip,RouteSupplies,RouteDeparture}.php` (T-358)
+- `src/Fleet/Service/{FlightRouter,StopoverSupplyService}.php` (Tankstopps der Routen, T-379)
 - Migration `Version20261229000002` (`trade_routes.daily`, `governor_posts.task`, T-349)
 
 ## Cross-Domain

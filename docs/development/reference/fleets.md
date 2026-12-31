@@ -155,7 +155,7 @@ fälligen Ankunftszeit auf, am Anfang jedes Ticks und am Ende des Sprungs ([tick
 ## Zwischenstopps (T-307)
 
 Liegt das Ziel außer Sprungweite oder außer Reichweite (Tanks und [Fracht der Transporter](#versorgung-durch-transporter-t-328)), sucht `FlightRouter` eine Route über **eigene Planeten** als Stopps.
-Weil nur dort getankt werden darf, ist nur der eigene Planet ein Stopp. Fehlt dort Vorrat, wartet die Flotte, statt abzulehnen. Ausnahme: Kolonieschiffe prüfen den Vorrat schon beim Start, siehe [Kolonieschiffe: versorgte Route](#kolonieschiffe-versorgte-route-t-317).
+Weil nur dort getankt werden darf, ist nur der eigene Planet ein Stopp. Fehlt dort Vorrat, wartet die Flotte, statt abzulehnen. Ausnahmen: Kolonieschiffe prüfen den Vorrat schon beim Start, siehe [Kolonieschiffe: versorgte Route](#kolonieschiffe-versorgte-route-t-317). Handelsrouten stoppen nur, wo das Schiff versorgt werden kann, siehe [Trade: Tankstopps](trade.md#tankstopps-t-379).
 
 **Wahl der Route** (`FlightRouter::route()`): Suche über die eigenen Planeten, Ziel eingeschlossen. Schnellste Route nach exakter Dauer,
 bei Gleichstand die mit weniger Etappen. Zwischen gleichwertigen Stopps entscheidet der Tankvorrat, dann der Heimatplanet, dann die ID.
@@ -165,7 +165,7 @@ schnellsten Route zusammen nicht, wird eine andere gesucht, auf der sie reicht. 
 **Start und Weiterflug** (`FleetRouteService`):
 
 - `launch()` rechnet laufende Bergungen ab (T-342), tankt für die erste Etappe und startet. Reicht der Vorrat nach der Abrechnung nicht, ändert sich nichts. Eine Etappe enthält alle ihre Abschnitte; Zwischenstopps sind nur eigene Planeten, nie Ränder. Der Heimweg wird nur am letzten Etappenziel mitgetankt (`routeFullTank` wirkt dort)
-- An jedem Zwischenstopp wird die Route ab dort neu gesucht. Verlorene und neue Planeten und neue Antriebe zählen sofort
+- An jedem Zwischenstopp wird die Route ab dort neu gesucht. Verlorene und neue Planeten und neue Antriebe zählen sofort. Fliegt die Flotte für ihre Handelsroute, gilt dabei weiter die [Tankstopp-Regel](trade.md#tankstopps-t-379) (T-379)
 - Fehlt Tank, Bestand und Fracht für die nächste Etappe, wartet die Flotte am Stopp (`DOCKED`, `routeDestination` gesetzt). Jeder
   Welt-Tick prüft erneut (T-346). Ist der Vorrat da, fliegt sie mit diesem Tick ohne weitere Aktion los
 - Die Wartegründe (`waitingReason()`) nennt die Konsole, z. B. welcher Rohstoff fehlt. Ist das Lager eines eigenen Stopps nach Verbrauch zu klein, nennt der Grund auch dort das Depot (T-337)
@@ -268,7 +268,7 @@ Gerechnet wird für die ganze Flotte aus Kolonieschiff und Begleitern (T-328). D
   gilt als zu klein, wenn seine Lagerart nach einem Tick Verbrauch den Bedarf nicht mehr zugleich fasst (`StorageRoomService::tooSmall()`).
   Die Route wird dann trotzdem abgelehnt, wie bei jedem fehlenden Vorrat
 - Jeder Stopp kommt auf einer Route höchstens einmal vor. Die Suche vergleicht Dauer, Tankinhalt und besuchte Stopps
-- Normale Flotten sind unverändert: Start über `route()`, Warten am Stopp wie oben
+- Von Hand geschickte Flotten sind unverändert: Start über `route()`, Warten am Stopp wie oben. Handelsrouten: [Tankstopps](trade.md#tankstopps-t-379)
 
 ## Travel-Duration
 
