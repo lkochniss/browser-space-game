@@ -170,6 +170,28 @@ final class TradePageTest extends WebTestCase
         self::assertSame('Handel', $crawler->filter('[data-nav] a[aria-current="page"]')->text());
     }
 
+    /** T-359: Das Formular nennt die gedeckelte Vorgabe (Bedarf für 1 Tag: 2.880, halbes Grundlager: 1.050). */
+    public function test_the_form_names_the_capped_default_reserves(): void
+    {
+        $home = $this->em()->find(Planet::class, new PlanetId($this->homeId));
+        $home->getPopulation()->setCap(1000);
+        $home->getPopulation()->grow(300 - $home->getPopulation()->getTotal());
+        $this->em()->flush();
+        self::assertSame(300, $home->getPopulation()->getTotal());
+
+        $defaults = $this->client->request('GET', '/trade')->filter('[data-default-reserves]')->text();
+        $amounts = [];
+        foreach (explode(', ', $defaults) as $entry) {
+            [$amount, $name] = explode(' ', $entry, 2);
+            $amounts[$name] = (int) $amount;
+        }
+
+        self::assertSame(
+            [1050, 1050, 0],
+            [$amounts[ResourceType::WATER->getLabel()], $amounts[ResourceType::FOOD->getLabel()], $amounts[ResourceType::IRON_BAR->getLabel()] ?? 0],
+        );
+    }
+
     // --- AC4 ---------------------------------------------------------------
 
     public function test_a_waiting_route_names_leg_and_reason(): void
