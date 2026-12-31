@@ -89,7 +89,13 @@ Planet mit genau so vielen freien Arbeitern, dass der Bau passt, die Reserve abe
 
 ## Status
 
-`In Progress`
+`Pending`
+
+## Learnings
+
+- 2026-12-31 · dev · escalation · Reserve rule derived from HUB populationCost, which is 0 since T-285: the rule is a silent no-op and the dead end is practically unreachable.
+- 2026-12-31 · po · gap · Refined on the old root cause without checking the code/config value; before asking the user, verify the premise (cost values) in the config.
+- 2026-12-31 · dev · fit · hard: ticket premise no longer holds
 
 ## Progress Log
 
@@ -97,3 +103,4 @@ Planet mit genau so vielen freien Arbeitern, dass der Bau passt, die Reserve abe
 - 2026-12-31 15:51 · Draft → Ready · mit dem User verfeinert
 - 2026-12-31 17:35 · base 8f9bb7e
 - 2026-12-31 17:35 · Ready → In Progress · delivery started
+- 2026-12-31 17:36 · In Progress → Pending · Siedlung braucht 0 Arbeiter (T-285): Regel waere wirkungslos. Vorschlag: schliessen mit Regressionstest

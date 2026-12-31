@@ -749,3 +749,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 359 | sonnet | tester | fit | Trade | right: two-jump fixtures |
 | 2026-12-31 | 368 | sonnet | qa | fit | Galaxy | right: two local fixes |
 | 2026-12-31 | 359 | sonnet | qa | fit | Trade | right: two local fixes |
+| 2026-12-31 | 270 | opus | dev | escalation | - | Reserve rule derived from HUB populationCost, which is 0 since T-285: the rule is a silent no-op and the dead end is practically unreachable. |
+| 2026-12-31 | 270 | opus | po | gap | - | Refined on the old root cause without checking the code/config value; before asking the user, verify the premise (cost values) in the config. |
+| 2026-12-31 | 270 | opus | dev | fit | - | hard: ticket premise no longer holds |
