@@ -71,12 +71,14 @@ Heimat mit und ohne Stahlproduktion, mit Vorrat.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-31 · dev · pitfall · A changed selection label makes console tests loop until memory runs out and paratest prints no summary; run tests/Demo/Command files one by one.
 - 2026-12-31 · dev · fit · right: old tests expected UUIDs
+- 2026-12-31 · tester · pitfall · Steel has a default limit of 25 % and the home warehouse starts partly filled: forecast fixtures silently hit 'full'; zero stocks first.
+- 2026-12-31 · tester · fit · right: existing patterns
 
 ## Progress Log
 
@@ -85,3 +87,5 @@ Heimat mit und ohne Stahlproduktion, mit Vorrat.
 - 2026-12-31 19:41 · base 292fa7f
 - 2026-12-31 19:41 · Ready → In Progress · delivery started
 - 2026-12-31 20:05 · dev done
+- 2026-12-31 20:21 · tests: 1 Fund (UUID in 'Flug starten') vom PO behoben, tests/Demo 260 gruen
+- 2026-12-31 20:21 · In Progress → In QA

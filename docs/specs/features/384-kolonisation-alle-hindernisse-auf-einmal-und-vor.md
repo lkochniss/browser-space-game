@@ -73,12 +73,13 @@ Zwei Planetentypen mit verschiedenem Bedarf, Heimat mit zwei fehlenden Stoffen.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-31 · dev · pitfall · A changed selection label makes console tests loop until memory runs out and paratest prints no summary; run tests/Demo/Command files one by one.
 - 2026-12-31 · dev · fit · right: old tests expected UUIDs
+- 2026-12-31 · tester · fit · right: existing patterns
 
 ## Progress Log
 
@@ -87,3 +88,5 @@ Zwei Planetentypen mit verschiedenem Bedarf, Heimat mit zwei fehlenden Stoffen.
 - 2026-12-31 19:41 · base 14eb93a
 - 2026-12-31 19:41 · Ready → In Progress · delivery started
 - 2026-12-31 20:05 · dev done
+- 2026-12-31 20:21 · tests: 1 Fund (UUID in 'Flug starten') vom PO behoben, tests/Demo 260 gruen
+- 2026-12-31 20:21 · In Progress → In QA

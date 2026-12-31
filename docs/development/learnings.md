@@ -774,3 +774,8 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 384 | sonnet | dev | fit | - | right: old tests expected UUIDs |
 | 2026-12-31 | 386 | sonnet | dev | pitfall | - | A changed selection label makes console tests loop until memory runs out and paratest prints no summary; run tests/Demo/Command files one by one. |
 | 2026-12-31 | 386 | sonnet | dev | fit | - | right: old tests expected UUIDs |
+| 2026-12-31 | 391 | sonnet | tester | aha | - | GermanConsoleTest::MENU runs every menu action; one assert there checks all success messages and found a leftover UUID. |
+| 2026-12-31 | 386 | sonnet | tester | pitfall | - | Steel has a default limit of 25 % and the home warehouse starts partly filled: forecast fixtures silently hit 'full'; zero stocks first. |
+| 2026-12-31 | 391 | sonnet | tester | fit | - | right: existing patterns |
+| 2026-12-31 | 384 | sonnet | tester | fit | - | right: existing patterns |
+| 2026-12-31 | 386 | sonnet | tester | fit | - | right: existing patterns |
