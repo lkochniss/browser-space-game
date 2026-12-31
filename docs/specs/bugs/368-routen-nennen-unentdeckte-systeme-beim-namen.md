@@ -77,12 +77,14 @@ Route mit zwei Spruengen, mittleres System unentdeckt.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-31 · dev · aha · Flight segment names come only from FleetOverviewService::segmentView(); TradeRouteLoadPlanner::supplyNeed() also drives isShort(), cap the default elsewhere.
 - 2026-12-31 · dev · fit · right: two local fixes
+- 2026-12-31 · tester · pitfall · Population::grow() stops silently at the cap; setCap() first. A two-jump flight exceeds transport and colony tanks: load supplies as transport cargo.
+- 2026-12-31 · tester · fit · right: two-jump fixtures
 
 ## Progress Log
 
@@ -91,3 +93,5 @@ Route mit zwei Spruengen, mittleres System unentdeckt.
 - 2026-12-31 17:10 · base 3c21fde
 - 2026-12-31 17:10 · Ready → In Progress · delivery started
 - 2026-12-31 17:21 · dev done, volle Suite 2976 gruen
+- 2026-12-31 17:34 · tests: volle Suite 3003 gruen, 43 JS
+- 2026-12-31 17:34 · In Progress → In QA
