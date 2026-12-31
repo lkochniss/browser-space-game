@@ -85,7 +85,7 @@ Fehlt einer Flotte Vorrat, und kommt sie auch mit ihrer Fracht nicht weiter, sit
 
 Ein solcher Flug lohnt sich nie gegenüber einem versorgten. Er rettet nur das Schiff.
 
-Nicht betroffen sind eine Flotte zu Hause (mit Handelsroute an deren Quelle, sonst an deinem Heimatplaneten), eine Flotte, die noch nie geflogen ist, und eine Flotte, die nach einem solchen Flug auf einem deiner Planeten liegt. Diese beiden Ausnahmen gelten nur zu Hause. An einer leeren Kolonie, die nicht deine Heimat ist, sitzt eine Flotte fest, auch wenn sie frisch gebildet ist oder schon einmal notgeflogen ist. Sie fliegt dann zum Heimatplaneten, damit sie nicht zwischen zwei leeren Kolonien hin und her pendelt.
+Nicht betroffen ist nur eine Flotte zu Hause: mit Handelsroute an deren Quelle oder an deinem Heimatplaneten. An einer leeren Kolonie sitzt eine Flotte dagegen auch dann fest, wenn sie frisch gebildet ist oder schon einmal notgeflogen ist. Sie fliegt dann zum Heimatplaneten, damit sie nicht zwischen zwei leeren Kolonien hin und her pendelt.
 
 ## Routen zur Wahl
 

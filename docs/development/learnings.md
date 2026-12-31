@@ -673,3 +673,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 366 | sonnet | tester | pitfall | Trade | TRANSPORT_SMALL holds 96 ticks of supplies; at 4 steps in RoundTripWorld a hold-too-small fixture hits the tank refusal, use 3 steps. |
 | 2026-12-31 | 366 | sonnet | tester | aha | Trade | StrandedFleetService::runTickForPlayer() sets strandedSince without advancing the world, handy for warning tests. |
 | 2026-12-31 | 366 | sonnet | tester | fit | Trade | right: several refusal paths |
+| 2026-12-31 | 366 | sonnet | qa | gap | Trade | When a ticket narrows a rule in the docs, replace the old sentence instead of appending a restriction. |
+| 2026-12-31 | 366 | sonnet | qa | aha | Trade | The full paratest run (about 8.5 min) exceeds the foreground limit; redirect to a log and wait for the completion notice. |
+| 2026-12-31 | 366 | sonnet | qa | fit | Trade | right: contained rule change plus texts |
