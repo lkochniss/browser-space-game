@@ -27,6 +27,7 @@ use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
+use App\Research\Model\PlayerResearch;
 use App\Ship\Command\JettisonCargoCommand;
 use App\Ship\Command\StartSalvageCommand;
 use App\Ship\Command\StopSalvageCommand;
@@ -474,6 +475,47 @@ final class SalvageCommandTest extends IntegrationTestCase
     {
         yield 'MoveFleet' => [true];
         yield 'Weiterflug' => [false];
+    }
+
+    /**
+     * T-235: Wer in ein anderes System fliegt, birgt dort nicht weiter aus dem alten Feld, weder im Flug noch nach der Ankunft.
+     * Feld und Frachtraum sind groß genug, dass eine weiterlaufende Bergung sichtbar bliebe.
+     */
+    public function test_leaving_the_system_ends_the_salvage_for_good(): void
+    {
+        [$ship, $field, $system] = $this->seedSalvageScenario(cargoVolume: 20_000);
+        $field->setAmount(ResourceType::IRON_ORE, 10_000);
+        $otherSystem = new SolarSystem(SolarSystemId::generate(), 'Sol-Other');
+        $this->em->persist($otherSystem);
+        // Ein eigener Planet dort: das System gilt damit als erkundet.
+        [$fleet, $target] = $this->seedFleet($ship, $system, ownTarget: true);
+        $target->setSolarSystem($otherSystem);
+        $this->em->persist(PlayerResearch::generate($ship->getOwner(), 'ftl_hyperdrive', 1));
+        $this->em->flush();
+        $playerId = $ship->getOwner()->getId();
+        $clock = self::getContainer()->get(AdvanceableClockInterface::class);
+        self::getContainer()->get(WorldTickStore::class)->start($clock->now());
+        $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $field->getId(), ResourceType::IRON_ORE));
+
+        $clock->advanceSeconds(600);
+        $this->bus->dispatch(new MoveFleetCommand($fleet->getId(), $target->getId()));
+
+        [$departed, $departedField] = $this->reload($ship, $field);
+        self::assertTrue($departed->getFleet()->isInTransit());
+        self::assertFalse($departed->isSalvaging());
+        self::assertSame(500, $departed->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(9500, $departedField->getAmount(ResourceType::IRON_ORE));
+        $arrival = $departed->getFleet()->getArrivedAt();
+
+        $clock->advanceSeconds($arrival->getTimestamp() - $clock->now()->getTimestamp() + 1800);
+        self::getContainer()->get(WorldTickService::class)->advanceTo($clock->now(), $playerId);
+
+        [$arrived, $arrivedField] = $this->reload($ship, $field);
+        self::assertTrue($arrived->getFleet()->isDocked());
+        self::assertSame((string) $otherSystem->getId(), (string) $arrived->getPlanet()->getSolarSystem()->getId());
+        self::assertFalse($arrived->isSalvaging());
+        self::assertSame(500, $arrived->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(9500, $arrivedField->getAmount(ResourceType::IRON_ORE));
     }
 
     public function test_refused_departure_books_nothing(): void
