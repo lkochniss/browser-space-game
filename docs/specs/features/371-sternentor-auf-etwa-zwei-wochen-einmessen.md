@@ -70,10 +70,12 @@ None
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-31 07:14 · created as Draft
 - 2026-12-31 07:15 · Draft → Blocked · ACs fertig, wartet auf 370
 - 2026-12-31 12:12 · Blocked → Ready · 370 done
+- 2026-12-31 12:12 · base 6a31827
+- 2026-12-31 12:12 · Ready → In Progress · delivery started
