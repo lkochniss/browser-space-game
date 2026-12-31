@@ -93,9 +93,17 @@ Heimat mit Vorrat und zwei leere Kolonien, davon eine näher an der gestrandeten
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-31 · dev · pitfall · tests/Trade/RoundTripWorld.php never calls markAsHome() on its home, so home-dependent rules behave differently there.
+- 2026-12-31 · dev · pitfall · ShipTankService checks don't know the flight target; hand flights (FleetRouteService::launch) and previews (assertCanStart, FlightRouter::route) each need the flag.
+- 2026-12-31 · dev · gap · Ticket did not say whether an owned route source or the home planet is the destination for fresh or emergency-flown route fleets (route source kept).
+- 2026-12-31 · dev · fit · right: upper end for sonnet, several throw sites
+
 ## Progress Log
 
 - 2026-12-29 13:33 · created as Draft
 - 2026-12-30 10:21 · Draft → Ready · User: Warnung ja, geparkte nur wenn festsitzend, Texte ja
 - 2026-12-31 09:34 · base 4f5e98e
 - 2026-12-31 09:34 · Ready → In Progress · delivery started
+- 2026-12-31 09:55 · dev done: destination rule, warning web+console, two messages, pause reason HOLD_TOO_SMALL

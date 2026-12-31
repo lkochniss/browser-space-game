@@ -664,3 +664,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 361 | opus | dev | pitfall | Planet | A colony ship takes 1920 food from its start planet; a test home starves within a day unless resupplied. |
 | 2026-12-31 | 361 | opus | qa | aha | Planet | ColonyRuinTest::nearlyFullHomes is a reusable data provider for partial-binding cases. |
 | 2026-12-31 | 361 | opus | qa | fit | Planet | right: small rework |
+| 2026-12-31 | 366 | sonnet | dev | pitfall | Trade | tests/Trade/RoundTripWorld.php never calls markAsHome() on its home, so home-dependent rules behave differently there. |
+| 2026-12-31 | 366 | sonnet | dev | pitfall | Trade | ShipTankService checks don't know the flight target; hand flights (FleetRouteService::launch) and previews (assertCanStart, FlightRouter::route) each need the flag. |
+| 2026-12-31 | 366 | sonnet | dev | gap | Trade | Ticket did not say whether an owned route source or the home planet is the destination for fresh or emergency-flown route fleets (route source kept). |
+| 2026-12-31 | 366 | sonnet | dev | fit | Trade | right: upper end for sonnet, several throw sites |
