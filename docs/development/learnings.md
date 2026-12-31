@@ -681,3 +681,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 367 | sonnet | dev | fit | Balance | right: small report change |
 | 2026-12-31 | 367 | sonnet | qa | pitfall | Balance | tests/Playthrough/run.php takes over 3 minutes now (handbook says 1.5); start it in the background. |
 | 2026-12-31 | 367 | sonnet | qa | fit | Balance | right: small report change |
+| 2026-12-31 | 369 | sonnet | dev | pitfall | - | The wiki has no Kunstharz or Tritium pages; link [[Rohstoff/...]]. |
+| 2026-12-31 | 369 | sonnet | dev | pitfall | - | Tests claiming many galaxies in one database pick the newest via positionX >= home.positionX. |
+| 2026-12-31 | 369 | sonnet | dev | fit | - | right: one place in generation plus test and docs |

@@ -84,7 +84,13 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2026-12-31 · dev · pitfall · The wiki has no Kunstharz or Tritium pages; link [[Rohstoff/...]].
+- 2026-12-31 · dev · pitfall · Tests claiming many galaxies in one database pick the newest via positionX >= home.positionX.
+- 2026-12-31 · dev · fit · right: one place in generation plus test and docs
 
 ## Progress Log
 
@@ -92,3 +98,5 @@ None
 - 2026-12-31 07:12 · Draft → Ready · Garantie entschieden, ACs messbar
 - 2026-12-31 10:41 · base 803253c
 - 2026-12-31 10:41 · Ready → In Progress · delivery started
+- 2026-12-31 10:51 · dev done with test and docs (no separate tester/doc-writer): GalaxyPlanetGuaranteeTest, 2864 tests green
+- 2026-12-31 10:51 · In Progress → In QA
