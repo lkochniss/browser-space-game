@@ -135,7 +135,7 @@ Spieler mit 2 Planeten, Güter auf Heimat und Kolonie (beide nötig, damit "nur 
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -147,6 +147,10 @@ Spieler mit 2 Planeten, Güter auf Heimat und Kolonie (beide nötig, damit "nur 
 - 2026-12-31 · dev · fit · right: many places, hints named the traps
 - 2026-12-31 · doc · gap · New consumers of goods also make wiki/Erzeugnis.md and the hold table in wiki/Raumschiff.md stale.
 - 2026-12-31 · doc · fit · right: many pages, clear code
+- 2026-12-31 · tester · pitfall · Console pick() numbers choices by position ('1' can mean Zurueck); feed CommandTester the label.
+- 2026-12-31 · tester · pitfall · In GovernedColonies raise the home population cap before built() for high-level buildings.
+- 2026-12-31 · tester · aha · tests/Stargate/StargateWorld::completeUpTo() finishes stages via real commands; StargateReachabilityTest::closure() solves reachability.
+- 2026-12-31 · tester · fit · right: several areas, hints helped
 
 ## Progress Log
 
@@ -156,3 +160,5 @@ Spieler mit 2 Planeten, Güter auf Heimat und Kolonie (beide nötig, damit "nur 
 - 2026-12-31 11:01 · base 7da3074
 - 2026-12-31 11:01 · Ready → In Progress · delivery started
 - 2026-12-31 11:16 · dev done: src/Stargate, TickProcessor Prio 5, /stargate + Konsole; PO: Sonden bleiben gleich schnell; Ablehnung Planetenlimit nennt das Sternentor nicht (nit)
+- 2026-12-31 11:27 · tests: AC1-9 in tests/Stargate und StargatePageTest (23), 2270 affected green; AC10 Doku
+- 2026-12-31 11:27 · In Progress → In QA

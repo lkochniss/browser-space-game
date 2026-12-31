@@ -694,3 +694,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 279 | opus | dev | fit | - | right: many places, hints named the traps |
 | 2026-12-31 | 279 | opus | doc | gap | - | New consumers of goods also make wiki/Erzeugnis.md and the hold table in wiki/Raumschiff.md stale. |
 | 2026-12-31 | 279 | opus | doc | fit | - | right: many pages, clear code |
+| 2026-12-31 | 279 | opus | tester | pitfall | - | Console pick() numbers choices by position ('1' can mean Zurueck); feed CommandTester the label. |
+| 2026-12-31 | 279 | opus | tester | pitfall | - | In GovernedColonies raise the home population cap before built() for high-level buildings. |
+| 2026-12-31 | 279 | opus | tester | aha | - | tests/Stargate/StargateWorld::completeUpTo() finishes stages via real commands; StargateReachabilityTest::closure() solves reachability. |
+| 2026-12-31 | 279 | opus | tester | fit | - | right: several areas, hints helped |
