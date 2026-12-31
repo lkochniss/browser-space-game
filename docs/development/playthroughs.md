@@ -25,6 +25,7 @@ Ticks ab Spielstart bis S1 / S3 / S4. Median über die Galaxien, in denen alle d
 | [0.5.0, Nacht](playthroughs/2026-12-28-1-wirtschaft.md) | 333 / 383 / 443 | 333 / 386 / 449 | 333 / 375 / 454 |
 | [0.6.0](playthroughs/2026-12-29-1-kolonie-huepfen.md) | 312 / 382 / 442 | 312 / 385 / 448 | 312 / 360 / 453 |
 | [0.7.0, Skript mit Sonden](playthroughs/2026-12-30-1-kolonie-huepfen.md) | 276 / 347 / 405 | 276 / 350 / 411 | 276 / 329 / 416 |
+| [0.8.0, andere Galaxien seit 369](playthroughs/2026-12-31-2-kolonie-huepfen.md) | 297 / 363 / 413 | 297 / 365 / 420 | 297 / 356 / 412 |
 
 Für 0.4.0 wurden diese Werte nicht gemessen.
 
@@ -59,6 +60,7 @@ Die Skript-Läufe aus 0.2.0 und 0.3.0 nutzen verschiedene Wegwerfskripte; ihre Z
 
 | Datum | Lauf | Kernzahl |
 |---|---|---|
+| 2026-12-31 | [Kolonie-Hüpfen nach dem Sternentor](playthroughs/2026-12-31-2-kolonie-huepfen.md) | S1 später (297 statt 276), S4 in 8 von 8 |
 | 2026-12-31 | [Sternentor bis Stufe 4 (371)](playthroughs/2026-12-31-1-sternentor.md) | Stufe 4 in 8 von 8 Galaxien an Tag 13,1 bis 14,9 |
 
 ### [Version 0.7.0](<../wiki/versionen/Version 0.7.0.md>)
