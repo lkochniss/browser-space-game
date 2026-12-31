@@ -21,6 +21,7 @@ use App\Planet\Exception\PlanetCapReachedException;
 use App\Planet\Model\Planet;
 use App\Planet\Service\PlayerPlanetCapCalculator;
 use App\Player\Model\Player;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Command\BuildShipCommand;
 use App\Ship\Command\LoadCargoCommand;
@@ -40,6 +41,7 @@ use App\Trade\Model\TradeRoute;
 use App\Trade\ValueObject\RouteGood;
 use App\Trade\ValueObject\TradeRoutePauseReason;
 use App\Trade\ValueObject\TradeRouteStatus;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * T-361: Aussterben, Verfall, Neubesiedlung. Ohne `KeepsEmptyColonies`.
@@ -201,6 +203,52 @@ final class ColonyRuinTest extends IntegrationTestCase
         $this->supply($this->fresh($planet));
         $this->pass(10 * self::DAY_SECONDS);
         self::assertSame(['iron_smelter' => [[3, 70]]], $this->buildingsOf($planet));
+    }
+
+    /** Die Besatzung belegt nur freie Stellen der Heimat und gibt später auch nur diese wieder frei. */
+    #[DataProvider('nearlyFullHomes')]
+    public function test_a_crew_of_the_dead_colony_never_frees_workers_of_home_buildings(int $positions, int $bound): void
+    {
+        [$home, $ship, $ruin] = $this->crewOfADeadColony($positions);
+        self::assertSame([50, $bound], [$ship->getPopulationAssigned(), $ship->getPopulationBound()]);
+        self::assertSame($positions + $bound, $this->fresh($home)->getPopulation()->getPositions());
+
+        // Nach einem Tag ohne Vorrat fliegt das Schiff von selbst heim, dann besiedelt es die Ruine neu.
+        $this->pass(self::DAY_SECONDS + 7200);
+        self::assertTrue($this->fresh($ship)->getPlanet()?->isHomePlanet());
+        $this->supply($this->fresh($home));
+        $this->bus->dispatch(new ColonizePlanetCommand($ship->getId(), $ruin->getId()));
+        $this->pass(900);
+
+        self::assertNull($this->em->find(Ship::class, $ship->getId()));
+        self::assertGreaterThanOrEqual(50, $this->fresh($ruin)->getPopulation()->getTotal());
+        self::assertSame($positions, $this->fresh($home)->getPopulation()->getPositions());
+        // Auch wenn die Heimat wieder voll ist, sind nur ihre eigenen freien Leute frei.
+        $this->supply($this->fresh($home));
+        $this->pass(self::DAY_SECONDS);
+        $population = $this->fresh($home)->getPopulation();
+        self::assertSame([100, $positions, 100 - $positions], [$population->getTotal(), $population->getPositions(), $population->getFree()]);
+    }
+
+    #[DataProvider('nearlyFullHomes')]
+    public function test_a_lost_ship_of_the_dead_colony_costs_the_home_only_its_bound_crew(int $positions, int $bound): void
+    {
+        [$home, $ship] = $this->crewOfADeadColony($positions);
+
+        (new StockLedger())->loseShipPopulation($this->fresh($ship));
+        $this->em->flush();
+        $this->em->clear();
+
+        $population = $this->fresh($home)->getPopulation();
+        self::assertSame([100 - $bound, $positions], [$population->getTotal(), $population->getPositions()]);
+    }
+
+    /** @return iterable<string, array{int, int}> belegte Stellen der Heimat (100 Einwohner), davon gebundene Besatzung */
+    public static function nearlyFullHomes(): iterable
+    {
+        yield 'fast voll' => [90, 10];
+        yield 'ganz voll' => [100, 0];
+        yield 'genug frei' => [40, 50];
     }
 
     public function test_another_player_resettles_a_ruin_only_after_exploring_its_system(): void
@@ -481,6 +529,20 @@ final class ColonyRuinTest extends IntegrationTestCase
         foreach ([$idleId, $dockedId] as $shipId) {
             self::assertSame((string) $home->getId(), (string) $this->em->find(Ship::class, $shipId)->getPlanet()?->getId());
         }
+    }
+
+    /** @return array{Planet, Ship, Planet} Heimat mit 100 Einwohnern, Kolonieschiff (Besatzung 50) der toten Kolonie, Ruine */
+    private function crewOfADeadColony(int $positions): array
+    {
+        $player = $this->playerWithHome();
+        $home = $this->homeOf($player);
+        $home->getPopulation()->assign($positions);
+        $colony = $this->world(0, $player);
+        $colony->getPopulation()->grow(50);
+        $ship = $this->colonyShip($colony);
+        $ruin = $this->dieOut($colony);
+
+        return [$home, $this->fresh($ship), $ruin];
     }
 
     private function homeOf(Player $player): Planet

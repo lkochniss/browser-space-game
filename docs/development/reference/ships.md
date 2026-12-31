@@ -369,7 +369,7 @@ bei Ankunft.
 
 **Ruine** (T-361): Ziel darf auch eine [Ruine](planets.md#ruine-t-361) sein, also ein Planet ohne Besitzer, der nach Aussterben noch Reste hat. Die Ankunft ruft `ColonyRuinService::settle()`: Vorräte, Gebäude und Zustand bleiben, der Verfall endet, die Gebäude bekommen ihre Stellen zurück. Die Besatzung und die Passagiere werden zur Bevölkerung der Ruine. Passagiere, die an einer Ruine aussteigen, besiedeln sie ebenfalls (`UnloadCargoCommandService`); Web und Konsole laden aber keine Passagiere ein, im Spiel ist also nur das Kolonieschiff der Weg.
 
-**Start** (`ColonizePlanetCommandService`), alles geprüft vor der ersten Änderung:**Start** (`ColonizePlanetCommandService`), alles geprüft vor der ersten Änderung:
+**Start** (`ColonizePlanetCommandService`), alles geprüft vor der ersten Änderung:
 - Schiff = COLONY_SHIP, isReady, an einem Planeten seines Spielers angedockt, in keiner Handelsroute. Liegt es in einer
   Flotte, verlässt es sie; eine leere Flotte wird gelöscht
 - **Begleiter** (T-328, freiwillig, `ColonizePlanetCommand::$escortIds`): fertige Transporter am selben Planeten, in keiner

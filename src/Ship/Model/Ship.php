@@ -58,6 +58,10 @@ class Ship
     #[ORM\JoinColumn(name: 'home_planet_id', referencedColumnName: 'id', nullable: true)]
     private ?Planet $homePlanet = null;
 
+    /** T-361: So viele der Besatzung sind am Heimatplaneten gebunden, wenn es nach einem Umzug nicht alle sind. NULL: alle. */
+    #[ORM\Column(name: 'population_bound', type: 'integer', nullable: true)]
+    private ?int $populationBound = null;
+
     /**
      * T-015b: Schiff kann an Planet ODER an SpaceStation docken (XOR — beide
      * gleichzeitig nicht zulässig). NULL = nicht an Station; siehe `dockAtStation`.
@@ -184,10 +188,11 @@ class Ship
         return $this->homePlanet;
     }
 
-    /** T-361: Der Heimatplanet ist ausgestorben, die Besatzung gehört jetzt zu diesem. Die Bindung bucht der StockLedger. */
-    public function moveHome(?Planet $planet): void
+    /** T-361: Der Heimatplanet ist ausgestorben, die Besatzung gehört jetzt zu diesem. Die Bindung von `$bound` bucht der StockLedger. */
+    public function moveHome(?Planet $planet, int $bound): void
     {
         $this->homePlanet = $planet;
+        $this->populationBound = $bound;
     }
 
     /** Der Spieler der Flotte, sonst der des Heimatplaneten. */
@@ -228,6 +233,12 @@ class Ship
         if ($station !== null) {
             $this->planet = null;
         }
+    }
+
+    /** T-361: Stellen, die die Besatzung am Heimatplaneten belegt. Nur so viele gibt das Schiff dort wieder frei. */
+    public function getPopulationBound(): int
+    {
+        return $this->populationBound ?? $this->populationAssigned;
     }
 
     public function getPopulationAssigned(): int

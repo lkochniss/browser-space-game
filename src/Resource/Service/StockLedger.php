@@ -509,13 +509,15 @@ class StockLedger implements ResetInterface
 
     /**
      * T-361: Der Heimatplanet des Schiffs ist ausgestorben, die Besatzung lebt noch. Sie gehört jetzt zu `$home` und belegt dort Stellen,
-     * höchstens so viele, wie frei sind.
+     * höchstens so viele, wie frei sind. Das Schiff merkt sich die Zahl: mehr darf es dort später nicht freigeben, sonst verlören die
+     * Gebäude der Heimat ihre Stellen.
      */
     public function rehomeCrew(Ship $ship, ?Planet $home): void
     {
-        $ship->moveHome($home);
+        $bound = $home === null ? 0 : min($ship->getPopulationAssigned(), $home->getPopulation()->getFree());
+        $ship->moveHome($home, $bound);
         if ($home !== null) {
-            $this->bindPopulation($home, min($ship->getPopulationAssigned(), $home->getPopulation()->getFree()));
+            $this->bindPopulation($home, $bound);
         }
     }
 
@@ -595,7 +597,7 @@ class StockLedger implements ResetInterface
 
         $home = $ship->getHomePlanet();
         if ($home !== null) {
-            $this->removeBound($home, $ship->getPopulationAssigned());
+            $this->removeBound($home, $ship->getPopulationBound());
         }
     }
 

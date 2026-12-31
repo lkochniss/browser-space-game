@@ -58,4 +58,4 @@ Kolonien bekommen keine neuen Siedler. Dorthin musst du Menschen bringen.
 
 ## Ausgestorbene Kolonien
 
-Stirbt eine Kolonie aus, bleiben ihre Gebäude mit ihren Arbeitsstellen stehen. Wird sie neu besiedelt, brauchen die Gebäude ihre Arbeiter wieder, wie vor dem Aussterben. Die Besatzung eines Schiffs, das dort gebunden war, kehrt zur Heimat zurück und belegt dort freie Plätze, so viele, wie frei sind.
+Stirbt eine Kolonie aus, bleiben ihre Gebäude mit ihren Arbeitsstellen stehen. Wird sie neu besiedelt, brauchen die Gebäude ihre Arbeiter wieder, wie vor dem Aussterben. Die Besatzung eines Schiffs, das dort gebunden war, kehrt zur Heimat zurück und belegt dort freie Plätze, so viele, wie frei sind. Siedelt das Schiff später oder geht es verloren, verliert die Heimat nur diese Leute.

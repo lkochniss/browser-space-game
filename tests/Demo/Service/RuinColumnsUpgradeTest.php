@@ -11,6 +11,9 @@ use App\Demo\Service\DemoSession;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
 use App\Resource\ValueObject\ResourceType;
+use App\Ship\Model\Ship;
+use App\Ship\ValueObject\ShipId;
+use App\Ship\ValueObject\ShipType;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tests\Planet\BulkShares;
 use App\Tick\Service\WorldTickService;
@@ -35,10 +38,19 @@ final class RuinColumnsUpgradeTest extends IntegrationTestCase
         $colony->addBuilding($mine);
         $colony->ensureResource(ResourceType::IRON_ORE)->setAmount(1000);
         $this->em->persist($colony);
+        // Die Heimat hat 50 Einwohner, 40 Stellen sind belegt: für die Besatzung der Kolonie sind nur 10 frei.
+        $home->getPopulation()->assign(40 - $home->getPopulation()->getPositions());
+        $ship = new Ship(ShipId::generate(), ShipType::TRANSPORT_LARGE, 30, cargoVolumeCapacity: 500);
+        $ship->setPlanet($colony);
+        $native = new Ship(ShipId::generate(), ShipType::TRANSPORT_SMALL, 5, cargoVolumeCapacity: 200);
+        $native->setPlanet($home);
+        $this->em->persist($ship);
+        $this->em->persist($native);
         $this->em->flush();
+        [$shipId, $nativeId] = [$ship->getId(), $native->getId()];
         $id = $colony->getId();
         $this->em->clear();
-        foreach (['planets' => ['ruined_at', 'ruin_days'], 'buildings' => ['condition_percent']] as $table => $columns) {
+        foreach (['planets' => ['ruined_at', 'ruin_days'], 'buildings' => ['condition_percent'], 'ships' => ['population_bound']] as $table => $columns) {
             foreach ($columns as $column) {
                 $this->em->getConnection()->executeStatement(sprintf('ALTER TABLE %s DROP COLUMN %s', $table, $column));
             }
@@ -56,6 +68,9 @@ final class RuinColumnsUpgradeTest extends IntegrationTestCase
         self::assertSame(1000, $ruin->getResourceAmount(ResourceType::IRON_ORE));
         self::assertSame(100, $ruin->getBuildings()->first()->getCondition());
         self::assertCount(1, $session->findPlayer()->getPlanets());
+        self::assertSame(10, $this->em->find(Ship::class, $shipId)->getPopulationBound());
+        self::assertSame(5, $this->em->find(Ship::class, $nativeId)->getPopulationBound());
+        self::assertSame(50, $session->findPlayer()->getPlanets()->first()->getPopulation()->getPositions());
 
         $ticks = self::getContainer()->get(WorldTickService::class);
         $ticks->advanceTo($clock->now());

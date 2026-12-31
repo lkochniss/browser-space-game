@@ -124,7 +124,7 @@ Eine Kolonie ohne Einwohner bekommt keine Siedler. Sie wird Ruine ([planets.md](
 | Aussterben | `ColonyRuinService::abandonExtinct()` im Welt-Tick direkt nach Verbrauch und Hunger. Auch Kolonien, deren letzte Einwohner fortgezogen sind, und Altbestände aus früheren Spielständen |
 | Ruine | Gebäude und Lager bleiben, ohne Einwohner. Verfall: [Ruine](planets.md#ruine-t-361) |
 | Neubesiedlung | Vor den ersten Siedlern bekommen die Gebäude ihre Stellen zurück, wie nach einem Hunger (`StockLedger::restorePositions()`). Dann brauchen sie wieder ihre Arbeiter |
-| Besatzung | Die Besatzung eines Schiffs, das an der toten Kolonie gebunden war, zieht zur Heimat und belegt dort freie Stellen, höchstens so viele, wie frei sind (`StockLedger::rehomeCrew()`) |
+| Besatzung | Die Besatzung eines Schiffs, das an der toten Kolonie gebunden war, zieht zur Heimat und belegt dort freie Stellen, höchstens so viele, wie frei sind (`StockLedger::rehomeCrew()`). Das Schiff merkt sich die Zahl (`Ship::getPopulationBound()`). Siedelt es oder geht es verloren, gibt es nur diese Stellen frei und die Heimat verliert nur so viele Einwohner |
 | Passagiere | Steigen Passagiere an einer Ruine aus, besiedeln sie sie neu. Web und Konsole laden keine Passagiere ein, im Spiel geht das nur mit einem Kolonieschiff ([ships.md](ships.md#kolonisation-t-014)) |
 
 ## Versorgungswarnung (T-259)
@@ -173,7 +173,8 @@ Wird Fracht-Bevölkerung auf einem vollen Planeten entladen, bleibt der Rest an 
 Alle Änderungen laufen über `StockLedger` ([resources.md](resources.md#bestandsänderungen-t-213)).
 
 - `Ship.homePlanet` (`home_planet_id`) ist der Bau-Planet und bleibt gleich, egal wo das Schiff liegt. Dort ist
-  die Besatzung gebunden.
+  die Besatzung gebunden. Ausnahme (T-361): Stirbt er aus, wechselt das Schiff zur Heimat, und
+  `ships.population_bound` hält fest, wie viele dort gebunden sind (NULL: die ganze Besatzung).
 - Passagiere bleiben am Ladeplaneten gebunden. `ShipCargo.popOrigins` (`cargo_pop_origins`, JSON
   Heimatplanet-ID → Personen) merkt sich die Herkunft. Wer von einer Station kommt, ist nirgends gebunden.
   Passagiere aus Spielständen von vor T-213: siehe [demo.md](demo.md).

@@ -29,7 +29,7 @@ readonly class FlatWorkerUpgrade
         $aboard = [];
         foreach ($this->em->getRepository(Ship::class)->findAll() as $ship) {
             $home = (string) $ship->getHomePlanet()?->getId();
-            $aboard[$home] = ($aboard[$home] ?? 0) + $ship->getPopulationAssigned();
+            $aboard[$home] = ($aboard[$home] ?? 0) + $ship->getPopulationBound();
             foreach ($ship->getCargo()->getPopOrigins() as $origin => $people) {
                 $aboard[$origin] = ($aboard[$origin] ?? 0) + $people;
             }

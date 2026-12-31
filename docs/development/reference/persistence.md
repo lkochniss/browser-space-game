@@ -64,6 +64,7 @@ bin/console doctrine:migrations:migrate
 
 | Migration | Inhalt |
 |-----------|--------|
+| `Version20261231000002` | `ships.population_bound` (integer, NULL: ganze Besatzung am Heimatplaneten gebunden), T-361 |
 | `Version20261231000001` | `planets.ruined_at` (datetime, NULL: keine Ruine), `planets.ruin_days` (integer, Tage seit dem Aussterben), `buildings.condition_percent` (integer, NULL = 100), T-361. Alte leere Kolonien werden beim ersten Laden nachgerüstet (`abandonExtinctColonies()`, [Ruine](planets.md#ruine-t-361)) |
 | `Version20261230000002` | Datenmigration: markiert Systeme mit eigenem Planeten, Schiff oder Flugziel als erkundet (`ExploredSystemsUpgrade`). Eigene Migration, weil sie die Spalte der vorigen braucht, T-363 |
 | `Version20261230000001` | `player_system_discoveries.explored_at` (datetime, NULL: nur entdeckt), `probes.target_system_id`, `launched_by_id`, `arrives_at` (NULL ohne Start), T-363 |
