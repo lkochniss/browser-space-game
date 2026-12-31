@@ -28,8 +28,8 @@ final readonly class Report
     private function games(array $games): string
     {
         $lines = [
-            '| Galaxie | Start (S1) | S3 | S4 | Ticks bis S3 / S4 | Vorrat je Rohstoff | Aktionen Schiffe / alle | Wege der Kolonieschiffe | Gewartet (Ticks) |',
-            '|---|---|---|---|---|---|---|---|---|',
+            '| Galaxie | Start (S1) | S3 | S4 | Ticks bis S3 / S4 | Ab Spielstart S1 / S3 / S4 | Vorrat je Rohstoff | Aktionen Schiffe / alle | Wege der Kolonieschiffe | Gewartet (Ticks) |',
+            '|---|---|---|---|---|---|---|---|---|---|',
         ];
         foreach ($games as $game) {
             $types = array_column($game['colonies'], 'type', 'goal');
@@ -38,7 +38,7 @@ final readonly class Report
                 $ways[] = sprintf('%s (%d)', $flight['way'], $flight['ticks']);
             }
             $lines[] = sprintf(
-                '| %d | %s, Tick %s | %s | %s | %s / %s | %d | %d / %d | %s | %s |',
+                '| %d | %s, Tick %s | %s | %s | %s / %s | %s / %s / %s | %d | %d / %d | %s | %s |',
                 $game['seed'],
                 $types['S1'] ?? '–',
                 $game['milestones']['S1'] ?? '–',
@@ -46,6 +46,9 @@ final readonly class Report
                 $types['S4'] ?? '–',
                 $this->duration($game, 'S3') ?? 'nie',
                 $this->duration($game, 'S4') ?? 'nie',
+                $game['milestones']['S1'] ?? 'nie',
+                $game['milestones']['S3'] ?? 'nie',
+                $game['milestones']['S4'] ?? 'nie',
                 array_sum(array_column($game['flights'], 'supplies')),
                 $game['actions']['hopping'],
                 $game['actions']['all'],
@@ -82,23 +85,24 @@ final readonly class Report
         $scenarios = $this->byScenario();
         // Medians are only comparable over the galaxies in which every scenario arrived.
         $common = [];
-        foreach (self::HOPS as $goal) {
-            $arrived = array_map(fn (array $games): array => array_column(array_filter($games, fn (array $game): bool => $this->duration($game, $goal) !== null), 'seed'), array_values($scenarios));
+        foreach (['S1', ...self::HOPS] as $goal) {
+            $arrived = array_map(static fn (array $games): array => array_column(array_filter($games, static fn (array $game): bool => isset($game['milestones'][$goal])), 'seed'), array_values($scenarios));
             $common[$goal] = array_intersect(...$arrived, ...[$arrived[0] ?? []]);
         }
         $lines = [
             "## Vergleich\n",
-            sprintf('Mittlere Werte (Median), S3 über Galaxie %s, S4 über Galaxie %s.', implode(', ', $common['S3']) ?: '–', implode(', ', $common['S4']) ?: '–') . "\n",
-            '| Szenario | S3 erreicht | S4 erreicht | Ticks bis S3 | Ticks bis S4 | Flug nach S3 / S4 (Ticks) | Vorrat je Rohstoff | Aktionen Schiffe / alle |',
-            '|---|---|---|---|---|---|---|---|',
+            sprintf('Mittlere Werte (Median), S1 über Galaxie %s, S3 über Galaxie %s, S4 über Galaxie %s. Versionen werden über die Werte ab Spielstart verglichen.', implode(', ', $common['S1']) ?: '–', implode(', ', $common['S3']) ?: '–', implode(', ', $common['S4']) ?: '–') . "\n",
+            '| Szenario | S3 erreicht | S4 erreicht | Ticks bis S3 | Ticks bis S4 | Ab Spielstart S1 / S3 / S4 | Flug nach S3 / S4 (Ticks) | Vorrat je Rohstoff | Aktionen Schiffe / alle |',
+            '|---|---|---|---|---|---|---|---|---|',
         ];
         foreach ($scenarios as $scenario => $games) {
             $of = fn (string $goal): array => array_values(array_filter($games, static fn (array $game): bool => in_array($game['seed'], $common[$goal], true)));
             $median = static fn (array $values): string => $values === [] ? '–' : (string) self::median($values);
             $reached = fn (string $goal): int => count(array_filter($games, fn (array $game): bool => $this->duration($game, $goal) !== null));
             $flight = static fn (string $goal): array => array_map(static fn (array $game): int => array_column($game['flights'], 'ticks', 'goal')[$goal], $of($goal));
+            $sinceStart = static fn (string $goal): string => $median(array_map(static fn (array $game): int => $game['milestones'][$goal], $of($goal)));
             $lines[] = sprintf(
-                '| %s | %d von %d | %d von %d | %s | %s | %s / %s | %s | %s / %s |',
+                '| %s | %d von %d | %d von %d | %s | %s | %s / %s / %s | %s / %s | %s | %s / %s |',
                 $scenario,
                 $reached('S3'),
                 count($games),
@@ -106,6 +110,9 @@ final readonly class Report
                 count($games),
                 $median(array_map(fn (array $game): int => (int) $this->duration($game, 'S3'), $of('S3'))),
                 $median(array_map(fn (array $game): int => (int) $this->duration($game, 'S4'), $of('S4'))),
+                $sinceStart('S1'),
+                $sinceStart('S3'),
+                $sinceStart('S4'),
                 $median($flight('S3')),
                 $median($flight('S4')),
                 $median(array_map(static fn (array $game): int => array_sum(array_column($game['flights'], 'supplies')), $of('S4'))),

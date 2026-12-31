@@ -113,6 +113,9 @@ Bedingungen, Messwerten und dem nicht Geprüften. Dazu kommt eine Zeile mit Kern
 In „Leistung je Version“ kommen nur Zahlen aus demselben Skript unter gleichen Bedingungen. Zu jeder neuen Version läuft
 `tests/Playthrough/run.php` einmal und bekommt dort eine Zeile. Frühere Versionen werden nicht nachgemessen.
 
+Versionen werden über die Werte **ab Spielstart** verglichen (Spalte „Ab Spielstart S1 / S3 / S4“ des Berichts). „Ticks bis
+S3 / S4“ zählt erst ab S1: Wird S1 früher erreicht, steigt diese Zahl, ohne dass das Spiel langsamer ist.
+
 ### Abschluss eines Lieferlaufs
 
 Gehört in diesem Repo zu jedem `/deliver`, vor dem Abschlussbericht, sobald mindestens ein Ticket Done wurde:

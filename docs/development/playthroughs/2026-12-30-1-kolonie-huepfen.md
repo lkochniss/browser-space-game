@@ -14,16 +14,17 @@ ein Sondenlabor und schickt Sonden, die Zahlen sind deshalb nur eingeschränkt m
 
 | Szenario | S3 erreicht | S4 erreicht | Ticks bis S3 (ab S1) | Ticks bis S4 (ab S1) | S1 / S3 / S4 ab Spielstart |
 |---|---|---|---|---|---|
-| A | 8 von 8 | 6 von 8 | 75 | 130 | 276,5 / 338 / 395 |
-| B | 7 von 8 | 7 von 8 | 77 | 136 | 276,5 / 350 / 411 |
-| C | 7 von 8 | 5 von 8 | 75 | 124 | 276,5 / 329 / 416 |
+| A | 8 von 8 | 6 von 8 | 75 | 130 | 276 / 347 / 405 |
+| B | 7 von 8 | 7 von 8 | 77 | 136 | 276 / 350 / 411 |
+| C | 7 von 8 | 5 von 8 | 75 | 124 | 276 / 329 / 416 |
 
-Die Werte ab Spielstart sind aus der Ausgabe nachgerechnet (Median, bei gerader Anzahl Mittel der beiden mittleren).
+Die Werte ab Spielstart folgen der Spalte des Berichts aus Ticket 367 (Median über die Galaxien, in denen alle Szenarien das
+Ziel erreichen; nachgetragen 2026-12-31).
 
 ## Befunde
 
 1. **Dieselben Ziele erreicht** wie mit 0.6.0.
-2. **Ab Spielstart schneller:** Auf dem Stand nach 357 waren es A 312 / 371 / 428,5, B 312 / 385 / 448, C 312 / 360 / 453.
+2. **Ab Spielstart schneller:** Auf dem Stand nach 357 waren es A 312 / 382 / 442, B 312 / 385 / 448, C 312 / 360 / 453.
 3. **Richtigstellung zu 2026-12-29:** „Langsamer als 0.5.0“ kam von der Zählung ab S1. Ab Spielstart war der Stand nach 357
    im Median nicht langsamer (Ticket 367).
 

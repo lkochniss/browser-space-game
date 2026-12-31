@@ -21,12 +21,18 @@ Stand af566de, Skript `tests/Playthrough/run.php`, Szenarien A, B, C in den Gala
 ## Befunde
 
 1. **358 und 349 ändern die Kennzahlen nicht.** Alle Mediane sind auf beiden Ständen gleich.
-2. **Gegenüber der letzten Messung (0.5.0, Nacht) ist das Spiel langsamer** (A: 68 / 118, B: 73 / 118, C: 68 / 143). Die Änderung liegt
-   zwischen jener Messung und 4678108, in dieser Zeit kamen unter anderem 353 und 357. Die Ursache ist nicht untersucht (Ticket 367).
+2. **Gegenüber der letzten Messung (0.5.0, Nacht) ist das Spiel nicht langsamer** (richtiggestellt 2026-12-31, Ticket 367).
+   „Ticks bis S3 / S4“ zählt erst ab S1, und S1 wird jetzt früher erreicht. Ab Spielstart (Median, S1 / S3 / S4):
+
+   | Szenario | 0.5.0, Nacht (84d4f5c) | 0.6.0 (af566de) |
+   |---|---|---|
+   | A | 333 / 383 / 443 | 312 / 382 / 442 |
+   | B | 333 / 386 / 449 | 312 / 385 / 448 |
+   | C | 333 / 375 / 454 | 312 / 360 / 453 |
+
+   Beide Stände wurden dafür am 2026-12-31 mit ihrem Skript und dem Bericht aus 367 erneut gemessen.
 3. **Galaxie 8, Szenario C** scheitert auf beiden Ständen. Neu fliegt das Skript viermal statt einmal von Hand nach S1 (35 statt 12
    Schiffsaktionen), vermutlich weil der Notheimflug das Schiff zurückholt. Nicht untersucht.
-
-Nachtrag 2026-12-30: Befund 2 ist falsch. Die Ticks zählen erst ab S1; ab Spielstart ist das Spiel nicht langsamer ([Lauf 2026-12-30](2026-12-30-1-kolonie-huepfen.md)).
 
 ## Nicht geprüft
 

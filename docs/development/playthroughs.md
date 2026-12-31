@@ -13,6 +13,9 @@ eigene Seite und gehört zu einer Version des [Changelogs](../wiki/Changelog.md)
 
 Nur Reihen mit gleichem Skript und gleichen Bedingungen sind vergleichbar. Weniger Ticks ist schneller.
 
+Versionen werden über die Werte **ab Spielstart** verglichen (Spalte „Ab Spielstart S1 / S3 / S4“ des Berichts). Die Spalten
+der folgenden Tabelle zählen ab S1 und zeigen allein nicht, ob ein Ziel früher oder später erreicht wird.
+
 ### Kolonie-Hüpfen (`tests/Playthrough/run.php`, Galaxien 1 bis 8, Median)
 
 | Version, Stand | A: Ticks bis S3 / S4 (erreicht) | B | C |
@@ -44,7 +47,7 @@ Die Skript-Läufe aus 0.2.0 und 0.3.0 nutzen verschiedene Wegwerfskripte; ihre Z
 
 | Datum | Lauf | Kernzahl |
 |---|---|---|
-| 2026-12-29 | [Kolonie-Hüpfen nach 358 und 349](playthroughs/2026-12-29-1-kolonie-huepfen.md) | A: S3 in 75, S4 in 127 Ticks ab S1 (ab Spielstart nicht langsamer als 0.5.0) |
+| 2026-12-29 | [Kolonie-Hüpfen nach 358 und 349](playthroughs/2026-12-29-1-kolonie-huepfen.md) | A: S3 in 75, S4 in 127 Ticks ab S1; ab Spielstart nicht langsamer als 0.5.0: S1 / S3 / S4 312 / 382 / 442 statt 333 / 383 / 443 |
 
 ### [Version 0.5.0](<../wiki/versionen/Version 0.5.0.md>)
 
