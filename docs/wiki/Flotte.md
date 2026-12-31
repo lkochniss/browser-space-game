@@ -19,6 +19,8 @@ Flotten sind [[Raumschiff]]-Verbände, die sich durch ein [[Sonnensystem]] beweg
 
 Im eigenen System dauert ein Flug von Planet zu Planet nur wenige Minuten. Zwischen Systemen zählt die Entfernung in Schritten: Jeder Schritt dauert 48 Minuten, geteilt durch das Tempo des langsamsten Schiffs. Bessere [[Antriebstechnologie]] macht alle Flüge schneller. Das nächste System liegt einen Schritt von der Heimat entfernt, die weiteren zwei, drei und vier.
 
+In einen Außencluster führt nur der Weg durch das [[Sternentor]] auf deiner Heimat. Von dort ist jedes seiner Systeme einen Schritt entfernt, von einer Kolonie aus zählt der Weg zur Heimat dazu.
+
 So lange dauert es mit den ersten Antrieben von der Heimat zu einem Planeten in der Mitte seines Systems:
 
 | Schiff | ein Schritt | zwei Schritte |

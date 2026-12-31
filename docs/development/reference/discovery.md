@@ -1,6 +1,6 @@
 ---
 title: "Discovery (Entdeckung und Erkundung)"
-date: 2026-12-30
+date: 2026-12-31
 description: "Ist-Stand: Discovery in zwei Schritten, Teleskop entdeckt, Systemsonde erkundet"
 ---
 
@@ -10,8 +10,8 @@ description: "Ist-Stand: Discovery in zwei Schritten, Teleskop entdeckt, Systems
 
 | Stufe | Wer setzt sie | Was der Spieler sieht | Ziel für Flug und Kolonie |
 |-------|---------------|-----------------------|---------------------------|
-| unbekannt | niemand | nichts (Zähler `N unbekannte Systeme`) | nein |
-| entdeckt | Teleskop (`TelescopeDiscoveryService`), Heimatsystem beim Start | Name und Entfernung | nein |
+| unbekannt | niemand | nichts (Zähler `N unbekannte Systeme`, nur Startcluster) | nein |
+| entdeckt | Teleskop (`TelescopeDiscoveryService`), Heimatsystem beim Start, Sternentor Stufe 4 (Außencluster) | Name und Entfernung | nein |
 | erkundet | Systemsonde (`ProbeArrivalService`) | Name, Entfernung, Planeten mit Typ, Größe, Vorkommen, besondere Orte | ja |
 
 Nur erkundete Systeme sind Ziele. Unentdeckte stehen in keiner Zielliste.
@@ -46,6 +46,10 @@ Das Tempo (N je Tick) bleibt wie bisher.
 
 `Planet::getTelescopeLevel($now)` aggregiert die wirksame Stufe aller TELESCOPE-Gebäude des Spielers. Siehe [buildings.md](buildings.md).
 
+**Nur Startcluster (T-370):** Teleskop und Zähler der unbekannten Systeme sehen nur Systeme ohne Tor
+(`SolarSystemRepository::findInStartClusters()`). Ein [Außencluster](stargate.md#außencluster-t-370) wird nur über das eigene
+Sternentor entdeckt. Er taucht vorher in keiner Liste und keinem Zähler auf, der eines anderen Spielers nie.
+
 ## Erkundung (`SystemExplorationService`, T-363)
 
 | Methode | Zweck |
@@ -60,7 +64,8 @@ Die Prüfung steckt in den Spielaktionen, damit Web, Konsole, Vorschau und Vorsc
 ## Sichtbarkeit
 
 `GalaxyOverviewService`: entdecktes, nicht erkundetes System liefert nur Name und Entfernung plus Sonden-Status und
-Startauswahl. Erst erkundete Systeme liefern Planeten und Besitzer. `GalaxyOverviewService::isVisible()` gilt für Planeten.
+Startauswahl. Erst erkundete Systeme liefern Planeten und Besitzer. Außensysteme stehen hinter den Startsystemen, ihre
+Entfernung beginnt mit „Außencluster,“ (`HomeDistance::label()`, Web und Konsole), die Karte trägt `data-cluster` (T-370). `GalaxyOverviewService::isVisible()` gilt für Planeten.
 
 Die Konsole zeigt Planeten nur für erkundete Systeme. `Planet kolonisieren` listet keine Planeten unentdeckter oder
 nicht erkundeter Systeme.

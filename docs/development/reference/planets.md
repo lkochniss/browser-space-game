@@ -77,7 +77,21 @@ Planet (Entity)
   (PLASTIC_RESIN) und mindestens eine `ICE`- oder `VOLCANIC`-Welt (TRITIUM_ORE), je in einem eigenen System. Die übrigen Typen
   sind random, die Reihenfolge ist gemischt (`ClaimStartPlanetCommandService::foreignPlanetTypes()`). Nur neue Galaxien,
   bestehende Spielstände bleiben.
+- **Unbesiedelte Planeten:** `WildPlanetFactory::create(id, type, size)` legt Planet samt Vorkommen an, für fremde Systeme, die freien
+  Planeten des Heimatsystems und den Außencluster.
 - **Deposit-Generation:** automatisch via `Type::generateDeposits(Size)` für non-Start-Planets. Erdähnliche Planeten (`TERRAN`) haben zusätzlich kleine Vorkommen ALUMINUM_ORE, TITANIUM_ORE und URANIUM_ORE (T-339, ein Zehntel eines normalen Vorkommens, `PlanetType::getSmallDepositResources()`), aber kein Kunstharz und Tritium. Start-Planet bekommt IRON_ORE, COAL, COPPER_ORE und SILICON in der Menge eines mittelgroßen Planeten, dazu kleine Vorkommen ALUMINUM_ORE und TITANIUM_ORE (T-262) sowie URANIUM_ORE (T-292).
+
+### Außencluster (T-370)
+
+Entsteht mit [Stufe 4 des Sternentors](stargate.md#außencluster-t-370) (`OuterClusterService`).
+
+| Punkt | Regel |
+|-------|-------|
+| Systeme | 3, je 2 bis 3 Planeten, mit verteilten Umlaufbahnen |
+| Größe | `LARGE` oder `HUGE` |
+| Typen | zufällig, ohne `GAS_GIANT`. Über alle 3 Systeme mindestens eine `OCEAN`-Welt und eine `ICE`- oder `VOLCANIC`-Welt |
+| Besondere Orte | keine: keine Asteroidenfelder, Nebel oder Wurmlöcher |
+| Besitz | alle unbesiedelt. Kein Spielstart legt eine Heimat hinein |
 
 ## Laufzeit der Vorkommen (T-255)
 
@@ -140,6 +154,9 @@ sizeFactor = `PlanetSize::getDepositMultiplier()`.
 | `VOLCANIC` | +1.0 URANIUM_ORE, +0.5 IRON_ORE |
 | `OCEAN` | +0.5 ALUMINUM_ORE |
 | `GAS_GIANT` | -1.0 alle (= multi 0, kein Mining) |
+
+Auf Planeten im Außencluster multipliziert `getEffectiveMiningMultiplier()` zusätzlich mit 1,5
+([resources.md](resources.md#mining-mechanik-t-002)).
 
 ### Pop-Growth-Boni
 
@@ -258,3 +275,4 @@ siehe [buildings.md](buildings.md#bauprozess-t-009--t-062)):
 - `src/Planet/Service/PlayerPlanetCapCalculator.php` (T-101)
 - `src/Planet/Repository/PlanetRepository.php`
 - `src/SolarSystem/Service/PlanetOrbitService.php` (T-333)
+- `src/Planet/Service/WildPlanetFactory.php` (T-370), `src/SolarSystem/Service/OuterClusterService.php` (T-370)

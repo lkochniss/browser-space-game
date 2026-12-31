@@ -1,6 +1,6 @@
 ---
 title: "Resources"
-date: 2026-12-27
+date: 2026-12-31
 description: "Ist-Stand: Resources"
 ---
 
@@ -54,8 +54,9 @@ Der Start-Planet hat Eisen-, Kohle-, Kupfer-, Silizium-, Aluminium-, Titan- und 
 - Endliche Rohstoffe: pro Erz eine dedizierte Mine
 - `ResourceProductionProcessor` iteriert Deposits + zugeordnete Mining-Buildings
 - Output `level × baseRate` pro Tick, geclamped am Deposit-Bestand
-- Faktoren, alle multipliziert: Planetentyp und Kulturzentrum, Bremse ab 100.000 Bestand (T-151), Strom, [Arbeiterquote](population.md#arbeiterquote-t-271), [Fördertechnik](research.md#fördertechnik-t-301)
-  des Besitzers (`MiningResearch`, T-301). Danach auf ganze Einheiten abgerundet: kleine Minen seltener Erze merken die ersten Stufen
+- Faktoren, alle multipliziert: Planetentyp und Kulturzentrum, [Außencluster](stargate.md#außencluster-t-370) 1,5 (T-370, `ClusterKind`), Bremse ab 100.000 Bestand (T-151), Strom, [Arbeiterquote](population.md#arbeiterquote-t-271), [Fördertechnik](research.md#fördertechnik-t-301)
+  des Besitzers (`MiningResearch`, T-301). Danach auf ganze Einheiten abgerundet (der Faktor 1,5 wirkt also davor, Uranmine Stufe 1:
+  2 → 3): kleine Minen seltener Erze merken die ersten Stufen
   kaum (Uranmine Stufe 1: 2 → 2,8 → 2). Strom und Arbeiterquote wirken auf diese ganze Menge, der Bruchteil daraus verteilt
   sich über die Ticks (`TickLength::unitsInTick()`, wie bei Hütten, T-271, T-344), sonst stünde eine Mine mit 1 Einheit je Tick
   bei jedem Mangel still

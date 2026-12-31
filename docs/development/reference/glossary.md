@@ -14,6 +14,7 @@ Oberfläche und Wiki sind deutsch, der Code ist englisch. Die deutschen Namen li
 | Deutsch | Code |
 |---------|------|
 | Sonnensystem, Rand | `SolarSystem`, Rim (`origin_rim_id`, `target_rim_id`) |
+| Startcluster, Außencluster (hinter dem Tor) | `ClusterKind::START`, `OUTER`, `SolarSystem::getGateSystem()` |
 | Planet, Umlaufbahn | `Planet`, `orbit` |
 | Bevölkerung, Arbeitskräfte | `Population`, `Workforce` |
 | Gebäude, Bauplatz, Bauschlange | `Building`, Slot, Build Queue |

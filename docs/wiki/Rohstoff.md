@@ -20,7 +20,7 @@ Diese Stoffe fördert eine Mine aus einem [[Rohstoffvorkommen]] des [[Planet|Pla
 | Kunstharz | Verbundstoff |
 | Tritium | Schildmodule |
 
-Daneben gibt es [[Trümmer]]. Aus Rohstoffen entstehen [[Erzeugnis|Erzeugnisse]]. Stahl, Rumpfplatten und Schildmodule braucht das [[Sternentor]].
+Daneben gibt es [[Trümmer]]. Aus Rohstoffen entstehen [[Erzeugnis|Erzeugnisse]]. Stahl, Rumpfplatten, Schildmodule und Titanbarren braucht das [[Sternentor]].
 
 ## Volles Lager
 

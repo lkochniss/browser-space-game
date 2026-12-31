@@ -18,7 +18,7 @@ Vision. Die Spielersicht samt Geplantem steht im [Spiel-Wiki](../../wiki/index.m
 | [buildings.md](buildings.md) | Building | 41 BuildingTypes, Cost/Duration-Config, Bauprozess, Storage-Cap, Tick-Reihenfolge |
 | [ships.md](ships.md) | Ship | 6 ShipTypes + 15 Combat-Klassen, Bau (Shipyard-Gate), Tank und Reichweite, Cargo, Salvage (polymorph), Colonize |
 | [crew.md](crew.md) | Crew | Captain und Gouverneur, Akademie/Officer-Quarters, Wallclock-Training, XP-Level-Up, Assign, Permadeath |
-| [stargate.md](stargate.md) | Stargate | Sternentor: Stufen 1 bis 3, Einliefern von der Heimat, Boni (T-279) |
+| [stargate.md](stargate.md) | Stargate | Sternentor: Stufen 1 bis 4, Einliefern von der Heimat, Boni, Außencluster (T-279, T-370) |
 | [governor.md](governor.md) | Governor | T-348 Gouverneure: Amt, Baureihenfolge im Welt-Tick, Überschuss-Routen, Lieferaufgaben (T-349), Bericht |
 | [combat.md](combat.md) | Battle | Battle-Resolver (vom Spiel aus noch nicht auslösbar): Round-Engine, Captain-Stats + Permadeath, Planet-Defense-Konsum |
 | [trade.md](trade.md) | Trade | T-110 Auto-Transport-Routes, füllen das Ziel auf (T-341) — Fixed-Route + Single-Trip + State-Machine |

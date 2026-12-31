@@ -15,7 +15,7 @@ Das Sternentor ist ein Großprojekt auf deinem Heimatplaneten. Du baust es in St
 | 1 Fundament | 1000 Stahl | einen [[Planet]]en mehr |
 | 2 Rahmen | 200 Rumpfplatten | 25 % mehr Laderaum für alle [[Transportschiff]]e |
 | 3 Energiekern | 150 Schildmodule | 20 % kürzere Flüge |
-| 4 Aktivierung | **Geplant** | **Geplant:** Zugang zu Außenclustern |
+| 4 Aktivierung | 200 Rumpfplatten, 150 Schildmodule, 300 Titanbarren | Zugang zu einem Außencluster |
 
 Die Stufen kommen nacheinander. Für die erste brauchst du mindestens 2 Planeten. Rumpfplatten brauchen Kunstharz von einer Ozeanwelt, Schildmodule Tritium von einer Eis- oder Vulkanwelt, siehe [[Erzeugnis]].
 
@@ -31,6 +31,17 @@ Die Stufen kommen nacheinander. Für die erste brauchst du mindestens 2 Planeten
 - **Planet:** Er zählt zusätzlich zur Forschung, also bis zu 9 Planeten.
 - **Laderaum:** Der kleine Transporter fasst 250 m³, der mittlere 625 m³, der große 2.500 m³, auch schon gebaute.
 - **Flüge:** Sie dauern nur noch 80 % der Zeit und brauchen gleich viel Vorrat. Was schon fliegt, kommt wie geplant an. [[Sonde]]n werden nicht schneller.
+
+## Außencluster
+
+Du beginnst wie alle in einem **Startcluster**. Mit Stufe 4 öffnet das Tor einen **Außencluster**: reichere Welten, in denen niemand startet.
+
+- 3 Systeme mit je 2 bis 3 freien [[Planet]]en, alle groß oder riesig.
+- Darunter ist mindestens eine Ozeanwelt und eine Eis- oder Vulkanwelt. Gasriesen gibt es dort nicht, auch keine [[POI|besonderen Orte]].
+- [[Gebäude|Minen]] fördern dort 50 % mehr als auf einem gleichen Planeten im Startcluster.
+- Die Systeme sind sofort entdeckt. Ihre Planeten zeigt erst eine [[Sonde]], danach fliegst und kolonisierst du wie gewohnt.
+- Hin und zurück geht es nur durch das Tor auf deiner Heimat. Von dort dauert ein Flug so lange wie ins nächste Nachbarsystem, von einer Kolonie aus entsprechend länger.
+- Dein Planeten-Limit gilt auch dort.
 
 ## Wo
 

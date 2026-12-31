@@ -26,7 +26,7 @@ Die Heimat hat 4 Plätze mehr, und ein ausgebautes Hauptquartier bringt weitere,
 | Vulkanwelt | Uran, Eisenerz, Tritium | Uran viel, Eisen etwas schneller |
 | Wüstenwelt | Silizium, Titan | Silizium viel, Titan etwas schneller |
 
-Kunstharz und Tritium gibt es nur auf diesen Planetentypen. Die Boni wachsen mit der Größe.
+Kunstharz und Tritium gibt es nur auf diesen Planetentypen. Die Boni wachsen mit der Größe. Planeten in einem Außencluster sind immer groß oder riesig, und jede Mine fördert dort 50 % mehr, siehe [[Sternentor]].
 
 ## Leben auf fremden Welten
 

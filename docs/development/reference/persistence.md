@@ -61,10 +61,11 @@ bin/console doctrine:migrations:diff   # braucht laufenden MySQL
 bin/console doctrine:migrations:migrate
 ```
 
-**Jüngste Migrationen** (T-279, T-349, T-358, T-361, T-363):
+**Jüngste Migrationen** (T-279, T-349, T-358, T-361, T-363, T-370):
 
 | Migration | Inhalt |
 |-----------|--------|
+| `Version20261231000004` | `solar_systems.gate_system_id` (CHAR(36), NULL: Startcluster; Index, FK auf `solar_systems`), T-370, siehe [stargate.md](stargate.md#außencluster-t-370) |
 | `Version20261231000003` | Tabelle `stargates` (eine Zeile je Spieler), T-279, siehe [stargate.md](stargate.md#alte-spielstände) |
 | `Version20261231000002` | `ships.population_bound` (integer, NULL: ganze Besatzung am Heimatplaneten gebunden), T-361 |
 | `Version20261231000001` | `planets.ruined_at` (datetime, NULL: keine Ruine), `planets.ruin_days` (integer, Tage seit dem Aussterben), `buildings.condition_percent` (integer, NULL = 100), T-361. Alte leere Kolonien werden beim ersten Laden nachgerüstet (`abandonExtinctColonies()`, [Ruine](planets.md#ruine-t-361)) |

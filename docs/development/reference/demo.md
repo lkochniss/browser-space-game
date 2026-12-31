@@ -71,6 +71,7 @@ Automatisch wird nie etwas verworfen:
 | Spalten `route_destination_id`, `route_leg`, `route_legs`, `route_full_tank` an `fleets` fehlen (T-307) | werden ergänzt und bleiben leer (NULL), keine Flotte fliegt eine Route. Kein Stopp wird nachträglich gesetzt |
 | Spalten `origin_rim_id`, `target_rim_id`, `route_rim_id` an `fleets` und `planets.orbit` fehlen (T-333) | werden ergänzt, Planeten bekommen [Umlaufbahnen](planets.md#umlaufbahn-t-333), Tanks fern der Heimat werden einmalig für den längeren Heimweg gefüllt. Laufende Flüge behalten Ziel und Ankunft |
 | Tabelle `stargates` fehlt (T-279) | wird angelegt, noch niemand hat das [Sternentor](stargate.md) begonnen |
+| Spalte `solar_systems.gate_system_id` fehlt (T-370) | wird ergänzt und bleibt leer (NULL): alle Systeme sind Startcluster |
 | Tabelle oder Spalte fehlt (außer den oben genannten) | `OutdatedSaveException`, nichts wird geändert |
 | Lesefehler (z. B. "database is locked") | Fehler wird durchgereicht, nichts wird geändert |
 

@@ -31,8 +31,8 @@ Richtungen (`Planet` ⇄ `Building`, `Ship` ⇄ `Fleet`).
 | `Resource` | Building, Common, POI, Planet, Player, Research, Ship |
 | `Ship` | Common, Crew, Fleet, POI, Planet, Player, Research, Resource, SolarSystem, Stargate, Tick |
 | `Simulation` | Common, GameState, Player, Tick |
-| `SolarSystem` | Common, POI, Planet |
-| `Stargate` | Common, Planet, Player, Resource, Ship |
+| `SolarSystem` | Common, Discovery, POI, Planet, Player |
+| `Stargate` | Common, Planet, Player, Resource, Ship, SolarSystem |
 | `Tick` | Building, Common, Crew, Discovery, Fleet, GameState, Governor, Planet, Player, Research, Resource, Ship, Stargate, Trade |
 | `Trade` | Common, Fleet, Planet, Player, Research, Resource, Ship, Tick |
 
