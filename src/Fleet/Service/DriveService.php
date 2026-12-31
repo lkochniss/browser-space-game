@@ -9,6 +9,7 @@ use App\Fleet\ValueObject\Drives;
 use App\Player\Model\Player;
 use App\Research\Repository\PlayerResearchRepository;
 use App\Ship\ValueObject\PropulsionType;
+use App\Stargate\Service\StargateBonuses;
 
 /**
  * T-295: Alle Schiffe nutzen die besten erforschten Antriebe ihres Spielers, auch schon gebaute.
@@ -19,8 +20,10 @@ readonly class DriveService
     public const SYSTEM_EFFICIENCY = 'propulsion_efficiency';
     public const INTERSTELLAR_EFFICIENCY = 'ftl_efficiency';
 
-    public function __construct(private PlayerResearchRepository $research)
-    {
+    public function __construct(
+        private PlayerResearchRepository $research,
+        private StargateBonuses $stargate,
+    ) {
     }
 
     public function drivesOf(Player $player): Drives
@@ -47,6 +50,7 @@ readonly class DriveService
         return new Drives(
             new Drive($system, $levels[self::SYSTEM_EFFICIENCY] ?? 0),
             $interstellar === null ? null : new Drive($interstellar, $levels[self::INTERSTELLAR_EFFICIENCY] ?? 0),
+            $this->stargate->flightTimePercent($player),
         );
     }
 }

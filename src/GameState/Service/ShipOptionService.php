@@ -9,9 +9,9 @@ use App\GameState\ValueObject\ShipOption;
 use App\Planet\Model\Planet;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Service\BuildShipCommandService;
-use App\Ship\Service\ShipCargoVolumeConfig;
 use App\Ship\Service\ShipCostConfig;
 use App\Ship\ValueObject\ShipType;
+use App\Stargate\Service\StargateBonuses;
 
 /**
  * T-315: Kosten, Bauzeit und Sperrgrund je Schiffstyp. Werte und Regeln kommen aus den Schiffs-Services. Nur lesend.
@@ -21,7 +21,7 @@ readonly class ShipOptionService
     public function __construct(
         private BuildShipCommandService $buildService,
         private ShipCostConfig $costConfig,
-        private ShipCargoVolumeConfig $cargoVolumeConfig,
+        private StargateBonuses $stargate,
         private StorageShortfallService $shortfalls,
         private RefusalText $refusals,
         private ClockInterface $clock,
@@ -43,7 +43,7 @@ readonly class ShipOptionService
                 $resources,
                 $this->costConfig->getPopulationCost($type),
                 $this->costConfig->getDurationSeconds($type),
-                $this->cargoVolumeConfig->getCargoVolume($type),
+                $this->stargate->cargoVolume($planet->getPlayer(), $type),
                 $blocker === null ? null : $this->refusals->for($blocker),
                 $this->storageHints($planet, $type),
             );

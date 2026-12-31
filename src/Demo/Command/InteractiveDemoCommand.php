@@ -53,6 +53,7 @@ use App\Fleet\ValueObject\RouteName;
 use App\GameState\Service\PlayerStatusService;
 use App\GameState\Service\ProbeOverviewService;
 use App\GameState\Service\RefusalText;
+use App\GameState\Service\StargateOverviewService;
 use App\GameState\ValueObject\ObjectLabel;
 use App\GameState\ValueObject\HomeDistance;
 use App\Tick\ValueObject\TimeStep;
@@ -104,6 +105,9 @@ use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\Repository\SolarSystemRepository;
 use App\SolarSystem\ValueObject\SolarSystemId;
+use App\Stargate\Command\SetStargatePausedCommand;
+use App\Stargate\Command\StartStargateStageCommand;
+use App\Stargate\Service\StargateBonuses;
 use App\Resource\Model\Resource;
 use App\Tick\Service\ConstructionCompletionService;
 use App\Tick\Service\TimeAdvanceService;
@@ -173,7 +177,8 @@ class InteractiveDemoCommand extends Command
         private readonly CommandBusInterface $bus,
         private readonly BuildingCostConfig $buildingCostConfig,
         private readonly ShipCostConfig $shipCostConfig,
-        private readonly \App\Ship\Service\ShipCargoVolumeConfig $shipCargoVolumeConfig,
+        private readonly StargateBonuses $stargateBonuses,
+        private readonly StargateOverviewService $stargateOverview,
         private readonly ProbeCostConfig $probeCostConfig,
         private readonly DemoGoalChecker $goalChecker,
         private readonly PlayerSystemDiscoveryRepository $discoveryRepository,
@@ -315,6 +320,7 @@ class InteractiveDemoCommand extends Command
                     'Forschung' => $this->doResearch($io, $player),
                     'Forschung vormerken' => $this->doResearch($io, $player, queue: true),
                     'Vormerkung entfernen' => $this->removeQueuedResearch($io, $player),
+                    'Sternentor' => $this->manageStargate($io, $player),
                     'Captain ausbilden' => $this->trainCaptain($io, $player),
                     'Captain zuweisen' => $this->assignCaptain($io, $player),
                     'Captain fördern' => $this->boostCaptain($io, $player),
@@ -455,6 +461,7 @@ class InteractiveDemoCommand extends Command
             'Forschung',
             'Forschung vormerken',
             'Vormerkung entfernen',
+            'Sternentor',
             'Captain ausbilden',
             'Captain zuweisen',
             'Captain fördern',
@@ -1332,7 +1339,7 @@ class InteractiveDemoCommand extends Command
             }
             $costParts[] = sprintf('%d Bevölkerung', $this->shipCostConfig->getPopulationCost($st));
             $costParts[] = sprintf('%d min', (int) round($this->shipCostConfig->getDurationSeconds($st) / 60));
-            $choices[$st->value] = sprintf('%s (%s, Fracht %d m³)', $st->getLabel(), implode(', ', $costParts), $this->shipCargoVolumeConfig->getCargoVolume($st))
+            $choices[$st->value] = sprintf('%s (%s, Fracht %d m³)', $st->getLabel(), implode(', ', $costParts), $this->stargateBonuses->cargoVolume($player, $st))
                 . $this->storageMarker([$planet], $resources);
         }
         $enumValue = $this->pick($io, 'Schiffstyp', $choices, $this->names(ShipType::cases()));
@@ -2483,6 +2490,47 @@ class InteractiveDemoCommand extends Command
         }
 
         return $result;
+    }
+
+    private function manageStargate(SymfonyStyle $io, Player $player): bool
+    {
+        $io->section('Sternentor');
+        $actions = ['back' => 'Zurück'];
+        foreach ($this->stargateOverview->stages($player) as $stage) {
+            $io->text(sprintf('<info>Stufe %d: %s</info> — %s', $stage->number, $stage->name, $stage->state->getLabel()));
+            foreach ($stage->goods as $good) {
+                $io->text(sprintf('  %s: %d von %d geliefert', $good['resource']->getLabel(), $good['delivered'], $good['amount']));
+            }
+            $io->text(sprintf('  Belohnung: %s', $stage->reward));
+            if ($stage->blocker !== null) {
+                $io->text(sprintf('  %s', $stage->blocker));
+            }
+            $actions += match (true) {
+                $stage->canStart() => [(string) $stage->number => sprintf('Stufe %d beginnen', $stage->number)],
+                $stage->canPause() => ['pause' => 'Pausieren'],
+                $stage->canResume() => ['resume' => 'Fortsetzen'],
+                default => [],
+            };
+        }
+        if (count($actions) === 1) {
+            return true;
+        }
+
+        $action = $this->pick($io, 'Was tun', $actions, $actions, 'back');
+        $this->lastActionParams = ['action' => $action];
+        if ($action === 'back') {
+            return true;
+        }
+        if ($action === 'pause' || $action === 'resume') {
+            $this->dispatch(new SetStargatePausedCommand($player->getId(), $action === 'pause'));
+            $io->success($action === 'pause' ? 'Sternentor pausiert. Was schon eingeliefert ist, bleibt.' : 'Sternentor fortgesetzt. Ab dem nächsten Tick nimmt es wieder Güter.');
+
+            return true;
+        }
+        $this->dispatch(new StartStargateStageCommand($player->getId(), (int) $action));
+        $io->success(sprintf('Stufe %d begonnen. Ab dem nächsten Tick nimmt das Sternentor die Güter von deinem Heimatplaneten.', $action));
+
+        return true;
     }
 
     private function setBackground(SymfonyStyle $io, Player $player): bool

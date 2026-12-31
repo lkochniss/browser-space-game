@@ -152,12 +152,13 @@ readonly class FlightPlanner
                 $this->movementConfig->getBaseSupplies(0),
                 $drives->system,
                 $speed,
-            )]);
+                $drives->flightTimePercent,
+            )], $drives->flightTimePercent);
         }
 
         $segments = [];
         if ($origin instanceof Planet) {
-            $segments[] = $this->segment(FlightSegmentKind::TO_RIM, $origin->getSolarSystem(), $this->movementConfig->getRimSupplies($origin), $drives->system, $speed);
+            $segments[] = $this->segment(FlightSegmentKind::TO_RIM, $origin->getSolarSystem(), $this->movementConfig->getRimSupplies($origin), $drives->system, $speed, $drives->flightTimePercent);
         }
         if ($steps > 0) {
             // T-026: Inter-System-Travel braucht FTL (ftl_hyperdrive L1+)
@@ -166,15 +167,15 @@ readonly class FlightPlanner
             $to = self::systemOf($target);
             foreach ($this->jumps($from, $to, $drive->type->getMaxSystemRange()) ?? [[$to, $steps]] as [$system, $jumpSteps]) {
                 $factor = $this->hasWormhole($from, $system, $player) ? self::WORMHOLE_SPEED_FACTOR : 1.0;
-                $segments[] = $this->segment(FlightSegmentKind::JUMP, $system, $this->movementConfig->getBaseSupplies($jumpSteps), $drive, $speed, $factor);
+                $segments[] = $this->segment(FlightSegmentKind::JUMP, $system, $this->movementConfig->getBaseSupplies($jumpSteps), $drive, $speed, $drives->flightTimePercent, $factor);
                 $from = $system;
             }
         }
         if ($target instanceof Planet) {
-            $segments[] = $this->segment(FlightSegmentKind::TO_PLANET, $target, $this->movementConfig->getRimSupplies($target), $drives->system, $speed);
+            $segments[] = $this->segment(FlightSegmentKind::TO_PLANET, $target, $this->movementConfig->getRimSupplies($target), $drives->system, $speed, $drives->flightTimePercent);
         }
 
-        return new FlightPlan($segments);
+        return new FlightPlan($segments, $drives->flightTimePercent);
     }
 
     private function segment(
@@ -183,6 +184,7 @@ readonly class FlightPlanner
         int $baseSupplies,
         Drive $drive,
         float $speed,
+        int $timePercent,
         float $factor = 1.0,
     ): FlightSegment {
         $exact = $this->movementConfig->exactSeconds($baseSupplies, $speed * $drive->getSpeedMultiplier()) * $factor;
@@ -190,7 +192,7 @@ readonly class FlightPlanner
         return new FlightSegment(
             $kind,
             $to,
-            (int) max(1, round($exact)),
+            FlightPlan::wholeSeconds($exact, $timePercent),
             $this->movementConfig->exactSupplies($baseSupplies, $speed * $drive->type->getSpeedMultiplier()) * $factor,
             $drive->getConsumptionPermille(),
             $exact,

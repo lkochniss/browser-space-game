@@ -669,6 +669,12 @@ class StockLedger implements ResetInterface
         }
     }
 
+    /** T-279: Läuft gerade ein Probelauf? Dann darf ein Processor außer den Kopien nichts ändern. */
+    public function isTrial(): bool
+    {
+        return $this->pauses !== null;
+    }
+
     public function reset(): void
     {
         $this->overflow = [];

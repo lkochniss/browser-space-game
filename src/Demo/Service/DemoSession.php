@@ -41,6 +41,7 @@ use App\Ship\Model\Ship;
 use App\SolarSystem\Repository\SolarSystemRepository;
 use App\SolarSystem\Service\PlanetOrbitService;
 use App\SolarSystem\Service\SystemPlacementService;
+use App\Stargate\Model\Stargate;
 use App\Tick\Model\WorldTicks;
 use App\Tick\Service\ConstructionCompletionService;
 use App\Tick\Service\WorldTickStore;
@@ -230,6 +231,7 @@ readonly class DemoSession
         }
         $this->addMissingResearchQueue();
         $this->addMissingGovernorPosts();
+        $this->addMissingStargates();
         if ($needsRuins) {
             $this->abandonExtinctColonies();
         }
@@ -396,6 +398,19 @@ readonly class DemoSession
         }
         foreach ($this->missingColumns($metadata->getTableName(), self::ADDED_GOVERNOR_POST_COLUMNS) as $column => $type) {
             $connection->executeStatement(sprintf('ALTER TABLE %s ADD COLUMN %s %s DEFAULT NULL', $metadata->getTableName(), $column, $type));
+        }
+    }
+
+    /** T-279: Ohne die Tabelle hat noch niemand das Sternentor begonnen. */
+    private function addMissingStargates(): void
+    {
+        if (!$this->mayChangeSchema()) {
+            return;
+        }
+
+        $metadata = $this->em->getClassMetadata(Stargate::class);
+        if (!$this->em->getConnection()->createSchemaManager()->tablesExist([$metadata->getTableName()])) {
+            (new SchemaTool($this->em))->createSchema([$metadata]);
         }
     }
 
@@ -756,7 +771,7 @@ readonly class DemoSession
 
     /**
      * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
-     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209) und Forschungs-Warteschlange (T-303) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312, T-240, T-290, T-341, T-349 (Handelsrouten), T-349 (Gouverneure), T-333 (Flotten, Planeten), T-358 (Flotten), T-363 (Entdeckungen, Sonden), T-338 (Planeten) und T-361 (Planeten, Gebäude, Schiffe).
+     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209), Forschungs-Warteschlange (T-303), Gouverneure (T-348) und Sternentor (T-279) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312, T-240, T-290, T-341, T-349 (Handelsrouten), T-349 (Gouverneure), T-333 (Flotten, Planeten), T-358 (Flotten), T-363 (Entdeckungen, Sonden), T-338 (Planeten) und T-361 (Planeten, Gebäude, Schiffe).
      *
      * @throws OutdatedSaveException
      */
@@ -781,6 +796,7 @@ readonly class DemoSession
             $optional[] = $this->em->getClassMetadata(WorldTicks::class)->getTableName();
             $optional[] = $this->em->getClassMetadata(QueuedResearch::class)->getTableName();
             $optional[] = $this->em->getClassMetadata(GovernorPost::class)->getTableName();
+            $optional[] = $this->em->getClassMetadata(Stargate::class)->getTableName();
         }
 
         $missing = [];

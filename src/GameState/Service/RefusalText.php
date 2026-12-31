@@ -46,6 +46,8 @@ use App\Ship\ValueObject\ShipId;
 use App\SolarSystem\Exception\SolarSystemNotFoundException;
 use App\SolarSystem\Repository\SolarSystemRepository;
 use App\SolarSystem\ValueObject\SolarSystemId;
+use App\Stargate\Exception\StargateRefusedException;
+use App\Stargate\ValueObject\StargateRefusal;
 use App\Trade\Exception\InvalidTradeRouteException;
 use App\Trade\Exception\ShipAlreadyBoundException;
 use App\Trade\Exception\TradeRouteNotFoundException;
@@ -84,7 +86,7 @@ readonly class RefusalText
 
     public function for(DomainException $e): string
     {
-        $text = $this->building($e) ?? $this->research($e) ?? $this->ship($e) ?? $this->flight($e) ?? $this->colony($e) ?? $this->crew($e) ?? $this->probeAndSalvage($e) ?? $this->trade($e) ?? $this->governor($e) ?? $this->common($e);
+        $text = $this->building($e) ?? $this->research($e) ?? $this->ship($e) ?? $this->flight($e) ?? $this->colony($e) ?? $this->crew($e) ?? $this->probeAndSalvage($e) ?? $this->trade($e) ?? $this->governor($e) ?? $this->stargate($e) ?? $this->common($e);
         if ($text === null) {
             $this->logger->warning('No refusal text for {class}: {message}', ['class' => $e::class, 'message' => $e->getMessage(), 'exception' => $e]);
         }
@@ -168,6 +170,22 @@ readonly class RefusalText
             GovernorPostRefusal::HOME_PLANET => 'Deine Heimat führst du selbst. Gouverneure gibt es nur auf Kolonien.',
             GovernorPostRefusal::PLANET_TAKEN => 'Dieser Planet hat schon einen Gouverneur.',
             GovernorPostRefusal::NOT_IN_OFFICE => 'Dieser Gouverneur führt gerade keinen Planeten.',
+        };
+    }
+
+    private function stargate(DomainException $e): ?string
+    {
+        if (!$e instanceof StargateRefusedException) {
+            return null;
+        }
+
+        return match ($e->refusal) {
+            StargateRefusal::UNKNOWN_STAGE => 'Diese Stufe hat das Sternentor nicht.',
+            StargateRefusal::ALREADY_DONE => sprintf('Stufe %d des Sternentors ist schon fertig.', $e->stage),
+            StargateRefusal::ALREADY_STARTED => sprintf('Stufe %d des Sternentors ist schon begonnen.', $e->stage),
+            StargateRefusal::PREVIOUS_STAGE_OPEN => sprintf('Zuerst muss Stufe %d des Sternentors fertig sein.', $e->stage - 1),
+            StargateRefusal::NOT_ENOUGH_PLANETS => sprintf('Stufe %d des Sternentors braucht mindestens %d eigene Planeten, du hast %d.', $e->stage, $e->requiredPlanets, $e->planets),
+            StargateRefusal::NOTHING_STARTED => 'Am Sternentor ist keine Stufe begonnen.',
         };
     }
 

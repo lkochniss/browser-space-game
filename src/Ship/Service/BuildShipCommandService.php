@@ -23,6 +23,7 @@ use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipClass;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
+use App\Stargate\Service\StargateBonuses;
 use DateInterval;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
@@ -47,6 +48,7 @@ readonly class BuildShipCommandService
         private ShipBlueprintRegistry $blueprintRegistry,
         private CrewRepository $crewRepository,
         private StockLedger $stock,
+        private StargateBonuses $stargate,
     ) {
     }
 
@@ -79,7 +81,7 @@ readonly class BuildShipCommandService
             id: ShipId::generate(),
             type: $type,
             populationAssigned: $popCost,
-            cargoVolumeCapacity: $this->cargoVolumeConfig->getCargoVolume($type),
+            cargoVolumeCapacity: $this->stargate->cargoVolume($planet->getPlayer(), $type),
         );
         $ship->setPlanet($planet);
 

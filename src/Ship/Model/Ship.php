@@ -148,7 +148,7 @@ class Ship
 
         /**
          * T-178 Cargo-Volume-Cap (m³). Wird beim Build via
-         * `ShipCargoVolumeConfig::getCargoVolume` gesetzt — jedes Schiff hat
+         * `StargateBonuses::cargoVolume` gesetzt (T-279) — jedes Schiff hat
          * jetzt Cargo (auch Non-Transport), nur unterschiedliche Größen.
          */
         #[ORM\Column(name: 'cargo_volume_capacity', type: 'integer')]
@@ -327,6 +327,12 @@ class Ship
     public function getCargoVolumeCapacity(): int
     {
         return $this->cargoVolumeCapacity;
+    }
+
+    /** T-279: Der Laderaum wächst nur. */
+    public function enlargeHold(int $capacity): void
+    {
+        $this->cargoVolumeCapacity = max($this->cargoVolumeCapacity, $capacity);
     }
 
     public function getCargoVolumeUsed(): int

@@ -79,6 +79,7 @@ final class GermanConsoleTest extends IntegrationTestCase
         'Forschung' => [['{home}', 'Fördertechnik'], ['Hauptlabor', 'Forschung starten', 'Bereits erforscht:', 'Grundlagen-Bergbau — Stufe 1', 'Forschung gestartet: Fördertechnik']],
         'Forschung vormerken' => [['{home}', 'Fördertechnik'], ['Forschung vormerken', 'gestartet']],
         'Vormerkung entfernen' => [[], ['Keine Forschung vorgemerkt.']],
+        'Sternentor' => [[], ['Sternentor', 'Stufe 1: Fundament', 'Stahl: 0 von 1000 geliefert', 'Belohnung: ', 'Gesperrt', 'braucht mindestens 2 eigene Planeten']],
         'Captain ausbilden' => [[], ['Captain ausbilden (Akademie)', 'Kader:', 'Ausbildung gestartet']],
         'Captain zuweisen' => [['{captain}', '{transport}'], ['Captain zuweisen', 'Schiff', 'Kleiner Transporter', 'Captain zugewiesen.']],
         'Captain fördern' => [['{captain}'], ['Captain fördern (500 Eisenbarren', '[Frei]', 'Gefördert']],

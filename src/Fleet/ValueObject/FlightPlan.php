@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Fleet\ValueObject;
 
+use App\Common\ValueObject\Rounding;
 use App\Tick\ValueObject\TickLength;
 
 /**
@@ -18,11 +19,21 @@ final readonly class FlightPlan
     /** Dauer ohne Rundung: sonst wirkten zwei halbe Wege mal schneller, mal langsamer als ein ganzer (T-307) */
     public float $exactSeconds;
 
-    /** @param non-empty-list<FlightSegment> $segments */
-    public function __construct(public array $segments)
+    /**
+     * @param non-empty-list<FlightSegment> $segments
+     * @param int                           $timePercent T-279: so viel der normalen Zeit dauert der Flug
+     */
+    public function __construct(public array $segments, int $timePercent = 100)
     {
-        $this->exactSeconds = array_sum(array_column($segments, 'exactSeconds'));
-        $this->seconds = (int) max(1, round($this->exactSeconds));
+        $exactSeconds = array_sum(array_column($segments, 'exactSeconds'));
+        $this->exactSeconds = $exactSeconds * $timePercent / 100;
+        $this->seconds = self::wholeSeconds($exactSeconds, $timePercent);
+    }
+
+    /** T-279: Die Verkürzung rechnet mit der ganzen Dauer ohne sie und rundet ab. */
+    public static function wholeSeconds(float $exactSeconds, int $timePercent): int
+    {
+        return (int) max(1, Rounding::floor(round($exactSeconds) * $timePercent / 100));
     }
 
     public function ticks(): int

@@ -1,0 +1,40 @@
+{# T-279: Das Sternentor. #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Sternentor · Browser Space Game{% endblock %}
+
+{% block body %}
+    <h1>Sternentor</h1>
+    <p class="text-sm text-muted">Ein Großprojekt auf deinem Heimatplaneten. Hast du eine Stufe begonnen, nimmt das Tor in jedem Tick aus dem Lager der Heimat, was noch fehlt. Güter auf Kolonien und Schiffen bleiben dort, bring sie selbst oder per Handelsroute nach Hause. Eingeliefertes bekommst du nicht zurück.</p>
+    {% for stage in stages %}
+        <section class="card space-y-2" data-stage="{{ stage.number }}" data-state="{{ stage.state.value }}">
+            <h2>Stufe {{ stage.number }}: <span data-name>{{ stage.name }}</span></h2>
+            <p>Zustand: <span data-state-label>{{ stage.state.label }}</span></p>
+            <ul>
+                {% for item in stage.goods %}
+                    <li data-good="{{ item.resource.value }}">{{ item.resource.label }}: <span data-delivered>{{ item.delivered }}</span> von <span data-amount>{{ item.amount }}</span> geliefert</li>
+                {% endfor %}
+            </ul>
+            <p class="text-sm">Belohnung: <span data-reward>{{ stage.reward }}</span></p>
+            {% if stage.blocker is not null %}
+                <p class="text-sm text-warning" data-blocker>{{ stage.blocker }}</p>
+            {% endif %}
+            {% if stage.canStart %}
+                <form method="post" action="{{ path('stargate_start', {stage: stage.number}) }}" data-start>
+                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                    <button type="submit" class="btn">Stufe {{ stage.number }} beginnen</button>
+                </form>
+            {% elseif stage.canPause %}
+                <form method="post" action="{{ path('stargate_pause') }}" data-pause>
+                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                    <button type="submit" class="btn">Pausieren</button>
+                </form>
+            {% elseif stage.canResume %}
+                <form method="post" action="{{ path('stargate_resume') }}" data-resume>
+                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                    <button type="submit" class="btn">Fortsetzen</button>
+                </form>
+            {% endif %}
+        </section>
+    {% endfor %}
+{% endblock %}

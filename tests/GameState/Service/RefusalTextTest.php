@@ -57,6 +57,8 @@ use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Trade\Exception as Trade;
 use App\Trade\ValueObject\TradeRouteId;
+use App\Stargate\Exception\StargateRefusedException;
+use App\Stargate\ValueObject\StargateRefusal;
 use App\Trade\ValueObject\TradeRouteRefusal;
 use DomainException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -385,6 +387,12 @@ final class RefusalTextTest extends IntegrationTestCase
             [new GovernorTaskRefusedException(GovernorTaskRefusal::SAME_PLANET), 'Das Ziel muss ein anderer Planet sein als der des Gouverneurs.'],
             [new GovernorTaskRefusedException(GovernorTaskRefusal::INVALID_AMOUNT), 'Die Menge je Tag muss eine ganze Zahl von 4 bis 1000000 sein.'],
             [new GovernorTaskRefusedException(GovernorTaskRefusal::NOT_PRODUCIBLE), 'Trümmer lassen sich nicht erzeugen. Wähle einen anderen Rohstoff.'],
+            [new StargateRefusedException(StargateRefusal::UNKNOWN_STAGE, 9), 'Diese Stufe hat das Sternentor nicht.'],
+            [new StargateRefusedException(StargateRefusal::ALREADY_DONE, 1), 'Stufe 1 des Sternentors ist schon fertig.'],
+            [new StargateRefusedException(StargateRefusal::ALREADY_STARTED, 1), 'Stufe 1 des Sternentors ist schon begonnen.'],
+            [new StargateRefusedException(StargateRefusal::PREVIOUS_STAGE_OPEN, 2), 'Zuerst muss Stufe 1 des Sternentors fertig sein.'],
+            [new StargateRefusedException(StargateRefusal::NOT_ENOUGH_PLANETS, 1, 2, 1), 'Stufe 1 des Sternentors braucht mindestens 2 eigene Planeten, du hast 1.'],
+            [new StargateRefusedException(StargateRefusal::NOTHING_STARTED), 'Am Sternentor ist keine Stufe begonnen.'],
             [new Crew\NotACaptainException($captain), 'Das geht nur mit einem Captain.'],
             [new Crew\MissingAcademyException(), 'Dafür fehlt eine fertige Akademie.'],
             [new Crew\ShipAlreadyHasCaptainException($shipId), "$name hat schon einen Captain."],

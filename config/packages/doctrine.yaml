@@ -27,6 +27,7 @@ doctrine:
             battle_id: App\Common\Doctrine\Type\BattleIdType
             trade_route_id: App\Common\Doctrine\Type\TradeRouteIdType
             governor_post_id: App\Common\Doctrine\Type\GovernorPostIdType
+            stargate_id: App\Common\Doctrine\Type\StargateIdType
     orm:
         auto_generate_proxy_classes: true
         enable_lazy_ghost_objects: true

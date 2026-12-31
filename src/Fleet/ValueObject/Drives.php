@@ -7,14 +7,18 @@ namespace App\Fleet\ValueObject;
 use App\Ship\ValueObject\ShipType;
 
 /**
- * T-295: Die beiden Antriebe, die alle Schiffe eines Spielers haben.
+ * T-295: Die beiden Antriebe, die alle Schiffe eines Spielers haben. T-279: Dazu die Verkürzung durch das Sternentor.
  */
 final readonly class Drives
 {
-    /** @param Drive|null $interstellar NULL ohne Forschung `ftl_hyperdrive` */
+    /**
+     * @param Drive|null $interstellar      NULL ohne Forschung `ftl_hyperdrive`
+     * @param int        $flightTimePercent T-279: so viel der normalen Zeit dauert ein Flug, der Verbrauch bleibt gleich
+     */
     public function __construct(
         public Drive $system,
         public ?Drive $interstellar,
+        public int $flightTimePercent = 100,
     ) {
     }
 
