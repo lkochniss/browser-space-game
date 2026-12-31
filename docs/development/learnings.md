@@ -676,3 +676,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 366 | sonnet | qa | gap | Trade | When a ticket narrows a rule in the docs, replace the old sentence instead of appending a restriction. |
 | 2026-12-31 | 366 | sonnet | qa | aha | Trade | The full paratest run (about 8.5 min) exceeds the foreground limit; redirect to a log and wait for the completion notice. |
 | 2026-12-31 | 366 | sonnet | qa | fit | Trade | right: contained rule change plus texts |
+| 2026-12-31 | 367 | sonnet | dev | pitfall | Balance | Report.php takes medians only over galaxies every scenario finished; take numbers for measurement pages from the report output, never by hand. |
+| 2026-12-31 | 367 | sonnet | dev | aha | Balance | Re-measure old states: git archive <sha> into scratchpad, lay the new Report.php over it, docker run with vendor mounted read-only (no symlink). |
+| 2026-12-31 | 367 | sonnet | dev | fit | Balance | right: small report change |

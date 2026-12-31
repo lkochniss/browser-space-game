@@ -74,7 +74,13 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2026-12-31 · dev · pitfall · Report.php takes medians only over galaxies every scenario finished; take numbers for measurement pages from the report output, never by hand.
+- 2026-12-31 · dev · aha · Re-measure old states: git archive <sha> into scratchpad, lay the new Report.php over it, docker run with vendor mounted read-only (no symlink).
+- 2026-12-31 · dev · fit · right: small report change
 
 ## Progress Log
 
@@ -84,3 +90,5 @@ None
 - 2026-12-30 12:31 · Richtigstellung und Werte ab Spielstart fuer 0.6.0/0.7.0 schon auf den Messseiten (Lauf 2026-12-30); offen: Spalte im Bericht, Vergleichsregel.
 - 2026-12-31 10:17 · base cf57897
 - 2026-12-31 10:17 · Ready → In Progress · delivery started
+- 2026-12-31 10:28 · dev done: column 'Ab Spielstart', comparison rule, 2026-12-29 page corrected; evidence run exit 0, A 276/347/405
+- 2026-12-31 10:28 · In Progress → In QA
