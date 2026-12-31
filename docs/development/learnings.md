@@ -715,3 +715,9 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 370 | opus | qa | aha | - | Throwaway QA tests can live outside the repo: mount with -v <dir>:/qa:ro and run phpunit --do-not-cache-result; tests/ traits autoload. |
 | 2026-12-31 | 370 | opus | qa | pitfall | - | ColonyRuinService ends a ruin without buildings and stock at the first decay check; ruin fixtures need stock. |
 | 2026-12-31 | 370 | opus | qa | fit | - | right: central seams carried the change |
+| 2026-12-31 | 371 | opus | dev | pitfall | - | Tests grant fixed Stargate amounts; searching for old numbers misses some, only the full suite finds them. |
+| 2026-12-31 | 371 | opus | dev | pitfall | - | Playthrough: supply buildings take every slot before the mine; distant ice colonies need ore and coal in the colony ship. |
+| 2026-12-31 | 371 | opus | dev | pitfall | - | A before/after comparison needs the same script version. |
+| 2026-12-31 | 371 | opus | dev | aha | - | run.php --visit=32 also works for A/B/C for rare-visit runs. |
+| 2026-12-31 | 371 | opus | dev | gap | - | Ticket did not say whether the window applies outside galaxies 1-8. |
+| 2026-12-31 | 371 | opus | dev | fit | - | hard: player script needed several diagnosis rounds |

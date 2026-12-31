@@ -70,7 +70,16 @@ None
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2026-12-31 · dev · pitfall · Tests grant fixed Stargate amounts; searching for old numbers misses some, only the full suite finds them.
+- 2026-12-31 · dev · pitfall · Playthrough: supply buildings take every slot before the mine; distant ice colonies need ore and coal in the colony ship.
+- 2026-12-31 · dev · pitfall · A before/after comparison needs the same script version.
+- 2026-12-31 · dev · aha · run.php --visit=32 also works for A/B/C for rare-visit runs.
+- 2026-12-31 · dev · gap · Ticket did not say whether the window applies outside galaxies 1-8.
+- 2026-12-31 · dev · fit · hard: player script needed several diagnosis rounds
 
 ## Progress Log
 
@@ -79,3 +88,5 @@ None
 - 2026-12-31 12:12 · Blocked → Ready · 370 done
 - 2026-12-31 12:12 · base 6a31827
 - 2026-12-31 12:12 · Ready → In Progress · delivery started
+- 2026-12-31 12:56 · dev done: Mengen 1000/300/400/(500,400,600); Stufe 4 Tag 13,1-14,9 in 8/8 (Galaxien 9-16: 6/8); run.php --scenario=T
+- 2026-12-31 12:56 · In Progress → In QA
