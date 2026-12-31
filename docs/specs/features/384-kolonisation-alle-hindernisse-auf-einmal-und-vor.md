@@ -45,10 +45,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Die Ablehnung der Kolonisation nennt alle fehlenden Stoffe mit Bedarf und vorhandener Menge, samt Hinweis, wenn das Lager zu klein ist.
-- [ ] Web und Konsole zeigen in der Galaxie je freiem Planeten (auch Ruine) eines erkundeten Systems den Bedarf und den Bestand der Heimat, ohne dass ein Kolonieschiff existiert.
-- [ ] Die gezeigten Mengen sind dieselben wie die beim Start geprueften (ohne Tankfuellung, mit Hinweis darauf).
-- [ ] Unerkundete Systeme und fremde Planeten zeigen keinen Bedarf.
+- [x] Die Ablehnung der Kolonisation nennt alle fehlenden Stoffe mit Bedarf und vorhandener Menge, samt Hinweis, wenn das Lager zu klein ist.
+- [x] Web und Konsole zeigen in der Galaxie je freiem Planeten (auch Ruine) eines erkundeten Systems den Bedarf und den Bestand der Heimat, ohne dass ein Kolonieschiff existiert.
+- [x] Die gezeigten Mengen sind dieselben wie die beim Start geprueften (ohne Tankfuellung, mit Hinweis darauf).
+- [x] Unerkundete Systeme und fremde Planeten zeigen keinen Bedarf.
 
 ## Manual Verification
 
@@ -73,7 +73,7 @@ Zwei Planetentypen mit verschiedenem Bedarf, Heimat mit zwei fehlenden Stoffen.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -91,3 +91,5 @@ Zwei Planetentypen mit verschiedenem Bedarf, Heimat mit zwei fehlenden Stoffen.
 - 2026-12-31 20:05 · dev done
 - 2026-12-31 20:21 · tests: 1 Fund (UUID in 'Flug starten') vom PO behoben, tests/Demo 260 gruen
 - 2026-12-31 20:21 · In Progress → In QA
+- 2026-12-31 20:32 · In QA → In Acceptance · QA pass, 3057 Tests
+- 2026-12-31 20:32 · In Acceptance → Done
