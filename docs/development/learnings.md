@@ -679,3 +679,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 367 | sonnet | dev | pitfall | Balance | Report.php takes medians only over galaxies every scenario finished; take numbers for measurement pages from the report output, never by hand. |
 | 2026-12-31 | 367 | sonnet | dev | aha | Balance | Re-measure old states: git archive <sha> into scratchpad, lay the new Report.php over it, docker run with vendor mounted read-only (no symlink). |
 | 2026-12-31 | 367 | sonnet | dev | fit | Balance | right: small report change |
+| 2026-12-31 | 367 | sonnet | qa | pitfall | Balance | tests/Playthrough/run.php takes over 3 minutes now (handbook says 1.5); start it in the background. |
+| 2026-12-31 | 367 | sonnet | qa | fit | Balance | right: small report change |

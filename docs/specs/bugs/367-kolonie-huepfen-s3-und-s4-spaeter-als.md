@@ -47,10 +47,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Die Tabelle je Galaxie und die Zusammenfassung von `run.php` zeigen S1, S3 und S4 als Tick ab Spielstart, zusätzlich zu "Ticks bis S3 / S4" ab S1 (Ausgabe eines Laufs).
-- [ ] Ein nicht erreichtes Ziel erscheint in den neuen Spalten wie bisher als nicht erreicht und zählt nicht in den Median (Code-Review).
-- [ ] Handbuch oder `playthroughs.md` sagen, dass Versionen über die Werte ab Spielstart verglichen werden.
-- [ ] Die Aussage "langsamer als 0.5.0" ist auf der Messseite vom 2026-12-29 und im Index richtiggestellt, mit den Werten ab Spielstart.
+- [x] Die Tabelle je Galaxie und die Zusammenfassung von `run.php` zeigen S1, S3 und S4 als Tick ab Spielstart, zusätzlich zu "Ticks bis S3 / S4" ab S1 (Ausgabe eines Laufs).
+- [x] Ein nicht erreichtes Ziel erscheint in den neuen Spalten wie bisher als nicht erreicht und zählt nicht in den Median (Code-Review).
+- [x] Handbuch oder `playthroughs.md` sagen, dass Versionen über die Werte ab Spielstart verglichen werden.
+- [x] Die Aussage "langsamer als 0.5.0" ist auf der Messseite vom 2026-12-29 und im Index richtiggestellt, mit den Werten ab Spielstart.
 
 ## Manual Verification
 
@@ -74,13 +74,15 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-31 · dev · pitfall · Report.php takes medians only over galaxies every scenario finished; take numbers for measurement pages from the report output, never by hand.
 - 2026-12-31 · dev · aha · Re-measure old states: git archive <sha> into scratchpad, lay the new Report.php over it, docker run with vendor mounted read-only (no symlink).
 - 2026-12-31 · dev · fit · right: small report change
+- 2026-12-31 · qa · pitfall · tests/Playthrough/run.php takes over 3 minutes now (handbook says 1.5); start it in the background.
+- 2026-12-31 · qa · fit · right: small report change
 
 ## Progress Log
 
@@ -92,3 +94,6 @@ None
 - 2026-12-31 10:17 · Ready → In Progress · delivery started
 - 2026-12-31 10:28 · dev done: column 'Ab Spielstart', comparison rule, 2026-12-29 page corrected; evidence run exit 0, A 276/347/405
 - 2026-12-31 10:28 · In Progress → In QA
+- 2026-12-31 10:40 · PO: Spalte 'ab Spielstart' in 'Leistung je Version' beim Messlauf am Ende nachtragen (QA should-fix)
+- 2026-12-31 10:40 · In QA → In Acceptance · QA pass: run.php, Zahlen nachgemessen
+- 2026-12-31 10:40 · In Acceptance → Done

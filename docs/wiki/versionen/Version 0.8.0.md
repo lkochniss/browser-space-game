@@ -14,3 +14,4 @@ Die Nummern in Klammern sind die Tickets im [Ticket-Index](https://github.com/lk
 - Abgesichert: Wer mit einem bergenden Schiff abfliegt, bekommt aus dem alten Feld nichts mehr (235)
 - Abgesichert: Entladen, Abbruch-Erstattung und Recycling füllen kein Lager über die Grenze (237)
 - Abgesichert: Jedes Kampfschiff bindet einen eigenen Captain (Kampfschiffe sind noch nicht baubar) (238)
+- Der Messbericht zeigt Ziele auch ab Spielstart (367)
