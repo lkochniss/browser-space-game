@@ -7,3 +7,4 @@ Die Nummern in Klammern sind die Tickets im [Ticket-Index](https://github.com/lk
 ## Unter der Haube
 
 - Abgesichert: Wer mit einem bergenden Schiff abfliegt, bekommt aus dem alten Feld nichts mehr (235)
+- Abgesichert: Entladen, Abbruch-Erstattung und Recycling füllen kein Lager über die Grenze (237)

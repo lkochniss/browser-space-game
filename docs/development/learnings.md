@@ -633,3 +633,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 237 | sonnet | tester | pitfall | Resource | Bulk unload is capped before StockLedger::credit() (getUnloadableQuantity); only a non-bulk unload test notices a missing cap in credit(). |
 | 2026-12-31 | 237 | sonnet | tester | aha | Resource | Planet::physicalRoom(type, now) gives free units, so a warehouse can be filled to an exact room. |
 | 2026-12-31 | 237 | sonnet | tester | fit | Resource | easy: one test in existing file |
+| 2026-12-31 | 237 | sonnet | qa | fit | Resource | easy: verification plus one test |
