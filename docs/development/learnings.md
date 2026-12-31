@@ -707,3 +707,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 370 | opus | dev | aha | - | HomeDistance::label() and Planet::getEffectiveMiningMultiplier() are single seams reaching web, console, tick, preview and governors. |
 | 2026-12-31 | 370 | opus | dev | gap | - | Ticket did not define distances from colonies outside home, or planet types and special places of the outer cluster. |
 | 2026-12-31 | 370 | opus | dev | fit | - | right: many places, central seams existed |
+| 2026-12-31 | 370 | opus | doc | aha | - | wiki/Erzeugnis.md and Rohstoff.md list the Stargate goods; changing stage costs (371) updates them too. |
+| 2026-12-31 | 370 | opus | doc | fit | - | right: many pages, diff answered everything |
