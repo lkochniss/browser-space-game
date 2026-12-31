@@ -12,6 +12,7 @@ Die neueste Version steht oben. Zu jeder gibt es eine Seite mit allen Änderunge
 
 31.12.2026
 
+- Ausgestorbene Kolonien werden zu Ruinen, die du neu besiedeln und reparieren kannst
 - Kleinere Absicherungen gegen Schlupflöcher
 
 [[Version 0.8.0|Alle Änderungen in Version 0.8.0]]
