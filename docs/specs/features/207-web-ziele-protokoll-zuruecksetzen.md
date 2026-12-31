@@ -75,12 +75,14 @@ Spielstand mit erreichtem und offenem Ziel.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-31 · dev · pitfall · Web tests would have written into the real var/demo-log.jsonl; services.yaml when@test redirects the action log.
 - 2026-12-31 · dev · fit · right: many places, no open design problem
+- 2026-12-31 · tester · aha · Test env-only routes by booting createKernel(['environment' => 'dev']) and reading the router; call restore_exception_handler() after shutdown().
+- 2026-12-31 · tester · fit · right: existing patterns
 
 ## Progress Log
 
@@ -89,3 +91,4 @@ Spielstand mit erreichtem und offenem Ziel.
 - 2026-12-31 20:32 · base c99e6bf
 - 2026-12-31 20:32 · Ready → In Progress · delivery started
 - 2026-12-31 21:01 · dev done; Full-Hold-Ablehnung bei Bergung ergaenzt (AC 204-3, PO ok)
+- 2026-12-31 21:13 · In Progress → In QA

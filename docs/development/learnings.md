@@ -786,3 +786,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 207 | sonnet | dev | pitfall | Demo | Web tests would have written into the real var/demo-log.jsonl; services.yaml when@test redirects the action log. |
 | 2026-12-31 | 204 | sonnet | dev | fit | Fleet | right: many places, no open design problem |
 | 2026-12-31 | 207 | sonnet | dev | fit | Demo | right: many places, no open design problem |
+| 2026-12-31 | 207 | sonnet | tester | aha | Demo | Test env-only routes by booting createKernel(['environment' => 'dev']) and reading the router; call restore_exception_handler() after shutdown(). |
+| 2026-12-31 | 204 | sonnet | tester | pitfall | Fleet | The demo galaxy puts random fields in the home system; salvage tests need their own SolarSystem with an own planet. |
+| 2026-12-31 | 204 | sonnet | tester | fit | Fleet | right: existing patterns |
+| 2026-12-31 | 207 | sonnet | tester | fit | Demo | right: existing patterns |
