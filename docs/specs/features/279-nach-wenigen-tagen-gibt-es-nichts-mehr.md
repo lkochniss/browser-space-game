@@ -16,11 +16,17 @@ description: "Die Lager stehen an der Grenze und die Barren-Forschung dauert run
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Nach den ersten Kolonien fehlt ein Ziel. Ein Großprojekt in Stufen verbraucht Güter verschiedener Planetentypen
+und soll das Spiel bei normalem Spiel etwa zwei Wochen weitertragen.
 
 ## Context
 
-<!-- fill: current state, read from docs/development/reference first; link the pages -->
+Stand 2026-12-31 (0.7.0):
+
+- Kunstharz (Ozeanwelten) und Tritium (Eis- und Vulkanwelten) gibt es ([resources](../../development/reference/resources.md)).
+- Rumpfplatten haben keinen Abnehmer. Schildmodule verbrauchen nur Planetenschild und Kampfschiffe, die ohne Gegner nichts bewirken.
+- Planetenplätze: 5, mit Logistik bis 8. Die Galaxie hat 5 Sonnensysteme.
+- Nicht gemessen: was ein Spieler nach Stufe S4 des Messskripts noch tut.
 
 ## Decisions
 
@@ -35,6 +41,16 @@ Fortgeschrittene Bauten brauchen Stoffe, die nur auf bestimmten Planetentypen vo
 ### 2026-12-24 · Takt
 
 Bei normalem Spiel mindestens ein spürbarer Schritt pro Tag (Bau, Forschung, Schiff oder Kolonie). (User)
+
+### 2026-12-31 · Großprojekt in Stufen
+
+Ein Großprojekt (Beispiel: Sternentor daheim) verbraucht in Stufen Güter von verschiedenen Planetentypen. Jede Stufe
+schaltet etwas Großes frei. Verworfen: neue Gebäude-Generation (kein gemeinsames Ziel), Lieferaufträge (Pflichtgefühl),
+Erkundungsfunde (bei 5 Systemen schnell erschöpft). (User)
+
+### 2026-12-31 · Reichweite
+
+Etwa 2 Wochen bei normalem Spiel, danach messen und verlängern. Verworfen: 1 Woche; mehrere Monate auf Verdacht. (User)
 
 ## Open Questions
 
