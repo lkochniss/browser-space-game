@@ -156,8 +156,10 @@ readonly class BuildShipCommandService
         }
 
         // T-104a Captain-Gate: alle Combat-Klassen brauchen einen IDLE-Captain.
+        $captain = null;
         if ($shipClass->requiresCaptain()) {
-            if ($owner === null || count($this->crewRepository->findIdleByPlayer($owner)) === 0) {
+            $captain = $owner === null ? null : $this->crewRepository->findIdleCaptain($owner);
+            if ($captain === null) {
                 throw new MissingCaptainException($shipClass);
             }
         }
@@ -180,6 +182,8 @@ readonly class BuildShipCommandService
         $ship->setPlanet($planet);
 
         $ship->setFinishedAt($now->add(new DateInterval(sprintf('PT%dS', $bp->buildDurationSeconds))));
+        // T-238: Schon beim Bau gebunden, sonst reicht ein Captain für beliebig viele Kampfschiffe.
+        $captain?->assignToShip($ship);
 
         if ($owner !== null) {
             $owner->recordShipBuilt();

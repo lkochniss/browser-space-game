@@ -11,6 +11,7 @@ use App\Common\Interface\CommandBusInterface;
 use App\Crew\Command\StartCrewTrainingCommand;
 use App\Crew\Repository\CrewRepository;
 use App\Crew\Service\CrewTrainingCompletionService;
+use App\Crew\ValueObject\CrewType;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
@@ -116,6 +117,70 @@ final class BuildCombatShipTest extends IntegrationTestCase
         self::assertSame(ShipType::GENERIC, $ship->getType());
     }
 
+    public function test_one_captain_does_not_allow_a_second_combat_ship(): void
+    {
+        $planet = $this->seedCombatPlanet(shipyardLevel: 1, withCaptain: true);
+        $this->buildFrigate($planet);
+
+        $this->expectException(MissingCaptainException::class);
+        $this->buildFrigate($planet);
+    }
+
+    public function test_every_combat_ship_binds_its_own_captain(): void
+    {
+        $planet = $this->seedCombatPlanet(shipyardLevel: 1, withCaptain: true);
+        $this->provisionIdleCaptain($planet->getPlayer());
+
+        $first = $this->buildFrigate($planet);
+        $second = $this->buildFrigate($planet);
+
+        $crew = self::getContainer()->get(CrewRepository::class);
+        $firstCaptain = $crew->findByAssignedShip($first);
+        $secondCaptain = $crew->findByAssignedShip($second);
+        self::assertNotNull($firstCaptain);
+        self::assertNotNull($secondCaptain);
+        self::assertFalse($firstCaptain->getId()->equals($secondCaptain->getId()));
+    }
+
+    public function test_idle_governor_is_no_captain(): void
+    {
+        $planet = $this->seedCombatPlanet(shipyardLevel: 1, withCaptain: true);
+        $this->buildFrigate($planet);
+        $this->provisionIdleCrew($planet->getPlayer(), CrewType::GOVERNOR);
+
+        $this->expectException(MissingCaptainException::class);
+        $this->buildFrigate($planet);
+    }
+
+    public function test_refused_build_keeps_the_captain_idle_and_the_stock(): void
+    {
+        $planet = $this->seedCombatPlanet(shipyardLevel: 1, withCaptain: true);
+        $player = $planet->getPlayer();
+        $steel = $planet->getResourceAmount(ResourceType::STEEL);
+        $free = $planet->getPopulation()->getFree();
+
+        foreach ([ShipClass::DESTROYER_MK1, ShipClass::FRIGATE_MK2] as $refused) {
+            try {
+                $this->bus->dispatch(new BuildShipCommand(planetId: $planet->getId(), shipClass: $refused));
+                self::fail('Bau hätte abgelehnt werden müssen.');
+            } catch (MissingShipyardLevelException|ShipClassResearchNotMetException) {
+            }
+        }
+
+        self::assertSame($steel, $planet->getResourceAmount(ResourceType::STEEL));
+        self::assertSame($free, $planet->getPopulation()->getFree());
+        self::assertCount(1, self::getContainer()->get(CrewRepository::class)->findIdleByPlayer($player));
+        self::assertSame(0, $this->em->getRepository(Ship::class)->count([]));
+    }
+
+    private function buildFrigate(Planet $planet): Ship
+    {
+        return $this->bus->dispatch(new BuildShipCommand(
+            planetId: $planet->getId(),
+            shipClass: ShipClass::FRIGATE_MK1,
+        ));
+    }
+
     private function seedCombatPlanet(int $shipyardLevel, bool $withCaptain): Planet
     {
         $player = new Player(PlayerId::generate());
@@ -155,10 +220,15 @@ final class BuildCombatShipTest extends IntegrationTestCase
 
     private function provisionIdleCaptain(Player $player): void
     {
-        $this->bus->dispatch(new StartCrewTrainingCommand($player->getId()));
+        $this->provisionIdleCrew($player, CrewType::CAPTAIN);
+    }
+
+    private function provisionIdleCrew(Player $player, CrewType $type): void
+    {
+        $this->bus->dispatch(new StartCrewTrainingCommand($player->getId(), $type));
         // Advance clock past training duration + tick.
         $clock = self::getContainer()->get(\App\Common\Service\AdjustableClock::class);
-        $clock->advance(new \DateInterval('PT2H'));
+        $clock->advance(new \DateInterval('PT4H'));
         self::getContainer()->get(CrewTrainingCompletionService::class)->runTick();
     }
 }

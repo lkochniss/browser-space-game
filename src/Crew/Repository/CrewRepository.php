@@ -40,6 +40,15 @@ class CrewRepository extends ServiceEntityRepository
         return $this->findBy(['owner' => $player, 'status' => CrewStatus::IDLE]);
     }
 
+    /** T-238: Freier Captain für ein neues Kampfschiff, höchste Stufe zuerst. Gouverneure zählen nicht. */
+    public function findIdleCaptain(Player $player): ?Crew
+    {
+        return $this->findOneBy(
+            ['owner' => $player, 'type' => CrewType::CAPTAIN, 'status' => CrewStatus::IDLE],
+            ['level' => 'DESC', 'id' => 'ASC'],
+        );
+    }
+
     /** @return list<Crew> */
     public function findInTraining(): array
     {
