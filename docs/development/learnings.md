@@ -762,3 +762,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 379 | opus | tester | fit | - | right: world geometry and discriminating fixtures |
 | 2026-12-31 | 270 | opus | tester | pitfall | - | FlightRouter orders stops by lowest tank stock: dry-stop fixtures need more stock on the dry planet; Terran planets consume no oxygen. |
 | 2026-12-31 | 270 | opus | tester | fit | - | right: world geometry and discriminating fixtures |
+| 2026-12-31 | 379 | opus | qa | pitfall | - | TradeRouteDepartures::stateWithStops() must contain every input of RoundTripPlanner::plan(), also the hold size; a stale entry shows as an active route without wait reason. |
+| 2026-12-31 | 379 | opus | qa | fit | - | hard: bug in the cache the ticket warned about |
+| 2026-12-31 | 270 | opus | qa | fit | - | right: test only |

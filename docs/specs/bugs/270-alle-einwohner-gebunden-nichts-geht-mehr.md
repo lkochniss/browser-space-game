@@ -99,6 +99,7 @@ Echter Spielstart, Bevoelkerung am Wohnraum-Limit und vollstaendig gebunden.
 - 2026-12-31 · dev · fit · hard: ticket premise no longer holds
 - 2026-12-31 · tester · pitfall · FlightRouter orders stops by lowest tank stock: dry-stop fixtures need more stock on the dry planet; Terran planets consume no oxygen.
 - 2026-12-31 · tester · fit · right: world geometry and discriminating fixtures
+- 2026-12-31 · qa · fit · right: test only
 
 ## Progress Log
 

@@ -80,7 +80,7 @@ Zwei moegliche Stopps, nur einer mit Sauerstoff.
 
 ## Status
 
-`In QA`
+`In Progress`
 
 ## Learnings
 
@@ -92,6 +92,8 @@ Zwei moegliche Stopps, nur einer mit Sauerstoff.
 - 2026-12-31 · doc · fit · right: bounded, rules read from diff
 - 2026-12-31 · tester · pitfall · FlightRouter orders stops by lowest tank stock: dry-stop fixtures need more stock on the dry planet; Terran planets consume no oxygen.
 - 2026-12-31 · tester · fit · right: world geometry and discriminating fixtures
+- 2026-12-31 · qa · pitfall · TradeRouteDepartures::stateWithStops() must contain every input of RoundTripPlanner::plan(), also the hold size; a stale entry shows as an active route without wait reason.
+- 2026-12-31 · qa · fit · hard: bug in the cache the ticket warned about
 
 ## Progress Log
 
@@ -102,3 +104,5 @@ Zwei moegliche Stopps, nur einer mit Sauerstoff.
 - 2026-12-31 18:04 · dev done; PO bestaetigt: herstellen = mehr als Verbrauch, andere Routen und Fracht an Bord zaehlen nicht
 - 2026-12-31 18:21 · tests: volle Suite 3023 gruen
 - 2026-12-31 18:21 · In Progress → In QA
+- 2026-12-31 18:30 · REJECTED by qa (1/2) · Wartegedaechtnis kennt die Laderaumgroesse nicht (TradeRouteDepartures::stateWithStops); nach Sternentor Stufe 2 steht die Route still ohne Meldung
+- 2026-12-31 18:30 · In QA → In Progress · rework loop 1/2
