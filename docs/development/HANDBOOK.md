@@ -11,10 +11,10 @@ Web-Demo gibt es. Die Web-Demo hat diese Seiten:
 
 | Route | Inhalt |
 |-------|--------|
-| `/` | Planeten: Status, bauen, ausbauen, abbrechen, abreißen, Lager, Zeit vorspulen |
+| `/` | Ziele, Planeten: Status, bauen, ausbauen, abbrechen, abreißen, Lager, Zeit vorspulen, neues Spiel (`POST /demo/reset`, nur Demo) |
 | `/research` | Forschen und vormerken |
-| `/fleets` | Schiffe bauen, Flotten, Flüge, Fracht |
-| `/galaxy` | Entdeckte und erkundete Systeme, kolonisieren, Systemsonde bauen und losschicken |
+| `/fleets` | Schiffe bauen, Flotten, Flüge, Fracht, Bergung |
+| `/galaxy` | Entdeckte und erkundete Systeme mit bergbaren Feldern, kolonisieren, Systemsonde bauen und losschicken |
 | `/trade` | Handelsrouten |
 | `/crew` | Gouverneure |
 | `/stargate` | Sternentor |

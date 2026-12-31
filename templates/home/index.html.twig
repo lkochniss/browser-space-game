@@ -2,10 +2,31 @@
 
 {% block body %}
     <h1>Status</h1>
+    <section class="card space-y-2" data-goals>
+        <h2>Ziele</h2>
+        {% if nextGoal is not null %}
+            <p data-next-goal>Nächstes Ziel: <strong>{{ nextGoal.label }}</strong> ({{ nextGoal.progressHint }})</p>
+        {% else %}
+            <p data-all-goals-done>Alle Ziele sind erledigt.</p>
+        {% endif %}
+        <details id="goals">
+            <summary class="cursor-pointer font-semibold">Alle Ziele (<span data-goals-done>{{ goalsDone }}</span>/{{ goals|length }} erledigt)</summary>
+            <ul class="divide-y divide-line">
+                {% for goal in goals %}
+                    <li class="py-2 text-sm" data-goal data-state="{{ goal.completed ? 'done' : 'open' }}">
+                        <span aria-hidden="true">{{ goal.completed ? '✓' : '✗' }}</span>
+                        <span class="sr-only">{{ goal.completed ? 'erledigt:' : 'offen:' }}</span>
+                        <span data-name>{{ goal.label }}</span>
+                        <span class="block text-muted" data-progress>{{ goal.progressHint }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        </details>
+    </section>
     <section class="card space-y-1">
         <p>Planeten: <span data-planets-used>{{ status.planetsUsed }}</span>/<span data-planet-cap>{{ status.planetCap }}</span></p>
         <p>Spielzeit: <span data-game-time>{{ status.now|date }}</span></p>
-        <p class="text-sm text-muted">Spieler: <code class="break-all" data-player-id>{{ status.playerId }}</code></p>
+        <p class="break-all text-sm text-muted" data-player-id>{{ playerLabel }}</p>
     </section>
     <section class="card space-y-2" data-time-advance>
         <h2>Zeit vorspulen</h2>
@@ -20,4 +41,19 @@
     {% for planet in status.planets %}
         {% include 'home/_planet.html.twig' with {planet: planet, options: options[planet.id], csrfToken: csrfToken, storageKinds: storageKinds, governor: governors[planet.id] ?? null, idleGovernors: idleGovernors} only %}
     {% endfor %}
+    {% if canReset %}
+        <section class="card" data-new-game>
+            <details id="new-game">
+                <summary class="cursor-pointer font-semibold">Neues Spiel</summary>
+                <form method="post" action="{{ path('demo_reset') }}" class="space-y-2 pt-2">
+                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                    <p class="text-sm text-warning">Der ganze Spielstand wird gelöscht. Das lässt sich nicht rückgängig machen.</p>
+                    <label class="block text-sm">Zum Bestätigen „neu“ eingeben
+                        <input class="field block w-full" type="text" name="confirm" autocomplete="off" autocapitalize="off" required>
+                    </label>
+                    <button type="submit" class="btn">Neues Spiel beginnen</button>
+                </form>
+            </details>
+        </section>
+    {% endif %}
 {% endblock %}

@@ -287,14 +287,29 @@ readonly class DemoSession
         // reset() löscht alle Tabellen: nie auf einer dev- oder prod-Datenbank.
         $this->assertMayChangeSchema();
 
-        $tool = new SchemaTool($this->em);
-        $metadata = $this->em->getMetadataFactory()->getAllMetadata();
-        if ($this->schemaExists()) {
-            $tool->dropSchema($metadata);
-        }
-        $tool->createSchema($metadata);
+        // T-207: in einem Stück, der Hintergrundlauf sieht nie einen halben Spielstand und ein Fehler löscht nichts.
+        return $this->em->getConnection()->transactional(function (): Player {
+            $tool = new SchemaTool($this->em);
+            $metadata = $this->em->getMetadataFactory()->getAllMetadata();
+            if ($this->schemaExists()) {
+                $tool->dropSchema($metadata);
+            }
+            $tool->createSchema($metadata);
 
-        return $this->populate();
+            return $this->populate();
+        });
+    }
+
+    /** T-207: Nur hier darf ein Spielstand angelegt, umgebaut oder verworfen werden. */
+    public function isDemoEnvironment(): bool
+    {
+        return $this->mayChangeSchema();
+    }
+
+    /** T-207: Der Spieler ohne Nachrüsten und Bauabschluss, für das Protokoll nach einer Aktion. */
+    public function peekPlayer(): ?Player
+    {
+        return $this->schemaExists() ? $this->playerRepository->findAll()[0] ?? null : null;
     }
 
     private function populate(): Player

@@ -113,3 +113,10 @@ when@test:
             alias: App\Common\Service\AdjustableClock
         App\Common\Interface\AdvanceableClockInterface:
             alias: App\Common\Service\AdjustableClock
+
+        # T-207: Web-Tests schreiben ihr Aktionsprotokoll nicht in das der Demo, je paratest-Prozess ein eigenes.
+        App\Demo\Service\DemoActionLogger:
+            autowire: true
+            public: true
+            arguments:
+                $projectDir: '%kernel.project_dir%/var/test-log/%env(default::TEST_TOKEN)%'

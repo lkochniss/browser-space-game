@@ -46,6 +46,7 @@ readonly class GalaxyOverviewService
         private ProbeOverviewService $probes,
         private RefusalText $refusals,
         private ClockInterface $clock,
+        private SalvageOverviewService $salvage,
     ) {
     }
 
@@ -207,7 +208,7 @@ readonly class GalaxyOverviewService
             }
             usort($planets, static fn (GalaxyPlanet $a, GalaxyPlanet $b): int => $a->label <=> $b->label);
 
-            return new GalaxySystem($id, $system->getName(), $distance->label($system), $planets, cluster: $system->getCluster());
+            return new GalaxySystem($id, $system->getName(), $distance->label($system), $planets, cluster: $system->getCluster(), fields: $this->salvage->fieldsOf($system));
         }, $systems);
     }
 

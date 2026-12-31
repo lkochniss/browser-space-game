@@ -1,6 +1,6 @@
 # Ziele
 
-Die Demo-Konsole führt unter „Ziele“ eine kleine Liste als Wegweiser:
+Eine kleine Liste dient als Wegweiser. Die Konsole zeigt sie unter „Ziele“, der Browser oben auf der Statusseite: das nächste offene Ziel, darunter aufklappbar alle mit ihrem Stand.
 
 - das Hauptquartier auf Stufe 2 ausbauen,
 - Eisen-, Kohle- und Kupfermine auf einem Planeten haben,

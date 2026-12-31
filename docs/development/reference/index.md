@@ -47,7 +47,7 @@ Captains), Fraktionen und Ruf, Herkunfts-Boni, Raumstationen, Nebel, `TEMPLE`.
 | `Battle/` | [combat.md](combat.md) |
 | `Building/` | [buildings.md](buildings.md) |
 | `Common/` | [persistence.md](persistence.md), [tick.md](tick.md) |
-| `Controller/` | Web: `HomeController` (`/`), `BuildingController`, `TimeController`, `ResearchController` (`/research`), `FleetController` (`/fleets`), `GalaxyController` (`/galaxy`), `TradeController` (`/trade`), `GovernorController` (`/crew`), `StargateController` (`/stargate`), siehe [demo.md](demo.md) und [Guideline](../frontend-guideline.md) |
+| `Controller/` | Web: `HomeController` (`/`), `BuildingController`, `TimeController`, `ResearchController` (`/research`), `FleetController` (`/fleets`), `GalaxyController` (`/galaxy`), `TradeController` (`/trade`), `GovernorController` (`/crew`), `StargateController` (`/stargate`), `DemoController` (`/demo/reset`), siehe [demo.md](demo.md) und [Guideline](../frontend-guideline.md) |
 | `Crew/` | [crew.md](crew.md) |
 | `DataFixtures/` | [persistence.md](persistence.md) |
 | `Demo/` | [demo.md](demo.md) |

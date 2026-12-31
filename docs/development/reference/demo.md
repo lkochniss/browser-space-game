@@ -84,7 +84,7 @@ Fehlerseite. Geprüft wird nur, ob gemappte Tabellen und Spalten vorhanden sind,
 
 | Route | Controller | Inhalt |
 |-------|-----------|--------|
-| `GET /` (Name `home`) | `HomeController::index` | Statusseite: Planetenzahl/-Cap, Spielzeit, Spieler-ID, [Zeit vorspulen](#web-zeit-vorspulen-t-201), darunter alle Planeten |
+| `GET /` (Name `home`) | `HomeController::index` | Statusseite: [Ziele](#web-ziele-neues-spiel-und-protokoll-t-207), Planetenzahl/-Cap, Spielzeit, Spieler-Kurzname (`ObjectLabel::player()`), [Zeit vorspulen](#web-zeit-vorspulen-t-201), darunter alle Planeten, zuletzt [Neues Spiel](#web-ziele-neues-spiel-und-protokoll-t-207) |
 
 Je Planet eine Karte (`templates/home/_planet.html.twig`): Typ und Größe,
 [Versorgungswarnungen](population.md#versorgungswarnung-t-259), Bevölkerung (gesamt/Cap, gebunden), Arbeitermangel (nur bei Quote unter 100 %, `data-workforce-low`), Strom
@@ -213,6 +213,8 @@ vorbereiten und starten, Flotten auflösen. Alles über dieselben Commands wie d
 | `POST /ships/{shipId}/cargo` (`resource`, `amount`, `action` = `load` / `unload`) | `ship_cargo` | `LoadCargoCommand` bzw. `UnloadCargoCommand` (T-327) |
 | `GET /ships/{shipId}/jettison` (`resource`, `amount`) | `ship_jettison_confirm` | Rückfrage, `JettisonCargoCommandService::check()` (T-350) |
 | `POST /ships/{shipId}/jettison` (`resource`, `amount`) | `ship_jettison` | `JettisonCargoCommand` ([Abwerfen](ships.md#cargo-t-178--universal-volume-cargo)) |
+| `POST /ships/{shipId}/salvage` (`target` = `<poiId>:<rohstoff>`) | `ship_salvage_start` | `StartSalvageCommand` (T-204) |
+| `POST /ships/{shipId}/salvage/stop` | `ship_salvage_stop` | `StopSalvageCommand` (T-204) |
 
 - Die Seite zeigt Flotten, dann je eigenem Planeten die Schiffe und Bauoptionen, zuletzt die Schiffe außerhalb eigener Planeten.
   Kolonieflüge stehen als Flotte mit Hinweis auf die Kolonie. Abgebrochen werden sie auf der
@@ -229,6 +231,14 @@ vorbereiten und starten, Flotten auflösen. Alles über dieselben Commands wie d
   außerhalb eigener Planeten. Fremde oder unbekannte IDs ergeben 404.
 - CSRF: ändernde Routen mit Feld `_token` (sonst 403), die Vorschau braucht keines. Ohne Spielstand 404.
   Redirect 303 auf `/fleets`, Ablehnungen als Fehlermeldung, danach verwirft `DiscardChanges` alles Ungespeicherte.
+
+**Bergung (T-204):**
+- Je eigenem Planeten mit fertigem Bergungsschiff der Block "Bergung" (`data-salvage`). Ein bergendes Schiff zeigt Rohstoff
+  und Feld mit Knopf "Bergung beenden", sonst wählt man in einer Liste Feld und Rohstoff. Werte aus
+  `SalvageOverviewService` (`SalvageStatus` an `ShipStatus::$salvage`).
+- Ohne Feld im System oder wenn nichts mehr in den Laderaum passt, steht der Grund statt des Formulars.
+- 404 für fremde Schiffe und Schiffe, die nicht an einem eigenen Planeten liegen (wie die Auswahl der Konsole), 400 für ein
+  unlesbares Ziel. Ablehnungen des Commands kommen als Meldung.
 
 **Laden und Entladen (T-327):**
 - Auf jedem eigenen Planeten klappt die Box "Laden und entladen" auf. Sie listet je Schiff am Planeten (ohne Schiffe im Bau)
@@ -260,6 +270,8 @@ losschicken, Planeten kolonisieren und Kolonieflüge abbrechen. Dieselben Comman
   startbereiten Kolonieschiffen. Liegen an deren Planeten Transporter, lassen sie sich als Begleiter ankreuzen (T-328). Darunter die erkundeten Systeme mit ihren Planeten und Besitzer; freie Planeten
   haben einen Link "Kolonisieren" und nennen den Bedarf einer Kolonie mit dem Bestand der Heimat (`data-colony-demand`,
   `GalaxyOverviewService::colonyDemand()`, T-384), auch ohne Kolonieschiff und ohne Tankfüllung. Unbekannte Systeme stehen als Zähler da.
+- Erkundete Systeme listen unter "Bergbare Felder" (`data-fields`) die Asteroiden- und Trümmerfelder mit Inhalt (T-204,
+  `SalvageOverviewService::fieldsOf()`). Nicht erkundete Systeme zeigen keine.
 - Planeten sind nur wählbar, wenn ihr System erkundet ist (`GalaxyOverviewService::isVisible()`). Fremde oder
   unbekannte Schiffs-IDs und Planeten unerkundeter Systeme ergeben 404, fremde Flotten ebenso.
 - Die Vorschau nennt die Begleiter und zeigt Flugzeit, Abschnitte (Namen unentdeckter Systeme verdeckt), Stopps, Verbrauch und den Anteil aus der Fracht, dazu je Vorrat und Baumaterial den Bedarf, die Menge an Bord
@@ -307,6 +319,20 @@ Seite `/crew` (`GovernorController`, Template `templates/crew/index.html.twig`) 
 - Aufgabe (T-349, `templates/home/_governor_task.html.twig`): Menge je Tag, was heute und gestern ankam, die Gründe, ein Formular zum Anlegen oder Ändern. Ohne zweiten Planeten steht statt des Formulars ein Hinweis.
   Eine Menge, die keine ganze Zahl ist, lehnt der Service ab. Ein unbekannter Rohstoff ergibt 400.
 - Fremde und unbekannte IDs ergeben 404, die Heimat eine Fehlermeldung.
+
+## Web: Ziele, neues Spiel und Protokoll (T-207)
+
+- **Ziele:** oben auf `/` das nächste offene Ziel, darunter aufklappbar alle mit Stand (`DemoGoalChecker`, wie in der Konsole).
+- **Neues Spiel:** `POST /demo/reset` (`demo_reset`, `DemoController`, Felder `_token`, `confirm`). Nur mit `confirm` =
+  `neu` (genau so) wird das Protokoll gesichert und `DemoSession::reset()` aufgerufen, sonst Fehlermeldung ohne Änderung.
+  Die Route ist nur für die Umgebungen `demo` und `test` registriert (`env` am Route-Attribut), der Knopf erscheint nur dort.
+  Die Anfrage läuft wie jede ändernde unter der Weltsperre, der Hintergrundlauf wartet. `reset()` läuft in einer Transaktion.
+- **Protokoll:** `App\Demo\EventListener\LogWebAction` schreibt jede ändernde Web-Anfrage in das [Action-Log](#action-log-t-082d),
+  in den Umgebungen `demo` und `test`. `action` ist der Menüname der Konsole (Handelsrouten und Gouverneure haben eigene
+  Namen), `params` sind Route- und Formularwerte ohne `_token`. `success` ist falsch bei HTTP-Status ab 400 oder einer neuen
+  Fehlermeldung, `error` ist der deutsche Text bzw. `HTTP <Status>`. Eine neue ändernde Route gehört in `LogWebAction::ACTIONS`,
+  sonst steht der Routenname im Log. Zeigt eine Seite ihre Ablehnung selbst (Handel, 422), setzt der Controller das
+  Request-Attribut `LogWebAction::REFUSAL`. Web-Tests schreiben nach `var/test-log/` (`config/services.yaml`, `when@test`).
 
 ## Demo-Buff (T-082b + T-082e)
 
@@ -507,6 +533,8 @@ globale Tick-Services in einem Schritt ausführt.
 - `src/Tick/Service/TimeAdvanceService.php` (T-198: Zeit vorspulen, einziger Einstieg für Konsole und Web)
 - `src/GameState/Service/PlayerStatusService.php` (T-198: Status-Daten als View-Objekte)
 - `src/Demo/Service/DemoGoalChecker.php` (T-082c)
+- `src/Controller/DemoController.php`, `src/Demo/EventListener/LogWebAction.php` (T-207)
+- `src/GameState/Service/SalvageOverviewService.php` (T-204: Felder und Bergungsstand für Flotten- und Galaxieseite)
 - `src/Demo/Service/DemoActionLogger.php` (T-082d, JSONL-Append, Backup-on-Reset)
 - `src/Demo/Service/StateSnapshotter.php` (T-082d, vollständiger Player-Snapshot)
 - `src/Demo/ValueObject/DemoGoal.php` (readonly DTO)

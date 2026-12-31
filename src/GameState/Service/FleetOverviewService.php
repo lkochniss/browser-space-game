@@ -26,6 +26,7 @@ use App\GameState\ValueObject\HomeDistance;
 use App\GameState\ValueObject\JettisonShip;
 use App\GameState\ValueObject\ObjectLabel;
 use App\GameState\ValueObject\PlanetShips;
+use App\GameState\ValueObject\SalvageStatus;
 use App\GameState\ValueObject\ShipStatus;
 use App\GameState\ValueObject\StopView;
 use App\Planet\Model\Planet;
@@ -58,6 +59,7 @@ readonly class FleetOverviewService
         private ClockInterface $clock,
         private SystemExplorationService $exploration,
         private StrandedFleetService $strandedFleets,
+        private SalvageOverviewService $salvage,
     ) {
     }
 
@@ -76,7 +78,8 @@ readonly class FleetOverviewService
             }
             $planet = $ship->getPlanet();
             if ($planet?->isOwnedBy($player) === true) {
-                $docked[(string) $planet->getId()][] = $this->ship($ship, $drives, $now);
+                $salvage = $ship->getType()->isSalvage() && $ship->isReady($now) ? $this->salvage->statusOf($ship) : null;
+                $docked[(string) $planet->getId()][] = $this->ship($ship, $drives, $now, $salvage);
             } elseif ($ship->getFleet() === null) {
                 $stray[] = $this->ship($ship, $drives, $now);
             }
@@ -240,7 +243,7 @@ readonly class FleetOverviewService
         );
     }
 
-    private function ship(Ship $ship, Drives $drives, DateTimeImmutable $now): ShipStatus
+    private function ship(Ship $ship, Drives $drives, DateTimeImmutable $now, ?SalvageStatus $salvage = null): ShipStatus
     {
         $fleet = $ship->getFleet();
         $planet = $ship->getPlanet();
@@ -272,6 +275,7 @@ readonly class FleetOverviewService
             $hold->getPopCount(),
             max(0, $ship->getCargoVolumeCapacity() - $hold->usedVolume()),
             $ship->getCargoVolumeCapacity(),
+            $salvage,
         );
     }
 

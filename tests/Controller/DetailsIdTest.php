@@ -107,6 +107,8 @@ final class DetailsIdTest extends WebTestCase
             ...array_map(static fn (string $id): string => 'limits-' . $id, $this->planetIds),
             ...array_map(static fn (string $id): string => 'shares-' . $id, $this->planetIds),
             ...array_map(static fn (string $id): string => 'discard-' . $id, $this->planetIds),
+            'goals',
+            'new-game',
         ];
 
         self::assertEqualsCanonicalizing($expected, $this->detailsIds($this->page('/')));

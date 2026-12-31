@@ -47,10 +47,10 @@ Das Spiel läuft als Demo im Browser und in der Konsole, beide mit demselben Spi
 |------------|--------------------|
 | Planeten: bauen, ausbauen, abbrechen, abreißen, Lagergrenzen, Anteile, Abwerfen | |
 | Forschung starten und vormerken | Hilfslabore wählen |
-| Schiffe bauen, Flotten, Flüge, Fracht laden und abwerfen | Bevölkerung als Passagiere, Bergung |
-| Galaxie ansehen, Systemsonden bauen und losschicken, kolonisieren, Handelsrouten | Ziele, Aktions-Log |
+| Schiffe bauen, Flotten, Flüge, Fracht laden und abwerfen, Bergung | Bevölkerung als Passagiere |
+| Galaxie ansehen, Systemsonden bauen und losschicken, kolonisieren, Handelsrouten | Aktions-Log ansehen |
 | Gouverneure ausbilden und einsetzen | Captains, Herkunft |
-| Zeit vorspulen | Demo zurücksetzen |
+| Ziele, neues Spiel, Zeit vorspulen | |
 
 Im Web steht bei jeder Bau- und Forschungsmöglichkeit, was sie kostet, wie lange sie dauert und, falls sie gerade nicht geht, warum. Restzeiten zählen sekündlich herunter. In der Konsole wählst du Einträge mit Nummer oder Namen und beantwortest Fragen mit ja oder nein.
 

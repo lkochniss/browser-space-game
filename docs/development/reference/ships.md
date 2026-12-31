@@ -345,6 +345,8 @@ Aktiv-Salvage Polymorph (T-021):
 - `StartSalvageCommand(shipId, poiId, resourceType)`: Validation = Salvage-Schiff
   isReady + POI ist `SalvageableField` (AsteroidField **oder** DebrisField) +
   Ship in selbem System. Birgt das Schiff diesen Rohstoff an diesem Ziel schon, passiert nichts
+- Voller Laderaum (T-204): passt keine Einheit des Rohstoffs mehr hinein, lehnt der Start mit `ShipCargoOverflowException`
+  ab, bevor etwas abgerechnet oder getankt wird. Gilt für Web und Konsole
 - `SalvageProcessor` (global, kein TickProcessor, läuft nur im Welt-Tick): pro Tick `extractable = floor(deltaMinutes × 50)`
   vs. Field-Bestand vs. Cargo-Frei
 - Tank (T-287): Start füllt ihn am eigenen Planeten für 48 Ticks (T-306), jeder Tick Arbeit kostet 1 Wasser, Nahrung und Sauerstoff

@@ -29,11 +29,14 @@ use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
+use App\POI\ValueObject\PoiId;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Command\BuildShipCommand;
 use App\Ship\Command\JettisonCargoCommand;
 use App\Ship\Command\LoadCargoCommand;
+use App\Ship\Command\StartSalvageCommand;
+use App\Ship\Command\StopSalvageCommand;
 use App\Ship\Command\UnloadCargoCommand;
 use App\Ship\Exception\InsufficientResourcesException;
 use App\Ship\Model\Ship;
@@ -150,6 +153,36 @@ final class FleetController extends AbstractController
 
             return sprintf('%d %s %s %s.', $amount, $resource->getLabel(), $load ? 'geladen auf' : 'entladen von', ObjectLabel::ship($ship))
                 . ($landed === $amount ? '' : sprintf(' Ohne Raumhafen kamen %d an, %d gingen beim Eintritt verloren.', $landed, $amount - $landed));
+        });
+    }
+
+    /** T-204: Bergung wie in der Konsole, nur für Schiffe an eigenen Planeten. Das Ziel ist `Feld:Rohstoff`. */
+    #[Route('/ships/{shipId}/salvage', name: 'ship_salvage_start', requirements: ['shipId' => Requirement::UUID], methods: ['POST'])]
+    public function startSalvage(Request $request, string $shipId): Response
+    {
+        $ship = $this->shipAtOwnPlanet($this->player($request), $shipId);
+        [$poiId, $value] = explode(':', $request->request->getString('target'), 2) + [1 => ''];
+        if (!Uuid::isValid($poiId)) {
+            throw new BadRequestHttpException('Unbekanntes Bergungsziel.');
+        }
+        $resource = ResourceType::tryFrom($value) ?? throw new BadRequestHttpException('Unbekannter Rohstoff.');
+
+        return $this->run(function () use ($ship, $poiId, $resource): string {
+            $ship = $this->bus->dispatch(new StartSalvageCommand($ship->getId(), new PoiId($poiId), $resource));
+
+            return sprintf('Bergung gestartet: %s birgt %s, %d je Minute.', ObjectLabel::ship($ship), $resource->getLabel(), $ship->getType()->getSalvageRatePerMinute());
+        });
+    }
+
+    #[Route('/ships/{shipId}/salvage/stop', name: 'ship_salvage_stop', requirements: ['shipId' => Requirement::UUID], methods: ['POST'])]
+    public function stopSalvage(Request $request, string $shipId): Response
+    {
+        $ship = $this->shipAtOwnPlanet($this->player($request), $shipId);
+
+        return $this->run(function () use ($ship): string {
+            $this->bus->dispatch(new StopSalvageCommand($ship->getId()));
+
+            return 'Bergung beendet.';
         });
     }
 
@@ -364,6 +397,13 @@ final class FleetController extends AbstractController
         }
 
         throw $this->createNotFoundException('Schiff nicht gefunden.');
+    }
+
+    private function shipAtOwnPlanet(Player $player, string $shipId): Ship
+    {
+        $ship = $this->ownShip($player, $shipId);
+
+        return $ship->getPlanet()?->isOwnedBy($player) === true ? $ship : throw $this->createNotFoundException('Schiff nicht gefunden.');
     }
 
     /** T-333: Ein System steht für seinen Rand. T-363: Was in einem nicht erkundeten System liegt, gibt es für den Spieler nicht. */

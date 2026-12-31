@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Common\Interface\CommandBusInterface;
 use App\Common\Service\CsrfTokens;
 use App\Common\Service\DiscardChanges;
+use App\Demo\EventListener\LogWebAction;
 use App\Demo\Service\DemoSession;
 use App\GameState\Service\RefusalText;
 use App\GameState\Service\TradeOverviewService;
@@ -86,6 +87,9 @@ final class TradeController extends AbstractController
         if ($error === null) {
             return $this->toPage();
         }
+
+        // T-207: Diese Ablehnung steht auf der Seite statt in den Meldungen.
+        $request->attributes->set(LogWebAction::REFUSAL, $error);
 
         // Nach dem Verwerfen sind die geladenen Entities nicht mehr verwaltet.
         return $this->page($this->currentPlayer(), (string) $source->getId(), [

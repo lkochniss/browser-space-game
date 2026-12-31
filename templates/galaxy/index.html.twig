@@ -137,6 +137,16 @@
                     <li class="py-2 text-sm text-muted">Keine Planeten.</li>
                 {% endfor %}
             </ul>
+            {% if system.fields is not empty %}
+                <div data-fields>
+                    <h3 class="font-medium">Bergbare Felder</h3>
+                    <ul class="text-sm">
+                        {% for field in system.fields %}
+                            <li data-field="{{ field.id }}"><span data-name>{{ field.label }}</span>: {% for content in field.contents %}{{ loop.first ? '' : ', ' }}{{ content.amount }} {{ content.label }}{% endfor %}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
             {% endif %}
         </section>
     {% else %}

@@ -5,16 +5,19 @@ declare(strict_types=1);
 namespace App\Ship\Service;
 
 use App\Common\Interface\ClockInterface;
+use App\Common\ValueObject\Rounding;
 use App\Fleet\Service\FlightPlanner;
 use App\Fleet\ValueObject\FleetStatus;
 use App\POI\Model\SalvageableField;
 use App\POI\Repository\PoiRepository;
 use App\POI\ValueObject\PoiId;
+use App\Resource\Service\ResourceVolumeConfig;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Exception\InvalidSalvageTargetException;
 use App\Ship\Exception\NotASalvageShipException;
 use App\Ship\Exception\PoiNotFoundException;
 use App\Ship\Exception\SalvageTargetNotInSystemException;
+use App\Ship\Exception\ShipCargoOverflowException;
 use App\Ship\Exception\ShipNotDockedException;
 use App\Ship\Exception\ShipNotFoundException;
 use App\Ship\Exception\ShipNotReadyException;
@@ -109,6 +112,15 @@ readonly class StartSalvageCommandService
         $poiSystemId = $poi->getSolarSystem()->getId();
         if (!$shipSystemId->equals($poiSystemId)) {
             throw new SalvageTargetNotInSystemException($shipId);
+        }
+
+        // T-204: Passt keine Einheit mehr in den Laderaum, endete die Bergung sofort und hätte nur den Tank gefüllt.
+        if ($ship->maxAddableResource($resourceType, 1) === 0) {
+            throw new ShipCargoOverflowException(
+                $shipId,
+                (int) Rounding::ceil(ResourceVolumeConfig::getMultiForResource($resourceType)),
+                $ship->getCargoVolumeFree(),
+            );
         }
 
         $owner = $ship->getOwner();

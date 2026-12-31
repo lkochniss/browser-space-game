@@ -8,6 +8,7 @@ use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingId;
 use App\Building\ValueObject\BuildingType;
 use App\Demo\Service\DemoSession;
+use App\GameState\ValueObject\ObjectLabel;
 use App\Player\Repository\PlayerRepository;
 use App\Resource\ValueObject\ResourceType;
 use Doctrine\ORM\EntityManagerInterface;
@@ -69,16 +70,16 @@ final class HomeControllerTest extends WebTestCase
         // Spielstand wie ihn die Konsole anlegt: über DemoSession.
         $em = self::getContainer()->get(EntityManagerInterface::class);
         $player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
-        $id = (string) $player->getId();
+        $label = ObjectLabel::player($player);
         // Abweichung vom Startwert 900: ein Reset durch die Webseite fiele auf.
         $player->getPlanets()->first()->getResource(ResourceType::IRON_ORE)->setAmount(7);
         $em->flush();
         $em->clear();
 
         $this->client->request('GET', '/');
-        self::assertSelectorTextSame('[data-player-id]', $id);
+        self::assertSelectorTextSame('[data-player-id]', $label);
         $this->client->request('GET', '/');
-        self::assertSelectorTextSame('[data-player-id]', $id);
+        self::assertSelectorTextSame('[data-player-id]', $label);
 
         $em->clear();
         $players = self::getContainer()->get(PlayerRepository::class)->findAll();
@@ -94,7 +95,7 @@ final class HomeControllerTest extends WebTestCase
         self::getContainer()->get(EntityManagerInterface::class)->clear();
         $stored = self::getContainer()->get(DemoSession::class)->findPlayer();
         self::assertNotNull($stored);
-        self::assertSame($shown, (string) $stored->getId());
+        self::assertSame($shown, ObjectLabel::player($stored));
 
         $this->client->request('GET', '/');
         self::assertSelectorTextSame('[data-player-id]', $shown);

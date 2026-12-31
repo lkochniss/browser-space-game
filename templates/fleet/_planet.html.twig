@@ -27,6 +27,45 @@
         </form>
     {% endif %}
 
+    {% set salvagers = planet.ships|filter(ship => ship.salvage is not null) %}
+    {% if salvagers|length > 0 %}
+        <div class="space-y-2" data-salvage>
+            <h3 class="font-semibold">Bergung</h3>
+            <ul class="divide-y divide-line">
+                {% for ship in salvagers %}
+                    <li class="space-y-2 py-3 text-sm" data-salvage-ship="{{ ship.id }}">
+                        <h4 class="text-base font-medium">{{ ship.label }}</h4>
+                        {% if ship.salvage.target is not null %}
+                            <p data-salvage-state>Birgt <span data-salvage-resource>{{ ship.salvagingResource }}</span> aus <span data-salvage-field>{{ ship.salvage.target }}</span>.</p>
+                            <form method="post" action="{{ path('ship_salvage_stop', {shipId: ship.id}) }}" data-salvage-stop>
+                                <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                <button type="submit" class="btn">Bergung beenden</button>
+                            </form>
+                        {% elseif ship.salvage.blocker is not null %}
+                            <p class="text-warning" data-blocker>{{ ship.salvage.blocker }}</p>
+                        {% else %}
+                            <form method="post" action="{{ path('ship_salvage_start', {shipId: ship.id}) }}" class="space-y-2" data-salvage-start>
+                                <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                <label class="block">Feld und Rohstoff
+                                    <select class="field block w-full" name="target">
+                                        {% for field in ship.salvage.choices %}
+                                            <optgroup label="{{ field.label }}">
+                                                {% for value, content in field.contents %}
+                                                    <option value="{{ field.id }}:{{ value }}">{{ content.label }} aus {{ field.label }} ({{ content.amount }})</option>
+                                                {% endfor %}
+                                            </optgroup>
+                                        {% endfor %}
+                                    </select>
+                                </label>
+                                <button type="submit" class="btn">Bergung starten</button>
+                            </form>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
     {% if planet.ships|filter(ship => ship.state is not same as('building'))|length > 0 %}
         <details id="cargo-{{ planet.id }}" data-cargo-actions>
             <summary class="cursor-pointer font-semibold">Laden und entladen</summary>
