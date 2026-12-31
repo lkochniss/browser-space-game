@@ -212,7 +212,7 @@ Verwandt: [Gebäude](buildings.md#zustand-t-361), [Bevölkerung](population.md#a
 Anti-Steamroller-Mechanik: jeder Player hat ein Maximum an Planeten.
 
 ```
-cap = min(HARD_CAP=10, BASE_CAP=5 + logistics_1.level)
+cap = min(HARD_CAP=10, BASE_CAP=5 + logistics_1.level + Sternentor Stufe 1)
 ```
 
 | Logistics-Level | Effective Cap |
@@ -222,6 +222,8 @@ cap = min(HARD_CAP=10, BASE_CAP=5 + logistics_1.level)
 | 2               | 7             |
 | 3 (current max) | 8             |
 | 4+ (future T-136) | bis zu 10   |
+
+Die Tabelle gilt ohne Sternentor. Die fertige [Stufe 1](stargate.md#stufen) gibt 1 Platz dazu (höchstens 9 mit heutiger Forschung).
 
 `PlayerPlanetCapCalculator::compute($player)` liefert das aktuelle Cap.
 `ColonizePlanetCommandService` lehnt Planeten in nicht erkundeten Systemen ab (`SystemNotExploredException`, T-363). Außerdem wirft er `PlanetCapReachedException` wenn

@@ -1,6 +1,6 @@
 ---
 title: "Spiel-Wiki"
-date: 2026-12-28
+date: 2026-12-31
 description: "Was die Mechaniken für Spieler bedeuten, Stand heute"
 ---
 
@@ -31,7 +31,7 @@ Die Demo führt dazu eine kleine Liste, siehe [[Ziele]].
 
 **Kolonie:** [[Gebäude]] · [[Bevölkerung]] · [[Strom]] · [[Lager]] · [[Erzeugnis]] · [[Industriewelt]]
 
-**Fortschritt:** [[Forschung]] · [[Fördertechnik]] · [[Antriebstechnologie]] · [[Ziele]]
+**Fortschritt:** [[Forschung]] · [[Fördertechnik]] · [[Antriebstechnologie]] · [[Sternentor]] · [[Ziele]]
 
 **Raumfahrt:** [[Raumschiff]] · [[Flotte]] · [[Transportschiff]] · [[Kolonisationsschiff]] · [[Bergungsschiff]] · [[Handel]] · [[Erkundung]] · [[Sonde]] · [[POI]]
 

@@ -70,6 +70,7 @@ Automatisch wird nie etwas verworfen:
 | Tabellen passen, Spieler da | fortsetzen |
 | Spalten `route_destination_id`, `route_leg`, `route_legs`, `route_full_tank` an `fleets` fehlen (T-307) | werden ergänzt und bleiben leer (NULL), keine Flotte fliegt eine Route. Kein Stopp wird nachträglich gesetzt |
 | Spalten `origin_rim_id`, `target_rim_id`, `route_rim_id` an `fleets` und `planets.orbit` fehlen (T-333) | werden ergänzt, Planeten bekommen [Umlaufbahnen](planets.md#umlaufbahn-t-333), Tanks fern der Heimat werden einmalig für den längeren Heimweg gefüllt. Laufende Flüge behalten Ziel und Ankunft |
+| Tabelle `stargates` fehlt (T-279) | wird angelegt, noch niemand hat das [Sternentor](stargate.md) begonnen |
 | Tabelle oder Spalte fehlt (außer den oben genannten) | `OutdatedSaveException`, nichts wird geändert |
 | Lesefehler (z. B. "database is locked") | Fehler wird durchgereicht, nichts wird geändert |
 
@@ -357,6 +358,10 @@ und `RefusalText`. Enum-Werte und Forschungs-Slugs erscheinen nicht.
   Das Feld `action` im Log ist der deutsche Menüname, `params` bleiben technisch.
 - Test: `tests/Demo/Command/GermanConsoleTest.php` (ein Fall je Menüpunkt, keiner gibt einen Enum-Wert aus). Neuer Menüpunkt: dort eintragen.
 
+## Web: Sternentor (T-279)
+
+Seite `/stargate` (Menüpunkt "Sternentor"): Stufen ansehen, beginnen, pausieren, fortsetzen, siehe [stargate.md](stargate.md#web-und-konsole).
+
 ## Menu-Actions
 
 | Action | Backing-Command/Service |
@@ -370,6 +375,7 @@ und `RefusalText`. Enum-Werte und Forschungs-Slugs erscheinen nicht.
 | Lagergrenzen | `SetStorageLimitCommand`: Planet, Rohstoff, dann 0 bis 100 % (T-257), ohne Schüttgut |
 | Schüttgut aufteilen | `SetBulkSharesCommand`: Planet, dann je Schüttgut-Stoff ein Anteil mit laufendem Rest, am Ende die Summe (T-357) |
 | Bestand abwerfen | `DiscardStockCommand`: Planet, Rohstoff, Menge, Rückfrage (T-357) |
+| Sternentor (T-279) | Stufen mit Menge, Lieferstand, Belohnung und Sperrgrund; `StartStargateStageCommand`, `SetStargatePausedCommand` |
 | Captain ausbilden / zuweisen / fördern | Crew-Commands |
 | Herkunft wählen | `SetPlayerBackgroundCommand` |
 | Gebäude bauen | `BuildBuildingCommand` mit Cost-Preview im Label; locked Buildings mit 🔒 + Forschungs-Reason (T-170). Beim Depot folgt die Frage nach der Lagerart (T-257) |
@@ -476,6 +482,7 @@ globale Tick-Services in einem Schritt ausführt.
 - `src/Controller/FleetController.php` (T-315: Seite Schiffe und Flotten), `templates/fleet/` (Seite und Partials)
 - `src/Controller/GalaxyController.php` (T-316: Seite Galaxie, Kolonisieren, Kolonieflug abbrechen), `templates/galaxy/` (Seite und Partials)
 - `src/Controller/{TradeController,RouteGoodsInput}.php`, `src/GameState/Service/TradeOverviewService.php`, `templates/trade/` (T-341: Seite Handel)
+- `src/Controller/StargateController.php`, `templates/stargate/` (T-279: Seite Sternentor)
 - `templates/home/index.html.twig`, `templates/base.html.twig` (Layout), `templates/_nav.html.twig` (Navigation)
 - `src/Tick/Service/TimeAdvanceService.php` (T-198: Zeit vorspulen, einziger Einstieg für Konsole und Web)
 - `src/GameState/Service/PlayerStatusService.php` (T-198: Status-Daten als View-Objekte)

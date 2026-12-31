@@ -9,6 +9,8 @@ Raumschiffe werden in einer [[Raumwerft]] gebaut. Sie brauchen [[Erzeugnis]]se u
 | Kleiner [[Transportschiff\|Transporter]] | 80 Eisenbarren | 15 | 30 min | 200 m³ | 1,2 | 96 |
 | Mittlerer Transporter | 400 Eisenbarren, 50 Aluminiumerz | 30 | 60 min | 500 m³ | 0,9 | 144 |
 | Großer Transporter | 1.000 Eisenbarren, 200 Aluminiumerz, 25 Titanbarren | 100 | 120 min | 2.000 m³ | 0,6 | 192 |
+
+Nach Stufe 2 des [[Sternentor]]s fassen die drei Transporter ein Viertel mehr: 250, 625 und 2.500 m³.
 | [[Kolonisationsschiff\|Kolonieschiff]] | 150 Eisenbarren | 50 | 60 min | 300 m³ | 0,7 | 120 |
 | [[Bergungsschiff]] | 250 Eisenbarren, 50 Aluminiumerz | 25 | 45 min | 500 m³ | 0,8 | 144 |
 

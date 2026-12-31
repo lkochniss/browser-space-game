@@ -1,6 +1,6 @@
 ---
 title: "Player + Galaxy-Bootstrap"
-date: 2026-12-30
+date: 2026-12-31
 description: "Ist-Stand: Player + Galaxy-Bootstrap"
 ---
 
@@ -17,6 +17,8 @@ Player
 
 Player ist Aggregat-Wurzel für Planeten. Resources/Buildings/Pop hängen am
 Planet, nicht am Player.
+
+Höchstzahl der Planeten: 5, dazu `logistics_1` und [Sternentor](stargate.md) Stufe 1, siehe [planets.md](planets.md#planet-cap-pro-player-t-101).
 
 ## Bubble-Schutz (T-150)
 

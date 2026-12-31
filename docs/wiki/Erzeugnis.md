@@ -16,4 +16,4 @@ Erzeugnisse entstehen aus [[Rohstoff]]en oder anderen Erzeugnissen. Man braucht 
 
 Jede Stufe verarbeitet je [[Tick]] ein Stück, die Eisenhütte drei. Ein Erzeugnis wird erst im nächsten Tick weiterverarbeitet, eine Kette aus drei Schritten braucht also drei Ticks. Mehr Durchsatz bringen [[Fördertechnik]] und der Industriekomplex, siehe [[Industriewelt]].
 
-Titanbarren brauchen Warp- und Sprungantrieb sowie der große [[Transportschiff|Transporter]]. Stahl, Chips, Rumpfplatten und Schildmodule dienen heute vor allem der Verteidigung und damit Inhalten, die noch nichts bewirken, siehe [[Raumschlacht]].
+Titanbarren brauchen Warp- und Sprungantrieb sowie der große [[Transportschiff|Transporter]]. Stahl, Rumpfplatten und Schildmodule braucht das [[Sternentor]]. Sonst dienen sie, wie die Chips, vor allem der Verteidigung und damit Inhalten, die noch nichts bewirken, siehe [[Raumschlacht]].

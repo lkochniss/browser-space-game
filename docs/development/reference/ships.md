@@ -256,7 +256,7 @@ kürzester Flug zu einem eigenen Planeten, mit dem Tempo der Flotte; das gilt au
 `ShipCargo` Embeddable (Replacement von `CargoManifest` für Ship-Side):
 
 - `Ship.cargo: ShipCargo` Embeddable (json `cargo_resources` + `cargo_pop_count` + json `cargo_pop_origins`)
-- `Ship.cargoVolumeCapacity: int` (m³, gesetzt beim Build via `ShipCargoVolumeConfig`)
+- `Ship.cargoVolumeCapacity: int` (m³, gesetzt beim Build via `StargateBonuses::cargoVolume`, Grundwert aus `ShipCargoVolumeConfig`)
 - `Ship.getCargoVolumeUsed/Free` — live aus `cargo.usedVolume()` (Sum × `ResourceVolumeConfig`-Multi + Pop × 10 m³)
 - `Ship.canAddResource(type, qty)` / `canAddPop(qty)` / `maxAddableResource(type, qty)`
 - Validation-Exception: `ShipCargoOverflowException`
@@ -277,6 +277,9 @@ kürzester Flug zu einem eigenen Planeten, mit dem Tempo der Flotte; das gilt au
 | Cruiser Mk I | 120 | T-178 |
 | Battleship Mk I | 200 | T-178 |
 | Carrier Mk I | 150 | T-178 |
+
+Die fertige [Stufe 2 des Sternentors](stargate.md#stufen) vergrößert die Transporter eines Spielers um 25 %: 250, 625 und 2500 m³.
+Sie gilt für neue und vorhandene Schiffe (`StargateBonuses::cargoVolume`, `Ship::enlargeHold`), alle anderen bleiben unverändert.
 
 Mk II = Base × 1.5, Mk III = Base × 2.25 (analog T-102 Stats-Scaling).
 

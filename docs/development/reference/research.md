@@ -1,6 +1,6 @@
 ---
 title: "Research (Forschungs-Framework)"
-date: 2026-12-30
+date: 2026-12-31
 description: "Ist-Stand: Research (Forschungs-Framework)"
 ---
 
@@ -44,6 +44,9 @@ effectiveDuration = node.baseDurationSeconds × node.levelGrowth^(targetLevel-1)
 
 Resource-Cost skaliert ebenfalls `levelGrowth^(targetLevel-1)`. `levelGrowth` ist 2 (analog Building-Upgrades), bei
 [Forschung ohne Stufengrenze](#forschung-ohne-stufengrenze-t-297) 1,6.
+
+`logistics_1` (3 Stufen) hebt je Stufe auch die Höchstzahl der Planeten um 1 ([planets.md](planets.md#planet-cap-pro-player-t-101)),
+zusätzlich zur Bau-Warteschlange ([buildings.md](buildings.md)).
 
 ## Lab-Tier-Gating (T-069)
 

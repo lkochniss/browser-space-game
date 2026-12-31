@@ -29,6 +29,8 @@ So lange dauert es mit den ersten Antrieben von der Heimat zu einem Planeten in 
 | Kolonieschiff | 2 h | 3 h 9 min |
 | Großer Transporter | 2 h 20 min | 3 h 40 min |
 
+Die dritte Stufe des [[Sternentor]]s verkürzt alle neuen Flüge um 20 %, die Zeiten oben gelten ohne sie. Der Vorrat je Flug bleibt gleich, [[Sonde]]n werden nicht schneller.
+
 ## Der Rand eines Systems
 
 Der Sternenantrieb schadet Planeten. Er springt deshalb nur von Rand zu Rand. Ein Flug in ein anderes System besteht aus Abschnitten:

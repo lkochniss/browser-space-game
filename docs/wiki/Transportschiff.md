@@ -1,6 +1,6 @@
 # Transportschiff
 
-Transportschiffe bringen [[Bevölkerung]], [[Rohstoff]]e und [[Erzeugnis]]se von einem [[Planet]]en zum anderen. Es gibt drei Größen, Kosten und Werte stehen unter [[Raumschiff]]. Der kleine ist schnell und günstig und passt für eine rasche Versorgung im selben System, der große trägt am meisten und ist langsam. In andere Systeme fliegt jede Größe, sobald du den [[Antriebstechnologie|Hyperraum-Antrieb]] hast. Die eigenen Vorräte für den Flug liegen im Tank und nehmen keinen Frachtraum weg.
+Transportschiffe bringen [[Bevölkerung]], [[Rohstoff]]e und [[Erzeugnis]]se von einem [[Planet]]en zum anderen. Es gibt drei Größen, Kosten und Werte stehen unter [[Raumschiff]]. Der kleine ist schnell und günstig und passt für eine rasche Versorgung im selben System, der große trägt am meisten und ist langsam. In andere Systeme fliegt jede Größe, sobald du den [[Antriebstechnologie|Hyperraum-Antrieb]] hast. Die eigenen Vorräte für den Flug liegen im Tank und nehmen keinen Frachtraum weg. Die zweite Stufe des [[Sternentor]]s gibt allen Transportern 25 % mehr Laderaum: 250, 625 und 2.500 m³.
 
 Lädst du [[Wasser]], [[Nahrung]] und [[Sauerstoff]] als Fracht, versorgt der Transporter damit unterwegs alle Schiffe seiner [[Flotte]], sobald deren Tanks leer sind. So kommt die Flotte weiter als mit den Tanks allein. Das gilt für jede Größe, und auch Ware, die du nur liefern wolltest, kann dabei verbraucht werden. Ein Transporter kann so auch ein [[Kolonisationsschiff]] begleiten.
 

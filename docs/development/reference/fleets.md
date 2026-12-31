@@ -279,6 +279,10 @@ Gerechnet wird für die ganze Flotte aus Kolonieschiff und Begleitern (T-328). D
 - Schritte = `SolarSystem::stepsTo()`: größerer Unterschied von `positionX` und `positionY`, schräg zählt wie gerade,
   zwischen zwei Systemen mindestens 1 (auch ohne Position). Systeme ohne Position dienen nicht als Zwischensystem eines Sprungs
 
+**Sternentor (T-279):** Nach der fertigen [Stufe 3](stargate.md#stufen) dauern neue Flüge 80 % der Zeit, abgerundet (`Rounding::floor`),
+in Vorschau und Flug gleich. Das gilt für alles, was `DriveService` liest. Laufende Flüge behalten ihre Ankunft, der Vorrat je Flug bleibt,
+Sonden sind nicht schneller. Die Flugdauern oben gelten ohne diese Verkürzung.
+
 Die Karte legt `SystemPlacementService` an: Die fremden Systeme einer neuen Galaxie bilden eine Kette, das n-te liegt n Schritte von
 der Heimat und 1 Schritt vom vorigen. Bei 5 Systemen also 1, 2, 3 und 4 Schritte. Jedes ist damit über Kolonien erreichbar, auch
 wenn eines dazwischen ausfällt. Eine weitere Galaxie beginnt 2 Schritte rechts vom äußersten System. Alte Spielstände bekommen die Positionen einmal beim Laden

@@ -60,7 +60,7 @@ Aluminium und Titan braucht die [[Raumwerft]] und damit das [[Kolonisationsschif
 
 ## Kolonien
 
-Freie Planeten besiedelst du mit einem [[Kolonisationsschiff]]. Eine Sonde brauchst du dafür heute nicht. Wie viele Planeten du halten darfst: 5, mit der Forschung Logistik-Optimierung bis 8.
+Freie Planeten besiedelst du mit einem [[Kolonisationsschiff]]. Eine Sonde brauchst du dafür heute nicht. Wie viele Planeten du halten darfst: 5, mit der Forschung Logistik-Optimierung bis 8, mit der ersten Stufe des [[Sternentor]]s einen mehr.
 
 Jeder Planet hat seine Lage im System: äußere sind nah am Rand, innere weiter weg. Das bestimmt, wie lange ein Flug von dort in ein anderes System braucht, siehe [[Flotte]]. Deine Heimat liegt im äußeren Teil.
 

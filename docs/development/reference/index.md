@@ -1,6 +1,6 @@
 ---
 title: "Referenz"
-date: 2026-12-28
+date: 2026-12-31
 description: "Ist-Stand: Referenz"
 ---
 
@@ -18,13 +18,14 @@ Vision. Die Spielersicht samt Geplantem steht im [Spiel-Wiki](../../wiki/index.m
 | [buildings.md](buildings.md) | Building | 41 BuildingTypes, Cost/Duration-Config, Bauprozess, Storage-Cap, Tick-Reihenfolge |
 | [ships.md](ships.md) | Ship | 6 ShipTypes + 15 Combat-Klassen, Bau (Shipyard-Gate), Tank und Reichweite, Cargo, Salvage (polymorph), Colonize |
 | [crew.md](crew.md) | Crew | Captain und Gouverneur, Akademie/Officer-Quarters, Wallclock-Training, XP-Level-Up, Assign, Permadeath |
+| [stargate.md](stargate.md) | Stargate | Sternentor: Stufen 1 bis 3, Einliefern von der Heimat, Boni (T-279) |
 | [governor.md](governor.md) | Governor | T-348 Gouverneure: Amt, Baureihenfolge im Welt-Tick, Überschuss-Routen, Lieferaufgaben (T-349), Bericht |
 | [combat.md](combat.md) | Battle | Battle-Resolver (vom Spiel aus noch nicht auslösbar): Round-Engine, Captain-Stats + Permadeath, Planet-Defense-Konsum |
 | [trade.md](trade.md) | Trade | T-110 Auto-Transport-Routes, füllen das Ziel auf (T-341) — Fixed-Route + Single-Trip + State-Machine |
 | [fleets.md](fleets.md) | Fleet | DOCKED ↔ IN_TRANSIT, Create/Move/Disband, FleetArrivalService (Tick-Resolver), Travel-Speed |
 | [poi.md](poi.md) | POI | STI-Foundation + 5 Subtypes (Asteroid/Debris/Nebula/Wormhole/Station), SalvageableField-Interface |
 | [probes.md](probes.md) | Probe | Systemsonde: bauen, losschicken, Ankunft erkundet (T-363); Orbital und Tiefenscan nicht baubar |
-| [tick.md](tick.md) | Tick | Nummerierte Welt-Ticks mit Nachholen, TickEngine, 7 Processors + globale Tick-Services, Reihenfolge |
+| [tick.md](tick.md) | Tick | Nummerierte Welt-Ticks mit Nachholen, TickEngine, 8 Processors + globale Tick-Services, Reihenfolge |
 | [discovery.md](discovery.md) | Discovery | Entdeckt (Teleskop) und erkundet (Systemsonde), Zielprüfung, Altstand-Umstellung (T-018, T-363) |
 | [research.md](research.md) | Research | Forschung in Echtzeit, Forschungslabor, Warteschlange, Antriebe und Freischaltungen |
 | [factions.md](factions.md) | Faction | NPC-Faction-Foundation + Reputation-Service; aktuell nicht aktiv konsumiert |
@@ -46,7 +47,7 @@ Captains), Fraktionen und Ruf, Herkunfts-Boni, Raumstationen, Nebel, `TEMPLE`.
 | `Battle/` | [combat.md](combat.md) |
 | `Building/` | [buildings.md](buildings.md) |
 | `Common/` | [persistence.md](persistence.md), [tick.md](tick.md) |
-| `Controller/` | Web: `HomeController` (`/`), `BuildingController`, `TimeController`, `ResearchController` (`/research`), `FleetController` (`/fleets`), `GalaxyController` (`/galaxy`), `TradeController` (`/trade`), `GovernorController` (`/crew`), siehe [demo.md](demo.md) und [Guideline](../frontend-guideline.md) |
+| `Controller/` | Web: `HomeController` (`/`), `BuildingController`, `TimeController`, `ResearchController` (`/research`), `FleetController` (`/fleets`), `GalaxyController` (`/galaxy`), `TradeController` (`/trade`), `GovernorController` (`/crew`), `StargateController` (`/stargate`), siehe [demo.md](demo.md) und [Guideline](../frontend-guideline.md) |
 | `Crew/` | [crew.md](crew.md) |
 | `DataFixtures/` | [persistence.md](persistence.md) |
 | `Demo/` | [demo.md](demo.md) |
@@ -62,5 +63,6 @@ Captains), Fraktionen und Ruf, Herkunfts-Boni, Raumstationen, Nebel, `TEMPLE`.
 | `Research/` | [research.md](research.md) |
 | `Resource/` | [resources.md](resources.md) |
 | `Ship/` | [ships.md](ships.md) |
+| `Stargate/` | [stargate.md](stargate.md) |
 | `Simulation/` | `app:simulate <Szenario>`, ein Test-Szenario |
 | `Trade/` | [trade.md](trade.md) |

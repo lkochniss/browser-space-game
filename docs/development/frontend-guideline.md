@@ -1,12 +1,12 @@
 ---
 title: "Frontend-Guideline"
-date: 2026-12-25
+date: 2026-12-31
 description: "Regeln für das Web-Frontend mit Twig und Stimulus"
 ---
 
 # Frontend-Guideline
 
-Regeln für das Web-Frontend. Gebaut sind die Startseite (`HomeController`), die Forschungsseite (`ResearchController`, `/research`), die Seite Schiffe und Flotten (`FleetController`, `/fleets`), die Galaxie-Seite (`GalaxyController`, `/galaxy`), die Seite Handel (`TradeController`, `/trade`) und die Seite Kader (`GovernorController`, `/crew`), dazu Layout
+Regeln für das Web-Frontend. Gebaut sind die Startseite (`HomeController`), die Forschungsseite (`ResearchController`, `/research`), die Seite Schiffe und Flotten (`FleetController`, `/fleets`), die Galaxie-Seite (`GalaxyController`, `/galaxy`), die Seite Handel (`TradeController`, `/trade`) die Seite Kader (`GovernorController`, `/crew`) und die Seite Sternentor (`StargateController`, `/stargate`), dazu Layout
 `templates/base.html.twig`, Flash-Partial. Stack: Symfony AssetMapper mit Importmap,
 `symfonycasts/tailwind-bundle` (Version in `config/packages/symfonycasts_tailwind.yaml`) und StimulusBundle.
 Befehle im [Handbuch](HANDBOOK.md#befehle).

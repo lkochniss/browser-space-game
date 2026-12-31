@@ -175,7 +175,7 @@ Die Statusseite zeigt das in der Spalte „je Tick“ ([demo.md](demo.md#web-sta
 | Vergleich | Differenz je Rohstoff zwischen Original und Kopie. Ohne Änderung, aber mit Anschlag, steht der Grund dabei |
 
 - **Gleich wie der Tick:** Es laufen dieselben Processors. Mining, Verarbeitung, Verbrauch, Recycling, Bauabschluss
-  mit Abriss-Erstattung und Siedler-Versorgung zählen mit. Strommangel, Arbeiterquote und Grenze sind eingerechnet.
+  mit Abriss-Erstattung, Siedler-Versorgung und Sternentor zählen mit. Strommangel, Arbeiterquote und Grenze sind eingerechnet.
 - **Erstattung nur bis zur Buchung:** Eine fällige Abriss-Erstattung zählt die Vorschau nur, solange das Gebäude noch da ist.
   Nach dem Laden oder einer Bauaktion ist sie gebucht und fließt nicht mehr ein.
 - **Nicht gezählt:** Aufträge in Echtzeit, die vor dem Tick fertig werden (Flug, Forschung, Training). Ebenso der Start einer
@@ -202,6 +202,7 @@ nichts, Flüge und Bergungen zahlen aus dem [Tank](ships.md#tank-und-reichweite-
 | 30 | `PopulationConsumptionProcessor` | Verbrauch Wasser, Nahrung und (ohne Atemluft) Sauerstoff, Wachstum |
 | 15 | `ResettlementProcessor` | Neue Siedler auf der Heimat mit 0 Einwohnern ([population.md](population.md#neue-siedler-auf-der-heimat-t-260)) |
 | 10 | `RecyclingProcessor` | DEBRIS zu Rohstoffen |
+| 5 | `StargateProcessor` | nur Heimat: Güter ins [Sternentor](stargate.md#einliefern) |
 
 Folgen:
 
@@ -210,7 +211,8 @@ Folgen:
 - Die Produktion bucht vor dem Verbrauch. Ist das Lager ihrer Art voll oder die Grenze des Rohstoffs erreicht (T-257), pausiert sie (Vorkommen und Zutaten bleiben),
   der Bestand liegt nach dem Tick um den Verbrauch unter voll. Nur beim Recycling verfällt Überschuss, ihn
   liefert `StockLedger::pullOverflow()` ([resources.md](resources.md#bestandsänderungen-t-213)).
-- Recycling läuft zuletzt: seine Erträge sind erst im nächsten Tick nutzbar.
+- Recycling läuft nach dem Verbrauch: seine Erträge verbraucht und verarbeitet erst der nächste Tick. Nur das Sternentor, der letzte
+  Processor, nimmt sie noch im selben Tick.
 - Mining, Verarbeitung und Recycling laufen mit der [Arbeiterquote](population.md#arbeiterquote-t-271) (T-271). Ohne Einwohner
   stehen sie still, Versorger und Strom nicht.
 - Ein neuer Processor braucht eine Priorität, sonst läuft er mit Priorität 0 nach Recycling.
@@ -280,7 +282,7 @@ Alle Services laufen im `WorldTickService`, nicht im Command, und bekommen die S
 - `src/Tick/ValueObject/TimeAdvanceResult.php` (Ergebnis eines Aufrufs)
 - `src/Tick/Engine/TickEngine.php` (`tagged_iterator`)
 - `src/Tick/Interface/TickProcessorInterface.php`
-- `src/Tick/Processor/*Processor.php` (7 Processors, Priorität als Attribut)
+- `src/Tick/Processor/*Processor.php` (8 Processors, Priorität als Attribut)
 - `src/Tick/Policy/BasicResourceExtractionPolicy.php` (Mining-Hook für T-151)
 - `src/Common/Service/{SoftCapConfig,Randomizer,StoredClock,AdjustableClock,SystemClock}.php`
 - `src/Common/Interface/{ClockInterface,AdvanceableClockInterface}.php`

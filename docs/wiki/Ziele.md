@@ -10,3 +10,5 @@ Die Demo-Konsole führt unter „Ziele“ eine kleine Liste als Wegweiser:
 - die erste [[Forschung]] abschließen.
 
 Eine Belohnung gibt es nicht.
+
+Das große Ziel über die ersten Tage hinaus ist das [[Sternentor]]. Es steht nicht in dieser Liste.

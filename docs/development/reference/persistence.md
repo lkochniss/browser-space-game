@@ -12,7 +12,7 @@ Doctrine ORM 3.x klassisch + Custom UUID-Types. MySQL 8 (Prod), In-Memory SQLite
 
 Attribute-Mapping über ganz `src/`, Entities liegen unter `src/<Domain>/Model/`.
 Vollständige Liste: `bin/console doctrine:mapping:info --env=demo`. Je Entity gibt es einen UUID-Type
-(`config/packages/doctrine.yaml`, 17 Types). Ausnahmen: `Common\Model\WorldClock` und `Tick\Model\WorldTicks` (`world_clock`, `world_ticks`, je eine Zeile,
+(`config/packages/doctrine.yaml`, 18 Types). Ausnahmen: `Common\Model\WorldClock` und `Tick\Model\WorldTicks` (`world_clock`, `world_ticks`, je eine Zeile,
 Integer-ID), gelesen und geschrieben per DBAL in `StoredClock` und `WorldTickStore`.
 
 ## Custom Doctrine Types
@@ -29,6 +29,7 @@ Beispiele:
 | `resource_id` | `ResourceIdType` | `Resource\ValueObject\ResourceId` |
 | `resource_deposit_id` | `ResourceDepositIdType` | `Resource\ValueObject\ResourceDepositId` |
 | `governor_post_id` | `GovernorPostIdType` | `Governor\ValueObject\GovernorPostId` |
+| `stargate_id` | `StargateIdType` | `Stargate\ValueObject\StargateId` |
 
 Registriert in `config/packages/doctrine.yaml` (`dbal.types`).
 
@@ -60,10 +61,11 @@ bin/console doctrine:migrations:diff   # braucht laufenden MySQL
 bin/console doctrine:migrations:migrate
 ```
 
-**Jüngste Migrationen** (T-349, T-358, T-361, T-363):
+**Jüngste Migrationen** (T-279, T-349, T-358, T-361, T-363):
 
 | Migration | Inhalt |
 |-----------|--------|
+| `Version20261231000003` | Tabelle `stargates` (eine Zeile je Spieler), T-279, siehe [stargate.md](stargate.md#alte-spielstände) |
 | `Version20261231000002` | `ships.population_bound` (integer, NULL: ganze Besatzung am Heimatplaneten gebunden), T-361 |
 | `Version20261231000001` | `planets.ruined_at` (datetime, NULL: keine Ruine), `planets.ruin_days` (integer, Tage seit dem Aussterben), `buildings.condition_percent` (integer, NULL = 100), T-361. Alte leere Kolonien werden beim ersten Laden nachgerüstet (`abandonExtinctColonies()`, [Ruine](planets.md#ruine-t-361)) |
 | `Version20261230000002` | Datenmigration: markiert Systeme mit eigenem Planeten, Schiff oder Flugziel als erkundet (`ExploredSystemsUpgrade`). Eigene Migration, weil sie die Spalte der vorigen braucht, T-363 |

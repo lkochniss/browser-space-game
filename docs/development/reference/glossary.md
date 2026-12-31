@@ -1,6 +1,6 @@
 ---
 title: "Glossar (Deutsch → Code)"
-date: 2026-12-28
+date: 2026-12-31
 description: "Spielbegriffe und ihre Namen im Code"
 ---
 
@@ -32,6 +32,7 @@ Oberfläche und Wiki sind deutsch, der Code ist englisch. Die deutschen Namen li
 | Transporter, Kolonieschiff, Bergungsschiff | `ShipType` `TRANSPORT_*`, `COLONY_SHIP`, `SALVAGE` |
 | Kampfschiff | `ShipClass` |
 | Antrieb | `PropulsionType`, `Drive` |
+| Sternentor, Stufe | `Stargate`, `StargateStage` ([stargate.md](stargate.md)) |
 | Handelsroute, Zielmenge, Mindestbestand | `TradeRoute`, `RouteGood` |
 | Fracht abwerfen, Bestand abwerfen | `JettisonCargoCommand`, `DiscardStockCommand` |
 | Forschung, Fördertechnik | `ResearchNode`, `MiningResearch` |
