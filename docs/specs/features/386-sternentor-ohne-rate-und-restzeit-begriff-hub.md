@@ -79,6 +79,7 @@ Heimat mit und ohne Stahlproduktion, mit Vorrat.
 - 2026-12-31 · dev · fit · right: old tests expected UUIDs
 - 2026-12-31 · tester · pitfall · Steel has a default limit of 25 % and the home warehouse starts partly filled: forecast fixtures silently hit 'full'; zero stocks first.
 - 2026-12-31 · tester · fit · right: existing patterns
+- 2026-12-31 · qa · fit · right: existing patterns
 
 ## Progress Log
 

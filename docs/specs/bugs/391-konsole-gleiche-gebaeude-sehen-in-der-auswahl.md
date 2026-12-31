@@ -49,8 +49,8 @@ None
 
 ## Acceptance Criteria
 
-- [ ] In Ausbauen, Abreissen, Reparieren und Abbrechen sind keine zwei Zeilen gleich; Depots nennen die Lagerart.
-- [ ] Status, Galaxie und Erfolgsmeldungen zeigen keine volle UUID, sondern dieselbe Bezeichnung wie die Auswahl.
+- [x] In Ausbauen, Abreissen, Reparieren und Abbrechen sind keine zwei Zeilen gleich; Depots nennen die Lagerart.
+- [x] Status, Galaxie und Erfolgsmeldungen zeigen keine volle UUID, sondern dieselbe Bezeichnung wie die Auswahl.
 
 ## Manual Verification
 
@@ -74,7 +74,7 @@ Zwei Depots verschiedener und zwei Minen gleicher Art.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -82,6 +82,7 @@ Zwei Depots verschiedener und zwei Minen gleicher Art.
 - 2026-12-31 · dev · fit · right: old tests expected UUIDs
 - 2026-12-31 · tester · aha · GermanConsoleTest::MENU runs every menu action; one assert there checks all success messages and found a leftover UUID.
 - 2026-12-31 · tester · fit · right: existing patterns
+- 2026-12-31 · qa · fit · right: existing patterns
 
 ## Progress Log
 
@@ -92,3 +93,5 @@ Zwei Depots verschiedener und zwei Minen gleicher Art.
 - 2026-12-31 20:05 · dev done
 - 2026-12-31 20:21 · tests: 1 Fund (UUID in 'Flug starten') vom PO behoben, tests/Demo 260 gruen
 - 2026-12-31 20:21 · In Progress → In QA
+- 2026-12-31 20:32 · In QA → In Acceptance · QA pass, 3057 Tests, 43 JS
+- 2026-12-31 20:32 · In Acceptance → Done

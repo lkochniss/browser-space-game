@@ -23,6 +23,7 @@ Die Nummern in Klammern sind die Tickets im [Ticket-Index](https://github.com/lk
 - Flugvorschauen nennen unentdeckte Systeme nicht mehr beim Namen (368)
 - Handelsrouten mit voreingestelltem Mindestbestand fahren auch bei großen Kolonien (359)
 - Handelsrouten halten nur noch dort, wo das Schiff versorgt werden kann, sonst warten sie mit Begründung (379)
+- Gleiche Gebäude sind in der Konsole unterscheidbar, und lange Kennungen sind aus Status und Meldungen verschwunden (391)
 
 ## Unter der Haube
 

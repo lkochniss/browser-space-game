@@ -779,3 +779,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 391 | sonnet | tester | fit | - | right: existing patterns |
 | 2026-12-31 | 384 | sonnet | tester | fit | - | right: existing patterns |
 | 2026-12-31 | 386 | sonnet | tester | fit | - | right: existing patterns |
+| 2026-12-31 | 391 | sonnet | qa | fit | - | right: existing patterns |
+| 2026-12-31 | 384 | sonnet | qa | fit | - | right: existing patterns |
+| 2026-12-31 | 386 | sonnet | qa | fit | - | right: existing patterns |

@@ -80,6 +80,7 @@ Zwei Planetentypen mit verschiedenem Bedarf, Heimat mit zwei fehlenden Stoffen.
 - 2026-12-31 · dev · pitfall · A changed selection label makes console tests loop until memory runs out and paratest prints no summary; run tests/Demo/Command files one by one.
 - 2026-12-31 · dev · fit · right: old tests expected UUIDs
 - 2026-12-31 · tester · fit · right: existing patterns
+- 2026-12-31 · qa · fit · right: existing patterns
 
 ## Progress Log
 
