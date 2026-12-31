@@ -81,6 +81,12 @@ None
 
 None
 
+## Status
+
+`In Progress`
+
 ## Progress Log
 
 - 2026-12-31 14:19 · created as Draft
+- 2026-12-31 15:28 · Draft → Ready · Ziel, Oberflaeche, Befunde, Rhythmus entschieden
+- 2026-12-31 15:28 · Ready → In Progress · Skript steht, erster Lauf
