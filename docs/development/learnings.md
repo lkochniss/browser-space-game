@@ -618,3 +618,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-30 | 234 | sonnet | dev | fit | Tick | easy: check of current code, one test file, two doc lines |
 | 2026-12-30 | 234 | sonnet | qa | pitfall | Tick | 'No yield between ticks' is not true for salvage: SalvageSettlement books partial time on stop, retarget and departure. |
 | 2026-12-30 | 234 | sonnet | qa | fit | Tick | easy: one test file, two doc paragraphs |
+| 2026-12-31 | 235 | sonnet | dev | gap | Ship | Ticket 235 (2026-12-24) was already fixed by T-342/T-287 and never re-checked; check architecture-review bug tickets against HEAD before delivery. |
+| 2026-12-31 | 235 | sonnet | dev | aha | Ship | Every departure goes through FleetRouteService::takeOff(), so 'what happens when a ship leaves' rules belong there. |
+| 2026-12-31 | 235 | sonnet | dev | fit | Ship | easy: verification only, no code change |
