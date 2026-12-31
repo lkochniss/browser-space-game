@@ -12,7 +12,7 @@ description: "Sind am Bevölkerungslimit alle Einwohner in Gebäuden gebunden, l
 - **Epic**: None
 - **Domain**: None
 - **Blocked By**: None
-- **Dev Model**: sonnet
+- **Dev Model**: opus
 
 ## Summary
 

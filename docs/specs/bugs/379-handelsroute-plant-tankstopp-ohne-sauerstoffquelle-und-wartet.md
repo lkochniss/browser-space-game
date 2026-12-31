@@ -12,7 +12,7 @@ description: "Der Routenplaner prueft nicht, ob ein Stopp das Schiff je versorge
 - **Epic**: None
 - **Domain**: None
 - **Blocked By**: None
-- **Dev Model**: sonnet
+- **Dev Model**: opus
 
 ## Summary
 
