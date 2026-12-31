@@ -89,9 +89,11 @@ Planet mit genau so vielen freien Arbeitern, dass der Bau passt, die Reserve abe
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-24 14:15 · created as Draft
 - 2026-12-31 15:51 · Draft → Ready · mit dem User verfeinert
+- 2026-12-31 17:35 · base 8f9bb7e
+- 2026-12-31 17:35 · Ready → In Progress · delivery started
