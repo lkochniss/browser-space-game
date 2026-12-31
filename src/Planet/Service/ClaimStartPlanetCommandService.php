@@ -124,9 +124,8 @@ class ClaimStartPlanetCommandService
         $this->maybeGenerateNebula($startSystem);
         $systems[] = $startSystem;
 
-        for ($i = 1; $i < self::START_GALAXY_SYSTEM_COUNT; $i++) {
+        foreach ($this->foreignPlanetTypes() as $type) {
             $system = SolarSystem::generate(SolarSystemId::generate());
-            $type = $this->randomEnum(PlanetType::cases());
             $size = $this->randomEnum(PlanetSize::cases());
             $unowned = Planet::generatePlanet(PlanetId::generate(), $type, $size);
             $this->seedRandomPlanet($unowned);
@@ -141,6 +140,23 @@ class ClaimStartPlanetCommandService
         $this->generateWormholePairs($systems);
 
         return $systems;
+    }
+
+    /**
+     * T-369: Ein Typ je fremdem System. Ozeanwelt (Kunstharz) und Eis- oder Vulkanwelt (Tritium) sind garantiert,
+     * der Rest ist zufällig. Gemischt, damit die garantierten Welten in jedem System liegen können.
+     *
+     * @return list<PlanetType>
+     */
+    private function foreignPlanetTypes(): array
+    {
+        $types = [PlanetType::OCEAN, $this->randomEnum([PlanetType::ICE, PlanetType::VOLCANIC])];
+        while (count($types) < self::START_GALAXY_SYSTEM_COUNT - 1) {
+            $types[] = $this->randomEnum(PlanetType::cases());
+        }
+        shuffle($types);
+
+        return $types;
     }
 
     /**

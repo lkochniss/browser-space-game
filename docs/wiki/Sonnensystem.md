@@ -2,6 +2,8 @@
 
 Die Galaxie besteht aus Sonnensystemen mit mehreren [[Planet|Planeten]]. Dein Heimatsystem hat neben der Heimat drei freie Planeten, mindestens zwei davon mit [[Eisenerz]].
 
+In jeder Galaxie liegt in den fremden Systemen mindestens eine Ozeanwelt mit [[Rohstoff|Kunstharz]] und mindestens eine Eis- oder Vulkanwelt mit [[Rohstoff|Tritium]].
+
 ## Entfernung
 
 Zwischen Systemen zählt die Entfernung in **Schritten**. Das nächste fremde System liegt einen Schritt entfernt, die weiteren zwei, drei und vier Schritte. Im selben System sind alle Planeten nur Minuten voneinander entfernt. Jedes System hat einen **Rand**: Dort springen Flotten ab und dort kommen sie an, siehe [[Flotte]].

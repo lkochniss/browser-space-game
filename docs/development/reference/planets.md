@@ -73,7 +73,10 @@ Planet (Entity)
 ## Generierung
 
 - **Start-Planet:** hard `TERRAN + MEDIUM`. Onboarding-Predictability.
-- **Andere Planeten in Galaxy:** random Type + random Size via `array_rand()`.
+- **Fremde Systeme:** je ein Planet, random Size via `array_rand()`. Garantie (T-369): je Galaxie mindestens eine `OCEAN`-Welt
+  (PLASTIC_RESIN) und mindestens eine `ICE`- oder `VOLCANIC`-Welt (TRITIUM_ORE), je in einem eigenen System. Die übrigen Typen
+  sind random, die Reihenfolge ist gemischt (`ClaimStartPlanetCommandService::foreignPlanetTypes()`). Nur neue Galaxien,
+  bestehende Spielstände bleiben.
 - **Deposit-Generation:** automatisch via `Type::generateDeposits(Size)` für non-Start-Planets. Erdähnliche Planeten (`TERRAN`) haben zusätzlich kleine Vorkommen ALUMINUM_ORE, TITANIUM_ORE und URANIUM_ORE (T-339, ein Zehntel eines normalen Vorkommens, `PlanetType::getSmallDepositResources()`), aber kein Kunstharz und Tritium. Start-Planet bekommt IRON_ORE, COAL, COPPER_ORE und SILICON in der Menge eines mittelgroßen Planeten, dazu kleine Vorkommen ALUMINUM_ORE und TITANIUM_ORE (T-262) sowie URANIUM_ORE (T-292).
 
 ## Laufzeit der Vorkommen (T-255)
