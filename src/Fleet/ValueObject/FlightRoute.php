@@ -21,6 +21,7 @@ final readonly class FlightRoute
      * @param array<string, int>        $cargoHome  T-328, nur in Vorschauen: was dazu für den Weg vom Ziel zum nächsten eigenen Planeten an Fracht bleiben muss
      * @param list<StopRefuel>          $refuels    T-332, nur in Vorschauen: was die Flotte an jedem Zwischenstopp tankt, in der Reihenfolge von `stops()`
      * @param list<RouteName>           $names      T-332, nur in Vorschlägen
+     * @param bool                      $dependsOnStops T-379, nur bei Handelsrouten: welche Route gilt, hängt am Vorrat von Zwischenstopps
      */
     public function __construct(
         public array $legs,
@@ -31,6 +32,7 @@ final readonly class FlightRoute
         public array $cargoHome = [],
         public array $refuels = [],
         public array $names = [],
+        public bool $dependsOnStops = false,
     ) {
     }
 
@@ -46,13 +48,13 @@ final readonly class FlightRoute
      */
     public function withSupplyUse(array $cargoUse, array $cargoHome, array $refuels): self
     {
-        return new self($this->legs, $this->reserve, $this->wayBack, $this->laterCargo, $cargoUse, $cargoHome, $refuels, $this->names);
+        return new self($this->legs, $this->reserve, $this->wayBack, $this->laterCargo, $cargoUse, $cargoHome, $refuels, $this->names, $this->dependsOnStops);
     }
 
     /** T-332 */
     public function named(RouteName ...$names): self
     {
-        return new self($this->legs, $this->reserve, $this->wayBack, $this->laterCargo, $this->cargoUse, $this->cargoHome, $this->refuels, array_values($names));
+        return new self($this->legs, $this->reserve, $this->wayBack, $this->laterCargo, $this->cargoUse, $this->cargoHome, $this->refuels, array_values($names), $this->dependsOnStops);
     }
 
     /**
@@ -62,7 +64,13 @@ final readonly class FlightRoute
      */
     public function withReturnSupplies(int $supplies, int $laterCargo): self
     {
-        return new self($this->legs, $supplies, $this->wayBack, $laterCargo, $this->cargoUse, $this->cargoHome, $this->refuels, $this->names);
+        return new self($this->legs, $supplies, $this->wayBack, $laterCargo, $this->cargoUse, $this->cargoHome, $this->refuels, $this->names, $this->dependsOnStops);
+    }
+
+    /** T-379 */
+    public function dependingOnStops(): self
+    {
+        return new self($this->legs, $this->reserve, $this->wayBack, $this->laterCargo, $this->cargoUse, $this->cargoHome, $this->refuels, $this->names, true);
     }
 
     /** T-332: Was der knappste Stopp nach dem Tanken behält. Ohne Stopp wird nirgends etwas knapp. */

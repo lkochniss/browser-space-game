@@ -112,6 +112,10 @@ final class RoundTripSuppliesTest extends IntegrationTestCase
     {
         [$source, $target] = $this->pair(4);
         [, $stop] = $this->pair(2);
+        // T-379: Ohne Vorrat am Stopp wird die Route abgelehnt.
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $this->set($stop, $type, 500);
+        }
         $route = $this->route($source, $target, ShipType::TRANSPORT_SMALL, ResourceType::IRON_BAR);
         for ($tick = 0; $tick < self::DAY; ++$tick) {
             foreach (Ship::TANK_RESOURCES as $type) {

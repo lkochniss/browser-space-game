@@ -269,11 +269,12 @@ readonly class CreateTradeRouteCommandService
      * @throws \App\Fleet\Exception\InterSystemTravelLockedException
      * @throws \App\Fleet\Exception\JumpRangeExceededException
      * @throws \App\Ship\Exception\FlightOutOfRangeException
+     * @throws \App\Fleet\Exception\StopoverSuppliesMissingException T-379: nur über einen Stopp, der den nötigen Vorrat weder hat noch herstellt
      */
     private function assertReachable(Player $player, Planet $source, Planet $target, Ship $ship): void
     {
         try {
-            $this->router->route([$ship], $source, $target, $player, $ship->getType()->getSpeed());
+            $this->router->tradeRoute([$ship], $source, $target, $player, $ship->getType()->getSpeed(), $this->clock->now());
         } catch (InsufficientShipSuppliesException) {
         }
     }

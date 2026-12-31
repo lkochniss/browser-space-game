@@ -21,6 +21,7 @@ use App\Ship\Model\Ship;
 use App\Ship\Service\ShipTankService;
 use App\Ship\ValueObject\FleetSupplies;
 use App\SolarSystem\Model\SolarSystem;
+use DateTimeImmutable;
 
 /**
  * T-307: Schnellste Route zum Ziel, bei Gleichstand die mit weniger Stopps. Zwischenstopps sind nur eigene Planeten.
@@ -35,6 +36,8 @@ use App\SolarSystem\Model\SolarSystem;
  * T-333: Ein System als Start oder Ziel steht für seinen Rand, dort wird nie getankt.
  *
  * T-317: Für Kolonieschiffe zählen die Bestände der Stopps, siehe `suppliedRoute()`.
+ *
+ * T-379: Für Handelsrouten zählt, was die Stopps haben oder herstellen, siehe `tradeRoute()`.
  *
  * T-332: `suggestions()` schlägt mehrere Routen vor, `via()` prüft eine gewählte.
  */
@@ -51,6 +54,7 @@ readonly class FlightRouter
         private DriveService $drives,
         private ShipTankService $tanks,
         private StorageRoomService $storageRoom,
+        private StopoverSupplyService $stopoverSupplies,
     ) {
     }
 
@@ -158,6 +162,80 @@ readonly class FlightRouter
         $legs = $this->searchSupplied($origin, $target, $this->stopovers($origin, $target, $owner), $fleet, $leg, $fly);
 
         return $legs === null ? throw $shortage : $this->build($legs, $ships, $origin, $owner, $speed, $drives, null);
+    }
+
+    /**
+     * T-379: Schnellste Route einer Handelsroute, auf der jeder Stopp zum Nachtanken hat oder herstellt, was dort fehlt. Sonst wartete
+     * das Schiff dort ohne Ende. Fehlt nur am Abflugort Vorrat, gilt sie trotzdem: dort wartet die Route.
+     *
+     * @param iterable<Ship> $ships
+     * @param int|null       $reserve   wie in `route()`
+     * @param bool           $refuel    wie in `route()`
+     * @param bool           $fullTanks Aus der Fracht kommt nur, was volle Tanks nicht fassen (`RoundTripPlanner`). Sonst zählt die ganze
+     *                                  Fracht mit, wie beim Start
+     * @param bool           $underway  Das Schiff steht schon an einem Stopp: auch dort muss der Vorrat reichen
+     *
+     * @throws InterSystemTravelLockedException
+     * @throws JumpRangeExceededException
+     * @throws FlightOutOfRangeException
+     * @throws InsufficientShipSuppliesException
+     * @throws StopoverSuppliesMissingException Nennt den ersten Stopp der schnellsten Route, dem etwas fehlt
+     */
+    public function tradeRoute(
+        iterable $ships,
+        Planet|SolarSystem|null $origin,
+        Planet $target,
+        Player $owner,
+        float $speed,
+        DateTimeImmutable $now,
+        ?int $reserve = null,
+        bool $refuel = true,
+        bool $fullTanks = false,
+        bool $underway = false,
+    ): FlightRoute {
+        $fastest = $this->route($ships, $origin, $target, $owner, $speed, reserve: $reserve, refuel: $refuel);
+        if ($fastest->stops() === [] && !$underway) {
+            return $fastest;
+        }
+        $drives = $this->drives->drivesOf($owner);
+        $home = $fastest->reserve;
+        $fly = $this->tradeFlight($ships, $origin, $target, $owner, $drives, $home, $now, $refuel, $fullTanks, $underway);
+        $fleet = FleetSupplies::of($ships, $drives);
+        $shortage = $this->tradeShortageOn($fastest, $origin, $fleet, $drives, $ships, $fly, $fullTanks);
+        if ($shortage === null) {
+            return $fastest->dependingOnStops();
+        }
+
+        $leg = $this->legPlanner($ships, $origin, $target, $owner, $speed, $drives, $home, $refuel);
+        $legs = $this->searchSupplied($origin, $target, $this->stopovers($origin, $target, $owner), $fleet, $leg, $fly);
+
+        return $legs === null ? throw $shortage : $this->build($legs, $ships, $origin, $owner, $speed, $drives, $home)->dependingOnStops();
+    }
+
+    /**
+     * T-379: Der erste Stopp dieser Route, der nicht hat oder herstellt, was dort fehlt. NULL: das Schiff kommt durch.
+     *
+     * @param iterable<Ship>          $ships
+     * @param bool                    $fullTanks   wie in `tradeRoute()`
+     * @param array<string, int>|null $originStock ResourceType-Wert => was der Abflugort für die Tanks hat, NULL: genug
+     */
+    public function tradeShortage(
+        iterable $ships,
+        Planet|SolarSystem|null $origin,
+        FlightRoute $route,
+        Player $owner,
+        DateTimeImmutable $now,
+        bool $refuel = true,
+        bool $fullTanks = false,
+        ?array $originStock = null,
+    ): ?StopoverSuppliesMissingException {
+        if ($route->stops() === []) {
+            return null;
+        }
+        $drives = $this->drives->drivesOf($owner);
+        $fly = $this->tradeFlight($ships, $origin, $route->destination(), $owner, $drives, $route->reserve, $now, $refuel, $fullTanks, false, $originStock);
+
+        return $this->tradeShortageOn($route, $origin, FleetSupplies::of($ships, $drives), $drives, $ships, $fly, $fullTanks);
     }
 
     /**
@@ -333,6 +411,82 @@ readonly class FlightRouter
 
             return $from === $origin && !$underway ? $after->withoutDebt() : $after;
         };
+    }
+
+    /**
+     * T-379: Tanks und Fracht nach einer Etappe mit dem, was die Stopps haben oder herstellen.
+     *
+     * @param iterable<Ship>          $ships
+     * @param int                     $home        Vorrat, der am Ziel übrig sein muss
+     * @param array<string, int>|null $originStock wie in `tradeShortage()`
+     *
+     * @return \Closure(FleetSupplies, Planet|SolarSystem|null, Planet|SolarSystem, int): FleetSupplies
+     */
+    private function tradeFlight(
+        iterable $ships,
+        Planet|SolarSystem|null $origin,
+        Planet|SolarSystem $target,
+        Player $owner,
+        Drives $drives,
+        int $home,
+        DateTimeImmutable $now,
+        bool $refuel,
+        bool $fullTanks,
+        bool $underway,
+        ?array $originStock = null,
+    ): \Closure {
+        /** @var array<string, array<string, int>> $stocks je Planet */
+        $stocks = [];
+
+        return function (FleetSupplies $supplies, Planet|SolarSystem|null $from, Planet|SolarSystem $to, int $used) use ($ships, $origin, $target, $owner, $drives, $home, $now, $refuel, $fullTanks, $underway, $originStock, &$stocks): FleetSupplies {
+            $total = $used + ($to === $target ? $home : 0);
+            $atOrigin = $from === $origin;
+            $stock = match (true) {
+                !$from instanceof Planet, !$from->isOwnedBy($owner), $atOrigin && !$refuel => [],
+                $atOrigin && !$underway => $originStock,
+                default => $stocks[(string) $from->getId()] ??= $this->stopoverSupplies->available($from, $now),
+            };
+            $tanked = $supplies->refuel($stock, $total);
+            if ($fullTanks) {
+                $after = $tanked->withCargo($this->tanks->cargoNeed($ships, $drives, $total))->fly($total);
+                if ($after->missing() !== [] && (!$atOrigin || $underway)) {
+                    return $after;
+                }
+            }
+            $after = $tanked->fly($total);
+
+            return $atOrigin && !$underway ? $after->withoutDebt() : $after;
+        };
+    }
+
+    /**
+     * @param iterable<Ship> $ships
+     * @param \Closure(FleetSupplies, Planet|SolarSystem|null, Planet|SolarSystem, int): FleetSupplies $fly aus `tradeFlight()`
+     */
+    private function tradeShortageOn(
+        FlightRoute $route,
+        Planet|SolarSystem|null $origin,
+        FleetSupplies $supplies,
+        Drives $drives,
+        iterable $ships,
+        \Closure $fly,
+        bool $fullTanks,
+    ): ?StopoverSuppliesMissingException {
+        $from = $origin;
+        foreach ($route->legs as $leg) {
+            $before = $supplies;
+            $supplies = $fly($before, $from, $leg->target, $leg->flight->supplies());
+            $missing = $supplies->missing();
+            if ($from instanceof Planet && $missing !== []) {
+                $total = $leg->flight->supplies() + ($leg->target === $route->destination() ? $route->reserve : 0);
+                $needed = ($fullTanks ? $before->withCargo($this->tanks->cargoNeed($ships, $drives, $total)) : $before)->fly($total)->missing();
+
+                return new StopoverSuppliesMissingException($from, $missing, $this->storageRoom->tooSmall($from, array_intersect_key($needed, $missing)));
+            }
+            $from = $leg->target;
+        }
+
+        return null;
     }
 
     /**

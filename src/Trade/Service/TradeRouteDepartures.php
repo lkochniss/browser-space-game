@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Trade\Service;
 
+use App\Fleet\Exception\StopoverSuppliesMissingException;
 use App\Fleet\Model\Fleet;
+use App\Fleet\Service\DriveService;
 use App\Fleet\Service\FleetRouteService;
+use App\Fleet\Service\FlightPlanner;
 use App\Fleet\Service\MoveFleetCommandService;
+use App\Fleet\Service\StopoverSupplyService;
 use App\Fleet\ValueObject\PreparedFlight;
 use App\Planet\Model\Planet;
 use App\Player\Model\Player;
@@ -26,12 +30,21 @@ use WeakMap;
  *
  * Gemerkt wird nur, was sich ohne neue Suche sicher sagen lässt: solange Forschung, eigene Planeten, Tank und Fracht gleich sind,
  * braucht ein Flug ohne Zwischenstopp denselben Vorrat. Bei Zwischenstopps entscheiden bei Gleichstand Bestände über den Weg, darum
- * wird dort immer neu geplant.
+ * wird dort immer neu geplant. T-379: Ebenso, wenn der Vorrat von Stopps den Weg bestimmt (`FlightRoute::$dependsOnStops`), auch wenn er
+ * direkt führt.
  */
 class TradeRouteDepartures implements ResetInterface
 {
     /** @var array<string, array{state: string, stock: array<string, int>, supplies: RouteSupplies}> Flug => was er vom Planeten braucht */
     private array $known = [];
+
+    /**
+     * T-379: Flüge, denen nur der Vorrat an Stopps fehlt, mit dem Stand, bei dem das galt. Ohne ihn suchte eine wartende Route in jedem
+     * Tick jeden Umweg neu ab.
+     *
+     * @var array<string, string>
+     */
+    private array $dry = [];
 
     /** @var WeakMap<Player, string> Forschung und eigene Planeten, einmal je Tick: danach sind es neue Objekte */
     private WeakMap $players;
@@ -41,6 +54,9 @@ class TradeRouteDepartures implements ResetInterface
         private readonly PlayerResearchRepository $research,
         private readonly RoundTripPlanner $roundTrips,
         private readonly FleetRouteService $fleetRoutes,
+        private readonly FlightPlanner $planner,
+        private readonly StopoverSupplyService $stopoverSupplies,
+        private readonly DriveService $drives,
     ) {
         $this->players = new WeakMap();
     }
@@ -54,16 +70,21 @@ class TradeRouteDepartures implements ResetInterface
     public function reset(): void
     {
         $this->known = [];
+        $this->dry = [];
         $this->startTick();
     }
 
     /**
-     * @return PreparedFlight|null NULL, solange Tank und Bestand den Flug nicht decken: dann wartet die Route
+     * @return PreparedFlight|null NULL, solange Tank und Bestand den Flug nicht decken oder ein Stopp nichts zum Tanken hat (T-379): dann wartet die Route
      *
      * @throws \DomainException wenn der Flug gar nicht geht
      */
     public function prepare(TradeRoute $route, Fleet $fleet, Planet $target, \DateTimeImmutable $now, RouteDeparture $departure): ?PreparedFlight
     {
+        $key = self::key($fleet, $target, $departure);
+        if (isset($this->dry[$key]) && $this->dry[$key] === $this->stateWithStops($fleet, $target, $now)) {
+            return null;
+        }
         $known = $this->recall($fleet, $target, $departure);
         foreach ($known['stock'] ?? [] as $value => $needed) {
             if ($this->stockAt($fleet, $value) < $needed) {
@@ -72,13 +93,19 @@ class TradeRouteDepartures implements ResetInterface
         }
         try {
             $flight = $this->plan($route, $fleet, $target, $now, $departure);
+        } catch (StopoverSuppliesMissingException) {
+            if (!self::isSalvaging($fleet)) {
+                $this->dry[$key] = $this->stateWithStops($fleet, $target, $now);
+            }
+
+            return null;
         } catch (InsufficientShipSuppliesException) {
             return null;
         }
         $known = ['state' => $this->stateOf($fleet), 'stock' => [], 'supplies' => $this->suppliesFor($flight)];
         $isReady = true;
         try {
-            $this->moveFleet->assertReady($flight);
+            $this->assertReady($flight);
         } catch (InsufficientShipSuppliesException $e) {
             $isReady = false;
             foreach ($e->missing as $value => $missing) {
@@ -87,8 +114,8 @@ class TradeRouteDepartures implements ResetInterface
             }
         }
         // Eine laufende Bergung ändert Fracht und Laderaum mit der Zeit.
-        if ($flight->route->stops() === [] && !$fleet->getShips()->exists(static fn (int|string $key, Ship $ship): bool => $ship->isSalvaging())) {
-            $this->known[self::key($fleet, $target, $departure)] = $known;
+        if ($flight->route->stops() === [] && !$flight->route->dependsOnStops && !self::isSalvaging($fleet)) {
+            $this->known[$key] = $known;
         }
         if (!$isReady) {
             return null;
@@ -101,14 +128,22 @@ class TradeRouteDepartures implements ResetInterface
      * Dieselbe Prüfung wie `prepare()` für die Anzeige: nennt den fehlenden Vorrat und merkt sich nichts.
      *
      * @throws InsufficientShipSuppliesException solange Tank und Bestand den Flug nicht decken
+     * @throws StopoverSuppliesMissingException  T-379: solange ein Stopp den nötigen Vorrat weder hat noch herstellt
      * @throws \DomainException                  wenn der Flug gar nicht geht
      */
     public function check(TradeRoute $route, Fleet $fleet, Planet $target, \DateTimeImmutable $now, RouteDeparture $departure): PreparedFlight
     {
         $flight = $this->plan($route, $fleet, $target, $now, $departure);
-        $this->moveFleet->assertReady($flight);
+        $this->assertReady($flight);
 
         return $flight;
+    }
+
+    /** @throws InsufficientShipSuppliesException */
+    private function assertReady(PreparedFlight $flight): void
+    {
+        $this->moveFleet->assertReady($flight);
+        $this->roundTrips->assertStopsCovered($flight);
     }
 
     /** @throws \DomainException */
@@ -153,7 +188,8 @@ class TradeRouteDepartures implements ResetInterface
     public function launch(PreparedFlight $flight): void
     {
         foreach (RouteDeparture::cases() as $departure) {
-            unset($this->known[self::key($flight->fleet, $flight->route->destination(), $departure)]);
+            $key = self::key($flight->fleet, $flight->route->destination(), $departure);
+            unset($this->known[$key], $this->dry[$key]);
         }
         $this->moveFleet->launch($flight);
     }
@@ -185,6 +221,28 @@ class TradeRouteDepartures implements ResetInterface
         }
 
         return json_encode([(string) $fleet->getOriginPlanet()?->getId(), $ships, $this->players[$fleet->getPlayer()] ??= $this->stateOfPlayer($fleet->getPlayer())], JSON_THROW_ON_ERROR);
+    }
+
+    /** T-379: Dazu, was die möglichen Stopps hergeben. Mehr als ein voller Tank zählt nicht, sonst änderte sich der Stand in jedem Tick. */
+    private function stateWithStops(Fleet $fleet, Planet $target, \DateTimeImmutable $now): string
+    {
+        $drives = $this->drives->drivesOf($fleet->getPlayer());
+        $tanks = array_sum($fleet->getShips()->map(static fn (Ship $ship): int => $drives->tankTicks($ship->getType()))->toArray());
+        $stops = [];
+        foreach ($this->planner->ownPlanets($fleet->getPlayer()) as $planet) {
+            if ($planet !== $target && $planet !== $fleet->getOrigin()) {
+                $stops[(string) $planet->getId()] = array_map(static fn (int $amount): int => min($amount, $tanks), $this->stopoverSupplies->available($planet, $now));
+            }
+        }
+        ksort($stops);
+
+        // Tanks, Tempo und der Raumhafen am Ziel (kleinste Lieferung) bestimmen, wie viel Vorrat nötig ist und wie viel mitkommt.
+        return $this->stateOf($fleet) . json_encode([$tanks, $drives->flightTimePercent, $target->getCargoLanding($now)->hasSpaceport, $stops], JSON_THROW_ON_ERROR);
+    }
+
+    private static function isSalvaging(Fleet $fleet): bool
+    {
+        return $fleet->getShips()->exists(static fn (int|string $key, Ship $ship): bool => $ship->isSalvaging());
     }
 
     private function stateOfPlayer(Player $player): string

@@ -9,6 +9,7 @@ use App\Discovery\Service\SystemExplorationService;
 use App\Fleet\Exception\FleetAlreadyInTransitException;
 use App\Fleet\Exception\FleetNotFoundException;
 use App\Fleet\Exception\SameOriginAndTargetException;
+use App\Fleet\Exception\StopoverSuppliesMissingException;
 use App\Fleet\Model\Fleet;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FleetId;
@@ -148,25 +149,26 @@ readonly class MoveFleetCommandService
     }
 
     /**
-     * T-341: Plant einen Flug, ohne etwas zu ändern. Ob der Vorrat reicht, prüft `assertReady()`. Danach darf der Aufrufer Fracht
+     * T-341: Plant einen Flug einer Handelsroute, ohne etwas zu ändern. Ob der Vorrat reicht, prüft `assertReady()`. Danach darf der Aufrufer Fracht
      * laden, solange er dem Planeten `tankDemand()` lässt, und mit `launch()` starten.
      *
      * @param bool $refuel T-358: FALSE: der Abflugplanet gibt nichts ab, es zählt nur, was an Bord ist
+     *
+     * @throws StopoverSuppliesMissingException T-379: nur über einen Stopp, der den nötigen Vorrat weder hat noch herstellt
      */
     public function planFlight(FleetId $fleetId, PlanetId $targetId, DateTimeImmutable $now, bool $refuel = true): PreparedFlight
     {
+        [$fleet, $target] = $this->find($fleetId, $targetId);
+        $ships = $this->routes->settledShips($fleet, $now);
         if (!$refuel) {
-            [$fleet, $target] = $this->find($fleetId, $targetId);
-            $ships = $this->routes->settledShips($fleet, $now);
             try {
-                return new PreparedFlight($fleet, $this->routes->routeFor($fleet, $ships, $target, oneWay: false, refuel: false), $ships, $now, refuel: false);
+                return new PreparedFlight($fleet, $this->routes->tradeRouteFor($fleet, $ships, $target, $now, refuel: false), $ships, $now, refuel: false);
             } catch (FlightOutOfRangeException|InsufficientShipSuppliesException) {
                 // Ginge es mit vollem Tank, fehlt nur Vorrat: das meldet `assertReady()`. Sonst wirft die Planung unten den Grund.
             }
         }
-        [$fleet, $route, $ships] = $this->plan($fleetId, $targetId, $now);
 
-        return new PreparedFlight($fleet, $route, $ships, $now, refuel: $refuel);
+        return new PreparedFlight($fleet, $this->routes->tradeRouteFor($fleet, $ships, $target, $now), $ships, $now, refuel: $refuel);
     }
 
     /**

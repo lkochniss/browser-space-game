@@ -27,6 +27,7 @@ use App\Ship\Model\Ship;
 use App\Ship\Service\SalvageProcessor;
 use App\Ship\Service\ShipTankService;
 use App\SolarSystem\Model\SolarSystem;
+use App\Trade\Repository\TradeRouteRepository;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use DomainException;
@@ -51,6 +52,7 @@ readonly class FleetRouteService
         private EntityManagerInterface $em,
         private ClockInterface $clock,
         private SalvageProcessor $salvage,
+        private TradeRouteRepository $tradeRoutes,
     ) {
     }
 
@@ -87,6 +89,34 @@ readonly class FleetRouteService
             $reserve,
             $refuel,
         );
+    }
+
+    /**
+     * T-379: Wie `routeFor()` für eine Handelsroute: nur über Stopps, die haben oder herstellen, was dem Schiff dort fehlt.
+     *
+     * @param list<Ship> $ships    aus `settledShips()`
+     * @param int|null   $reserve  wie in `routeFor()`
+     * @param bool       $refuel   wie in `routeFor()`
+     * @param bool       $underway Die Flotte liegt an einem Zwischenstopp
+     *
+     * @throws InterSystemTravelLockedException
+     * @throws JumpRangeExceededException
+     * @throws FlightOutOfRangeException
+     * @throws InsufficientShipSuppliesException
+     * @throws StopoverSuppliesMissingException
+     */
+    public function tradeRouteFor(Fleet $fleet, array $ships, Planet $target, DateTimeImmutable $now, ?int $reserve = null, bool $refuel = true, bool $underway = false): FlightRoute
+    {
+        return $this->router->tradeRoute($ships, $fleet->getOrigin(), $target, $fleet->getPlayer(), $fleet->getMinSpeed(), $now, $reserve, $refuel, underway: $underway);
+    }
+
+    /** T-379: Die Flotte fliegt gerade für ihre Handelsroute, nicht von Hand geschickt. */
+    private function fliesForTradeRoute(Fleet $fleet): bool
+    {
+        $ship = $fleet->getShips()->first();
+        $route = $ship === false ? null : $this->tradeRoutes->findByShip($ship);
+
+        return $route?->getLegDestination() !== null && $route->isFleetOnCourse($fleet);
     }
 
     /**
@@ -153,6 +183,7 @@ readonly class FleetRouteService
     /**
      * T-332: Die Route ab dem Zwischenstopp, an dem die Flotte liegt: die gewählte, solange sie geht. Fehlt einem Kolonieschiff
      * unterwegs Vorrat, nimmt es eine andere versorgte Route. Gibt es keine, bleibt es bei der gewählten und wartet.
+     * T-379: Auch das Schiff einer Handelsroute meidet Stopps ohne Vorrat. Gibt es keinen solchen Weg mehr, wartet es wie jede Flotte.
      *
      * @param list<Ship> $ships aus `settledShips()`
      *
@@ -163,7 +194,7 @@ readonly class FleetRouteService
      * @throws FlightOutOfRangeException
      * @throws InsufficientShipSuppliesException
      */
-    private function nextRoute(Fleet $fleet, array $ships, Planet|SolarSystem $destination): array
+    private function nextRoute(Fleet $fleet, array $ships, Planet|SolarSystem $destination, DateTimeImmutable $at): array
     {
         $stopIds = $fleet->getRouteStops();
         if ($stopIds !== null) {
@@ -178,7 +209,15 @@ readonly class FleetRouteService
         }
 
         // T-358: Der Vorrat für den Rückflug einer Handelsroute bleibt auch hinter dem Stopp Pflicht.
-        return [$this->routeFor($fleet, $ships, $destination, reserve: $fleet->getReturnSupplies() ?: null), false];
+        $reserve = $fleet->getReturnSupplies() ?: null;
+        if ($destination instanceof Planet && $this->fliesForTradeRoute($fleet)) {
+            try {
+                return [$this->tradeRouteFor($fleet, $ships, $destination, $at, $reserve, underway: true), false];
+            } catch (StopoverSuppliesMissingException) {
+            }
+        }
+
+        return [$this->routeFor($fleet, $ships, $destination, reserve: $reserve), false];
     }
 
     /** @param list<Ship> $ships */
@@ -319,7 +358,7 @@ readonly class FleetRouteService
 
         try {
             $hadChoice = $fleet->getRouteStops() !== null;
-            [$route, $isChosen] = $this->nextRoute($fleet, $this->settledShips($fleet, $at), $destination);
+            [$route, $isChosen] = $this->nextRoute($fleet, $this->settledShips($fleet, $at), $destination, $at);
             $this->launch($fleet, $route, $at, $fleet->isRouteFullTank(), $fleet->getRouteLeg() + 1, $isChosen, $fleet->getReturnSupplies());
             if ($hadChoice && !$isChosen) {
                 $fleet->setRouteChanged(true);
@@ -346,8 +385,9 @@ readonly class FleetRouteService
         }
 
         try {
-            $ships = $this->settledShips($fleet, $this->clock->now());
-            [$route] = $this->nextRoute($fleet, $ships, $destination);
+            $now = $this->clock->now();
+            $ships = $this->settledShips($fleet, $now);
+            [$route] = $this->nextRoute($fleet, $ships, $destination, $now);
             $this->tanks->assertCovered(
                 $ships,
                 $fleet->getOrigin(),

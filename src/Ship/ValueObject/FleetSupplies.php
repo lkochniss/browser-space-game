@@ -142,6 +142,12 @@ final readonly class FleetSupplies
         return new self($this->tanks, $this->capacities, array_map(static fn (int $amount): int => $amount - $kept, $this->cargo), $this->work);
     }
 
+    /** T-379: Mit genau so viel Fracht je Rohstoff, was an Bord ist, zählt nicht. */
+    public function withCargo(int $amount): self
+    {
+        return new self($this->tanks, $this->capacities, array_map(static fn (): int => $amount, $this->cargo), $this->work);
+    }
+
     /** Vergisst, was fehlt. */
     public function withoutDebt(): self
     {

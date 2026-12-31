@@ -13,8 +13,11 @@ use App\Demo\Service\DemoSession;
 use App\Fleet\Command\MoveFleetCommand;
 use App\Fleet\Exception\InterSystemTravelLockedException;
 use App\Fleet\Exception\JumpRangeExceededException;
+use App\Fleet\Service\DriveService;
 use App\Fleet\Service\FleetRouteService;
+use App\Fleet\Service\FlightPlanner;
 use App\Fleet\Service\MoveFleetCommandService;
+use App\Fleet\Service\StopoverSupplyService;
 use App\Fleet\ValueObject\FleetId;
 use App\Fleet\ValueObject\PreparedFlight;
 use App\GameState\Service\RefusalText;
@@ -469,7 +472,10 @@ final class TradeRouteWorldTickTest extends IntegrationTestCase
         $processor = new TradeRouteProcessor(
             $this->em, $container->get(TradeRouteRepository::class), $container->get(ClockInterface::class), new StockLedger(), new NullLogger(),
             $container->get(TradeRouteLoadPlanner::class), $container->get(FleetRouteService::class),
-            new TradeRouteDepartures($moveFleet, $container->get(PlayerResearchRepository::class), $container->get(RoundTripPlanner::class), $container->get(FleetRouteService::class)),
+            new TradeRouteDepartures(
+                $moveFleet, $container->get(PlayerResearchRepository::class), $container->get(RoundTripPlanner::class), $container->get(FleetRouteService::class),
+                $container->get(FlightPlanner::class), $container->get(StopoverSupplyService::class), $container->get(DriveService::class),
+            ),
             $container->get(EndTradeRouteService::class),
         );
 

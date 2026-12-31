@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Trade\Service;
 
 use App\Common\Interface\ClockInterface;
+use App\Fleet\Exception\StopoverSuppliesMissingException;
 use App\Fleet\Model\Fleet;
 use App\Fleet\Service\FleetRouteService;
 use App\Planet\Model\Planet;
@@ -44,7 +45,7 @@ use Psr\Log\LoggerInterface;
  * sie liegt und der Vorrat reicht. Bis dahin lädt und entlädt die Route nichts und pausiert nicht.
  *
  * T-287: Decken Tank und Bestand den Flug nicht, wartet die Route, ohne zu laden. Ein zu weiter
- * Flug pausiert sie.
+ * Flug pausiert sie. T-379: Geht es nur über einen Stopp, der den nötigen Vorrat weder hat noch herstellt, wartet sie ebenso.
  *
  * T-358: Den Vorrat für den Rückflug nimmt die Route an der Quelle mit, was nicht in den Tank passt, im Laderaum (`RoundTripPlanner`).
  * Am Ziel tankt sie nichts und lässt diesen Vorrat an Bord. Reicht er nicht, wartet sie, bis der `StrandedFleetService` das Schiff heimholt.
@@ -119,7 +120,7 @@ readonly class TradeRouteProcessor
     }
 
     /** T-312: Warum eine fortgesetzte Route ihre Flotte noch nicht losschicken kann. NULL: nichts fehlt. */
-    public function waitingCause(TradeRoute $route, ?\DateTimeImmutable $now = null): ?InsufficientShipSuppliesException
+    public function waitingCause(TradeRoute $route, ?\DateTimeImmutable $now = null): InsufficientShipSuppliesException|StopoverSuppliesMissingException|null
     {
         $fleet = $route->getBoundShip()->getFleet();
         if (!$route->isResendingFleet() || $fleet === null || $route->isFleetOnCourse($fleet) || !$this->hasNoFlight($fleet)) {
@@ -127,7 +128,7 @@ readonly class TradeRouteProcessor
         }
         try {
             $this->departures->check($route, $fleet, $route->getLegDestination(), $now ?? $this->clock->now(), self::resendDeparture($route, $fleet));
-        } catch (InsufficientShipSuppliesException $e) {
+        } catch (InsufficientShipSuppliesException|StopoverSuppliesMissingException $e) {
             return $e;
         } catch (\DomainException) {
             // Der nächste Tick pausiert die Route mit dem Grund.
@@ -199,7 +200,7 @@ readonly class TradeRouteProcessor
         }
         try {
             $flight = $this->departures->check($route, $fleet, $target, $now, $departure);
-        } catch (InsufficientShipSuppliesException $e) {
+        } catch (InsufficientShipSuppliesException|StopoverSuppliesMissingException $e) {
             return new TradeRouteWait(TradeRouteWaitReason::SUPPLIES, $e);
         } catch (\DomainException) {
             // Der nächste Tick pausiert die Route mit dem Grund.
@@ -240,7 +241,7 @@ readonly class TradeRouteProcessor
         }
         try {
             $this->departures->check($route, $fleet, $route->getSourcePlanet(), $now, RouteDeparture::WAY_BACK);
-        } catch (InsufficientShipSuppliesException $e) {
+        } catch (InsufficientShipSuppliesException|StopoverSuppliesMissingException $e) {
             return new TradeRouteWait(TradeRouteWaitReason::SUPPLIES, $e);
         } catch (\DomainException) {
             // Der nächste Tick pausiert die Route mit dem Grund.

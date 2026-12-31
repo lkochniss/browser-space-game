@@ -107,6 +107,8 @@ final class EmergencyFlightTest extends IntegrationTestCase
     {
         $near = $this->planet(1);
         $far = $this->planet(4);
+        // T-379: Zum fernen Ziel geht es über den nahen Planeten, er muss dafür Vorrat haben.
+        $this->stockUp($near, 500);
         $this->set($this->home, ResourceType::IRON_BAR, 5000);
         $nearShip = $this->ship($this->home, capacity: 200);
         $this->route($this->home, $near, $nearShip);
