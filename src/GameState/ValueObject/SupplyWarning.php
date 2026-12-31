@@ -15,7 +15,7 @@ readonly class SupplyWarning
         public ResourceType $resource,
         /** Noch voll versorgte Ticks, `null` wenn Vorrat und Produktion lang genug reichen. */
         public ?int $ticksLeft,
-        /** Die fertigen Versorger decken den Bedarf an der HUB-Grenze nicht. */
+        /** Die fertigen Versorger decken den Bedarf an der Wohnraum-Grenze nicht. */
         public bool $capNotCovered,
     ) {
     }

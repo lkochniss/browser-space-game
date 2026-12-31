@@ -12,7 +12,7 @@
             <p>Zustand: <span data-state-label>{{ stage.state.label }}</span></p>
             <ul>
                 {% for item in stage.goods %}
-                    <li data-good="{{ item.resource.value }}">{{ item.resource.label }}: <span data-delivered>{{ item.delivered }}</span> von <span data-amount>{{ item.amount }}</span> geliefert</li>
+                    <li data-good="{{ item.resource.value }}">{{ item.resource.label }}: <span data-delivered>{{ item.delivered }}</span> von <span data-amount>{{ item.amount }}</span> geliefert{% if item.forecast is not null %}<span class="block text-sm text-muted" data-forecast>{{ item.forecast }}</span>{% endif %}</li>
                 {% endfor %}
             </ul>
             <p class="text-sm">Belohnung: <span data-reward>{{ stage.reward }}</span></p>

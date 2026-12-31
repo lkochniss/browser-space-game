@@ -5,11 +5,20 @@ declare(strict_types=1);
 namespace App\GameState\ValueObject;
 
 use App\Common\ValueObject\AbstractUuid;
+use App\Building\Model\Building;
 use App\Crew\Model\Crew;
+use App\POI\Model\AsteroidField;
+use App\POI\Model\DebrisField;
+use App\POI\Model\Nebula;
+use App\POI\Model\Poi;
+use App\POI\Model\SpaceStation;
+use App\POI\Model\Wormhole;
+use App\Resource\ValueObject\StorageKind;
 use App\Fleet\Model\Fleet;
 use App\Fleet\ValueObject\FlightSegment;
 use App\Fleet\ValueObject\FlightSegmentKind;
 use App\Planet\Model\Planet;
+use App\Player\Model\Player;
 use App\Probe\Model\Probe;
 use App\Ship\Model\Ship;
 use App\SolarSystem\Model\SolarSystem;
@@ -72,6 +81,55 @@ final class ObjectLabel
             $buildings === 0 => 'frei, Ruine ohne Gebäude',
             default => sprintf('frei, Ruine mit %d %s', $buildings, $buildings === 1 ? 'Gebäude' : 'Gebäuden'),
         };
+    }
+
+    /**
+     * T-391: Lagerart wie im Status. Gleicht ein anderes Gebäude des Planeten in Art, Stufe und Lagerart, folgt das Kurzkennzeichen.
+     * Steht hinter Name und Stufe, mit führendem Leerzeichen, sonst leer.
+     */
+    public static function buildingMarks(Building $building): string
+    {
+        $kinds = static fn (Building $b): string => $b->getStorageKinds() === []
+            ? ''
+            : sprintf(' [%s]', implode(', ', array_map(static fn (StorageKind $kind): string => $kind->getLabel(), $b->getStorageKinds())));
+        $own = $kinds($building);
+        foreach ($building->getPlanet()?->getBuildings() ?? [] as $other) {
+            if (!$other->getId()->equals($building->getId())
+                && $other->getType() === $building->getType()
+                && $other->getLevel() === $building->getLevel()
+                && $kinds($other) === $own
+            ) {
+                return $own . ' ' . self::short($building->getId());
+            }
+        }
+
+        return $own;
+    }
+
+    /** T-391: "Depot Stufe 1 [Schüttgut] #ABCD". */
+    public static function building(Building $building): string
+    {
+        return sprintf('%s Stufe %d%s', $building->getType()->getLabel(), $building->getLevel(), self::buildingMarks($building));
+    }
+
+    /** T-391 */
+    public static function poi(Poi $poi): string
+    {
+        $kind = match (true) {
+            $poi instanceof AsteroidField => 'Asteroidenfeld',
+            $poi instanceof DebrisField => 'Trümmerfeld',
+            $poi instanceof Nebula => 'Nebel',
+            $poi instanceof Wormhole => 'Wurmloch',
+            $poi instanceof SpaceStation => 'Raumstation',
+            default => 'Objekt',
+        };
+
+        return sprintf('%s %s', $kind, self::short($poi->getId()));
+    }
+
+    public static function player(Player $player): string
+    {
+        return sprintf('Spieler %s', self::short($player->getId()));
     }
 
     public static function ship(Ship $ship): string

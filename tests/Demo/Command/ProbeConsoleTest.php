@@ -113,10 +113,10 @@ final class ProbeConsoleTest extends IntegrationTestCase
         self::assertStringContainsString('Kennwort-discovered', $output);
         self::assertStringContainsString('3 Schritte von der Heimat', $output);
         self::assertStringContainsString('Nicht erkundet', $output);
-        self::assertStringContainsString($this->places['explored']['planet'], $output);
-        self::assertStringNotContainsString($this->places['discovered']['planet'], $output);
+        self::assertStringContainsString($this->label($this->places['explored']['planet']), $output);
+        self::assertStringNotContainsString($this->label($this->places['discovered']['planet']), $output);
         self::assertStringNotContainsString('Kennwort-unknown', $output);
-        self::assertStringNotContainsString($this->places['unknown']['planet'], $output);
+        self::assertStringNotContainsString($this->label($this->places['unknown']['planet']), $output);
     }
 
     public function test_the_flight_target_list_holds_only_explored_systems(): void
@@ -160,16 +160,16 @@ final class ProbeConsoleTest extends IntegrationTestCase
         self::getContainer()->get(WorldTickService::class)->advanceTo($this->clock->now());
         $output = $this->play(['Galaxie', 'Beenden']);
 
-        self::assertStringContainsString($this->places['discovered']['planet'], $output);
+        self::assertStringContainsString($this->label($this->places['discovered']['planet']), $output);
         self::assertStringNotContainsString('Nicht erkundet', $output);
     }
 
     private function assertHidden(string $output): void
     {
-        self::assertStringNotContainsString($this->places['discovered']['planet'], $output);
+        self::assertStringNotContainsString($this->label($this->places['discovered']['planet']), $output);
         self::assertStringNotContainsString($this->label($this->places['discovered']['planet']), $output);
         self::assertStringNotContainsString('Rand von Kennwort-discovered', $output);
-        self::assertStringNotContainsString($this->places['unknown']['planet'], $output);
+        self::assertStringNotContainsString($this->label($this->places['unknown']['planet']), $output);
         self::assertStringNotContainsString($this->label($this->places['unknown']['planet']), $output);
         self::assertStringNotContainsString('Kennwort-unknown', $output);
     }

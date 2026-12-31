@@ -129,6 +129,9 @@
                         {% if planet.free and overview.readyShips is not empty %}
                             <a href="{{ path('colony_flight', {ship: (overview.readyShips|first).id, target: planet.id}) }}" aria-label="Kolonisieren: {{ planet.label }}" data-colonize-link>Kolonisieren</a>
                         {% endif %}
+                        {% if planet.provisions is not empty %}
+                            <span class="block w-full text-sm text-muted" data-colony-demand>Bedarf einer Kolonie (Bestand der Heimat): {% for item in planet.provisions %}{{ loop.first ? '' : ', ' }}{{ item.required }} {{ item.resource }} ({{ item.inStock }}){% endfor %}. Ohne Tankfüllung, die kommt beim Flug dazu.</span>
+                        {% endif %}
                     </li>
                 {% else %}
                     <li class="py-2 text-sm text-muted">Keine Planeten.</li>

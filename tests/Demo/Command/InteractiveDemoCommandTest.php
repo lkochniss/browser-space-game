@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Demo\Command;
 
+use App\GameState\ValueObject\ObjectLabel;
 use App\Planet\ValueObject\PlanetType;
 use App\Planet\ValueObject\PlanetId;
 use App\Building\Command\BuildBuildingCommand;
@@ -67,7 +68,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
 
         self::assertSame(0, $exit);
         self::assertStringContainsString('Spielstand von Spieler', $output);
-        self::assertStringContainsString(sprintf('Status — Spieler %s — Uhr: 2030-01-01 12:00:00', $player->getId()), $output);
+        self::assertStringContainsString(sprintf('Status — %s — Uhr: 2030-01-01 12:00:00', ObjectLabel::player($player)), $output);
         self::assertStringContainsString('Planeten: 1/5', $output);
         self::assertStringContainsString('Bevölkerung: 50/225 (gebunden 0)', $output);
         self::assertStringContainsString('Eisenerz=900', $output);
@@ -95,22 +96,22 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
 
         self::assertStringContainsString('WARNUNG Wasser: Vorrat und Produktion reichen noch 60 Ticks.', $output);
         self::assertStringContainsString('WARNUNG Nahrung: Vorrat und Produktion reichen noch 40 Ticks.', $output);
-        self::assertStringContainsString('WARNUNG Wasser: Die fertigen Versorger reichen nicht für die HUB-Grenze.', $output);
-        self::assertStringContainsString('WARNUNG Nahrung: Die fertigen Versorger reichen nicht für die HUB-Grenze.', $output);
+        self::assertStringContainsString('WARNUNG Wasser: Die fertigen Versorger reichen nicht für die Wohnraum-Grenze.', $output);
+        self::assertStringContainsString('WARNUNG Nahrung: Die fertigen Versorger reichen nicht für die Wohnraum-Grenze.', $output);
         self::assertSame(50, $planet->getPopulation()->getTotal());
     }
 
     public function test_tick_forward_shows_the_warnings_of_the_state_after_the_tick(): void
     {
         $planet = $this->startWithFoodStock(200);
-        $where = sprintf('(Planet %s in %s)', $planet->getId(), $planet->getSolarSystem()?->getName());
+        $where = sprintf('(Planet %s)', ObjectLabel::planetChoice($planet));
 
         // Ohne "Status": die Zeilen stammen vom Vorspulen. Danach 54 Einwohner (Bedarf 6).
         $output = $this->play(new DemoActionLogger($this->tmpDir), ['Zeit vorspulen', '+15 min', 'Beenden']);
 
         self::assertStringContainsString('WARNUNG Wasser ' . $where . ': Vorrat und Produktion reichen noch 49 Ticks.', $output);
         self::assertStringContainsString('WARNUNG Nahrung ' . $where . ': Vorrat und Produktion reichen noch 32 Ticks.', $output);
-        self::assertStringContainsString('WARNUNG Wasser ' . $where . ': Die fertigen Versorger reichen nicht für die HUB-Grenze.', $output);
+        self::assertStringContainsString('WARNUNG Wasser ' . $where . ': Die fertigen Versorger reichen nicht für die Wohnraum-Grenze.', $output);
     }
 
     public function test_the_console_shows_no_warning_for_a_supplied_planet(): void
@@ -178,7 +179,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $depot = self::getContainer()->get(CommandBusInterface::class)
             ->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::DEPOT, StorageKind::BULK));
         self::getContainer()->get(AdjustableClock::class)->advanceSeconds(99999);
-        $label = sprintf('%s Stufe 1', BuildingType::DEPOT->getLabel());
+        $label = sprintf('%s Stufe 1 [%s]', BuildingType::DEPOT->getLabel(), StorageKind::BULK->getLabel());
 
         $tester = new CommandTester($this->buildCommand(new DemoActionLogger($this->tmpDir)));
         $tester->setInputs(['Gebäude abreißen', $label, 'Status', 'Beenden']);
@@ -210,7 +211,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         $exit = $tester->execute([]);
         $output = preg_replace('/\s+/', ' ', $tester->getDisplay());
 
-        $lost = sprintf('50 Eisenerz auf Planet %s', $planetId);
+        $lost = sprintf('50 Eisenerz auf Planet %s', ObjectLabel::planetChoice($this->em->find(\App\Planet\Model\Planet::class, $planetId)));
         self::assertSame(0, $exit);
         self::assertSame(1, substr_count($output, 'Lager voll, Überschuss verfallen:'));
         self::assertStringContainsString('50 Eisenerz auf Planet', $output);
@@ -373,12 +374,12 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         );
 
         self::assertStringNotContainsString('Log konnte nicht geschrieben werden', $output);
-        self::assertStringContainsString(sprintf('Großer Transporter %s (Fracht 0/0 m³, Tank 0 von 192)', $docked->getId()), $output);
+        self::assertStringContainsString(sprintf('%s (Fracht 0/0 m³, Tank 0 von 192)', ObjectLabel::ship($docked)), $output);
         self::assertStringContainsString('[hier kein Tanken, je 2 Vorrat für den Rückweg behalten]', $output);
         // Start, nach der halben Flugzeit (200 s), nach der Ankunft am freien Planeten (weiter gelistet)
         foreach ([4, 3, 2] as $ticks) {
             self::assertStringContainsString(
-                sprintf('Kleiner Transporter %s (Fracht 0/0 m³, Tank %d von 96)', $flying->getId(), $ticks),
+                sprintf('%s (Fracht 0/0 m³, Tank %d von 96)', ObjectLabel::ship($flying), $ticks),
                 $output,
             );
         }
@@ -484,10 +485,10 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         self::assertStringContainsString('Kein Kolonieschiff ist zu einem Planeten unterwegs.', $output);
         self::assertStringContainsString('Flug 0 h 05 min, 1 Tick,', $output);
         self::assertStringContainsString('kein Flug [nicht möglich: Flüge in andere Systeme', $output);
-        self::assertStringContainsString('gründet eine Kolonie auf ' . $targetId, $output);
+        self::assertStringContainsString('gründet eine Kolonie auf ' . ObjectLabel::planetChoice($this->em->find(Planet::class, new \App\Planet\ValueObject\PlanetId($targetId))), $output);
         self::assertStringContainsString('[Siedlervorräte Wasser=', $output);
         self::assertStringContainsString('Das Kolonieschiff kehrt mit seiner Ladung zurück', $output);
-        self::assertStringContainsString('Kolonieschiff kehrt nach ' . $home->getId(), $output);
+        self::assertStringContainsString('Kolonieschiff kehrt nach ' . ObjectLabel::planetChoice($home), $output);
         self::assertStringNotContainsString('[ERROR]', $output);
         self::assertStringNotContainsString('Log konnte nicht geschrieben werden', $output);
         $this->em->clear();

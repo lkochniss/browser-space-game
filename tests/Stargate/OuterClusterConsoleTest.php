@@ -48,13 +48,12 @@ final class OuterClusterConsoleTest extends IntegrationTestCase
         $unknown = count($this->em->getRepository(SolarSystem::class)->findAll()) - 1;
         $outer = self::getContainer()->get(OuterClusterService::class)->open($this->player, $this->home->getSolarSystem(), 3);
         [$explored, $unexplored] = [$outer[0], $outer[1]];
-        $exploredId = (string) $explored->getId();
         $this->explore($this->player, $explored);
 
         $output = $this->play(['Galaxie', 'Beenden']);
 
         self::assertStringContainsString($unknown . ' unbekannte System(e)', $output);
-        self::assertMatchesRegularExpression('/\[' . $exploredId . '\] — Außencluster, 1 Schritt von der Heimat/u', $output);
+        self::assertMatchesRegularExpression('/System ' . preg_quote($explored->getName(), '/') . ' — Außencluster, 1 Schritt von der Heimat/u', $output);
         self::assertStringContainsString($unexplored->getName() . ' — Außencluster, 1 Schritt von der Heimat Nicht erkundet', $output);
         self::assertSame(3, substr_count($output, 'Außencluster, '), 'nur die drei Außensysteme');
     }

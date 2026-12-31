@@ -393,7 +393,10 @@ bei Ankunft.
 
 **Vorräte und Baumaterial** gibt der **Abflugplanet** ab, nicht mehr der Bauplanet des Schiffs. Sie liegen bis zur Ankunft in
 `Ship.colonySupplies`, getrennt von Fracht und Tank, ohne Volumen-Grenze (`StockLedger::loadColonySupplies()`). Fehlt etwas,
-wirft die Aktion `InsufficientColonyProvisionsException`; Tankbedarf aus demselben Bestand ist mitgerechnet. Die Fracht an Bord
+wirft die Aktion `InsufficientColonyProvisionsException`; Tankbedarf aus demselben Bestand ist mitgerechnet.
+Sie nennt alle fehlenden Stoffe mit Bedarf und Bestand (`$shortages`, T-384; `$resource`, `$required`, `$available` sind der erste).
+Fehlt auch den Siedlern etwas, ersetzt sie die Tank-Ablehnung `InsufficientShipSuppliesException`. Den Bedarf je Ziel
+(`provisionsFor()`) zeigt schon die [Galaxie](demo.md#web-galaxie-t-316), ohne Schiff. Die Fracht an Bord
 zählt nicht:
 - **Vorräte** (T-227, T-320): Wasser, Nahrung und auf Typen ohne Atemluft Sauerstoff (T-338) für 192 Ticks (2 Tage). Je Rohstoff
   `Rounding::ceil(Bevölkerungslimit des Ziels × 0.1 × Verbrauchsfaktor des Planetentyps) × 192`, bei Limit 100 also

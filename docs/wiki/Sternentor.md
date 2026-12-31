@@ -27,6 +27,7 @@ Die Stufen kommen nacheinander. Für die erste brauchst du mindestens 2 Planeten
 - Güter auf Kolonien oder Schiffen nimmt es nicht. Bring sie selbst oder per [[Handel]]sroute nach Hause.
 - Brauchst du die Güter für etwas anderes, pausiere das Tor. Später setzt du es fort.
 - Was eingeliefert ist, bleibt im Tor. Du bekommst es nicht zurück.
+- Bei der begonnenen Stufe steht je Gut, wie viel die Heimat im nächsten Tick davon dazubekommt und wie lange es noch etwa dauert. Dein Vorrat zählt mit. Kommt nichts nach und reicht der Vorrat nicht, steht „kommt nicht nach“. Ist das Tor pausiert, steht keine Restzeit.
 
 ## Die Belohnungen
 

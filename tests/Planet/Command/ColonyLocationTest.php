@@ -34,7 +34,6 @@ use App\Player\ValueObject\PlayerId;
 use App\Research\Model\PlayerResearch;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
-use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
@@ -142,7 +141,8 @@ final class ColonyLocationTest extends IntegrationTestCase
         yield 'out of jump range' => ['out of jump range', JumpRangeExceededException::class];
         yield 'unsupplied stopover' => ['unsupplied stopover', StopoverSuppliesMissingException::class];
         yield 'chosen stop is not own' => ['chosen stop is not own', RouteUnavailableException::class];
-        yield 'no fuel' => ['no fuel', InsufficientShipSuppliesException::class];
+        // T-384: fehlt auch den Siedlern etwas, nennt eine Ablehnung alles.
+        yield 'no fuel' => ['no fuel', InsufficientColonyProvisionsException::class];
         yield 'no building material' => ['no building material', InsufficientColonyProvisionsException::class];
     }
 

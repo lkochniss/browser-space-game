@@ -54,9 +54,12 @@ class TickEngine
      *
      * @param array<Planet> $planets
      */
-    public function processPlanets(array $planets, DateTimeImmutable $now): void
+    public function processPlanets(array $planets, DateTimeImmutable $now, ?string $without = null): void
     {
         foreach ($this->processors as $processor) {
+            if ($processor::class === $without) {
+                continue;
+            }
             foreach ($planets as $planet) {
                 $processor->process($planet, $now);
             }

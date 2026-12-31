@@ -137,7 +137,7 @@ wo Einwohner ihn atmen, Sauerstoff (T-338) getrennt, höchstens ein Eintrag je G
 | Auslöser | Bedingung |
 |----------|-----------|
 | Vorrat (`ticksLeft` gesetzt) | Vorrat plus Produktion versorgen die heutige Bevölkerung weniger als 96 Ticks (`WARNING_TICKS`) voll. `ticksLeft` = Ticks ohne Mangel, auch 0 |
-| HUB-Grenze (`capNotCovered`) | Ertrag der fertigen Versorger je Tick < Bedarf bei `population.cap` |
+| Wohnraum-Grenze (`capNotCovered`) | Ertrag der fertigen Versorger je Tick < Bedarf bei `population.cap` |
 
 - „Heutiger Stand“: Bevölkerung, Gebäude (wirksame Stufe, Strom-Drosselung) bleiben gleich.
   Laufende Bauten zählen nicht.
@@ -149,7 +149,7 @@ wo Einwohner ihn atmen, Sauerstoff (T-338) getrennt, höchstens ein Eintrag je G
 
 Anzeige: Konsolen-`Status` (je Planet), nach `Zeit vorspulen` und auf der Web-Startseite
 (`[data-supply-warning="water|food|oxygen"][data-warning-kind="stock|cap"]`). Ein neuer Start warnt sofort,
-dass Versorger fehlen (HUB-Grenze). Die Warnung zum Vorrat kommt, sobald er bei der gewachsenen Bevölkerung keine 96 Ticks mehr reicht (T-305).
+dass Versorger fehlen (Wohnraum-Grenze). Die Warnung zum Vorrat kommt, sobald er bei der gewachsenen Bevölkerung keine 96 Ticks mehr reicht (T-305).
 
 ## Cap-Berechnung (T-006)
 

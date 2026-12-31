@@ -90,6 +90,16 @@ Belohnung `OUTER_CLUSTER` von Stufe 4. Im Tick, in dem die Stufe fertig wird, ru
 
 `StargateOverviewService` liefert je Stufe Menge, Lieferstand, Belohnung, Zustand und Sperrgrund.
 
+**Zufluss und Restzeit (T-386):** Bei der laufenden oder pausierten Stufe hat jedes offene Gut eine Zeile `forecast`
+(`data-forecast` im Web), nur lesend:
+
+- Zufluss: `TickPreviewService::inflow()` rechnet den nächsten Tick auf einer Kopie der Heimat. Vorher wird dort die Menge
+  entnommen, die dem Tor fehlt (so weit der Bestand reicht), der `StargateProcessor` läuft nicht mit. Ein volles Lager zeigt so
+  nicht fälschlich 0. Negativer Zuwachs zählt als 0.
+- Restzeit in Ticks: (fehlende Menge minus Bestand der Heimat) durch Zufluss, aufgerundet, mindestens 1. Dazu die Dauer
+  (Ticks mal Tick-Länge).
+- Zufluss 0 und Bestand zu klein: `kommt nicht nach`. Pausiert: nur der Zufluss.
+
 | Weg | Inhalt |
 |-----|--------|
 | `GET /stargate` | Seite, Navigation "Sternentor" (`StargateController`, `templates/stargate/`) |

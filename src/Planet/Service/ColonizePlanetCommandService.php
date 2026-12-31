@@ -38,6 +38,7 @@ use App\Player\Model\Player;
 use App\Resource\Service\PopulationConsumptionConfig;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
+use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\Service\ShipTankService;
@@ -281,24 +282,38 @@ readonly class ColonizePlanetCommandService
     private function assertStocked(array $ships, Planet $port, Player $player, FlightRoute $route, array $toLoad): void
     {
         $supplies = $route->first()->flight->supplies();
-        $this->tanks->assertCovered($ships, $port, $player, $supplies, laterCargo: $route->laterCargo);
+        $tankShortage = null;
+        try {
+            $this->tanks->assertCovered($ships, $port, $player, $supplies, laterCargo: $route->laterCargo);
+        } catch (InsufficientShipSuppliesException $e) {
+            // T-384: Fehlt auch den Siedlern etwas, nennt eine Ablehnung alles auf einmal.
+            $tankShortage = $e;
+        }
         $forTanks = $this->tanks->stockNeed($ships, $player, $supplies, laterCargo: $route->laterCargo);
 
-        $short = null;
+        // Tank und Vorräte kommen aus demselben Bestand.
+        $required = $toLoad;
+        foreach ($forTanks as $resource => $amount) {
+            $required[$resource] = ($required[$resource] ?? 0) + $amount;
+        }
+        $shortages = [];
         $needed = [];
-        foreach ($toLoad as $resource => $amount) {
+        $settlersShort = false;
+        foreach ($required as $resource => $amount) {
             $type = ResourceType::from($resource);
-            // Tank und Vorräte kommen aus demselben Bestand.
-            $required = $amount + ($forTanks[$resource] ?? 0);
             $available = $port->getResourceAmount($type);
-            if ($available >= $required) {
+            if ($available >= $amount) {
                 continue;
             }
-            $short ??= [$type, $required, $available];
-            $needed[$resource] = $required;
+            $shortages[] = [$type, $amount, $available];
+            $needed[$resource] = $amount;
+            $settlersShort = $settlersShort || ($toLoad[$resource] ?? 0) > 0;
         }
-        if ($short !== null) {
-            throw new InsufficientColonyProvisionsException(...$short, tooSmall: $this->storageRoom->tooSmall($port, $needed));
+        if ($settlersShort) {
+            throw new InsufficientColonyProvisionsException(...$shortages[0], tooSmall: $this->storageRoom->tooSmall($port, $needed), shortages: $shortages);
+        }
+        if ($tankShortage !== null) {
+            throw $tankShortage;
         }
     }
 
@@ -364,7 +379,7 @@ readonly class ColonizePlanetCommandService
      *
      * @return array<string, int> ResourceType-Wert => Menge
      */
-    private function provisionsFor(Planet $target): array
+    public function provisionsFor(Planet $target): array
     {
         $provisions = [];
         $people = $target->isRuin() ? Planet::BASE_POPULATION_CAP : $target->getPopulation()->getCap();

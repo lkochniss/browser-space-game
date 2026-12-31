@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Demo\Command;
 
+use App\GameState\ValueObject\ObjectLabel;
 use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandBusInterface;
@@ -115,20 +116,20 @@ final class RouteConsoleTest extends IntegrationTestCase
         self::assertStringNotContainsString('[ERROR]', $output);
         self::assertStringContainsString('erster Zwischenstopp erreicht', $output);
         self::assertStringContainsString(
-            sprintf('Etappe 1/3 bis %s, Ziel %s', $this->a->getId(), $this->target->getId()),
+            sprintf('Etappe 1/3 bis %s, Ziel %s', ObjectLabel::planetChoice($this->a), ObjectLabel::planetChoice($this->target)),
             $output,
         );
 
         $this->arriveLeg();
-        self::assertStringContainsString(sprintf('Etappe 2/3 bis %s', $this->b->getId()), $this->play(['Status', 'Beenden']));
+        self::assertStringContainsString(sprintf('Etappe 2/3 bis %s', ObjectLabel::planetChoice($this->b)), $this->play(['Status', 'Beenden']));
 
         $this->arriveLeg();
         $output = $this->play(['Status', 'Beenden']);
         self::assertStringContainsString(
-            sprintf('wartet auf %s, Ziel %s: ', $this->b->getId(), $this->target->getId()),
+            sprintf('wartet auf %s, Ziel %s: ', ObjectLabel::planetChoice($this->b), ObjectLabel::planetChoice($this->target)),
             $output,
         );
-        self::assertMatchesRegularExpression('/wartet auf \S+, Ziel \S+: .*Wasser/', $output);
+        self::assertMatchesRegularExpression('/wartet auf [^:]+, Ziel [^:]+: .*Wasser/', $output);
     }
 
     /** T-366 */
@@ -192,7 +193,7 @@ final class RouteConsoleTest extends IntegrationTestCase
         self::assertStringContainsString('Route: Schnellste, Wenigste Stopps', $output);
         self::assertStringContainsString('Route: Größter Überschuss', $output);
         self::assertMatchesRegularExpression(sprintf('/%s tankt die Flotte: \d+ Wasser, \d+ Nahrung, \d+ Sauerstoff\./', $this->label($rich)), $output);
-        self::assertStringContainsString(sprintf('Etappe 1/2 bis %s', $rich->getId()), $output);
+        self::assertStringContainsString(sprintf('Etappe 1/2 bis %s', ObjectLabel::planetChoice($rich)), $output);
         self::assertSame([], $this->fleet->getRouteStops());
     }
 
@@ -261,7 +262,7 @@ final class RouteConsoleTest extends IntegrationTestCase
         $output = $this->play(['Flug abbrechen', (string) $this->fleet->getId(), 'Beenden']);
 
         self::assertStringNotContainsString('[ERROR]', $output);
-        self::assertStringContainsString(sprintf('Flug abgebrochen — die Flotte erreicht %s', $this->home->getId()), $output);
+        self::assertStringContainsString(sprintf('Flug abgebrochen — die Flotte erreicht %s', ObjectLabel::planetChoice($this->home)), $output);
         self::assertNull($this->fleet->getRouteDestination());
         self::assertSame($this->home, $this->fleet->getTargetPlanet());
     }
@@ -284,7 +285,7 @@ final class RouteConsoleTest extends IntegrationTestCase
 
         self::assertStringContainsString(sprintf('am Rand von %s', $system->getName()), $output);
         self::assertStringContainsString('liegt am Rand eines Systems. Auflösen geht nur auf einem deiner Planeten.', $output);
-        self::assertStringContainsString(sprintf('die Flotte erreicht %s', $this->a->getId()), $output);
+        self::assertStringContainsString(sprintf('die Flotte erreicht %s', ObjectLabel::planetChoice($this->a)), $output);
         // Die abgelehnte Auflösung hat den EntityManager geleert.
         $this->fleet = $this->em->find(Fleet::class, $this->fleet->getId());
         $this->arriveLeg();

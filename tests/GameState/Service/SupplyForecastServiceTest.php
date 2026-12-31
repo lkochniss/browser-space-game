@@ -24,7 +24,7 @@ use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * T-259: Versorgungswarnung. Erwartung je Gut: [Ticks oder null, HUB-Grenze nicht gedeckt].
+ * T-259: Versorgungswarnung. Erwartung je Gut: [Ticks oder null, Wohnraum-Grenze nicht gedeckt].
  */
 final class SupplyForecastServiceTest extends IntegrationTestCase
 {
@@ -123,7 +123,7 @@ final class SupplyForecastServiceTest extends IntegrationTestCase
     }
 
     /**
-     * Wasser L3 (30) deckt Bedarf und HUB-Grenze. Bei Grenze 0 kommt nichts davon ins Lager.
+     * Wasser L3 (30) deckt Bedarf und Wohnraum-Grenze. Bei Grenze 0 kommt nichts davon ins Lager.
      */
     public function test_storage_limit_zero_stops_production_from_counting(): void
     {
@@ -226,7 +226,7 @@ final class SupplyForecastServiceTest extends IntegrationTestCase
     }
 
     /**
-     * An der HUB-Grenze bleibt die Bevölkerung gleich: genau `ticksLeft` echte Ticks ohne Mangel.
+     * An der Wohnraum-Grenze bleibt die Bevölkerung gleich: genau `ticksLeft` echte Ticks ohne Mangel.
      */
     #[DataProvider('realTickCases')]
     public function test_ticks_left_matches_real_ticks_at_the_cap(

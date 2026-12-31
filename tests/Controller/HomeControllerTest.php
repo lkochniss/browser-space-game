@@ -115,8 +115,8 @@ final class HomeControllerTest extends WebTestCase
         self::assertSelectorTextContains('[data-supply-warning="water"][data-warning-kind="stock"]', 'noch 60 Ticks');
         self::assertSelectorTextContains('[data-supply-warning="food"][data-warning-kind="stock"]', 'WARNUNG Nahrung');
         self::assertSelectorTextContains('[data-supply-warning="food"][data-warning-kind="stock"]', 'noch 40 Ticks');
-        self::assertSelectorTextContains('[data-supply-warning="water"][data-warning-kind="cap"]', 'HUB-Grenze');
-        self::assertSelectorTextContains('[data-supply-warning="food"][data-warning-kind="cap"]', 'HUB-Grenze');
+        self::assertSelectorTextContains('[data-supply-warning="water"][data-warning-kind="cap"]', 'Wohnraum-Grenze');
+        self::assertSelectorTextContains('[data-supply-warning="food"][data-warning-kind="cap"]', 'Wohnraum-Grenze');
         self::assertCount(4, $crawler->filter('[data-supply-warning]'));
     }
 

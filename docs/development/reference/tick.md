@@ -184,6 +184,8 @@ Die Statusseite zeigt das in der Spalte „je Tick“ ([demo.md](demo.md#web-sta
 - **Ohne Wirkung:** Nichts wird geändert oder gespeichert. Die Kopien sind danach verworfen, die Anzeige ändert
   keinen Zustand. Ältere offene Ticks (`ticksPending`) rechnet die Vorschau nicht nach, sie zeigt den nächsten
   Tick nach `$now`.
+- `inflow()` (T-386) nutzt denselben Lauf ohne Sternentor für den [Zufluss](stargate.md#web-und-konsole).
+  `TickEngine::processPlanets()` kann dafür einen Processor auslassen (`$without`).
 - Ergebnis: `PlanetTickPreview` mit `changeOf()` (Änderung, `0` ohne Eintrag) und `pauseOf()` (`ProductionPause` oder `null`).
 
 ## Tick-Reihenfolge (Ist-Stand)

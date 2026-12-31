@@ -11,7 +11,8 @@ use App\Stargate\ValueObject\StargateStageState;
 final readonly class StargateStageView
 {
     /**
-     * @param list<array{resource: ResourceType, amount: int, delivered: int}> $goods
+     * @param list<array{resource: ResourceType, amount: int, delivered: int, forecast: string|null}> $goods T-386: forecast nur
+     *        bei der laufenden oder pausierten Stufe und noch offenen Gütern
      * @param string|null                                                      $blocker warum sie sich nicht beginnen lässt, nur bei LOCKED
      */
     public function __construct(

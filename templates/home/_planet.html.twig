@@ -11,7 +11,7 @@
             <p class="notice notice-warning" data-supply-warning="{{ warning.resource.value }}" data-warning-kind="stock">WARNUNG {{ good }}: Vorrat und Produktion reichen noch {{ warning.ticksLeft }} Ticks.</p>
         {% endif %}
         {% if warning.capNotCovered %}
-            <p class="notice notice-warning" data-supply-warning="{{ warning.resource.value }}" data-warning-kind="cap">WARNUNG {{ good }}: Die fertigen Versorger reichen nicht für die HUB-Grenze.</p>
+            <p class="notice notice-warning" data-supply-warning="{{ warning.resource.value }}" data-warning-kind="cap">WARNUNG {{ good }}: Die fertigen Versorger reichen nicht für die Wohnraum-Grenze.</p>
         {% endif %}
     {% endfor %}
 

@@ -258,7 +258,8 @@ losschicken, Planeten kolonisieren und Kolonieflüge abbrechen. Dieselben Comman
 
 - Die Seite zeigt zuerst die Kolonieflüge (mit Abbruch-Knopf), dann das Formular "Planet kolonisieren" mit den
   startbereiten Kolonieschiffen. Liegen an deren Planeten Transporter, lassen sie sich als Begleiter ankreuzen (T-328). Darunter die erkundeten Systeme mit ihren Planeten und Besitzer; freie Planeten
-  haben einen Link "Kolonisieren". Unbekannte Systeme stehen als Zähler da.
+  haben einen Link "Kolonisieren" und nennen den Bedarf einer Kolonie mit dem Bestand der Heimat (`data-colony-demand`,
+  `GalaxyOverviewService::colonyDemand()`, T-384), auch ohne Kolonieschiff und ohne Tankfüllung. Unbekannte Systeme stehen als Zähler da.
 - Planeten sind nur wählbar, wenn ihr System erkundet ist (`GalaxyOverviewService::isVisible()`). Fremde oder
   unbekannte Schiffs-IDs und Planeten unerkundeter Systeme ergeben 404, fremde Flotten ebenso.
 - Die Vorschau nennt die Begleiter und zeigt Flugzeit, Abschnitte (Namen unentdeckter Systeme verdeckt), Stopps, Verbrauch und den Anteil aus der Fracht, dazu je Vorrat und Baumaterial den Bedarf, die Menge an Bord
@@ -362,6 +363,13 @@ bei `0`; mit Vorgabe nimmt die leere Eingabe die Vorgabe. Prozentfragen (Lagergr
 
 - Auswahlen zeigen Nummern ab 1, keine UUID. Planeten heißen `Typ, System #ABCD` (`ObjectLabel::planetChoice()`), auch in Flugrouten.
   Eine eingetippte Kennung wird weiter angenommen, aber nirgends verlangt.
+- Auch `Status`, `Galaxie`, Warnungen und Erfolgsmeldungen zeigen keine volle UUID, sondern dieselben Kurzformen (T-391):
+  Planet wie oben, Schiffe, Flotten, Sonden, Crew und Orte im Raum als `Name #ABCD` (`ObjectLabel`), Systeme nur mit Namen.
+  Der Spieler heißt `Spieler #ABCD`. Das Action-Log behält die IDs.
+- Gebäude: `Name Stufe n`, beim Depot mit Lagerart (`Depot Stufe 1 [Schüttgut]`). Gleichen sich zwei Gebäude eines Planeten in Art,
+  Stufe und Lagerart, folgt `#ABCD` (`ObjectLabel::building()`, `buildingMarks()`), im Status wie in den Auswahlen
+  `Gebäude ausbauen`, `abreißen`, `reparieren` und `Bau abbrechen`.
+- `Galaxie` nennt unter jedem freien Planeten eines erkundeten Systems den Bedarf einer Kolonie mit dem Bestand der Heimat (T-384).
 - `Gebäude ausbauen`: je Gebäude `Name → Stufe n (Kosten, Bevölkerung, Bauzeit)`, gesperrt mit 🔒 und Grund aus
   `UpgradeBuildingCommandService::findBlocker()`, laufende Aufträge als `Name → Stufe n, im Bau`.
 - Die Marke `[über Lagergrenze: …]` steht nur, wenn die Kosten über der Grenze liegen **und** der Bestand sie nicht deckt (T-385).

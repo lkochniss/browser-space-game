@@ -28,7 +28,7 @@ Die Quote ist die Bevölkerung geteilt durch den Bedarf aller Gebäude des Plane
 Die Bevölkerung wächst auch dann bis zur Grenze, wenn die Versorger dafür nicht reichen. Deshalb warnt das Spiel vorher, für Wasser, Nahrung und gegebenenfalls Sauerstoff getrennt:
 
 - Vorrat und Produktion reichen keine 96 Ticks (einen Spieltag) mehr. Die Warnung nennt, wie viele noch bleiben.
-- Die fertigen Versorger könnten die Bevölkerung an der Grenze des Planeten nicht ernähren.
+- Die fertigen Versorger reichen nicht für die Wohnraum-Grenze, also für so viele Einwohner, wie auf den Planeten passen.
 
 Gerechnet wird mit dem heutigen Stand: Gebäude im Bau zählen noch nicht. Die Warnung steht im Status, erscheint nach dem Vorspulen und auf der Startseite. Gleich zu Spielbeginn ist die zweite zu sehen, weil noch keine Versorger stehen.
 

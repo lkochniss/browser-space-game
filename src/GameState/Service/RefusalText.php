@@ -508,12 +508,17 @@ readonly class RefusalText
     private function colony(DomainException $e): ?string
     {
         return match (true) {
-            $e instanceof Planet\InsufficientColonyProvisionsException => sprintf(
-                'Die Kolonie braucht %d %s vom Abflugplaneten (Tankfüllung mitgezählt), vorhanden sind nur %d.',
-                $e->required,
-                $e->resource->getLabel(),
-                $e->available,
-            ) . self::tooSmall($e->tooSmall),
+            $e instanceof Planet\InsufficientColonyProvisionsException => (count($e->shortages) > 1
+                ? sprintf('Der Kolonie fehlt vom Abflugplaneten (Tankfüllung mitgezählt): %s.', implode(', ', array_map(
+                    static fn (array $short): string => sprintf('%s %d nötig, %d vorhanden', $short[0]->getLabel(), $short[1], $short[2]),
+                    $e->shortages,
+                )))
+                : sprintf(
+                    'Die Kolonie braucht %d %s vom Abflugplaneten (Tankfüllung mitgezählt), vorhanden sind nur %d.',
+                    $e->required,
+                    $e->resource->getLabel(),
+                    $e->available,
+                )) . self::tooSmall($e->tooSmall),
             $e instanceof Planet\PlanetCapReachedException => sprintf(
                 'Dein Planeten-Limit ist erreicht (%d von %d). Die Forschung %s und das Sternentor erhöhen es.',
                 $e->current,

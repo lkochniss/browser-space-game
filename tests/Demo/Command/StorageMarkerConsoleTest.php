@@ -33,7 +33,7 @@ final class StorageMarkerConsoleTest extends ConsoleTestCase
     public static function menus(): iterable
     {
         yield 'Bau' => [['Gebäude bauen', '0'], 'Hub (', ResourceType::COAL, 'Kohle 0'];
-        yield 'Ausbau' => [['Gebäude ausbauen', '0'], 'Hub → Stufe 2 (', ResourceType::COAL, 'Kohle 0'];
+        yield 'Ausbau' => [['Gebäude ausbauen', '0'], 'Hub → Stufe 2', ResourceType::COAL, 'Kohle 0'];
         yield 'Schiff' => [['Schiff bauen', '0'], 'Kolonieschiff (', ResourceType::IRON_BAR, 'Eisenbarren 13'];
         yield 'Sonde' => [['Sonde bauen', '0'], 'Systemsonde (', ResourceType::IRON_BAR, 'Eisenbarren 13'];
         yield 'Forschung' => [['Forschung', '', '0'], 'Grundlagen-Bergbau Stufe 1 (', ResourceType::IRON_ORE, 'Eisenerz 0'];

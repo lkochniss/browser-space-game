@@ -53,7 +53,7 @@ final class SupplyFactorPageTest extends WebTestCase
             $warnings = $planet->filter(sprintf('[data-supply-warning="%s"]', $resource));
             self::assertSame([
                 sprintf('WARNUNG %s: Vorrat und Produktion reichen noch 0 Ticks.', $label),
-                sprintf('WARNUNG %s: Die fertigen Versorger reichen nicht für die HUB-Grenze.', $label),
+                sprintf('WARNUNG %s: Die fertigen Versorger reichen nicht für die Wohnraum-Grenze.', $label),
             ], $warnings->each(static fn (Crawler $n): string => $n->text()));
         }
     }

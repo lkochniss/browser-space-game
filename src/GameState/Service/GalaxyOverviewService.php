@@ -98,6 +98,31 @@ readonly class GalaxyOverviewService
         );
     }
 
+    /**
+     * T-384: Was eine Kolonie auf einem freien Planeten mitbringen muss (ohne Tankfüllung) und was die Heimat davon hat,
+     * auch ohne Kolonieschiff. Ändert nichts.
+     *
+     * @return list<ColonyProvision>
+     */
+    public function colonyDemand(Player $player, Planet $target): array
+    {
+        if ($target->getPlayer() !== null || !$this->isVisible($player, $target)) {
+            return [];
+        }
+        $home = null;
+        foreach ($player->getPlanets() as $planet) {
+            $home = $planet->isHomePlanet() ? $planet : $home;
+        }
+
+        $demand = [];
+        foreach ($this->colonize->provisionsFor($target) as $resource => $amount) {
+            $type = ResourceType::from($resource);
+            $demand[] = new ColonyProvision($type->getLabel(), $amount, 0, $home?->getResourceAmount($type) ?? 0);
+        }
+
+        return $demand;
+    }
+
     /** T-363: Planeten nicht erkundeter Systeme sind unsichtbar, wie in `Galaxie` der Konsole. */
     public function isVisible(Player $player, Planet $planet): bool
     {
@@ -178,7 +203,7 @@ readonly class GalaxyOverviewService
                     $planet->isOwnedBy($player) => 'eigen',
                     $planet->getPlayer() === null => ObjectLabel::free($planet),
                     default => 'fremd',
-                });
+                }, $this->colonyDemand($player, $planet));
             }
             usort($planets, static fn (GalaxyPlanet $a, GalaxyPlanet $b): int => $a->label <=> $b->label);
 
