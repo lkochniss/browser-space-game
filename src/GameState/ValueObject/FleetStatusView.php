@@ -23,6 +23,7 @@ final readonly class FleetStatusView
      * @param int|null          $leg            Nummer der Etappe, NULL bei direkten Flügen
      * @param bool              $routeChanged   T-332: die gewählte Route ging auf dem letzten Flug nicht mehr
      * @param string|null       $waitingReason  NULL: sie fliegt mit dem nächsten Tick weiter
+     * @param int|null          $emergencySeconds T-366: Restzeit bis zum Notheimflug, NULL: sie sitzt nicht fest
      */
     public function __construct(
         public string $id,
@@ -43,7 +44,14 @@ final readonly class FleetStatusView
         public bool $atRim = false,
         public bool $canLeaveRim = false,
         public bool $routeChanged = false,
+        public ?int $emergencySeconds = null,
     ) {
+    }
+
+    /** Leer, wenn der Notheimflug mit dem nächsten Tick startet. */
+    public function getEmergencyLabel(): ?string
+    {
+        return $this->emergencySeconds === null ? null : DurationLabel::fromSeconds($this->emergencySeconds);
     }
 
     /** Leer, wenn die Etappe schon vorbei ist. */

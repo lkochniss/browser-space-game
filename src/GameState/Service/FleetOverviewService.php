@@ -38,6 +38,7 @@ use App\Ship\Service\JettisonCargoCommandService;
 use App\Ship\ValueObject\FleetSupplies;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
+use App\Trade\Service\StrandedFleetService;
 use Closure;
 use DateTimeImmutable;
 
@@ -57,6 +58,7 @@ readonly class FleetOverviewService
         private JettisonCargoCommandService $jettison,
         private ClockInterface $clock,
         private SystemExplorationService $exploration,
+        private StrandedFleetService $strandedFleets,
     ) {
     }
 
@@ -228,6 +230,7 @@ readonly class FleetOverviewService
             $fleet->isAtRim(),
             $this->routes->canLeaveRim($fleet, $now),
             $fleet->isRouteChanged(),
+            $this->strandedFleets->secondsUntilEmergencyFlight($fleet, $now),
         );
     }
 

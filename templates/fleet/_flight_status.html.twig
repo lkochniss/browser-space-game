@@ -17,6 +17,9 @@
             <p class="text-warning" data-waiting>Wartet: {{ fleet.waitingReason ?? 'fliegt mit dem nächsten Tick weiter' }}</p>
         {% endif %}
     {% endif %}
+    {% if fleet.emergencySeconds is not null %}
+        <p class="text-warning" data-emergency-warning>Sitzt fest. Notheimflug {% if fleet.emergencyLabel is same as('') %}beim nächsten Tick{% else %}in {% include '_remaining.html.twig' with {seconds: fleet.emergencySeconds, label: fleet.emergencyLabel} only %}{% endif %}: Die Fracht an Bord verfällt dabei.</p>
+    {% endif %}
     {% if fleet.routeChanged %}
         <p class="text-warning" data-route-changed>Die gewählte Route ging nicht mehr. Die Flotte hat einen anderen Weg genommen.</p>
     {% endif %}

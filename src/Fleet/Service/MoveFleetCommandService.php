@@ -126,14 +126,25 @@ readonly class MoveFleetCommandService
      */
     private function assertCanStart(Fleet $fleet, array $ships, FlightRoute $route, bool $refuel = true): void
     {
-        $this->tanks->assertCovered(
-            $ships,
-            $refuel ? $fleet->getOrigin() : null,
-            $fleet->getPlayer(),
-            $route->first()->flight->supplies(),
-            $route->firstReserve(),
-            $route->laterCargo,
-        );
+        try {
+            $this->tanks->assertCovered(
+                $ships,
+                $refuel ? $fleet->getOrigin() : null,
+                $fleet->getPlayer(),
+                $route->first()->flight->supplies(),
+                $route->firstReserve(),
+                $route->laterCargo,
+            );
+        } catch (FlightOutOfRangeException|InsufficientShipSuppliesException $e) {
+            throw self::isOwnTarget($fleet, $route) ? $e->forOwnTarget() : $e;
+        }
+    }
+
+    private static function isOwnTarget(Fleet $fleet, FlightRoute $route): bool
+    {
+        $target = $route->destination();
+
+        return $target instanceof Planet && $target->isOwnedBy($fleet->getPlayer());
     }
 
     /**
@@ -165,7 +176,11 @@ readonly class MoveFleetCommandService
     public function assertReady(PreparedFlight $flight): void
     {
         if ($flight->returnSupplies > 0) {
-            $this->tanks->assertRoundTripStocked($flight->fleet->getOrigin(), $flight->fleet->getPlayer(), $flight->ships, $flight->route, $flight->supplyCargo);
+            try {
+                $this->tanks->assertRoundTripStocked($flight->fleet->getOrigin(), $flight->fleet->getPlayer(), $flight->ships, $flight->route, $flight->supplyCargo);
+            } catch (InsufficientShipSuppliesException $e) {
+                throw self::isOwnTarget($flight->fleet, $flight->route) ? $e->forOwnTarget() : $e;
+            }
 
             return;
         }

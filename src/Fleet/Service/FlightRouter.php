@@ -75,6 +75,28 @@ readonly class FlightRouter
         ?int $reserve = null,
         bool $refuel = true,
     ): FlightRoute {
+        try {
+            return $this->fastestRoute($ships, $origin, $target, $owner, $speed, $oneWay, $reserve, $refuel);
+        } catch (FlightOutOfRangeException|InsufficientShipSuppliesException $e) {
+            throw self::isOwn($target, $owner) ? $e->forOwnTarget() : $e;
+        }
+    }
+
+    /**
+     * @see route()
+     *
+     * @param iterable<Ship> $ships
+     */
+    private function fastestRoute(
+        iterable $ships,
+        Planet|SolarSystem|null $origin,
+        Planet|SolarSystem $target,
+        Player $owner,
+        float $speed,
+        bool $oneWay,
+        ?int $reserve,
+        bool $refuel,
+    ): FlightRoute {
         $drives = $this->drives->drivesOf($owner);
         $home = $oneWay ? 0 : $reserve;
         $leg = $this->legPlanner($ships, $origin, $target, $owner, $speed, $drives, $home, $refuel);

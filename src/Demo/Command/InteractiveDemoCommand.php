@@ -201,6 +201,7 @@ class InteractiveDemoCommand extends Command
         private readonly ColonizePlanetCommandService $colonize,
         private readonly MoveFleetCommandService $movement,
         private readonly FleetRouteService $routes,
+        private readonly \App\Trade\Service\StrandedFleetService $strandedFleets,
         private readonly RefusalText $refusals,
         private readonly \App\Ship\Service\JettisonCargoCommandService $jettisonCargoService,
         private readonly \App\Planet\Service\DiscardStockCommandService $discardStockService,
@@ -646,6 +647,7 @@ class InteractiveDemoCommand extends Command
                     null => '',
                 };
                 $io->text(sprintf('  Flotte %s [%s] Schiffe=%d%s', $f->getId(), $statusInfo, $f->getShips()->count(), $mission . $this->routeLabel($f)));
+                $this->emergencyWarning($io, $f, $now);
             }
         }
 
@@ -1667,6 +1669,19 @@ class InteractiveDemoCommand extends Command
     private function planetList(array $planets): string
     {
         return implode(', ', array_map(static fn ($planet): string => (string) $planet->getId(), $planets));
+    }
+
+    /** T-366: Vorwarnung vor dem Notheimflug. */
+    private function emergencyWarning(SymfonyStyle $io, \App\Fleet\Model\Fleet $fleet, \DateTimeImmutable $now): void
+    {
+        $seconds = $this->strandedFleets->secondsUntilEmergencyFlight($fleet, $now);
+        if ($seconds === null) {
+            return;
+        }
+        $io->text(sprintf(
+            '    Warnung: Die Flotte sitzt fest. Notheimflug %s, die Fracht an Bord verfällt dabei.',
+            $seconds === 0 ? 'beim nächsten Tick' : 'in ' . \App\GameState\ValueObject\DurationLabel::fromSeconds($seconds),
+        ));
     }
 
     /** T-307: Laufende Etappe oder Grund des Wartens. */

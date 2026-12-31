@@ -228,14 +228,19 @@ readonly class FleetRouteService
         $origin = $refuel ? $fleet->getOrigin() : null;
         $flight = $route->first()->flight;
         // T-342: Erst prüfen, ob der Flug mit dem Vorrat nach der Abrechnung klappt, dann abrechnen, dann tanken.
-        $this->tanks->assertCovered(
-            $this->settledShips($fleet, $at),
-            $origin,
-            $fleet->getPlayer(),
-            $flight->supplies(),
-            $route->firstReserve(),
-            $route->laterCargo,
-        );
+        try {
+            $this->tanks->assertCovered(
+                $this->settledShips($fleet, $at),
+                $origin,
+                $fleet->getPlayer(),
+                $flight->supplies(),
+                $route->firstReserve(),
+                $route->laterCargo,
+            );
+        } catch (FlightOutOfRangeException|InsufficientShipSuppliesException $e) {
+            $target = $route->destination();
+            throw $target instanceof Planet && $target->isOwnedBy($fleet->getPlayer()) ? $e->forOwnTarget() : $e;
+        }
         $this->settleSalvage($fleet, $at);
         $this->tanks->fillForDeparture(
             $fleet->getShips(),
@@ -351,8 +356,10 @@ readonly class FleetRouteService
                 $route->firstReserve(),
                 $route->laterCargo,
             );
-        } catch (InterSystemTravelLockedException|JumpRangeExceededException|FlightOutOfRangeException|InsufficientShipSuppliesException $e) {
+        } catch (InterSystemTravelLockedException|JumpRangeExceededException $e) {
             return $e;
+        } catch (FlightOutOfRangeException|InsufficientShipSuppliesException $e) {
+            return $destination instanceof Planet && $destination->isOwnedBy($fleet->getPlayer()) ? $e->forOwnTarget() : $e;
         }
 
         return null;

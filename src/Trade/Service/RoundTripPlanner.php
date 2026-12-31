@@ -69,6 +69,9 @@ readonly class RoundTripPlanner
                 $last + $back,
                 $drives->tankTicks($ships[0]->getType()),
                 $back,
+                ownTarget: true,
+                holdSupplies: $trip->supplyCargo,
+                holdRoom: $room,
             );
         }
 

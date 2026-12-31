@@ -247,6 +247,9 @@ final class EmergencyFlightTest extends IntegrationTestCase
     /** Gegenprobe: wer mit dem Tank noch wegkommt oder zu Hause liegt, bleibt. */
     public function test_a_fleet_that_can_still_leave_or_is_at_home_stays(): void
     {
+        // T-366: Nach dem Rückflug von Hand zählt nur eine echte Heimat als Zuhause.
+        $this->fresh($this->home)->markAsHome();
+        $this->em->flush();
         $colony = $this->planet(2);
         $away = $this->ship($this->home);
         $this->fly($away, $colony);
