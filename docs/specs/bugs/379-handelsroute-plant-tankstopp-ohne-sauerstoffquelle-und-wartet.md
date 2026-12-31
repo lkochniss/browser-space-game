@@ -80,9 +80,11 @@ Zwei moegliche Stopps, nur einer mit Sauerstoff.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-31 12:56 · created as Draft
 - 2026-12-31 15:51 · Draft → Ready · mit dem User verfeinert
+- 2026-12-31 17:36 · base 6379d42
+- 2026-12-31 17:36 · Ready → In Progress · delivery started
