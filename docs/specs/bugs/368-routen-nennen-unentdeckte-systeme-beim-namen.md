@@ -52,8 +52,8 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Keine Flugvorschau, Etappenliste oder Ablehnung in Web und Konsole nennt ein System, das der Spieler nicht entdeckt hat.
-- [ ] Entdeckte Systeme werden weiter benannt.
+- [x] Keine Flugvorschau, Etappenliste oder Ablehnung in Web und Konsole nennt ein System, das der Spieler nicht entdeckt hat.
+- [x] Entdeckte Systeme werden weiter benannt.
 
 ## Manual Verification
 
@@ -77,7 +77,7 @@ Route mit zwei Spruengen, mittleres System unentdeckt.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -85,6 +85,7 @@ Route mit zwei Spruengen, mittleres System unentdeckt.
 - 2026-12-31 · dev · fit · right: two local fixes
 - 2026-12-31 · tester · pitfall · Population::grow() stops silently at the cap; setCap() first. A two-jump flight exceeds transport and colony tanks: load supplies as transport cargo.
 - 2026-12-31 · tester · fit · right: two-jump fixtures
+- 2026-12-31 · qa · fit · right: two local fixes
 
 ## Progress Log
 
@@ -95,3 +96,5 @@ Route mit zwei Spruengen, mittleres System unentdeckt.
 - 2026-12-31 17:21 · dev done, volle Suite 2976 gruen
 - 2026-12-31 17:34 · tests: volle Suite 3003 gruen, 43 JS
 - 2026-12-31 17:34 · In Progress → In QA
+- 2026-12-31 17:35 · In QA → In Acceptance · QA pass, volle Suite 3003
+- 2026-12-31 17:35 · In Acceptance → Done

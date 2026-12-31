@@ -84,6 +84,7 @@ Quelle mit 300 Einwohnern und eine mit 50.
 - 2026-12-31 · po · gap · AC asked the console to show the default, but the console cannot create trade routes; check which surface has an action before writing the AC.
 - 2026-12-31 · tester · pitfall · Population::grow() stops silently at the cap; setCap() first. A two-jump flight exceeds transport and colony tanks: load supplies as transport cargo.
 - 2026-12-31 · tester · fit · right: two-jump fixtures
+- 2026-12-31 · qa · fit · right: two local fixes
 
 ## Progress Log
 

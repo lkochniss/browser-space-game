@@ -747,3 +747,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 368 | sonnet | tester | fit | Galaxy | right: two-jump fixtures |
 | 2026-12-31 | 359 | sonnet | tester | pitfall | Trade | Population::grow() stops silently at the cap; setCap() first. A two-jump flight exceeds transport and colony tanks: load supplies as transport cargo. |
 | 2026-12-31 | 359 | sonnet | tester | fit | Trade | right: two-jump fixtures |
+| 2026-12-31 | 368 | sonnet | qa | fit | Galaxy | right: two local fixes |
+| 2026-12-31 | 359 | sonnet | qa | fit | Trade | right: two local fixes |

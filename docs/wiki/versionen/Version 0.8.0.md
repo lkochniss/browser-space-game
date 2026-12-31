@@ -20,6 +20,7 @@ Die Nummern in Klammern sind die Tickets im [Ticket-Index](https://github.com/lk
 - Festsitzende Flotten kommen auch von leeren Kolonien heim, mit Warnung und Restzeit vor dem Frachtverlust; zwei Meldungen nennen den richtigen Grund (366)
 - Jede neue Galaxie hat eine Ozeanwelt und eine Eis- oder Vulkanwelt (369)
 - Die Konsole meldet „über Lagergrenze“ nur noch, wenn wirklich Bestand fehlt (385)
+- Flugvorschauen nennen unentdeckte Systeme nicht mehr beim Namen (368)
 
 ## Unter der Haube
 
