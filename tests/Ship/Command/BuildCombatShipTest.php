@@ -9,17 +9,22 @@ use App\Building\ValueObject\BuildingId;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandBusInterface;
 use App\Crew\Command\StartCrewTrainingCommand;
+use App\Crew\Model\Crew;
 use App\Crew\Repository\CrewRepository;
 use App\Crew\Service\CrewTrainingCompletionService;
+use App\Crew\ValueObject\CrewStatus;
 use App\Crew\ValueObject\CrewType;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\Model\Resource;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Research\Model\PlayerResearch;
 use App\Ship\Command\BuildShipCommand;
+use App\Ship\Exception\InsufficientPopulationException;
+use App\Ship\Exception\InsufficientResourcesException;
 use App\Ship\Exception\MissingCaptainException;
 use App\Ship\Exception\MissingShipyardLevelException;
 use App\Ship\Exception\ShipClassResearchNotMetException;
@@ -171,6 +176,83 @@ final class BuildCombatShipTest extends IntegrationTestCase
         self::assertSame($free, $planet->getPopulation()->getFree());
         self::assertCount(1, self::getContainer()->get(CrewRepository::class)->findIdleByPlayer($player));
         self::assertSame(0, $this->em->getRepository(Ship::class)->count([]));
+    }
+
+    public function test_missing_captain_changes_nothing(): void
+    {
+        $planet = $this->seedCombatPlanet(shipyardLevel: 1, withCaptain: true);
+        $player = $planet->getPlayer();
+        $first = $this->buildFrigate($planet);
+        $this->provisionIdleCrew($player, CrewType::GOVERNOR);
+        $crew = self::getContainer()->get(CrewRepository::class);
+        $captain = $crew->findByAssignedShip($first);
+        [$governor] = $crew->findIdleByPlayer($player);
+        $before = $this->snapshot($planet);
+
+        try {
+            $this->buildFrigate($planet);
+            self::fail('Bau hätte abgelehnt werden müssen.');
+        } catch (MissingCaptainException) {
+        }
+
+        self::assertSame($before, $this->snapshot($planet));
+        self::assertSame($first, $captain->getAssignedShip());
+        self::assertSame(CrewStatus::IDLE, $governor->getStatus());
+        self::assertNull($governor->getAssignedShip());
+    }
+
+    public function test_missing_resources_leave_the_free_captain_idle(): void
+    {
+        $planet = $this->seedCombatPlanet(shipyardLevel: 1, withCaptain: true);
+        // Steel reicht, IronBar (zweiter Posten, 200 nötig) nicht: fällt auch bei Teilabbuchung auf.
+        $ledger = self::getContainer()->get(StockLedger::class);
+        $ledger->debit($planet, ResourceType::IRON_BAR, $planet->getResourceAmount(ResourceType::IRON_BAR) - 199);
+        $this->em->flush();
+
+        $this->assertRefusedWithFreeCaptain($planet, InsufficientResourcesException::class);
+    }
+
+    public function test_missing_population_leaves_the_free_captain_idle(): void
+    {
+        $planet = $this->seedCombatPlanet(shipyardLevel: 1, withCaptain: true);
+        // 29 frei, 30 nötig: Rohstoffe reichen, nur die Bevölkerung fehlt.
+        $ledger = self::getContainer()->get(StockLedger::class);
+        $ledger->bindPopulation($planet, $planet->getPopulation()->getFree() - 29);
+        $this->em->flush();
+
+        $this->assertRefusedWithFreeCaptain($planet, InsufficientPopulationException::class);
+    }
+
+    /** @param class-string<\Throwable> $expected */
+    private function assertRefusedWithFreeCaptain(Planet $planet, string $expected): void
+    {
+        $captain = self::getContainer()->get(CrewRepository::class)->findIdleCaptain($planet->getPlayer());
+        self::assertInstanceOf(Crew::class, $captain);
+        $before = $this->snapshot($planet);
+
+        $thrown = null;
+        try {
+            $this->buildFrigate($planet);
+        } catch (\DomainException $e) {
+            $thrown = $e;
+        }
+
+        self::assertInstanceOf($expected, $thrown);
+        self::assertSame($before, $this->snapshot($planet));
+        self::assertSame(CrewStatus::IDLE, $captain->getStatus());
+        self::assertNull($captain->getAssignedShip());
+    }
+
+    /** @return array<string,int> */
+    private function snapshot(Planet $planet): array
+    {
+        return [
+            'steel' => $planet->getResourceAmount(ResourceType::STEEL),
+            'ironBar' => $planet->getResourceAmount(ResourceType::IRON_BAR),
+            'freePopulation' => $planet->getPopulation()->getFree(),
+            'ships' => $this->em->getRepository(Ship::class)->count([]),
+            'shipsBuilt' => $planet->getPlayer()->getStatsShipsBuilt(),
+        ];
     }
 
     private function buildFrigate(Planet $planet): Ship
