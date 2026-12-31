@@ -709,3 +709,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 370 | opus | dev | fit | - | right: many places, central seams existed |
 | 2026-12-31 | 370 | opus | doc | aha | - | wiki/Erzeugnis.md and Rohstoff.md list the Stargate goods; changing stage costs (371) updates them too. |
 | 2026-12-31 | 370 | opus | doc | fit | - | right: many pages, diff answered everything |
+| 2026-12-31 | 370 | opus | tester | pitfall | - | Test schema from metadata names FK/index differently from migrations; calling down() on it fails, drop columns by local columns first. |
+| 2026-12-31 | 370 | opus | tester | aha | - | OuterClusterService::open($stranger) after a second ClaimStartPlanet is a cheap 'no leak' fixture. |
+| 2026-12-31 | 370 | opus | tester | fit | - | right: many surfaces, helpers existed |

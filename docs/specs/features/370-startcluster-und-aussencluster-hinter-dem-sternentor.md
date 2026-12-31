@@ -107,7 +107,7 @@ Spieler mit fertiger Stufe 3 und Gütern für Stufe 4.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -118,6 +118,9 @@ Spieler mit fertiger Stufe 3 und Gütern für Stufe 4.
 - 2026-12-31 · dev · fit · right: many places, central seams existed
 - 2026-12-31 · doc · aha · wiki/Erzeugnis.md and Rohstoff.md list the Stargate goods; changing stage costs (371) updates them too.
 - 2026-12-31 · doc · fit · right: many pages, diff answered everything
+- 2026-12-31 · tester · pitfall · Test schema from metadata names FK/index differently from migrations; calling down() on it fails, drop columns by local columns first.
+- 2026-12-31 · tester · aha · OuterClusterService::open($stranger) after a second ClaimStartPlanet is a cheap 'no leak' fixture.
+- 2026-12-31 · tester · fit · right: many surfaces, helpers existed
 
 ## Progress Log
 
@@ -127,3 +130,5 @@ Spieler mit fertiger Stufe 3 und Gütern für Stufe 4.
 - 2026-12-31 11:37 · base 3f80514
 - 2026-12-31 11:37 · Ready → In Progress · delivery started
 - 2026-12-31 11:50 · dev done: ClusterKind/OuterClusterService, Migration ...0004; PO bestaetigt: keine Gasriesen, keine Asteroiden/Nebel/Wurmloecher draussen, Tor steht im Heimatsystem (Fluege von fernen Kolonien fuehren ueber daheim)
+- 2026-12-31 12:02 · tests: AC1-7 (OuterCluster*-Tests, volle Suite 2906 gruen); AC8 Doku
+- 2026-12-31 12:02 · In Progress → In QA
