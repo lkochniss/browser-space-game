@@ -30,9 +30,14 @@ Später soll die Galaxie einige hundert Systeme haben. Lage, Flugwege, Teleskop 
 
 <!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
 
+### 2026-12-31 · Zielgrösse
+
+Ein paar hundert aktive Spieler, je Spieler ein weiches Limit von etwa 100 Planeten für den Anfang. Das sind bis zu
+rund 30.000 besiedelte Planeten und mehrere Tausend Systeme. (User)
+
 ## Open Questions
 
-- Wie viele Systeme und Spieler sind das Ziel, und hängt es an der gemeinsamen Welt (215)?
+- Was bremst jenseits von 100 Planeten (weiches Limit: steigende Kosten, Unterhalt, Verwaltung)?
 - Braucht es dafür die Karte (160), oder reicht eine Gliederung nach Clustern?
 
 ## Acceptance Criteria
