@@ -31,3 +31,7 @@ Version: [0.8.0](<../../wiki/versionen/Version 0.8.0.md>). Stand nach Ticket 371
 ## Nicht geprüft
 
 Ob 370 und 371 die Werte für die Galaxien 9 bis 40 ändern (für 1 bis 8 sind sie gleich wie direkt nach 369).
+
+## Nachlauf nach 270, 359, 368, 379, 383 und 385
+
+A, B und C (Galaxien 1 bis 8) und das Sternentor (T) ergeben dieselben Werte wie oben und wie auf der Seite zum Sternentor.
