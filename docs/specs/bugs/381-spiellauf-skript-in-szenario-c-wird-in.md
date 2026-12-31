@@ -65,9 +65,9 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Die Ursache steht im Ticket unter Root Cause, belegt an mindestens einer haengenden Galaxie.
-- [ ] Die Galaxien 19, 36 und 37 enden in Szenario C (mit Ergebnis oder mit benanntem Abbruchgrund).
-- [ ] Ein Spielfehler, falls gefunden, hat einen Test, der ohne den Fix fehlschlaegt.
+- [x] Die Ursache steht im Ticket unter Root Cause, belegt an mindestens einer haengenden Galaxie.
+- [x] Die Galaxien 19, 36 und 37 enden in Szenario C (mit Ergebnis oder mit benanntem Abbruchgrund).
+- [x] Ein Spielfehler, falls gefunden, hat einen Test, der ohne den Fix fehlschlaegt.
 
 ## Manual Verification
 
@@ -91,7 +91,7 @@ Die haengende Lage aus der Galaxie, moeglichst klein nachgebaut.
 
 ## Status
 
-`In Progress`
+`Done`
 
 ## Learnings
 
@@ -105,3 +105,6 @@ Die haengende Lage aus der Galaxie, moeglichst klein nachgebaut.
 - 2026-12-31 21:17 · Draft → Ready · gefuellt
 - 2026-12-31 21:17 · base 2d1a7e3
 - 2026-12-31 21:17 · Ready → In Progress · delivery started
+- 2026-12-31 21:50 · In Progress → In QA · Skriptfehler, Tests vom Dev, Suite 3096 gruen; Pruefung durch PO (kein Produktcode)
+- 2026-12-31 21:50 · In QA → In Acceptance · Review durch PO, Suite 3096
+- 2026-12-31 21:50 · In Acceptance → Done

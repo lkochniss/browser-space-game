@@ -37,3 +37,4 @@ Die Nummern in Klammern sind die Tickets im [Ticket-Index](https://github.com/lk
 - Der Messbericht zeigt Ziele auch ab Spielstart (367)
 - Ein Bot spielt das Spiel nur mit dem Wiki und meldet, wo es hakt (380)
 - Abgesichert: Auch wenn alle Einwohner gebunden sind, schafft eine neue oder ausgebaute Siedlung freie Arbeiter (270)
+- Der Spiellauf bleibt in einzelnen Galaxien nicht mehr minutenlang in wirkungslosen Aktionen hängen (381)
