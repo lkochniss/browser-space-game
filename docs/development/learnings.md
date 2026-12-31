@@ -626,3 +626,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 235 | sonnet | tester | fit | Ship | easy: one test from existing helpers |
 | 2026-12-31 | 235 | sonnet | qa | aha | Ship | Mutation-check without touching the repo: docker compose run -v <copy>:/var/www/html/src/...:ro php vendor/bin/phpunit --filter <test>. |
 | 2026-12-31 | 235 | sonnet | qa | fit | Ship | easy: verification plus one test |
+| 2026-12-31 | 237 | sonnet | dev | gap | Resource | Ticket 237 (2026-12-24) was already implemented by T-213, T-257, T-327, T-357; its 'test fails without fix' AC can only be shown by mutation. |
+| 2026-12-31 | 237 | sonnet | dev | pitfall | Resource | WorldAdvanceCommand calls StockLedger::reset(), so storage overflow in the background run expires without any notice. |
+| 2026-12-31 | 237 | sonnet | dev | aha | Resource | tests/Integration/StockBookingE2ETest.php has fixtures for storage-limit tests from a real game start. |
+| 2026-12-31 | 237 | sonnet | dev | fit | Resource | easy: verification only |
