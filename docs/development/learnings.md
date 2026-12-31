@@ -684,3 +684,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 369 | sonnet | dev | pitfall | - | The wiki has no Kunstharz or Tritium pages; link [[Rohstoff/...]]. |
 | 2026-12-31 | 369 | sonnet | dev | pitfall | - | Tests claiming many galaxies in one database pick the newest via positionX >= home.positionX. |
 | 2026-12-31 | 369 | sonnet | dev | fit | - | right: one place in generation plus test and docs |
+| 2026-12-31 | 369 | sonnet | qa | gap | - | reference/player.md (Bootstrap ClaimStartPlanet) also describes galaxy generation. |
+| 2026-12-31 | 369 | sonnet | qa | fit | - | right: one method plus test |

@@ -54,12 +54,12 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Test: in 200 neu erzeugten Galaxien hat jede ausser dem Startplaneten mindestens eine Ozeanwelt mit Vorkommen
+- [x] Test: in 200 neu erzeugten Galaxien hat jede ausser dem Startplaneten mindestens eine Ozeanwelt mit Vorkommen
       `PLASTIC_RESIN` und mindestens eine Eis- oder Vulkanwelt mit Vorkommen `TRITIUM_ORE`.
-- [ ] Test: über dieselben 200 Galaxien liegt die garantierte Ozeanwelt nicht immer im selben Systemplatz, und die zweite
+- [x] Test: über dieselben 200 Galaxien liegt die garantierte Ozeanwelt nicht immer im selben Systemplatz, und die zweite
       garantierte Welt ist mindestens einmal eine Eis- und mindestens einmal eine Vulkanwelt.
-- [ ] Die Galaxie hat weiterhin 5 Systeme, jedes fremde System genau einen Planeten (Test).
-- [ ] `docs/development/reference/planets.md` und `docs/wiki/Sonnensystem.md` nennen die Garantie.
+- [x] Die Galaxie hat weiterhin 5 Systeme, jedes fremde System genau einen Planeten (Test).
+- [x] `docs/development/reference/planets.md` und `docs/wiki/Sonnensystem.md` nennen die Garantie.
 
 ## Manual Verification
 
@@ -84,13 +84,15 @@ None
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2026-12-31 · dev · pitfall · The wiki has no Kunstharz or Tritium pages; link [[Rohstoff/...]].
 - 2026-12-31 · dev · pitfall · Tests claiming many galaxies in one database pick the newest via positionX >= home.positionX.
 - 2026-12-31 · dev · fit · right: one place in generation plus test and docs
+- 2026-12-31 · qa · gap · reference/player.md (Bootstrap ClaimStartPlanet) also describes galaxy generation.
+- 2026-12-31 · qa · fit · right: one method plus test
 
 ## Progress Log
 
@@ -100,3 +102,5 @@ None
 - 2026-12-31 10:41 · Ready → In Progress · delivery started
 - 2026-12-31 10:51 · dev done with test and docs (no separate tester/doc-writer): GalaxyPlanetGuaranteeTest, 2864 tests green
 - 2026-12-31 10:51 · In Progress → In QA
+- 2026-12-31 11:01 · In QA → In Acceptance · QA pass: 2864 tests, 43 JS
+- 2026-12-31 11:01 · In Acceptance → Done

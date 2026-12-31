@@ -74,7 +74,7 @@ Demo CLI zeigt die Counter heute noch nicht im Status — Polish-Folge möglich.
 2. **Start-Planet seeden**, siehe [Startausstattung](#startausstattung)
 3. **Galaxy generieren** (T-007): 5 SolarSystems
    - System 0 = Start-System (enthält Start-Planet)
-   - System 1-4 = random PlanetType+Size, eigener seedRandomPlanet
+   - System 1-4 = random PlanetType+Size (ein System garantiert OCEAN, eines ICE oder VOLCANIC, siehe [planets.md](planets.md#generierung)), eigener seedRandomPlanet
 4. **POIs spawnen**:
    - **AsteroidFields** (T-020): 0-2 pro System, 1-3 FINITE-Resources, 200.000-500.000 Amount je Rohstoff
    - **Nebulae** (T-022): 30% Chance pro System, Concealment 3-9
