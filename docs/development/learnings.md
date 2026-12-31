@@ -782,3 +782,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 391 | sonnet | qa | fit | - | right: existing patterns |
 | 2026-12-31 | 384 | sonnet | qa | fit | - | right: existing patterns |
 | 2026-12-31 | 386 | sonnet | qa | fit | - | right: existing patterns |
+| 2026-12-31 | 204 | sonnet | dev | gap | Fleet | An AC assumed a full-hold refusal for salvage that did not exist; verify refusals in code before writing the AC. |
+| 2026-12-31 | 207 | sonnet | dev | pitfall | Demo | Web tests would have written into the real var/demo-log.jsonl; services.yaml when@test redirects the action log. |
+| 2026-12-31 | 204 | sonnet | dev | fit | Fleet | right: many places, no open design problem |
+| 2026-12-31 | 207 | sonnet | dev | fit | Demo | right: many places, no open design problem |

@@ -70,9 +70,15 @@ System mit Asteroidenfeld, ein unerkundetes System mit Feld, ein fremdes Schiff.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-31 · dev · gap · An AC assumed a full-hold refusal for salvage that did not exist; verify refusals in code before writing the AC.
+- 2026-12-31 · dev · fit · right: many places, no open design problem
+
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
 - 2026-12-31 19:48 · Draft → Ready · auf den Rest zugeschnitten, mit dem User verfeinert
 - 2026-12-31 20:32 · base 12ee095
 - 2026-12-31 20:32 · Ready → In Progress · delivery started
+- 2026-12-31 21:01 · dev done; Full-Hold-Ablehnung bei Bergung ergaenzt (AC 204-3, PO ok)

@@ -77,9 +77,15 @@ Spielstand mit erreichtem und offenem Ziel.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-31 · dev · pitfall · Web tests would have written into the real var/demo-log.jsonl; services.yaml when@test redirects the action log.
+- 2026-12-31 · dev · fit · right: many places, no open design problem
+
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
 - 2026-12-31 19:48 · Draft → Ready · auf den Rest zugeschnitten, mit dem User verfeinert
 - 2026-12-31 20:32 · base c99e6bf
 - 2026-12-31 20:32 · Ready → In Progress · delivery started
+- 2026-12-31 21:01 · dev done; Full-Hold-Ablehnung bei Bergung ergaenzt (AC 204-3, PO ok)
