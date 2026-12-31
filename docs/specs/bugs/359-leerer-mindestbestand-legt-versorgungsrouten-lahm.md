@@ -47,10 +47,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Die Vorgabe ist das Minimum aus Tagesbedarf und halber Lagergrenze (abgerundet) der Quelle, in beiden Richtungen und bei Routen mit Tagesmenge.
-- [ ] Ein eingegebener Mindestbestand bleibt unveraendert, auch 0.
-- [ ] Das Web zeigt beim Anlegen die gedeckelte Vorgabe (die Konsole kann keine Routen anlegen).
-- [ ] Eine Route ab einer Kolonie mit 300 Einwohnern und vollem Grundlager faehrt.
+- [x] Die Vorgabe ist das Minimum aus Tagesbedarf und halber Lagergrenze (abgerundet) der Quelle, in beiden Richtungen und bei Routen mit Tagesmenge.
+- [x] Ein eingegebener Mindestbestand bleibt unveraendert, auch 0.
+- [x] Das Web zeigt beim Anlegen die gedeckelte Vorgabe (die Konsole kann keine Routen anlegen).
+- [x] Eine Route ab einer Kolonie mit 300 Einwohnern und vollem Grundlager faehrt.
 
 ## Manual Verification
 
@@ -75,7 +75,7 @@ Quelle mit 300 Einwohnern und eine mit 50.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -95,3 +95,5 @@ Quelle mit 300 Einwohnern und eine mit 50.
 - 2026-12-31 17:21 · dev done, volle Suite 2976 gruen
 - 2026-12-31 17:34 · tests: volle Suite 3003 gruen, 43 JS
 - 2026-12-31 17:34 · In Progress → In QA
+- 2026-12-31 17:35 · In QA → In Acceptance · QA pass, volle Suite 3003
+- 2026-12-31 17:35 · In Acceptance → Done

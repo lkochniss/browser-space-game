@@ -21,6 +21,7 @@ Die Nummern in Klammern sind die Tickets im [Ticket-Index](https://github.com/lk
 - Jede neue Galaxie hat eine Ozeanwelt und eine Eis- oder Vulkanwelt (369)
 - Die Konsole meldet „über Lagergrenze“ nur noch, wenn wirklich Bestand fehlt (385)
 - Flugvorschauen nennen unentdeckte Systeme nicht mehr beim Namen (368)
+- Handelsrouten mit voreingestelltem Mindestbestand fahren auch bei großen Kolonien (359)
 
 ## Unter der Haube
 
