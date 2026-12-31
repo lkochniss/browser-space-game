@@ -108,7 +108,7 @@ Kolonie mit Lagerbestand, Gebäuden auf Stufe 1 und 3, Route und Gouverneur; zwe
 
 ## Status
 
-`In QA`
+`In Progress`
 
 ## Learnings
 
@@ -125,6 +125,10 @@ Kolonie mit Lagerbestand, Gebäuden auf Stufe 1 und 3, Route und Gouverneur; zwe
 - 2026-12-31 · tester · aha · tests/Planet/RuinWorld.php: player with supplied home, ruins via the real world tick, passToRuinDay().
 - 2026-12-31 · tester · gap · Ticket did not say what upgrading a damaged building does to the new level's condition.
 - 2026-12-31 · tester · fit · right: many side effects, precise rules
+- 2026-12-31 · qa · pitfall · StockLedger::rehomeCrew binds min(crew, free) but Ship::populationAssigned stays full, so loseShipPopulation unbinds home workers; partial binding needs the bound number stored.
+- 2026-12-31 · qa · aha · Compare Population::getPositions() with Workforce::boundIn($planet) before and after an ownership change to find gifted or lost workers.
+- 2026-12-31 · po · gap · Ticket did not say what happens to a dead colony's crews when home has no free residents.
+- 2026-12-31 · qa · fit · right: ownership side effects needed opus, one slipped
 
 ## Progress Log
 
@@ -137,3 +141,5 @@ Kolonie mit Lagerbestand, Gebäuden auf Stufe 1 und 3, Route und Gouverneur; zwe
 - 2026-12-31 08:46 · Gefuehlstest: frische Kolonie 10,75 h (1768 Erz, 425 Kohle); Rueckkehr Tag 3: 0,5 h (100 Erz, alles da); Rueckkehr Tag 30: 7,5 h (1718 Erz, 425 Kohle, 15 Erz Reparatur). Urteil: in der ersten Woche lohnt die Rueckkehr klar, an Tag 30 kaum besser als neu, aber keine Falle
 - 2026-12-31 09:03 · tests: AC1-8 (34 tests, 2470 affected green); AC9 docs, AC10 Gefuehlstest oben
 - 2026-12-31 09:03 · In Progress → In QA
+- 2026-12-31 09:12 · REJECTED by po (1/2) · Crew der toten Kolonie: rehomeCrew bindet nur so viele wie frei, loseShipPopulation zieht spaeter die volle Crew ab und schenkt der Heimat freie Arbeiter
+- 2026-12-31 09:12 · In QA → In Progress · rework loop 1/2

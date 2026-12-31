@@ -656,3 +656,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 361 | opus | tester | aha | Planet | tests/Planet/RuinWorld.php: player with supplied home, ruins via the real world tick, passToRuinDay(). |
 | 2026-12-31 | 361 | opus | tester | gap | Planet | Ticket did not say what upgrading a damaged building does to the new level's condition. |
 | 2026-12-31 | 361 | opus | tester | fit | Planet | right: many side effects, precise rules |
+| 2026-12-31 | 361 | opus | qa | pitfall | Planet | StockLedger::rehomeCrew binds min(crew, free) but Ship::populationAssigned stays full, so loseShipPopulation unbinds home workers; partial binding needs the bound number stored. |
+| 2026-12-31 | 361 | opus | qa | aha | Planet | Compare Population::getPositions() with Workforce::boundIn($planet) before and after an ownership change to find gifted or lost workers. |
+| 2026-12-31 | 361 | opus | po | gap | Planet | Ticket did not say what happens to a dead colony's crews when home has no free residents. |
+| 2026-12-31 | 361 | opus | qa | fit | Planet | right: ownership side effects needed opus, one slipped |
