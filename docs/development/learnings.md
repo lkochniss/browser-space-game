@@ -686,3 +686,9 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 369 | sonnet | dev | fit | - | right: one place in generation plus test and docs |
 | 2026-12-31 | 369 | sonnet | qa | gap | - | reference/player.md (Bootstrap ClaimStartPlanet) also describes galaxy generation. |
 | 2026-12-31 | 369 | sonnet | qa | fit | - | right: one method plus test |
+| 2026-12-31 | 279 | opus | dev | pitfall | - | A TickProcessor that changes more than the planet copy also runs in TickPreviewService; check StockLedger::isTrial() first. |
+| 2026-12-31 | 279 | opus | dev | pitfall | - | Hold size is stored per ship: a bonus must update existing ships and new builds. GermanConsoleTest and ResearchPageTest need every new menu item and nav link. |
+| 2026-12-31 | 279 | opus | dev | aha | - | Player-wide flight modifiers belong in Drives (DriveService); router, governor, routes and previews read them there. |
+| 2026-12-31 | 279 | opus | dev | aha | - | Reachability can be tested by resolving cost, unlock, refinement, research and deposit configs until nothing new appears. |
+| 2026-12-31 | 279 | opus | dev | gap | - | Ticket did not say whether probes get the flight bonus or existing ships the bigger hold. |
+| 2026-12-31 | 279 | opus | dev | fit | - | right: many places, hints named the traps |

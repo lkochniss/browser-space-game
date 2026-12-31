@@ -137,6 +137,15 @@ Spieler mit 2 Planeten, Güter auf Heimat und Kolonie (beide nötig, damit "nur 
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-31 · dev · pitfall · A TickProcessor that changes more than the planet copy also runs in TickPreviewService; check StockLedger::isTrial() first.
+- 2026-12-31 · dev · pitfall · Hold size is stored per ship: a bonus must update existing ships and new builds. GermanConsoleTest and ResearchPageTest need every new menu item and nav link.
+- 2026-12-31 · dev · aha · Player-wide flight modifiers belong in Drives (DriveService); router, governor, routes and previews read them there.
+- 2026-12-31 · dev · aha · Reachability can be tested by resolving cost, unlock, refinement, research and deposit configs until nothing new appears.
+- 2026-12-31 · dev · gap · Ticket did not say whether probes get the flight bonus or existing ships the bigger hold.
+- 2026-12-31 · dev · fit · right: many places, hints named the traps
+
 ## Progress Log
 
 - 2026-12-24 16:41 · created as Draft
@@ -144,3 +153,4 @@ Spieler mit 2 Planeten, Güter auf Heimat und Kolonie (beide nötig, damit "nur 
 - 2026-12-31 11:01 · Blocked → Ready · 369 done
 - 2026-12-31 11:01 · base 7da3074
 - 2026-12-31 11:01 · Ready → In Progress · delivery started
+- 2026-12-31 11:16 · dev done: src/Stargate, TickProcessor Prio 5, /stargate + Konsole; PO: Sonden bleiben gleich schnell; Ablehnung Planetenlimit nennt das Sternentor nicht (nit)
