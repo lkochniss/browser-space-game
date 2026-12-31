@@ -29,7 +29,7 @@ use App\SolarSystem\Model\SolarSystem;
 use DomainException;
 
 /** Settles the home system, then S1, S3 and S4. S2 stays free, or S4 would not need two hops. */
-final class HoppingPlayer extends ScriptPlayer
+class HoppingPlayer extends ScriptPlayer
 {
     private const SYSTEMS = ['S0', 'S1', 'S3', 'S4'];
 
@@ -113,7 +113,7 @@ final class HoppingPlayer extends ScriptPlayer
         }
 
         $goal = $this->game->systemLabel($target);
-        if ($this->scenario === Scenario::ALONE || !$this->journal->has('S1') || in_array($goal, ['S0', 'S1'], true)) {
+        if (in_array($this->scenario, [Scenario::ALONE, Scenario::STARGATE], true) || !$this->journal->has('S1') || in_array($goal, ['S0', 'S1'], true)) {
             yield from $this->launch($ship, $target);
         } elseif ($this->scenario === Scenario::ESCORTED) {
             yield from $this->launchEscorted($ship, $target);
@@ -135,7 +135,7 @@ final class HoppingPlayer extends ScriptPlayer
      *
      * @return iterable<string>
      */
-    private function launch(Ship $ship, Planet $target, array $escorts = []): iterable
+    protected function launch(Ship $ship, Planet $target, array $escorts = []): iterable
     {
         $port = $ship->getPlanet();
         $goal = $this->game->systemLabel($target);
@@ -454,7 +454,7 @@ final class HoppingPlayer extends ScriptPlayer
 
     // --- Helpers ---
 
-    private function hop(Planet $port, string $step, CommandInterface $command): string
+    protected function hop(Planet $port, string $step, CommandInterface $command): string
     {
         return $this->dispatch($port, $step, $command, hop: true);
     }
@@ -490,7 +490,7 @@ final class HoppingPlayer extends ScriptPlayer
      *
      * @return list<Planet> the least thirsty first
      */
-    private function freePlanets(SolarSystem $system, array $except = []): array
+    protected function freePlanets(SolarSystem $system, array $except = []): array
     {
         $free = array_values(array_filter(
             $system->getPlanets()->toArray(),

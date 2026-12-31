@@ -9,13 +9,20 @@ use App\Planet\Model\Planet;
 use App\Resource\Service\PopulationConsumptionConfig;
 use App\Resource\Service\RenewableProductionConfig;
 use App\Resource\ValueObject\ResourceType;
+use App\Trade\Model\TradeRoute;
+use App\Trade\Repository\TradeRouteRepository;
+use App\Trade\Service\TradeRouteProcessor;
+use App\Trade\ValueObject\RouteGood;
 use DomainException;
 
 /** What happened in one game: milestones, flights, actions, waiting, refusals, shortages. Only reads the game. */
 final class Journal
 {
-    /** In this order the goals of a game are pursued. "Sn" is the system n steps from home. */
-    private const GOALS = ['shipyard', 'home1', 'home2', 'home3', 'hyperdrive', 'S1', 'S3', 'S4'];
+    /** In this order the goals of a hopping game are pursued. "Sn" is the system n steps from home. */
+    private const HOPPING = ['shipyard', 'home1', 'home2', 'home3', 'hyperdrive', 'S1', 'S3', 'S4'];
+
+    /** T-371: "resin" and "tritium" are the first colonies with such a deposit. */
+    private const STARGATE = ['shipyard', 'home1', 'hyperdrive', 'resin', 'tritium', 'stage1', 'stage2', 'stage3', 'stage4'];
 
     /** The scenarios differ from here on, so supplies, actions and flights count from here. */
     private const START = 'S1';
@@ -39,8 +46,12 @@ final class Journal
     /** @var array<string, array{tick: int, ways: array<string, array<string, int>>}> goal => what was in reach at the launch */
     private array $reach = [];
 
-    public function __construct(private readonly Game $game)
+    /** @var list<string> */
+    private readonly array $goals;
+
+    public function __construct(private readonly Game $game, Scenario $scenario)
     {
+        $this->goals = $scenario === Scenario::STARGATE ? self::STARGATE : self::HOPPING;
     }
 
     public function reach(string $milestone): void
@@ -59,7 +70,7 @@ final class Journal
     /** NULL: all goals reached. */
     public function phase(): ?string
     {
-        foreach (self::GOALS as $goal) {
+        foreach ($this->goals as $goal) {
             if (!$this->has($goal)) {
                 return $goal;
             }
@@ -138,10 +149,20 @@ final class Journal
                 };
                 $this->colonies[$id] = ['goal' => $goal, 'type' => $planet->getType()->getLabel(), 'size' => $planet->getSize()->getLabel(), 'founded' => $tick, 'shortage' => null];
                 $this->reach($goal);
+                foreach ($planet->getResourceDeposits() as $deposit) {
+                    match ($deposit->getResourceType()) {
+                        ResourceType::PLASTIC_RESIN => $this->reach('resin'),
+                        ResourceType::TRITIUM_ORE => $this->reach('tritium'),
+                        default => null,
+                    };
+                }
             }
             if ($this->isShort($planet)) {
                 $this->colonies[$id]['shortage'] ??= $tick;
             }
+        }
+        for ($stage = 1; $stage <= $this->game->completedStages(); ++$stage) {
+            $this->reach('stage' . $stage);
         }
     }
 
@@ -170,9 +191,36 @@ final class Journal
             'notes' => $this->notes,
             'reach' => $this->reach,
             'colonies' => array_values($this->colonies),
+            'routes' => $this->routes(),
             'refusals' => $this->refusals,
             'events' => $this->events,
         ];
+    }
+
+    /** @return list<string> each open trade route with what it does or waits for */
+    private function routes(): array
+    {
+        $text = $this->game->service(RefusalText::class);
+
+        return array_map(function (TradeRoute $route) use ($text): string {
+            $wait = $this->game->service(TradeRouteProcessor::class)->waiting($route, $this->game->now());
+            $goods = [...$route->getOutboundGoods(), ...$route->getReturnGoods()];
+
+            return sprintf(
+                '%s > %s (%s), %d Etappen, %s, %s%s',
+                $this->game->systemLabel($route->getSourcePlanet()),
+                $this->game->systemLabel($route->getTargetPlanet()),
+                implode(', ', array_map(static fn (RouteGood $good): string => $good->resource->value, $goods)),
+                $route->getTripCounter(),
+                $route->getStatus()->value,
+                $route->getCurrentLeg()->value,
+                match (true) {
+                    $route->getPauseReason() !== null => ': ' . $text->forPausedRoute($route->getPauseReason()),
+                    $wait !== null => ': ' . $text->forWaitingRoute($wait),
+                    default => '',
+                },
+            );
+        }, $this->game->service(TradeRouteRepository::class)->findOpenByPlayer($this->game->player()));
     }
 
     private function buildings(Planet $planet): string

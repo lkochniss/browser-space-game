@@ -108,7 +108,7 @@ final class StargateStageTest extends IntegrationTestCase
         $this->secondPlanet();
         $this->completeUpTo(1);
         $this->grant($this->home, ResourceType::STEEL, 700);
-        $this->grant($this->home, ResourceType::HULL_PLATE, 250);
+        $this->grant($this->home, ResourceType::HULL_PLATE, 350);
         $this->grant($this->home, ResourceType::SHIELD_MODULE, 90);
         $this->start(2);
         self::assertSame(0, $this->gate()->getDelivered(ResourceType::HULL_PLATE));
@@ -194,7 +194,7 @@ final class StargateStageTest extends IntegrationTestCase
     public function test_the_amounts_are_configured_in_one_place(): void
     {
         self::assertSame(
-            [1 => ['steel' => 1000], 2 => ['hull_plate' => 200], 3 => ['shield_module' => 150], 4 => ['hull_plate' => 200, 'shield_module' => 150, 'titanium_bar' => 300]],
+            [1 => ['steel' => 1000], 2 => ['hull_plate' => 300], 3 => ['shield_module' => 400], 4 => ['hull_plate' => 500, 'shield_module' => 400, 'titanium_bar' => 600]],
             array_column(array_map(static fn ($stage) => ['n' => $stage->number, 'cost' => $stage->cost], (new StargateStageConfig())->all()), 'cost', 'n'),
         );
     }

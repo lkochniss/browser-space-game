@@ -13,9 +13,11 @@ Das Sternentor ist ein Großprojekt auf deinem Heimatplaneten. Du baust es in St
 | Stufe | Du lieferst | Du bekommst |
 |-------|-------------|-------------|
 | 1 Fundament | 1000 Stahl | einen [[Planet]]en mehr |
-| 2 Rahmen | 200 Rumpfplatten | 25 % mehr Laderaum für alle [[Transportschiff]]e |
-| 3 Energiekern | 150 Schildmodule | 20 % kürzere Flüge |
-| 4 Aktivierung | 200 Rumpfplatten, 150 Schildmodule, 300 Titanbarren | Zugang zu einem Außencluster |
+| 2 Rahmen | 300 Rumpfplatten | 25 % mehr Laderaum für alle [[Transportschiff]]e |
+| 3 Energiekern | 400 Schildmodule | 20 % kürzere Flüge |
+| 4 Aktivierung | 500 Rumpfplatten, 400 Schildmodule, 600 Titanbarren | Zugang zu einem Außencluster |
+
+Alle vier Stufen dauern vom Spielstart an etwa zwei Wochen, wenn du alle 8 Stunden vorbeischaust.
 
 Die Stufen kommen nacheinander. Für die erste brauchst du mindestens 2 Planeten. Rumpfplatten brauchen Kunstharz von einer Ozeanwelt, Schildmodule Tritium von einer Eis- oder Vulkanwelt, siehe [[Erzeugnis]].
 

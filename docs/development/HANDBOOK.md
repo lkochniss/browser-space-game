@@ -157,6 +157,7 @@ run() { docker compose run --rm --no-deps -u "$(id -u):$(id -g)" "$@"; }
 | JS-Tests (reine Module in `assets/`, auf dem Host, nicht im Container) | `node --test tests/js/*.test.mjs` |
 | Ein Test | `run -e APP_ENV=test php vendor/bin/phpunit --filter <Name>` |
 | Spielszenarien fürs Kolonie-Hüpfen (A, B, C in den Galaxien 1 bis 8, ca. 1,5 min) | `run -e APP_ENV=test php php tests/Playthrough/run.php` |
+| Sternentor bis Stufe 4, Besuch alle 8 Stunden (Szenario T, Galaxien 1 bis 8, ca. 1,5 min) | `run -e APP_ENV=test php php tests/Playthrough/run.php --scenario=T` |
 | Demo fortsetzen | `run php bin/console app:demo:run --env=demo` |
 | Demo neu beginnen | `run php bin/console app:demo:run --env=demo --reset` |
 | Assets bauen (Stylesheet, JS-Pakete) | `run php bin/console importmap:install && run php bin/console tailwind:build` |
@@ -170,7 +171,8 @@ run() { docker compose run --rm --no-deps -u "$(id -u):$(id -g)" "$@"; }
 
 - `-e APP_ENV=test` ist nötig, weil Compose `APP_ENV=dev` setzt. Ohne schlagen viele Tests fehl.
 - `tests/Playthrough/` spielt ganze Spiele per Skript (Speicher-Datenbank, echter Start, nur Spielaktionen) und gehört nicht zur
-  Testsuite. `--scenario=A` spielt nur eins, `--seed=3` nur eine Galaxie. Gleicher Stand, gleiche Zahlen. Ein voller Bericht je Spiel
+  Testsuite. `--scenario=A` spielt nur eins, `--seed=3` nur eine Galaxie, `--visit=32` schaut nur alle 32 Ticks vorbei.
+  Szenario T läuft nur auf Wunsch. Gleicher Stand, gleiche Zahlen. Ein voller Bericht je Spiel
   (Ereignisse, Bestände, Ablehnungen) landet in `var/playthrough/`, Auswertungen stehen in [playthroughs.md](playthroughs.md).
 - `--env=demo` ist nötig, sonst ruft sich die Demo endlos selbst auf.
 - Lint- oder Static-Analysis-Werkzeuge sind nicht eingerichtet, eine CI auch nicht. Maßgeblich ist die

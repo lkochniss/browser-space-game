@@ -29,9 +29,9 @@ trait StargateWorld
 
     private const GOODS = [
         1 => ['steel' => 1000],
-        2 => ['hull_plate' => 200],
-        3 => ['shield_module' => 150],
-        4 => ['hull_plate' => 200, 'shield_module' => 150, 'titanium_bar' => 300],
+        2 => ['hull_plate' => 300],
+        3 => ['shield_module' => 400],
+        4 => ['hull_plate' => 500, 'shield_module' => 400, 'titanium_bar' => 600],
     ];
 
     private Player $player;

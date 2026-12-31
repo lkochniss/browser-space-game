@@ -1,6 +1,6 @@
 ---
 title: "Spielläufe"
-date: 2026-12-30
+date: 2026-12-31
 description: "Index der simulierten Partien und Leistung je Version"
 ---
 
@@ -13,10 +13,22 @@ eigene Seite und gehört zu einer Version des [Changelogs](../wiki/Changelog.md)
 
 Nur Reihen mit gleichem Skript und gleichen Bedingungen sind vergleichbar. Weniger Ticks ist schneller.
 
-Versionen werden über die Werte **ab Spielstart** verglichen (Spalte „Ab Spielstart S1 / S3 / S4“ des Berichts). Die Spalten
-der folgenden Tabelle zählen ab S1 und zeigen allein nicht, ob ein Ziel früher oder später erreicht wird.
+Versionen werden über die Werte **ab Spielstart** verglichen (Spalte „Ab Spielstart S1 / S3 / S4“ des Berichts), also über die
+erste Tabelle. „Ticks bis S3 / S4“ zählen ab S1 und zeigen allein nicht, ob ein Ziel früher oder später erreicht wird.
 
 ### Kolonie-Hüpfen (`tests/Playthrough/run.php`, Galaxien 1 bis 8, Median)
+
+Ticks ab Spielstart bis S1 / S3 / S4. Median über die Galaxien, in denen alle drei Szenarien das Ziel erreichen:
+
+| Version, Stand | A | B | C |
+|---|---|---|---|
+| [0.5.0, Nacht](playthroughs/2026-12-28-1-wirtschaft.md) | 333 / 383 / 443 | 333 / 386 / 449 | 333 / 375 / 454 |
+| [0.6.0](playthroughs/2026-12-29-1-kolonie-huepfen.md) | 312 / 382 / 442 | 312 / 385 / 448 | 312 / 360 / 453 |
+| [0.7.0, Skript mit Sonden](playthroughs/2026-12-30-1-kolonie-huepfen.md) | 276 / 347 / 405 | 276 / 350 / 411 | 276 / 329 / 416 |
+
+Für 0.4.0 wurden diese Werte nicht gemessen.
+
+Ticks ab S1 (in Klammern: Galaxien, die S3 / S4 erreichen):
 
 | Version, Stand | A: Ticks bis S3 / S4 (erreicht) | B | C |
 |---|---|---|---|
@@ -25,6 +37,12 @@ der folgenden Tabelle zählen ab S1 und zeigen allein nicht, ob ein Ziel früher
 | [0.5.0, Nacht](playthroughs/2026-12-28-1-wirtschaft.md) | 68 / 118 (8 / 6) | 73 / 118 (7 / 7) | 68 / 143 (7 / 5) |
 | [0.6.0](playthroughs/2026-12-29-1-kolonie-huepfen.md) | 75 / 127 (8 / 6) | 80 / 132 (7 / 7) | 75 / 144 (7 / 5) |
 | [0.7.0, Skript mit Sonden](playthroughs/2026-12-30-1-kolonie-huepfen.md) | 75 / 130 (8 / 6) | 77 / 136 (7 / 7) | 75 / 124 (7 / 5) |
+
+### Sternentor (`run.php --scenario=T`, Galaxien 1 bis 8, Besuch alle 8 h)
+
+| Version, Stand | Stufe 1 / 2 / 3 / 4 fertig, Spieltag (Median) | Stufe 4 zwischen Tag 12 und 16 |
+|---|---|---|
+| [0.8.0, Mengen aus Ticket 371](playthroughs/2026-12-31-1-sternentor.md) | 9,1 / 10,6 / 11,5 / 13,5 | 8 von 8 |
 
 ### Seltene Besuche (8 Galaxien, 31 Spieltage): Spiele mit Heimatkolonien, Hyperantrieb und S1
 
@@ -36,6 +54,12 @@ der folgenden Tabelle zählen ab S1 und zeigen allein nicht, ob ein Ziel früher
 Die Skript-Läufe aus 0.2.0 und 0.3.0 nutzen verschiedene Wegwerfskripte; ihre Zahlen stehen unten nur als Anhalt.
 
 ## Alle Läufe
+
+### [Version 0.8.0](<../wiki/versionen/Version 0.8.0.md>)
+
+| Datum | Lauf | Kernzahl |
+|---|---|---|
+| 2026-12-31 | [Sternentor bis Stufe 4 (371)](playthroughs/2026-12-31-1-sternentor.md) | Stufe 4 in 8 von 8 Galaxien an Tag 13,1 bis 14,9 |
 
 ### [Version 0.7.0](<../wiki/versionen/Version 0.7.0.md>)
 

@@ -43,7 +43,7 @@ final class StargateConsoleTest extends IntegrationTestCase
     {
         $output = $this->play(['Sternentor', 'Beenden']);
 
-        foreach (['Stufe 1: Fundament', 'Stahl: 0 von 1000 geliefert', 'Stufe 2: Rahmen', '0 von 200 geliefert', 'Stufe 3: Energiekern', '0 von 150 geliefert', 'Gesperrt', 'braucht mindestens 2 eigene Planeten, du hast 1', 'Du kannst einen Planeten mehr besitzen.', 'Alle Transporter fassen 25 % mehr', 'dauern 20 % kürzer'] as $text) {
+        foreach (['Stufe 1: Fundament', 'Stahl: 0 von 1000 geliefert', 'Stufe 2: Rahmen', '0 von 300 geliefert', 'Stufe 3: Energiekern', '0 von 400 geliefert', 'Gesperrt', 'braucht mindestens 2 eigene Planeten, du hast 1', 'Du kannst einen Planeten mehr besitzen.', 'Alle Transporter fassen 25 % mehr', 'dauern 20 % kürzer'] as $text) {
             self::assertStringContainsString($text, $output);
         }
         self::assertStringNotContainsString('Stufe 1 beginnen', $output);

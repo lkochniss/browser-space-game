@@ -6,7 +6,10 @@ declare(strict_types=1);
  * Plays the hopping scenarios A, B and C (see Scenario.php) by script, each in the galaxies 1 to 8, and prints the
  * results as Markdown. Not part of the test suite, see docs/development/HANDBOOK.md.
  *
- *   php tests/Playthrough/run.php [--scenario=A|B|C] [--seed=N] [--ticks=1000] [--jobs=8]
+ *   php tests/Playthrough/run.php [--scenario=A|B|C|T] [--seed=N] [--ticks=N] [--visit=N] [--jobs=8]
+ *
+ * Scenario T builds the Stargate instead (T-371) and only plays if asked for: a visit every 32 ticks (8 hours) for up to
+ * 30 days. A, B and C are visited every tick, for up to 1000 ticks.
  *
  * --seed plays one galaxy only. Every game also leaves a full report (events, stocks, refusals) in var/playthrough/.
  */
@@ -17,30 +20,36 @@ use App\Tests\Playthrough\Journal;
 use App\Tests\Playthrough\PlaythroughKernel;
 use App\Tests\Playthrough\Report;
 use App\Tests\Playthrough\Scenario;
+use App\Tests\Playthrough\StargatePlayer;
+use App\Tests\Playthrough\StargateReport;
 
 require __DIR__ . '/bootstrap.php';
 
 const GALAXIES = [1, 2, 3, 4, 5, 6, 7, 8];
 
-$options = getopt('', ['scenario:', 'seed:', 'ticks:', 'jobs:', 'one']);
-$ticks = (int) ($options['ticks'] ?? 1000);
-$scenarios = isset($options['scenario']) ? [Scenario::tryFrom($options['scenario'])] : Scenario::cases();
+$options = getopt('', ['scenario:', 'seed:', 'ticks:', 'visit:', 'jobs:', 'one']);
+$scenarios = isset($options['scenario']) ? [Scenario::tryFrom($options['scenario'])] : Scenario::hopping();
 if (in_array(null, $scenarios, true)) {
-    fwrite(STDERR, "Unknown scenario, use A, B or C.\n");
+    fwrite(STDERR, "Unknown scenario, use A, B, C or T.\n");
     exit(1);
 }
+$isStargate = $scenarios === [Scenario::STARGATE];
+$ticks = (int) ($options['ticks'] ?? ($isStargate ? 2880 : 1000));
+$visit = max(1, (int) ($options['visit'] ?? ($isStargate ? 32 : 1)));
 $seeds = isset($options['seed']) ? [(int) $options['seed']] : GALAXIES;
 
 // Internal: one game in its own process, prints its report as JSON.
 if (isset($options['one'])) {
     $game = new Game($seeds[0]);
-    $journal = new Journal($game);
-    $player = new HoppingPlayer($game, $journal, $scenarios[0]);
+    $journal = new Journal($game, $scenarios[0]);
+    $player = $isStargate ? new StargatePlayer($game, $journal, $scenarios[0]) : new HoppingPlayer($game, $journal, $scenarios[0]);
     while ($journal->phase() !== null && $game->tick() < $ticks) {
         $reason = $player->visit();
-        $game->advance($game->secondsToNextTick());
-        $journal->waited($reason);
-        $journal->afterTick();
+        for ($i = 0; $i < $visit && $journal->phase() !== null && $game->tick() < $ticks; ++$i) {
+            $game->advance($game->secondsToNextTick());
+            $journal->waited($reason);
+            $journal->afterTick();
+        }
     }
     echo json_encode(['scenario' => $scenarios[0]->value, 'seed' => $seeds[0]] + $journal->report(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
     exit(0);
@@ -52,7 +61,7 @@ if (isset($options['one'])) {
 $waiting = [];
 foreach ($scenarios as $scenario) {
     foreach ($seeds as $seed) {
-        $waiting[$scenario->value . $seed] = ['--scenario=' . $scenario->value, '--seed=' . $seed, '--ticks=' . $ticks, '--one'];
+        $waiting[$scenario->value . $seed] = ['--scenario=' . $scenario->value, '--seed=' . $seed, '--ticks=' . $ticks, '--visit=' . $visit, '--one'];
     }
 }
 $names = array_keys($waiting);
@@ -89,4 +98,4 @@ $games = array_map(
     static fn (string $name): array => json_decode((string) file_get_contents("$folder/$name.json"), true, flags: JSON_THROW_ON_ERROR),
     $names,
 );
-echo (new Report($games))->text();
+echo $isStargate ? (new StargateReport($games))->text() : (new Report($games))->text();

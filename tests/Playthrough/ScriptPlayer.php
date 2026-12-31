@@ -69,7 +69,7 @@ abstract class ScriptPlayer
     protected const ACTED = 'acted';
     protected const BLOCKED = 'blocked';
 
-    private const BULK_WEIGHTS = ['iron_ore' => 30, 'coal' => 20, 'copper_ore' => 10, 'silicon' => 10, 'aluminum_ore' => 10, 'titanium_ore' => 10, 'uranium_ore' => 10];
+    protected const BULK_WEIGHTS = ['iron_ore' => 30, 'coal' => 20, 'copper_ore' => 10, 'silicon' => 10, 'aluminum_ore' => 10, 'titanium_ore' => 10, 'uranium_ore' => 10];
 
     /** @var array<string, array<string, int>> planet => resource (or "people") => saved for an earlier step */
     private array $saved = [];
@@ -83,7 +83,7 @@ abstract class ScriptPlayer
     /** A depot is being paid: no second one for its price. */
     private bool $enlargingStore = false;
     /** @var array<string, true> mines and telescope that have done their job on the home planet and are gone */
-    private array $retired = [];
+    protected array $retired = [];
 
     public function __construct(
         protected readonly Game $game,
@@ -110,7 +110,7 @@ abstract class ScriptPlayer
     }
 
     /** One action, the first possible one of the plan. */
-    private function act(): bool
+    protected function act(): bool
     {
         $this->saved = $this->needs = [];
         $this->reserve();
@@ -137,7 +137,7 @@ abstract class ScriptPlayer
     // --- Plans ---
 
     /** @return iterable<string> */
-    private function homePlan(Planet $home): iterable
+    protected function homePlan(Planet $home): iterable
     {
         if ($home->hasShipyard($this->game->now())) {
             $this->journal->reach('shipyard');
@@ -195,7 +195,7 @@ abstract class ScriptPlayer
     }
 
     /** @return iterable<string> */
-    private function colonyPlan(Planet $colony): iterable
+    protected function colonyPlan(Planet $colony): iterable
     {
         if ($colony->getPopulation()->getTotal() === 0) {
             return;
@@ -228,7 +228,7 @@ abstract class ScriptPlayer
      *
      * @return iterable<string>
      */
-    private function explore(Planet $home): iterable
+    protected function explore(Planet $home): iterable
     {
         $unexplored = $this->unexplored();
         if ($unexplored === []) {
@@ -270,7 +270,7 @@ abstract class ScriptPlayer
     }
 
     /** @return list<SolarSystem> wanted systems that no probe has reached yet, nearest first */
-    private function unexplored(): array
+    protected function unexplored(): array
     {
         return array_values(array_filter(
             $this->game->systems(),
@@ -278,7 +278,7 @@ abstract class ScriptPlayer
         ));
     }
 
-    private function build(Planet $planet, BuildingType $type, int $level = 1, int $nth = 0, ?StorageKind $kind = null): string
+    protected function build(Planet $planet, BuildingType $type, int $level = 1, int $nth = 0, ?StorageKind $kind = null): string
     {
         $building = $this->buildings($planet, $type)[$nth] ?? null;
         $current = $building?->getLevel() ?? 0;
@@ -316,7 +316,7 @@ abstract class ScriptPlayer
             : $this->game->service(UpgradeBuildingCommandService::class)->findBlocker($planet, $building);
         if ($blocker !== null) {
             $result = $this->resolve($planet, $step, $blocker, $cost->resources, $cost->populationCost);
-            if ($result === self::BLOCKED && $type === BuildingType::SHIPYARD) {
+            if ($result === self::BLOCKED && $this->keepsSlotsFor($planet, $type)) {
                 $this->save($planet, ['slots' => $slots]);
             }
 
@@ -333,7 +333,7 @@ abstract class ScriptPlayer
      *
      * @return iterable<string>
      */
-    private function roomForQueuedResearch(Planet $home): iterable
+    protected function roomForQueuedResearch(Planet $home): iterable
     {
         foreach ($this->game->service(ResearchQueueService::class)->list($home->getPlayer()) as $entry) {
             $node = $this->game->service(ResearchTree::class)->get($entry->nodeSlug);
@@ -347,7 +347,7 @@ abstract class ScriptPlayer
         }
     }
 
-    private function research(string $slug, int $level = 1): string
+    protected function research(string $slug, int $level = 1): string
     {
         $home = $this->game->home();
         $player = $home->getPlayer();
@@ -397,7 +397,7 @@ abstract class ScriptPlayer
 
             return $this->blocked($home, $step, $this->missing($home, $blocker, $cost), $cost, 0);
         }
-        if ($queued > 0) {
+        if ($queued >= $this->queuePlaces()) {
             return $this->blocked($home, $step, 'andere Forschung läuft', $cost, 0);
         }
 
@@ -409,12 +409,12 @@ abstract class ScriptPlayer
      *
      * @return iterable<string>
      */
-    private function supplies(Planet $planet, bool $urgent): iterable
+    protected function supplies(Planet $planet, bool $urgent): iterable
     {
         $now = $this->game->now();
         $cap = max($planet->getPopulation()->getCap(), $planet->getPopulation()->getTotal());
         // Home fills the colony ships.
-        $surplus = $planet->isHomePlanet() ? ($this->journal->has('home1') ? 40 : 20) : $this->colonySurplus($planet);
+        $surplus = $planet->isHomePlanet() ? $this->homeSurplus() : $this->colonySurplus($planet);
         $entries = (new RenewableProductionConfig())->entries();
         if (!$planet->isHomePlanet()) {
             // T-338: The planet type decides what is short, so the weakest supplier comes first.
@@ -456,6 +456,30 @@ abstract class ScriptPlayer
         }
     }
 
+    /** Whether later steps leave the free slots to this building while it cannot be paid. */
+    protected function keepsSlotsFor(Planet $planet, BuildingType $type): bool
+    {
+        return $type === BuildingType::SHIPYARD;
+    }
+
+    /** Supplies per tick the home planet is to produce beyond its own demand. */
+    protected function homeSurplus(): int
+    {
+        return $this->journal->has('home1') ? 40 : 20;
+    }
+
+    /** How many researches may wait behind the running one. */
+    protected function queuePlaces(): int
+    {
+        return 1;
+    }
+
+    /** @return array<string, int> how the bulk store is shared out among what no step needs */
+    protected function bulkWeights(Planet $planet): array
+    {
+        return self::BULK_WEIGHTS;
+    }
+
     /** @return iterable<string> sends settlers to the next target, in the way of the scenario */
     abstract protected function colonize(): iterable;
 
@@ -494,7 +518,7 @@ abstract class ScriptPlayer
     // --- Obstacles ---
 
     /** @param array<string, int> $cost */
-    private function resolve(Planet $planet, string $step, DomainException $blocker, array $cost, int $people): string
+    protected function resolve(Planet $planet, string $step, DomainException $blocker, array $cost, int $people): string
     {
         $this->journal->refused($step, $blocker);
         $help = self::DONE;
@@ -521,7 +545,7 @@ abstract class ScriptPlayer
     }
 
     /** Full although no single limit is reached: every mine stands still. */
-    private function isBulkFull(Planet $planet): bool
+    protected function isBulkFull(Planet $planet): bool
     {
         $used = 0.0;
         foreach ($planet->getResources() as $resource) {
@@ -554,7 +578,7 @@ abstract class ScriptPlayer
     }
 
     /** More power and a higher population cap: another hub where there is a slot, else a higher level. */
-    private function moreRoomToLive(Planet $planet): string
+    protected function moreRoomToLive(Planet $planet): string
     {
         $hubs = $this->buildings($planet, BuildingType::HUB);
         foreach ($hubs as $hub) {
@@ -571,7 +595,7 @@ abstract class ScriptPlayer
         return $this->build($planet, BuildingType::HUB, ($hubs[$lowest] ?? null)?->getLevel() + 1, $lowest);
     }
 
-    private function freeSlots(Planet $planet): string
+    protected function freeSlots(Planet $planet): string
     {
         if (!$planet->isHomePlanet()) {
             return self::BLOCKED;
@@ -581,18 +605,7 @@ abstract class ScriptPlayer
                 return self::BLOCKED;
             }
         }
-        $done = fn (string $slug, int $level = 1): bool => $this->game->level($slug) >= $level;
-        $lab = $planet->getResearchLabLevel($this->game->now());
-        $obsolete = [
-            [BuildingType::ALUMINUM_MINE, $this->journal->has('shipyard')],
-            [BuildingType::TELESCOPE, $this->allDiscovered()],
-            [BuildingType::PROBE_LAB, $this->unexplored() === []],
-            [BuildingType::SILICON_MINE, $done('propulsion_hydrogen') && $lab >= 2 && $planet->getResourceAmount(ResourceType::SILICON) >= 200],
-            [BuildingType::URANIUM_MINE, $done('ftl_hyperdrive') && $planet->getResourceAmount(ResourceType::URANIUM_ORE) >= 40],
-            [BuildingType::TITANIUM_MINE, $done('propulsion_fusion') && $planet->getResourceAmount(ResourceType::TITANIUM_ORE) >= 150],
-            [BuildingType::COPPER_MINE, $done('logistics_1', 2) && $planet->getResourceAmount(ResourceType::COPPER_ORE) >= 500],
-        ];
-        foreach ($obsolete as [$type, $isObsolete]) {
+        foreach ($this->obsolete($planet) as [$type, $isObsolete]) {
             $building = $this->buildings($planet, $type)[0] ?? null;
             if ($isObsolete && $building !== null) {
                 $result = $this->dispatch($planet, 'Abriss ' . $type->getLabel(), new DemolishBuildingCommand($planet->getId(), $building->getId()));
@@ -605,6 +618,23 @@ abstract class ScriptPlayer
         }
 
         return $this->build($planet, BuildingType::HQ, $planet->getHqLevel($this->game->now()) + 1);
+    }
+
+    /** @return list<array{BuildingType, bool}> what the home planet can do without, in this order, and whether already now */
+    protected function obsolete(Planet $planet): array
+    {
+        $done = fn (string $slug, int $level = 1): bool => $this->game->level($slug) >= $level;
+        $lab = $planet->getResearchLabLevel($this->game->now());
+
+        return [
+            [BuildingType::ALUMINUM_MINE, $this->journal->has('shipyard')],
+            [BuildingType::TELESCOPE, $this->allDiscovered()],
+            [BuildingType::PROBE_LAB, $this->unexplored() === []],
+            [BuildingType::SILICON_MINE, $done('propulsion_hydrogen') && $lab >= 2 && $planet->getResourceAmount(ResourceType::SILICON) >= 200],
+            [BuildingType::URANIUM_MINE, $done('ftl_hyperdrive') && $planet->getResourceAmount(ResourceType::URANIUM_ORE) >= 40],
+            [BuildingType::TITANIUM_MINE, $done('propulsion_fusion') && $planet->getResourceAmount(ResourceType::TITANIUM_ORE) >= 150],
+            [BuildingType::COPPER_MINE, $done('logistics_1', 2) && $planet->getResourceAmount(ResourceType::COPPER_ORE) >= 500],
+        ];
     }
 
     /**
@@ -649,7 +679,7 @@ abstract class ScriptPlayer
     }
 
     /**
-     * What the cost needs, the rest in proportion to `BULK_WEIGHTS`.
+     * What the cost needs, the rest in proportion to `bulkWeights()`.
      *
      * @param array<string, int> $cost
      *
@@ -665,7 +695,7 @@ abstract class ScriptPlayer
         if ($left < 0) {
             return null;
         }
-        $others = array_diff_key(self::BULK_WEIGHTS, $needed);
+        $others = array_diff_key($this->bulkWeights($planet), $needed);
         $sum = max(1, array_sum($others));
         $shares = $needed + array_map(static fn (int $weight): int => intdiv($weight * $left, $sum), $others);
         $shares[array_key_first($needed)] += 100 - array_sum($shares);
@@ -725,7 +755,7 @@ abstract class ScriptPlayer
     }
 
     /** Each level enlarges the chosen kind. */
-    private function depot(Planet $planet, StorageKind $kind, int $levels): string
+    protected function depot(Planet $planet, StorageKind $kind, int $levels): string
     {
         $depots = $this->buildings($planet, BuildingType::DEPOT);
         $built = array_sum(array_map(static fn (Building $b): int => $b->getBuiltStorageVolume($kind), $depots));
@@ -744,7 +774,7 @@ abstract class ScriptPlayer
         return $result;
     }
 
-    private function raiseLimit(Planet $planet, ResourceType $resource, int $percent): string
+    protected function raiseLimit(Planet $planet, ResourceType $resource, int $percent): string
     {
         return $this->dispatch(
             $planet,
@@ -795,7 +825,7 @@ abstract class ScriptPlayer
     }
 
     /** @param array<string, int> $cost */
-    private function isLeftOver(Planet $planet, array $cost, int $people): bool
+    protected function isLeftOver(Planet $planet, array $cost, int $people): bool
     {
         $saved = $this->saved[(string) $planet->getId()] ?? [];
         foreach ($cost as $resource => $amount) {
@@ -854,7 +884,7 @@ abstract class ScriptPlayer
     }
 
     /** With everything that is still being built. */
-    private function powerLeft(Planet $planet): int
+    protected function powerLeft(Planet $planet): int
     {
         $left = 0;
         foreach ($planet->getBuildings() as $building) {
@@ -865,7 +895,7 @@ abstract class ScriptPlayer
         return $left;
     }
 
-    private function hasIron(Planet $planet): bool
+    protected function hasIron(Planet $planet): bool
     {
         foreach ($planet->getResourceDeposits() as $deposit) {
             if ($deposit->getResourceType() === ResourceType::IRON_ORE) {
@@ -886,7 +916,7 @@ abstract class ScriptPlayer
         return count(array_filter($this->game->fleets(), static fn (Fleet $fleet): bool => $fleet->getColonyFlight() === ColonyFlight::OUTBOUND));
     }
 
-    private function allDiscovered(): bool
+    protected function allDiscovered(): bool
     {
         foreach ($this->game->systems() as $system) {
             if (!$this->game->isDiscovered($system)) {

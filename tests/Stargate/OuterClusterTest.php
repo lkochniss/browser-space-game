@@ -154,15 +154,15 @@ final class OuterClusterTest extends IntegrationTestCase
         $this->completeUpTo(3);
         $colony = $this->colony($this->player, stock: ['titanium_bar' => 40]);
         $this->start(4);
-        $this->grant($this->home, ResourceType::HULL_PLATE, 200);
-        $this->grant($this->home, ResourceType::SHIELD_MODULE, 157);
-        $this->grant($this->home, ResourceType::TITANIUM_BAR, 299);
+        $this->grant($this->home, ResourceType::HULL_PLATE, 500);
+        $this->grant($this->home, ResourceType::SHIELD_MODULE, 407);
+        $this->grant($this->home, ResourceType::TITANIUM_BAR, 599);
         $this->tick();
 
         self::assertSame(3, $this->gate()->getCompletedStages(), 'ein Barren fehlt');
         self::assertSame([], $this->outer(), 'erst beim Abschluss');
         self::assertSame(
-            [200, 150, 299],
+            [500, 400, 599],
             [$this->gate()->getDelivered(ResourceType::HULL_PLATE), $this->gate()->getDelivered(ResourceType::SHIELD_MODULE), $this->gate()->getDelivered(ResourceType::TITANIUM_BAR)],
         );
 
@@ -187,9 +187,9 @@ final class OuterClusterTest extends IntegrationTestCase
         $this->completeUpTo(4);
         $ids = array_map(static fn (SolarSystem $s): string => (string) $s->getId(), $this->outer());
         $before = $this->counts();
-        $this->grant($this->home, ResourceType::HULL_PLATE, 200);
-        $this->grant($this->home, ResourceType::SHIELD_MODULE, 150);
-        $this->grant($this->home, ResourceType::TITANIUM_BAR, 300);
+        $this->grant($this->home, ResourceType::HULL_PLATE, 500);
+        $this->grant($this->home, ResourceType::SHIELD_MODULE, 400);
+        $this->grant($this->home, ResourceType::TITANIUM_BAR, 600);
         $this->tick();
         $this->tick();
         try {
@@ -201,23 +201,23 @@ final class OuterClusterTest extends IntegrationTestCase
 
         self::assertSame($before, $this->counts());
         self::assertSame($ids, array_map(static fn (SolarSystem $s): string => (string) $s->getId(), $this->outer()));
-        self::assertSame(300, $this->home->getResourceAmount(ResourceType::TITANIUM_BAR));
+        self::assertSame(600, $this->home->getResourceAmount(ResourceType::TITANIUM_BAR));
     }
 
     public function test_the_tick_preview_of_the_last_delivery_creates_nothing(): void
     {
         $this->completeUpTo(3);
         $this->start(4);
-        $this->grant($this->home, ResourceType::HULL_PLATE, 200);
-        $this->grant($this->home, ResourceType::SHIELD_MODULE, 150);
-        $this->grant($this->home, ResourceType::TITANIUM_BAR, 300);
+        $this->grant($this->home, ResourceType::HULL_PLATE, 500);
+        $this->grant($this->home, ResourceType::SHIELD_MODULE, 400);
+        $this->grant($this->home, ResourceType::TITANIUM_BAR, 600);
         $before = $this->counts();
 
         $preview = self::getContainer()->get(TickPreviewService::class)->preview($this->player, self::getContainer()->get(AdjustableClock::class)->now());
         $this->em->flush();
 
         // Die Vorschau hat die Lieferung wirklich durchgerechnet.
-        self::assertSame(-300, $preview[(string) $this->home->getId()]->changeOf(ResourceType::TITANIUM_BAR));
+        self::assertSame(-600, $preview[(string) $this->home->getId()]->changeOf(ResourceType::TITANIUM_BAR));
         self::assertSame($before, $this->counts());
         self::assertSame(3, $this->gate()->getCompletedStages());
 

@@ -15,9 +15,12 @@ Großprojekt je Spieler (`Stargate/`). Stufen verbrauchen Güter vom Heimatplane
 | Stufe | Name | Menge | Belohnung | Braucht |
 |-------|------|-------|-----------|---------|
 | 1 | Fundament | 1000 `STEEL` | +1 Planetenplatz ([planets.md](planets.md#planet-cap-pro-player-t-101)) | mindestens 2 Planeten |
-| 2 | Rahmen | 200 `HULL_PLATE` | +25 % Laderaum der drei Transporter ([ships.md](ships.md#cargo-t-178--universal-volume-cargo)) | Stufe 1 fertig |
-| 3 | Energiekern | 150 `SHIELD_MODULE` | Flüge dauern 20 % kürzer ([fleets.md](fleets.md#travel-duration)) | Stufe 2 fertig |
-| 4 | Aktivierung | 200 `HULL_PLATE`, 150 `SHIELD_MODULE`, 300 `TITANIUM_BAR` | [Außencluster](#außencluster-t-370) mit 3 Systemen | Stufe 3 fertig |
+| 2 | Rahmen | 300 `HULL_PLATE` | +25 % Laderaum der drei Transporter ([ships.md](ships.md#cargo-t-178--universal-volume-cargo)) | Stufe 1 fertig |
+| 3 | Energiekern | 400 `SHIELD_MODULE` | Flüge dauern 20 % kürzer ([fleets.md](fleets.md#travel-duration)) | Stufe 2 fertig |
+| 4 | Aktivierung | 500 `HULL_PLATE`, 400 `SHIELD_MODULE`, 600 `TITANIUM_BAR` | [Außencluster](#außencluster-t-370) mit 3 Systemen | Stufe 3 fertig |
+
+Die Mengen sind auf etwa zwei Wochen Spielzeit bei einem Besuch alle 8 Stunden eingestellt (T-371). Gemessen in 8 Galaxien: Stufe 4 an Tag 13,1
+bis 14,9 ([Spiellauf](../playthroughs/2026-12-31-1-sternentor.md)). Wer sie, die Rezepte oder die Förderung ändert, misst mit `run.php --scenario=T` nach.
 
 ## Zustand
 

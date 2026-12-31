@@ -25,6 +25,7 @@ use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\Repository\SolarSystemRepository;
+use App\Stargate\Repository\StargateRepository;
 use App\Tick\Service\TimeAdvanceService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
@@ -178,6 +179,12 @@ final class Game
     public function isExplored(SolarSystem $system): bool
     {
         return $this->service(SystemExplorationService::class)->isExplored($this->player(), $system);
+    }
+
+    /** @return int finished stages of the Stargate */
+    public function completedStages(): int
+    {
+        return $this->service(StargateRepository::class)->findByPlayer($this->player())?->getCompletedStages() ?? 0;
     }
 
     /** @return list<Probe> */
