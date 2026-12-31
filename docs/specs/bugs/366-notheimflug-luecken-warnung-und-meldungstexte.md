@@ -91,9 +91,11 @@ Heimat mit Vorrat und zwei leere Kolonien, davon eine näher an der gestrandeten
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-29 13:33 · created as Draft
 - 2026-12-30 10:21 · Draft → Ready · User: Warnung ja, geparkte nur wenn festsitzend, Texte ja
+- 2026-12-31 09:34 · base 4f5e98e
+- 2026-12-31 09:34 · Ready → In Progress · delivery started
