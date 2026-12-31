@@ -16,52 +16,73 @@ description: "Der Routenplaner prueft nicht, ob ein Stopp das Schiff je versorge
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Der Routenplaner waehlt Tankstopps auf eigenen Planeten, die einen Vorrat nie liefern koennen; das Schiff wartet ewig.
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+1. Route ueber eine Kolonie ohne Sauerstoffproduktion und ohne Bestand.
+2. Zeit vorspulen.
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Erwartet: anderer Stopp oder Ablehnung. Tatsaechlich: "Es fehlt: 2 Sauerstoff", ohne Ende (Spiellauf 2026-12-31, Galaxie 8).
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+`FlightRouter` nimmt jeden eigenen Planeten als Tankstelle (`isOwn`), ohne zu pruefen, ob er den Vorrat hat oder herstellt.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Stopp meiden (2026-12-31, User)
+
+Nur Stopps, die alle Vorraete haben oder herstellen. Gibt es keinen Weg, wird die Route mit Begruendung abgelehnt
+(verworfen: Heimfahrt nach einem Tag, beides).
+
+### Dev-Modell
+
+opus: Wegsuche, leicht entstehen neue Ablehnungen fuer heute machbare Fluege.
+
+### Dev-Hinweise
+
+- Gilt fuer Handelsrouten; einzelne Fluege duerfen weiter warten (T-358 holt sie heim).
+- `TradeRouteDepartures::stateOf()` merkt sich Fluege (T-279/QA): neue Eingaben dort ergaenzen.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Beim Anlegen nutzt eine Route als Tankstopp nur Planeten, die jeden fehlenden Vorrat im Bestand haben oder selbst herstellen.
+- [ ] Gibt es keinen solchen Weg, wird die Route abgelehnt und die Meldung nennt Planet und fehlenden Vorrat.
+- [ ] Eine laufende Route plant die naechste Fahrt nach derselben Regel und sagt, warum sie nicht faehrt.
+- [ ] Einzelne Fluege verhalten sich wie bisher.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Vorrat geht waehrend der Fahrt aus | bestehende Wartemeldung |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| `tests/Trade/` | Stopp ohne Sauerstoff, mit und ohne Alternative |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Zwei moegliche Stopps, nur einer mit Sauerstoff.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-31 12:56 · created as Draft
+- 2026-12-31 15:51 · Draft → Ready · mit dem User verfeinert

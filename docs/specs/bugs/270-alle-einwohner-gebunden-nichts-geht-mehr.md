@@ -16,52 +16,82 @@ description: "Sind am Bevölkerungslimit alle Einwohner in Gebäuden gebunden, l
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Binden die nicht abreissbaren Gebaeude alle Arbeiter, geht nichts mehr. Bau und Ausbau halten deshalb Arbeiter fuer den naechsten Siedlungsausbau frei.
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+1. Alles ausser HQ, letzter Siedlung und letzter Eisenmine abreissen.
+2. Die Eisenmine ausbauen, bis keine Arbeiter mehr frei sind.
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Erwartet: es gibt immer einen Weg zu mehr Arbeitern. Tatsaechlich: nichts gibt Arbeiter frei.
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+`BuildBuildingCommandService::checkPopulation()` und der Ausbau pruefen nur die aktuellen Kosten. `KEEP_ONE` und HQ lassen sich nicht abreissen.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Reserve fuer die Siedlung (2026-12-31, User)
+
+Bau und Ausbau anderer Gebaeude werden abgelehnt, wenn danach keine Arbeiter fuer den naechsten Siedlungsausbau frei
+waeren (verworfen: Stufe herunterbauen, nichts tun).
+
+### Was "naechster Siedlungsausbau" heisst (2026-12-31, PO)
+
+Die guenstigste Moeglichkeit, mehr Wohnraum zu schaffen: eine vorhandene Siedlung ausbauen, sonst eine neue bauen. Ist keine
+mehr moeglich (Stufen und Plaetze voll), gibt es keine Reserve.
+
+### Dev-Modell
+
+opus: Regel an mehreren Stellen (Bau, Ausbau, Vorschau, Gouverneur, Spielskripte), eine uebersehene Stelle ist eine neue Sackgasse.
+
+### Dev-Hinweise
+
+- Ausnahme `keepsAlive()` bei verhungerter Kolonie (T-345) bleibt.
+- Web- und Konsolen-Optionen muessen denselben Sperrgrund zeigen; der Gouverneur darf nicht daran haengen bleiben.
+- Danach `tests/Playthrough/run.php`: die Werte duerfen sich nicht verschlechtern.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Bau und Ausbau (ausser Siedlung) werden abgelehnt, wenn danach weniger Arbeiter frei sind als der guenstigste Siedlungsausbau braucht; deutsche Meldung mit Grund, keine Zustandsaenderung.
+- [ ] Siedlung bauen und ausbauen ist von der Reserve nicht betroffen.
+- [ ] Ohne moeglichen Siedlungsausbau gilt keine Reserve.
+- [ ] Web und Konsole zeigen denselben Sperrgrund vor dem Klick.
+- [ ] Die verhungerte Kolonie kann ihre Versorger weiter bauen.
+- [ ] Die Werte der Spiellaeufe A bis C werden nicht schlechter.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Gebaeude herunterstufen | verworfen |
+| Bestehende Spielstaende ohne freie Arbeiter | keine Reparatur noetig, vor der Veroeffentlichung |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| `tests/Building/` | Ablehnung, Ausnahmen, kein Zustand geaendert |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Planet mit genau so vielen freien Arbeitern, dass der Bau passt, die Reserve aber nicht mehr.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-24 14:15 · created as Draft
+- 2026-12-31 15:51 · Draft → Ready · mit dem User verfeinert

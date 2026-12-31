@@ -16,52 +16,68 @@ description: "Die Vorgabe (Bedarf fuer 96 Ticks) uebersteigt ab rund 215 Einwohn
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Die Vorgabe des Mindestbestands ist ab etwa 215 Einwohnern groesser als das Grundlager, die Route faehrt dann nie.
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+1. Kolonie mit ueber 215 Einwohnern und Grundlager als Quelle.
+2. Route ohne eigenen Mindestbestand anlegen.
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Erwartet: die Route faehrt. Tatsaechlich: sie wartet fuer immer.
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+`CreateTradeRouteCommandService::withReserves()` nimmt `supplyNeed()` (96 Ticks Bedarf) ohne Blick auf die Lagergrenze.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Vorgabe deckeln (2026-12-31, User)
+
+Hoechstens die halbe Lagergrenze der Quelle; eigene Eingaben bleiben (verworfen: kuerzere Vorgabe, nur warnen).
+
+### Dev-Modell
+
+sonnet: eine Stelle plus Anzeige der Vorgabe.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Die Vorgabe ist das Minimum aus Tagesbedarf und halber Lagergrenze (abgerundet) der Quelle, in beiden Richtungen und bei Routen mit Tagesmenge.
+- [ ] Ein eingegebener Mindestbestand bleibt unveraendert, auch 0.
+- [ ] Web und Konsole zeigen beim Anlegen die gedeckelte Vorgabe.
+- [ ] Eine Route ab einer Kolonie mit 300 Einwohnern und vollem Grundlager faehrt.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Bestehende Routen | behalten ihren Wert |
+| Mindestbestand des Gouverneurs | eigene Regel |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| `tests/Trade/` | Vorgabe unter und ueber dem Deckel |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Quelle mit 300 Einwohnern und eine mit 50.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-28 03:44 · created as Draft
+- 2026-12-31 15:51 · Draft → Ready · mit dem User verfeinert

@@ -16,52 +16,70 @@ description: "Flottenvorschau und Konsole nennen bei Wegen mit mehreren Spruenge
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Flottenvorschau und Konsole nennen bei Wegen mit mehreren Spruengen auch unentdeckte Systeme beim Namen.
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+1. Flug ueber ein noch nicht entdecktes System planen.
+2. Die Etappen lesen.
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Erwartet: "Sprung zum Rand eines unentdeckten Systems". Tatsaechlich: der Name.
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+`InteractiveDemoCommand::segmentLabel()` prueft die Kenntnis nicht; `FleetOverviewService::flightPreview()` nur mit `$isKnown`, das nicht jeder Aufrufer uebergibt.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Wie die Kolonievorschau (2026-12-31, PO)
+
+Gleicher Text ueberall. Zwischen den Spruengen wird nichts Neues entdeckt.
+
+### Dev-Modell
+
+sonnet.
+
+### Dev-Hinweise
+
+- Besser eine Stelle, die die Kenntnis immer prueft, statt eines optionalen Parameters.
+- Auch Ablehnungen und Zwischenstopplisten pruefen.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Keine Flugvorschau, Etappenliste oder Ablehnung in Web und Konsole nennt ein System, das der Spieler nicht entdeckt hat.
+- [ ] Entdeckte Systeme werden weiter benannt.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Flugregeln | nur die Anzeige |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| `tests/GameState/`, `tests/Demo/`, `tests/Controller/` | Weg ueber ein unentdecktes System |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Route mit zwei Spruengen, mittleres System unentdeckt.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-30 11:25 · created as Draft
+- 2026-12-31 15:51 · Draft → Ready · mit dem User verfeinert
