@@ -721,3 +721,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 371 | opus | dev | aha | - | run.php --visit=32 also works for A/B/C for rare-visit runs. |
 | 2026-12-31 | 371 | opus | dev | gap | - | Ticket did not say whether the window applies outside galaxies 1-8. |
 | 2026-12-31 | 371 | opus | dev | fit | - | hard: player script needed several diagnosis rounds |
+| 2026-12-31 | 371 | opus | qa | aha | - | Prove playthrough output unchanged: git archive <base> into a temp dir, run run.php there with vendor mounted read-only, diff. |
+| 2026-12-31 | 371 | opus | qa | aha | - | run.php --scenario=T --seed=9..16 gives cross-check galaxies; var/playthrough/T<n>.json holds colonies and route states. |
+| 2026-12-31 | 371 | opus | qa | fit | - | right: difficulty in player script |

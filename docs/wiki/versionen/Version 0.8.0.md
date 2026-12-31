@@ -9,6 +9,10 @@ Die Nummern in Klammern sind die Tickets im [Ticket-Index](https://github.com/lk
 - Das Sternentor: ein Großprojekt in Stufen, das Güter aus dem Heimatlager verbaut und einen Kolonieplatz, größere Transporter und kürzere Flüge bringt (279)
 - Stufe 4 des Sternentors öffnet einen Außencluster mit drei Systemen, reichen Planeten und 50 Prozent mehr Minenertrag (370)
 
+## Geändert
+
+- Das Sternentor braucht mehr Güter, damit es etwa zwei Wochen dauert (371)
+
 ## Behoben
 
 - Eine ausgestorbene Kolonie ist nicht mehr verloren: Sie wird zur Ruine, die langsam verfällt, neu besiedelt und repariert werden kann (361)
