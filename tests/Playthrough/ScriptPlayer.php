@@ -64,6 +64,8 @@ abstract class ScriptPlayer
     /** The player looks in every tick, for up to 10 minutes: every 2 minutes while there still is something to do. */
     private const LOOKS = 5;
     private const LOOK_SECONDS = 120;
+    /** T-381: A look that still finds something to do after so many actions repeats itself. */
+    private const MAX_ACTIONS = 80;
 
     protected const DONE = 'done';
     protected const ACTED = 'acted';
@@ -97,8 +99,11 @@ abstract class ScriptPlayer
         $this->failed = $this->split = [];
         for ($look = 0; $look < self::LOOKS; ++$look) {
             $actions = 0;
-            while ($actions < 80 && $this->act()) {
+            while ($actions < self::MAX_ACTIONS && $this->act()) {
                 ++$actions;
+            }
+            if ($actions === self::MAX_ACTIONS) {
+                throw new \RuntimeException(sprintf('Abbruch in Tick %d: nach %d Aktionen kein Ende, zuletzt "%s".', $this->game->tick(), $actions, $this->journal->lastEvent()));
             }
             if ($actions === 0 || $look === self::LOOKS - 1 || $this->game->secondsToNextTick() <= self::LOOK_SECONDS) {
                 break;
@@ -683,13 +688,18 @@ abstract class ScriptPlayer
      *
      * @param array<string, int> $cost
      *
-     * @return array<string, int>|null NULL: it does not fit side by side
+     * @return array<string, int>|null NULL: it does not fit side by side, or one amount not even alone
      */
     private function sharesFor(Planet $planet, array $cost): ?array
     {
         $needed = [];
         foreach (array_intersect_key($cost, $planet->getBulkShares()) as $value => $amount) {
-            $needed[$value] = $this->percentFor($planet, ResourceType::from($value), $amount);
+            $type = ResourceType::from($value);
+            // T-381: percentFor() stops at 100, only a depot helps here.
+            if ($amount > $planet->getStorageCapacityQuantity($type, $this->game->now())) {
+                return null;
+            }
+            $needed[$value] = $this->percentFor($planet, $type, $amount);
         }
         $left = 100 - array_sum($needed);
         if ($left < 0) {

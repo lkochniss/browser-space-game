@@ -84,6 +84,11 @@ final class Journal
         $this->events[] = sprintf('%d %s', $this->game->tick(), $text);
     }
 
+    public function lastEvent(): string
+    {
+        return $this->events === [] ? '' : $this->events[array_key_last($this->events)];
+    }
+
     public function note(string $goal, string $text): void
     {
         $this->notes[$goal] = $text;
