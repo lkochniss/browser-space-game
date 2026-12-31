@@ -70,19 +70,19 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Test: Stufe 4 lässt sich erst nach Stufe 3 beginnen, verbraucht 200 HULL_PLATE, 150 SHIELD_MODULE und 300
+- [x] Test: Stufe 4 lässt sich erst nach Stufe 3 beginnen, verbraucht 200 HULL_PLATE, 150 SHIELD_MODULE und 300
       TITANIUM_BAR wie die anderen Stufen (279).
-- [ ] Test: erst beim Abschluss entstehen genau einmal 3 Aussensysteme mit je 2 bis 3 unbesiedelten Planeten, alle
+- [x] Test: erst beim Abschluss entstehen genau einmal 3 Aussensysteme mit je 2 bis 3 unbesiedelten Planeten, alle
       mindestens LARGE, darunter eine Ozeanwelt und eine Eis- oder Vulkanwelt.
-- [ ] Test: die Aussensysteme sind danach entdeckt, aber nicht erkundet; Erkundung mit Systemsonde, dann Flug und
+- [x] Test: die Aussensysteme sind danach entdeckt, aber nicht erkundet; Erkundung mit Systemsonde, dann Flug und
       Kolonie möglich. Vor Stufe 4 taucht nichts davon in Listen oder Zählern auf.
-- [ ] Test: ein neuer Spielstart legt den Heimatplaneten nie in ein Aussensystem, und kein Aussensystem gehört beim
+- [x] Test: ein neuer Spielstart legt den Heimatplaneten nie in ein Aussensystem, und kein Aussensystem gehört beim
       Start zur Galaxie.
-- [ ] Test: ein Flug vom Heimatsystem in ein Aussensystem dauert so lange wie zum nächsten Nachbarsystem.
-- [ ] Test: eine Mine auf einem Aussenplaneten fördert 150 % dessen, was dieselbe Mine auf einem gleichen Planeten im
+- [x] Test: ein Flug vom Heimatsystem in ein Aussensystem dauert so lange wie zum nächsten Nachbarsystem.
+- [x] Test: eine Mine auf einem Aussenplaneten fördert 150 % dessen, was dieselbe Mine auf einem gleichen Planeten im
       Startcluster fördert.
-- [ ] Test: Galaxie-Seite und Konsole kennzeichnen Aussensysteme.
-- [ ] `docs/development/reference/` und `docs/wiki/` beschreiben Start- und Aussencluster.
+- [x] Test: Galaxie-Seite und Konsole kennzeichnen Aussensysteme.
+- [x] `docs/development/reference/` und `docs/wiki/` beschreiben Start- und Aussencluster.
 
 ## Manual Verification
 
@@ -107,7 +107,7 @@ Spieler mit fertiger Stufe 3 und Gütern für Stufe 4.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -121,6 +121,9 @@ Spieler mit fertiger Stufe 3 und Gütern für Stufe 4.
 - 2026-12-31 · tester · pitfall · Test schema from metadata names FK/index differently from migrations; calling down() on it fails, drop columns by local columns first.
 - 2026-12-31 · tester · aha · OuterClusterService::open($stranger) after a second ClaimStartPlanet is a cheap 'no leak' fixture.
 - 2026-12-31 · tester · fit · right: many surfaces, helpers existed
+- 2026-12-31 · qa · aha · Throwaway QA tests can live outside the repo: mount with -v <dir>:/qa:ro and run phpunit --do-not-cache-result; tests/ traits autoload.
+- 2026-12-31 · qa · pitfall · ColonyRuinService ends a ruin without buildings and stock at the first decay check; ruin fixtures need stock.
+- 2026-12-31 · qa · fit · right: central seams carried the change
 
 ## Progress Log
 
@@ -132,3 +135,5 @@ Spieler mit fertiger Stufe 3 und Gütern für Stufe 4.
 - 2026-12-31 11:50 · dev done: ClusterKind/OuterClusterService, Migration ...0004; PO bestaetigt: keine Gasriesen, keine Asteroiden/Nebel/Wurmloecher draussen, Tor steht im Heimatsystem (Fluege von fernen Kolonien fuehren ueber daheim)
 - 2026-12-31 12:02 · tests: AC1-7 (OuterCluster*-Tests, volle Suite 2906 gruen); AC8 Doku
 - 2026-12-31 12:02 · In Progress → In QA
+- 2026-12-31 12:12 · In QA → In Acceptance · QA pass: 2906 tests, 43 JS
+- 2026-12-31 12:12 · In Acceptance → Done

@@ -712,3 +712,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 370 | opus | tester | pitfall | - | Test schema from metadata names FK/index differently from migrations; calling down() on it fails, drop columns by local columns first. |
 | 2026-12-31 | 370 | opus | tester | aha | - | OuterClusterService::open($stranger) after a second ClaimStartPlanet is a cheap 'no leak' fixture. |
 | 2026-12-31 | 370 | opus | tester | fit | - | right: many surfaces, helpers existed |
+| 2026-12-31 | 370 | opus | qa | aha | - | Throwaway QA tests can live outside the repo: mount with -v <dir>:/qa:ro and run phpunit --do-not-cache-result; tests/ traits autoload. |
+| 2026-12-31 | 370 | opus | qa | pitfall | - | ColonyRuinService ends a ruin without buildings and stock at the first decay check; ruin fixtures need stock. |
+| 2026-12-31 | 370 | opus | qa | fit | - | right: central seams carried the change |

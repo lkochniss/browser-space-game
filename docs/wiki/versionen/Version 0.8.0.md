@@ -7,6 +7,7 @@ Die Nummern in Klammern sind die Tickets im [Ticket-Index](https://github.com/lk
 ## Neu
 
 - Das Sternentor: ein Großprojekt in Stufen, das Güter aus dem Heimatlager verbaut und einen Kolonieplatz, größere Transporter und kürzere Flüge bringt (279)
+- Stufe 4 des Sternentors öffnet einen Außencluster mit drei Systemen, reichen Planeten und 50 Prozent mehr Minenertrag (370)
 
 ## Behoben
 
