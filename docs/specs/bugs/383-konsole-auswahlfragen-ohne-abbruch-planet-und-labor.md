@@ -103,6 +103,8 @@ Zwei Planeten unterschiedlichen Typs, ein Gebaeude im Bau, ein gesperrter Ausbau
 - 2026-12-31 · dev · fit · right: one file, many similar places, old tests
 - 2026-12-31 · tester · pitfall · A question with a default takes it on Enter, feeding the next menu command loops; timeout must run inside the container (host timeout leaves it running).
 - 2026-12-31 · tester · fit · right: building a world where every selection is reachable
+- 2026-12-31 · qa · pitfall · Selection labels without id are identical for non-unique buildings (depot, mines): add a distinguishing attribute such as the storage kind.
+- 2026-12-31 · qa · fit · right: one file, many places
 
 ## Progress Log
 

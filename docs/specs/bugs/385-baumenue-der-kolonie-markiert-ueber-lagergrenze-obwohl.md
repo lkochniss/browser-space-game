@@ -48,8 +48,8 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Deckt der Bestand die Kosten, zeigt keine Konsolenauswahl (Bau, Ausbau, Schiff, Sonde, Forschung) "ueber Lagergrenze".
-- [ ] Fehlt Bestand und liegen die Kosten ueber der Grenze, bleibt die Markierung.
+- [x] Deckt der Bestand die Kosten, zeigt keine Konsolenauswahl (Bau, Ausbau, Schiff, Sonde, Forschung) "ueber Lagergrenze".
+- [x] Fehlt Bestand und liegen die Kosten ueber der Grenze, bleibt die Markierung.
 
 ## Manual Verification
 
@@ -73,7 +73,7 @@ Planet mit Grenze 0 fuer Kohle, einmal mit und einmal ohne Kohlebestand.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -81,6 +81,8 @@ Planet mit Grenze 0 fuer Kohle, einmal mit und einmal ohne Kohlebestand.
 - 2026-12-31 · dev · fit · right: one file, many similar places, old tests
 - 2026-12-31 · tester · pitfall · A question with a default takes it on Enter, feeding the next menu command loops; timeout must run inside the container (host timeout leaves it running).
 - 2026-12-31 · tester · fit · right: building a world where every selection is reachable
+- 2026-12-31 · qa · pitfall · Selection labels without id are identical for non-unique buildings (depot, mines): add a distinguishing attribute such as the storage kind.
+- 2026-12-31 · qa · fit · right: one file, many places
 
 ## Progress Log
 
@@ -91,3 +93,5 @@ Planet mit Grenze 0 fuer Kohle, einmal mit und einmal ohne Kohlebestand.
 - 2026-12-31 16:28 · dev done
 - 2026-12-31 17:08 · tests: ACs in SelectionBack/UpgradeList/StorageMarker-Tests, volle Suite 2976 gruen; Doku durch dev
 - 2026-12-31 17:08 · In Progress → In QA
+- 2026-12-31 17:10 · In QA → In Acceptance · QA pass, volle Suite 2976
+- 2026-12-31 17:10 · In Acceptance → Done

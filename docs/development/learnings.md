@@ -734,3 +734,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 383 | sonnet | tester | fit | - | right: building a world where every selection is reachable |
 | 2026-12-31 | 385 | sonnet | tester | pitfall | - | A question with a default takes it on Enter, feeding the next menu command loops; timeout must run inside the container (host timeout leaves it running). |
 | 2026-12-31 | 385 | sonnet | tester | fit | - | right: building a world where every selection is reachable |
+| 2026-12-31 | 383 | sonnet | qa | pitfall | - | Selection labels without id are identical for non-unique buildings (depot, mines): add a distinguishing attribute such as the storage kind. |
+| 2026-12-31 | 383 | sonnet | qa | fit | - | right: one file, many places |
+| 2026-12-31 | 385 | sonnet | qa | pitfall | - | Selection labels without id are identical for non-unique buildings (depot, mines): add a distinguishing attribute such as the storage kind. |
+| 2026-12-31 | 385 | sonnet | qa | fit | - | right: one file, many places |

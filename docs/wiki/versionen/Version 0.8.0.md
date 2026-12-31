@@ -18,6 +18,7 @@ Die Nummern in Klammern sind die Tickets im [Ticket-Index](https://github.com/lk
 - Eine ausgestorbene Kolonie ist nicht mehr verloren: Sie wird zur Ruine, die langsam verfällt, neu besiedelt und repariert werden kann (361)
 - Festsitzende Flotten kommen auch von leeren Kolonien heim, mit Warnung und Restzeit vor dem Frachtverlust; zwei Meldungen nennen den richtigen Grund (366)
 - Jede neue Galaxie hat eine Ozeanwelt und eine Eis- oder Vulkanwelt (369)
+- Die Konsole meldet „über Lagergrenze“ nur noch, wenn wirklich Bestand fehlt (385)
 
 ## Unter der Haube
 
