@@ -637,3 +637,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 238 | sonnet | dev | pitfall | Ship | CrewRepository::findIdleByPlayer returns every crew type; captain checks must use findIdleCaptain. |
 | 2026-12-31 | 238 | sonnet | dev | gap | Ship | Ticket 238 does not cover UnassignCrewCommand freeing a captain from a combat ship; noted in 239. |
 | 2026-12-31 | 238 | sonnet | dev | fit | Ship | right: one service plus one repository method |
+| 2026-12-31 | 238 | sonnet | doc | gap | Ship | Ticket did not state when the captain is bound (at build start); a ticket line saves a code read. |
+| 2026-12-31 | 238 | sonnet | doc | fit | Ship | easy: three small doc edits |
