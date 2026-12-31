@@ -57,11 +57,11 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Ein Skript unter `tests/Playthrough/` startet ein neues Spiel in einer Kopie, nimmt Eingaben an und gibt die Ausgabe
+- [x] Ein Skript unter `tests/Playthrough/` startet ein neues Spiel in einer Kopie, nimmt Eingaben an und gibt die Ausgabe
   zurueck; der Demo-Spielstand bleibt unveraendert.
-- [ ] Ein Lauf vom echten Start, in dem der Bot nur Wiki und Spielausgaben liest, hat eine Spiellauf-Seite mit erreichtem Ziel
+- [x] Ein Lauf vom echten Start, in dem der Bot nur Wiki und Spielausgaben liest, hat eine Spiellauf-Seite mit erreichtem Ziel
   oder Abbruchstelle.
-- [ ] Jeder Befund steht mit Stelle auf der Seite und hat ein Ticket oder ist dort als schon bekannt verlinkt.
+- [x] Jeder Befund steht mit Stelle auf der Seite und hat ein Ticket oder ist dort als schon bekannt verlinkt.
 
 ## Manual Verification
 
@@ -83,7 +83,7 @@ None
 
 ## Status
 
-`In Acceptance`
+`Done`
 
 ## Learnings
 
@@ -97,3 +97,4 @@ None
 - 2026-12-31 15:28 · Ready → In Progress · Skript steht, erster Lauf
 - 2026-12-31 15:44 · In Progress → In QA
 - 2026-12-31 15:44 · In QA → In Acceptance · PO-Pruefung ohne QA-Agent: Skript im Lauf benutzt, demo.db unveraendert, sonst nur Doku
+- 2026-12-31 15:44 · In Acceptance → Done

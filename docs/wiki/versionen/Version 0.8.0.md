@@ -25,3 +25,4 @@ Die Nummern in Klammern sind die Tickets im [Ticket-Index](https://github.com/lk
 - Abgesichert: Entladen, Abbruch-Erstattung und Recycling füllen kein Lager über die Grenze (237)
 - Abgesichert: Jedes Kampfschiff bindet einen eigenen Captain (Kampfschiffe sind noch nicht baubar) (238)
 - Der Messbericht zeigt Ziele auch ab Spielstart (367)
+- Ein Bot spielt das Spiel nur mit dem Wiki und meldet, wo es hakt (380)
