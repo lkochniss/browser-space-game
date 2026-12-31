@@ -80,7 +80,7 @@ Zwei moegliche Stopps, nur einer mit Sauerstoff.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -90,6 +90,8 @@ Zwei moegliche Stopps, nur einer mit Sauerstoff.
 - 2026-12-31 · dev · fit · hard: four places plus memory for waiting routes
 - 2026-12-31 · doc · gap · trade.md named the wrong check for creating routes; verify file references against code.
 - 2026-12-31 · doc · fit · right: bounded, rules read from diff
+- 2026-12-31 · tester · pitfall · FlightRouter orders stops by lowest tank stock: dry-stop fixtures need more stock on the dry planet; Terran planets consume no oxygen.
+- 2026-12-31 · tester · fit · right: world geometry and discriminating fixtures
 
 ## Progress Log
 
@@ -98,3 +100,5 @@ Zwei moegliche Stopps, nur einer mit Sauerstoff.
 - 2026-12-31 17:36 · base 6379d42
 - 2026-12-31 17:36 · Ready → In Progress · delivery started
 - 2026-12-31 18:04 · dev done; PO bestaetigt: herstellen = mehr als Verbrauch, andere Routen und Fracht an Bord zaehlen nicht
+- 2026-12-31 18:21 · tests: volle Suite 3023 gruen
+- 2026-12-31 18:21 · In Progress → In QA

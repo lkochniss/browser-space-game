@@ -758,3 +758,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 379 | opus | dev | fit | - | hard: four places plus memory for waiting routes |
 | 2026-12-31 | 379 | opus | doc | gap | - | trade.md named the wrong check for creating routes; verify file references against code. |
 | 2026-12-31 | 379 | opus | doc | fit | - | right: bounded, rules read from diff |
+| 2026-12-31 | 379 | opus | tester | pitfall | - | FlightRouter orders stops by lowest tank stock: dry-stop fixtures need more stock on the dry planet; Terran planets consume no oxygen. |
+| 2026-12-31 | 379 | opus | tester | fit | - | right: world geometry and discriminating fixtures |
+| 2026-12-31 | 270 | opus | tester | pitfall | - | FlightRouter orders stops by lowest tank stock: dry-stop fixtures need more stock on the dry planet; Terran planets consume no oxygen. |
+| 2026-12-31 | 270 | opus | tester | fit | - | right: world geometry and discriminating fixtures |

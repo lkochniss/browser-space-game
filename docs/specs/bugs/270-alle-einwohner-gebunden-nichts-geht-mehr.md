@@ -90,13 +90,15 @@ Echter Spielstart, Bevoelkerung am Wohnraum-Limit und vollstaendig gebunden.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-31 · dev · escalation · Reserve rule derived from HUB populationCost, which is 0 since T-285: the rule is a silent no-op and the dead end is practically unreachable.
 - 2026-12-31 · po · gap · Refined on the old root cause without checking the code/config value; before asking the user, verify the premise (cost values) in the config.
 - 2026-12-31 · dev · fit · hard: ticket premise no longer holds
+- 2026-12-31 · tester · pitfall · FlightRouter orders stops by lowest tank stock: dry-stop fixtures need more stock on the dry planet; Terran planets consume no oxygen.
+- 2026-12-31 · tester · fit · right: world geometry and discriminating fixtures
 
 ## Progress Log
 
@@ -108,3 +110,5 @@ Echter Spielstart, Bevoelkerung am Wohnraum-Limit und vollstaendig gebunden.
 - 2026-12-31 18:01 · User 2026-12-31: schliessen mit Regressionstest (Siedlung bei 0 freien Arbeitern, HUB kostet 0 auf jeder Stufe); Test nach 379
 - 2026-12-31 18:04 · Pending → Ready · User: schliessen mit Test
 - 2026-12-31 18:04 · Ready → In Progress
+- 2026-12-31 18:21 · tests: volle Suite 3023 gruen
+- 2026-12-31 18:21 · In Progress → In QA
