@@ -27,6 +27,7 @@ use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Trade\Service\StrandedFleetService;
 use DateTimeImmutable;
 use ReflectionClass;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -116,6 +117,32 @@ final class RouteConsoleTest extends IntegrationTestCase
             $output,
         );
         self::assertMatchesRegularExpression('/wartet auf \S+, Ziel \S+: .*Wasser/', $output);
+    }
+
+    /** T-366 */
+    public function test_status_warns_about_the_emergency_flight_until_the_fleet_can_leave(): void
+    {
+        self::assertTrue($this->home->isHomePlanet());
+        $ship = new Ship(ShipId::generate(), ShipType::TRANSPORT_LARGE, 0);
+        $ship->setPlanet($this->b);
+        $this->em->persist($ship);
+        $this->em->flush();
+        self::getContainer()->get(CommandBusInterface::class)->dispatch(new CreateFleetCommand($this->player->getId(), [$ship->getId()]));
+        self::getContainer()->get(StrandedFleetService::class)->runTickForPlayer($this->player, $this->clock->now());
+        $this->clock->advanceSeconds(1350);
+
+        $output = $this->play(['Status', 'Beenden']);
+
+        // Einmal: die Flotte zu Hause bekommt keine Warnung.
+        self::assertSame(1, substr_count($output, 'Warnung: Die Flotte sitzt fest.'));
+        self::assertStringContainsString('Notheimflug in 23 h 37 min 30 s, die Fracht an Bord verfällt dabei.', $output);
+
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $this->b->ensureResource($type)->setAmount(1000);
+        }
+        $this->em->flush();
+
+        self::assertStringNotContainsString('Notheimflug', $this->play(['Status', 'Beenden']));
     }
 
     /** T-332 */

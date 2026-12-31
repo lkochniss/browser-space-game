@@ -29,6 +29,7 @@ use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
+use App\Trade\Service\StrandedFleetService;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -188,6 +189,35 @@ final class FleetPageTest extends WebTestCase
         self::assertStringContainsString('Wasser', $fleet->filter('[data-waiting]')->text());
         self::assertCount(0, $fleet->filter('[data-remaining]'));
         self::assertCount(1, $fleet->filter('[data-abort]'));
+    }
+
+    // --- T-366: Warnung vor dem Notheimflug ----------------------------------
+
+    public function test_a_stranded_fleet_is_warned_with_the_remaining_time_until_it_can_leave(): void
+    {
+        self::assertTrue($this->home()->isHomePlanet());
+        $ship = $this->addShip($this->bId, ShipType::TRANSPORT_LARGE);
+        $stranded = (string) $this->bus()->dispatch(new CreateFleetCommand($this->player()->getId(), [new ShipId($ship)]))->getId();
+        // Kann weg: liegt zu Hause.
+        $free = $this->addFleet();
+        self::getContainer()->get(StrandedFleetService::class)->runTickForPlayer($this->player(), $this->clock()->now());
+        $this->clock()->advanceSeconds(1350);
+
+        $crawler = $this->page();
+
+        $warning = $this->fleetBox($crawler, $stranded)->filter('[data-emergency-warning]');
+        self::assertCount(1, $warning);
+        self::assertStringContainsString('Notheimflug', $warning->text());
+        self::assertStringContainsString('Die Fracht an Bord verfällt dabei.', $warning->text());
+        self::assertCountdown($warning, 96 * 900 - 1350, '23 h 37 min 30 s');
+        self::assertCount(0, $this->fleetBox($crawler, $free)->filter('[data-emergency-warning]'));
+
+        // Vorrat ist da: die Warnung verschwindet sofort, noch vor dem nächsten Tick.
+        $this->stock($this->bId, 1000);
+        $this->em()->flush();
+        self::assertNotNull($this->fleet($stranded)->getStrandedSince());
+
+        self::assertCount(0, $this->page()->filter('[data-emergency-warning]'));
     }
 
     // --- AC2 ---------------------------------------------------------------
