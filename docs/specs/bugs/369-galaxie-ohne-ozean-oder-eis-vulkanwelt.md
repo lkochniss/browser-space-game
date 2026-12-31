@@ -84,9 +84,11 @@ None
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-31 07:11 · created as Draft
 - 2026-12-31 07:12 · Draft → Ready · Garantie entschieden, ACs messbar
+- 2026-12-31 10:41 · base 803253c
+- 2026-12-31 10:41 · Ready → In Progress · delivery started
