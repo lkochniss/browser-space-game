@@ -104,6 +104,11 @@ rückt der Tag nicht nach: er wird erst gesetzt, wenn die nächste Version begin
 **Erster Schritt an jedem neuen Tag**, vor jeder anderen Arbeit am Repo (auch bei `/deliver` und `/ticket`): mit `git tag -l`
 prüfen, ob jede Version früherer Tage ihren Tag hat, und fehlende auf dem letzten Stand dieser Version setzen und pushen.
 
+### Wiki-Bot
+
+Ein Bot spielt über die Konsole und liest dabei nur das Wiki und die Spielausgaben, Ziel Sternentor Stufe 1 (Ticket 380).
+Haben sich an den Features seit zwei, drei Tagen größere Dinge geändert, wird gefragt, ob er wieder laufen soll.
+
 ### Spielläufe festhalten
 
 Jeder Spiellauf mit Ergebnis bekommt eine eigene Seite in `docs/development/playthroughs/`

@@ -37,20 +37,31 @@ Tickets. Der Lauf bekommt eine Seite unter `docs/development/playthroughs/`.
 Der Bot spielt ausschliesslich mit Hilfe des Wikis. Weiss er nicht weiter, ist das ein Zeichen fuer fehlende Doku und ein
 Ticket wert.
 
-### Vorschlag, noch nicht bestaetigt
+### Ziel, Oberflaeche, Befunde (2026-12-31, User)
 
-Konsole (primaerer Weg laut Handbuch), Ziel Stufe 1 des Sternentors, Protokoll mit Haengern und Widerspruechen.
+Ziel ist Stufe 1 des Sternentors, gespielt ueber die Konsole (verworfen: nur erste Kolonie, alle vier Stufen, Web). Befunde
+sind Haenger, Widersprueche zwischen Wiki und Spiel, unverstaendliche Meldungen und muehsame Stellen.
+
+### Rhythmus (2026-12-31, User)
+
+Alle zwei bis drei Tage, wenn sich an den Features mehr getan hat: vorher fragen, der User sagt ja oder nein.
+
+### Abgeschirmte Kopie (2026-12-31, PO)
+
+Der Bot bekommt nur das Wiki und ein Skript zum Eingeben und Lesen. Das Spiel laeuft in einer Kopie des Stands, nie auf dem
+Demo-Spielstand. Abbruch: Ziel erreicht oder an einer Stelle ohne weiteren Weg laut Wiki.
 
 ## Open Questions
 
-- Ziel und Abbruch: bis Sternentor Stufe 1 (Vorschlag) oder weiter?
-- Wie oft: nach jedem Lieferlauf oder nur auf Zuruf?
+None
 
 ## Acceptance Criteria
 
+- [ ] Ein Skript unter `tests/Playthrough/` startet ein neues Spiel in einer Kopie, nimmt Eingaben an und gibt die Ausgabe
+  zurueck; der Demo-Spielstand bleibt unveraendert.
 - [ ] Ein Lauf vom echten Start, in dem der Bot nur Wiki und Spielausgaben liest, hat eine Spiellauf-Seite mit erreichtem Ziel
   oder Abbruchstelle.
-- [ ] Jeder Haenger und jeder Widerspruch zwischen Wiki und Spiel steht mit Stelle auf der Seite und hat ein Ticket.
+- [ ] Jeder Befund steht mit Stelle auf der Seite und hat ein Ticket oder ist dort als schon bekannt verlinkt.
 
 ## Manual Verification
 
