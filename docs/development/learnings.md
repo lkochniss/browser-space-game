@@ -792,3 +792,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 207 | sonnet | tester | fit | Demo | right: existing patterns |
 | 2026-12-31 | 204 | sonnet | qa | fit | Fleet | right: existing patterns |
 | 2026-12-31 | 207 | sonnet | qa | fit | Demo | right: existing patterns |
+| 2026-12-31 | 381 | sonnet | dev | pitfall | - | ScriptPlayer::percentFor() caps at 100: check getStorageCapacityQuantity() before assuming shares fit. |
+| 2026-12-31 | 381 | sonnet | dev | aha | - | Diagnose a slow playthrough by timing each visit() and dumping the last Journal events. |
+| 2026-12-31 | 381 | sonnet | dev | fit | - | right: one cause in the test script |

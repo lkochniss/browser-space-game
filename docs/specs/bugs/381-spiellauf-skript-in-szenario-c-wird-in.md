@@ -30,7 +30,23 @@ Erwartet: jeder Lauf endet. Tatsaechlich: einzelne Galaxien laufen endlos.
 
 ## Root Cause
 
-Unbekannt, Teil der Arbeit.
+Fehler im Skript, nicht im Spiel. Es war auch keine Endlosschleife, sondern ein Lauf, der ab einem bestimmten Tick rund
+80-mal langsamer wurde.
+
+Belegt an Galaxie 19 (ab Tick 565), 36 (ab Tick 616) und 37 (ab Tick 584): Eine Versorgungs-Ausbaustufe auf der Kolonie S3
+kostet 2700 Eisenerz, das ganze Schüttgutlager dort fasst 2525. `ScriptPlayer::percentFor()` deckelt den Anteil bei 100,
+also meldete `sharesFor()`, dass der Betrag passt, statt ein Depot zu verlangen. `splitBulk()` stellte darauf immer
+wieder dieselben Anteile ein (`iron_ore=100`), das Spiel nimmt das folgenlos an und das Skript zählte es als Aktion.
+Folge: 80 Aktionen je Blick, 5 Blicke je Tick, rund 4 s je Tick bis Tick 1000 (etwa 30 Minuten), und die Heimat kam in
+diesen Ticks nicht mehr dran. Dass das Spiel dieselben Anteile erneut annimmt, verschafft dem Spieler nichts.
+
+Fix: `sharesFor()` gibt für einen Betrag über der Lagerkapazität `null` zurück (dann baut das Skript ein Depot). Als
+Obergrenze bricht `visit()` mit Tick und letzter Aktion ab, wenn ein Blick 80 Aktionen erreicht. Test:
+`tests/Playthrough/ScriptPlayerBulkStoreTest.php`.
+
+Danach enden C19, C36 und C37 in je rund 2 Minuten bei Tick 1000 (S3 erreicht, S4 nicht: Zwischenstopp S1 ohne
+Sauerstoff). Die Berichte für A, B, C und T (Standardgalaxien) sind unverändert. Galaxie 23 (Stand vor 369) wurde nicht
+nachgestellt.
 
 ## Decisions
 
@@ -76,6 +92,12 @@ Die haengende Lage aus der Galaxie, moeglichst klein nachgebaut.
 ## Status
 
 `In Progress`
+
+## Learnings
+
+- 2026-12-31 · dev · pitfall · ScriptPlayer::percentFor() caps at 100: check getStorageCapacityQuantity() before assuming shares fit.
+- 2026-12-31 · dev · aha · Diagnose a slow playthrough by timing each visit() and dumping the last Journal events.
+- 2026-12-31 · dev · fit · right: one cause in the test script
 
 ## Progress Log
 
