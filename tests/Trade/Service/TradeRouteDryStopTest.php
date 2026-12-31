@@ -11,6 +11,8 @@ use App\Fleet\Command\MoveFleetCommand;
 use App\Fleet\Exception\StopoverSuppliesMissingException;
 use App\GameState\Service\RefusalText;
 use App\Planet\Model\Planet;
+use App\POI\Model\Wormhole;
+use App\POI\ValueObject\PoiId;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Model\Ship;
@@ -224,6 +226,69 @@ final class TradeRouteDryStopTest extends IntegrationTestCase
 
         self::assertContains('near>far', $seen);
         self::assertSame(5, $this->amount($far, ResourceType::IRON_BAR));
+    }
+
+    /**
+     * Ziel bei Schritt 6: mit kleinem Laderaum geht es nur über den Stopp, mit größerem auch ohne ihn. Der Laderaum wächst wie bei
+     * Sternentor-Stufe 2.
+     */
+    public function test_a_waiting_route_starts_when_the_hold_grows(): void
+    {
+        [$near, $far] = $this->longWay();
+        $ship = $this->ship($this->home, ShipType::TRANSPORT_MEDIUM, 500);
+        $route = $this->route($this->home, $far, $ship);
+        $this->set($near, ResourceType::OXYGEN, 0);
+        self::assertSame(['home>-'], $this->watch($ship, 3));
+        $this->assertWaitsForStop($route, $near);
+
+        $this->fresh($ship)->enlargeHold(625);
+        $this->em->flush();
+
+        self::assertContains('home>far', $this->watch($ship, 3));
+    }
+
+    /** Neue Systeme kommen mit Wurmlöchern, die den Weg verkürzen. */
+    public function test_a_waiting_route_starts_when_a_new_system_shortens_the_way(): void
+    {
+        [$near, $far] = $this->longWay();
+        $ship = $this->ship($this->home, ShipType::TRANSPORT_MEDIUM, 500);
+        $route = $this->route($this->home, $far, $ship);
+        $this->set($near, ResourceType::OXYGEN, 0);
+        self::assertSame(['home>-'], $this->watch($ship, 3));
+        $this->assertWaitsForStop($route, $near);
+
+        $this->system(7);
+        // Der erste Sprung geht zwei Schritte weit, zu System 2.
+        $ends = [];
+        foreach ([0, 2] as $step) {
+            $system = $this->em->find(SolarSystem::class, $this->systems[$step]->getId());
+            $ends[] = $end = new Wormhole(PoiId::generate(), $system, 'Wurmloch', null);
+            $system->addPoi($end);
+        }
+        $ends[0]->pairWith($ends[1]);
+        $this->em->flush();
+
+        self::assertContains('home>far', $this->watch($ship, 3));
+    }
+
+    /** @return array{Planet, Planet} versorgter Stopp bei Schritt 3, Ziel bei Schritt 6 */
+    private function longWay(): array
+    {
+        $this->system(5);
+        $this->system(6);
+        $near = $this->stop('near', 3);
+        $this->stockUp($near, 5000);
+
+        return [$near, $this->stop('far', 6)];
+    }
+
+    private function system(int $step): void
+    {
+        $system = new SolarSystem(SolarSystemId::generate(), 'System ' . $step);
+        $system->placeAt(10 + $step, 10);
+        $this->em->persist($system);
+        $this->em->flush();
+        $this->systems[$step] = $system;
     }
 
     public function test_a_scarce_source_keeps_the_route_at_home_instead_of_stranding_at_the_stop(): void

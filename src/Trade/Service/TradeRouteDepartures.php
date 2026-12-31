@@ -18,8 +18,10 @@ use App\Research\Repository\PlayerResearchRepository;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Model\Ship;
+use App\SolarSystem\Repository\SolarSystemRepository;
 use App\Trade\Model\TradeRoute;
 use App\Trade\ValueObject\RouteDeparture;
+use App\Trade\ValueObject\RouteGood;
 use App\Trade\ValueObject\RouteSupplies;
 use Symfony\Contracts\Service\ResetInterface;
 use WeakMap;
@@ -46,7 +48,7 @@ class TradeRouteDepartures implements ResetInterface
      */
     private array $dry = [];
 
-    /** @var WeakMap<Player, string> Forschung und eigene Planeten, einmal je Tick: danach sind es neue Objekte */
+    /** @var WeakMap<Player, string> Forschung, eigene Planeten und Zahl der Systeme, einmal je Tick: danach sind es neue Objekte */
     private WeakMap $players;
 
     public function __construct(
@@ -57,6 +59,7 @@ class TradeRouteDepartures implements ResetInterface
         private readonly FlightPlanner $planner,
         private readonly StopoverSupplyService $stopoverSupplies,
         private readonly DriveService $drives,
+        private readonly SolarSystemRepository $systems,
     ) {
         $this->players = new WeakMap();
     }
@@ -82,7 +85,7 @@ class TradeRouteDepartures implements ResetInterface
     public function prepare(TradeRoute $route, Fleet $fleet, Planet $target, \DateTimeImmutable $now, RouteDeparture $departure): ?PreparedFlight
     {
         $key = self::key($fleet, $target, $departure);
-        if (isset($this->dry[$key]) && $this->dry[$key] === $this->stateWithStops($fleet, $target, $now)) {
+        if (isset($this->dry[$key]) && $this->dry[$key] === $this->stateWithStops($route, $fleet, $target, $now)) {
             return null;
         }
         $known = $this->recall($fleet, $target, $departure);
@@ -95,7 +98,7 @@ class TradeRouteDepartures implements ResetInterface
             $flight = $this->plan($route, $fleet, $target, $now, $departure);
         } catch (StopoverSuppliesMissingException) {
             if (!self::isSalvaging($fleet)) {
-                $this->dry[$key] = $this->stateWithStops($fleet, $target, $now);
+                $this->dry[$key] = $this->stateWithStops($route, $fleet, $target, $now);
             }
 
             return null;
@@ -220,11 +223,16 @@ class TradeRouteDepartures implements ResetInterface
             $ships[] = [(string) $ship->getId(), $ship->getCargo()->getResources(), ...array_map($ship->getSupply(...), Ship::TANK_RESOURCES)];
         }
 
-        return json_encode([(string) $fleet->getOriginPlanet()?->getId(), $ships, $this->players[$fleet->getPlayer()] ??= $this->stateOfPlayer($fleet->getPlayer())], JSON_THROW_ON_ERROR);
+        return json_encode([(string) $fleet->getOrigin()?->getId(), $ships, $this->players[$fleet->getPlayer()] ??= $this->stateOfPlayer($fleet->getPlayer())], JSON_THROW_ON_ERROR);
     }
 
-    /** T-379: Dazu, was die möglichen Stopps hergeben. Mehr als ein voller Tank zählt nicht, sonst änderte sich der Stand in jedem Tick. */
-    private function stateWithStops(Fleet $fleet, Planet $target, \DateTimeImmutable $now): string
+    /**
+     * T-379: Dazu, was die möglichen Stopps hergeben. Mehr als ein voller Tank zählt nicht, sonst änderte sich der Stand in jedem Tick.
+     *
+     * Hier muss alles stehen, was `RoundTripPlanner::plan()` und `FlightRouter::tradeRoute()` lesen. Fehlt etwas, steht die Route still,
+     * ohne dass `check()` einen Grund nennt.
+     */
+    private function stateWithStops(TradeRoute $route, Fleet $fleet, Planet $target, \DateTimeImmutable $now): string
     {
         $drives = $this->drives->drivesOf($fleet->getPlayer());
         $tanks = array_sum($fleet->getShips()->map(static fn (Ship $ship): int => $drives->tankTicks($ship->getType()))->toArray());
@@ -236,8 +244,11 @@ class TradeRouteDepartures implements ResetInterface
         }
         ksort($stops);
 
-        // Tanks, Tempo und der Raumhafen am Ziel (kleinste Lieferung) bestimmen, wie viel Vorrat nötig ist und wie viel mitkommt.
-        return $this->stateOf($fleet) . json_encode([$tanks, $drives->flightTimePercent, $target->getCargoLanding($now)->hasSpaceport, $stops], JSON_THROW_ON_ERROR);
+        // Tanks, Tempo, Laderaum, Ware und der Raumhafen am Ziel (kleinste Lieferung) bestimmen, wie viel Vorrat nötig ist und wie viel mitkommt.
+        $holds = $fleet->getShips()->map(static fn (Ship $ship): int => $ship->getCargoVolumeCapacity())->getValues();
+        $goods = array_map(static fn (RouteGood $good): string => $good->resource->value, $route->getOutboundGoods());
+
+        return $this->stateOf($fleet) . json_encode([$tanks, $drives->flightTimePercent, $holds, $goods, $target->getCargoLanding($now)->hasSpaceport, $stops], JSON_THROW_ON_ERROR);
     }
 
     private static function isSalvaging(Fleet $fleet): bool
@@ -245,9 +256,10 @@ class TradeRouteDepartures implements ResetInterface
         return $fleet->getShips()->exists(static fn (int|string $key, Ship $ship): bool => $ship->isSalvaging());
     }
 
+    /** Neue Systeme bringen neue Sprungwege und Wurmlöcher. */
     private function stateOfPlayer(Player $player): string
     {
-        $state = [];
+        $state = ['systems' . $this->systems->count([])];
         foreach ($this->research->findByPlayer($player) as $research) {
             $state[] = $research->getNodeSlug() . $research->getLevel();
         }

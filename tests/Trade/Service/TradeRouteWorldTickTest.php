@@ -37,6 +37,7 @@ use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
+use App\SolarSystem\Repository\SolarSystemRepository;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tests\Planet\BulkShares;
@@ -475,6 +476,7 @@ final class TradeRouteWorldTickTest extends IntegrationTestCase
             new TradeRouteDepartures(
                 $moveFleet, $container->get(PlayerResearchRepository::class), $container->get(RoundTripPlanner::class), $container->get(FleetRouteService::class),
                 $container->get(FlightPlanner::class), $container->get(StopoverSupplyService::class), $container->get(DriveService::class),
+                $container->get(SolarSystemRepository::class),
             ),
             $container->get(EndTradeRouteService::class),
         );
