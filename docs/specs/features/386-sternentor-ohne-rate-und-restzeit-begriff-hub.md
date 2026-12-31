@@ -71,9 +71,11 @@ Heimat mit und ohne Stahlproduktion, mit Vorrat.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-31 15:44 · created as Draft
 - 2026-12-31 19:40 · Draft → Ready · verfeinert
+- 2026-12-31 19:41 · base 292fa7f
+- 2026-12-31 19:41 · Ready → In Progress · delivery started
