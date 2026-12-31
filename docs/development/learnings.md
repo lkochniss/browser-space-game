@@ -621,3 +621,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 235 | sonnet | dev | gap | Ship | Ticket 235 (2026-12-24) was already fixed by T-342/T-287 and never re-checked; check architecture-review bug tickets against HEAD before delivery. |
 | 2026-12-31 | 235 | sonnet | dev | aha | Ship | Every departure goes through FleetRouteService::takeOff(), so 'what happens when a ship leaves' rules belong there. |
 | 2026-12-31 | 235 | sonnet | dev | fit | Ship | easy: verification only, no code change |
+| 2026-12-31 | 235 | sonnet | tester | pitfall | Ship | A flight to another system in a test throws InterSystemTravelLockedException unless PlayerResearch 'ftl_hyperdrive' level 1 is persisted. |
+| 2026-12-31 | 235 | sonnet | tester | aha | Ship | seedFleet(..., ownTarget: true) plus $target->setSolarSystem($other) gives an explored foreign system without a discovery record (SalvageCommandTest). |
+| 2026-12-31 | 235 | sonnet | tester | fit | Ship | easy: one test from existing helpers |
