@@ -214,6 +214,7 @@ Den deutschen Satz liefert `RefusalText::forPausedRoute()`.
 | `PLANET_LOST` | Flotte liegt richtig, der Planet gehört dem Spieler nicht mehr |
 | `DRIVE_MISSING` | Flug in ein anderes System ohne passenden Antrieb |
 | `OUT_OF_RANGE` | Sprungweite oder Tank reicht nicht, auch nicht mit Zwischenstopps |
+| `HOLD_TOO_SMALL` | T-366: Der Laderaum reicht nicht für den Vorrat des Rückflugs. Der Tank ist nicht schuld. Der Satz steht in `RefusalText::forPausedRoute()` |
 | `GOVERNOR` | T-348: Der [Gouverneur](governor.md#eigene-routen) der Quelle hält seine Route an, weil dort ein Versorger knapp ist. Er setzt sie selbst fort |
 | `ERROR` | unerwarteter Fehler, Einzelheiten im Log |
 

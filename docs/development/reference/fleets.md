@@ -80,7 +80,7 @@ Wer aus Mangel an Vorrat nicht wegkommt, sitzt fest. Hält das `STRANDED_TICKS` 
 
 | Regel | Wert |
 |------|------|
-| Ziel | Quelle der Handelsroute, sonst der nächste eigene Planet (`FlightPlanner::nearestOwnPlanet()`). Ohne einen wartet die Flotte weiter |
+| Ziel | Eigene Quelle der Handelsroute zuerst. Sonst: frisch gebildet (`departed_at` NULL) oder schon notgeflogen → Heimatplanet. Alle anderen → nächster eigener Planet (`FlightPlanner::nearestOwnPlanet()`). Ohne Ziel wartet die Flotte weiter |
 | Tempo | halbes Tempo (`EMERGENCY_SLOWDOWN` = 2) |
 | Verbrauch | keiner: `consumption_permille` = 0 markiert den Notheimflug (`Fleet::isEmergencyFlight()`) |
 | Fracht | verfällt (`stock->jettison`). Passagiere und die Vorräte der Siedler bleiben an Bord und fliegen mit |
@@ -95,9 +95,17 @@ sie nicht mehr festsitzt. Festsitzen heißt:
 **Nicht festsitzend (Ausnahmen):**
 
 - Zu Hause: eine Flotte mit Route an der Quelle der Route, ohne Route am Heimatplaneten
-- Nie geflogen: Flotte auf eigenem Planeten, ohne Abflug (`departed_at` NULL)
-- Schon in Sicherheit: auf eigenem Planeten, nach einem Notheimflug
+- Nie geflogen: Flotte zu Hause ohne Abflug (`departed_at` NULL)
+- Schon in Sicherheit: zu Hause, nach einem Notheimflug
 - Keine Schiffe, oder ein Schiff birgt gerade
+
+„Nie geflogen“ und „Schon in Sicherheit“ gelten nur zu Hause (Quelle der Route oder Heimatplanet). An einer leeren eigenen Kolonie, die nicht
+die Heimat ist, sitzen frisch gebildete und notgeflogene Flotten fest. Sie fliegen dann zum Heimatplaneten, damit sie nicht zwischen zwei
+leeren Kolonien pendeln.
+
+**Warnung:** Solange eine Flotte festsitzt und ein Ziel hat, zeigen `/fleets` (Zeile „Sitzt fest“) und die Konsole (Flottenansicht) die
+Restzeit bis zum Notheimflug und den Hinweis, dass die Fracht an Bord verfällt. Kommt die Flotte weg, verschwindet die Warnung.
+(`StrandedFleetService::secondsUntilEmergencyFlight()`)
 
 Die Prüfung läuft im Welt-Tick nach `retryWaitingFleets()`, siehe [tick.md](tick.md#tick-reihenfolge-ist-stand). Wer nach einem Tag immer noch
 festsitzt, fliegt. Ein Schiff, das nicht mehr festsitzt, verliert den Beginn wieder.

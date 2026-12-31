@@ -77,14 +77,15 @@ allein weiter, du musst sie nicht von Hand weiterschicken. Das gilt auch für [[
 
 Fehlt einer Flotte Vorrat, und kommt sie auch mit ihrer Fracht nicht weiter, sitzt sie fest. Bleibt das einen Tag lang (96 Ticks) so, fliegt sie von allein nach Hause:
 
-- Ziel ist die Quelle der [[Handel|Handelsroute]], sonst dein nächster eigener Planet. Gibt es keinen, wartet die Flotte weiter.
+- Ziel ist zuerst die Quelle der [[Handel|Handelsroute]], wenn sie dir gehört. Sonst fliegt eine frisch gebildete oder schon einmal so geflogene Flotte zu deinem Heimatplaneten. Alle anderen fliegen zu deinem nächsten eigenen Planeten. Gibt es kein Ziel, wartet die Flotte weiter.
 - Sie fliegt mit halbem Tempo und verbraucht nichts.
 - Die Fracht an Bord verfällt. Passagiere bleiben an Bord und fliegen mit.
 - Das gilt auch für Flüge, die du von Hand gestartet hast.
+- Vorher warnt dich das Spiel: Solange die Flotte festsitzt, zeigt die Flottenseite und die Konsole die Restzeit bis zum Flug und dass die Fracht dabei verfällt. Kommt die Flotte weg, verschwindet die Warnung.
 
 Ein solcher Flug lohnt sich nie gegenüber einem versorgten. Er rettet nur das Schiff.
 
-Nicht betroffen sind eine Flotte zu Hause (mit Handelsroute an deren Quelle, sonst an deinem Heimatplaneten), eine Flotte, die noch nie geflogen ist, und eine Flotte, die nach einem solchen Flug auf einem deiner Planeten liegt.
+Nicht betroffen sind eine Flotte zu Hause (mit Handelsroute an deren Quelle, sonst an deinem Heimatplaneten), eine Flotte, die noch nie geflogen ist, und eine Flotte, die nach einem solchen Flug auf einem deiner Planeten liegt. Diese beiden Ausnahmen gelten nur zu Hause. An einer leeren Kolonie, die nicht deine Heimat ist, sitzt eine Flotte fest, auch wenn sie frisch gebildet ist oder schon einmal notgeflogen ist. Sie fliegt dann zum Heimatplaneten, damit sie nicht zwischen zwei leeren Kolonien hin und her pendelt.
 
 ## Routen zur Wahl
 
