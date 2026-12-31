@@ -752,3 +752,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 270 | opus | dev | escalation | - | Reserve rule derived from HUB populationCost, which is 0 since T-285: the rule is a silent no-op and the dead end is practically unreachable. |
 | 2026-12-31 | 270 | opus | po | gap | - | Refined on the old root cause without checking the code/config value; before asking the user, verify the premise (cost values) in the config. |
 | 2026-12-31 | 270 | opus | dev | fit | - | hard: ticket premise no longer holds |
+| 2026-12-31 | 379 | opus | dev | pitfall | - | Check stops including the return supplies; ships re-plan at every stop (FleetRouteService::nextRoute), so a departure-only rule is lost there. |
+| 2026-12-31 | 379 | opus | dev | pitfall | - | A route waiting on dry stops retries every detour each tick; TradeRouteDepartures must remember it. |
+| 2026-12-31 | 379 | opus | dev | gap | - | Ticket did not define 'produces' or whether a running route waits or pauses. |
+| 2026-12-31 | 379 | opus | dev | fit | - | hard: four places plus memory for waiting routes |

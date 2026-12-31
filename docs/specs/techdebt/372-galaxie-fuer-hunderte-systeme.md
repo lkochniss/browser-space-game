@@ -69,3 +69,4 @@ rund 30.000 besiedelte Planeten und mehrere Tausend Systeme. (User)
 - 2026-12-31 07:15 · created as Draft
 - 2026-12-31 11:50 · aus 370: ein Cluster wird heute ueber sein Tor-System erkannt; mehrere Cluster hinter einem Tor brauchen eine eigene Cluster-ID
 - 2026-12-31 14:26 · Messung 2026-12-31 (SQLite, test env, 100 Planeten je Spieler, je 1 Mine): Welt-Tick 100=0,09s, 1000=1,2s, 10000=55s (143 MB); waechst staerker als linear
+- 2026-12-31 18:04 · aus 379: Gouverneure ohne Abfahrtsgedaechtnis brauchen fuer eine aussichtslose Planung 0,23 s bei 14 Planeten, ggf. jeden Tick

@@ -82,9 +82,17 @@ Zwei moegliche Stopps, nur einer mit Sauerstoff.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-31 · dev · pitfall · Check stops including the return supplies; ships re-plan at every stop (FleetRouteService::nextRoute), so a departure-only rule is lost there.
+- 2026-12-31 · dev · pitfall · A route waiting on dry stops retries every detour each tick; TradeRouteDepartures must remember it.
+- 2026-12-31 · dev · gap · Ticket did not define 'produces' or whether a running route waits or pauses.
+- 2026-12-31 · dev · fit · hard: four places plus memory for waiting routes
+
 ## Progress Log
 
 - 2026-12-31 12:56 · created as Draft
 - 2026-12-31 15:51 · Draft → Ready · mit dem User verfeinert
 - 2026-12-31 17:36 · base 6379d42
 - 2026-12-31 17:36 · Ready → In Progress · delivery started
+- 2026-12-31 18:04 · dev done; PO bestaetigt: herstellen = mehr als Verbrauch, andere Routen und Fracht an Bord zaehlen nicht
