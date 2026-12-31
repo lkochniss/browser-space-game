@@ -91,7 +91,7 @@ Heimat mit Vorrat und zwei leere Kolonien, davon eine näher an der gestrandeten
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -101,6 +101,9 @@ Heimat mit Vorrat und zwei leere Kolonien, davon eine näher an der gestrandeten
 - 2026-12-31 · dev · fit · right: upper end for sonnet, several throw sites
 - 2026-12-31 · doc · gap · Tickets should state the order of destination candidates and name the file of a message they mean.
 - 2026-12-31 · doc · fit · right: three pages
+- 2026-12-31 · tester · pitfall · TRANSPORT_SMALL holds 96 ticks of supplies; at 4 steps in RoundTripWorld a hold-too-small fixture hits the tank refusal, use 3 steps.
+- 2026-12-31 · tester · aha · StrandedFleetService::runTickForPlayer() sets strandedSince without advancing the world, handy for warning tests.
+- 2026-12-31 · tester · fit · right: several refusal paths
 
 ## Progress Log
 
@@ -109,3 +112,5 @@ Heimat mit Vorrat und zwei leere Kolonien, davon eine näher an der gestrandeten
 - 2026-12-31 09:34 · base 4f5e98e
 - 2026-12-31 09:34 · Ready → In Progress · delivery started
 - 2026-12-31 09:55 · dev done: destination rule, warning web+console, two messages, pause reason HOLD_TOO_SMALL
+- 2026-12-31 10:07 · tests: AC1-6 (EmergencyFlightGapsTest 15, FleetPageTest, RouteConsoleTest, RefusalTextTest; 1647 affected green); AC7 fleets.md, trade.md, wiki/Flotte.md
+- 2026-12-31 10:07 · In Progress → In QA

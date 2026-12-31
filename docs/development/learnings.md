@@ -670,3 +670,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 366 | sonnet | dev | fit | Trade | right: upper end for sonnet, several throw sites |
 | 2026-12-31 | 366 | sonnet | doc | gap | Trade | Tickets should state the order of destination candidates and name the file of a message they mean. |
 | 2026-12-31 | 366 | sonnet | doc | fit | Trade | right: three pages |
+| 2026-12-31 | 366 | sonnet | tester | pitfall | Trade | TRANSPORT_SMALL holds 96 ticks of supplies; at 4 steps in RoundTripWorld a hold-too-small fixture hits the tank refusal, use 3 steps. |
+| 2026-12-31 | 366 | sonnet | tester | aha | Trade | StrandedFleetService::runTickForPlayer() sets strandedSince without advancing the world, handy for warning tests. |
+| 2026-12-31 | 366 | sonnet | tester | fit | Trade | right: several refusal paths |
