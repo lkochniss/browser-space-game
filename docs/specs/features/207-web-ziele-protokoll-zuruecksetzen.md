@@ -46,11 +46,11 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Die Startseite zeigt das naechste offene Ziel und aufklappbar alle Ziele mit Stand, wie die Konsole.
-- [ ] "Neues Spiel" loescht den Spielstand nur nach Eingabe von "neu"; jede andere Eingabe aendert nichts.
-- [ ] Ausserhalb der Demo-Umgebung gibt es den Knopf und die Route nicht.
-- [ ] Jede schreibende Web-Aktion steht mit Erfolg oder Ablehnung im selben Protokoll wie Konsolenaktionen.
-- [ ] Neues Spiel prueft den CSRF-Token.
+- [x] Die Startseite zeigt das naechste offene Ziel und aufklappbar alle Ziele mit Stand, wie die Konsole.
+- [x] "Neues Spiel" loescht den Spielstand nur nach Eingabe von "neu"; jede andere Eingabe aendert nichts.
+- [x] Ausserhalb der Demo-Umgebung gibt es den Knopf und die Route nicht.
+- [x] Jede schreibende Web-Aktion steht mit Erfolg oder Ablehnung im selben Protokoll wie Konsolenaktionen.
+- [x] Neues Spiel prueft den CSRF-Token.
 
 ## Manual Verification
 
@@ -75,7 +75,7 @@ Spielstand mit erreichtem und offenem Ziel.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -93,3 +93,5 @@ Spielstand mit erreichtem und offenem Ziel.
 - 2026-12-31 20:32 · Ready → In Progress · delivery started
 - 2026-12-31 21:01 · dev done; Full-Hold-Ablehnung bei Bergung ergaenzt (AC 204-3, PO ok)
 - 2026-12-31 21:13 · In Progress → In QA
+- 2026-12-31 21:17 · In QA → In Acceptance · QA pass, 3094 Tests; Reset gegen laufende Welt geprueft
+- 2026-12-31 21:17 · In Acceptance → Done
