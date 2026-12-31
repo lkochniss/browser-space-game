@@ -109,6 +109,14 @@ Spieler mit fertiger Stufe 3 und Gütern für Stufe 4.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-31 · dev · pitfall · SystemPlacementService queries only see flushed systems; OuterClusterService::open() must flush or two players' blocks overlap.
+- 2026-12-31 · dev · pitfall · StargatePageTest and StargateStageTest hardcode the number of stages.
+- 2026-12-31 · dev · aha · HomeDistance::label() and Planet::getEffectiveMiningMultiplier() are single seams reaching web, console, tick, preview and governors.
+- 2026-12-31 · dev · gap · Ticket did not define distances from colonies outside home, or planet types and special places of the outer cluster.
+- 2026-12-31 · dev · fit · right: many places, central seams existed
+
 ## Progress Log
 
 - 2026-12-31 07:11 · created as Draft
@@ -116,3 +124,4 @@ Spieler mit fertiger Stufe 3 und Gütern für Stufe 4.
 - 2026-12-31 11:36 · Blocked → Ready · 279 done
 - 2026-12-31 11:37 · base 3f80514
 - 2026-12-31 11:37 · Ready → In Progress · delivery started
+- 2026-12-31 11:50 · dev done: ClusterKind/OuterClusterService, Migration ...0004; PO bestaetigt: keine Gasriesen, keine Asteroiden/Nebel/Wurmloecher draussen, Tor steht im Heimatsystem (Fluege von fernen Kolonien fuehren ueber daheim)

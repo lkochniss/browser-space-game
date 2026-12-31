@@ -702,3 +702,8 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 279 | opus | qa | pitfall | - | TradeRouteLoadPlanner::MIN_LOAD is a share of the hold, so bigger holds raise route start thresholds. |
 | 2026-12-31 | 279 | opus | qa | aha | - | Deriving rewards from the number of finished stages (StargateBonuses::sumOf) rules out double rewards. |
 | 2026-12-31 | 279 | opus | qa | fit | - | right: many places, hints named traps |
+| 2026-12-31 | 370 | opus | dev | pitfall | - | SystemPlacementService queries only see flushed systems; OuterClusterService::open() must flush or two players' blocks overlap. |
+| 2026-12-31 | 370 | opus | dev | pitfall | - | StargatePageTest and StargateStageTest hardcode the number of stages. |
+| 2026-12-31 | 370 | opus | dev | aha | - | HomeDistance::label() and Planet::getEffectiveMiningMultiplier() are single seams reaching web, console, tick, preview and governors. |
+| 2026-12-31 | 370 | opus | dev | gap | - | Ticket did not define distances from colonies outside home, or planet types and special places of the outer cluster. |
+| 2026-12-31 | 370 | opus | dev | fit | - | right: many places, central seams existed |

@@ -67,3 +67,4 @@ rund 30.000 besiedelte Planeten und mehrere Tausend Systeme. (User)
 ## Progress Log
 
 - 2026-12-31 07:15 · created as Draft
+- 2026-12-31 11:50 · aus 370: ein Cluster wird heute ueber sein Tor-System erkannt; mehrere Cluster hinter einem Tor brauchen eine eigene Cluster-ID
