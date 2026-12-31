@@ -104,3 +104,4 @@ Planet mit genau so vielen freien Arbeitern, dass der Bau passt, die Reserve abe
 - 2026-12-31 17:35 · base 8f9bb7e
 - 2026-12-31 17:35 · Ready → In Progress · delivery started
 - 2026-12-31 17:36 · In Progress → Pending · Siedlung braucht 0 Arbeiter (T-285): Regel waere wirkungslos. Vorschlag: schliessen mit Regressionstest
+- 2026-12-31 18:01 · User 2026-12-31: schliessen mit Regressionstest (Siedlung bei 0 freien Arbeitern, HUB kostet 0 auf jeder Stufe); Test nach 379
