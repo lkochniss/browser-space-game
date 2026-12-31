@@ -64,8 +64,8 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Sind alle Einwohner gebunden, lassen sich Siedlung bauen und ausbauen, und danach sind Arbeiter frei.
-- [ ] Die Siedlung braucht auf keiner Stufe Arbeiter.
+- [x] Sind alle Einwohner gebunden, lassen sich Siedlung bauen und ausbauen, und danach sind Arbeiter frei.
+- [x] Die Siedlung braucht auf keiner Stufe Arbeiter.
 
 ## Manual Verification
 
@@ -90,7 +90,7 @@ Echter Spielstart, Bevoelkerung am Wohnraum-Limit und vollstaendig gebunden.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -113,3 +113,5 @@ Echter Spielstart, Bevoelkerung am Wohnraum-Limit und vollstaendig gebunden.
 - 2026-12-31 18:04 · Ready → In Progress
 - 2026-12-31 18:21 · tests: volle Suite 3023 gruen
 - 2026-12-31 18:21 · In Progress → In QA
+- 2026-12-31 18:30 · In QA → In Acceptance · QA pass, volle Suite 3023
+- 2026-12-31 18:30 · In Acceptance → Done
