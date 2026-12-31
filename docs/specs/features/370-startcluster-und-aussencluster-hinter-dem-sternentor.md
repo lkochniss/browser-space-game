@@ -107,9 +107,10 @@ Spieler mit fertiger Stufe 3 und Gütern für Stufe 4.
 
 ## Status
 
-`Blocked`
+`Ready`
 
 ## Progress Log
 
 - 2026-12-31 07:11 · created as Draft
 - 2026-12-31 07:15 · Draft → Blocked · ACs fertig, wartet auf 279
+- 2026-12-31 11:36 · Blocked → Ready · 279 done
