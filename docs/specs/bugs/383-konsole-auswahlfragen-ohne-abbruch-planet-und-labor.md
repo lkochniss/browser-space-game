@@ -95,9 +95,11 @@ Zwei Planeten unterschiedlichen Typs, ein Gebaeude im Bau, ein gesperrter Ausbau
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-31 15:44 · created as Draft
 - 2026-12-31 15:49 · Draft → Ready · Entscheidungen vom User, ready_check ok
+- 2026-12-31 15:49 · base 43fee91
+- 2026-12-31 15:49 · Ready → In Progress · delivery started
