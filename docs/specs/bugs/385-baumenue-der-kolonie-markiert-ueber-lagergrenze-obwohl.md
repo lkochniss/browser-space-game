@@ -16,52 +16,66 @@ description: "Wiki-Bot: 'Hub (50 Eisenerz, 25 Kohle) [ueber Lagergrenze: Kohle 0
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Die Konsole markiert Bauoptionen mit "ueber Lagergrenze", auch wenn der Bestand die Kosten deckt und der Bau klappt.
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+1. Kolonie ohne Kohlegrenze, aber mit 25 Kohle aus dem Kolonieschiff.
+2. "Gebaeude bauen": "Hub (50 Eisenerz, 25 Kohle) [ueber Lagergrenze: Kohle 0]".
+3. Hub waehlen: "Bau gestartet".
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Erwartet: keine Markierung, wenn der Bestand reicht (so macht es das Web). Tatsaechlich: Markierung.
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+`InteractiveDemoCommand::storageMarker()` ruft `StorageShortfallService::find()` ohne `onlyMissing: true`.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Markierung nur bei fehlendem Bestand (2026-12-31, PO)
+
+Wie im Web. Verworfen: anderer Text, weil er den Spieler weiter aufhaelt.
+
+### Dev-Modell
+
+sonnet: eine Stelle.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Deckt der Bestand die Kosten, zeigt keine Konsolenauswahl (Bau, Ausbau, Schiff, Sonde, Forschung) "ueber Lagergrenze".
+- [ ] Fehlt Bestand und liegen die Kosten ueber der Grenze, bleibt die Markierung.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Lagergrenzen neuer Kolonien | keine Regelaenderung |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| `tests/Demo/` | beide Faelle |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Planet mit Grenze 0 fuer Kohle, einmal mit und einmal ohne Kohlebestand.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-31 15:44 · created as Draft
+- 2026-12-31 15:49 · Draft → Ready · Entscheidungen vom User, ready_check ok

@@ -16,52 +16,88 @@ description: "Wiki-Bot: Schiffstyp und Ausbau lassen sich nicht abbrechen; Plane
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+In der Konsolen-Demo laesst sich keine Auswahl abbrechen, Planeten und Labore waehlt man als UUID, und die Ausbauliste zeigt
+weder Kosten noch Dauer noch Sperrgruende. Befund aus dem [Wiki-Bot-Lauf](../../development/playthroughs/2026-12-31-3-wiki-bot.md).
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+1. `app:demo:run`, "Schiff bauen", bei "Schiffstyp" Enter oder 0 eingeben: Fehler, kein Weg zurueck.
+2. Mit zwei Planeten "Gebaeude bauen": "Planet:" zeigt zwei UUIDs.
+3. "Gebaeude ausbauen": nur "Hub Stufe 1 (id=...)".
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Erwartet laut Wiki: Auswahl mit Nummer oder Namen. Tatsaechlich: UUID, kein Abbruch, keine Kosten.
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+`InteractiveDemoCommand`: `choose()` nimmt Kennungen als Schluessel und kennt keinen Rueckweg; `upgradeBuilding()` baut die
+Zeile nur aus Name, Stufe und ID.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Abbrechen (2026-12-31, User)
+
+Jede Auswahl hat "[0] Zurueck", leere Eingabe tut dasselbe (verworfen: nur der Eintrag). Ausnahme: hat eine Frage eine
+Vorgabe, nimmt Enter wie heute die Vorgabe, 0 fuehrt zurueck.
+
+### Ausbauliste (2026-12-31, User)
+
+Wie beim Neubau: Zielstufe, Kosten, Bauzeit, Sperrgrund, laufende Ausbauten mit "im Bau" (verworfen: nur Kosten).
+
+### Namen in der Auswahl (2026-12-31, User)
+
+Nummer, Typ, System; ebenso Labore, Flotten und Schiffe, nie eine UUID (verworfen: eigene Planetennamen).
+
+### Dev-Modell
+
+sonnet: eine Datei, viele gleichartige Stellen.
+
+### Dev-Hinweise
+
+- Alle Auswahlwege: `choose()`, `pick()`, `askQuestion()` mit Mehrfachauswahl, `ask('Menge')`, `confirm()`, `ask('Sekunden')`.
+- Menuepunkte zaehlen Positionen (T-279): Tests mit Beschriftung statt Nummer fuettern.
+- `GermanConsoleTest` und `lastActionParams` (Demo-Protokoll) mitziehen; ein Abbruch darf nichts dispatchen.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Jede Auswahlfrage zeigt "[0] Zurueck"; 0 und (ohne Vorgabe) Enter kehren ins Hauptmenue zurueck, ohne Zustandsaenderung.
+- [ ] Bei Mengenfragen fuehrt 0 zu keiner Aktion.
+- [ ] Keine Auswahl zeigt oder verlangt eine UUID; Planeten erscheinen als Nummer, Typ und System und werden per Nummer gewaehlt.
+- [ ] Die Ausbauliste zeigt je Gebaeude Zielstufe, Kosten, Bauzeit wie das Neubaumenue, bei gesperrten Ausbauten den Sperrgrund.
+- [ ] Ein Gebaeude im Bau ist in der Ausbauliste mit "im Bau" gekennzeichnet.
+- [ ] Wiki (`index.md`) und Referenz (`demo.md`) beschreiben Abbruch und Auswahl.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Planetennamen durch den Spieler | eigenes Feature |
+| Web-Oberflaeche | nicht betroffen |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| `tests/Demo/` | Abbruch je Frageart, Auswahl per Nummer, Ausbauliste |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Zwei Planeten unterschiedlichen Typs, ein Gebaeude im Bau, ein gesperrter Ausbau.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-31 15:44 · created as Draft
+- 2026-12-31 15:49 · Draft → Ready · Entscheidungen vom User, ready_check ok
