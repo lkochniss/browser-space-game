@@ -174,7 +174,7 @@ Eine Einzelfahrt endet nach der Lieferung, es gibt keinen Rückflug. Nachgeschic
 sich bei Flügen ohne Zwischenstopp den Bedarf. Der Merkeintrag gilt je Flotte, Ziel und Art. Eine wartende Route sucht den Weg erst neu, wenn der Bestand reicht oder sich Forschung,
 Planeten, Tank oder Fracht ändern. Hängt der Weg am Vorrat von Stopps (`FlightRoute::$dependsOnStops`, auch bei direktem Weg), wird nichts gemerkt.
 Fehlt nur an Stopps etwas (T-379), merkt sie sich den Stand samt dem, was die möglichen Stopps hergeben (bis zu einem vollen Tank), und sucht
-erst wieder, wenn er sich ändert. Während einer Bergung wird nichts gemerkt. 672 Ticks mit 10 Routen dauern so unter 10 s, davon rund 5,5 s ohne jede Route.
+erst wieder, wenn er sich ändert. Während einer Bergung wird nichts gemerkt. Der gemerkte Stand muss jede Eingabe der Planung enthalten, auch Laderaum, Waren, Abflugort (auch ein Systemrand) und die Zahl der Systeme; fehlt eine, steht die Route ohne Meldung. 672 Ticks mit 10 Routen dauern so unter 10 s, davon rund 5,5 s ohne jede Route.
 
 ### Anlegen: Reichweite prüfen (T-358)
 

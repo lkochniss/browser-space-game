@@ -765,3 +765,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 379 | opus | qa | pitfall | - | TradeRouteDepartures::stateWithStops() must contain every input of RoundTripPlanner::plan(), also the hold size; a stale entry shows as an active route without wait reason. |
 | 2026-12-31 | 379 | opus | qa | fit | - | hard: bug in the cache the ticket warned about |
 | 2026-12-31 | 270 | opus | qa | fit | - | right: test only |
+| 2026-12-31 | 379 | opus | dev | pitfall | - | TradeRouteDepartures compares a hand-built state string: every new input of RoundTripPlanner or FlightRouter::tradeRoute() must be added; prove it by removing the field and seeing the test fail. |
+| 2026-12-31 | 379 | opus | dev | fit | - | right: rework: small fix, much reading |
