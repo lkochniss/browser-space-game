@@ -668,3 +668,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 366 | sonnet | dev | pitfall | Trade | ShipTankService checks don't know the flight target; hand flights (FleetRouteService::launch) and previews (assertCanStart, FlightRouter::route) each need the flag. |
 | 2026-12-31 | 366 | sonnet | dev | gap | Trade | Ticket did not say whether an owned route source or the home planet is the destination for fresh or emergency-flown route fleets (route source kept). |
 | 2026-12-31 | 366 | sonnet | dev | fit | Trade | right: upper end for sonnet, several throw sites |
+| 2026-12-31 | 366 | sonnet | doc | gap | Trade | Tickets should state the order of destination candidates and name the file of a message they mean. |
+| 2026-12-31 | 366 | sonnet | doc | fit | Trade | right: three pages |

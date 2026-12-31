@@ -99,6 +99,8 @@ Heimat mit Vorrat und zwei leere Kolonien, davon eine näher an der gestrandeten
 - 2026-12-31 · dev · pitfall · ShipTankService checks don't know the flight target; hand flights (FleetRouteService::launch) and previews (assertCanStart, FlightRouter::route) each need the flag.
 - 2026-12-31 · dev · gap · Ticket did not say whether an owned route source or the home planet is the destination for fresh or emergency-flown route fleets (route source kept).
 - 2026-12-31 · dev · fit · right: upper end for sonnet, several throw sites
+- 2026-12-31 · doc · gap · Tickets should state the order of destination candidates and name the file of a message they mean.
+- 2026-12-31 · doc · fit · right: three pages
 
 ## Progress Log
 
