@@ -641,3 +641,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 238 | sonnet | doc | fit | Ship | easy: three small doc edits |
 | 2026-12-31 | 238 | sonnet | tester | pitfall | Ship | The ships-built counter is Player::getStatsShipsBuilt(), written through recordShipBuilt(). |
 | 2026-12-31 | 238 | sonnet | tester | fit | Ship | right: a few tests in one class |
+| 2026-12-31 | 238 | sonnet | qa | gap | Ship | Wiki text about mechanics that are not playable yet (combat ships) must be marked 'geplant'. |
+| 2026-12-31 | 238 | sonnet | qa | fit | Ship | easy: one service, one repository method |
