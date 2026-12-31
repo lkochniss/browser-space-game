@@ -4,6 +4,10 @@
 
 Die Nummern in Klammern sind die Tickets im [Ticket-Index](https://github.com/lkochniss/browser-space-game/blob/main/docs/specs/index.md).
 
+## Neu
+
+- Das Sternentor: ein Großprojekt in Stufen, das Güter aus dem Heimatlager verbaut und einen Kolonieplatz, größere Transporter und kürzere Flüge bringt (279)
+
 ## Behoben
 
 - Eine ausgestorbene Kolonie ist nicht mehr verloren: Sie wird zur Ruine, die langsam verfällt, neu besiedelt und repariert werden kann (361)

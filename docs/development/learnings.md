@@ -698,3 +698,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 279 | opus | tester | pitfall | - | In GovernedColonies raise the home population cap before built() for high-level buildings. |
 | 2026-12-31 | 279 | opus | tester | aha | - | tests/Stargate/StargateWorld::completeUpTo() finishes stages via real commands; StargateReachabilityTest::closure() solves reachability. |
 | 2026-12-31 | 279 | opus | tester | fit | - | right: several areas, hints helped |
+| 2026-12-31 | 279 | opus | qa | pitfall | - | TradeRouteDepartures::stateOf() remembers flights by research, planets, tank and cargo; a bonus that changes supplies per flight must be added there. |
+| 2026-12-31 | 279 | opus | qa | pitfall | - | TradeRouteLoadPlanner::MIN_LOAD is a share of the hold, so bigger holds raise route start thresholds. |
+| 2026-12-31 | 279 | opus | qa | aha | - | Deriving rewards from the number of finished stages (StargateBonuses::sumOf) rules out double rewards. |
+| 2026-12-31 | 279 | opus | qa | fit | - | right: many places, hints named traps |

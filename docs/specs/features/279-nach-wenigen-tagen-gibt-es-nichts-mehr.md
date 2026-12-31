@@ -92,23 +92,23 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Test: Stufe 1 lässt sich erst beginnen, wenn der Spieler mindestens 2 Planeten hat; vorher Ablehnung mit
+- [x] Test: Stufe 1 lässt sich erst beginnen, wenn der Spieler mindestens 2 Planeten hat; vorher Ablehnung mit
       deutschem Satz, ohne Zustandsänderung. Stufe N+1 erst nach fertiger Stufe N.
-- [ ] Test: bei begonnener Stufe nimmt jeder Tick vom Heimatplaneten höchstens die noch fehlende Menge; Güter auf
+- [x] Test: bei begonnener Stufe nimmt jeder Tick vom Heimatplaneten höchstens die noch fehlende Menge; Güter auf
       anderen Planeten und auf Schiffen bleiben unberührt. Eingeliefertes kommt nicht zurück.
-- [ ] Test: pausiert nimmt das Tor nichts; nach dem Fortsetzen beim nächsten Tick wieder. Der gelieferte Stand bleibt.
-- [ ] Test: die Mengen sind 1000 STEEL, 200 HULL_PLATE, 150 SHIELD_MODULE und stehen an einer Stelle in einer
+- [x] Test: pausiert nimmt das Tor nichts; nach dem Fortsetzen beim nächsten Tick wieder. Der gelieferte Stand bleibt.
+- [x] Test: die Mengen sind 1000 STEEL, 200 HULL_PLATE, 150 SHIELD_MODULE und stehen an einer Stelle in einer
       Config-Klasse.
-- [ ] Test: nach Stufe 1 ist der Planeten-Cap um 1 höher als ohne Tor (Basis und mit `logistics_1`).
-- [ ] Test: nach Stufe 2 fassen TRANSPORT_SMALL, TRANSPORT_MEDIUM und TRANSPORT_LARGE 250, 625 und 2500 m³, alle
+- [x] Test: nach Stufe 1 ist der Planeten-Cap um 1 höher als ohne Tor (Basis und mit `logistics_1`).
+- [x] Test: nach Stufe 2 fassen TRANSPORT_SMALL, TRANSPORT_MEDIUM und TRANSPORT_LARGE 250, 625 und 2500 m³, alle
       anderen Schiffe unverändert.
-- [ ] Test: nach Stufe 3 dauert ein Flug 80 % der vorherigen Zeit (abgerundet nach `Rounding`), in Vorschau und Flug
+- [x] Test: nach Stufe 3 dauert ein Flug 80 % der vorherigen Zeit (abgerundet nach `Rounding`), in Vorschau und Flug
       gleich. Schon fliegende Schiffe behalten ihre Ankunft.
-- [ ] Test: ab echtem Start in einer Galaxie mit der Garantie aus 369 sind alle für Stufe 1 bis 3 nötigen Gebäude
+- [x] Test: ab echtem Start in einer Galaxie mit der Garantie aus 369 sind alle für Stufe 1 bis 3 nötigen Gebäude
       baubar (keine fehlende Forschung, kein fehlendes Vorkommen).
-- [ ] Test: Web und Konsole zeigen je Stufe Menge, gelieferten Stand, Belohnung und Zustand und können beginnen,
+- [x] Test: Web und Konsole zeigen je Stufe Menge, gelieferten Stand, Belohnung und Zustand und können beginnen,
       pausieren und fortsetzen, über dieselben Commands.
-- [ ] `docs/development/reference/` und `docs/wiki/` beschreiben das Sternentor.
+- [x] `docs/development/reference/` und `docs/wiki/` beschreiben das Sternentor.
 
 ## Manual Verification
 
@@ -135,7 +135,7 @@ Spieler mit 2 Planeten, Güter auf Heimat und Kolonie (beide nötig, damit "nur 
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -151,6 +151,10 @@ Spieler mit 2 Planeten, Güter auf Heimat und Kolonie (beide nötig, damit "nur 
 - 2026-12-31 · tester · pitfall · In GovernedColonies raise the home population cap before built() for high-level buildings.
 - 2026-12-31 · tester · aha · tests/Stargate/StargateWorld::completeUpTo() finishes stages via real commands; StargateReachabilityTest::closure() solves reachability.
 - 2026-12-31 · tester · fit · right: several areas, hints helped
+- 2026-12-31 · qa · pitfall · TradeRouteDepartures::stateOf() remembers flights by research, planets, tank and cargo; a bonus that changes supplies per flight must be added there.
+- 2026-12-31 · qa · pitfall · TradeRouteLoadPlanner::MIN_LOAD is a share of the hold, so bigger holds raise route start thresholds.
+- 2026-12-31 · qa · aha · Deriving rewards from the number of finished stages (StargateBonuses::sumOf) rules out double rewards.
+- 2026-12-31 · qa · fit · right: many places, hints named traps
 
 ## Progress Log
 
@@ -162,3 +166,5 @@ Spieler mit 2 Planeten, Güter auf Heimat und Kolonie (beide nötig, damit "nur 
 - 2026-12-31 11:16 · dev done: src/Stargate, TickProcessor Prio 5, /stargate + Konsole; PO: Sonden bleiben gleich schnell; Ablehnung Planetenlimit nennt das Sternentor nicht (nit)
 - 2026-12-31 11:27 · tests: AC1-9 in tests/Stargate und StargatePageTest (23), 2270 affected green; AC10 Doku
 - 2026-12-31 11:27 · In Progress → In QA
+- 2026-12-31 11:36 · In QA → In Acceptance · QA pass: 2888 tests, 43 JS
+- 2026-12-31 11:36 · In Acceptance → Done
