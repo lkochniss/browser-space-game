@@ -83,6 +83,41 @@ final class StockBookingE2ETest extends IntegrationTestCase
     }
 
     /**
+     * @return iterable<string, array{int, int}> freie Plätze für Eisenbarren, verfallene Barren
+     */
+    public static function warehouseRoom(): iterable
+    {
+        yield 'room for a part' => [5, 15];
+        yield 'completely full' => [0, 20];
+    }
+
+    /** T-237: Anders als Schüttgut bleibt Ware nicht an Bord, der Überschuss verfällt mit Hinweis. */
+    #[DataProvider('warehouseRoom')]
+    public function test_unloading_goods_on_a_full_planet_discards_the_rest_with_a_notice(int $room, int $lost): void
+    {
+        $shipId = $this->buildShip(ShipType::TRANSPORT_SMALL);
+        $this->planet($this->homeId)->ensureResource(ResourceType::IRON_BAR)->setAmount(20);
+        $this->em->flush();
+        $this->dispatch(new LoadCargoCommand($shipId, [ResourceType::IRON_BAR->value => 20]));
+
+        $home = $this->planet($this->homeId);
+        self::assertTrue($home->hasSpaceport($this->now()));
+        $stock = $home->ensureResource(ResourceType::IRON_BAR);
+        $stock->setAmount($stock->getAmount() + $home->physicalRoom(ResourceType::IRON_BAR, $this->now()) - $room);
+        $this->em->flush();
+        self::assertSame($room, $home->physicalRoom(ResourceType::IRON_BAR, $this->now()));
+        $full = $stock->getAmount() + $room;
+        $this->ledger()->pullOverflow();
+
+        $this->dispatch(new UnloadCargoCommand($shipId, [ResourceType::IRON_BAR->value => 20]));
+
+        self::assertSame([ResourceType::IRON_BAR->value . ':' . $lost], $this->overflowOf($this->homeId));
+        $this->em->clear();
+        self::assertSame($full, $this->amount($this->homeId, ResourceType::IRON_BAR));
+        self::assertSame(0, $this->ship($shipId)->getCargo()->getResource(ResourceType::IRON_BAR));
+    }
+
+    /**
      * @return iterable<string, array{int, ?int, int}> Bevölkerung am Ziel, freies Schüttgutlager, Ankünfte
      */
     public static function fullTargets(): iterable
