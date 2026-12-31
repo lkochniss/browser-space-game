@@ -100,6 +100,9 @@ Jede Version bekommt einen annotierten Git-Tag `vX.Y.Z` auf ihrem letzten Stand,
 Nachricht. Gesetzt und gepusht wird er am Ende eines Lieferlaufs. Kommen am selben Tag noch Tickets in dieselbe Version,
 rückt der Tag nicht nach: er wird erst gesetzt, wenn die nächste Version beginnt oder der Tag vorbei ist.
 
+**Erster Schritt an jedem neuen Tag**, vor jeder anderen Arbeit am Repo (auch bei `/deliver` und `/ticket`): mit `git tag -l`
+prüfen, ob jede Version früherer Tage ihren Tag hat, und fehlende auf dem letzten Stand dieser Version setzen und pushen.
+
 ### Spielläufe festhalten
 
 Jeder Spiellauf mit Ergebnis bekommt eine eigene Seite in `docs/development/playthroughs/`
