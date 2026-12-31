@@ -624,3 +624,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 235 | sonnet | tester | pitfall | Ship | A flight to another system in a test throws InterSystemTravelLockedException unless PlayerResearch 'ftl_hyperdrive' level 1 is persisted. |
 | 2026-12-31 | 235 | sonnet | tester | aha | Ship | seedFleet(..., ownTarget: true) plus $target->setSolarSystem($other) gives an explored foreign system without a discovery record (SalvageCommandTest). |
 | 2026-12-31 | 235 | sonnet | tester | fit | Ship | easy: one test from existing helpers |
+| 2026-12-31 | 235 | sonnet | qa | aha | Ship | Mutation-check without touching the repo: docker compose run -v <copy>:/var/www/html/src/...:ro php vendor/bin/phpunit --filter <test>. |
+| 2026-12-31 | 235 | sonnet | qa | fit | Ship | easy: verification plus one test |

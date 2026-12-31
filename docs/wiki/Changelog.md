@@ -1,12 +1,20 @@
 ---
 title: "Changelog"
-date: 2026-12-30
+date: 2026-12-31
 description: "Was in welcher Version dazugekommen ist"
 ---
 
 # Changelog
 
 Die neueste Version steht oben. Zu jeder gibt es eine Seite mit allen Änderungen.
+
+## Version 0.8.0: Dichte Stellen
+
+31.12.2026
+
+- Kleinere Absicherungen gegen Schlupflöcher
+
+[[Version 0.8.0|Alle Änderungen in Version 0.8.0]]
 
 ## Version 0.7.0: Erkunden und ausbauen
 
