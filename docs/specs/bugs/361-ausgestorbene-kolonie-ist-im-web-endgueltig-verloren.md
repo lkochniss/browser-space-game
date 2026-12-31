@@ -110,6 +110,14 @@ Kolonie mit Lagerbestand, Gebäuden auf Stufe 1 und 3, Route und Gouverneur; zwe
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-31 · dev · pitfall · Test fixtures with 0-pop colonies now become ruins (trait tests/Planet/KeepsEmptyColonies); RoundTripWorld::$home was not marked as home.
+- 2026-12-31 · dev · pitfall · Ownership loss: ships without a fleet and crews bound at a lost planet must be moved, or they are stuck or cost the next owner.
+- 2026-12-31 · dev · aha · Checking state (0 pop) every tick instead of hooking the death also covers old saves and people who leave.
+- 2026-12-31 · dev · gap · Ticket named passengers as a way back although no UI for them exists, and did not say what happens to ships, crews and probes.
+- 2026-12-31 · dev · fit · right: about 40 production files, ownership side effects
+
 ## Progress Log
 
 - 2026-12-28 04:07 · created as Draft
@@ -117,3 +125,5 @@ Kolonie mit Lagerbestand, Gebäuden auf Stufe 1 und 3, Route und Gouverneur; zwe
 - 2026-12-30 11:50 · Blocked → Ready · blockers done
 - 2026-12-31 08:04 · base 2895aef
 - 2026-12-31 08:04 · Ready → In Progress · delivery started
+- 2026-12-31 08:46 · dev done: ColonyRuinService (extinction, decay, resettlement), condition per building, repair; dead colony crews go home, idle ships into a docked fleet
+- 2026-12-31 08:46 · Gefuehlstest: frische Kolonie 10,75 h (1768 Erz, 425 Kohle); Rueckkehr Tag 3: 0,5 h (100 Erz, alles da); Rueckkehr Tag 30: 7,5 h (1718 Erz, 425 Kohle, 15 Erz Reparatur). Urteil: in der ersten Woche lohnt die Rueckkehr klar, an Tag 30 kaum besser als neu, aber keine Falle

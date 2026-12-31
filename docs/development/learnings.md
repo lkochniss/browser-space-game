@@ -643,3 +643,8 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 238 | sonnet | tester | fit | Ship | right: a few tests in one class |
 | 2026-12-31 | 238 | sonnet | qa | gap | Ship | Wiki text about mechanics that are not playable yet (combat ships) must be marked 'geplant'. |
 | 2026-12-31 | 238 | sonnet | qa | fit | Ship | easy: one service, one repository method |
+| 2026-12-31 | 361 | opus | dev | pitfall | Planet | Test fixtures with 0-pop colonies now become ruins (trait tests/Planet/KeepsEmptyColonies); RoundTripWorld::$home was not marked as home. |
+| 2026-12-31 | 361 | opus | dev | pitfall | Planet | Ownership loss: ships without a fleet and crews bound at a lost planet must be moved, or they are stuck or cost the next owner. |
+| 2026-12-31 | 361 | opus | dev | aha | Planet | Checking state (0 pop) every tick instead of hooking the death also covers old saves and people who leave. |
+| 2026-12-31 | 361 | opus | dev | gap | Planet | Ticket named passengers as a way back although no UI for them exists, and did not say what happens to ships, crews and probes. |
+| 2026-12-31 | 361 | opus | dev | fit | Planet | right: about 40 production files, ownership side effects |
