@@ -95,12 +95,14 @@ Zwei Planeten unterschiedlichen Typs, ein Gebaeude im Bau, ein gesperrter Ausbau
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
 - 2026-12-31 · dev · pitfall · Symfony catches exceptions in a ChoiceQuestion validator and asks again; return null and throw after askQuestion(). Wrong test input loops until memory is exhausted: run console tests with timeout.
 - 2026-12-31 · dev · fit · right: one file, many similar places, old tests
+- 2026-12-31 · tester · pitfall · A question with a default takes it on Enter, feeding the next menu command loops; timeout must run inside the container (host timeout leaves it running).
+- 2026-12-31 · tester · fit · right: building a world where every selection is reachable
 
 ## Progress Log
 
@@ -109,3 +111,5 @@ Zwei Planeten unterschiedlichen Typs, ein Gebaeude im Bau, ein gesperrter Ausbau
 - 2026-12-31 15:49 · base 43fee91
 - 2026-12-31 15:49 · Ready → In Progress · delivery started
 - 2026-12-31 16:28 · dev done
+- 2026-12-31 17:08 · tests: ACs in SelectionBack/UpgradeList/StorageMarker-Tests, volle Suite 2976 gruen; Doku durch dev
+- 2026-12-31 17:08 · In Progress → In QA

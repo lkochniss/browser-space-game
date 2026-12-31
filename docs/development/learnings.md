@@ -730,3 +730,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 383 | sonnet | dev | fit | - | right: one file, many similar places, old tests |
 | 2026-12-31 | 385 | sonnet | dev | pitfall | - | Symfony catches exceptions in a ChoiceQuestion validator and asks again; return null and throw after askQuestion(). Wrong test input loops until memory is exhausted: run console tests with timeout. |
 | 2026-12-31 | 385 | sonnet | dev | fit | - | right: one file, many similar places, old tests |
+| 2026-12-31 | 383 | sonnet | tester | pitfall | - | A question with a default takes it on Enter, feeding the next menu command loops; timeout must run inside the container (host timeout leaves it running). |
+| 2026-12-31 | 383 | sonnet | tester | fit | - | right: building a world where every selection is reachable |
+| 2026-12-31 | 385 | sonnet | tester | pitfall | - | A question with a default takes it on Enter, feeding the next menu command loops; timeout must run inside the container (host timeout leaves it running). |
+| 2026-12-31 | 385 | sonnet | tester | fit | - | right: building a world where every selection is reachable |

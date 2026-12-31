@@ -24,7 +24,15 @@ Abgleich Wiki, Tickets und Code am 2026-12-24. Nahe Tickets, im Refinement abgle
 
 ## Decisions
 
-Noch keine, wird im Refinement entschieden.
+### Je Idee (2026-12-31, User)
+
+- Mangel legt Gebaeude still: Entwurf 387.
+- Flottenbegegnung, Verstecken im Nebel, Hinterhalt: Paket der NPC-Tickets (Notiz an 374).
+- Versteckte Orte und Scanner-Forschung: Entwurf 388.
+- Sonden auf Schiffen und schnellere Sonden: verworfen, die Erkundung reicht so.
+- Sauerstoff nur ohne Atmosphaere: Entwurf 389.
+- Teleskop mit Reichweite, kleine Transporter im System, Sondenpflicht vor der Kolonie: verworfen, so wie heute gebaut.
+- Eigene Raumstation: Entwurf 390.
 
 ## Open Questions
 
@@ -32,16 +40,16 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Je Idee ein Draft-Ticket oder ein Vermerk "verworfen" mit Grund in der Notiz:
-- [ ] Mangel legt Gebäude still, Versorgung erholt sich zuerst ([[Bevölkerung]])
-- [ ] Flottenbegegnung löst Kampf aus, Nachversorgung in Nebel und Orbit ([[Flotte]])
-- [ ] Flotten verstecken sich im Nebel, Hinterhalt ([[Nebel]])
-- [ ] Kolonisation erst nach Sonden-Erkundung ([[Planet]])
-- [ ] Sonden reisen auf Schiffen, Sonden-Tempo durch Antriebsforschung, Einmalsonde verbraucht Treibstoff ([[Sonde]], [[Systemsonde]])
-- [ ] Teleskop mit Reichweite, deckt das eigene System auf ([[Teleskop]])
-- [ ] Scanner-Forschung und Entdeckungs-Schwierigkeit je POI ([[POI]])
-- [ ] Kleine Transporter verlassen das System nicht, große sind langsam ([[Transportschiff]])
-- [ ] Sauerstoff nur auf Planeten ohne Atmosphäre ([[Sauerstoff]])
+- [x] Je Idee ein Draft-Ticket oder ein Vermerk "verworfen" mit Grund in der Notiz:
+- [x] Mangel legt Gebäude still, Versorgung erholt sich zuerst ([[Bevölkerung]])
+- [x] Flottenbegegnung löst Kampf aus, Nachversorgung in Nebel und Orbit ([[Flotte]])
+- [x] Flotten verstecken sich im Nebel, Hinterhalt ([[Nebel]])
+- [x] Kolonisation erst nach Sonden-Erkundung ([[Planet]])
+- [x] Sonden reisen auf Schiffen, Sonden-Tempo durch Antriebsforschung, Einmalsonde verbraucht Treibstoff ([[Sonde]], [[Systemsonde]])
+- [x] Teleskop mit Reichweite, deckt das eigene System auf ([[Teleskop]])
+- [x] Scanner-Forschung und Entdeckungs-Schwierigkeit je POI ([[POI]])
+- [x] Kleine Transporter verlassen das System nicht, große sind langsam ([[Transportschiff]])
+- [x] Sauerstoff nur auf Planeten ohne Atmosphäre ([[Sauerstoff]])
 
 ## Manual Verification
 
@@ -64,9 +72,14 @@ Werden im Refinement festgelegt.
 
 ## Status
 
-`Draft`
+`Done`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
 - 2026-12-31 16:28 · User 2026-12-31: Mangel=387, versteckte Orte=388, Sauerstoff=389, Kampf/Nebel ins NPC-Paket; Sonden auf Schiffen verworfen. Offen: Teleskop-Reichweite, kleine Transporter, Kolonie nach Sonde, eigene Raumstation
+- 2026-12-31 17:08 · Draft → Ready · Ideen im Dialog entschieden
+- 2026-12-31 17:08 · Ready → In Progress · Ideen im Dialog entschieden
+- 2026-12-31 17:08 · In Progress → In QA · Ideen im Dialog entschieden
+- 2026-12-31 17:08 · In QA → In Acceptance · Ideen im Dialog entschieden
+- 2026-12-31 17:08 · In Acceptance → Done · Ideen im Dialog entschieden
