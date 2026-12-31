@@ -96,6 +96,18 @@ final class RouteConsoleTest extends IntegrationTestCase
         self::assertSame([0, 130], [$this->ship->getTankTicks(), $this->home->getResourceAmount(ResourceType::WATER)]);
     }
 
+    /** T-383: Die Rückfrage hat die Vorgabe "ja". 0 darf sie nicht nehmen, die Flotte bleibt liegen. */
+    public function test_zero_at_the_stopover_confirmation_does_not_start_the_flight(): void
+    {
+        $output = $this->play(['Flug starten', (string) $this->fleet->getId(), (string) $this->target->getId(), '', '0', 'Beenden']);
+
+        self::assertStringContainsString('Flug über die Zwischenstopps starten? (ja/nein, [0] Zurück)', $output);
+        self::assertStringNotContainsString('[ERROR]', $output);
+        self::assertTrue($this->fleet->isDocked());
+        self::assertNull($this->fleet->getRouteDestination());
+        self::assertSame([0, 130], [$this->ship->getTankTicks(), $this->home->getResourceAmount(ResourceType::WATER)]);
+    }
+
     public function test_status_shows_the_current_leg_and_then_why_the_fleet_waits(): void
     {
         $output = $this->play(['Flug starten', (string) $this->fleet->getId(), (string) $this->target->getId(), '', '', 'Status', 'Beenden']);
@@ -143,6 +155,25 @@ final class RouteConsoleTest extends IntegrationTestCase
         $this->em->flush();
 
         self::assertStringNotContainsString('Notheimflug', $this->play(['Status', 'Beenden']));
+    }
+
+    /** T-383: Auch die Routenwahl hat eine Vorgabe. 0 führt trotzdem zurück. */
+    public function test_zero_at_the_route_selection_returns_without_flying(): void
+    {
+        $rich = $this->planet(1002);
+        $rich->setOrbit(1);
+        foreach (Ship::TANK_RESOURCES as $type) {
+            $rich->ensureResource($type)->setAmount(900);
+        }
+        $this->em->flush();
+
+        $output = $this->play(['Flug starten', (string) $this->fleet->getId(), (string) $this->b->getId(), '0', 'Beenden']);
+
+        self::assertStringContainsString('[0] Zurück', $output);
+        self::assertStringContainsString('Route: Größter Überschuss', $output);
+        self::assertStringNotContainsString('Tanks ganz füllen', $output);
+        self::assertStringNotContainsString('[ERROR]', $output);
+        self::assertTrue($this->fleet->isDocked());
     }
 
     /** T-332 */
