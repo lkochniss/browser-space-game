@@ -73,16 +73,16 @@ None
 ## Acceptance Criteria
 
 
-- [ ] Stirbt der letzte Einwohner einer Kolonie, hat sie keinen Besitzer mehr und zählt nicht zum Planetenlimit. Auf der Heimat ändert sich nichts.
-- [ ] Verfall: Tag 7 unverändert; Tag 14 rund 70 % Lager und 30 % Zustand; Tag 17 eine Stufe weniger bei 100 % Zustand; ein Gebäude auf Stufe 1 ist dann weg. Gleich bei vielen kleinen und einem großen Zeitsprung, ohne Spieler über den Welt-Lauf.
-- [ ] Neubesiedlung per Kolonieschiff und per abgesetzten Passagieren, durch den alten oder einen anderen Spieler mit erkundetem System; Restbestand, Gebäude und Zustand bleiben, der Verfall endet.
-- [ ] Die Gebäude brauchen nach der Neubesiedlung ihre Arbeiter wie vor dem Aussterben.
-- [ ] Ein Gebäude mit Zustand unter 100 % fördert und verarbeitet anteilig; Versorger und Strom laufen voll.
-- [ ] Reparieren kostet den fehlenden Anteil der Stufenkosten, setzt 100 % und erzeugt nie Rohstoffe. Konsole und Web zeigen Zustand und bieten Reparieren an.
-- [ ] Routen, Gouverneur, Bauschlange und Flotten am Planeten hängen nach dem Aussterben nicht und werfen keine Fehler.
-- [ ] Alte Spielstände: ausgestorbene Kolonien werden zu Ruinen, deren Verfall ab der Umstellung zählt.
-- [ ] Referenz und Wiki beschreiben Verfall, Neubesiedlung und Reparatur.
-- [ ] Gefühlstest im Progress Log: Aussterben, Neubesiedlung an Tag 3 und an Tag 30, je mit Aufwand gegenüber einer frischen Kolonie, Wartezeiten und einem Urteil, ob die Rückkehr lohnt.
+- [x] Stirbt der letzte Einwohner einer Kolonie, hat sie keinen Besitzer mehr und zählt nicht zum Planetenlimit. Auf der Heimat ändert sich nichts.
+- [x] Verfall: Tag 7 unverändert; Tag 14 rund 70 % Lager und 30 % Zustand; Tag 17 eine Stufe weniger bei 100 % Zustand; ein Gebäude auf Stufe 1 ist dann weg. Gleich bei vielen kleinen und einem großen Zeitsprung, ohne Spieler über den Welt-Lauf.
+- [x] Neubesiedlung per Kolonieschiff und per abgesetzten Passagieren, durch den alten oder einen anderen Spieler mit erkundetem System; Restbestand, Gebäude und Zustand bleiben, der Verfall endet.
+- [x] Die Gebäude brauchen nach der Neubesiedlung ihre Arbeiter wie vor dem Aussterben.
+- [x] Ein Gebäude mit Zustand unter 100 % fördert und verarbeitet anteilig; Versorger und Strom laufen voll.
+- [x] Reparieren kostet den fehlenden Anteil der Stufenkosten, setzt 100 % und erzeugt nie Rohstoffe. Konsole und Web zeigen Zustand und bieten Reparieren an.
+- [x] Routen, Gouverneur, Bauschlange und Flotten am Planeten hängen nach dem Aussterben nicht und werfen keine Fehler.
+- [x] Alte Spielstände: ausgestorbene Kolonien werden zu Ruinen, deren Verfall ab der Umstellung zählt.
+- [x] Referenz und Wiki beschreiben Verfall, Neubesiedlung und Reparatur.
+- [x] Gefühlstest im Progress Log: Aussterben, Neubesiedlung an Tag 3 und an Tag 30, je mit Aufwand gegenüber einer frischen Kolonie, Wartezeiten und einem Urteil, ob die Rückkehr lohnt.
 
 ## Manual Verification
 
@@ -108,7 +108,7 @@ Kolonie mit Lagerbestand, Gebäuden auf Stufe 1 und 3, Route und Gouverneur; zwe
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -131,6 +131,8 @@ Kolonie mit Lagerbestand, Gebäuden auf Stufe 1 und 3, Route und Gouverneur; zwe
 - 2026-12-31 · qa · fit · right: ownership side effects needed opus, one slipped
 - 2026-12-31 · dev · pitfall · Whenever a binding is capped (rehomeCrew), persist the number actually bound and release only that.
 - 2026-12-31 · dev · pitfall · A colony ship takes 1920 food from its start planet; a test home starves within a day unless resupplied.
+- 2026-12-31 · qa · aha · ColonyRuinTest::nearlyFullHomes is a reusable data provider for partial-binding cases.
+- 2026-12-31 · qa · fit · right: small rework
 
 ## Progress Log
 
@@ -147,3 +149,6 @@ Kolonie mit Lagerbestand, Gebäuden auf Stufe 1 und 3, Route und Gouverneur; zwe
 - 2026-12-31 09:12 · In QA → In Progress · rework loop 1/2
 - 2026-12-31 09:24 · dev done (rework): population_bound per ship, Migration ...0002
 - 2026-12-31 09:24 · In Progress → In QA
+- 2026-12-31 09:34 · PO: nicht an der Heimat gebundene Besatzung siedelt ohne Abzug dort: sie war an Bord und hat das Aussterben ueberlebt, kein Gewinn gegenueber vorher
+- 2026-12-31 09:34 · In QA → In Acceptance · QA pass: 2846 tests, 43 JS
+- 2026-12-31 09:34 · In Acceptance → Done
