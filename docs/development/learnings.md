@@ -660,3 +660,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 361 | opus | qa | aha | Planet | Compare Population::getPositions() with Workforce::boundIn($planet) before and after an ownership change to find gifted or lost workers. |
 | 2026-12-31 | 361 | opus | po | gap | Planet | Ticket did not say what happens to a dead colony's crews when home has no free residents. |
 | 2026-12-31 | 361 | opus | qa | fit | Planet | right: ownership side effects needed opus, one slipped |
+| 2026-12-31 | 361 | opus | dev | pitfall | Planet | Whenever a binding is capped (rehomeCrew), persist the number actually bound and release only that. |
+| 2026-12-31 | 361 | opus | dev | pitfall | Planet | A colony ship takes 1920 food from its start planet; a test home starves within a day unless resupplied. |

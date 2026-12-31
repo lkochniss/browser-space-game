@@ -108,7 +108,7 @@ Kolonie mit Lagerbestand, Gebäuden auf Stufe 1 und 3, Route und Gouverneur; zwe
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -129,6 +129,8 @@ Kolonie mit Lagerbestand, Gebäuden auf Stufe 1 und 3, Route und Gouverneur; zwe
 - 2026-12-31 · qa · aha · Compare Population::getPositions() with Workforce::boundIn($planet) before and after an ownership change to find gifted or lost workers.
 - 2026-12-31 · po · gap · Ticket did not say what happens to a dead colony's crews when home has no free residents.
 - 2026-12-31 · qa · fit · right: ownership side effects needed opus, one slipped
+- 2026-12-31 · dev · pitfall · Whenever a binding is capped (rehomeCrew), persist the number actually bound and release only that.
+- 2026-12-31 · dev · pitfall · A colony ship takes 1920 food from its start planet; a test home starves within a day unless resupplied.
 
 ## Progress Log
 
@@ -143,3 +145,5 @@ Kolonie mit Lagerbestand, Gebäuden auf Stufe 1 und 3, Route und Gouverneur; zwe
 - 2026-12-31 09:03 · In Progress → In QA
 - 2026-12-31 09:12 · REJECTED by po (1/2) · Crew der toten Kolonie: rehomeCrew bindet nur so viele wie frei, loseShipPopulation zieht spaeter die volle Crew ab und schenkt der Heimat freie Arbeiter
 - 2026-12-31 09:12 · In QA → In Progress · rework loop 1/2
+- 2026-12-31 09:24 · dev done (rework): population_bound per ship, Migration ...0002
+- 2026-12-31 09:24 · In Progress → In QA
