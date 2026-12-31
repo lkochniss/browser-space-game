@@ -117,6 +117,9 @@ Kolonie mit Lagerbestand, Gebäuden auf Stufe 1 und 3, Route und Gouverneur; zwe
 - 2026-12-31 · dev · aha · Checking state (0 pop) every tick instead of hooking the death also covers old saves and people who leave.
 - 2026-12-31 · dev · gap · Ticket named passengers as a way back although no UI for them exists, and did not say what happens to ships, crews and probes.
 - 2026-12-31 · dev · fit · right: about 40 production files, ownership side effects
+- 2026-12-31 · doc · gap · Repair tickets should name the reference section (buildings.md Repair-Mechanik had stale cost/cooldown text).
+- 2026-12-31 · doc · aha · Many small doc edits go fastest as one Python script with exact-count replacements, then one md_lint run.
+- 2026-12-31 · doc · fit · hard: about 17 pages, facts from a 60-file diff
 
 ## Progress Log
 

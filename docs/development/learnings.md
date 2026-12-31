@@ -648,3 +648,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 361 | opus | dev | aha | Planet | Checking state (0 pop) every tick instead of hooking the death also covers old saves and people who leave. |
 | 2026-12-31 | 361 | opus | dev | gap | Planet | Ticket named passengers as a way back although no UI for them exists, and did not say what happens to ships, crews and probes. |
 | 2026-12-31 | 361 | opus | dev | fit | Planet | right: about 40 production files, ownership side effects |
+| 2026-12-31 | 361 | opus | doc | gap | Planet | Repair tickets should name the reference section (buildings.md Repair-Mechanik had stale cost/cooldown text). |
+| 2026-12-31 | 361 | opus | doc | aha | Planet | Many small doc edits go fastest as one Python script with exact-count replacements, then one md_lint run. |
+| 2026-12-31 | 361 | opus | doc | fit | Planet | hard: about 17 pages, facts from a 60-file diff |
