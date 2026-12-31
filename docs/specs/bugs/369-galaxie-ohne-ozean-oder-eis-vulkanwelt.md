@@ -1,0 +1,92 @@
+---
+title: "Galaxie ohne Ozean- oder Eis-/Vulkanwelt"
+date: 2026-12-31
+description: "Fremde Systeme haben je einen zufaelligen Planeten; Kunstharz oder Tritium koennen als Vorkommen ganz fehlen."
+---
+
+# 369 — Galaxie ohne Ozean- oder Eis-/Vulkanwelt
+
+## Type, Epic, Domain
+
+- **Type**: Bug
+- **Epic**: None
+- **Domain**: None
+- **Blocked By**: None
+- **Dev Model**: sonnet
+
+## Summary
+
+Jede neue Galaxie bekommt garantiert eine Ozeanwelt und eine Eis- oder Vulkanwelt, sonst sind Kunstharz oder Tritium
+unter Umständen nicht als Vorkommen erreichbar.
+
+## Repro Steps
+
+1. Demo mehrfach mit `--reset` neu beginnen.
+2. Alle fremden Systeme erkunden.
+
+## Expected vs Actual
+
+Erwartet: in jeder Galaxie gibt es beide Welten. Tatsächlich fehlt oft die Ozeanwelt.
+
+## Root Cause
+
+`generateGalaxy()` würfelt jeden fremden Planetentyp unabhängig.
+
+## Decisions
+
+### 2026-12-31 · Garantie
+
+Jede neue Galaxie hat ausser dem Startplaneten mindestens eine Ozeanwelt und mindestens eine Eis- oder Vulkanwelt.
+Verworfen: die Güter nur aus Asteroidenfeldern (Zufall). (User)
+
+### 2026-12-31 · Umsetzung
+
+Zwei verschiedene fremde Systeme bekommen den Typ fest (Ozean; Eis oder Vulkan), welche das sind, ist zufällig. Die
+übrigen bleiben zufällig. (PO)
+
+### Dev-Modell
+
+sonnet: eine Stelle in der Erzeugung plus Test.
+
+## Open Questions
+
+None
+
+## Acceptance Criteria
+
+- [ ] Test: in 200 neu erzeugten Galaxien hat jede ausser dem Startplaneten mindestens eine Ozeanwelt mit Vorkommen
+      `PLASTIC_RESIN` und mindestens eine Eis- oder Vulkanwelt mit Vorkommen `TRITIUM_ORE`.
+- [ ] Test: über dieselben 200 Galaxien liegt die garantierte Ozeanwelt nicht immer im selben Systemplatz, und die zweite
+      garantierte Welt ist mindestens einmal eine Eis- und mindestens einmal eine Vulkanwelt.
+- [ ] Die Galaxie hat weiterhin 5 Systeme, jedes fremde System genau einen Planeten (Test).
+- [ ] `docs/development/reference/planets.md` und `docs/wiki/Sonnensystem.md` nennen die Garantie.
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+| Bestehende Spielstände umbauen | Demo lässt sich mit `--reset` neu beginnen |
+| Aussencluster | 370 |
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+| neu `tests/Planet/Command/GalaxyPlanetGuaranteeTest.php` | Garantie und Streuung |
+
+## Fixtures Needed
+
+None
+
+## Status
+
+`Ready`
+
+## Progress Log
+
+- 2026-12-31 07:11 · created as Draft
+- 2026-12-31 07:12 · Draft → Ready · Garantie entschieden, ACs messbar

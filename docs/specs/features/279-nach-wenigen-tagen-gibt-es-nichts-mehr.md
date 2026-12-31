@@ -52,6 +52,18 @@ Erkundungsfunde (bei 5 Systemen schnell erschöpft). (User)
 
 Etwa 2 Wochen bei normalem Spiel, danach messen und verlängern. Verworfen: 1 Woche; mehrere Monate auf Verdacht. (User)
 
+### 2026-12-31 · Lieferung zur Heimat
+
+Die Güter müssen per Schiff oder Handelsroute auf dem Heimatplaneten ankommen, Teillieferungen bleiben erhalten.
+Verworfen: von allen Planeten bezahlen. (User)
+
+### 2026-12-31 · Vier Stufen
+
+1 Fundament (Stahl) gibt einen Kolonieplatz. 2 Rahmen (Rumpfplatten, braucht Ozeanwelt) gibt grössere Ladung auf
+Transportschiffen. 3 Energiekern (Schildmodule, braucht Eis- oder Vulkanwelt) gibt schnellere Flüge. 4 Aktivierung
+(Rumpfplatten, Schildmodule, Titanbarren) öffnet die Aussencluster (370). Mengen und Prozente legt der PO nach
+Messung auf etwa 2 Wochen fest. Die Garantie der Planetentypen ist 369. (User)
+
 ## Open Questions
 
 <!-- fill: questions for the user; must be empty (or "None") before Ready -->
