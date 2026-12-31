@@ -75,9 +75,11 @@ Spielstand mit erreichtem und offenem Ziel.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
 - 2026-12-31 19:48 · Draft → Ready · auf den Rest zugeschnitten, mit dem User verfeinert
+- 2026-12-31 20:32 · base c99e6bf
+- 2026-12-31 20:32 · Ready → In Progress · delivery started
