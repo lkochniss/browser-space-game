@@ -724,3 +724,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 371 | opus | qa | aha | - | Prove playthrough output unchanged: git archive <base> into a temp dir, run run.php there with vendor mounted read-only, diff. |
 | 2026-12-31 | 371 | opus | qa | aha | - | run.php --scenario=T --seed=9..16 gives cross-check galaxies; var/playthrough/T<n>.json holds colonies and route states. |
 | 2026-12-31 | 371 | opus | qa | fit | - | right: difficulty in player script |
+| 2026-12-31 | 380 | sonnet | po | aha | - | tests/Playthrough/wikibot.sh drives the console in a git-archive copy via a FIFO; a sonnet agent reaches Stargate stage 1 in about 170 inputs. |
+| 2026-12-31 | 380 | sonnet | po | fit | - | right: sonnet bot is enough |

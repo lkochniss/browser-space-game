@@ -60,6 +60,7 @@ Die Skript-Läufe aus 0.2.0 und 0.3.0 nutzen verschiedene Wegwerfskripte; ihre Z
 
 | Datum | Lauf | Kernzahl |
 |---|---|---|
+| 2026-12-31 | [Wiki-Bot bis Sternentor Stufe 1 (380)](playthroughs/2026-12-31-3-wiki-bot.md) | Ziel nur mit Wiki erreicht, 4 Tickets |
 | 2026-12-31 | [Kolonie-Hüpfen nach dem Sternentor](playthroughs/2026-12-31-2-kolonie-huepfen.md) | S1 später (297 statt 276), S4 in 8 von 8 |
 | 2026-12-31 | [Sternentor bis Stufe 4 (371)](playthroughs/2026-12-31-1-sternentor.md) | Stufe 4 in 8 von 8 Galaxien an Tag 13,1 bis 14,9 |
 

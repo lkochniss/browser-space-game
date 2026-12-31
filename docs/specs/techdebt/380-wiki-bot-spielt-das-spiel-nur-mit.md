@@ -83,10 +83,17 @@ None
 
 ## Status
 
-`In Progress`
+`In Acceptance`
+
+## Learnings
+
+- 2026-12-31 · po · aha · tests/Playthrough/wikibot.sh drives the console in a git-archive copy via a FIFO; a sonnet agent reaches Stargate stage 1 in about 170 inputs.
+- 2026-12-31 · po · fit · right: sonnet bot is enough
 
 ## Progress Log
 
 - 2026-12-31 14:19 · created as Draft
 - 2026-12-31 15:28 · Draft → Ready · Ziel, Oberflaeche, Befunde, Rhythmus entschieden
 - 2026-12-31 15:28 · Ready → In Progress · Skript steht, erster Lauf
+- 2026-12-31 15:44 · In Progress → In QA
+- 2026-12-31 15:44 · In QA → In Acceptance · PO-Pruefung ohne QA-Agent: Skript im Lauf benutzt, demo.db unveraendert, sonst nur Doku
