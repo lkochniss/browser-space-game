@@ -11,8 +11,8 @@ description: "Eigene Forschung hebt das Planetenlimit mit steigenden Kosten an; 
 - **Type**: Feature
 - **Epic**: None
 - **Domain**: None
-- **Blocked By**: None
-- **Dev Model**: sonnet
+- **Blocked By**: 372
+- **Dev Model**: opus
 
 ## Summary
 
@@ -30,42 +30,78 @@ Bauplätze, ihre Beschreibung im Spiel nennt nur diese
 ### 2026-12-31 · Eigene Forschung
 
 Eine eigene Forschung nur für Planetenplätze, ohne Stufengrenze, mit stark steigenden Kosten. Logistik bleibt für die
-Bauplätze, ihre Beschreibung nennt künftig auch die Planeten, falls sie diese weiter gibt. Verworfen: feste höhere
+Bauplätze. Verworfen: feste höhere
 Obergrenze. (User)
 
 ### 2026-12-31 · Erst messen
 
 Umsetzen erst nach der Messung aus 372, jeder Planet verteuert den Welt-Tick. (PO)
 
+### 2026-12-31 · Logistik nur noch Bauplätze
+
+Planetenplätze kommen aus der neuen Forschung (und dem Sternentor, 279). `logistics_1` gibt keine mehr. Vorhandene
+Kolonien über dem neuen Limit bleiben, neue gehen erst wieder darunter. Verworfen: beides behalten. (User)
+
+### 2026-12-31 · Tempo
+
+Etwa 20 Planeten nach einem Monat, 50 nach einem halben Jahr, 100 nach gut einem Jahr. (User)
+
+### 2026-12-31 · Kosten statt Dauer bremsen
+
+Es läuft nur eine Forschung gleichzeitig. Darum dauert keine Stufe länger als 24 Stunden, das Tempo steuern die
+Kosten. (PO)
+
+### Dev-Modell
+
+opus: Kostenkurve über hundert Stufen und geändertes Limit an mehreren Stellen.
+
+### Dev-Hinweise
+
+- `ResearchTree` mit `maxLevel = null`; der Faktor 1,6 der übrigen unbegrenzten Forschungen ist für 95 Stufen viel zu steil.
+- `PlayerPlanetCapCalculator` hat `HARD_CAP = 10`.
+
 ## Open Questions
 
-- Behält Logistik ihre bis zu 3 Planetenplätze?
-- Kostenkurve: nach wie viel Spielzeit sollen 20, 50 und 100 Planeten erreichbar sein?
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Test: Planetenlimit = 5 + Stufe der neuen Forschung (+1 aus Sternentor-Stufe 1); keine harte Grenze bei 10.
+- [ ] Test: `logistics_1` ändert das Planetenlimit nicht mehr, gibt aber weiter Bauplätze.
+- [ ] Test: ein Spieler mit mehr Kolonien als sein Limit behält alle und kann keine weitere gründen.
+- [ ] Test: Stufe 1 ist mit denselben Voraussetzungen wie `logistics_1` erreichbar und nicht teurer.
+- [ ] Test: die Kosten steigen mit jeder Stufe bis 95, keine Stufe dauert länger als 24 Stunden.
+- [ ] Die Referenz rechnet mit genannten Annahmen zur Produktion je Planet vor, dass 20, 50 und 100 Planeten nach 30,
+      180 und 400 Tagen (je ±25 %) erreicht werden, und ein Test rechnet dieselbe Tabelle aus den Kosten nach.
+- [ ] Die Beschreibungen beider Forschungen im Spiel und `docs/wiki/` nennen genau, was sie geben.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Verwaltung vieler Planeten | 254, 258 |
+| Laufzeit des Ticks bei vielen Planeten | 372 |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| `tests/Planet/`, `tests/Research/` | Limit, Kostenkurve |
+| Tests zu 279 und `logistics_1` | Erwartung an das Limit anpassen |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Spieler mit 8 Kolonien und `logistics_1` Stufe 3.
+
+## Status
+
+`Blocked`
 
 ## Progress Log
 
 - 2026-12-31 07:18 · created as Draft
+- 2026-12-31 07:20 · Draft → Blocked · ACs fertig, wartet auf Messung in 372
