@@ -64,7 +64,7 @@ Stats / 9× Cost vs. Mk I.
 |------|-------------|
 | Shipyard-Level | Frigate ≥ 1 / Destroyer ≥ 3 / Cruiser ≥ 5 / Battleship ≥ 8 / Carrier ≥ 10 |
 | Mark-Research | Mk II/III braucht `<family>_mk<tier>` Research-Node Lvl 1 |
-| Captain (T-104a) | Alle Combat-Klassen brauchen IDLE-Captain auf Player |
+| Captain (T-104a, T-238) | Alle Combat-Klassen brauchen einen IDLE-Captain auf Player; Gouverneure zählen nicht. Der Captain wird beim Bau an das neue Schiff gebunden, ohne freien Captain kein Kampfschiff |
 | Resources + Pop | Wie Blueprint-Cost |
 
 `MissingShipyardLevelException` / `ShipClassResearchNotMetException` /
@@ -467,7 +467,7 @@ Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorr
 | `SpaceportRequiredException` | Entladen von Barren, Bauteilen oder Trümmern ohne fertigen Raumhafen, nichts ändert sich (T-331) |
 | `MissingShipyardLevelException` | Combat-Schiff-Build unter dem nötigen Shipyard-Level (T-102) |
 | `ShipClassResearchNotMetException` | Combat-Mk-II/III-Build ohne `<family>_mk<n>` Research (T-102) |
-| `MissingCaptainException` | Combat-Build ohne IDLE-Captain (T-102 × T-104a) |
+| `MissingCaptainException` | Combat-Build ohne IDLE-Captain, Gouverneure zählen nicht (T-102 × T-104a, T-238). Nichts ändert sich |
 | `ShipBlueprintNotFoundException` | ShipBlueprintRegistry hat keinen Eintrag für die ShipClass |
 
 ## Files

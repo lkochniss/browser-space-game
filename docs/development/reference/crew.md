@@ -74,6 +74,8 @@ L1=0, L2=100, L3=250, L4=500, L5=1000, L6=1750, L7=2500, L8=3250, L9=4000, L10=5
 
 `UnassignCrewCommand(crewId)`: Status → IDLE, assignedShip = null.
 
+Ein Kampfschiff-Bau (`BuildShipCommandService`) sucht einen IDLE-Captain des Spielers (höchste Stufe zuerst, Gouverneure zählen nicht) und bindet ihn sofort an das neue Schiff (T-238). Ohne freien Captain wird der Bau abgelehnt (`MissingCaptainException`) und ändert nichts. So bindet jeder Captain höchstens ein Kampfschiff.
+
 Gründet ein Kolonieschiff eine Kolonie und wird dabei verbraucht, ist sein Captain wieder `IDLE` (T-355,
 `ColonyFlightService::arrive()`).
 
