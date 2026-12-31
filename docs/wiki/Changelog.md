@@ -12,6 +12,7 @@ Die neueste Version steht oben. Zu jeder gibt es eine Seite mit allen Änderunge
 
 31.12.2026
 
+- Das [[Sternentor]]: ein Großprojekt in Stufen, das deinen Kolonien eine Aufgabe gibt
 - Ausgestorbene Kolonien werden zu Ruinen, die du neu besiedeln und reparieren kannst
 - Kleinere Absicherungen gegen Schlupflöcher
 
