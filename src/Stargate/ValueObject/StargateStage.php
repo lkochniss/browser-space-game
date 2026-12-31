@@ -9,7 +9,7 @@ final readonly class StargateStage
 {
     /**
      * @param array<string, int> $cost            ResourceType-Wert => Menge
-     * @param int                $rewardAmount    Planetenplätze oder Prozent, je nach Belohnung
+     * @param int                $rewardAmount    Planetenplätze, Prozent oder Systeme, je nach Belohnung
      * @param int                $requiredPlanets so viele Planeten braucht der Spieler zum Beginnen
      */
     public function __construct(

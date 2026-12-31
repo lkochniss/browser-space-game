@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\GameState\ValueObject;
 
+use App\SolarSystem\ValueObject\ClusterKind;
+
 /**
  * T-316: Ein entdecktes Sonnensystem auf der Galaxieseite.
  */
@@ -24,6 +26,7 @@ final readonly class GalaxySystem
         public bool $explored = true,
         public ?ProbeStatus $probe = null,
         public array $launchChoices = [],
+        public ClusterKind $cluster = ClusterKind::START,
     ) {
     }
 }

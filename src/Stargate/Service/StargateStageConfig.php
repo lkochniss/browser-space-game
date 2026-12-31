@@ -20,6 +20,12 @@ class StargateStageConfig
             new StargateStage(1, 'Fundament', [ResourceType::STEEL->value => 1000], StargateReward::PLANET_SLOTS, 1, requiredPlanets: 2),
             new StargateStage(2, 'Rahmen', [ResourceType::HULL_PLATE->value => 200], StargateReward::CARGO_VOLUME, 25),
             new StargateStage(3, 'Energiekern', [ResourceType::SHIELD_MODULE->value => 150], StargateReward::FLIGHT_TIME, 20),
+            // T-370
+            new StargateStage(4, 'Aktivierung', [
+                ResourceType::HULL_PLATE->value => 200,
+                ResourceType::SHIELD_MODULE->value => 150,
+                ResourceType::TITANIUM_BAR->value => 300,
+            ], StargateReward::OUTER_CLUSTER, 3),
         ];
         foreach ($stages as $stage) {
             $this->stages[$stage->number] = $stage;

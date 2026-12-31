@@ -37,9 +37,9 @@ final class StargatePageTest extends WebTestCase
         $crawler = $this->page();
 
         self::assertSame('Sternentor', $crawler->filter('[data-nav] [aria-current]')->text());
-        self::assertSame(['1', '2', '3'], $crawler->filter('[data-stage]')->extract(['data-stage']));
-        self::assertSame(['locked', 'locked', 'locked'], $crawler->filter('[data-stage]')->extract(['data-state']));
-        foreach ([1 => ['steel', '1000', 'Planeten mehr'], 2 => ['hull_plate', '200', '25 %'], 3 => ['shield_module', '150', '20 %']] as $number => [$good, $amount, $reward]) {
+        self::assertSame(['1', '2', '3', '4'], $crawler->filter('[data-stage]')->extract(['data-stage']));
+        self::assertSame(['locked', 'locked', 'locked', 'locked'], $crawler->filter('[data-stage]')->extract(['data-state']));
+        foreach ([1 => ['steel', '1000', 'Planeten mehr'], 2 => ['hull_plate', '200', '25 %'], 3 => ['shield_module', '150', '20 %'], 4 => ['titanium_bar', '300', 'Außencluster']] as $number => [$good, $amount, $reward]) {
             $stage = $crawler->filter("[data-stage=\"$number\"]");
             self::assertSame('0', $stage->filter("[data-good=\"$good\"] [data-delivered]")->text());
             self::assertSame($amount, $stage->filter("[data-good=\"$good\"] [data-amount]")->text());
@@ -53,7 +53,7 @@ final class StargatePageTest extends WebTestCase
     {
         $this->secondPlanet();
         $crawler = $this->page();
-        self::assertSame(['available', 'locked', 'locked'], $crawler->filter('[data-stage]')->extract(['data-state']));
+        self::assertSame(['available', 'locked', 'locked', 'locked'], $crawler->filter('[data-stage]')->extract(['data-state']));
         self::assertCount(1, $crawler->filter('[data-start]'));
 
         $crawler = $this->submit($crawler->filter('[data-stage="1"] [data-start]'));
@@ -74,7 +74,7 @@ final class StargatePageTest extends WebTestCase
         $this->grant($this->home, ResourceType::STEEL, 700);
         $this->tick();
         $crawler = $this->page();
-        self::assertSame(['done', 'available', 'locked'], $crawler->filter('[data-stage]')->extract(['data-state']));
+        self::assertSame(['done', 'available', 'locked', 'locked'], $crawler->filter('[data-stage]')->extract(['data-state']));
         self::assertSame('1000', $crawler->filter('[data-stage="1"] [data-delivered]')->text());
     }
 

@@ -85,7 +85,7 @@ readonly class DemoSession
         'planets' => ['orbit' => 'INTEGER', self::OXYGEN_MARKER => 'INTEGER'],
         'player_system_discoveries' => [self::EXPLORED_MARKER => 'DATETIME'],
         'probes' => ['target_system_id' => 'CHAR(36)', 'launched_by_id' => 'CHAR(36)', 'arrives_at' => 'DATETIME'],
-        'solar_systems' => ['position_x' => 'INTEGER', 'position_y' => 'INTEGER'],
+        'solar_systems' => ['position_x' => 'INTEGER', 'position_y' => 'INTEGER', 'gate_system_id' => 'CHAR(36)'],
     ];
 
     /** T-295: Fehlt diese Spalte von `fleets`, ist der Spielstand älter als die beiden Antriebe. */
@@ -771,7 +771,7 @@ readonly class DemoSession
 
     /**
      * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
-     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209), Forschungs-Warteschlange (T-303), Gouverneure (T-348) und Sternentor (T-279) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312, T-240, T-290, T-341, T-349 (Handelsrouten), T-349 (Gouverneure), T-333 (Flotten, Planeten), T-358 (Flotten), T-363 (Entdeckungen, Sonden), T-338 (Planeten) und T-361 (Planeten, Gebäude, Schiffe).
+     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209), Forschungs-Warteschlange (T-303), Gouverneure (T-348) und Sternentor (T-279) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312, T-240, T-290, T-341, T-349 (Handelsrouten), T-349 (Gouverneure), T-333 (Flotten, Planeten), T-358 (Flotten), T-363 (Entdeckungen, Sonden), T-338 (Planeten), T-370 (Systeme) und T-361 (Planeten, Gebäude, Schiffe).
      *
      * @throws OutdatedSaveException
      */

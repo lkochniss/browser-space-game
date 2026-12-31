@@ -515,7 +515,7 @@ readonly class RefusalText
                 $e->available,
             ) . self::tooSmall($e->tooSmall),
             $e instanceof Planet\PlanetCapReachedException => sprintf(
-                'Dein Planeten-Limit ist erreicht (%d von %d). Die Forschung %s erhöht es.',
+                'Dein Planeten-Limit ist erreicht (%d von %d). Die Forschung %s und das Sternentor erhöhen es.',
                 $e->current,
                 $e->cap,
                 $this->researchName(self::LOGISTICS),

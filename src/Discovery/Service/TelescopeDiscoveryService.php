@@ -23,6 +23,8 @@ use Doctrine\ORM\EntityManagerInterface;
  *   bei Gleichstand zufällig aus Seed und Tick
  * - Persistiert PlayerSystemDiscovery-Einträge
  *
+ * T-370: Außencluster findet kein Teleskop, sie öffnet nur das Sternentor.
+ *
  * Entdeckt heißt nur: das System existiert. Seine Planeten zeigt erst eine Sonde (`SystemExplorationService`).
  */
 readonly class TelescopeDiscoveryService
@@ -52,7 +54,7 @@ readonly class TelescopeDiscoveryService
             return 0;
         }
 
-        $allSystems = $this->solarSystemRepository->findBy([], ['id' => 'ASC']);
+        $allSystems = $this->solarSystemRepository->findInStartClusters();
         $known = $this->discoveryRepository->findByPlayer($player);
         $knownIds = [];
         foreach ($known as $d) {

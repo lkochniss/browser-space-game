@@ -104,6 +104,7 @@ use App\Ship\ValueObject\FleetSupplies;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\Repository\SolarSystemRepository;
+use App\SolarSystem\ValueObject\ClusterKind;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use App\Stargate\Command\SetStargatePausedCommand;
 use App\Stargate\Command\StartStargateStageCommand;
@@ -792,7 +793,11 @@ class InteractiveDemoCommand extends Command
             $allSystems,
             fn ($s) => isset($discoveredIds[$s->getId()->__toString()]),
         );
-        $undiscoveredCount = count($allSystems) - count($systems);
+        // T-370: Außencluster findet kein Teleskop.
+        $undiscoveredCount = count(array_filter(
+            $allSystems,
+            static fn (SolarSystem $s): bool => $s->getCluster() === ClusterKind::START && !isset($discoveredIds[(string) $s->getId()]),
+        ));
 
         if ($systems === []) {
             $io->note('Noch keine Systeme entdeckt. Ein Teleskop deckt welche auf.');

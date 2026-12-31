@@ -12,9 +12,14 @@ use App\SolarSystem\Repository\SolarSystemRepository;
  *
  * Von der Heimat geht eine Kette nach außen: das n-te System liegt n Schritte von der Heimat und
  * 1 Schritt vom vorigen. So ist jedes System über Kolonien als Zwischenstopps erreichbar.
+ *
+ * T-370: Außencluster liegen als Block links von allem Bisherigen, neue Startcluster rechts. So treffen sie sich nie.
  */
 readonly class SystemPlacementService
 {
+    /** T-370: So viele Felder bleiben zwischen einem Außencluster und dem nächsten System links und rechts frei. */
+    private const CLUSTER_GAP = 5;
+
     public function __construct(private SolarSystemRepository $systems)
     {
     }
@@ -46,6 +51,21 @@ readonly class SystemPlacementService
             }
             $system->placeAt(...$candidates[array_rand($candidates)]);
             $previous = $system;
+        }
+    }
+
+    /**
+     * T-370: Legt die Systeme als möglichst quadratischen Block um eine eigene Mitte, auf der Höhe des Tors.
+     *
+     * @param list<SolarSystem> $systems
+     */
+    public function placeBehindGate(SolarSystem $gate, array $systems): void
+    {
+        $side = (int) ceil(sqrt(count($systems)));
+        $left = ($this->systems->findLeftmost()?->getPositionX() ?? 0) - self::CLUSTER_GAP - $side;
+        $top = ($gate->getPositionY() ?? 0) - intdiv($side, 2);
+        foreach ($systems as $index => $system) {
+            $system->placeAt($left + $index % $side, $top + intdiv($index, $side));
         }
     }
 

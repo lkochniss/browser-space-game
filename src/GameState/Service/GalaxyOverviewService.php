@@ -29,6 +29,7 @@ use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\Repository\SolarSystemRepository;
+use App\SolarSystem\ValueObject\ClusterKind;
 
 /**
  * T-316: Entdeckte Systeme, Kolonieschiffe und Kolonieflüge eines Spielers für die Anzeige. Nur lesend.
@@ -87,8 +88,12 @@ readonly class GalaxyOverviewService
             }
         }
 
+        // T-370: Nur was ein Teleskop finden kann, Außencluster anderer Spieler nicht.
+        $unknown = count($this->systems->findInStartClusters())
+            - count(array_filter($systems, static fn (GalaxySystem $system): bool => $system->cluster === ClusterKind::START));
+
         return new GalaxyOverview(
-            $systems, $this->systems->count([]) - count($systems), $ready, $other, $flights, self::freePlanets($systems), $escorts,
+            $systems, $unknown, $ready, $other, $flights, self::freePlanets($systems), $escorts,
             array_map($this->probes->status(...), $this->probes->probes($player)),
             $this->probes->yards($player),
         );
@@ -157,15 +162,15 @@ readonly class GalaxyOverviewService
             }
         }
         $ready = $this->probes->readyProbes($player);
-        usort($systems, static fn (SolarSystem $a, SolarSystem $b): int => [$distance->steps($a) ?? PHP_INT_MAX, $a->getName()]
-            <=> [$distance->steps($b) ?? PHP_INT_MAX, $b->getName()]);
+        usort($systems, static fn (SolarSystem $a, SolarSystem $b): int => [$a->getCluster() === ClusterKind::OUTER, $distance->steps($a) ?? PHP_INT_MAX, $a->getName()]
+            <=> [$b->getCluster() === ClusterKind::OUTER, $distance->steps($b) ?? PHP_INT_MAX, $b->getName()]);
 
         return array_map(function (SolarSystem $system) use ($player, $distance, $explored, $underway, $ready): GalaxySystem {
             $id = (string) $system->getId();
             if (!isset($explored[$id])) {
                 $probe = $underway[$id] ?? null;
 
-                return new GalaxySystem($id, $system->getName(), $distance->label($system), [], false, $probe, $probe === null ? $this->probes->launchChoices($ready, $system) : []);
+                return new GalaxySystem($id, $system->getName(), $distance->label($system), [], false, $probe, $probe === null ? $this->probes->launchChoices($ready, $system) : [], $system->getCluster());
             }
             $planets = [];
             foreach ($system->getPlanets() as $planet) {
@@ -181,7 +186,7 @@ readonly class GalaxyOverviewService
             }
             usort($planets, static fn (GalaxyPlanet $a, GalaxyPlanet $b): int => $a->label <=> $b->label);
 
-            return new GalaxySystem($id, $system->getName(), $distance->label($system), $planets);
+            return new GalaxySystem($id, $system->getName(), $distance->label($system), $planets, cluster: $system->getCluster());
         }, $systems);
     }
 

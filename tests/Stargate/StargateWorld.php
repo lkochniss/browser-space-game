@@ -27,8 +27,12 @@ trait StargateWorld
 {
     use GovernedColonies;
 
-    private const GOODS = [1 => ResourceType::STEEL, 2 => ResourceType::HULL_PLATE, 3 => ResourceType::SHIELD_MODULE];
-    private const AMOUNTS = [1 => 1000, 2 => 200, 3 => 150];
+    private const GOODS = [
+        1 => ['steel' => 1000],
+        2 => ['hull_plate' => 200],
+        3 => ['shield_module' => 150],
+        4 => ['hull_plate' => 200, 'shield_module' => 150, 'titanium_bar' => 300],
+    ];
 
     private Player $player;
     private Planet $home;
@@ -69,7 +73,9 @@ trait StargateWorld
     {
         for ($stage = ($this->gate()?->getCompletedStages() ?? 0) + 1; $stage <= $last; ++$stage) {
             $this->start($stage);
-            $this->grant($this->home, self::GOODS[$stage], self::AMOUNTS[$stage]);
+            foreach (self::GOODS[$stage] as $good => $amount) {
+                $this->grant($this->home, ResourceType::from($good), $amount);
+            }
             $this->tick();
         }
         self::assertSame($last, $this->gate()?->getCompletedStages());

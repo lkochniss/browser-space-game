@@ -78,6 +78,7 @@ class ClaimStartPlanetCommandService
         private readonly HomeSystemPlanetService $homeSystemPlanets,
         private readonly SystemPlacementService $placement,
         private readonly PlanetOrbitService $orbits,
+        private readonly WildPlanetFactory $wildPlanets,
     ) {
     }
 
@@ -127,9 +128,7 @@ class ClaimStartPlanetCommandService
         foreach ($this->foreignPlanetTypes() as $type) {
             $system = SolarSystem::generate(SolarSystemId::generate());
             $size = $this->randomEnum(PlanetSize::cases());
-            $unowned = Planet::generatePlanet(PlanetId::generate(), $type, $size);
-            $this->seedRandomPlanet($unowned);
-            $system->addPlanet($unowned);
+            $system->addPlanet($this->wildPlanets->create(PlanetId::generate(), $type, $size));
             $this->generateAsteroidFields($system);
             $this->maybeGenerateNebula($system);
             $systems[] = $system;
@@ -292,17 +291,6 @@ class ClaimStartPlanetCommandService
         }
 
         $this->stock->growPopulation($planet, self::START_POPULATION);
-    }
-
-    private function seedRandomPlanet(Planet $planet): void
-    {
-        $deposits = $planet->getType()->generateDeposits($planet->getSize());
-        foreach ($deposits as $resourceTypeValue => $amount) {
-            if ($amount <= 0) {
-                continue;
-            }
-            $this->stock->createDeposit($planet, ResourceType::from($resourceTypeValue), $amount);
-        }
     }
 
     /**

@@ -1051,10 +1051,13 @@ class Planet
      * Formel: max(0, 1 + typeBonus × sizeFactor). Multipliziert Mining-Output.
      *
      * T-070: Stack mit `CULTURAL_CENTER`-Bonus (+2%/Level, capped +20%).
+     * T-370: Im Außencluster fördert jede Mine mehr (`ClusterKind`).
      */
     public function getEffectiveMiningMultiplier(ResourceType $resource, ?DateTimeImmutable $now = null): float
     {
-        return $this->effectiveBonus($this->type->getMiningBonus($resource)) * $this->getCulturalCenterMultiplier($now);
+        return $this->effectiveBonus($this->type->getMiningBonus($resource))
+            * $this->getCulturalCenterMultiplier($now)
+            * ($this->solarSystem?->getCluster()->getMiningMultiplier() ?? 1.0);
     }
 
     /** T-241: Mehr Ertrag der Raffinerien aus demselben Einsatz, wie bei den Minen. */

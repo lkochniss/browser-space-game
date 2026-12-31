@@ -8,6 +8,7 @@ use App\Common\Doctrine\Type\SolarSystemIdType;
 use App\POI\Model\Poi;
 use App\Planet\Model\Planet;
 use App\SolarSystem\Repository\SolarSystemRepository;
+use App\SolarSystem\ValueObject\ClusterKind;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -39,6 +40,11 @@ class SolarSystem
 
     #[ORM\Column(name: 'position_y', type: 'integer', nullable: true)]
     private ?int $positionY = null;
+
+    /** T-370: Das System mit dem Sternentor, hinter dem dieses liegt. NULL im Startcluster. */
+    #[ORM\ManyToOne(targetEntity: self::class)]
+    #[ORM\JoinColumn(name: 'gate_system_id', referencedColumnName: 'id', nullable: true)]
+    private ?SolarSystem $gateSystem = null;
 
     public function __construct(
         #[ORM\Id]
@@ -88,14 +94,37 @@ class SolarSystem
         $this->positionY = $y;
     }
 
+    public function getCluster(): ClusterKind
+    {
+        return $this->gateSystem === null ? ClusterKind::START : ClusterKind::OUTER;
+    }
+
+    public function getGateSystem(): ?self
+    {
+        return $this->gateSystem;
+    }
+
+    /** T-370: Macht das System zu einem im Außencluster dieses Sternentors. */
+    public function moveBehindGate(self $gate): void
+    {
+        $this->gateSystem = $gate;
+    }
+
     /**
      * T-293: Entfernung in Schritten, schräg zählt wie gerade. Mindestens 1 zwischen zwei Systemen,
      * auch wenn eines keine Position hat; 0 nur zu sich selbst.
+     *
+     * T-370: In einen Außencluster und hinaus geht es nur durch sein Tor, das ist von jedem seiner Systeme 1 Schritt weit weg.
      */
     public function stepsTo(self $other): int
     {
         if ($this->id->equals($other->id)) {
             return 0;
+        }
+        $otherGate = $other->getGateSystem();
+        if ((string) $this->gateSystem?->getId() !== (string) $otherGate?->getId()) {
+            return ($this->gateSystem === null ? 0 : 1) + ($otherGate === null ? 0 : 1)
+                + ($this->gateSystem ?? $this)->stepsTo($otherGate ?? $other);
         }
         if ($this->positionX === null || $this->positionY === null || $other->positionX === null || $other->positionY === null) {
             return 1;

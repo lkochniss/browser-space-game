@@ -8,8 +8,6 @@ use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
 use App\Planet\ValueObject\PlanetSize;
 use App\Planet\ValueObject\PlanetType;
-use App\Resource\Service\StockLedger;
-use App\Resource\ValueObject\ResourceType;
 use App\SolarSystem\Model\SolarSystem;
 
 /**
@@ -21,7 +19,7 @@ readonly class HomeSystemPlanetService
     private const PLANETS_WITH_IRON = 2;
     private const IRON_TYPES = [PlanetType::TERRAN, PlanetType::BARREN, PlanetType::VOLCANIC];
 
-    public function __construct(private StockLedger $stock = new StockLedger())
+    public function __construct(private WildPlanetFactory $planets = new WildPlanetFactory())
     {
     }
 
@@ -36,10 +34,7 @@ readonly class HomeSystemPlanetService
         for ($i = $homeSystem->getPlanets()->count() - 1; $i < self::FREE_PLANETS; $i++) {
             $types = $i < self::PLANETS_WITH_IRON ? self::IRON_TYPES : PlanetType::cases();
             $sizes = PlanetSize::cases();
-            $planet = Planet::generatePlanet(PlanetId::generate(), $types[array_rand($types)], $sizes[array_rand($sizes)]);
-            foreach ($planet->getType()->generateDeposits($planet->getSize()) as $resource => $amount) {
-                $this->stock->createDeposit($planet, ResourceType::from($resource), $amount);
-            }
+            $planet = $this->planets->create(PlanetId::generate(), $types[array_rand($types)], $sizes[array_rand($sizes)]);
             $homeSystem->addPlanet($planet);
             $added[] = $planet;
         }

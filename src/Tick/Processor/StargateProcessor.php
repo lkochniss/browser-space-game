@@ -21,7 +21,7 @@ readonly class StargateProcessor implements TickProcessorInterface
     public function process(Planet $planet, ?DateTimeImmutable $now = null): void
     {
         if ($planet->isHomePlanet()) {
-            $this->deliveries->deliverFrom($planet);
+            $this->deliveries->deliverFrom($planet, $now);
         }
     }
 }

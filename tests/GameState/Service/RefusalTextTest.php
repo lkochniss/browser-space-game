@@ -349,7 +349,7 @@ final class RefusalTextTest extends IntegrationTestCase
             [new Fleet\StopoverSuppliesMissingException($planet, $missing, [new StorageTooSmall(ResourceType::FOOD, 2052, 2100, 49)]),
                 "Auf dem Zwischenstopp $on kann das Schiff nicht genug tanken. Es fehlt: 3 Wasser, 1 Sauerstoff. Bring zuerst Vorräte dorthin, keine andere Route hat genug."
                 . ' Das Lager ist zu klein: Kühllager fasst höchstens 2100 Nahrung, davon verbraucht die Bevölkerung je Tick 49, nötig sind 2052. Baue dort ein Depot dieser Art oder baue es aus.'],
-            [new Planet\PlanetCapReachedException(5, 6), 'Dein Planeten-Limit ist erreicht (5 von 6). Die Forschung Logistik-Optimierung erhöht es.'],
+            [new Planet\PlanetCapReachedException(5, 6), 'Dein Planeten-Limit ist erreicht (5 von 6). Die Forschung Logistik-Optimierung und das Sternentor erhöhen es.'],
             [new Planet\PlanetAlreadyClaimedException($planetId), "Der Planet $on gehört schon einem Spieler."],
             [new Planet\ColonyFlightAlreadyUnderwayException($planetId), 'Zu diesem Planeten ist schon ein Kolonieschiff von dir unterwegs.'],
             [new Planet\NoColonyFlightException($fleet), 'Diese Flotte ist nicht unterwegs, um eine Kolonie zu gründen.'],

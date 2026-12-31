@@ -65,7 +65,8 @@ final class StargateStageTest extends IntegrationTestCase
 
         $this->assertRefused(3, StargateRefusal::PREVIOUS_STAGE_OPEN, 'Zuerst muss Stufe 2 des Sternentors fertig sein.');
         $this->assertRefused(1, StargateRefusal::ALREADY_DONE, 'Stufe 1 des Sternentors ist schon fertig.');
-        $this->assertRefused(4, StargateRefusal::UNKNOWN_STAGE, 'Diese Stufe hat das Sternentor nicht.');
+        $this->assertRefused(4, StargateRefusal::PREVIOUS_STAGE_OPEN, 'Zuerst muss Stufe 3 des Sternentors fertig sein.');
+        $this->assertRefused(5, StargateRefusal::UNKNOWN_STAGE, 'Diese Stufe hat das Sternentor nicht.');
         self::assertNull($this->gate()->getRunningStage());
 
         $this->completeUpTo(3);
@@ -193,7 +194,7 @@ final class StargateStageTest extends IntegrationTestCase
     public function test_the_amounts_are_configured_in_one_place(): void
     {
         self::assertSame(
-            [1 => ['steel' => 1000], 2 => ['hull_plate' => 200], 3 => ['shield_module' => 150]],
+            [1 => ['steel' => 1000], 2 => ['hull_plate' => 200], 3 => ['shield_module' => 150], 4 => ['hull_plate' => 200, 'shield_module' => 150, 'titanium_bar' => 300]],
             array_column(array_map(static fn ($stage) => ['n' => $stage->number, 'cost' => $stage->cost], (new StargateStageConfig())->all()), 'cost', 'n'),
         );
     }

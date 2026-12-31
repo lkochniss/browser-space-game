@@ -95,7 +95,7 @@
     {% endif %}
 
     {% for system in overview.systems %}
-        <section class="card space-y-2" data-system="{{ system.id }}">
+        <section class="card space-y-2" data-system="{{ system.id }}" data-cluster="{{ system.cluster.value }}">
             <h2 data-name>{{ system.name }}</h2>
             {% if system.distance is not null %}
                 <p class="text-sm text-muted" data-distance>{{ system.distance }}</p>
