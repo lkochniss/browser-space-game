@@ -88,6 +88,8 @@ Zwei moegliche Stopps, nur einer mit Sauerstoff.
 - 2026-12-31 · dev · pitfall · A route waiting on dry stops retries every detour each tick; TradeRouteDepartures must remember it.
 - 2026-12-31 · dev · gap · Ticket did not define 'produces' or whether a running route waits or pauses.
 - 2026-12-31 · dev · fit · hard: four places plus memory for waiting routes
+- 2026-12-31 · doc · gap · trade.md named the wrong check for creating routes; verify file references against code.
+- 2026-12-31 · doc · fit · right: bounded, rules read from diff
 
 ## Progress Log
 

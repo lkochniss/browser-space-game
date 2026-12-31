@@ -756,3 +756,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 379 | opus | dev | pitfall | - | A route waiting on dry stops retries every detour each tick; TradeRouteDepartures must remember it. |
 | 2026-12-31 | 379 | opus | dev | gap | - | Ticket did not define 'produces' or whether a running route waits or pauses. |
 | 2026-12-31 | 379 | opus | dev | fit | - | hard: four places plus memory for waiting routes |
+| 2026-12-31 | 379 | opus | doc | gap | - | trade.md named the wrong check for creating routes; verify file references against code. |
+| 2026-12-31 | 379 | opus | doc | fit | - | right: bounded, rules read from diff |
