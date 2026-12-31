@@ -67,3 +67,4 @@ Starke Gegner in den Aussenclustern (370), daheim nur schwache. (User)
 ## Progress Log
 
 - 2026-12-31 07:23 · created as Draft
+- 2026-12-31 16:28 · aus 244: Flottenbegegnung, Verstecken im Nebel und Hinterhalt gehoeren ins NPC-Paket (374/074)

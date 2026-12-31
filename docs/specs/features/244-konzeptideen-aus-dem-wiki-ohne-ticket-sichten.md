@@ -69,3 +69,4 @@ Werden im Refinement festgelegt.
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
+- 2026-12-31 16:28 · User 2026-12-31: Mangel=387, versteckte Orte=388, Sauerstoff=389, Kampf/Nebel ins NPC-Paket; Sonden auf Schiffen verworfen. Offen: Teleskop-Reichweite, kleine Transporter, Kolonie nach Sonde, eigene Raumstation
