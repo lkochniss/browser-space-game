@@ -1,12 +1,13 @@
 ---
 title: "Kolonie-Huepfen nach dem Sternentor"
 date: 2026-12-31
+description: "A bis C auf dem Stand 0.8.0 und Vergleich vor und nach Ticket 369"
 version: "0.8.0"
 ---
 
 # Kolonie-Hüpfen nach dem Sternentor
 
-Version: [0.8.0](<../../wiki/versionen/Version 0.8.0.md>). Stand: `ee4af17`-Nachfolger nach Ticket 371. Skript:
+Version: [0.8.0](<../../wiki/versionen/Version 0.8.0.md>). Stand nach Ticket 371. Skript:
 `tests/Playthrough/run.php`, Szenarien A, B, C.
 
 ## Werte ab Spielstart (S1 / S3 / S4, Median in Ticks)
