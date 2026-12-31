@@ -77,9 +77,11 @@ Route mit zwei Spruengen, mittleres System unentdeckt.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-30 11:25 · created as Draft
 - 2026-12-31 15:51 · Draft → Ready · mit dem User verfeinert
+- 2026-12-31 17:10 · base 3c21fde
+- 2026-12-31 17:10 · Ready → In Progress · delivery started
