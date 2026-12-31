@@ -108,10 +108,12 @@ Kolonie mit Lagerbestand, Gebäuden auf Stufe 1 und 3, Route und Gouverneur; zwe
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-28 04:07 · created as Draft
 - 2026-12-28 09:17 · Draft → Blocked
 - 2026-12-30 11:50 · Blocked → Ready · blockers done
+- 2026-12-31 08:04 · base 2895aef
+- 2026-12-31 08:04 · Ready → In Progress · delivery started
