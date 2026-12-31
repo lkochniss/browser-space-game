@@ -16,44 +16,66 @@ description: "Wiki-Bot: Wasser, Nahrung und Sauerstoff erfaehrt man erst im Ziel
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Was eine Kolonie mitbringen muss, steht erst beim fertigen Kolonieschiff, und die Ablehnung nennt nur den ersten fehlenden
+Stoff. Befund aus dem Wiki-Bot-Lauf (rund 16 h Spielzeit verloren).
 
 ## Context
 
-<!-- fill: current state, read from docs/development/reference first; link the pages -->
+[Wiki-Bot-Lauf](../../development/playthroughs/2026-12-31-3-wiki-bot.md). Bedarf: `ColonizePlanetCommandService::provisionsFor()`
+(192 Ticks Versorgung am Wohnraum-Limit plus Baumaterial), Pruefung: `assertStocked()`.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Alle fehlenden Stoffe auf einmal (2026-12-31, PO)
+
+Die Ablehnung listet jeden fehlenden Stoff mit Bedarf und Bestand.
+
+### Bedarf beim Planeten (2026-12-31, User)
+
+Galaxie-Uebersicht in Web und Konsole zeigt je freiem oder verlassenem Planeten eines erkundeten Systems den Bedarf mit dem
+Bestand der Heimat, auch ohne Kolonieschiff (verworfen: beim Schiffbau, beides).
+
+### Dev-Modell
+
+sonnet: Bedarf ist schon berechnet, neu ist nur die Anzeige. Der Tank kommt erst beim Flug dazu, das steht dabei.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Die Ablehnung der Kolonisation nennt alle fehlenden Stoffe mit Bedarf und vorhandener Menge, samt Hinweis, wenn das Lager zu klein ist.
+- [ ] Web und Konsole zeigen in der Galaxie je freiem Planeten (auch Ruine) eines erkundeten Systems den Bedarf und den Bestand der Heimat, ohne dass ein Kolonieschiff existiert.
+- [ ] Die gezeigten Mengen sind dieselben wie die beim Start geprueften (ohne Tankfuellung, mit Hinweis darauf).
+- [ ] Unerkundete Systeme und fremde Planeten zeigen keinen Bedarf.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Mengen aendern | Balancing |
+| Planetennamen | eigenes Thema |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| `tests/Planet/`, `tests/Controller/`, `tests/Demo/` | je AC |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Zwei Planetentypen mit verschiedenem Bedarf, Heimat mit zwei fehlenden Stoffen.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-31 15:44 · created as Draft
+- 2026-12-31 19:40 · Draft → Ready · verfeinert

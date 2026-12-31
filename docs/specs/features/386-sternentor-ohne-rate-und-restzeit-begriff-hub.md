@@ -16,44 +16,64 @@ description: "Wiki-Bot: Das Sternentor zeigt nur geliefert von gesamt; die Warnu
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Das Sternentor zeigt nur geliefert von gesamt. Die Warnung "HUB-Grenze" benutzt einen Begriff, den das Wiki nicht kennt.
 
 ## Context
 
-<!-- fill: current state, read from docs/development/reference first; link the pages -->
+[Wiki-Bot-Lauf](../../development/playthroughs/2026-12-31-3-wiki-bot.md). `StargateOverviewService`, `SupplyWarning`.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Zufluss und Restzeit (2026-12-31, User)
+
+Aus der heutigen Produktion der Heimat (verworfen: nur Zufluss, nichts).
+
+### Wie gerechnet wird (2026-12-31, PO)
+
+Zufluss ist der Netto-Zuwachs des Guts auf der Heimat im naechsten Tick (Tick-Vorschau). Vorrat im Lager zaehlt zur
+Restzeit mit. Ist der Zufluss 0 und der Vorrat zu klein: "kommt nicht nach". Pausiert: keine Restzeit. Der Begriff heisst
+ueberall "Wohnraum-Grenze".
+
+### Dev-Modell
+
+sonnet.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Die laufende Stufe zeigt in Web und Konsole je Gut den Zufluss je Tick und die geschaetzte Restzeit.
+- [ ] Ohne Zufluss und mit zu wenig Vorrat steht "kommt nicht nach"; pausiert steht keine Restzeit.
+- [ ] Das Anzeigen aendert keinen Zustand.
+- [ ] "HUB-Grenze" kommt in keiner Ausgabe mehr vor; Web, Konsole und Wiki sagen "Wohnraum-Grenze".
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Prognose ueber kuenftige Bauten | nur heutiger Stand |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| `tests/Stargate/`, `tests/Controller/`, `tests/Demo/` | je AC |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Heimat mit und ohne Stahlproduktion, mit Vorrat.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-31 15:44 · created as Draft
+- 2026-12-31 19:40 · Draft → Ready · verfeinert

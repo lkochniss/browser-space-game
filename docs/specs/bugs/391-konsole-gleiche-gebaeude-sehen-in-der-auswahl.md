@@ -16,52 +16,67 @@ description: "QA zu 383: zwei Depots mit verschiedener Lagerart heissen beide 'D
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Gleiche Gebaeude sehen in der Konsolenauswahl gleich aus, man kann das falsche Lager abreissen. Status, Galaxie und
+Erfolgsmeldungen zeigen weiter volle UUIDs.
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+1. Zwei Depots mit verschiedener Lagerart bauen.
+2. "Gebaeude abreissen": beide heissen "Depot Stufe 1".
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Erwartet: unterscheidbar. Tatsaechlich: identische Zeilen.
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+Die Auswahlzeilen haben seit T-383 keine `id=` mehr und nennen die Lagerart nicht (`InteractiveDemoCommand`).
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Unterscheidung (2026-12-31, PO)
+
+Lagerart wie im Status; bei sonst gleichen Gebaeuden zusaetzlich das Kurzkennzeichen `#ABCD`. Status und Meldungen nutzen
+dieselbe Kurzform statt der UUID (verworfen: volle UUID zurueck).
+
+### Dev-Modell
+
+sonnet.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+None
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] In Ausbauen, Abreissen, Reparieren und Abbrechen sind keine zwei Zeilen gleich; Depots nennen die Lagerart.
+- [ ] Status, Galaxie und Erfolgsmeldungen zeigen keine volle UUID, sondern dieselbe Bezeichnung wie die Auswahl.
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Eigene Namen | Feature |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| `tests/Demo/` | je AC |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Zwei Depots verschiedener und zwei Minen gleicher Art.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-31 17:10 · created as Draft
+- 2026-12-31 19:40 · Draft → Ready · verfeinert
