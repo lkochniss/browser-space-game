@@ -44,10 +44,10 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Die laufende Stufe zeigt in Web und Konsole je Gut den Zufluss je Tick und die geschaetzte Restzeit.
-- [ ] Ohne Zufluss und mit zu wenig Vorrat steht "kommt nicht nach"; pausiert steht keine Restzeit.
-- [ ] Das Anzeigen aendert keinen Zustand.
-- [ ] "HUB-Grenze" kommt in keiner Ausgabe mehr vor; Web, Konsole und Wiki sagen "Wohnraum-Grenze".
+- [x] Die laufende Stufe zeigt in Web und Konsole je Gut den Zufluss je Tick und die geschaetzte Restzeit.
+- [x] Ohne Zufluss und mit zu wenig Vorrat steht "kommt nicht nach"; pausiert steht keine Restzeit.
+- [x] Das Anzeigen aendert keinen Zustand.
+- [x] "HUB-Grenze" kommt in keiner Ausgabe mehr vor; Web, Konsole und Wiki sagen "Wohnraum-Grenze".
 
 ## Manual Verification
 
@@ -71,7 +71,7 @@ Heimat mit und ohne Stahlproduktion, mit Vorrat.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -90,3 +90,5 @@ Heimat mit und ohne Stahlproduktion, mit Vorrat.
 - 2026-12-31 20:05 · dev done
 - 2026-12-31 20:21 · tests: 1 Fund (UUID in 'Flug starten') vom PO behoben, tests/Demo 260 gruen
 - 2026-12-31 20:21 · In Progress → In QA
+- 2026-12-31 20:32 · In QA → In Acceptance · QA pass, 3057 Tests
+- 2026-12-31 20:32 · In Acceptance → Done
