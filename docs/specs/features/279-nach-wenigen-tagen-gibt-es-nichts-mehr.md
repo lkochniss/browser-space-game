@@ -145,6 +145,8 @@ Spieler mit 2 Planeten, Güter auf Heimat und Kolonie (beide nötig, damit "nur 
 - 2026-12-31 · dev · aha · Reachability can be tested by resolving cost, unlock, refinement, research and deposit configs until nothing new appears.
 - 2026-12-31 · dev · gap · Ticket did not say whether probes get the flight bonus or existing ships the bigger hold.
 - 2026-12-31 · dev · fit · right: many places, hints named the traps
+- 2026-12-31 · doc · gap · New consumers of goods also make wiki/Erzeugnis.md and the hold table in wiki/Raumschiff.md stale.
+- 2026-12-31 · doc · fit · right: many pages, clear code
 
 ## Progress Log
 

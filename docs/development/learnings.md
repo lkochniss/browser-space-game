@@ -692,3 +692,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 279 | opus | dev | aha | - | Reachability can be tested by resolving cost, unlock, refinement, research and deposit configs until nothing new appears. |
 | 2026-12-31 | 279 | opus | dev | gap | - | Ticket did not say whether probes get the flight bonus or existing ships the bigger hold. |
 | 2026-12-31 | 279 | opus | dev | fit | - | right: many places, hints named the traps |
+| 2026-12-31 | 279 | opus | doc | gap | - | New consumers of goods also make wiki/Erzeugnis.md and the hold table in wiki/Raumschiff.md stale. |
+| 2026-12-31 | 279 | opus | doc | fit | - | right: many pages, clear code |
