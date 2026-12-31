@@ -135,9 +135,10 @@ Spieler mit 2 Planeten, Güter auf Heimat und Kolonie (beide nötig, damit "nur 
 
 ## Status
 
-`Blocked`
+`Ready`
 
 ## Progress Log
 
 - 2026-12-24 16:41 · created as Draft
 - 2026-12-31 07:15 · Draft → Blocked · ACs fertig, wartet auf 369
+- 2026-12-31 11:01 · Blocked → Ready · 369 done
