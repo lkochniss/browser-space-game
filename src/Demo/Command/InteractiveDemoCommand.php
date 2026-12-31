@@ -1545,8 +1545,8 @@ class InteractiveDemoCommand extends Command
         }
         $fleet = $this->dispatch(new MoveFleetCommand($fleet->getId(), $target, $fullTank, $chosenStops));
         $io->success(sprintf(
-            'Flotte %s ist unterwegs — %s %s',
-            $fleet->getId(),
+            '%s ist unterwegs — %s %s',
+            ObjectLabel::fleet($fleet),
             $stops === [] ? 'Ankunft' : 'erster Zwischenstopp erreicht',
             $fleet->getArrivedAt()?->format('Y-m-d H:i:s'),
         ));

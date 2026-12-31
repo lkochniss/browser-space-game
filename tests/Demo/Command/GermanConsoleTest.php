@@ -130,6 +130,10 @@ final class GermanConsoleTest extends IntegrationTestCase
             self::assertStringContainsString($text, $output);
         }
         $this->assertNoEnumValue($output);
+        // T-391: Das Log zeigt technische Parameter, alles andere keine volle UUID.
+        if ($entry !== 'Log anzeigen') {
+            self::assertDoesNotMatchRegularExpression('/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i', $output);
+        }
     }
 
     public function test_the_menu_is_german_and_every_entry_is_covered(): void
