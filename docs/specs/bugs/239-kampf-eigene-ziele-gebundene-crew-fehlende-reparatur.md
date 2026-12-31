@@ -65,3 +65,4 @@ Werden im Refinement festgelegt.
 
 - 2026-12-24 09:30 · created as Draft
 - 2026-12-31 07:54 · aus 238: UnassignCrewCommand loest einen Captain vom Kampfschiff, danach baut derselbe das naechste; vor einer Oberflaeche dafuer sperren
+- 2026-12-31 09:03 · aus 361: faellt durch Verfall eine Stufe, hat ein zerstoerter Geschuetzturm wieder volle HP

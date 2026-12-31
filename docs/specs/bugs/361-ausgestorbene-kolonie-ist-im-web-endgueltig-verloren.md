@@ -108,7 +108,7 @@ Kolonie mit Lagerbestand, Gebäuden auf Stufe 1 und 3, Route und Gouverneur; zwe
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -120,6 +120,11 @@ Kolonie mit Lagerbestand, Gebäuden auf Stufe 1 und 3, Route und Gouverneur; zwe
 - 2026-12-31 · doc · gap · Repair tickets should name the reference section (buildings.md Repair-Mechanik had stale cost/cooldown text).
 - 2026-12-31 · doc · aha · Many small doc edits go fastest as one Python script with exact-count replacements, then one md_lint run.
 - 2026-12-31 · doc · fit · hard: about 17 pages, facts from a 60-file diff
+- 2026-12-31 · tester · pitfall · Ruin age counts from the death tick (kill + 900 s); 'day 18 after the kill' is ruin day 17.
+- 2026-12-31 · tester · pitfall · Short early build durations finish jobs before the next tick; set finishedAt explicitly to test running jobs.
+- 2026-12-31 · tester · aha · tests/Planet/RuinWorld.php: player with supplied home, ruins via the real world tick, passToRuinDay().
+- 2026-12-31 · tester · gap · Ticket did not say what upgrading a damaged building does to the new level's condition.
+- 2026-12-31 · tester · fit · right: many side effects, precise rules
 
 ## Progress Log
 
@@ -130,3 +135,5 @@ Kolonie mit Lagerbestand, Gebäuden auf Stufe 1 und 3, Route und Gouverneur; zwe
 - 2026-12-31 08:04 · Ready → In Progress · delivery started
 - 2026-12-31 08:46 · dev done: ColonyRuinService (extinction, decay, resettlement), condition per building, repair; dead colony crews go home, idle ships into a docked fleet
 - 2026-12-31 08:46 · Gefuehlstest: frische Kolonie 10,75 h (1768 Erz, 425 Kohle); Rueckkehr Tag 3: 0,5 h (100 Erz, alles da); Rueckkehr Tag 30: 7,5 h (1718 Erz, 425 Kohle, 15 Erz Reparatur). Urteil: in der ersten Woche lohnt die Rueckkehr klar, an Tag 30 kaum besser als neu, aber keine Falle
+- 2026-12-31 09:03 · tests: AC1-8 (34 tests, 2470 affected green); AC9 docs, AC10 Gefuehlstest oben
+- 2026-12-31 09:03 · In Progress → In QA

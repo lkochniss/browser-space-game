@@ -651,3 +651,8 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 361 | opus | doc | gap | Planet | Repair tickets should name the reference section (buildings.md Repair-Mechanik had stale cost/cooldown text). |
 | 2026-12-31 | 361 | opus | doc | aha | Planet | Many small doc edits go fastest as one Python script with exact-count replacements, then one md_lint run. |
 | 2026-12-31 | 361 | opus | doc | fit | Planet | hard: about 17 pages, facts from a 60-file diff |
+| 2026-12-31 | 361 | opus | tester | pitfall | Planet | Ruin age counts from the death tick (kill + 900 s); 'day 18 after the kill' is ruin day 17. |
+| 2026-12-31 | 361 | opus | tester | pitfall | Planet | Short early build durations finish jobs before the next tick; set finishedAt explicitly to test running jobs. |
+| 2026-12-31 | 361 | opus | tester | aha | Planet | tests/Planet/RuinWorld.php: player with supplied home, ruins via the real world tick, passToRuinDay(). |
+| 2026-12-31 | 361 | opus | tester | gap | Planet | Ticket did not say what upgrading a damaged building does to the new level's condition. |
+| 2026-12-31 | 361 | opus | tester | fit | Planet | right: many side effects, precise rules |

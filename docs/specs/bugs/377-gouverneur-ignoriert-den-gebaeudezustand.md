@@ -65,3 +65,4 @@ description: "Er repariert nicht und schaetzt die Foerderung wie bei 100 Prozent
 ## Progress Log
 
 - 2026-12-31 08:46 · created as Draft
+- 2026-12-31 09:03 · aus 361: Ausbau eines beschaedigten Gebaeudes behaelt den Zustand auch fuer die neue Stufe, man zahlt sie teils doppelt; entscheiden oder Hinweis zeigen
