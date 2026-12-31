@@ -1,6 +1,6 @@
 ---
 title: "Trade"
-date: 2026-12-29
+date: 2026-12-31
 description: "Ist-Stand: Trade"
 ---
 
@@ -204,7 +204,7 @@ Hinfracht am Ziel abgeworfen, zählt die Fahrt als Lieferung, eine Einzelfahrt e
 
 ## Pausengründe (T-290)
 
-`TradeRoute::pause()` verlangt einen Grund. Pausiert die Route schon, bleibt der erste stehen. Ausnahme (T-354): `PLAYER` löst `GOVERNOR` ab, sonst setzte der Gouverneur fort, was der Spieler angehalten hat. Die Seite Handel bietet deshalb auch dann „Pausieren“ an. `resume()` und `cancel()` löschen ihn.
+`TradeRoute::pause()` verlangt einen Grund. Pausiert die Route schon, bleibt der erste stehen. Ausnahme (T-354): `PLAYER` löst `GOVERNOR` ab, sonst setzte der Gouverneur fort, was der Spieler angehalten hat. Die Seite Handel bietet deshalb auch dann „Pausieren“ an. `resume()` und `cancel()` löschen ihn. T-361: `PLANET_LOST` löst ebenfalls eine Gouverneurspause ab. Aussterben pausiert alle offenen Routen von oder zu der Kolonie mit diesem Grund. Fortsetzen (`ResumeRouteCommandHandler`) geht nur, wenn beide Planeten noch dem Spieler gehören (`TradeRouteRefusal::PLANET_NOT_OWNED`).
 Den deutschen Satz liefert `RefusalText::forPausedRoute()`.
 
 | Grund | Wann |

@@ -64,6 +64,21 @@ Freie Planeten besiedelst du mit einem [[Kolonisationsschiff]]. Eine Sonde brauc
 
 Jeder Planet hat seine Lage im System: äußere sind nah am Rand, innere weiter weg. Das bestimmt, wie lange ein Flug von dort in ein anderes System braucht, siehe [[Flotte]]. Deine Heimat liegt im äußeren Teil.
 
+## Ausgestorbene Kolonien
+
+Stirbt eine Kolonie aus, gehört der Planet dir nicht mehr und zählt nicht zu deinen Planeten. Er wird zur **Ruine**: Lager und Gebäude bleiben stehen, und jeder, der das System erkundet hat, kann sie besiedeln, auch du. Eine Heimat wird nie zur Ruine.
+
+Bis zum 7. Tag nach dem Aussterben bleibt alles, wie es war. Danach verliert die Ruine an jedem vollen Tag:
+
+- von jedem Rohstoff 5 % des Bestands,
+- von jedem Gebäude 10 Punkte Zustand. Ist der aufgebraucht, sinkt seine Stufe um 1, und die darunter beginnt wieder bei 100 %. Eine Stufe 1 ist dann weg.
+
+Ist nichts mehr übrig, wird der Planet ein ganz gewöhnlicher freier Planet. Ein Ausbau, der gerade lief, fällt auf seine alte Stufe zurück, ein Neubau verschwindet. Bezahlt wird dafür nichts zurück. Der Gouverneur kehrt in den Kader zurück, und Handelsrouten dorthin halten an.
+
+Kolonien aus älteren Spielständen, die schon leer sind, werden beim ersten Laden ebenfalls zu Ruinen.
+
+Neu besiedelst du eine Ruine mit einem [[Kolonisationsschiff]]. Die Vorräte, Gebäude und deren Zustand bleiben erhalten, der Verfall endet. Zustand und Reparatur stehen unter [[Gebäude]].
+
 ## Nichts verteilt sich von selbst
 
 Erze, Kohle und Silizium teilen sich ein [[Lager]]. Wie viel Platz jeder Stoff bekommt, stellst du selbst ein, zusammen sind es immer 100 %. Für Hauptquartier, Versorger, Minen und [[Eisenhütte]] reicht die Aufteilung vom Anfang bis Stufe 4.

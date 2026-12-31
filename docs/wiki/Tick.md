@@ -4,13 +4,13 @@
 
 ## Reihenfolge in einem Tick
 
-Fertig gewordene Gebäude wirken sofort. Danach passiert auf jedem [[Planet]]en der Reihe nach:
+Fertig gewordene Gebäude wirken sofort, und Ruinen verfallen einmal je vollem Tag, siehe [[Planet]]. Danach passiert auf jedem [[Planet]]en der Reihe nach:
 
 1. [[Wasser]], [[Nahrung]] und [[Sauerstoff]] werden erzeugt.
 2. Minen fördern [[Rohstoff]]e.
 3. Rohstoffe werden zu [[Erzeugnis]]sen verarbeitet.
 4. Die [[Bevölkerung]] verbraucht Wasser, Nahrung und gegebenenfalls Sauerstoff und wächst.
-5. Eine leere Heimat bekommt neue Siedler, wenn ihre Frist um ist.
+5. Eine leere Heimat bekommt neue Siedler, wenn ihre Frist um ist. Eine andere Kolonie ohne Einwohner wird zur Ruine.
 6. Die [[Recycling-Anlage]] verwertet [[Trümmer]].
 
 Zum Schluss handeln die [[Gouverneur|Gouverneure]].

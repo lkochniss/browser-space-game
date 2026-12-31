@@ -1,6 +1,6 @@
 ---
 title: "Population"
-date: 2026-12-28
+date: 2026-12-31
 description: "Ist-Stand: Population"
 ---
 
@@ -115,6 +115,18 @@ Kolonien bleiben bei 0, bis jemand Menschen hinbringt.
 - Die wartende Heimat selbst zeigt nichts an (0 Einwohner warnen nicht).
 - Spielstände von vorher: Die Spalte wird nachgerüstet, eine tote Heimat wartet ab dann 96 Ticks.
 
+## Ausgestorbene Kolonie (T-361)
+
+Eine Kolonie ohne Einwohner bekommt keine Siedler. Sie wird Ruine ([planets.md](planets.md#ruine-t-361)). Nur die Heimat bekommt neue Siedler.
+
+| Vorgang | Wirkung |
+|---------|---------|
+| Aussterben | `ColonyRuinService::abandonExtinct()` im Welt-Tick direkt nach Verbrauch und Hunger. Auch Kolonien, deren letzte Einwohner fortgezogen sind, und Altbestände aus früheren Spielständen |
+| Ruine | Gebäude und Lager bleiben, ohne Einwohner. Verfall: [Ruine](planets.md#ruine-t-361) |
+| Neubesiedlung | Vor den ersten Siedlern bekommen die Gebäude ihre Stellen zurück, wie nach einem Hunger (`StockLedger::restorePositions()`). Dann brauchen sie wieder ihre Arbeiter |
+| Besatzung | Die Besatzung eines Schiffs, das an der toten Kolonie gebunden war, zieht zur Heimat und belegt dort freie Stellen, höchstens so viele, wie frei sind (`StockLedger::rehomeCrew()`) |
+| Passagiere | Steigen Passagiere an einer Ruine aus, besiedeln sie sie neu. Web und Konsole laden keine Passagiere ein, im Spiel geht das nur mit einem Kolonieschiff ([ships.md](ships.md#kolonisation-t-014)) |
+
 ## Versorgungswarnung (T-259)
 
 Das Wachstum läuft auch ohne ausreichende Versorger weiter. `SupplyForecastService`
@@ -180,7 +192,7 @@ Freigegeben werden höchstens so viele Stellen, wie es gibt.
 Hunger lässt die Stellen stehen. Zuwachs (Wachstum oder Passagiere) besetzt sie zuerst, frei ist erst wieder jemand, wenn `total` über den Stellen liegt. Nach der Erholung ist `free` damit so groß wie ohne Hunger.
 
 - Abriss, Abbruch, Verschrotten und Aussteigen entfernen Stellen. Frei wird dabei nur, was danach über den Stellen liegt.
-- Sinkt `total` auf 0, verfallen die Stellen: neue Siedler sind alle frei (sonst könnte eine tote Heimat keine Versorger mehr bauen).
+- Sinkt `total` auf 0, verfallen die Stellen: neue Siedler sind alle frei (sonst könnte eine tote Heimat keine Versorger mehr bauen). Bei einer Kolonie gilt das nicht: sie wird [Ruine](planets.md#ruine-t-361), und ihre Gebäude bekommen bei Neubesiedlung ihre Stellen zurück.
 - Ausnahme Überleben: Gibt es mehr Stellen als Einwohner (`Population::isStarved()`), lassen sich Hub, Wasseraufbereiter, Agrarkuppel und Atmosphärenprozessor (`BuildingType::keepsAlive()`) ohne freie Einwohner bauen und ausbauen. Sie binden trotzdem ihre Stellen (`assign(..., keepsAlive: true)`), senken also die Arbeiterquote der übrigen Gebäude, und laufen selbst voll. Abbruch und Abriss entfernen nur diese Stellen. Alle anderen Gebäude und Schiffe brauchen freie Einwohner.
 - Grenze: Trägt die Versorgung dauerhaft weniger Menschen als es Stellen gibt, ist für alles andere niemand frei. Es helfen mehr Versorger, Lieferungen über die Stellenzahl hinaus oder Abriss.
 - Spielstände von vorher haben nach einem Hunger weniger Stellen gespeichert. Die bleiben so (auch doppelt gebundene), die [Arbeiterquote](#arbeiterquote-t-271) zählt den Bedarf aus den Gebäuden, Abriss oder Wohnraum bringen sie auf 100 %.

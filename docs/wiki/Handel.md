@@ -58,3 +58,7 @@ Von selbst pausiert eine Route, wenn ihre Flotte nicht ankommt, etwa nach einem 
 - [[Gouverneur]]: legt von seiner Kolonie aus selbst Routen an. Routen seiner Aufgabe haben statt der Zielmenge eine Menge je Tag: Sie liefern sie jeden Tag, egal was am Ziel liegt
 - [[Flotte]]: wie die Flotte einer Route auf Abbruch und Fortsetzen reagiert
 - [[Raumhafen]]: was beim Entladen auf einem Planeten ankommt
+
+## Ausgestorbene Kolonie
+
+Stirbt eine Kolonie aus, an der oder zu der eine Route läuft, hält die Route an. Der Grund ist, dass der Planet dir nicht mehr gehört. Fortsetzen geht erst, wenn beide Planeten dir gehören, auch nach einer Neubesiedlung.

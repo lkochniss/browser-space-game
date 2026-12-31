@@ -16,6 +16,12 @@ Dazu kommt das Baumaterial für einen [[Hub]], eine Wasseraufbereitung und eine 
 
 Kommt dir am Ziel jemand zuvor, kehrt das Schiff um und bringt alles zurück. Du kannst den Flug auch selbst abbrechen, solange es unterwegs ist. Der Rückweg gelingt immer, auch mit leerem Tank. Verloren ist nur, was unterwegs verbraucht wurde. Was zu Hause nicht mehr ins Lager passt, bleibt für den nächsten Start an Bord.
 
+## Ausgestorbene Kolonie neu besiedeln
+
+Eine ausgestorbene Kolonie, die als [[Planet]] eine Ruine ist, besiedelst du mit dem Kolonieschiff neu, genau wie einen freien Planeten. Das Ziel muss erkundet sein, und das Planetenlimit gilt. Vorräte, Gebäude und deren Zustand bleiben, der Verfall endet. Die Gebäude brauchen danach wieder ihre Arbeiter.
+
+Passagiere kannst du im Spiel nicht einladen. Deshalb ist das Kolonieschiff der einzige Weg, eine Ruine im Web und in der Konsole neu zu besiedeln.
+
 ## Begleiter
 
 Beim Start kannst du [[Transportschiff]]e mitschicken, die am selben Planeten liegen und in keiner Handelsroute sind, im Web auf der Seite Galaxie oder in der Konsole. Sie verlassen dabei ihre bisherige [[Flotte]]. Mit [[Wasser]], [[Nahrung]] und [[Sauerstoff]] in der Fracht versorgen sie das Kolonieschiff unterwegs. Diese Fracht ersetzt nicht die Vorräte und das Baumaterial für die Siedler. Ein großer Transporter macht den Flug langsamer, ein kleiner oder mittlerer nicht.

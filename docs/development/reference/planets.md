@@ -1,6 +1,6 @@
 ---
 title: "Planets"
-date: 2026-12-30
+date: 2026-12-31
 description: "Ist-Stand: Planets"
 ---
 
@@ -186,6 +186,23 @@ Player) wird heute auf Application-Layer durchgesetzt; harte DB-Constraint
 folgt mit T-187, wenn das "Heimat verlegen"-Pattern entschieden ist.
 
 T-189 Abandon-Mechanik liest `isHomePlanet` als Block-Bedingung (Q3).
+
+## Ruine (T-361)
+
+Stirbt eine Kolonie aus, wird sie beim nächsten Welt-Tick zur Ruine. Der Besitz geht an niemanden: `Player::losePlanet()`, der Planet zählt nicht zum Planetenlimit. Die Heimat wird nie Ruine. Ablauf in `ColonyRuinService` (`ruined_at`, `ruin_days` am Planeten), Flags und Schema siehe [persistence.md](persistence.md#migrations).
+
+| Punkt | Regel |
+|-------|-------|
+| Aussterben | `abandon()`: Bauaufträge enden ohne Rückgabe (`Building::abandonJob()`, Ausbau fällt auf die alte Stufe), unfertige Schiffe und Sonden fallen weg, Schiffe ohne Flotte kommen in eine angedockte Flotte, Besatzungen ziehen heim, Handelsrouten pausieren mit `PLANET_LOST`, der Gouverneur kehrt in den Kader zurück. Das System bleibt beim alten Besitzer erkundet (`SystemExplorationService::markExplored()`). Fertige, gestartete Sonden bleiben |
+| Verfall | `decayAll()` im Welt-Tick, vor Bergung und Handel. Zählung in vollen Tagen seit `ruined_at` (`getRuinAge()`, `countRuinDay()`), ein großer Sprung ergibt also denselben Stand wie viele kleine |
+| Tag 1 bis 7 | unverändert (`GRACE_DAYS`) |
+| Ab Tag 8, je voller Tag | Bestand minus 5 % vom Rest (`STOCK_LOSS_PERCENT`, `StockLedger::decayStocks()`), Gebäudezustand minus 10 Punkte (`CONDITION_LOSS`, `Building::decay()`). Bei 0 sinkt die Stufe um 1, der Zustand beginnt bei 100. Stufe 1 entfällt |
+| Ohne Inhalt | Keine Gebäude und kein Bestand: `endRuin()`, der Planet ist danach ein gewöhnlicher freier Planet |
+| Kapazitäten | Lagerkapazität und Einwohnergrenze hängen nicht am Zustand |
+| Neubesiedlung | `assertMayResettle()` (erkundetes System, Planetenlimit mit Kolonieflügen auf dem Hinweg), dann `settle()`: Besitz, `endRuin()`, Stellen zurück. Gilt für Kolonieschiffe und abgesetzte Passagiere. Der alte Besitzer hat keinen Vorzug |
+| Alte Spielstände | Die Migration `Version20261231000001` und das Nachrüsten beim Laden (`abandonExtinctColonies()`) machen leere Kolonien einmal zu Ruinen, der Verfall zählt ab dann |
+
+Verwandt: [Gebäude](buildings.md#zustand-t-361), [Bevölkerung](population.md#ausgestorbene-kolonie-t-361), [Flotten](fleets.md#ruine-t-361).
 
 ## Planet-Cap pro Player (T-101)
 

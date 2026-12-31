@@ -1,6 +1,6 @@
 ---
 title: "Persistence"
-date: 2026-12-29
+date: 2026-12-31
 description: "Ist-Stand: Persistence"
 ---
 
@@ -60,10 +60,11 @@ bin/console doctrine:migrations:diff   # braucht laufenden MySQL
 bin/console doctrine:migrations:migrate
 ```
 
-**Jüngste Migrationen** (T-349, T-358, T-363):
+**Jüngste Migrationen** (T-349, T-358, T-361, T-363):
 
 | Migration | Inhalt |
 |-----------|--------|
+| `Version20261231000001` | `planets.ruined_at` (datetime, NULL: keine Ruine), `planets.ruin_days` (integer, Tage seit dem Aussterben), `buildings.condition_percent` (integer, NULL = 100), T-361. Alte leere Kolonien werden beim ersten Laden nachgerüstet (`abandonExtinctColonies()`, [Ruine](planets.md#ruine-t-361)) |
 | `Version20261230000002` | Datenmigration: markiert Systeme mit eigenem Planeten, Schiff oder Flugziel als erkundet (`ExploredSystemsUpgrade`). Eigene Migration, weil sie die Spalte der vorigen braucht, T-363 |
 | `Version20261230000001` | `player_system_discoveries.explored_at` (datetime, NULL: nur entdeckt), `probes.target_system_id`, `launched_by_id`, `arrives_at` (NULL ohne Start), T-363 |
 | `Version20261229000002` | `governor_posts.task` (json, NULL: keine Aufgabe), `trade_routes.daily` (json, NULL: keine Tagesmenge), T-349. Bestehende Zeilen haben beide NULL |

@@ -1,6 +1,6 @@
 ---
 title: "Tick-System"
-date: 2026-12-28
+date: 2026-12-31
 description: "Ist-Stand: Tick-System"
 ---
 
@@ -47,10 +47,10 @@ eigene Transaktion:
 1. Tick belegen (`WorldTickStore::claim()`, atomares `UPDATE`). Hat ein anderer Prozess ihn schon verarbeitet, bucht
    dieser Aufruf nichts und macht mit dem nächsten offenen Tick weiter (T-044). Danach alles neu laden (`EntityManager::clear()`), damit
    kein Tick auf Beständen rechnet, die ein anderer Prozess inzwischen geändert hat.
-2. [Fällige Aufträge](#fällige-aufträge-t-346) bis zur Tick-Zeit: Abriss, Flottenankunft, Forschung, Training.
+2. [Fällige Aufträge](#fällige-aufträge-t-346) bis zur Tick-Zeit: Abriss, Flottenankunft, Forschung, Training. Danach verfallen alle [Ruinen](planets.md#ruine-t-361) (`ColonyRuinService::decayAll()`, unabhängig von Spielern).
 3. Bergung (`SalvageProcessor`).
 4. [Handelsrouten](trade.md#state-machine-traderouteprocessor) (`TradeRouteProcessor`, T-290). Erstattung und Lagerverlust aus Schritt 2 sind dann schon gebucht.
-5. Je Spieler: Processors, Teleskop, neue Versuche [wartender Flotten](fleets.md#zwischenstopps-t-307), dann
+5. Je Spieler: Processors, dann Aussterben (`ColonyRuinService::abandonExtinct()`, T-361: Kolonie ohne Einwohner wird [Ruine](planets.md#ruine-t-361)), Teleskop, neue Versuche [wartender Flotten](fleets.md#zwischenstopps-t-307), dann
    [Notheimflug](fleets.md#notheimflug-t-358) festsitzender Flotten (`StrandedFleetService`, T-358), dann der
    [vorgemerkten Forschung](research.md#warteschlange-t-303), zuletzt die [Gouverneure](governor.md#ein-tick). Ein Bestand, der in
    diesem Tick entsteht, reicht also sofort für Abflug oder Forschungsstart, beides zur Tick-Zeit.

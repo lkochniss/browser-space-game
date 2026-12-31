@@ -1,6 +1,6 @@
 ---
 title: "Buildings"
-date: 2026-12-30
+date: 2026-12-31
 description: "Ist-Stand: Buildings"
 ---
 
@@ -343,7 +343,7 @@ oder den vollen Text samt Kennzeichen wählen.
 
 Planet-Defense gegen NPC-Angriffe (PvE only). Buildings haben eigene HP, die
 in der Battle reduziert wird; HP=0 → Building deaktiviert (kein Defense-Beitrag
-mehr). Repair-Mechanik mit 24h-Cooldown.
+mehr). Repair-Mechanik mit 24h-Cooldown nach Kampf.
 
 | Building | Stats | maxHp/Lvl | Slot-Size | Unique |
 |----------|-------|-----------|-----------|--------|
@@ -367,18 +367,28 @@ Shield-Pool während Battle live runterzählen.
 Build-Complete auf voll (`restoreFullHp()`). Upgrade synchronisiert HP auf
 neuen Max-Wert.
 
-### Repair-Mechanik
+### Repair-Mechanik (T-068, T-361)
 
-`RepairBuildingCommand(planetId, buildingId)`:
+`RepairBuildingCommand(planetId, buildingId)` setzt Zustand und Trefferpunkte auf 100 % (`Building::restore()`). Reparatur erzeugt keine Rohstoffe und bindet keine Einwohner.
 
-- Validation: Building ist beschädigt, Cooldown < 24h Repair-Last nicht aktiv
-- Cost = `ceil(0.30 × BuildingCost.resources)` auf Base-Cost (kein Pop-Cost)
-- Effekt: `currentHp = maxHp`, `lastRepairAt = now`
-- Cooldown: 24h hardcoded — `RepairCooldownActiveException` bei zu früher
-  Wieder-Reparatur
+Sperrgründe liefert `RepairBuildingCommandService::findBlocker()`, gemeinsam für Konsole und Web, ändert nichts:
 
-`BuildingNotDamagedException` bei voller HP. Player kann nicht "proaktiv"
-HP topfüllen ohne dass Schaden vorliegt.
+| Grund | Exception |
+|-------|-----------|
+| Zustand und Trefferpunkte beide 100 % (`getOverallCondition()`) | `BuildingNotDamagedException` |
+| Abriss läuft | `BuildingBeingDemolishedException` |
+| Bau oder Ausbau läuft | `BuildingUnderConstructionException` |
+| Wartezeit nach Kampfreparatur | `RepairCooldownActiveException` |
+| Rohstoffe fehlen | `InsufficientResourcesException` |
+
+Kosten `getCost()`:
+
+| Fall | Kosten | Wartezeit |
+|------|--------|-----------|
+| Verfall (Zustand unter 100) | fehlender Anteil (100 minus `getOverallCondition()`) der Kosten der obersten Stufe, aufgerundet. Kosten der Stufe `level - 1` für den Ausbau | keine |
+| Kampfschaden (Zustand 100, Trefferpunkte darunter) | 30 % der Grundkosten (Stufe 0), aufgerundet (`REPAIR_COST_PERCENT`) | 24 h (`REPAIR_COOLDOWN_SECONDS`), nur zwischen zwei Kampfreparaturen |
+
+Die Wartezeit gilt nur, solange der Zustand 100 ist (`lastRepairAt` wird nur bei Kampfreparatur gesetzt). Die Reparatur nach Verfall setzt sie nicht.
 
 ### Sensor-Range (T-074 Hook)
 
@@ -533,6 +543,18 @@ Refund-Rate ist hardcoded 50% — zukünftig via Logistics-Forschung anhebbar (T
 **Alte Aufträge (T-364):** Abbruch und Abriss rechnen mit den heutigen Kosten je Stufe (`DemolitionRefund` ruft `getCost()` je Stufe auf).
 Eine vor T-364 bezahlte Stufe (× 2 je Stufe) ist damit nie höher erstattet, als sie bezahlt wurde. Wer Kosten später **erhöht**, muss das neu lösen.
 
+## Zustand (T-361)
+
+Jedes Gebäude hat einen Zustand in Prozent (`Building::getCondition()`, Spalte `buildings.condition_percent`, NULL = 100). Er sinkt nur, wenn der Planet eine Ruine ist ([planets.md](planets.md#ruine-t-361)). Die Trefferpunkte der Verteidigung zählen dazu, `getOverallCondition()` nimmt den niedrigeren Wert.
+
+| Punkt | Regel |
+|-------|-------|
+| Förderung | `ResourceProductionProcessor` multipliziert die Förderung je Mine mit dem Zustand: beschädigte Minen schaffen nur ihren Anteil |
+| Verarbeitung | `RefinementProductionProcessor` wie bei Minen, anteilig |
+| Versorger, Strom | laufen voll, unabhängig vom Zustand |
+| Abriss | Die oberste Stufe zählt in `DemolitionRefund` nur mit ihrem Zustand (`intdiv(Kosten × Zustand, 100)`) |
+| Anzeige | Konsole: `[Zustand N %]` in der Gebäudeliste und Reparaturauswahl. Web: Reparaturknopf je beschädigtem Gebäude |
+
 ## Abriss (T-261)
 
 `DemolishBuildingCommand(planetId, buildingId)` startet den Abriss eines fertigen Gebäudes.
@@ -541,7 +563,7 @@ Eine vor T-364 bezahlte Stufe (× 2 je Stufe) ist damit nie höher erstattet, al
 |-------|-----------|
 | Dauer | halbe Bauzeit der aktuellen Stufe, inklusive der Bauzeit-Boni; belegt einen Platz in der Bauschlange |
 | Wirkung | ab Start keine (`getEffectiveLevel()` = 0: Strom, Lager, Wohnraum, Förderung, Boni); Slot und Bevölkerung bleiben bis zum Ende belegt |
-| Ende | Fällig ab der Abriss-Zeit. Verbucht wird es beim nächsten Laden des Spielstands, vor einer Bauaktion, im Tick oder nach dem letzten Tick des Vorspulens (T-313, [Bauabschluss](tick.md#bauabschluss-ohne-tick-t-313)). `ConstructionCompletionProcessor` entfernt das Gebäude, gibt die Bevölkerung frei und erstattet je Rohstoff die Hälfte (abgerundet) aller bezahlten Stufen; die Lagergrenze gilt ohne das Gebäude |
+| Ende | Fällig ab der Abriss-Zeit. Verbucht wird es beim nächsten Laden des Spielstands, vor einer Bauaktion, im Tick oder nach dem letzten Tick des Vorspulens (T-313, [Bauabschluss](tick.md#bauabschluss-ohne-tick-t-313)). `ConstructionCompletionProcessor` entfernt das Gebäude, gibt die Bevölkerung frei und erstattet je Rohstoff die Hälfte (abgerundet) aller bezahlten Stufen, die oberste nur anteilig zu ihrem [Zustand](#zustand-t-361); die Lagergrenze gilt ohne das Gebäude |
 | Lagerverlust | Was ohne das Gebäude nicht mehr passt, verfällt am Ende (`StockLedger::expireOverCapacity`, höchstens das Volumen dieses Gebäudes, größte Bestände zuerst). Hinweis über `pullOverflow()`, auch für verfallene Erstattung; Web auf jeder Seite, Konsole vor dem Menüpunkt |
 | Bezahlte Stufen | `Building::paidLevels` zählt Neubau und Ausbau. Gratis-Stufen (Startgebäude) erstatten nichts und binden keine Bevölkerung. Spielstände von vorher gelten als unbezahlt |
 | Abgelehnt | HQ; HUB ohne zweiten wirkenden HUB, Eisenmine ohne zweite wirkende Eisenmine (außer auf einer Kolonie mit fertigem Raumhafen, T-340), Raumhafen neben einem Industriekomplex (`BuildingNotDemolishableException`); Bau oder Ausbau läuft (`BuildingUnderConstructionException`); Abriss läuft (`BuildingBeingDemolishedException`, auch beim Ausbau); volle Bauschlange |

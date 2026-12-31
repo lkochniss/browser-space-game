@@ -104,7 +104,7 @@ Einen laufenden Bau oder Ausbau kann man abbrechen. Dabei gibt es die Hälfte de
 
 ## Abreißen
 
-Ein fertiges Gebäude kann man abreißen, um den Bauplatz neu zu belegen. Der Abriss dauert halb so lange wie der Bau der aktuellen Stufe und belegt einen Platz in der Bauschlange. Ab dem Start wirkt das Gebäude nicht mehr. Ist die Zeit um, werden Bauplatz und Arbeitskräfte frei, und es gibt die Hälfte aller für das Gebäude bezahlten Rohstoffe zurück (was nicht ins Lager passt, verfällt). Verkleinert der Abriss das Lager, verfällt auch der Bestand, der nicht mehr hineinpasst. Die geschenkten Startgebäude bringen für ihre Gratis-Stufen nichts. Ein begonnener Abriss lässt sich nicht stoppen.
+Ein fertiges Gebäude kann man abreißen, um den Bauplatz neu zu belegen. Der Abriss dauert halb so lange wie der Bau der aktuellen Stufe und belegt einen Platz in der Bauschlange. Ab dem Start wirkt das Gebäude nicht mehr. Ist die Zeit um, werden Bauplatz und Arbeitskräfte frei, und es gibt die Hälfte aller für das Gebäude bezahlten Rohstoffe zurück (was nicht ins Lager passt, verfällt). Die oberste Stufe zählt dabei nur mit ihrem Zustand, ein beschädigtes Gebäude gibt also weniger zurück. Verkleinert der Abriss das Lager, verfällt auch der Bestand, der nicht mehr hineinpasst. Die geschenkten Startgebäude bringen für ihre Gratis-Stufen nichts. Ein begonnener Abriss lässt sich nicht stoppen.
 
 Das Web nennt vor dem Abriss Rückgabe, Dauer und den Lagerplatz, der verloren geht. Nicht abreißen lassen sich:
 
@@ -112,6 +112,17 @@ Das Web nennt vor dem Abriss Rückgabe, Dauer und den Lagerplatz, der verloren g
 - der letzte [[Hub]],
 - die letzte Eisenmine, außer auf einer Kolonie mit fertigem [[Raumhafen]],
 - der Raumhafen einer [[Industriewelt]], solange dort der Industriekomplex steht.
+
+## Zustand und Reparatur
+
+Jedes Gebäude hat einen Zustand in Prozent, neu sind es 100 %. Er sinkt nur, wenn die Kolonie ausgestorben ist und ihr Planet verfällt, siehe [[Planet]]. Ein Gebäude mit weniger Zustand arbeitet anteilig: Minen und Hütten fördern und verarbeiten nur so viel, wie der Zustand erlaubt. [[Strom]] und Versorger laufen voll.
+
+Reparieren stellt das Gebäude wieder auf 100 %. Das Web zeigt den Knopf bei jedem beschädigten Gebäude, die Konsole im Menü „Gebäude reparieren“.
+
+- Nach einem Verfall kostet es den fehlenden Anteil der Kosten der obersten Stufe, aufgerundet. Eine Wartezeit gibt es nicht.
+- Nach einem Kampfschaden kostet es 30 % der Grundkosten. Danach wartest du 24 Stunden bis zur nächsten Reparatur.
+- Reparieren erzeugt keine Rohstoffe und braucht keine Arbeiter.
+- Gebäude im Bau, Ausbau oder Abriss lassen sich nicht reparieren.
 
 ## Bauplätze
 

@@ -1,6 +1,6 @@
 ---
 title: "Fleets"
-date: 2026-12-28
+date: 2026-12-31
 description: "Ist-Stand: Fleets"
 ---
 
@@ -291,6 +291,14 @@ zwar, aber Player kann es nicht nutzen — kein Hard-Block).
 
 **Out of Scope** (Folge-Tickets): Cooldown pro Schiff nach Wormhole-Transit,
 Treibstoff-Multiplier ×5 (T-066), Nebel-Detection-Hook (T-074).
+
+## Ruine (T-361)
+
+Stirbt die Kolonie aus, an der eine Flotte liegt ([planets.md](planets.md#ruine-t-361)):
+
+- Fertige Schiffe ohne Flotte, die dort angedockt sind, kommen in eine neue angedockte Flotte am Planeten (`ColonyRuinService::evacuateShips()`). Die ID ist aus Planet und Zeitpunkt abgeleitet, ein langer Sprung ergibt also denselben Stand wie viele kurze. Die Schiffe gehören weiter dem Spieler.
+- Flotten in einer Route bleiben in der Route. Stopps und Ziele zählen nur, solange sie dem Spieler gehören (`FleetRouteService`, `FlightRouter`).
+- Nicht fertige Schiffe und Sonden im Bau fallen ohne Rückgabe weg. Fertige Sonden bleiben.
 
 ## Files
 

@@ -55,3 +55,7 @@ Ist die Heimat leer, ist sie nicht für immer verloren. Nach 96 Ticks ohne Einwo
 - Ist der einzige Versorger für ein fehlendes Gut noch im Bau, wartet die Frist, bis er fertig ist.
 
 Kolonien bekommen keine neuen Siedler. Dorthin musst du Menschen bringen.
+
+## Ausgestorbene Kolonien
+
+Stirbt eine Kolonie aus, bleiben ihre Gebäude mit ihren Arbeitsstellen stehen. Wird sie neu besiedelt, brauchen die Gebäude ihre Arbeiter wieder, wie vor dem Aussterben. Die Besatzung eines Schiffs, das dort gebunden war, kehrt zur Heimat zurück und belegt dort freie Plätze, so viele, wie frei sind.

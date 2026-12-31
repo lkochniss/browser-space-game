@@ -98,3 +98,7 @@ Führt eine Reise über Stopps, schlägt dir das Spiel bis zu drei Routen vor. D
 - Ist die gewählte Route beim Start nicht möglich, wird der Flug abgelehnt, und du wählst neu.
 - Wird sie unterwegs unmöglich, fliegt die Flotte eine andere Route. Das Spiel sagt dir, dass es so ist.
 - Gibt es nur eine Route, wird nicht gefragt.
+
+## Ausgestorbene Kolonie
+
+Liegt eine Flotte an einer Kolonie, die ausstirbt, bleibt sie dort liegen. Fertige Schiffe ohne Flotte sammelt das Spiel in einer neuen Flotte am Planeten. Die Besatzung dieser Schiffe kehrt zur Heimat zurück. Fertige Sonden bleiben erhalten, unfertige Schiffe und Sonden sind ohne Rückgabe weg.

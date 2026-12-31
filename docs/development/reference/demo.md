@@ -1,6 +1,6 @@
 ---
 title: "Demo-Sandbox (Interactive CLI)"
-date: 2026-12-30
+date: 2026-12-31
 description: "Ist-Stand: Demo-Sandbox (Interactive CLI)"
 ---
 
@@ -135,6 +135,7 @@ oder selbst begrenzte, wie in der Konsole) und Spalte „je Tick“ (T-310), Bel
 | `/planets/{planetId}/buildings/{buildingId}/upgrade` (`storage_kind`) | `building_upgrade` | `UpgradeBuildingCommand` |
 | `/planets/{planetId}/buildings/{buildingId}/cancel` | `building_cancel` | `CancelBuildCommand` |
 | `/planets/{planetId}/buildings/{buildingId}/demolish` | `building_demolish` | `DemolishBuildingCommand` (T-336) |
+| `/planets/{planetId}/buildings/{buildingId}/repair` | `building_repair` | `RepairBuildingCommand` (T-361) |
 | `/planets/{planetId}/storage-limits` (`resource`, `percent`) | `storage_limit_set` | `SetStorageLimitCommand` (T-336) |
 
 - CSRF: Feld `_token`, ein Token je Sitzung (`App\Common\Service\CsrfTokens`), sonst 403. Eigener Dienst,
@@ -149,6 +150,7 @@ oder selbst begrenzte, wie in der Konsole) und Spalte „je Tick“ (T-310), Bel
   zeigt Rückgabe (`DemolitionRefund`, je Rohstoff die Hälfte, dazu Bevölkerung), Dauer, verlorenen Lagerplatz und den
   Sperrgrund (`data-blocker`). Der Bestätigungsknopf ist bei Sperre `disabled`. Die Regeln bleiben die der Konsole,
   siehe [Abriss](buildings.md#abriss-t-261).
+- Reparieren (T-361): je beschädigtem Gebäude auf der Planetenkarte ein Knopf, Kosten und Zustand aus `RepairBuildingCommandService::getCost()`. Gesperrte Knöpfe nennen den Grund aus `findBlocker()`. Die Regeln stehen unter [Repair-Mechanik](buildings.md#repair-mechanik-t-068-t-361).
 - Schüttgut aufteilen (T-357): `<details id="shares-{planetId}">`, ein Feld je Schüttgut-Stoff, POST `/planets/{id}/bulk-shares`. Die Summe rechnet
   `shares_controller.js` mit. Der Server prüft sie, ohne JavaScript geht es genauso.
 - Bestand abwerfen (T-357): `<details id="discard-{planetId}">`, Rohstoff und Menge. GET `/planets/{id}/discard` zeigt die Rückfrage, erst deren POST wirft ab.
@@ -364,6 +366,7 @@ und `RefusalText`. Enum-Werte und Forschungs-Slugs erscheinen nicht.
 | Galaxie | `GalaxyOverviewService`: entdeckte Systeme (T-018), erkundete mit Planeten (T-363), mit Schritten ab der Heimat (T-293) |
 | Bau abbrechen | `CancelBuildCommand` |
 | Gebäude abreißen | `DemolishBuildingCommand`; fertig beim nächsten Tick nach Ablauf (T-261) |
+| Gebäude reparieren (T-361) | `RepairBuildingCommand`: Planet, dann nur beschädigte Gebäude, je mit Zustand und Kosten. Verfall ohne Wartezeit, Kampfschaden nach 24 h |
 | Lagergrenzen | `SetStorageLimitCommand`: Planet, Rohstoff, dann 0 bis 100 % (T-257), ohne Schüttgut |
 | Schüttgut aufteilen | `SetBulkSharesCommand`: Planet, dann je Schüttgut-Stoff ein Anteil mit laufendem Rest, am Ende die Summe (T-357) |
 | Bestand abwerfen | `DiscardStockCommand`: Planet, Rohstoff, Menge, Rückfrage (T-357) |
@@ -386,6 +389,8 @@ und `RefusalText`. Enum-Werte und Forschungs-Slugs erscheinen nicht.
 | **Forschung** (T-025) | Cost+Duration-Preview je Node; ein laufendes Research mit ETA; bei Abschluss Level++ |
 | Forschung vormerken / Vormerkung entfernen | `QueueResearchCommand`, `RemoveQueuedResearchCommand` ([Warteschlange](research.md#warteschlange-t-303)); Status und `Zeit vorspulen` nennen, worauf der erste Eintrag wartet |
 | Demo zurücksetzen | Drop+Recreate Schema + Re-Seed (+ Log-Backup `.bak`) |
+
+Ruinen (T-361) zeigt die Galaxie als `frei, Ruine mit N Gebäuden` (`ObjectLabel::free()`). Der Status trägt `[Zustand N %]` bei Gebäuden unter 100 %. Zeit vorspulen lässt Ruinen verfallen. Spielstände von vor T-361 werden beim ersten Laden umgestellt ([persistence.md](persistence.md#migrations)).
 
 ## Fehler in einer Aktion (T-242)
 
