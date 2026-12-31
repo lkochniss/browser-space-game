@@ -73,9 +73,11 @@ Planet mit Grenze 0 fuer Kohle, einmal mit und einmal ohne Kohlebestand.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-31 15:44 · created as Draft
 - 2026-12-31 15:49 · Draft → Ready · Entscheidungen vom User, ready_check ok
+- 2026-12-31 15:49 · base 2bcc99e
+- 2026-12-31 15:49 · Ready → In Progress · delivery started
