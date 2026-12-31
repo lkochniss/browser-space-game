@@ -44,3 +44,15 @@ Yes — Test-Systems, Player-Score-Setup
 
 `Draft`
 
+## Decisions
+
+### 2026-12-31 · Angriffe nur draussen
+
+NPCs greifen von sich aus nur in Aussenclustern an (Schiffe und Kolonien, mit Vorwarnung). In Startclustern greift nur
+der Spieler an. Verworfen: nie; überall. (User)
+
+### 2026-12-31 · Reihenfolge
+
+Erst Kampf spielbar machen (208, 239), dann Piratenflotten (074), dann Piratenstationen und -planeten (175, 176, 374).
+Starke Gegner in den Aussenclustern (370), daheim nur schwache. (User)
+
