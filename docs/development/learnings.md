@@ -630,3 +630,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 237 | sonnet | dev | pitfall | Resource | WorldAdvanceCommand calls StockLedger::reset(), so storage overflow in the background run expires without any notice. |
 | 2026-12-31 | 237 | sonnet | dev | aha | Resource | tests/Integration/StockBookingE2ETest.php has fixtures for storage-limit tests from a real game start. |
 | 2026-12-31 | 237 | sonnet | dev | fit | Resource | easy: verification only |
+| 2026-12-31 | 237 | sonnet | tester | pitfall | Resource | Bulk unload is capped before StockLedger::credit() (getUnloadableQuantity); only a non-bulk unload test notices a missing cap in credit(). |
+| 2026-12-31 | 237 | sonnet | tester | aha | Resource | Planet::physicalRoom(type, now) gives free units, so a warehouse can be filled to an exact room. |
+| 2026-12-31 | 237 | sonnet | tester | fit | Resource | easy: one test in existing file |
