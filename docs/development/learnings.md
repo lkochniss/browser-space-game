@@ -726,3 +726,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 371 | opus | qa | fit | - | right: difficulty in player script |
 | 2026-12-31 | 380 | sonnet | po | aha | - | tests/Playthrough/wikibot.sh drives the console in a git-archive copy via a FIFO; a sonnet agent reaches Stargate stage 1 in about 170 inputs. |
 | 2026-12-31 | 380 | sonnet | po | fit | - | right: sonnet bot is enough |
+| 2026-12-31 | 383 | sonnet | dev | pitfall | - | Symfony catches exceptions in a ChoiceQuestion validator and asks again; return null and throw after askQuestion(). Wrong test input loops until memory is exhausted: run console tests with timeout. |
+| 2026-12-31 | 383 | sonnet | dev | fit | - | right: one file, many similar places, old tests |
+| 2026-12-31 | 385 | sonnet | dev | pitfall | - | Symfony catches exceptions in a ChoiceQuestion validator and asks again; return null and throw after askQuestion(). Wrong test input loops until memory is exhausted: run console tests with timeout. |
+| 2026-12-31 | 385 | sonnet | dev | fit | - | right: one file, many similar places, old tests |

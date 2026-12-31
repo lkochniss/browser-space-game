@@ -75,9 +75,15 @@ Planet mit Grenze 0 fuer Kohle, einmal mit und einmal ohne Kohlebestand.
 
 `In Progress`
 
+## Learnings
+
+- 2026-12-31 · dev · pitfall · Symfony catches exceptions in a ChoiceQuestion validator and asks again; return null and throw after askQuestion(). Wrong test input loops until memory is exhausted: run console tests with timeout.
+- 2026-12-31 · dev · fit · right: one file, many similar places, old tests
+
 ## Progress Log
 
 - 2026-12-31 15:44 · created as Draft
 - 2026-12-31 15:49 · Draft → Ready · Entscheidungen vom User, ready_check ok
 - 2026-12-31 15:49 · base 2bcc99e
 - 2026-12-31 15:49 · Ready → In Progress · delivery started
+- 2026-12-31 16:28 · dev done
