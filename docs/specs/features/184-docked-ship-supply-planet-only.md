@@ -16,5 +16,8 @@ Die Ticket-Datei fehlte beim Migrieren, nur die Index-Zeile existierte. Inhalt m
 
 ## Status
 
-`Draft`
+`Won't Fix`
 
+## Progress Log
+
+- 2026-12-31 21:53 · Draft → Won't Fix · überholt durch T-287: angedockte Schiffe verbrauchen nichts

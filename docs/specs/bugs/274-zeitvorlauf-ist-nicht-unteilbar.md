@@ -62,6 +62,11 @@ description: "Scheitert ein Schritt nach dem Tick, bleiben die früheren gespeic
 
 <!-- fill: "None" or the data that makes the tests prove something -->
 
+## Status
+
+`Won't Fix`
+
 ## Progress Log
 
 - 2026-12-24 16:37 · created as Draft
+- 2026-12-31 21:53 · Draft → Won't Fix · überholt: T-209 macht bewusst eine Transaktion je Tick, der nächste Aufruf macht weiter

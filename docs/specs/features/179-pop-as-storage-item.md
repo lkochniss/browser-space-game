@@ -134,8 +134,9 @@ T-004 + T-005 sind Done. Was passiert mit `Population.total/assigned/cap`?
 
 ## Status
 
-`Draft`
+`Won't Fix`
 
 ## Progress Log
 
 - 2026-12-29 13:34 · Blocked → Draft · blockers done, ready_check nicht sauber
+- 2026-12-31 21:53 · Draft → Won't Fix · überholt durch T-257: Bevölkerung braucht kein Lager
