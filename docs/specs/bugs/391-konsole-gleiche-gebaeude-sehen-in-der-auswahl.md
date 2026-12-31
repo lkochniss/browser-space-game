@@ -74,9 +74,11 @@ Zwei Depots verschiedener und zwei Minen gleicher Art.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-31 17:10 · created as Draft
 - 2026-12-31 19:40 · Draft → Ready · verfeinert
+- 2026-12-31 19:41 · base 0da1231
+- 2026-12-31 19:41 · Ready → In Progress · delivery started
