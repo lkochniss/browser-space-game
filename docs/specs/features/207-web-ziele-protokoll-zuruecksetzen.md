@@ -1,10 +1,10 @@
 ---
-title: "Web: Ziele, Protokoll, Zurücksetzen"
+title: "Web: Ziele, neues Spiel und Aktionsprotokoll"
 date: 2026-12-24
-description: "Demo-Ziele anzeigen, Aktionen wie in der Konsole protokollieren, Demo zurücksetzen"
+description: "Ziele auf der Startseite, neues Spiel mit Rueckfrage, Web-Aktionen im Protokoll."
 ---
 
-# 207 — Web: Ziele, Protokoll, Zurücksetzen
+# 207 — Web: Ziele, neues Spiel und Aktionsprotokoll
 
 ## Type, Epic, Domain
 
@@ -16,15 +16,29 @@ description: "Demo-Ziele anzeigen, Aktionen wie in der Konsole protokollieren, D
 
 ## Summary
 
-Demo-Ziele anzeigen, Aktionen wie in der Konsole protokollieren, Demo zurücksetzen.
+Ziele, neues Spiel und das Aktionsprotokoll gibt es nur in der Konsole.
 
 ## Context
 
-Konsolen-Menü: Goals, Export Log, Reset Demo. Verhalten siehe [demo.md](../../development/reference/demo.md), Regeln siehe [Frontend-Guideline](../../development/frontend-guideline.md).
+`DemoGoalChecker`, `DemoSession::reset()`, `DemoActionLogger`.
 
 ## Decisions
 
-Noch keine, wird im Refinement entschieden.
+### Ziele oben auf der Startseite (2026-12-31, User)
+
+Das naechste offene Ziel sichtbar, die ganze Liste aufklappbar (verworfen: eigene Seite).
+
+### Neues Spiel mit Rueckfrage (2026-12-31, User)
+
+Nur in der Demo-Umgebung, man tippt "neu" ein (verworfen: nur Konsole).
+
+### Protokoll nur mitschreiben (2026-12-31, User)
+
+Web-Aktionen landen in derselben Datei wie die der Konsole, keine Seite (verworfen: mit Seite, weglassen).
+
+### Dev-Hinweise
+
+- `reset()` loescht alle Tabellen; der Hintergrundlauf von `bin/demo` laeuft dabei mit: Weltsperre beachten.
 
 ## Open Questions
 
@@ -32,34 +46,38 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Jede Aktion aus "Goals, Export Log, Reset Demo" ist im Browser ausführbar und nutzt denselben Command oder Service wie die Konsole (Test je Aktion)
-- [ ] Voraussetzungen und Sperrgründe stehen als Text am Element
-- [ ] Ablehnungen erscheinen als Meldung, der Zustand bleibt unverändert (Test je Exception-Typ)
-- [ ] [manual] Durchlauf im Browser
+- [ ] Die Startseite zeigt das naechste offene Ziel und aufklappbar alle Ziele mit Stand, wie die Konsole.
+- [ ] "Neues Spiel" loescht den Spielstand nur nach Eingabe von "neu"; jede andere Eingabe aendert nichts.
+- [ ] Ausserhalb der Demo-Umgebung gibt es den Knopf und die Route nicht.
+- [ ] Jede schreibende Web-Aktion steht mit Erfolg oder Ablehnung im selben Protokoll wie Konsolenaktionen.
+- [ ] Neues Spiel prueft den CSRF-Token.
 
 ## Manual Verification
 
-Die `[manual]`-ACs.
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Protokollseite | verworfen |
+| Anmeldung | 036/037 |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
-| PHPUnit je AC | siehe ACs |
+| `tests/Controller/` | je AC |
 
 ## Fixtures Needed
 
-Werden im Refinement festgelegt.
+Spielstand mit erreichtem und offenem Ziel.
 
 ## Status
 
-`Draft`
+`Ready`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
+- 2026-12-31 19:48 · Draft → Ready · auf den Rest zugeschnitten, mit dem User verfeinert

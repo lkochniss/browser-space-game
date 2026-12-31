@@ -1,10 +1,10 @@
 ---
-title: "Web: Flotten, Fracht, Bergung, Kolonisation"
+title: "Web: Bergung starten und stoppen"
 date: 2026-12-24
-description: "Flotten bilden und bewegen, laden und entladen, Salvage starten und stoppen, Planet kolonisieren"
+description: "Bergungsschiffe auf der Flotten-Seite starten und stoppen; die Galaxie zeigt Felder mit Inhalt."
 ---
 
-# 204 — Web: Flotten, Fracht, Bergung, Kolonisation
+# 204 — Web: Bergung starten und stoppen
 
 ## Type, Epic, Domain
 
@@ -16,15 +16,23 @@ description: "Flotten bilden und bewegen, laden und entladen, Salvage starten un
 
 ## Summary
 
-Flotten bilden und bewegen, laden und entladen, Salvage starten und stoppen, Planet kolonisieren.
+Bergung geht nur in der Konsole. Flotten, Fracht und Kolonisation aus dem urspruenglichen Ticket sind im Web schon da.
 
 ## Context
 
-Konsolen-Menü: Create/Move/Disband Fleet, Load/Unload Cargo, Start/Stop Salvage, Colonize Planet. Verhalten siehe [fleets.md](../../development/reference/fleets.md), Regeln siehe [Frontend-Guideline](../../development/frontend-guideline.md).
+Konsole: `InteractiveDemoCommand::startSalvage()`. Commands `StartSalvageCommand`, `StopSalvageCommand`. Flotten-Seite:
+`templates/fleet/_ship.html.twig`.
 
 ## Decisions
 
-Noch keine, wird im Refinement entschieden.
+### Start beim Schiff (2026-12-31, User)
+
+Auf der Flotten-Seite am Bergungsschiff Feld und Rohstoff waehlen, Stand sehen, stoppen (verworfen: beim Feld). Die Galaxie
+zeigt je erkundetem System die bergbaren Felder mit Inhalt.
+
+### Gleiche Regeln wie die Konsole (2026-12-31, PO)
+
+Dieselben Commands und Ablehnungen (`RefusalText`), keine Regel im Controller.
 
 ## Open Questions
 
@@ -32,34 +40,37 @@ None
 
 ## Acceptance Criteria
 
-- [ ] Jede Aktion aus "Create/Move/Disband Fleet, Load/Unload Cargo, Start/Stop Salvage, Colonize Planet" ist im Browser ausführbar und nutzt denselben Command oder Service wie die Konsole (Test je Aktion)
-- [ ] Voraussetzungen und Sperrgründe stehen als Text am Element
-- [ ] Ablehnungen erscheinen als Meldung, der Zustand bleibt unverändert (Test je Exception-Typ)
-- [ ] [manual] Durchlauf im Browser
+- [ ] Ein fertiges Bergungsschiff an einem Planeten bietet die Felder des Systems mit Rohstoffen an; Start legt die Bergung an.
+- [ ] Ein bergendes Schiff zeigt Feld und Rohstoff und laesst sich stoppen.
+- [ ] Ohne Feld oder mit vollem Laderaum steht der deutsche Grund da, ohne Zustandsaenderung.
+- [ ] Die Galaxie zeigt Felder mit Inhalt nur fuer erkundete Systeme.
+- [ ] Start und Stopp pruefen Besitz und CSRF-Token.
 
 ## Manual Verification
 
-Die `[manual]`-ACs.
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Bergungsregeln aendern | nur Oberflaeche |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
-| PHPUnit je AC | siehe ACs |
+| `tests/Controller/` | je AC |
 
 ## Fixtures Needed
 
-Werden im Refinement festgelegt.
+System mit Asteroidenfeld, ein unerkundetes System mit Feld, ein fremdes Schiff.
 
 ## Status
 
-`Draft`
+`Ready`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
+- 2026-12-31 19:48 · Draft → Ready · auf den Rest zugeschnitten, mit dem User verfeinert
