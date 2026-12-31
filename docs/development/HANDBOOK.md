@@ -94,6 +94,12 @@ höchstens eine neue MINOR-Version.
 - Zusätzlich am Ende eines Lieferlaufs prüfen, dass jedes dabei auf Done gegangene Ticket genau einmal vorkommt, und die Version im
   Abschlussbericht nennen.
 
+### Versions-Tags
+
+Jede Version bekommt einen annotierten Git-Tag `vX.Y.Z` auf ihrem letzten Stand, mit dem Titel der Versionsseite als
+Nachricht. Gesetzt und gepusht wird er am Ende eines Lieferlaufs. Kommen am selben Tag noch Tickets in dieselbe Version,
+rückt der Tag nicht nach: er wird erst gesetzt, wenn die nächste Version beginnt oder der Tag vorbei ist.
+
 ### Spielläufe festhalten
 
 Jeder Spiellauf mit Ergebnis bekommt eine eigene Seite in `docs/development/playthroughs/`
