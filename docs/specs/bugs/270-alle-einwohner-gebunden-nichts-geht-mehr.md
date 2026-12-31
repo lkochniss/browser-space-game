@@ -16,7 +16,8 @@ description: "Sind am Bevölkerungslimit alle Einwohner in Gebäuden gebunden, l
 
 ## Summary
 
-Binden die nicht abreissbaren Gebaeude alle Arbeiter, geht nichts mehr. Bau und Ausbau halten deshalb Arbeiter fuer den naechsten Siedlungsausbau frei.
+Die vermutete Sackgasse (alle Einwohner gebunden) ist seit T-285 praktisch unerreichbar: die Siedlung braucht keine Arbeiter. Ein
+Regressionstest haelt das fest, keine Regelaenderung.
 
 ## Repro Steps
 
@@ -53,18 +54,18 @@ opus: Regel an mehreren Stellen (Bau, Ausbau, Vorschau, Gouverneur, Spielskripte
 - Web- und Konsolen-Optionen muessen denselben Sperrgrund zeigen; der Gouverneur darf nicht daran haengen bleiben.
 - Danach `tests/Playthrough/run.php`: die Werte duerfen sich nicht verschlechtern.
 
+### Nachentscheidung (2026-12-31, User)
+
+Schliessen mit Regressionstest. Die Reserve-Regel oben ist verworfen: sie waere immer 0.
+
 ## Open Questions
 
 None
 
 ## Acceptance Criteria
 
-- [ ] Bau und Ausbau (ausser Siedlung) werden abgelehnt, wenn danach weniger Arbeiter frei sind als der guenstigste Siedlungsausbau braucht; deutsche Meldung mit Grund, keine Zustandsaenderung.
-- [ ] Siedlung bauen und ausbauen ist von der Reserve nicht betroffen.
-- [ ] Ohne moeglichen Siedlungsausbau gilt keine Reserve.
-- [ ] Web und Konsole zeigen denselben Sperrgrund vor dem Klick.
-- [ ] Die verhungerte Kolonie kann ihre Versorger weiter bauen.
-- [ ] Die Werte der Spiellaeufe A bis C werden nicht schlechter.
+- [ ] Sind alle Einwohner gebunden, lassen sich Siedlung bauen und ausbauen, und danach sind Arbeiter frei.
+- [ ] Die Siedlung braucht auf keiner Stufe Arbeiter.
 
 ## Manual Verification
 
@@ -81,11 +82,11 @@ None
 
 | Test | What is added |
 |------|---------------|
-| `tests/Building/` | Ablehnung, Ausnahmen, kein Zustand geaendert |
+| `tests/Building/Service/SettlementWithoutFreeWorkersTest.php` | beide ACs |
 
 ## Fixtures Needed
 
-Planet mit genau so vielen freien Arbeitern, dass der Bau passt, die Reserve aber nicht mehr.
+Echter Spielstart, Bevoelkerung am Wohnraum-Limit und vollstaendig gebunden.
 
 ## Status
 
