@@ -35,3 +35,8 @@ Ob 370 und 371 die Werte für die Galaxien 9 bis 40 ändern (für 1 bis 8 sind s
 ## Nachlauf nach 270, 359, 368, 379, 383 und 385
 
 A, B und C (Galaxien 1 bis 8) und das Sternentor (T) ergeben dieselben Werte wie oben und wie auf der Seite zum Sternentor.
+
+## Nachlauf nach 381, 384, 386, 391, 204 und 207
+
+A, B, C (Galaxien 1 bis 8) und T ergeben erneut dieselben Werte. Die Ursache der nie fertigen Partien lag im Skript
+(Ticket 381, behoben).
