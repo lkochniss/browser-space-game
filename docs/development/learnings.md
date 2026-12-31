@@ -634,3 +634,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 237 | sonnet | tester | aha | Resource | Planet::physicalRoom(type, now) gives free units, so a warehouse can be filled to an exact room. |
 | 2026-12-31 | 237 | sonnet | tester | fit | Resource | easy: one test in existing file |
 | 2026-12-31 | 237 | sonnet | qa | fit | Resource | easy: verification plus one test |
+| 2026-12-31 | 238 | sonnet | dev | pitfall | Ship | CrewRepository::findIdleByPlayer returns every crew type; captain checks must use findIdleCaptain. |
+| 2026-12-31 | 238 | sonnet | dev | gap | Ship | Ticket 238 does not cover UnassignCrewCommand freeing a captain from a combat ship; noted in 239. |
+| 2026-12-31 | 238 | sonnet | dev | fit | Ship | right: one service plus one repository method |
