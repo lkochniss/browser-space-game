@@ -93,13 +93,14 @@ Schiff mit halber Hülle; Planet mit und ohne Werft.
 
 ## Status
 
-`In QA`
+`In Progress`
 
 ## Learnings
 
 - 2027-01-01 · dev · pitfall · after making a value random, tests asserting the fixed value must change: NestPageTest and NestConsoleTest (71f124b)
 - 2027-01-01 · dev · pitfall · every new DomainException needs a RefusalText entry and a case in RefusalTextTest::cases()
 - 2027-01-01 · dev · fit · right: about six departure paths to guard
+- 2027-01-01 · qa · pitfall · a new 'ship is busy' state must also go into GovernorExportPlanner::freeTransporters(), which picks ships in the world tick
 
 ## Progress Log
 
@@ -109,3 +110,5 @@ Schiff mit halber Hülle; Planet mit und ohne Werft.
 - 2027-01-01 13:01 · Ready → In Progress · delivery started
 - 2027-01-01 13:16 · dev done incl. tests and docs: 3161, 2 fixed after
 - 2027-01-01 13:16 · In Progress → In QA
+- 2027-01-01 13:26 · REJECTED by qa (1/2) · governor export planner picks a ship under repair (GovernorExportPlanner::freeTransporters), post stalls
+- 2027-01-01 13:26 · In QA → In Progress · rework loop 1/2

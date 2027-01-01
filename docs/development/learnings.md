@@ -826,3 +826,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-01 | 392 | sonnet | dev | pitfall | Ship | after making a value random, tests asserting the fixed value must change: NestPageTest and NestConsoleTest (71f124b) |
 | 2027-01-01 | 392 | sonnet | dev | pitfall | Ship | every new DomainException needs a RefusalText entry and a case in RefusalTextTest::cases() |
 | 2027-01-01 | 392 | sonnet | dev | fit | Ship | right: about six departure paths to guard |
+| 2027-01-01 | 392 | sonnet | qa | pitfall | Ship | a new 'ship is busy' state must also go into GovernorExportPlanner::freeTransporters(), which picks ships in the world tick |
