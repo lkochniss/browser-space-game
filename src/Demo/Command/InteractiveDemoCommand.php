@@ -8,6 +8,9 @@ use App\Battle\Command\AttackNestCommand;
 use App\Building\Command\BuildBuildingCommand;
 use App\Building\Command\UpgradeBuildingCommand;
 use App\Building\Exception\InsufficientResourcesException as InsufficientBuildingResources;
+use App\Ship\Command\RepairShipCommand;
+use App\Ship\Service\RepairShipCommandService;
+use App\Ship\Service\ShipBlueprintRegistry;
 use App\Ship\Exception\InsufficientResourcesException as InsufficientShipResources;
 use App\Probe\Exception\InsufficientResourcesException as InsufficientProbeResources;
 use App\Research\Exception\InsufficientResearchResourcesException;
@@ -209,6 +212,8 @@ class InteractiveDemoCommand extends Command
         private readonly ActiveResearchRepository $activeResearchRepository,
         private readonly BuildBuildingCommandService $buildService,
         private readonly RepairBuildingCommandService $repairService,
+        private readonly RepairShipCommandService $shipRepairs,
+        private readonly ShipBlueprintRegistry $hulls,
         private readonly BuildingUnlockConfig $unlockConfig,
         private readonly StockLedger $stock,
         #[Autowire('%kernel.environment%')]
@@ -325,6 +330,7 @@ class InteractiveDemoCommand extends Command
                     'Schüttgut aufteilen' => $this->setBulkShares($io, $player),
                     'Bestand abwerfen' => $this->discardStock($io, $player),
                     'Schiff bauen' => $this->buildShip($io, $player),
+                    'Schiff reparieren' => $this->repairShip($io, $player),
                     'Sonde bauen' => $this->buildProbe($io, $player),
                     'Sonde losschicken' => $this->launchProbe($io, $player),
                     'Flotte bilden' => $this->createFleet($io, $player),
@@ -471,6 +477,7 @@ class InteractiveDemoCommand extends Command
             'Schüttgut aufteilen',
             'Bestand abwerfen',
             'Schiff bauen',
+            'Schiff reparieren',
             'Sonde bauen',
             'Sonde losschicken',
             'Flotte bilden',
@@ -627,6 +634,7 @@ class InteractiveDemoCommand extends Command
             if ($fleet !== null) {
                 $extra .= sprintf(' [%s]', ObjectLabel::fleet($fleet));
             }
+            $extra .= ' ' . $this->hullLabel($ship);
             try {
                 $reserve = $this->flightPlanner->reserveOf($ship);
                 $extra .= $reserve > 0 ? sprintf(' [hier kein Tanken, je %d Vorrat für den Rückweg behalten]', $reserve) : '';
@@ -1281,6 +1289,65 @@ class InteractiveDemoCommand extends Command
     }
 
     /** T-361: Zur Wahl steht nur, was beschädigt ist. */
+    /** T-392: `[Hülle 500/1000]`, in der Werft mit Restzeit. */
+    private function hullLabel(\App\Ship\Model\Ship $ship): string
+    {
+        $now = $this->clock->now();
+        $max = $this->hulls->hullOf($ship);
+
+        return sprintf(
+            '[Hülle %d/%d%s]',
+            min($max, $ship->getHullDamagedTo($now) ?? $max),
+            $max,
+            $ship->isUnderRepair($now) ? ', in Reparatur noch ' . DurationLabel::until($ship->getRepairFinishedAt(), $now) : '',
+        );
+    }
+
+    private function repairShip(SymfonyStyle $io, Player $player): bool
+    {
+        $ships = [];
+        foreach ($this->shipRepository->findOwnedBy($player) as $ship) {
+            $hp = $ship->getHullDamagedTo($this->clock->now());
+            if ($hp !== null && $hp < $this->hulls->hullOf($ship)) {
+                $ships[(string) $ship->getId()] = $ship;
+            }
+        }
+        if ($ships === []) {
+            $io->note('Kein Schiff ist beschädigt.');
+
+            return true;
+        }
+
+        $choices = [];
+        foreach ($ships as $id => $ship) {
+            $cost = $this->shipRepairs->getCost($ship);
+            $parts = [];
+            foreach ($cost->resources as $resource => $amount) {
+                $parts[] = sprintf('%d %s', $amount, ResourceType::from($resource)->getLabel());
+            }
+            $planet = $ship->getPlanet();
+            $choices[$id] = sprintf(
+                '%s%s %s — %s, %s',
+                ObjectLabel::ship($ship),
+                $planet === null ? '' : ' auf ' . $this->planetLabel($planet),
+                $this->hullLabel($ship),
+                implode(', ', $parts),
+                DurationLabel::fromSeconds($cost->seconds),
+            ) . ($planet === null ? '' : $this->storageMarker([$planet], $cost->resources));
+        }
+        $ship = $ships[$this->pick($io, 'Schiff zum Reparieren', $choices)];
+
+        $this->lastActionParams = ['ship_id' => (string) $ship->getId()];
+        $planet = $ship->getPlanet();
+        if ($planet !== null) {
+            $this->attemptedCost = [[$planet], $this->shipRepairs->getCost($ship)->resources];
+        }
+        $ship = $this->dispatch(new RepairShipCommand($ship->getId()));
+        $io->success(sprintf('Reparatur gestartet: %s, fertig in %s.', ObjectLabel::ship($ship), DurationLabel::until($ship->getRepairFinishedAt(), $this->clock->now())));
+
+        return true;
+    }
+
     private function repairBuilding(SymfonyStyle $io, Player $player): bool
     {
         $planet = $this->choosePlayerPlanet($io, $player);
@@ -1557,7 +1624,7 @@ class InteractiveDemoCommand extends Command
         $ships = [];
         foreach ($player->getPlanets() as $planet) {
             foreach ($this->shipRepository->findByPlanet($planet) as $ship) {
-                if ($ship->getFleet() === null && $ship->isReady($this->clock->now())) {
+                if ($ship->getFleet() === null && $ship->isReady($this->clock->now()) && !$ship->isUnderRepair($this->clock->now())) {
                     $ships[] = $ship;
                 }
             }

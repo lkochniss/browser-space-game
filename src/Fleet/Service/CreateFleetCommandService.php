@@ -13,6 +13,7 @@ use App\Fleet\ValueObject\FleetRefusal;
 use App\Fleet\ValueObject\FleetStatus;
 use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
+use App\Ship\Exception\ShipUnderRepairException;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\ValueObject\ShipId;
 use Doctrine\ORM\EntityManagerInterface;
@@ -72,6 +73,9 @@ readonly class CreateFleetCommandService
                     'Ship "%s" is not ready (still under construction)',
                     $shipId,
                 ), FleetRefusal::SHIP_NOT_READY, $shipId);
+            }
+            if ($ship->isUnderRepair($now)) {
+                throw new ShipUnderRepairException($shipId);
             }
             if ($ship->getFleet() !== null) {
                 throw new InvalidFleetCompositionException(sprintf(

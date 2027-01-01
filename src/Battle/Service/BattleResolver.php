@@ -33,14 +33,14 @@ use Doctrine\ORM\EntityManagerInterface;
  *    Turret + AA-Damage zählt zu Defender-Side
  *  - Piratennest (T-074): eigene Hülle und eigener Schaden, keine Schiffe
  *  - Schiff stirbt bei HP <= 0 → `em->remove()` samt Handelsrouten, Besatzung und Passagieren; Captain-Permadeath-Roll
- *  - Nach dem Kampf: Überlebende haben volle Hülle, leere Flotten werden aufgelöst
+ *  - Nach dem Kampf: Überlebende behalten ihren Schaden (T-392), leere Flotten werden aufgelöst
  *
  * Round-Limit: 10. Draw wenn beide Seiten leben nach Limit.
  */
 readonly class BattleResolver
 {
     public const MAX_ROUNDS = 10;
-    public const NON_COMBAT_FALLBACK_HP = 100;
+    public const NON_COMBAT_FALLBACK_HP = ShipBlueprintRegistry::NON_COMBAT_HULL;
     public const NON_COMBAT_FALLBACK_DAMAGE = 50;
 
     public function __construct(
@@ -135,7 +135,10 @@ readonly class BattleResolver
             return [];
         }
 
-        return $fleet->getShips()->toArray();
+        // T-392: Schiffe in der Werft kämpfen nicht.
+        $now = $this->clock->now();
+
+        return array_values(array_filter($fleet->getShips()->toArray(), static fn (Ship $ship): bool => !$ship->isUnderRepair($now)));
     }
 
     /**
@@ -144,7 +147,7 @@ readonly class BattleResolver
     private function initBattleHp(array $ships): void
     {
         foreach ($ships as $ship) {
-            $ship->setBattleCurrentHp($this->maxHp($ship));
+            $ship->setBattleCurrentHp($ship->getHullDamagedTo($this->clock->now()) ?? $this->blueprints->hullOf($ship));
         }
     }
 
@@ -253,16 +256,6 @@ readonly class BattleResolver
         return true;
     }
 
-    private function maxHp(Ship $ship): int
-    {
-        $class = $ship->getShipClass();
-        if ($class instanceof ShipClass) {
-            return $this->blueprints->get($class)->hp;
-        }
-
-        return self::NON_COMBAT_FALLBACK_HP;
-    }
-
     /**
      * T-103: Captain-Stats-Boost (T-104a `1 + 0.03 × level`) multiplikativ.
      */
@@ -278,11 +271,14 @@ readonly class BattleResolver
         return (int) Rounding::floor($base * $multi);
     }
 
-    /** Ohne Reparatur haben Überlebende wieder volle Hülle. Eine Flotte ohne Schiffe gibt es nicht mehr. */
+    /** Nur Schaden wird gespeichert. Eine Flotte ohne Schiffe gibt es nicht mehr. */
     private function afterBattle(Fleet $fleet): void
     {
         foreach ($fleet->getShips() as $ship) {
-            $ship->setBattleCurrentHp(null);
+            $hp = $ship->getBattleCurrentHp();
+            if ($hp !== null && $hp >= $this->blueprints->hullOf($ship)) {
+                $ship->setBattleCurrentHp(null);
+            }
         }
         if ($fleet->getShips()->isEmpty()) {
             $this->em->remove($fleet);

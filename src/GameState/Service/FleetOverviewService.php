@@ -27,6 +27,7 @@ use App\GameState\ValueObject\JettisonShip;
 use App\GameState\ValueObject\ObjectLabel;
 use App\GameState\ValueObject\PlanetShips;
 use App\GameState\ValueObject\SalvageStatus;
+use App\GameState\ValueObject\ShipRepairOption;
 use App\GameState\ValueObject\ShipStatus;
 use App\GameState\ValueObject\StopView;
 use App\Planet\Model\Planet;
@@ -37,6 +38,8 @@ use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\Service\JettisonCargoCommandService;
 use App\Ship\ValueObject\FleetSupplies;
+use App\Ship\Service\RepairShipCommandService;
+use App\Ship\Service\ShipBlueprintRegistry;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\Trade\Service\StrandedFleetService;
@@ -60,6 +63,8 @@ readonly class FleetOverviewService
         private SystemExplorationService $exploration,
         private StrandedFleetService $strandedFleets,
         private SalvageOverviewService $salvage,
+        private ShipBlueprintRegistry $blueprints,
+        private RepairShipCommandService $repairs,
     ) {
     }
 
@@ -256,6 +261,20 @@ readonly class FleetOverviewService
             $cargo[] = new CargoItem(ResourceType::from($value), $amount);
         }
 
+        $maxHull = $this->blueprints->hullOf($ship);
+        $hull = min($maxHull, $ship->getHullDamagedTo($now) ?? $maxHull);
+        $repairing = $ship->isUnderRepair($now);
+        $repair = null;
+        if ($hull < $maxHull && !$repairing && $planet !== null && $planet->getPlayer() === $ship->getOwner()) {
+            $cost = $this->repairs->getCost($ship);
+            $blocker = $this->repairs->findBlocker($ship);
+            $resources = [];
+            foreach ($cost->resources as $value => $amount) {
+                $resources[] = new CargoItem(ResourceType::from($value), $amount);
+            }
+            $repair = new ShipRepairOption($resources, DurationLabel::fromSeconds($cost->seconds), $blocker === null ? null : $this->refusals->for($blocker));
+        }
+
         return new ShipStatus(
             (string) $ship->getId(),
             ObjectLabel::ship($ship),
@@ -276,6 +295,10 @@ readonly class FleetOverviewService
             max(0, $ship->getCargoVolumeCapacity() - $hold->usedVolume()),
             $ship->getCargoVolumeCapacity(),
             $salvage,
+            $hull,
+            $maxHull,
+            $repairing ? DurationLabel::secondsUntil($ship->getRepairFinishedAt(), $now) : null,
+            $repair,
         );
     }
 

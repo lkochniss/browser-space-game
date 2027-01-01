@@ -12,4 +12,5 @@ enum NestAttackRefusal: string
     case NO_FLEET_IN_SYSTEM = 'no_fleet_in_system';
     case IN_TRANSIT = 'in_transit';
     case NO_WARSHIP = 'no_warship';
+    case REPAIRING = 'repairing';
 }

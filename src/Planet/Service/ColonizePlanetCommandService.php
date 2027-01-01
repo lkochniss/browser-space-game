@@ -38,6 +38,7 @@ use App\Player\Model\Player;
 use App\Resource\Service\PopulationConsumptionConfig;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
+use App\Ship\Exception\ShipUnderRepairException;
 use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
@@ -224,6 +225,11 @@ readonly class ColonizePlanetCommandService
         }
 
         $ships = [$ship, ...$this->escorts($escortIds, $port, $player)];
+        foreach ($ships as $member) {
+            if ($member->isUnderRepair($this->clock->now())) {
+                throw new ShipUnderRepairException($member->getId());
+            }
+        }
 
         $target = $this->planetRepository->find($targetPlanetId);
         if ($target === null) {

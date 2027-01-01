@@ -22,6 +22,7 @@ use App\Planet\ValueObject\PlanetId;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Exception\FlightOutOfRangeException;
 use App\Ship\Exception\InsufficientShipSuppliesException;
+use App\Ship\Exception\ShipUnderRepairException;
 use App\Ship\Model\Ship;
 use App\Ship\Service\SalvageSettlement;
 use App\Ship\Service\ShipTankService;
@@ -252,6 +253,13 @@ readonly class MoveFleetCommandService
         }
 
         $this->exploration->assertExplored($fleet->getPlayer(), $target);
+
+        // T-392: Gilt für Start, Vorschau und Routenwahl.
+        foreach ($fleet->getShips() as $ship) {
+            if ($ship->isUnderRepair($this->clock->now())) {
+                throw new ShipUnderRepairException($ship->getId());
+            }
+        }
 
         return [$fleet, $target];
     }

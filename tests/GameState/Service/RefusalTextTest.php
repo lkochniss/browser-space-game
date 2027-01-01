@@ -303,6 +303,8 @@ final class RefusalTextTest extends IntegrationTestCase
             [new Ship\InvalidJettisonAmountException(0), 'Die Menge muss mindestens 1 sein.'],
             [new Ship\CargoNeededForFlightException(ResourceType::WATER, 5), 'Die Flotte braucht Wasser noch für den Flug oder den Heimweg. Höchstens 5 lassen sich abwerfen.'],
             [new Ship\ShipNotReadyException($shipId), "$name ist noch im Bau."],
+            [new Ship\ShipUnderRepairException($shipId), "$name wird gerade repariert."],
+            [new Ship\ShipRepairRefusedException(\App\Ship\ValueObject\ShipRepairRefusal::NO_SHIPYARD), 'Auf diesem Planeten steht keine fertige Raumwerft.'],
             [new Ship\ShipNotDockedException($shipId), "$name liegt an keinem Planeten."],
             [new Ship\SpaceportRequiredException(ResourceType::IRON_BAR), 'Eisenbarren bleibt an Bord: Ohne fertigen Raumhafen lassen sich hier nur Wasser, Nahrung, Sauerstoff, Erze, Kohle und andere geförderte Rohstoffe entladen.'],
             [new Ship\LoadNotAtOwnStockException($shipId), "$name liegt an keinem deiner Planeten und an keiner deiner Raumstationen. Laden geht nur dort."],

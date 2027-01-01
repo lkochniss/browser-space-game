@@ -69,7 +69,7 @@ readonly class DemoSession
 
     /** T-293, T-294, T-295: Spalten je Tabelle, die leer bleiben oder danach gefüllt werden. */
     private const ADDED_NULL_COLUMNS = [
-        'ships' => ['colony_supplies' => 'CLOB', 'population_bound' => 'INTEGER'],
+        'ships' => ['repair_finished_at' => 'DATETIME', 'colony_supplies' => 'CLOB', 'population_bound' => 'INTEGER'],
         'fleets' => [
             'colony_flight' => 'VARCHAR(16)',
             self::DRIVES_MARKER => 'INTEGER',
@@ -826,7 +826,7 @@ readonly class DemoSession
 
     /**
      * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
-     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209), Forschungs-Warteschlange (T-303), Bauschlange (T-365), Gouverneure (T-348) und Sternentor (T-279) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312, T-240, T-290, T-341, T-349 (Handelsrouten), T-349 (Gouverneure), T-333 (Flotten, Planeten), T-358 (Flotten), T-363 (Entdeckungen, Sonden), T-074 (POIs, Kämpfe), T-338 (Planeten), T-370 (Systeme) und T-361 (Planeten, Gebäude, Schiffe).
+     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209), Forschungs-Warteschlange (T-303), Bauschlange (T-365), Gouverneure (T-348) und Sternentor (T-279) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312, T-240, T-290, T-341, T-349 (Handelsrouten), T-349 (Gouverneure), T-333 (Flotten, Planeten), T-358 (Flotten), T-363 (Entdeckungen, Sonden), T-074 (POIs, Kämpfe), T-338 (Planeten), T-370 (Systeme), T-392 (Schiffe) und T-361 (Planeten, Gebäude, Schiffe).
      *
      * @throws OutdatedSaveException
      */

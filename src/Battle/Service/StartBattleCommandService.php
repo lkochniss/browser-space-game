@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Battle\Service;
 
+use App\Ship\Exception\ShipUnderRepairException;
 use App\Battle\Exception\InvalidBattleTargetException;
 use App\Battle\Model\Battle;
 use App\Battle\ValueObject\BattleId;
@@ -51,6 +52,11 @@ readonly class StartBattleCommandService
         }
         if ($attacker->isInTransit()) {
             throw InvalidBattleTargetException::fleetInTransit('Attacker');
+        }
+        foreach ($attacker->getShips() as $ship) {
+            if ($ship->isUnderRepair($this->clock->now())) {
+                throw new ShipUnderRepairException($ship->getId());
+            }
         }
 
         $defenderFleet = null;

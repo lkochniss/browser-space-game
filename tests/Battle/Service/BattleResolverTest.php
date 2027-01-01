@@ -333,7 +333,7 @@ final class BattleResolverTest extends IntegrationTestCase
         self::assertSame(BattleStatus::ENDED_ATTACKER_WIN, $battle->getStatus());
     }
 
-    public function test_surviving_ships_have_full_hull_again(): void
+    public function test_surviving_ships_keep_their_damage(): void
     {
         $attacker = $this->seedFleetWithShips(1, ShipClass::BATTLESHIP_MK1);
         $defender = $this->seedFleetWithShips(1, ShipClass::FRIGATE_MK1);
@@ -341,7 +341,7 @@ final class BattleResolverTest extends IntegrationTestCase
 
         $this->attack($attacker, $defender);
 
-        self::assertNull($attacker->getShips()->first()->getBattleCurrentHp());
+        self::assertLessThan(12000, $attacker->getShips()->first()->getBattleCurrentHp());
     }
 
     public function test_a_fleet_without_ships_is_dissolved_after_the_battle(): void

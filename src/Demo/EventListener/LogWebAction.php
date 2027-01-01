@@ -34,6 +34,7 @@ final readonly class LogWebAction
         'building_unqueue' => 'Bauauftrag entfernen',
         'building_demolish' => 'Gebäude abreißen',
         'building_repair' => 'Gebäude reparieren',
+        'ship_repair' => 'Schiff reparieren',
         'storage_limit_set' => 'Lagergrenzen',
         'bulk_shares_set' => 'Schüttgut aufteilen',
         'stock_discard' => 'Bestand abwerfen',

@@ -6,6 +6,7 @@ namespace App\Ship\Service;
 
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Exception\ShipBlueprintNotFoundException;
+use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipBlueprint;
 use App\Ship\ValueObject\ShipClass;
 
@@ -19,6 +20,9 @@ use App\Ship\ValueObject\ShipClass;
  */
 class ShipBlueprintRegistry
 {
+    /** T-392: Hülle eines Schiffs ohne Kampfklasse. */
+    public const NON_COMBAT_HULL = 100;
+
     /** @var array<string,ShipBlueprint> Keyed by ShipClass.value */
     private array $blueprints;
 
@@ -110,6 +114,14 @@ class ShipBlueprintRegistry
         }
 
         return $this->blueprints[$class->value];
+    }
+
+    /** Volle Hülle dieses Schiffs. */
+    public function hullOf(Ship $ship): int
+    {
+        $class = $ship->getShipClass();
+
+        return $class === null ? self::NON_COMBAT_HULL : $this->get($class)->hp;
     }
 
     /**

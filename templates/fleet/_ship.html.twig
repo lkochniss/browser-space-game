@@ -5,6 +5,8 @@
         <span data-ship-state>
             {%- if ship.state is same as('building') -%}
                 im Bau, Restzeit {% include '_remaining.html.twig' with {seconds: ship.remainingSeconds, label: ship.remainingLabel} only %}
+            {%- elseif ship.state is same as('repairing') -%}
+                in Reparatur, Restzeit {% include '_remaining.html.twig' with {seconds: ship.repairSeconds, label: ship.repairLabel} only %}
             {%- elseif ship.state is same as('salvaging') -%}
                 birgt {{ ship.salvagingResource }}
             {%- elseif ship.state is same as('in_flight') -%}
@@ -15,6 +17,7 @@
         </span>
         {%- if showFleet and ship.fleetLabel is not null %}, in <a href="#fleet-{{ ship.fleetId }}" data-ship-fleet>{{ ship.fleetLabel }}</a>{% endif %}
     </span>
+    <span class="block text-sm text-muted">Hülle: <span data-hull>{{ ship.hull }}</span> von <span data-hull-max>{{ ship.maxHull }}</span></span>
     <span class="block text-sm text-muted">Tank: <span data-tank>{{ ship.tankTicks }}</span> von <span data-tank-capacity>{{ ship.tankCapacity }}</span> je Vorrat</span>
     <span class="block text-sm text-muted">
         Fracht: <span data-ship-cargo>

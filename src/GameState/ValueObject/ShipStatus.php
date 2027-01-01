@@ -35,6 +35,10 @@ final readonly class ShipStatus
         public int $cargoFree,
         public int $cargoCapacity,
         public ?SalvageStatus $salvage = null,
+        public int $hull = 0,
+        public int $maxHull = 0,
+        public ?int $repairSeconds = null,
+        public ?ShipRepairOption $repair = null,
     ) {
     }
 
@@ -43,17 +47,23 @@ final readonly class ShipStatus
         return $this->remainingSeconds === null ? null : DurationLabel::fromSeconds($this->remainingSeconds);
     }
 
-    /** Fertig und in keiner Flotte. */
-    public function isFree(): bool
+    public function getRepairLabel(): ?string
     {
-        return $this->remainingSeconds === null && $this->fleetId === null;
+        return $this->repairSeconds === null ? null : DurationLabel::fromSeconds($this->repairSeconds);
     }
 
-    /** @return 'building'|'salvaging'|'in_flight'|'ready' */
+    /** Fertig, nicht in der Werft und in keiner Flotte. */
+    public function isFree(): bool
+    {
+        return $this->remainingSeconds === null && $this->repairSeconds === null && $this->fleetId === null;
+    }
+
+    /** @return 'building'|'repairing'|'salvaging'|'in_flight'|'ready' */
     public function getState(): string
     {
         return match (true) {
             $this->remainingSeconds !== null => 'building',
+            $this->repairSeconds !== null => 'repairing',
             $this->salvagingResource !== null => 'salvaging',
             $this->location === null => 'in_flight',
             default => 'ready',

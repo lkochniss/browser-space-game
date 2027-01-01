@@ -20,6 +20,7 @@ use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\Service\ResourceVolumeConfig;
 use App\Resource\ValueObject\ResourceType;
+use App\Ship\Exception\ShipUnderRepairException;
 use App\Ship\Exception\InsufficientShipSuppliesException;
 use App\Ship\Exception\ShipNotFoundException;
 use App\Ship\Exception\ShipNotReadyException;
@@ -189,6 +190,9 @@ readonly class CreateTradeRouteCommandService
         }
         if (!$ship->isReady($now ?? $this->clock->now())) {
             throw new ShipNotReadyException($shipId);
+        }
+        if ($ship->isUnderRepair($now ?? $this->clock->now())) {
+            throw new ShipUnderRepairException($shipId);
         }
         if ($ship->getFleet() !== null || $this->routeRepo->findByShip($ship) !== null) {
             throw new ShipAlreadyBoundException($shipId);

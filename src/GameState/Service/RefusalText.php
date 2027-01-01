@@ -44,6 +44,7 @@ use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StorageKind;
 use App\Ship\Exception as Ship;
 use App\Ship\Repository\ShipRepository;
+use App\Ship\ValueObject\ShipRepairRefusal;
 use App\Ship\ValueObject\ShipId;
 use App\SolarSystem\Exception\SolarSystemNotFoundException;
 use App\SolarSystem\Repository\SolarSystemRepository;
@@ -203,6 +204,7 @@ readonly class RefusalText
             NestAttackRefusal::NO_FLEET_IN_SYSTEM => 'Keine deiner Flotten liegt im System dieses Piratennests.',
             NestAttackRefusal::IN_TRANSIT => 'Diese Flotte ist im Flug. Angreifen kann sie erst nach der Ankunft.',
             NestAttackRefusal::NO_WARSHIP => 'Diese Flotte hat kein Kampfschiff.',
+            NestAttackRefusal::REPAIRING => 'Ein Schiff dieser Flotte wird gerade repariert.',
         };
     }
 
@@ -457,6 +459,17 @@ readonly class RefusalText
                 $e->requested,
                 $e->free,
             ),
+            $e instanceof Ship\ShipUnderRepairException => sprintf('%s wird gerade repariert.', $this->shipName($e->shipId)),
+            $e instanceof Ship\ShipRepairRefusedException => match ($e->reason) {
+                ShipRepairRefusal::NOT_DAMAGED => 'Dieses Schiff ist nicht beschädigt.',
+                ShipRepairRefusal::ALREADY_REPAIRING => 'Dieses Schiff wird schon repariert.',
+                ShipRepairRefusal::IN_FLIGHT => 'Dieses Schiff ist im Flug. Repariert wird an einem deiner Planeten mit Werft.',
+                ShipRepairRefusal::NOT_AT_PLANET => 'Dieses Schiff liegt an keinem Planeten, sondern zum Beispiel am Rand eines Systems. Repariert wird an einem deiner Planeten mit Werft.',
+                ShipRepairRefusal::NOT_OWN_PLANET => 'Dieses Schiff liegt auf keinem deiner Planeten.',
+                ShipRepairRefusal::NO_SHIPYARD => 'Auf diesem Planeten steht keine fertige Raumwerft.',
+                ShipRepairRefusal::ON_ROUTE => 'Die Flotte dieses Schiffs fliegt eine Handelsroute oder einen anderen Auftrag. Beende ihn zuerst.',
+                ShipRepairRefusal::SALVAGING => 'Dieses Schiff birgt gerade. Beende die Bergung zuerst.',
+            },
             $e instanceof Ship\ShipNotFoundException => 'Dieses Schiff gibt es nicht.',
             $e instanceof Ship\InvalidJettisonAmountException => 'Die Menge muss mindestens 1 sein.',
             $e instanceof Ship\CargoNeededForFlightException => sprintf(

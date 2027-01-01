@@ -86,6 +86,7 @@ readonly class AttackNestCommandService
             $fleet->isInTransit() => NestAttackRefusal::IN_TRANSIT,
             self::systemOf($fleet)?->getId()->equals($nest->getSolarSystem()->getId()) !== true => NestAttackRefusal::NO_FLEET_IN_SYSTEM,
             !$fleet->getShips()->exists(static fn (int $key, Ship $ship): bool => $ship->getShipClass() !== null) => NestAttackRefusal::NO_WARSHIP,
+            $fleet->getShips()->exists(fn (int $key, Ship $ship): bool => $ship->isUnderRepair($this->clock->now())) => NestAttackRefusal::REPAIRING,
             default => null,
         };
     }

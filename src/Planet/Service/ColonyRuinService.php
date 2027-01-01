@@ -162,6 +162,10 @@ readonly class ColonyRuinService
         $planet->becomeRuin($at);
 
         $this->dropUnfinished($planet, $at);
+        // T-392: Ohne Werft keine Reparatur.
+        foreach ($this->ships->findByPlanet($planet) as $ship) {
+            $ship->dropRepair($at);
+        }
         $this->evacuateShips($player, $planet, $at);
         $this->rehomeCrews($player, $planet);
 

@@ -13,6 +13,7 @@ use App\POI\Repository\PoiRepository;
 use App\POI\ValueObject\PoiId;
 use App\Resource\Service\ResourceVolumeConfig;
 use App\Resource\ValueObject\ResourceType;
+use App\Ship\Exception\ShipUnderRepairException;
 use App\Ship\Exception\InvalidSalvageTargetException;
 use App\Ship\Exception\NotASalvageShipException;
 use App\Ship\Exception\PoiNotFoundException;
@@ -82,6 +83,10 @@ readonly class StartSalvageCommandService
 
         if (!$ship->isReady($now)) {
             throw new ShipNotReadyException($shipId);
+        }
+
+        if ($ship->isUnderRepair($now)) {
+            throw new ShipUnderRepairException($shipId);
         }
 
         $poi = $this->poiRepository->find($poiId);

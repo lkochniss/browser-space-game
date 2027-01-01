@@ -27,6 +27,28 @@
         </form>
     {% endif %}
 
+    {% set damaged = planet.ships|filter(ship => ship.repair is not null) %}
+    {% if damaged|length > 0 %}
+        <div class="space-y-2" data-repairs>
+            <h3 class="font-semibold">Reparatur</h3>
+            <ul class="divide-y divide-line">
+                {% for ship in damaged %}
+                    <li class="space-y-2 py-3 text-sm" data-repair-ship="{{ ship.id }}">
+                        <h4 class="text-base font-medium">{{ ship.label }} (Hülle {{ ship.hull }} von {{ ship.maxHull }})</h4>
+                        <p class="text-muted" data-cost>Kosten: {% for item in ship.repair.resources %}{{ item.onBoard }} {{ item.resource.label }}{{ loop.last ? '' : ', ' }}{% endfor %}. Dauer: <span data-duration>{{ ship.repair.durationLabel }}</span>.</p>
+                        {% if ship.repair.blocker is not null %}
+                            <p class="text-warning" data-blocker>Gesperrt: {{ ship.repair.blocker }}</p>
+                        {% endif %}
+                        <form method="post" action="{{ path('ship_repair', {shipId: ship.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <button type="submit" class="btn" {{ ship.repair.blocker is not null ? 'disabled' }}>Reparieren</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
     {% set salvagers = planet.ships|filter(ship => ship.salvage is not null) %}
     {% if salvagers|length > 0 %}
         <div class="space-y-2" data-salvage>

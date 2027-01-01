@@ -533,9 +533,8 @@ class Ship
     }
 
     /**
-     * T-103 Battle-Engine HP-State. NULL = "noch nie im Battle", BattleResolver
-     * resetted das via Initial-Stats-Lookup. Damage in Battle persistiert
-     * zwischen Rounds; Schiff stirbt bei HP <= 0.
+     * T-103, T-392: Hülle eines beschädigten Schiffs, NULL: volle Hülle. Bleibt nach dem Kampf, bis eine
+     * Reparatur fertig ist. Schiff stirbt bei HP <= 0.
      */
     #[ORM\Column(name: 'battle_current_hp', type: 'integer', nullable: true)]
     private ?int $battleCurrentHp = null;
@@ -548,5 +547,42 @@ class Ship
     public function setBattleCurrentHp(?int $hp): void
     {
         $this->battleCurrentHp = $hp === null ? null : max(0, $hp);
+        $this->repairFinishedAt = null;
+    }
+
+    /** T-392: Ende der laufenden oder zuletzt fertigen Reparatur. */
+    #[ORM\Column(name: 'repair_finished_at', type: 'datetime_immutable', nullable: true)]
+    private ?DateTimeImmutable $repairFinishedAt = null;
+
+    public function getRepairFinishedAt(): ?DateTimeImmutable
+    {
+        return $this->repairFinishedAt;
+    }
+
+    public function isUnderRepair(DateTimeImmutable $now): bool
+    {
+        return $this->repairFinishedAt !== null && $this->repairFinishedAt > $now;
+    }
+
+    /**
+     * Die Hülle zum Zeitpunkt `$now`, NULL: voll. Eine fertige Reparatur zählt ohne Buchung durch den Tick,
+     * darum ist ein langer Zeitsprung dasselbe wie viele kurze.
+     */
+    public function getHullDamagedTo(DateTimeImmutable $now): ?int
+    {
+        return $this->repairFinishedAt !== null && $this->repairFinishedAt <= $now ? null : $this->battleCurrentHp;
+    }
+
+    public function startRepair(DateTimeImmutable $finishedAt): void
+    {
+        $this->repairFinishedAt = $finishedAt;
+    }
+
+    /** Nur wenn die Werft verloren geht: der Schaden bleibt, die Rohstoffe sind weg. */
+    public function dropRepair(DateTimeImmutable $at): void
+    {
+        if ($this->isUnderRepair($at)) {
+            $this->repairFinishedAt = null;
+        }
     }
 }

@@ -32,6 +32,7 @@ use App\Player\Model\Player;
 use App\POI\ValueObject\PoiId;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
+use App\Ship\Command\RepairShipCommand;
 use App\Ship\Command\BuildShipCommand;
 use App\Ship\Command\JettisonCargoCommand;
 use App\Ship\Command\LoadCargoCommand;
@@ -121,6 +122,19 @@ final class FleetController extends AbstractController
             },
             fn (DomainException $e): array => $e instanceof InsufficientResourcesException ? $this->shipOptions->storageHints($planet, $type) : [],
         );
+    }
+
+    /** T-392: Reparatur an der Werft wie in der Konsole. */
+    #[Route('/ships/{shipId}/repair', name: 'ship_repair', requirements: ['shipId' => Requirement::UUID], methods: ['POST'])]
+    public function repair(Request $request, string $shipId): Response
+    {
+        $ship = $this->ownShip($this->player($request), $shipId);
+
+        return $this->run(function () use ($ship): string {
+            $ship = $this->bus->dispatch(new RepairShipCommand($ship->getId()));
+
+            return sprintf('Reparatur gestartet: %s, fertig in %s.', ObjectLabel::ship($ship), DurationLabel::until($ship->getRepairFinishedAt(), $this->clock->now()));
+        });
     }
 
     /**

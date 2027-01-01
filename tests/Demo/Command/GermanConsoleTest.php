@@ -66,6 +66,7 @@ final class GermanConsoleTest extends IntegrationTestCase
         'Schüttgut aufteilen' => [['60', '40', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0'], ['Eisenerz in %', 'noch 40 % frei', 'Summe: 100 %', 'Schüttgutlager neu verteilt.']],
         'Bestand abwerfen' => [['Eisenerz', '5', 'ja'], ['Rohstoff', 'unwiderruflich', '5 Eisenerz abgeworfen.']],
         'Schiff bauen' => [['Kleiner Transporter'], ['Schiffstyp', 'Fracht 200 m³', 'Bau gestartet: Kleiner Transporter']],
+        'Schiff reparieren' => [[], ['Kein Schiff ist beschädigt.']],
         'Sonde bauen' => [['Systemsonde'], ['Sondentyp', 'Systemsonde (30 Eisenbarren, 10 min)', 'Bau gestartet: Systemsonde']],
         'Sonde losschicken' => [['{found}', '{probe}'], ['Ziel', 'Schritt', 'Sonde', 'Flugzeit', ' fliegt nach Sol-', 'Ankunft 2030-01-01 ']],
         'Flotte bilden' => [['{freeShip}'], ['Schiff für die neue Flotte', 'Flotte ', ' gebildet auf ']],
