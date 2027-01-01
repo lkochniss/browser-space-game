@@ -22,7 +22,7 @@ Kommt dir am Ziel jemand zuvor, kehrt das Schiff um und bringt alles zurück. Du
 
 Eine ausgestorbene Kolonie, die als [[Planet]] eine Ruine ist, besiedelst du mit dem Kolonieschiff neu, genau wie einen freien Planeten. Das Ziel muss erkundet sein, und das Planetenlimit gilt. Vorräte, Gebäude und deren Zustand bleiben, der Verfall endet. Die Gebäude brauchen danach wieder ihre Arbeiter.
 
-Passagiere kannst du im Spiel nicht einladen. Deshalb ist das Kolonieschiff der einzige Weg, eine Ruine im Web und in der Konsole neu zu besiedeln.
+Eine Ruine kannst du auch mit Passagieren neu besiedeln: Lade Einwohner auf einen Transporter oder ein Kolonieschiff, fliege zur Ruine und lass sie dort aussteigen. Im Web steht das auf der Seite Schiffe, in der Konsole unter „Passagiere einladen“ und „Passagiere ausladen“.
 
 ## Begleiter
 

@@ -44,7 +44,7 @@ Zuerst sterben die freien, danach die in Gebäuden gebundenen. Sobald die Versor
 
 ## Besatzung und Passagiere
 
-Die Besatzung eines Schiffs gehört zu dem Planeten, auf dem es gebaut wurde. Auch Passagiere zählen bis zum Aussteigen zu ihrem Heimatplaneten. Steigen sie anderswo aus, ziehen sie um. Hat das Ziel keinen Platz mehr, bleiben die Übrigen an Bord. Menschen brauchen auf einem Planeten nur Wohnraum, keinen Platz im [[Lager]].
+Die Besatzung eines Schiffs gehört zu dem Planeten, auf dem es gebaut wurde. Auch Passagiere zählen bis zum Aussteigen zu ihrem Heimatplaneten. Steigen sie anderswo aus, ziehen sie um. Hat das Ziel keinen Platz mehr, bleiben die Übrigen an Bord. Freie Einwohner lädst du an deinem Planeten auf Transporter und Kolonieschiffe: im Web auf der Seite Schiffe unter „Laden und entladen“, in der Konsole mit „Passagiere einladen“. Sie brauchen Platz im Laderaum. Menschen brauchen auf einem Planeten nur Wohnraum, keinen Platz im [[Lager]].
 
 ## Neue Siedler auf der Heimat
 

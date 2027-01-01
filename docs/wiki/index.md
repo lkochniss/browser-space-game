@@ -47,7 +47,7 @@ Das Spiel läuft als Demo im Browser und in der Konsole, beide mit demselben Spi
 |------------|--------------------|
 | Planeten: bauen, ausbauen, abbrechen, abreißen, Lagergrenzen, Anteile, Abwerfen | |
 | Forschung starten und vormerken | Hilfslabore wählen |
-| Schiffe bauen, Flotten, Flüge, Fracht laden und abwerfen, Bergung | Bevölkerung als Passagiere |
+| Schiffe bauen, Flotten, Flüge, Fracht laden und abwerfen, Passagiere, Bergung | |
 | Galaxie ansehen, Systemsonden bauen und losschicken, kolonisieren, Handelsrouten, Piratennester angreifen | Aktions-Log ansehen |
 | Gouverneure ausbilden und einsetzen, Captains ausbilden | Captains zuweisen und fördern, Herkunft |
 | Ziele, neues Spiel, Zeit vorspulen | |

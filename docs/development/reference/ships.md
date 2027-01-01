@@ -390,7 +390,9 @@ bei Ankunft.
 (`MoveFleetCommand`) zu einem freien Planeten fliegt, gründet dort nichts und kann von dort auch nicht kolonisieren
 (`ColonyShipNotDockedException`): Start ist nur an einem eigenen Planeten. Tests: `ColonyLocationTest`.
 
-**Ruine** (T-361): Ziel darf auch eine [Ruine](planets.md#ruine-t-361) sein, also ein Planet ohne Besitzer, der nach Aussterben noch Reste hat. Die Ankunft ruft `ColonyRuinService::settle()`: Vorräte, Gebäude und Zustand bleiben, der Verfall endet, die Gebäude bekommen ihre Stellen zurück. Die Besatzung und die Passagiere werden zur Bevölkerung der Ruine. Passagiere, die an einer Ruine aussteigen, besiedeln sie ebenfalls (`UnloadCargoCommandService`); Web und Konsole laden aber keine Passagiere ein, im Spiel ist also nur das Kolonieschiff der Weg.
+**Ruine** (T-361): Ziel darf auch eine [Ruine](planets.md#ruine-t-361) sein, also ein Planet ohne Besitzer, der nach Aussterben noch Reste hat. Die Ankunft ruft `ColonyRuinService::settle()`: Vorräte, Gebäude und Zustand bleiben, der Verfall endet, die Gebäude bekommen ihre Stellen zurück. Die Besatzung und die Passagiere werden zur Bevölkerung der Ruine. Passagiere, die an einer Ruine aussteigen, besiedeln sie ebenfalls (`UnloadCargoCommandService`).
+
+**Passagiere in Web und Konsole** (T-376): Transporter und Kolonieschiffe nehmen am eigenen Planeten freie Einwohner an Bord (`LoadCargoCommand::$popCount`) und setzen sie an einem eigenen Planeten oder an einer Ruine wieder ab. Grenzen und Ablehnungen sind die der Commands; wer keinen Wohnraum findet, bleibt an Bord. Web: Seite Schiffe, Formular je Schiff unter „Laden und entladen“, an einer Ruine bei der Flotte („Ruine neu besiedeln“), beides über `POST /ships/{shipId}/cargo` mit `resource=population`. Konsole: „Passagiere einladen“, „Passagiere ausladen“.
 
 **Start** (`ColonizePlanetCommandService`), alles geprüft vor der ersten Änderung:
 - Schiff = COLONY_SHIP, isReady, an einem Planeten seines Spielers angedockt, in keiner Handelsroute. Liegt es in einer
