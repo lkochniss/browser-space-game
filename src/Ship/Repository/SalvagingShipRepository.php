@@ -18,6 +18,21 @@ final readonly class SalvagingShipRepository
     }
 
     /**
+     * T-397: Schiffe mit Pendelauftrag.
+     *
+     * @return list<Ship>
+     */
+    public function findShuttles(): array
+    {
+        return $this->shipRepository->createQueryBuilder('s')
+            ->where('s.shuttleFieldId IS NOT NULL')
+            ->orderBy('s.finishedAt', 'ASC')
+            ->addOrderBy('s.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
      * @return list<Ship>
      */
     public function findActiveSalvagers(): array

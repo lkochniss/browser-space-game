@@ -17,6 +17,9 @@
         </span>
         {%- if showFleet and ship.fleetLabel is not null %}, in <a href="#fleet-{{ ship.fleetId }}" data-ship-fleet>{{ ship.fleetLabel }}</a>{% endif %}
     </span>
+    {% if ship.shuttle is not null %}
+        <span class="block text-sm {{ ship.shuttle.reason is null ? 'text-muted' : 'text-warning' }}" data-ship-shuttle>Das Schiff {{ ship.shuttle.describe }}</span>
+    {% endif %}
     <span class="block text-sm text-muted">Hülle: <span data-hull>{{ ship.hull }}</span> von <span data-hull-max>{{ ship.maxHull }}</span></span>
     <span class="block text-sm text-muted">Tank: <span data-tank>{{ ship.tankTicks }}</span> von <span data-tank-capacity>{{ ship.tankCapacity }}</span> je Vorrat</span>
     <span class="block text-sm text-muted">

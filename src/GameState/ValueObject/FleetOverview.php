@@ -15,6 +15,7 @@ final readonly class FleetOverview
      * @param list<FleetStatusView> $fleets
      * @param list<FlightTargets>   $targets
      * @param list<JettisonShip>    $jettison   T-350: Schiffe mit Fracht
+     * @param list<ShuttleStatus>   $shuttles   T-397: laufende Pendelaufträge
      */
     public function __construct(
         public array $planets,
@@ -22,6 +23,8 @@ final readonly class FleetOverview
         public array $fleets,
         public array $targets,
         public array $jettison = [],
+        public array $shuttles = [],
+        public ShuttleOptions $shuttleOptions = new ShuttleOptions([], [], []),
     ) {
     }
 }

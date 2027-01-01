@@ -37,7 +37,9 @@ use App\Ship\Command\BuildShipCommand;
 use App\Ship\Command\JettisonCargoCommand;
 use App\Ship\Command\LoadCargoCommand;
 use App\Ship\Command\StartSalvageCommand;
+use App\Ship\Command\StartShuttleCommand;
 use App\Ship\Command\StopSalvageCommand;
+use App\Ship\Command\StopShuttleCommand;
 use App\Ship\Command\UnloadCargoCommand;
 use App\Ship\Exception\InsufficientResourcesException;
 use App\Ship\Model\Ship;
@@ -233,6 +235,41 @@ final class FleetController extends AbstractController
             $this->bus->dispatch(new StopSalvageCommand($ship->getId()));
 
             return 'Bergung beendet.';
+        });
+    }
+
+    /** T-397: Ein Schiff räumt ein Feld allein, wie in der Konsole. Wo es gerade liegt, ist egal. */
+    #[Route('/shuttles', name: 'ship_shuttle_start', methods: ['POST'])]
+    public function startShuttle(Request $request): Response
+    {
+        $player = $this->player($request);
+        $ship = $this->ownShip($player, $request->request->getString('ship'));
+        $fieldId = $request->request->getString('field');
+        if (!Uuid::isValid($fieldId)) {
+            throw new BadRequestHttpException('Unbekanntes Bergungsziel.');
+        }
+        $target = $this->planet($request->request->getString('target'));
+        if (!$target->isOwnedBy($player)) {
+            throw $this->createNotFoundException('Planet nicht gefunden.');
+        }
+
+        return $this->run(function () use ($player, $ship, $fieldId, $target): string {
+            $ship = $this->bus->dispatch(new StartShuttleCommand($player->getId(), $ship->getId(), new PoiId($fieldId), $target->getId()));
+
+            return sprintf('%s pendelt jetzt und bringt alles nach %s. Es geht mit dem nächsten Tick los.', ObjectLabel::ship($ship), ObjectLabel::planet($target));
+        });
+    }
+
+    #[Route('/ships/{shipId}/shuttle/stop', name: 'ship_shuttle_stop', requirements: ['shipId' => Requirement::UUID], methods: ['POST'])]
+    public function stopShuttle(Request $request, string $shipId): Response
+    {
+        $player = $this->player($request);
+        $ship = $this->ownShip($player, $shipId);
+
+        return $this->run(function () use ($player, $ship): string {
+            $this->bus->dispatch(new StopShuttleCommand($player->getId(), $ship->getId()));
+
+            return 'Pendeln beendet. Schiff und Fracht bleiben, wo sie sind, ein laufender Flug geht zu Ende.';
         });
     }
 

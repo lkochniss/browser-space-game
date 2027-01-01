@@ -25,6 +25,7 @@ class ShipCargoVolumeConfig
         ShipType::TRANSPORT_MEDIUM->value => 500,
         ShipType::TRANSPORT_LARGE->value => 2000,
         ShipType::SALVAGE->value => 500,
+        ShipType::SALVAGE_LARGE->value => 2000,
     ];
 
     /** @var array<string, int> ShipClass-family → Base-Volume (Mk I) */

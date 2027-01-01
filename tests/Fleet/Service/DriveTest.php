@@ -393,6 +393,7 @@ final class DriveTest extends IntegrationTestCase
         yield 'transport_medium' => [ShipType::TRANSPORT_MEDIUM, [144, 216, 432]];
         yield 'transport_large' => [ShipType::TRANSPORT_LARGE, [192, 288, 576]];
         yield 'salvage' => [ShipType::SALVAGE, [144, 216, 432]];
+        yield 'salvage_large' => [ShipType::SALVAGE_LARGE, [144, 216, 432]];
     }
 
     public function test_the_tank_table_lists_every_ship_type(): void

@@ -47,6 +47,8 @@ final readonly class LogWebAction
         'ship_jettison' => 'Fracht abwerfen',
         'ship_salvage_start' => 'Bergung starten',
         'ship_salvage_stop' => 'Bergung beenden',
+        'ship_shuttle_start' => 'Pendelbergung starten',
+        'ship_shuttle_stop' => 'Pendelbergung beenden',
         'fleet_create' => 'Flotte bilden',
         'fleet_move' => 'Flug starten',
         'fleet_abort' => 'Flug abbrechen',

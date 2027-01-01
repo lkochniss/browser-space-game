@@ -13,6 +13,7 @@ use App\Research\Model\Prerequisite\ResearchLevelPrerequisite;
 use App\Research\Model\ResearchNode;
 use App\Resource\Service\MiningResearch;
 use App\Resource\ValueObject\ResourceType;
+use App\Ship\ValueObject\ShipType;
 
 /**
  * T-025 zentrale Research-Tree-Konfiguration.
@@ -125,6 +126,23 @@ class ResearchTree
                 ResourceType::IRON_BAR->value => 100,
                 ResourceType::COPPER_ORE->value => 100,
             ],
+        ));
+        // T-397
+        $this->register(new ResearchNode(
+            slug: 'heavy_salvage',
+            name: 'Schwere Bergung',
+            description: sprintf('Schaltet das Schiff %s frei.', ShipType::SALVAGE_LARGE->getLabel()),
+            baseDurationSeconds: 1200,
+            maxLevel: 1,
+            prerequisites: [
+                new ResearchLevelPrerequisite('shipbuilding', 1),
+                new BuildingLevelPrerequisite(BuildingType::SHIPYARD, 1),
+            ],
+            resourceCostBase: [
+                ResourceType::IRON_BAR->value => 200,
+                ResourceType::ALUMINUM_ORE->value => 100,
+            ],
+            requiredLabLevel: 2,
         ));
         $this->register(new ResearchNode(
             slug: 'advanced_mining',

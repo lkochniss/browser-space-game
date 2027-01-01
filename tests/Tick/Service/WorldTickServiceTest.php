@@ -383,6 +383,7 @@ final class WorldTickServiceTest extends IntegrationTestCase
             $container->get(StrandedFleetService::class),
             $container->get(ColonyRuinService::class),
             $container->get(\App\Building\Service\BuildQueueStarter::class),
+            $container->get(\App\Ship\Service\SalvageShuttleProcessor::class),
         );
     }
 

@@ -50,6 +50,8 @@ readonly class DisbandFleetCommandService
         $shipsSnapshot = $fleet->getShips()->toArray();
         foreach ($shipsSnapshot as $ship) {
             $fleet->detachShip($ship);
+            // T-397: Ohne Flotte kann es nicht pendeln.
+            $ship->endShuttle();
         }
 
         $this->em->remove($fleet);

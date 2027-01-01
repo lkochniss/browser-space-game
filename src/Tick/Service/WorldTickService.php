@@ -15,6 +15,7 @@ use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
 use App\Research\Service\ResearchQueueService;
 use App\Ship\Service\SalvageProcessor;
+use App\Ship\Service\SalvageShuttleProcessor;
 use App\Tick\Engine\TickEngine;
 use App\Tick\ValueObject\TimeAdvanceResult;
 use App\Tick\ValueObject\WorldTickState;
@@ -51,6 +52,7 @@ readonly class WorldTickService
         private StrandedFleetService $strandedFleets,
         private ColonyRuinService $ruins,
         private BuildQueueStarter $buildQueue,
+        private SalvageShuttleProcessor $shuttles,
     ) {
     }
 
@@ -149,6 +151,8 @@ readonly class WorldTickService
             // T-361: Unabhängig von Spielern, Ruinen gehören niemandem.
             $this->ruins->decayAll($at);
             $counts['salvages'] += $this->salvageProcessor->runTick($at);
+            // T-397: Gleich danach: wer gerade voll wurde, fliegt noch in diesem Tick los.
+            $this->shuttles->runTick($at);
             // T-290: Vor Produktion und Verbrauch: was ankommt, zählt schon in diesem Tick.
             $this->tradeRoutes->runTick($at);
             foreach ($players as $player) {

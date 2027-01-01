@@ -104,7 +104,8 @@ readonly class StrandedFleetService
 
     private function isStranded(Fleet $fleet, ?TradeRoute $route, DateTimeImmutable $at): bool
     {
-        if ($fleet->getShips()->isEmpty() || $fleet->getShips()->exists(static fn (int|string $key, Ship $ship): bool => $ship->isSalvaging())) {
+        if ($fleet->getShips()->isEmpty() || $fleet->getShips()->exists(static fn (int|string $key, Ship $ship): bool => $ship->isSalvaging() || $ship->isShuttling())) {
+            // T-397: Ein Pendelauftrag wartet auf Vorrat, der Notheimflug würfe seine Fracht ab. Abbrechen geht jederzeit.
             return false;
         }
         $origin = $fleet->getOriginPlanet();

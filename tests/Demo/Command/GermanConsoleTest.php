@@ -80,6 +80,8 @@ final class GermanConsoleTest extends IntegrationTestCase
         'Passagiere ausladen' => [[], ['Kein Schiff hat Passagiere an Bord']],
         'Bergung starten' => [['{salvage}', '{debris}', '1'], ['Bergungsschiff', 'Bergungsziel', 'Trümmerfeld', 'Rohstoff zum Bergen', 'Bergung gestartet']],
         'Bergung beenden' => [[], ['Kein Schiff birgt gerade.']],
+        'Pendelbergung starten' => [['{salvage}', '{debris}', '1'], ['Bergungsschiff', 'Bergungsziel', 'Trümmerfeld', 'Zielplanet', 'pendelt jetzt und bringt alles nach']],
+        'Pendelbergung beenden' => [[], ['Kein Schiff pendelt gerade.']],
         'Piratennest angreifen' => [['1'], ['Piratennest #', 'schwach, Hülle 1500, Schaden 60 je Runde', 'Diese Flotte hat kein Kampfschiff.']],
         'Planet kolonisieren' => [['{colony}', 'keine', '{free}'], ['Kolonieschiff', 'Begleiter', 'Zielplanet', 'Kolonieschiff unterwegs nach']],
         'Kolonieflug abbrechen' => [[], ['Kein Kolonieschiff ist zu einem Planeten unterwegs.']],

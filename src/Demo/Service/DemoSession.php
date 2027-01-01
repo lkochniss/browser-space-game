@@ -69,7 +69,7 @@ readonly class DemoSession
 
     /** T-293, T-294, T-295: Spalten je Tabelle, die leer bleiben oder danach gefüllt werden. */
     private const ADDED_NULL_COLUMNS = [
-        'ships' => ['repair_finished_at' => 'DATETIME', 'colony_supplies' => 'CLOB', 'population_bound' => 'INTEGER'],
+        'ships' => ['repair_finished_at' => 'DATETIME', 'colony_supplies' => 'CLOB', 'population_bound' => 'INTEGER', 'shuttle_field_id' => 'VARCHAR(36)', 'shuttle_planet_id' => 'VARCHAR(36)'],
         'fleets' => [
             'colony_flight' => 'VARCHAR(16)',
             self::DRIVES_MARKER => 'INTEGER',

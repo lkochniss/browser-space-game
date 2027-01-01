@@ -50,6 +50,7 @@ final class ShipTest extends TestCase
             'transport_medium' => 144,
             'transport_large' => 192,
             'salvage' => 144,
+            'salvage_large' => 144,
         ], $ranges);
     }
 

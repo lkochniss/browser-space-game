@@ -65,6 +65,7 @@ readonly class FleetOverviewService
         private SalvageOverviewService $salvage,
         private ShipBlueprintRegistry $blueprints,
         private RepairShipCommandService $repairs,
+        private ShuttleOverviewService $shuttles,
     ) {
     }
 
@@ -83,7 +84,7 @@ readonly class FleetOverviewService
             }
             $planet = $ship->getPlanet();
             if ($planet?->isOwnedBy($player) === true) {
-                $salvage = $ship->getType()->isSalvage() && $ship->isReady($now) ? $this->salvage->statusOf($ship) : null;
+                $salvage = $ship->getType()->isSalvage() && $ship->isReady($now) && !$ship->isShuttling() ? $this->salvage->statusOf($ship) : null;
                 $docked[(string) $planet->getId()][] = $this->ship($ship, $drives, $now, $salvage);
             } elseif ($ship->getFleet() === null) {
                 $stray[] = $this->ship($ship, $drives, $now);
@@ -105,7 +106,7 @@ readonly class FleetOverviewService
             $fleets[] = $this->fleet($fleet, $drives, $now);
         }
 
-        return new FleetOverview($planets, $stray, $fleets, $this->targets($player), $jettison);
+        return new FleetOverview($planets, $stray, $fleets, $this->targets($player), $jettison, $this->shuttles->running($player), $this->shuttles->options($player));
     }
 
     /** @return list<array{resource: ResourceType, onBoard: int, max: int}> */
@@ -301,6 +302,7 @@ readonly class FleetOverviewService
             $repair,
             $ship->getType()->isTransport() || $ship->getType() === ShipType::COLONY_SHIP,
             $ship->isReady($now) && $hold->getPopCount() > 0 && $planet?->isRuin() === true,
+            $this->shuttles->statusOf($ship),
         );
     }
 

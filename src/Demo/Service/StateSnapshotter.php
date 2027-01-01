@@ -148,6 +148,8 @@ readonly class StateSnapshotter
                     'salvaging' => $ship->isSalvaging(),
                     'salvage_target' => $ship->getSalvageTargetPoiId(),
                     'salvage_resource' => $ship->getSalvageResourceType()?->value,
+                    'shuttle_field' => $ship->getShuttleFieldId(),
+                    'shuttle_planet' => $ship->getShuttlePlanetId(),
                     'salvage_last_tick' => $ship->getSalvageLastTickAt()?->format(\DateTimeInterface::ATOM),
                 ];
             }

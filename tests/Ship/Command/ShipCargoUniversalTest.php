@@ -50,6 +50,7 @@ final class ShipCargoUniversalTest extends IntegrationTestCase
             ShipType::TRANSPORT_MEDIUM->value => 500,
             ShipType::TRANSPORT_LARGE->value => 2000,
             ShipType::SALVAGE->value => 500,
+            ShipType::SALVAGE_LARGE->value => 2000,
         ];
 
         foreach ($expected as $typeVal => $cap) {

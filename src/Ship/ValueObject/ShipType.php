@@ -18,6 +18,8 @@ enum ShipType: string
     case TRANSPORT_LARGE = 'transport_large';
 
     case SALVAGE = 'salvage';
+    /** T-397 */
+    case SALVAGE_LARGE = 'salvage_large';
 
     public function getLabel(): string
     {
@@ -28,6 +30,7 @@ enum ShipType: string
             self::TRANSPORT_MEDIUM => 'Mittlerer Transporter',
             self::TRANSPORT_LARGE => 'Großer Transporter',
             self::SALVAGE => 'Bergungsschiff',
+            self::SALVAGE_LARGE => 'Großes Bergungsschiff',
         };
     }
 
@@ -43,7 +46,13 @@ enum ShipType: string
 
     public function isSalvage(): bool
     {
-        return $this === self::SALVAGE;
+        return $this === self::SALVAGE || $this === self::SALVAGE_LARGE;
+    }
+
+    /** T-397: Forschung, ohne die keine Raumwerft dieses Schiff baut. */
+    public function getRequiredResearchSlug(): ?string
+    {
+        return $this === self::SALVAGE_LARGE ? 'heavy_salvage' : null;
     }
 
     /**
@@ -60,7 +69,7 @@ enum ShipType: string
             self::TRANSPORT_SMALL => 1.2,    // klein + schnell
             self::TRANSPORT_MEDIUM => 0.9,
             self::TRANSPORT_LARGE => 0.6,    // Heavy-Hauler
-            self::SALVAGE => 0.8,            // mittelträge wegen Bergungs-Equipment
+            self::SALVAGE, self::SALVAGE_LARGE => 0.8,            // mittelträge wegen Bergungs-Equipment
         };
     }
 
@@ -72,7 +81,7 @@ enum ShipType: string
     {
         return match ($this) {
             // T-293: 96 reichen mit ihrem Tempo nicht für 2 Schritte hin und zurück (108 und 120)
-            self::TRANSPORT_MEDIUM, self::SALVAGE => 144,
+            self::TRANSPORT_MEDIUM, self::SALVAGE, self::SALVAGE_LARGE => 144,
             self::TRANSPORT_LARGE => 192,
             // T-333: 2 Schritte samt den Wegen zu und von den Rändern, bei der innersten Umlaufbahn an beiden Enden 115
             self::COLONY_SHIP => 120,
@@ -82,7 +91,7 @@ enum ShipType: string
 
     /**
      * T-016 Salvage-Rate (Resource-Units pro Minute) bei aktivem Salvage-Action.
-     * Nur SALVAGE-Schiffe können salvagen — andere returnen 0.
+     * Nur Bergungsschiffe können salvagen — andere returnen 0.
      *
      * Foundation-Wert: 50 Units/min = 3000/h. T-127 Mining/Industrie-Branch
      * kann später Rate-Boni bringen.
@@ -90,7 +99,7 @@ enum ShipType: string
     public function getSalvageRatePerMinute(): int
     {
         return match ($this) {
-            self::SALVAGE => 50,
+            self::SALVAGE, self::SALVAGE_LARGE => 50,
             default => 0,
         };
     }

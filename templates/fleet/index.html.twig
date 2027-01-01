@@ -22,6 +22,8 @@
         {% include 'fleet/_planet.html.twig' with {planet: planet, csrfToken: csrfToken} only %}
     {% endfor %}
 
+    {% include 'fleet/_shuttles.html.twig' with {shuttles: overview.shuttles, options: overview.shuttleOptions, csrfToken: csrfToken} only %}
+
     {% if overview.jettison is not empty %}
         <section class="space-y-3" data-jettison>
             <h2>Fracht abwerfen</h2>

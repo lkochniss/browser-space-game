@@ -55,6 +55,7 @@ use App\Ship\ValueObject\PropulsionType;
 use App\Ship\ValueObject\ShipClass;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
+use App\Ship\ValueObject\ShuttleRefusal;
 use App\SolarSystem\Exception\SolarSystemNotFoundException;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
@@ -429,6 +430,9 @@ final class RefusalTextTest extends IntegrationTestCase
             [new Ship\InvalidSalvageTargetException(PoiId::generate(), 'x'), 'Bergen geht nur bei Asteroidenfeldern und Trümmerfeldern.'],
             [new Ship\InvalidSalvageTargetException(PoiId::generate(), 'x', ResourceType::IRON_ORE), 'In diesem Feld gibt es nichts mehr zu bergen: Eisenerz ist aufgebraucht.'],
             [new Ship\PoiNotFoundException(PoiId::generate()), 'Dieses Bergungsziel gibt es nicht.'],
+            [new Ship\ShuttleRefusedException(ShuttleRefusal::TARGET_NOT_OWNED), 'Der Zielplanet gehört dir nicht.'],
+            [new Ship\ShuttleRefusedException(ShuttleRefusal::FLEET_NOT_ALONE), 'Dieses Schiff fliegt mit anderen in einer Flotte. Löse sie auf, pendeln kann es nur allein.'],
+            [new Ship\ShipTypeResearchNotMetException(ShipType::SALVAGE_LARGE, 'heavy_salvage'), 'Für den Bau (Großes Bergungsschiff) fehlt die Forschung Schwere Bergung.'],
             [new Ship\SalvageTargetNotInSystemException($shipId), "$name ist nicht im selben System wie das Bergungsziel."],
 
             [InvalidTimeAdvanceException::notPositive(0), 'Vorspulen braucht mindestens 1 Sekunde, angegeben: 0.'],

@@ -107,6 +107,14 @@ class Ship
     #[ORM\Column(name: 'salvage_last_tick_at', type: 'datetime_immutable', nullable: true)]
     private ?DateTimeImmutable $salvageLastTickAt = null;
 
+    /** T-397: Feld eines Pendelauftrags, NULL: das Schiff pendelt nicht. Das Feld kann inzwischen leer und gelöscht sein. */
+    #[ORM\Column(name: 'shuttle_field_id', type: 'string', length: 36, nullable: true)]
+    private ?string $shuttleFieldId = null;
+
+    /** T-397: Planet, auf den das Pendeln die Fracht bringt. */
+    #[ORM\Column(name: 'shuttle_planet_id', type: 'string', length: 36, nullable: true)]
+    private ?string $shuttlePlanetId = null;
+
     /**
      * T-294: Vorräte und Baumaterial für eine Kolonie, getrennt von Fracht und Tank.
      *
@@ -502,6 +510,34 @@ class Ship
         $this->salvageTargetPoiId = null;
         $this->salvageResourceType = null;
         $this->salvageLastTickAt = null;
+    }
+
+    public function isShuttling(): bool
+    {
+        return $this->shuttleFieldId !== null;
+    }
+
+    public function getShuttleFieldId(): ?string
+    {
+        return $this->shuttleFieldId;
+    }
+
+    public function getShuttlePlanetId(): ?string
+    {
+        return $this->shuttlePlanetId;
+    }
+
+    /** T-397: Die Regeln stehen in `SalvageShuttleProcessor`. */
+    public function startShuttle(string $fieldId, string $planetId): void
+    {
+        $this->shuttleFieldId = $fieldId;
+        $this->shuttlePlanetId = $planetId;
+    }
+
+    public function endShuttle(): void
+    {
+        $this->shuttleFieldId = null;
+        $this->shuttlePlanetId = null;
     }
 
     public function getShipClass(): ?ShipClass

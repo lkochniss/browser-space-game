@@ -46,6 +46,9 @@ use App\Ship\Exception as Ship;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\ValueObject\ShipRepairRefusal;
 use App\Ship\ValueObject\ShipId;
+use App\Ship\ValueObject\ShuttleRefusal;
+use App\Ship\ValueObject\ShuttleWait;
+use App\Ship\ValueObject\ShuttleWaitReason;
 use App\SolarSystem\Exception\SolarSystemNotFoundException;
 use App\SolarSystem\Repository\SolarSystemRepository;
 use App\SolarSystem\ValueObject\SolarSystemId;
@@ -234,6 +237,25 @@ readonly class RefusalText
                 BuildingType::SPACEPORT->getLabel(),
                 $resources,
             ),
+        };
+    }
+
+    /** T-397 */
+    public function forWaitingShuttle(ShuttleWait $wait): string
+    {
+        $resources = implode(', ', array_map(static fn (ResourceType $type): string => $type->getLabel(), $wait->resources));
+
+        return match ($wait->reason) {
+            ShuttleWaitReason::FLIGHT => $wait->cause === null ? 'Der Flug ist gerade nicht möglich.' : $this->for($wait->cause),
+            ShuttleWaitReason::STORAGE_FULL => sprintf('Nicht genug Platz im Lager für %s. Das Schiff wartet mit dem Rest an Bord.%s', $resources, implode('', array_unique(array_map(self::reshareHint(...), $wait->resources)))),
+            ShuttleWaitReason::NEEDS_SPACEPORT => sprintf(
+                'Ohne fertigen %s lässt sich hier nicht entladen: %s. Das Schiff wartet mit der Fracht an Bord.',
+                BuildingType::SPACEPORT->getLabel(),
+                $resources,
+            ),
+            ShuttleWaitReason::HOLD_FULL => 'Der Laderaum hat keinen Platz für die Rohstoffe des Felds.',
+            ShuttleWaitReason::TARGET_LOST => 'Der Zielplanet gehört dir nicht mehr. Beende das Pendeln und wähle ein neues Ziel.',
+            ShuttleWaitReason::NO_PORT => 'Im System des Felds gibt es keinen Planeten, an dem das Schiff anlegen kann.',
         };
     }
 
@@ -439,6 +461,11 @@ readonly class RefusalText
                 'Für den Bau (%s) fehlt die Forschung %s.',
                 $e->class->getLabel(),
                 $this->tree->has($e->requiredSlug) ? $this->tree->get($e->requiredSlug)->name : 'dazu',
+            ),
+            $e instanceof Ship\ShipTypeResearchNotMetException => sprintf(
+                'Für den Bau (%s) fehlt die Forschung %s.',
+                $e->type->getLabel(),
+                $this->researchName($e->requiredSlug),
             ),
             $e instanceof Ship\InsufficientResourcesException => self::tooFew($e->resourceType, $e->required, $e->available),
             $e instanceof Ship\InsufficientPopulationException => self::tooFewPeople($e->required, $e->free),
@@ -646,6 +673,10 @@ readonly class RefusalText
                 ? 'Bergen geht nur bei Asteroidenfeldern und Trümmerfeldern.'
                 : sprintf('In diesem Feld gibt es nichts mehr zu bergen: %s ist aufgebraucht.', $e->emptyOf->getLabel()),
             $e instanceof Ship\PoiNotFoundException => 'Dieses Bergungsziel gibt es nicht.',
+            $e instanceof Ship\ShuttleRefusedException => match ($e->reason) {
+                ShuttleRefusal::TARGET_NOT_OWNED => 'Der Zielplanet gehört dir nicht.',
+                ShuttleRefusal::FLEET_NOT_ALONE => 'Dieses Schiff fliegt mit anderen in einer Flotte. Löse sie auf, pendeln kann es nur allein.',
+            },
             $e instanceof Ship\SalvageTargetNotInSystemException => sprintf('%s ist nicht im selben System wie das Bergungsziel.', $this->shipName($e->shipId)),
             default => null,
         };

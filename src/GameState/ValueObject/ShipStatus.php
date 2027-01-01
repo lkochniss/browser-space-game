@@ -43,6 +43,8 @@ final readonly class ShipStatus
         public bool $carriesPassengers = false,
         /** T-376: Liegt mit Passagieren an einer Ruine. */
         public bool $canResettle = false,
+        /** T-397: nur mit Pendelauftrag. */
+        public ?ShuttleStatus $shuttle = null,
     ) {
     }
 

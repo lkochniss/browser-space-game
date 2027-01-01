@@ -20,6 +20,7 @@ use App\Ship\Exception\MissingShipyardException;
 use App\Ship\Exception\MissingShipyardLevelException;
 use App\Ship\Exception\PlanetNotFoundException;
 use App\Ship\Exception\ShipClassResearchNotMetException;
+use App\Ship\Exception\ShipTypeResearchNotMetException;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipClass;
 use App\Ship\ValueObject\ShipId;
@@ -124,8 +125,19 @@ readonly class BuildShipCommandService
     private function assertBuildable(Planet $planet, ShipType $type, DateTimeImmutable $now): void
     {
         $this->assertShipyard($planet, $now);
+        $slug = $type->getRequiredResearchSlug();
+        if ($slug !== null && $this->researchLevel($planet, $slug) < 1) {
+            throw new ShipTypeResearchNotMetException($type, $slug);
+        }
         $this->checkResources($planet, $this->costConfig->getResourceCost($type));
         $this->checkPopulation($planet, $this->costConfig->getPopulationCost($type));
+    }
+
+    private function researchLevel(Planet $planet, string $slug): int
+    {
+        $owner = $planet->getPlayer();
+
+        return $owner === null ? 0 : $this->playerResearchRepository->findOneByPlayerAndSlug($owner, $slug)?->getLevel() ?? 0;
     }
 
     private function assertShipyard(Planet $planet, DateTimeImmutable $now): void
@@ -150,15 +162,8 @@ readonly class BuildShipCommandService
 
         $owner = $planet->getPlayer();
         $markSlug = $shipClass->getRequiredResearchSlug();
-        if ($markSlug !== null) {
-            $level = $owner === null
-                ? 0
-                : ($this->playerResearchRepository
-                    ->findOneByPlayerAndSlug($owner, $markSlug)
-                    ?->getLevel() ?? 0);
-            if ($level < 1) {
-                throw new ShipClassResearchNotMetException($shipClass, $markSlug);
-            }
+        if ($markSlug !== null && $this->researchLevel($planet, $markSlug) < 1) {
+            throw new ShipClassResearchNotMetException($shipClass, $markSlug);
         }
 
         // T-104a Captain-Gate: alle Combat-Klassen brauchen einen IDLE-Captain.

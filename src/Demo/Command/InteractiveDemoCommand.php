@@ -65,6 +65,7 @@ use App\GameState\Service\ProbeOverviewService;
 use App\GameState\Service\NestOverviewService;
 use App\GameState\Service\RefusalText;
 use App\GameState\Service\ShipOptionService;
+use App\GameState\Service\ShuttleOverviewService;
 use App\GameState\ValueObject\BattleReport;
 use App\GameState\Service\StargateOverviewService;
 use App\GameState\ValueObject\ColonyProvision;
@@ -111,7 +112,9 @@ use App\Resource\ValueObject\StockOverflow;
 use App\Ship\Command\BuildShipCommand;
 use App\Ship\Command\LoadCargoCommand;
 use App\Ship\Command\StartSalvageCommand;
+use App\Ship\Command\StartShuttleCommand;
 use App\Ship\Command\StopSalvageCommand;
+use App\Ship\Command\StopShuttleCommand;
 use App\Ship\Command\UnloadCargoCommand;
 use App\Ship\Command\JettisonCargoCommand;
 use App\Ship\Repository\ShipRepository;
@@ -242,6 +245,7 @@ class InteractiveDemoCommand extends Command
         private readonly \App\GameState\Service\GalaxyOverviewService $galaxyOverview,
         private readonly NestOverviewService $nestOverview,
         private readonly ShipOptionService $shipOptions,
+        private readonly ShuttleOverviewService $shuttles,
     ) {
         parent::__construct();
     }
@@ -346,6 +350,8 @@ class InteractiveDemoCommand extends Command
                     'Passagiere ausladen' => $this->unloadPassengers($io, $player),
                     'Bergung starten' => $this->startSalvage($io, $player),
                     'Bergung beenden' => $this->stopSalvage($io, $player),
+                    'Pendelbergung starten' => $this->startShuttle($io, $player),
+                    'Pendelbergung beenden' => $this->stopShuttle($io, $player),
                     'Piratennest angreifen' => $this->attackNest($io, $player),
                     'Planet kolonisieren' => $this->colonizePlanet($io, $player),
                     'Kolonieflug abbrechen' => $this->abortColonyFlight($io, $player),
@@ -495,6 +501,8 @@ class InteractiveDemoCommand extends Command
             'Passagiere ausladen',
             'Bergung starten',
             'Bergung beenden',
+            'Pendelbergung starten',
+            'Pendelbergung beenden',
             'Piratennest angreifen',
             'Planet kolonisieren',
             'Kolonieflug abbrechen',
@@ -636,6 +644,10 @@ class InteractiveDemoCommand extends Command
             $extra = '';
             if ($ship->isSalvaging()) {
                 $extra = sprintf(' [birgt %s]', $ship->getSalvageResourceType()?->getLabel() ?? 'Rohstoffe');
+            }
+            $shuttle = $this->shuttles->statusOf($ship);
+            if ($shuttle !== null) {
+                $extra .= sprintf(' [%s]', $shuttle->describe());
             }
             if ($fleet !== null) {
                 $extra .= sprintf(' [%s]', ObjectLabel::fleet($fleet));
@@ -2200,6 +2212,49 @@ class InteractiveDemoCommand extends Command
         $this->lastActionParams = ['ship_id' => (string) $salvageShip->getId()];
         $this->dispatch(new StopSalvageCommand($salvageShip->getId()));
         $io->success('Bergung beendet.');
+
+        return true;
+    }
+
+    /** T-397 */
+    private function startShuttle(SymfonyStyle $io, Player $player): bool
+    {
+        $options = $this->shuttles->options($player);
+        if ($options->getBlocker() !== null) {
+            $io->note($options->getBlocker());
+
+            return true;
+        }
+        $shipId = $this->pick($io, 'Bergungsschiff', $options->ships);
+        $fieldId = $this->pick($io, 'Bergungsziel', $options->fields);
+        $targetId = $this->pick($io, 'Zielplanet', $options->targets);
+        $this->lastActionParams = ['ship_id' => $shipId, 'poi_id' => $fieldId, 'planet_id' => $targetId];
+        $ship = $this->dispatch(new StartShuttleCommand(
+            $player->getId(),
+            new \App\Ship\ValueObject\ShipId($shipId),
+            new \App\POI\ValueObject\PoiId($fieldId),
+            new \App\Planet\ValueObject\PlanetId($targetId),
+        ));
+        $io->success(sprintf('%s pendelt jetzt und bringt alles nach %s. Es geht mit dem nächsten Tick los.', ObjectLabel::ship($ship), $options->targets[$targetId]));
+
+        return true;
+    }
+
+    private function stopShuttle(SymfonyStyle $io, Player $player): bool
+    {
+        $choices = [];
+        foreach ($this->shuttles->running($player) as $shuttle) {
+            $choices[$shuttle->shipId] = sprintf('%s %s', $shuttle->ship, $shuttle->describe());
+        }
+        if ($choices === []) {
+            $io->note('Kein Schiff pendelt gerade.');
+
+            return true;
+        }
+        $shipId = $this->pick($io, 'Bergungsschiff', $choices);
+        $this->lastActionParams = ['ship_id' => $shipId];
+        $this->dispatch(new StopShuttleCommand($player->getId(), new \App\Ship\ValueObject\ShipId($shipId)));
+        $io->success('Pendeln beendet. Schiff und Fracht bleiben, wo sie sind, ein laufender Flug geht zu Ende.');
 
         return true;
     }

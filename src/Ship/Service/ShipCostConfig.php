@@ -74,6 +74,15 @@ class ShipCostConfig
                 'populationCost' => 25,
                 'durationSeconds' => 2700, // 45min
             ],
+            // T-397: das Dreifache des Bergungsschiffs
+            ShipType::SALVAGE_LARGE->value => [
+                'resources' => [
+                    ResourceType::IRON_BAR->value => 750,
+                    ResourceType::ALUMINUM_ORE->value => 150,
+                ],
+                'populationCost' => 75,
+                'durationSeconds' => 8100, // 135min
+            ],
         ];
     }
 

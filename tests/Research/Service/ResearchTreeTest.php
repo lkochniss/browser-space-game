@@ -17,7 +17,7 @@ final class ResearchTreeTest extends TestCase
         // T-170 Tier-1 (6) + T-026 Antrieb (7) + T-064 Bauzeit-Boost (1) + T-094d Logistics (1)
         // + T-102 Ship-Mark-Tiers (5 × 2 = 10) + T-295 Effizienz (2)
         // + T-301 Fördertechnik (1) + T-365 Bauschlange (2) = 30
-        self::assertCount(30, $tree->all());
+        self::assertCount(31, $tree->all());
         self::assertTrue($tree->has('logistics_1'));
 
         // T-170
