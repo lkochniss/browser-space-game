@@ -823,3 +823,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-01 | 074 | opus | dev | aha | Faction | tests/Battle/NestWorld.php provides fleets and nests for later battle tickets |
 | 2027-01-01 | 074 | opus | dev | fit | Faction | right: many places, wrong premise about ship building |
 | 2027-01-01 | 074 | opus | qa | pitfall | Faction | app:world:advance does not run the demo save upgrade; test upgrades by mounting a scratch dir over /var/www/html/var (copy var/tailwind too) |
+| 2027-01-01 | 392 | sonnet | dev | pitfall | Ship | after making a value random, tests asserting the fixed value must change: NestPageTest and NestConsoleTest (71f124b) |
+| 2027-01-01 | 392 | sonnet | dev | pitfall | Ship | every new DomainException needs a RefusalText entry and a case in RefusalTextTest::cases() |
+| 2027-01-01 | 392 | sonnet | dev | fit | Ship | right: about six departure paths to guard |

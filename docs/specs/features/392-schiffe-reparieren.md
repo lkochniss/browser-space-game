@@ -46,6 +46,12 @@ automatisch beim Andocken.
 - Keine Einwohner und kein Captain nötig, mehrere Schiffe gleichzeitig sind möglich.
 - Die volle Hülle nach jedem Kampf (239) entfällt.
 
+### Wann nicht repariert wird (2027-01-01, PO)
+
+Auch eine angedockte Flotte am eigenen Planeten lässt sich reparieren, sie kann dann nicht fliegen oder angreifen.
+Abgelehnt wird während einer Bergung, bei gebundener Handelsroute oder ausstehendem Flug. Ein Schiff in Reparatur
+beginnt keine Bergung. Wird der Planet zur Ruine, endet die Reparatur ohne Erstattung, der Schaden bleibt.
+
 ### Dev-Modell
 
 sonnet: eine Domäne, Muster wie beim Gebäude-Reparieren.
@@ -87,7 +93,13 @@ Schiff mit halber Hülle; Planet mit und ohne Werft.
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2027-01-01 · dev · pitfall · after making a value random, tests asserting the fixed value must change: NestPageTest and NestConsoleTest (71f124b)
+- 2027-01-01 · dev · pitfall · every new DomainException needs a RefusalText entry and a case in RefusalTextTest::cases()
+- 2027-01-01 · dev · fit · right: about six departure paths to guard
 
 ## Progress Log
 
@@ -95,3 +107,5 @@ Schiff mit halber Hülle; Planet mit und ohne Werft.
 - 2027-01-01 12:05 · Draft → Ready · user decided places, cost, trigger
 - 2027-01-01 13:01 · base 71f124b
 - 2027-01-01 13:01 · Ready → In Progress · delivery started
+- 2027-01-01 13:16 · dev done incl. tests and docs: 3161, 2 fixed after
+- 2027-01-01 13:16 · In Progress → In QA
