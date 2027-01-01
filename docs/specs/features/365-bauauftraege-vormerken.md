@@ -1,7 +1,7 @@
 ---
 title: "Bauaufträge vormerken"
 date: 2026-12-28
-description: "Ein zusaetzlicher vorgemerkter Bauauftrag, per Forschung bis 5; startet von selbst, sobald er kann."
+description: "Je Planet baut eins, weitere warten: am Anfang 2, per Forschung 5, zuletzt 2 gleichzeitig."
 ---
 
 # 365 — Bauaufträge vormerken
@@ -12,11 +12,12 @@ description: "Ein zusaetzlicher vorgemerkter Bauauftrag, per Forschung bis 5; st
 - **Epic**: None
 - **Domain**: Planet
 - **Blocked By**: None
-- **Dev Model**: sonnet
+- **Dev Model**: opus
 
 ## Summary
 
-Bauaufträge lassen sich vormerken und starten von selbst, sobald sie können. So kommt auch ein Spieler voran, der selten vorbeischaut.
+Je Planet baut immer nur ein Gebäude, weitere Aufträge warten in einer Bauschlange und starten von selbst. Forschung
+verlängert die Schlange, die letzte sehr teure Stufe erlaubt zwei Bauten gleichzeitig.
 
 ## Context
 
@@ -38,39 +39,113 @@ Die heutige Bauschlange (3 bis 8 gleichzeitig) entfällt. Es baut immer nur ein 
 Drei gleichzeitige Bauten fühlen sich nicht wie eine Bauschlange an und entwerten die spätere Forschung für zwei parallele Bauten. Erwartet: am Anfang 3 Aufträge hintereinander, per Forschung höchstens 6, als letzte, sehr teure Stufe 2 gleichzeitig.
 (PO-Lesart) Das sind 1 laufender plus 2 wartende Aufträge, höchstens 1 plus 5.
 
+### Länge und Geltung (2027-01-01, User)
+
+Je Planet, nicht je Spieler. Am Anfang 1 laufender und 2 wartende Aufträge, per Forschung bis 1 und 5. Die letzte
+Stufe erlaubt 2 laufende, dann insgesamt höchstens 6 (2 und 4). Verworfen: 7 (2 und 5). Ersetzt "Warteschlange bis 5"
+vom 2026-12-28 nur für die letzte Stufe.
+
+### Bezahlt beim Einreihen (2027-01-01, User)
+
+Rohstoffe eines Bau- oder Ausbauauftrags werden beim Einreihen abgezogen. Verworfen: beim Start wie bei der Forschung.
+
+### Blockierter erster Auftrag (2027-01-01, User)
+
+Kann der erste wartende Auftrag nicht starten, warten alle dahinter. Verworfen: der nächste rückt vor.
+
+### HQ und Logistik (2027-01-01, User)
+
+Wartende Plätze kommen nur aus eigener Forschung. Das HQ gibt je 5 Stufen 5 % mehr Bautempo auf seinem Planeten,
+`logistics_1` gibt keine Bauplätze mehr (die Planetenplätze regelt 373). Verworfen: Logistik gibt die Plätze; HQ gibt
+Warteplätze.
+
+### Abriss (2027-01-01, User)
+
+Ein Abriss ist ein Auftrag der Schlange wie Bau und Ausbau. Verworfen: Abriss läuft nebenher.
+
+### Regeln im Einzelnen (2027-01-01, PO)
+
+- Zwei Forschungen: `build_planning` "Bauleitung", 3 Stufen, je +1 wartender Platz, Kosten wie `logistics_1` mit
+  Grundwert 300 Eisenbarren und 200 Kupfererz. `parallel_construction` "Parallelbau", 1 Stufe, braucht `build_planning`
+  3, 24 Stunden, 4000 Eisenbarren und 2000 Silizium. Voraussetzungen der ersten: wie `construction_speed_1`.
+- Ist ein Bauplatz frei und die Schlange leer, startet der Auftrag sofort; alle heutigen Ablehnungen gelten unverändert.
+- Hinter anderen Aufträgen prüft das Einreihen Forschung, Rohstoffe, Bauplätze des Planeten und Einzigartigkeit.
+  Rohstoffe und Bauplätze sind damit belegt. Einwohner werden erst beim Start geprüft und gebunden.
+- Bauzeit berechnet sich beim Start mit den dann gültigen Boni.
+- Wartenden Auftrag entfernen: volle Erstattung, er lief noch nicht. Spätere Ausbauten desselben Gebäudes fallen mit weg.
+  Den laufenden Bau abbrechen bleibt bei 50 %, auch seine wartenden Ausbauten fallen weg (voll erstattet).
+- Ausbauen lässt sich nur ein vorhandenes (fertiges oder laufendes) Gebäude, auch mehrfach hintereinander; jede Stufe
+  kostet ihren eigenen Preis. Für ein Gebäude mit wartendem Ausbau wird kein Abriss angenommen, und umgekehrt.
+- Der Gouverneur reiht nie ein. Er baut nur, wenn ein Bauplatz frei und die Schlange leer ist.
+- Verliert der Spieler den Planeten, verfällt die Schlange ohne Erstattung.
+- Alte Spielstände mit mehreren laufenden Bauten: sie laufen aus, neue starten erst unter dem Limit.
+
+### Dev-Modell
+
+opus: neue Entität mit Migration, Start im Welt-Tick, Erstattungen (Rohstoffe, Einwohner) an mehreren Stellen.
+
+### Dev-Hinweise
+
+- `BuildQueueCapCalculator`, `Planet::getEffectiveBuildQueueCap()`, `countActiveBuildJobs()`; Aufrufer: Build, Upgrade, Demolish.
+- `ResearchQueueService` zeigt, wie ein Auftrag zum richtigen Tick startet; `buildAt()` braucht dort die Tick-Zeit und feste IDs.
+- Nie Fertigstellung nach Tick-Nummer raten: kurze Bauzeiten enden vor dem nächsten Tick, in Tests `finishedAt` setzen.
+- Gebundene Einwohner immer nur in der Höhe freigeben, die wirklich gebunden wurde (T-361).
+- Geänderte Auswahltexte lassen Konsolentests endlos laufen: `tests/Demo/Command` einzeln ausführen.
+
 ## Open Questions
 
-- HQ-Bonus und `logistics_1` geben heute Bauplätze in der Bauschlange: Was bringen sie stattdessen? Belegt ein Abriss den einen Bauplatz?
-- Je Planet oder einer für den ganzen Spieler? Vorschlag: je Planet.
-- Welche Forschung? Vorschlag: eine neue mit 4 Stufen, je +1.
-- Bezahlt beim Start oder beim Vormerken? Vorschlag: beim Start, wie bei Forschung.
-- Kann der erste Eintrag nicht starten: warten alle (wie Forschung) oder darf der nächste vor?
+Keine
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Ohne neue Forschung läuft je Planet genau 1 Bau, 2 weitere lassen sich einreihen, der 4. Auftrag wird mit dem Grund "Bauschlange voll" abgelehnt; ein zweiter Planet hat eine eigene Schlange (Test)
+- [ ] Wartende Aufträge starten in ihrer Reihenfolge zu dem Tick, in dem der vorige fertig wird, auch innerhalb eines langen Zeitsprungs: ein Sprung und viele kurze ergeben denselben Stand (Test)
+- [ ] Rohstoffe werden beim Einreihen abgezogen und beim Start nicht erneut (Test)
+- [ ] Fehlen dem ersten wartenden Auftrag Einwohner, startet auch kein späterer; Konsole und Web nennen den Grund; mit genug Einwohnern startet er im nächsten Tick (Test)
+- [ ] Entfernen eines wartenden Auftrags erstattet 100 % und entfernt spätere Ausbauten desselben Gebäudes samt Erstattung; Abbruch des laufenden Baus erstattet 50 % und die wartenden Ausbauten dieses Gebäudes voll (Test)
+- [ ] Bau, Ausbau und Abriss teilen sich Bauplatz und Schlange; ein eingereihter Neubau belegt seine Bauplätze und gilt für Einzigartigkeit als vorhanden (Test)
+- [ ] `build_planning` 1/2/3 erlaubt 3/4/5 wartende Aufträge (Test)
+- [ ] Mit `parallel_construction` laufen 2 Bauten gleichzeitig und höchstens 4 warten, der 7. Auftrag wird abgelehnt (Test)
+- [ ] `parallel_construction` ist vom echten Start aus erforschbar: die Kosten passen mit ausgebautem Lager in die Lagergrenzen (Test)
+- [ ] HQ Stufe 0-4/5-9/10-14 gibt Bautempo ×1,00/×1,05/×1,10 auf seinem Planeten; HQ und `logistics_1` ändern die Zahl der Bauten nicht; die Beschreibung von `logistics_1` nennt keine Bauplätze (Test)
+- [ ] Der Gouverneur beginnt keinen Bau, solange ein Auftrag wartet oder kein Bauplatz frei ist (Test)
+- [ ] Web-Demo und Konsole zeigen je Planet laufende und wartende Aufträge in Reihenfolge und können einreihen und entfernen (Test)
+- [ ] Ein Spielstand mit 3 laufenden Bauten lädt, alle 3 werden fertig, ein neuer Auftrag wartet bis dahin (Test)
+- [ ] `buildings.md`, `research.md`, `governor.md` und die Wiki-Seiten Gebäude und Forschung beschreiben die Schlange; die alten Regeln (3 bis 8 gleichzeitig) stehen nirgends mehr (Code-Durchsicht)
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Reihenfolge der Schlange ändern | nicht verlangt; Entfernen und neu einreihen reicht |
+| Schlange für Schiffe, Sonden oder Forschung | eigene Mechaniken |
+| Planetenlimit aus eigener Forschung | 373 |
+| Gouverneur nutzt die Schlange | nicht verlangt |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| `BuildQueueTest`, `BuildQueueCapCalculatorTest`, `PlanetBuildQueueCapTest` | neue Limits statt 3 bis 8 |
+| `DemolishBuildingCommandServiceTest`, `UpgradeUnfinishedBuildingTest` | Aufträge warten statt parallel |
+| `GovernorPlannerTest`, `StatusPageTest`, `PlayerStatusServiceTest`, `RefusalTextTest` | Schlange in Status und Ablehnung |
+| `InteractiveDemoCommandTest`, `GermanConsoleTest` | neue Menüpunkte |
+| `StartPlanetPlayableTest`, `ColonySuppliesTwoDaysTest` und Testspiele | Aufbau mit nur einem Bau gleichzeitig |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Planet mit genug Bauplätzen und Rohstoffen für 7 Aufträge; Planet mit zu wenig freien Einwohnern für den zweiten Auftrag.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-28 11:22 · created as Draft
 - 2027-01-01 · Spieltest: User vermisst die Bauschlange, Entscheidung von 2026-12-28 bestätigt.
+- 2027-01-01 07:48 · Draft → Ready · user decided all product questions 2027-01-01
