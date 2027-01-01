@@ -65,9 +65,11 @@ Erdähnlicher Planet mit voller Bevölkerung.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-24 16:41 · created as Draft
 - 2027-01-01 14:09 · Draft → Ready · user decided 2027-01-01
+- 2027-01-01 15:55 · base 6611ff8
+- 2027-01-01 15:55 · Ready → In Progress · delivery started
