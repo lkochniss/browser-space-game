@@ -51,7 +51,11 @@ final class Journal
 
     public function __construct(private readonly Game $game, Scenario $scenario)
     {
-        $this->goals = $scenario === Scenario::STARGATE ? self::STARGATE : self::HOPPING;
+        $this->goals = match (true) {
+            $scenario === Scenario::STARGATE => self::STARGATE,
+            $scenario->fightsPirates() => [...self::HOPPING, 'battle'],
+            default => self::HOPPING,
+        };
     }
 
     public function reach(string $milestone): void

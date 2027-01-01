@@ -19,6 +19,17 @@ enum Scenario: string
     /** T-371: another goal, the Stargate up to stage 4, see `StargatePlayer`. Not part of the hopping comparison. */
     case STARGATE = 'T';
 
+    /** Like A, and fights the weak pirate nest at home from the shipyard on, see `PiratePlayer`. */
+    case PIRATES_FIRST = 'P';
+
+    /** Like P, but only once the home colonies stand. */
+    case PIRATES_LATER = 'Q';
+
+    public function fightsPirates(): bool
+    {
+        return $this === self::PIRATES_FIRST || $this === self::PIRATES_LATER;
+    }
+
     /** @return list<self> the scenarios that are compared with each other */
     public static function hopping(): array
     {
@@ -31,6 +42,8 @@ enum Scenario: string
             self::ALONE => 'Kolonieschiff allein, automatische Zwischenstopps',
             self::ESCORTED => 'wie A, dazu ein kleiner Transporter als Begleitung',
             self::BY_HAND => 'von Hand zu einem eigenen Planeten, dort tanken und beladen, dann weiter',
+            self::PIRATES_FIRST => 'wie A, dazu ab der Raumwerft das schwache Piratennest im Heimatsystem',
+            self::PIRATES_LATER => 'wie P, aber erst nach den Heimatkolonien',
             self::STARGATE => 'Sternentor bis Stufe 4',
         };
     }

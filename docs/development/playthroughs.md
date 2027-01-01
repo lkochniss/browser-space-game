@@ -60,6 +60,7 @@ Die Skript-Läufe aus 0.2.0 und 0.3.0 nutzen verschiedene Wegwerfskripte; ihre Z
 
 | Datum | Lauf | Kernzahl |
 |---|---|---|
+| 2027-01-01 | [Piratennest nebenbei (A, P, Q)](playthroughs/2027-01-01-1-piraten.md) | erster Sieg Tick 514, S4 kaum später; Militär ab Werft: S4 6 Tage später |
 | 2026-12-31 | [Wiki-Bot bis Sternentor Stufe 1 (380)](playthroughs/2026-12-31-3-wiki-bot.md) | Ziel nur mit Wiki erreicht, 4 Tickets |
 | 2026-12-31 | [Kolonie-Hüpfen nach dem Sternentor](playthroughs/2026-12-31-2-kolonie-huepfen.md) | S1 später (297 statt 276), S4 in 8 von 8 |
 | 2026-12-31 | [Sternentor bis Stufe 4 (371)](playthroughs/2026-12-31-1-sternentor.md) | Stufe 4 in 8 von 8 Galaxien an Tag 13,1 bis 14,9 |
@@ -114,3 +115,8 @@ Die Skript-Läufe aus 0.2.0 und 0.3.0 nutzen verschiedene Wegwerfskripte; ihre Z
 Eine Kolonie überlebt mehrere Tage und gründet Kolonien im eigenen System. Der Start ist immer erdähnlich; die
 Planetentypen werden nur als Kolonie verglichen (User, 2026-12-24). Auftrag in Ticket 276, Typvergleich in
 Ticket 277.
+
+## Lauf 2027-01-01 nach Bauschlange (A, B, C, Galaxien 1 bis 8)
+
+Median in Ticks ab Spielstart, S1 / S3 / S4: A 257 / 328 / 367, B 257 / 328 / 369, C 257 / 328 / 364 (0.8.0: 297 / 363 /
+413, 297 / 365 / 420, 297 / 356 / 412). C erreicht S3 und S4 nur in 6 von 8 Galaxien (401). Ursachen nicht untersucht.

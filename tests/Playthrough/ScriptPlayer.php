@@ -174,6 +174,7 @@ abstract class ScriptPlayer
         yield $this->build($home, BuildingType::ATMOSPHERIC_PROCESSOR);
         yield $this->build($home, BuildingType::SHIPYARD);
         yield from $this->supplies($home, urgent: false);
+        yield from $this->sideGoals($home);
 
         if ($this->targets() !== [] && $this->planetCap() - $home->getPlayer()->getPlanets()->count() - $this->outbound() <= 0) {
             yield $this->research('logistics_1', $this->game->level('logistics_1') + 1);
@@ -197,6 +198,12 @@ abstract class ScriptPlayer
         yield $this->research('logistics_1');
         yield $this->research('mining_efficiency', 4);
         yield $this->research('logistics_1', 2);
+    }
+
+    /** @return iterable<string> steps of a further goal, they go before settling */
+    protected function sideGoals(Planet $home): iterable
+    {
+        return [];
     }
 
     /** @return iterable<string> */

@@ -163,6 +163,7 @@ run() { docker compose run --rm --no-deps -u "$(id -u):$(id -g)" "$@"; }
 | Ein Test | `run -e APP_ENV=test php vendor/bin/phpunit --filter <Name>` |
 | Spielszenarien fürs Kolonie-Hüpfen (A, B, C in den Galaxien 1 bis 8, ca. 1,5 min) | `run -e APP_ENV=test php php tests/Playthrough/run.php` |
 | Sternentor bis Stufe 4, Besuch alle 8 Stunden (Szenario T, Galaxien 1 bis 8, ca. 1,5 min) | `run -e APP_ENV=test php php tests/Playthrough/run.php --scenario=T` |
+| Piraten: ohne (A), Militär ab Raumwerft (P), nach den Heimatkolonien (Q) | `run -e APP_ENV=test php php tests/Playthrough/run.php --scenario=A,P,Q` |
 | Demo fortsetzen | `run php bin/console app:demo:run --env=demo` |
 | Demo neu beginnen | `run php bin/console app:demo:run --env=demo --reset` |
 | Assets bauen (Stylesheet, JS-Pakete) | `run php bin/console importmap:install && run php bin/console tailwind:build` |

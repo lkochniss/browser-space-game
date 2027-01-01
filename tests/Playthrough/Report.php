@@ -21,7 +21,7 @@ final readonly class Report
             $text .= sprintf("## Szenario %s: %s\n\n%s\n", $scenario, Scenario::from($scenario)->label(), $this->games($games));
         }
 
-        return $text . $this->medians() . $this->reach();
+        return $text . $this->medians() . $this->reach() . $this->military();
     }
 
     /** @param list<array<string, mixed>> $games */
@@ -145,6 +145,51 @@ final readonly class Report
         }
 
         return count($lines) === 3 ? '' : implode("\n", $lines) . "\n";
+    }
+
+    private function military(): string
+    {
+        $games = array_filter($this->games, static fn (array $game): bool => isset($game['military']));
+        if ($games === []) {
+            return '';
+        }
+        $sum = static function (array $amounts): string {
+            ksort($amounts);
+
+            return implode(', ', array_map(static fn (string $r, int $a): string => "$a $r", array_keys($amounts), $amounts)) ?: '–';
+        };
+        $lines = [
+            "\n## Militär\n",
+            '| Szenario | Galaxie | Werft / Captain / Fregatte (Tick) | Erster Sieg (Tick) | Kämpfe (Siege) bis S4 | Kämpfe (Siege) gesamt | Hülle nach Kampf | Reparaturen | Verluste | Beute entladen | Kosten Gebäude/Schiffe | Kosten Reparaturen |',
+            '|---|---|---|---|---|---|---|---|---|---|---|---|',
+        ];
+        foreach ($games as $game) {
+            $military = $game['military'];
+            $count = static fn (int $until): string => sprintf(
+                '%d (%d)',
+                count(array_filter($military['battles'], static fn (array $b): bool => $b['tick'] <= $until)),
+                count(array_filter($military['battles'], static fn (array $b): bool => $b['tick'] <= $until && $b['won'])),
+            );
+            $lines[] = sprintf(
+                '| %s | %d | %s / %s / %s | %s | %s | %s | %s | %d | %d Schiffe | %s | %s | %s |',
+                $game['scenario'],
+                $game['seed'],
+                $game['milestones']['shipyard'] ?? 'nie',
+                $game['milestones']['captain'] ?? 'nie',
+                $game['milestones']['frigate'] ?? 'nie',
+                $game['milestones']['battle'] ?? 'nie',
+                $count($game['milestones']['S4'] ?? $game['ticks']),
+                $count($game['ticks']),
+                implode(', ', array_unique(array_column($military['battles'], 'hull'))) ?: '–',
+                $military['repairs'],
+                $military['lost'],
+                $sum($military['loot']),
+                $sum($military['costs']),
+                $sum($military['repairCosts']),
+            );
+        }
+
+        return implode("\n", $lines) . "\n";
     }
 
     /** @param array<string, mixed> $game */
