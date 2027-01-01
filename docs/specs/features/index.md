@@ -300,3 +300,4 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [392-schiffe-reparieren.md](392-schiffe-reparieren.md) | Feature | None | Ship | Done | None | Im Kampf beschädigte Schiffe behalten ihren Schaden und lassen sich gegen Rohstoffe und Zeit reparieren. |
 | [393-reparaturschiff.md](393-reparaturschiff.md) | Feature | None | Ship | Draft | None | Ein eigenes Schiff repariert beschädigte Schiffe unterwegs. |
 | [394-reparatur-am-handelsposten-gegen-aufpreis.md](394-reparatur-am-handelsposten-gegen-aufpreis.md) | Feature | None | Ship | Draft | None | An einem Handelsposten lassen sich Schiffe teurer als in der eigenen Werft reparieren. |
+| [396-schrott-aus-schlachten-recycling-und-groessere-bergung.md](396-schrott-aus-schlachten-recycling-und-groessere-bergung.md) | Feature | None | POI | Draft | None | Zerstörte Schiffe hinterlassen Schrott je nach Zahl und Größe; das Recyclingzentrum macht daraus Rohstoffe mit Chancen je Schrottart. |
