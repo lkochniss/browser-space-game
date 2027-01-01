@@ -6,6 +6,7 @@ Die Nummern in Klammern sind die Tickets im [Ticket-Index](https://github.com/lk
 
 ## Neu
 
+- Einwohner lassen sich in Konsole und Web einladen und ausladen, auch um eine Ruine neu zu besiedeln (376)
 - Schiffe behalten nach einem Kampf ihren Schaden und lassen sich an der Werft reparieren (392)
 - Piratennester: Feste Ziele in einigen Systemen, die du mit Fregatten angreifst; ein Sieg hinterlässt ein Trümmerfeld. Die Fregatte Mk I lässt sich jetzt bauen und ein Captain im Web ausbilden (074)
 - Bauschlange: Je Planet baut ein Gebäude, zwei weitere Aufträge warten und starten von selbst. Die Forschung Bauleitung bringt bis zu fünf Warteplätze, Parallelbau zwei Bauten gleichzeitig (365)

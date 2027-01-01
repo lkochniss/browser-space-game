@@ -34,9 +34,9 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] In Konsole und Web lassen sich freie Einwohner laden und am eigenen Planeten entladen; Grenzen und Gründe wie beim bestehenden Command (Test)
-- [ ] Eine Ruine lässt sich so mit Spielaktionen wieder besiedeln (Test)
-- [ ] `ships.md` und die Wiki nennen den Weg (Code-Durchsicht)
+- [x] In Konsole und Web lassen sich freie Einwohner laden und am eigenen Planeten entladen; Grenzen und Gründe wie beim bestehenden Command (Test)
+- [x] Eine Ruine lässt sich so mit Spielaktionen wieder besiedeln (Test)
+- [x] `ships.md` und die Wiki nennen den Weg (Code-Durchsicht)
 
 ## Manual Verification
 
@@ -59,7 +59,7 @@ Transporter, Heimat mit freien Einwohnern, Ruine.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -74,3 +74,5 @@ Transporter, Heimat mit freien Einwohnern, Ruine.
 - 2027-01-01 15:36 · Ready → In Progress · delivery started
 - 2027-01-01 15:51 · dev done incl. tests and docs: 3179 green
 - 2027-01-01 15:51 · In Progress → In QA
+- 2027-01-01 15:54 · In QA → In Acceptance · QA pass: 172 affected, 3179 by dev
+- 2027-01-01 15:54 · In Acceptance → Done · PO accepted
