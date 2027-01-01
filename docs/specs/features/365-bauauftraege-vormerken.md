@@ -21,7 +21,7 @@ verlängert die Schlange, die letzte sehr teure Stufe erlaubt zwei Bauten gleich
 
 ## Context
 
-Die heutige Bauschlange sind gleichzeitig laufende Aufträge (3, bis 8 durch HQ und Forschung, [buildings.md](../../development/reference/buildings.md#bau-queue-t-094-foundation)). Warten lassen sich nur Forschungen ([research.md](../../development/reference/research.md#warteschlange-t-303)).
+Die heutige Bauschlange sind gleichzeitig laufende Aufträge (3, bis 8 durch HQ und Forschung, [buildings.md](../../development/reference/buildings.md#bau-queue-t-365)). Warten lassen sich nur Forschungen ([research.md](../../development/reference/research.md#warteschlange-t-303)).
 Anlass: Im Testskript braucht ein täglicher Spieler 25 Tage zum Hyperantrieb, ein Spieler mit 8-Stunden-Takt 9, bei etwa gleich vielen Besuchen.
 
 ## Decisions
@@ -147,7 +147,7 @@ Planet mit genug Bauplätzen und Rohstoffen für 7 Aufträge; Planet mit zu weni
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -169,6 +169,7 @@ Planet mit genug Bauplätzen und Rohstoffen für 7 Aufträge; Planet mit zu weni
 - 2027-01-01 · qa · pitfall · queued orders are checked against today's planet state: rules like spaceport/industrial complex must also count waiting demolitions
 - 2027-01-01 · po · gap · ticket listed the enqueue checks but not site rules between buildings
 - 2027-01-01 · qa · fit · right: one cross-rule interaction missed
+- 2027-01-01 · dev · pitfall · Planet::hasSpaceport() is the current state; checks that accept orders need hasLastingSpaceport(), a demolition may be waiting
 
 ## Progress Log
 
@@ -182,3 +183,5 @@ Planet mit genug Bauplätzen und Rohstoffen für 7 Aufträge; Planet mit zu weni
 - 2027-01-01 09:09 · In Progress → In QA
 - 2027-01-01 11:04 · REJECTED by qa (1/2) · queue bypasses T-340: spaceport demolition queued, then industrial complex accepted and built without spaceport (BuildBuildingCommandService:172, DemolishBuildingCommandService:107)
 - 2027-01-01 11:04 · In QA → In Progress · rework loop 1/2
+- 2027-01-01 11:14 · rework done: waiting spaceport demolition blocks complex and last iron mine, 3122 green
+- 2027-01-01 11:14 · In Progress → In QA

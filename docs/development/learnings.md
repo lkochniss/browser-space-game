@@ -813,3 +813,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-01 | 365 | opus | qa | pitfall | Planet | queued orders are checked against today's planet state: rules like spaceport/industrial complex must also count waiting demolitions |
 | 2027-01-01 | 365 | opus | po | gap | Planet | ticket listed the enqueue checks but not site rules between buildings |
 | 2027-01-01 | 365 | opus | qa | fit | Planet | right: one cross-rule interaction missed |
+| 2027-01-01 | 365 | opus | dev | pitfall | Planet | Planet::hasSpaceport() is the current state; checks that accept orders need hasLastingSpaceport(), a demolition may be waiting |
