@@ -87,9 +87,11 @@ Schiff mit halber Hülle; Planet mit und ohne Werft.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2027-01-01 11:56 · created as Draft
 - 2027-01-01 12:05 · Draft → Ready · user decided places, cost, trigger
+- 2027-01-01 13:01 · base 71f124b
+- 2027-01-01 13:01 · Ready → In Progress · delivery started
