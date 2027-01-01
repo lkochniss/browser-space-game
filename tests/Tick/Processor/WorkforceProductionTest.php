@@ -87,7 +87,7 @@ final class WorkforceProductionTest extends KernelTestCase
 
         $this->run4(RenewableProductionProcessor::class, $planet);
 
-        self::assertSame(40, $planet->getResourceAmount(ResourceType::WATER));
+        self::assertSame(48, $planet->getResourceAmount(ResourceType::WATER));
         self::assertSame(48, $planet->getResourceAmount(ResourceType::FOOD));
         self::assertSame(24, $planet->getResourceAmount(ResourceType::OXYGEN));
         self::assertSame(300, $planet->getPowerProduced(new DateTimeImmutable('@' . self::START)));

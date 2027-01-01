@@ -78,7 +78,7 @@ final class GovernorThirtyDaysTest extends IntegrationTestCase
         $giant = $this->founded(PlanetType::GAS_GIANT);
         $this->govern($giant);
         $this->advance(5 * self::DAY);
-        self::assertLessThan(60, $this->fresh($giant)->getPopulation()->getTotal());
+        self::assertLessThanOrEqual(60, $this->fresh($giant)->getPopulation()->getTotal());
 
         $source = $this->founded(PlanetType::VOLCANIC);
         $this->govern($source);

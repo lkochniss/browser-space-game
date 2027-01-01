@@ -29,19 +29,19 @@ final class SupplyByPlanetTypeTest extends TestCase
     private const SUPPLIES = [ResourceType::WATER, ResourceType::FOOD, ResourceType::OXYGEN];
 
     /**
-     * Grundertrag je Stufe: 10 Wasser, 12 Nahrung, 6 Sauerstoff.
+     * Grundertrag je Stufe: 12 Wasser, 12 Nahrung, 6 Sauerstoff.
      *
      * @return iterable<string, array{PlanetType, array{int, int, int}, array{int, int, int}, array{int, int, int}}>
      */
     public static function yields(): iterable
     {
-        yield 'terran' => [PlanetType::TERRAN, [100, 100, 100], [10, 12, 6], [40, 48, 24]];
-        yield 'ocean' => [PlanetType::OCEAN, [100, 100, 100], [10, 12, 6], [40, 48, 24]];
-        yield 'desert' => [PlanetType::DESERT, [25, 50, 75], [2, 6, 4], [10, 24, 18]];
-        yield 'ice' => [PlanetType::ICE, [100, 25, 50], [10, 3, 3], [40, 12, 12]];
-        yield 'volcanic' => [PlanetType::VOLCANIC, [50, 25, 50], [5, 3, 3], [20, 12, 12]];
-        yield 'barren' => [PlanetType::BARREN, [50, 50, 50], [5, 6, 3], [20, 24, 12]];
-        yield 'gas giant' => [PlanetType::GAS_GIANT, [50, 25, 100], [5, 3, 6], [20, 12, 24]];
+        yield 'terran' => [PlanetType::TERRAN, [100, 100, 100], [12, 12, 6], [48, 48, 24]];
+        yield 'ocean' => [PlanetType::OCEAN, [100, 100, 100], [12, 12, 6], [48, 48, 24]];
+        yield 'desert' => [PlanetType::DESERT, [25, 50, 75], [3, 6, 4], [12, 24, 18]];
+        yield 'ice' => [PlanetType::ICE, [100, 25, 50], [12, 3, 3], [48, 12, 12]];
+        yield 'volcanic' => [PlanetType::VOLCANIC, [50, 25, 50], [6, 3, 3], [24, 12, 12]];
+        yield 'barren' => [PlanetType::BARREN, [50, 50, 50], [6, 6, 3], [24, 24, 12]];
+        yield 'gas giant' => [PlanetType::GAS_GIANT, [50, 25, 100], [6, 3, 6], [24, 12, 24]];
     }
 
     public function test_every_type_has_a_case(): void
@@ -69,8 +69,33 @@ final class SupplyByPlanetTypeTest extends TestCase
             }
             (new RenewableProductionProcessor(new RenewableProductionConfig()))->process($planet, $now);
 
-            // Abgerundet wird die Summe, nicht jedes Gebäude: vier Stufen Wüste liefern 10 Wasser, nicht 8.
+            // Abgerundet wird die Summe, nicht jedes Gebäude: vier Stufen Wüste liefern 12 Wasser.
             self::assertSame($expected, $this->supplies($planet));
+        }
+    }
+
+    /** T-278: Auf erdähnlich bleibt bei gleich vielen Versorgern und voller Bevölkerung gleich viel Wasser wie Nahrung übrig. */
+    public function test_water_and_food_keep_the_same_surplus_on_terran(): void
+    {
+        $consumption = new PopulationConsumptionConfig();
+        foreach ([1, 3, 7] as $count) {
+            $people = $count * 100;
+            $planet = $this->planet(PlanetType::TERRAN, people: $people, stock: 1000);
+            for ($i = 0; $i < $count; ++$i) {
+                $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::WATER_RECLAIMER, 1));
+                $planet->addBuilding(new Building(BuildingId::generate(), BuildingType::AGRI_DOME, 1));
+            }
+
+            (new RenewableProductionProcessor(new RenewableProductionConfig()))->process($planet, new DateTimeImmutable('2030-01-01 12:00:00'));
+            $this->consume($planet);
+
+            $surplus = [];
+            foreach ([ResourceType::WATER, ResourceType::FOOD] as $resource) {
+                $demand = $consumption->getDemandPerTick($resource, PlanetType::TERRAN, $people);
+                $surplus[] = ($planet->getResourceAmount($resource) - 1000) / $demand;
+            }
+            self::assertSame($surplus[1], $surplus[0]);
+            self::assertGreaterThan(0, $surplus[0]);
         }
     }
 

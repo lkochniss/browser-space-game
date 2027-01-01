@@ -28,22 +28,22 @@ final class RenewableProductionProcessorTest extends TestCase
         self::assertSame(100, $planet->getResource(ResourceType::WATER)->getAmount());
     }
 
-    public function test_water_reclaimer_l1_produces_10_water(): void
+    public function test_water_reclaimer_l1_produces_12_water(): void
     {
         $planet = $this->makePlanet(initialWater: 0, waterReclaimerLevel: 1);
         $processor = new RenewableProductionProcessor(new RenewableProductionConfig());
         $processor->process($planet, new DateTimeImmutable('now'));
 
-        self::assertSame(10, $planet->getResource(ResourceType::WATER)->getAmount());
+        self::assertSame(12, $planet->getResource(ResourceType::WATER)->getAmount());
     }
 
-    public function test_water_reclaimer_l3_produces_30_water(): void
+    public function test_water_reclaimer_l3_produces_36_water(): void
     {
         $planet = $this->makePlanet(initialWater: 0, waterReclaimerLevel: 3);
         $processor = new RenewableProductionProcessor(new RenewableProductionConfig());
         $processor->process($planet, new DateTimeImmutable('now'));
 
-        self::assertSame(30, $planet->getResource(ResourceType::WATER)->getAmount());
+        self::assertSame(36, $planet->getResource(ResourceType::WATER)->getAmount());
     }
 
     public function test_unfinished_building_skipped(): void
@@ -74,7 +74,7 @@ final class RenewableProductionProcessorTest extends TestCase
 
     public function test_finished_warehouse_makes_room_for_production(): void
     {
-        // T-236: ohne Depot nur 5 m³ frei, mit fertigem Depot passen alle 50 Wasser.
+        // T-236: ohne Depot nur 5 m³ frei, mit fertigem Depot passen alle 60 Wasser.
         $planet = $this->makePlanet(initialWater: 2095, waterReclaimerLevel: 5);
         $warehouse = Building::createNewBuilding(BuildingType::DEPOT, StorageKind::WATER_TANK);
         $warehouse->setFinishedAt(new DateTimeImmutable('-1 minute'));
@@ -83,7 +83,7 @@ final class RenewableProductionProcessorTest extends TestCase
         $processor = new RenewableProductionProcessor(new RenewableProductionConfig());
         $processor->process($planet, new DateTimeImmutable('now'));
 
-        self::assertSame(2145, $planet->getResource(ResourceType::WATER)->getAmount());
+        self::assertSame(2155, $planet->getResource(ResourceType::WATER)->getAmount());
     }
 
     public function test_agri_dome_produces_food(): void

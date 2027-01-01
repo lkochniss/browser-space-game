@@ -71,7 +71,7 @@ final class BuildingConditionTest extends KernelTestCase
 
         $this->work(RenewableProductionProcessor::class, $planet);
 
-        self::assertSame(400, $planet->getResourceAmount(ResourceType::WATER));
+        self::assertSame(480, $planet->getResourceAmount(ResourceType::WATER));
         self::assertSame(480, $planet->getResourceAmount(ResourceType::FOOD));
         self::assertSame(240, $planet->getResourceAmount(ResourceType::OXYGEN));
         self::assertSame(300, $planet->getPowerProduced($now));

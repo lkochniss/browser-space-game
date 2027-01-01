@@ -34,8 +34,8 @@ final class TickOrderBehaviourTest extends IntegrationTestCase
         $after = $this->tick($this->persist($planet));
 
         self::assertGreaterThanOrEqual(50, $after->getPopulation()->getTotal(), 'niemand verdurstet');
-        // 10 produziert, 50 Einwohner verbrauchen 5.
-        self::assertSame(5, $after->getResource(ResourceType::WATER)->getAmount());
+        // 12 produziert, 50 Einwohner verbrauchen 5.
+        self::assertSame(7, $after->getResource(ResourceType::WATER)->getAmount());
         self::assertSame(95, $after->getResource(ResourceType::FOOD)->getAmount());
     }
 

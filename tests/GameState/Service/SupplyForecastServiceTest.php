@@ -49,16 +49,16 @@ final class SupplyForecastServiceTest extends IntegrationTestCase
     }
 
     /**
-     * 200 Einwohner (Bedarf 20), ein Wasserversorger (10): ohne Produktion wären es nur 47 bzw. 48 Ticks.
+     * 200 Einwohner (Bedarf 20), ein Wasserversorger (12): ohne Produktion wären es nur 38 Ticks.
      */
     public function test_production_counts_towards_the_remaining_ticks(): void
     {
         $buildings = [[BuildingType::HUB, 1], [BuildingType::WATER_RECLAIMER, 1]];
 
-        $short = $this->planet(200, water: 950, food: 1500, buildings: $buildings);
+        $short = $this->planet(200, water: 760, food: 1500, buildings: $buildings);
         self::assertSame([95, true], $this->warnings($short)['water']);
 
-        $enough = $this->planet(200, water: 960, food: 1500, buildings: $buildings);
+        $enough = $this->planet(200, water: 768, food: 1500, buildings: $buildings);
         self::assertSame([null, true], $this->warnings($enough)['water']);
     }
 
@@ -184,9 +184,9 @@ final class SupplyForecastServiceTest extends IntegrationTestCase
         $ice->ensureResource(ResourceType::OXYGEN)->setAmount(720);
         self::assertSame(['water' => [80, true], 'food' => [null, true], 'oxygen' => [80, true]], $this->warnings($ice));
 
-        // Je Stufe 2,5 Wasser, 6 Nahrung und 4,5 Sauerstoff (T-338): Nahrung und Sauerstoff decken die Grenze 200, Wasser nicht.
+        // Je Stufe 3 Wasser, 6 Nahrung und 4,5 Sauerstoff (T-338): Nahrung und Sauerstoff decken die Grenze 200, Wasser nicht.
         $desertCap = $this->planet(50, type: PlanetType::DESERT, water: 1500, food: 1500, buildings: [
-            [BuildingType::HUB, 1], [BuildingType::WATER_RECLAIMER, 11], [BuildingType::AGRI_DOME, 5], [BuildingType::ATMOSPHERIC_PROCESSOR, 5],
+            [BuildingType::HUB, 1], [BuildingType::WATER_RECLAIMER, 9], [BuildingType::AGRI_DOME, 5], [BuildingType::ATMOSPHERIC_PROCESSOR, 5],
         ]);
         self::assertSame(['water' => [null, true]], $this->warnings($desertCap));
     }
@@ -217,12 +217,12 @@ final class SupplyForecastServiceTest extends IntegrationTestCase
     /** @return iterable<string, array{string, int, int, bool, int}> */
     public static function realTickCases(): iterable
     {
-        // Bedarf 23, Wasser L1 liefert 10: netto -13 je Tick, mit und ohne Schiff im Hafen (T-287).
-        yield 'water with production' => ['water', 300, 1500, false, 23];
+        // Bedarf 23, Wasser L1 liefert 12: netto -11 je Tick, mit und ohne Schiff im Hafen (T-287).
+        yield 'water with production' => ['water', 300, 1500, false, 27];
         yield 'food from stock only' => ['food', 1500, 300, false, 13];
-        yield 'water with docked ship' => ['water', 300, 1500, true, 23];
+        yield 'water with docked ship' => ['water', 300, 1500, true, 27];
         // Grenze 40: erst zehrt der Vorrat ohne Förderung, dann wird sie an der Grenze gekappt.
-        yield 'water with storage limit' => ['water', 300, 1500, false, 13, 2];
+        yield 'water with storage limit' => ['water', 300, 1500, false, 14, 2];
     }
 
     /**

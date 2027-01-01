@@ -159,11 +159,11 @@ final class PowerThrottleProductionTest extends TestCase
 
     public function test_renewable_throttled_proportionally(): void
     {
-        // WATER_RECLAIMER L4 base = 4 × 10 = 40. Throttle 0.5 → floor(20) = 20.
+        // WATER_RECLAIMER L4 base = 4 × 12 = 48. Throttle 0.5 → floor(24) = 24.
         // HUB L1 produced=75. WATER_RECLAIMER L4 consumed=4 + HUB self 1 = 5.
         // Ratio = 75/5 = 15 → cap 1.0. Nicht gut für Half-Test.
         // Setup für ~Half: HUB L1=75 produced. SHIPYARD L9 = 135 consumed + HUB 1 + W_R L4 = 4 → 140.
-        // Ratio = 75/140 ≈ 0.536. floor(40 × 0.536) = 21.
+        // Ratio = 75/140 ≈ 0.536. floor(48 × 0.536) = 25.
         $now = new DateTimeImmutable('-1 minute');
         $planet = Planet::generatePlanet(PlanetId::generate());
 
@@ -183,7 +183,7 @@ final class PowerThrottleProductionTest extends TestCase
 
         $this->renewableProcessor()->process($planet, new DateTimeImmutable('now'));
 
-        self::assertSame(21, $planet->getResource(ResourceType::WATER)->getAmount());
+        self::assertSame(25, $planet->getResource(ResourceType::WATER)->getAmount());
     }
 
     public function test_renewable_zero_power_no_output(): void

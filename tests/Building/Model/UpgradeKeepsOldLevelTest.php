@@ -67,7 +67,7 @@ final class UpgradeKeepsOldLevelTest extends IntegrationTestCase
 
         (new RenewableProductionProcessor(new RenewableProductionConfig()))->process($planet, new DateTimeImmutable($at));
 
-        self::assertSame(10 * $effective, $planet->getResourceAmount(ResourceType::WATER));
+        self::assertSame(12 * $effective, $planet->getResourceAmount(ResourceType::WATER));
     }
 
     #[DataProvider('phases')]

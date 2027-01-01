@@ -77,7 +77,7 @@ final class StoragePerKindTest extends TestCase
 
         (new RenewableProductionProcessor(new RenewableProductionConfig()))->process($planet, $this->now());
 
-        self::assertSame(10, $this->amount($planet, ResourceType::WATER));
+        self::assertSame(12, $this->amount($planet, ResourceType::WATER));
         self::assertSame(12, $this->amount($planet, ResourceType::FOOD));
         self::assertSame(6, $this->amount($planet, ResourceType::OXYGEN));
         self::assertSame(2500, $this->amount($planet, ResourceType::IRON_ORE));

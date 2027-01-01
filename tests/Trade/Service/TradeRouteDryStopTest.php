@@ -124,9 +124,9 @@ final class TradeRouteDryStopTest extends IntegrationTestCase
     public static function producers(): iterable
     {
         yield 'no inhabitants' => [0, true];
-        yield 'produces more than consumed (10 > 5)' => [50, true];
-        yield 'consumes all it produces (10 = 10)' => [100, false];
-        yield 'consumes more than it produces (10 < 15)' => [150, false];
+        yield 'produces more than consumed (12 > 5)' => [50, true];
+        yield 'consumes all it produces (12 = 12)' => [120, false];
+        yield 'consumes more than it produces (12 < 15)' => [150, false];
     }
 
     /** Ohne Bestand zählt die eigene Herstellung nur, wenn sie den Verbrauch übersteigt. */

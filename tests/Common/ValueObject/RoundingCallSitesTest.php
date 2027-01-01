@@ -45,20 +45,20 @@ final class RoundingCallSitesTest extends TestCase
     public function testThrottledOutputIsNotRoundedDownByResidue(): void
     {
         $planet = Planet::generatePlanet(PlanetId::generate());
-        // Erzeugt 50 + 25 × 27 = 725, Bedarf 27 + 5 + 80 × 15 + 18 = 1250: Verhältnis 29/50.
+        // Erzeugt 50 + 25 × 32 = 850, Bedarf 32 + 7 + 89 × 15 + 26 = 1400: Verhältnis 17/28.
         foreach ([
-            [BuildingType::HUB, 27],
-            [BuildingType::WATER_RECLAIMER, 5],
-            [BuildingType::SHIPYARD, 80],
-            [BuildingType::DEPOT, 18],
+            [BuildingType::HUB, 32],
+            [BuildingType::WATER_RECLAIMER, 7],
+            [BuildingType::SHIPYARD, 89],
+            [BuildingType::DEPOT, 26],
         ] as [$type, $level]) {
             $planet->addBuilding(new Building(BuildingId::generate(), $type, $level));
         }
-        self::assertSame(725, $planet->getPowerProduced());
-        self::assertSame(1250, $planet->getPowerConsumed());
+        self::assertSame(850, $planet->getPowerProduced());
+        self::assertSame(1400, $planet->getPowerConsumed());
 
-        // 5 × 10 × 0.58 = 28.999999999999996
-        self::assertSame(29, (new RenewableProductionConfig())->getOutputPerTick($planet, ResourceType::WATER));
+        // 7 × 12 × 17/28 = 50.99999999999999
+        self::assertSame(51, (new RenewableProductionConfig())->getOutputPerTick($planet, ResourceType::WATER));
     }
 
     public function testBuildingCostIsNotRoundedUpByResidue(): void

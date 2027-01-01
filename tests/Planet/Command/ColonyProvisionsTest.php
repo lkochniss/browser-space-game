@@ -92,13 +92,13 @@ final class ColonyProvisionsTest extends IntegrationTestCase
      */
     public static function capacityPerPlanetType(): iterable
     {
-        yield 'terran' => [PlanetType::TERRAN, 100, 300];
+        yield 'terran' => [PlanetType::TERRAN, 120, 300];
         yield 'ocean' => [PlanetType::OCEAN, 120, 400];
         yield 'barren' => [PlanetType::BARREN, 30, 400];
         yield 'gas giant' => [PlanetType::GAS_GIANT, 30, 600];
         yield 'volcanic' => [PlanetType::VOLCANIC, 25, 400];
         yield 'ice' => [PlanetType::ICE, 25, 500];
-        yield 'desert' => [PlanetType::DESERT, 13, 800];
+        yield 'desert' => [PlanetType::DESERT, 20, 800];
     }
 
     #[DataProvider('capacityPerPlanetType')]
