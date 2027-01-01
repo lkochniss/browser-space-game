@@ -833,3 +833,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-01 | 376 | sonnet | dev | fit | - | right: few places |
 | 2027-01-01 | 278 | sonnet | dev | pitfall | - | changing a base yield breaks tests in Tick, Trade, GameState, Building, Common and Playthrough (12 files), incl. forecast tick counts and RoundingCallSitesTest |
 | 2027-01-01 | 278 | sonnet | dev | fit | - | right: one-line change, work in expectations |
+| 2027-01-01 | 396 | opus | dev | pitfall | POI | console chooseTransportShip() offered only transporters, salvage ships could not unload although web could: check console and web end to end |
+| 2027-01-01 | 396 | opus | dev | aha | POI | BattleResolver::finishBattle is the single place a battle leaves things behind; console choices accept the full 36-char id |
+| 2027-01-01 | 396 | opus | dev | fit | POI | right: decisions complete, several domains |

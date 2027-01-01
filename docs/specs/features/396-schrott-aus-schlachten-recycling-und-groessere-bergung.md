@@ -98,7 +98,13 @@ Schlacht mit eigenen und fremden Verlusten; Planet mit Recyclingzentrum und fest
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2027-01-01 · dev · pitfall · console chooseTransportShip() offered only transporters, salvage ships could not unload although web could: check console and web end to end
+- 2027-01-01 · dev · aha · BattleResolver::finishBattle is the single place a battle leaves things behind; console choices accept the full 36-char id
+- 2027-01-01 · dev · fit · right: decisions complete, several domains
 
 ## Progress Log
 
@@ -106,3 +112,5 @@ Schlacht mit eigenen und fremden Verlusten; Planet mit Recyclingzentrum und fest
 - 2027-01-01 14:00 · Draft → Ready · user decided product questions 2027-01-01
 - 2027-01-01 16:25 · base 46b2a53
 - 2027-01-01 16:25 · Ready → In Progress · delivery started
+- 2027-01-01 16:40 · dev done incl. tests and docs: 3228 green
+- 2027-01-01 16:40 · In Progress → In QA
