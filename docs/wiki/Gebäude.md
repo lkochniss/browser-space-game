@@ -17,7 +17,7 @@ Kosten gelten für die erste Stufe. „Plätze“ sind Bauplätze, „Arbeiter�
 | Hauptquartier (einmal) | +25 Wohnraum, +2.500 m³ Schüttgut[[Lager\|lager]], mehr Bauplätze, schnelleres Bauen auf seinem Planeten | 200 Eisenerz, 100 Kohle | 20 | 3 | – |
 | Krankenhaus (einmal) | +20 Wohnraum | 250 Eisenerz, 50 Kupfererz | 30 | 1 | – |
 | Kulturzentrum (einmal) | +2 % Förderung und Verarbeitung, höchstens 20 % | 200 Eisenerz, 50 Silizium | 20 | 1 | – |
-| Tempel (einmal) | **noch keine** | 150 Eisenerz | 15 | 1 | – |
+| Tempel (einmal) | **noch keine, gesperrt** | 150 Eisenerz | 15 | 1 | – |
 | Depot | +1.000 m³ für eine [[Lager]]art | 100 Eisenerz, 50 Kohle | 5 | 2 | – |
 | Bauhof (einmal) | kürzere Bauzeiten | 200 Eisenbarren, 100 Silizium | 10 | 2 | Metallurgie |
 
@@ -34,7 +34,7 @@ Kosten gelten für die erste Stufe. „Plätze“ sind Bauplätze, „Arbeiter�
 | Kunstharzmine | 80 Eisenerz | 5 | 1 | – |
 | Tritiummine | 100 Eisenerz, 30 Kohle | 10 | 1 | – |
 
-Eine Mine fördert nur, wenn der Planet das passende [[Rohstoffvorkommen]] hat. Kunstharz- und Tritiummine lassen sich auch ohne bauen und tun dann nichts.
+Eine Mine fördert nur, wenn der Planet das passende [[Rohstoffvorkommen]] hat. Kunstharz- und Tritiummine lassen sich ohne Vorkommen weder bauen noch ausbauen. Sie bleiben in der Liste und nennen den Grund „kein Vorkommen“. Das gilt auch, wenn das Vorkommen erschöpft ist.
 
 ### Verarbeitung
 
@@ -69,7 +69,13 @@ Jedes belegt 1 Bauplatz, der Industriekomplex 6, siehe [[Industriewelt]].
 
 ### Verteidigung
 
-Planetenschild, Geschützturm, Flugabwehrbatterie und Sensorphalanx lassen sich bauen, **bewirken aber noch nichts**: Angriffe gibt es noch nicht, siehe [[Raumschlacht]].
+Planetenschild, Geschützturm, Flugabwehrbatterie und Sensorphalanx **sind gesperrt**, weil sie noch nichts bewirken: Angriffe auf Planeten gibt es noch nicht, siehe [[Raumschlacht]].
+
+## Gesperrte Gebäude
+
+Was nichts bewirken würde, lässt sich weder bauen noch ausbauen, auch nicht über die Bauschlange oder den Gouverneur: der Tempel, die vier Verteidigungsgebäude sowie Kunstharz- und Tritiummine ohne Vorkommen. Schon vorhandene bleiben stehen und lassen sich abreißen. Wartet noch ein Auftrag dafür in der Bauschlange, fällt er weg, und du bekommst die Rohstoffe zurück.
+
+Im Web steht bei jedem Gebäude in der Bauliste ein Satz zu seiner Wirkung, die Konsole listet die Sätze beim Bauen auf.
 
 ## Bauzeit
 

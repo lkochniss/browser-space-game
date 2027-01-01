@@ -1,6 +1,6 @@
 ---
 title: "Buildings"
-date: 2026-12-31
+date: 2027-01-01
 description: "Ist-Stand: Buildings"
 ---
 
@@ -55,7 +55,7 @@ description: "Ist-Stand: Buildings"
 | `INDUSTRIAL_COMPLEX` | 500 IRON_BAR, 200 SILICON | 30 | 120 s | 6 | ja | 0 | 0 | `metallurgy` 1 |
 
 Pop-Cap je Level: `HQ` +25, `HUB` +100, `HOSPITAL` +20. `CULTURAL_CENTER` +2 %/Level auf Mining und Refinement (max. +20 %), der Einsatz der Raffinerien bleibt dabei gleich (T-241).
-`TEMPLE` hat noch keinen Effekt. Strom erzeugt nur `HUB` (`50 + 25 × Level`).
+`TEMPLE` und die vier Verteidigungsgebäude haben noch keinen Effekt und sind [gesperrt](#wirkungslose-gebäude-t-362). Strom erzeugt nur `HUB` (`50 + 25 × Level`).
 
 Kostenfaktor auf die Basis (T-364, `BuildingCostConfig::getCost()`): Neubau 1, Ausbau von Stufe 1, 2 und 3 je × 1,5, danach je Stufe × 2
 (ab Level 20 zusätzlich Kosten-Soft-Cap), aufgerundet:
@@ -72,6 +72,21 @@ Bauzeit in Sekunden (T-311): `min(Basis / 30 × 3^aktuellesLevel, Basis × 2^akt
 Ausnahme `RESEARCH_LAB` (T-251): Der Neubau kostet nur Eisen, damit Forschung vom Spielstart aus erreichbar ist.
 Upgrades skalieren von einer eigenen Basis (200 IRON_ORE, 100 SILICON, 50 COPPER_ORE), L1 auf L2 kostet also
 300 / 150 / 75. Reparaturkosten leiten sich vom Neubau ab und sind damit auf jedem Level reine Eisenkosten.
+
+## Wirkungslose Gebäude (T-362)
+
+`BuildingWithoutEffectException::find(planet, type)` ist die einzige Regel. Sie lehnt Neubau und Ausbau ab, vor allen anderen Prüfungen.
+
+| Fall | Bedingung | Grund (`RefusalText`) |
+|------|-----------|-----------------------|
+| `TEMPLE`, `PLANETARY_SHIELD`, `DEFENSE_TURRET`, `SENSOR_ARRAY`, `AA_BATTERY` | `BuildingType::hasEffect()` ist falsch | "... hat noch keine Wirkung ..." |
+| `PLASTIC_RESIN_MINE`, `TRITIUM_MINE` | Planet ohne Vorkommen mit Menge über 0 | "... gibt es kein Vorkommen." |
+
+- Gilt für Konsole, Web, Gouverneur (`buildAt`, `upgradeAt`, `findBlocker`) und Bauschlange. Ein wartender Auftrag aus einem alten Spielstand wird beim Start entfernt und erstattet (`BuildQueueStarter`).
+- Vorhandene Gebäude bleiben stehen, verbrauchen weiter Strom und lassen sich abreißen und reparieren. Ein schon laufender Bau wird fertig.
+- Die Verteidigungswerte unten stehen im Code, aber kein Spielweg greift einen Planeten an. Wer das ändert, passt `hasEffect()` an.
+- Jeder `BuildingType` hat einen Beschreibungssatz (`getDescription()`, ohne `default`). Das Web zeigt ihn in der Bauliste, die Konsole listet alle Sätze vor der Auswahl in `Gebäude bauen`.
+- Andere Minen sind auch ohne Vorkommen baubar.
 
 ## Bauprozess (T-009 + T-062)
 
@@ -340,6 +355,8 @@ Grenzen werden nicht selbst geändert. Ein gekennzeichneter Eintrag im Ausbau-Me
 oder den vollen Text samt Kennzeichen wählen.
 
 ## Defense-Buildings (T-068)
+
+Zurzeit [gesperrt](#wirkungslose-gebäude-t-362) (T-362).
 
 Planet-Defense gegen NPC-Angriffe (PvE only). Buildings haben eigene HP, die
 in der Battle reduziert wird; HP=0 → Building deaktiviert (kein Defense-Beitrag

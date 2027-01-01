@@ -31,4 +31,4 @@ Beide Seiten schießen gleichzeitig, höchstens 10 Runden lang. Der Schaden des 
 
 Wird ein Schiff zerstört, sterben Besatzung und Passagiere, und die Fracht ist weg. Der Captain kann sich retten, bei einer Fregatte in 30 von 100 Fällen. Überlebende Schiffe behalten ihren Schaden, auch im nächsten Kampf, bis du sie in der Werft [[Raumschiff|reparierst]]. Eine Flotte ohne Schiffe löst sich auf.
 
-**Geplant:** Angriffe der Piraten in den Außenclustern, Kämpfe um Stationen und Planeten, größere Kampfschiffe (Zerstörer, Kreuzer, Schlachtschiff, Träger). Verteidigungsgebäude lassen sich schon bauen, wirken aber noch nicht.
+**Geplant:** Angriffe der Piraten in den Außenclustern, Kämpfe um Stationen und Planeten, größere Kampfschiffe (Zerstörer, Kreuzer, Schlachtschiff, Träger). Verteidigungsgebäude sind bis dahin gesperrt.
