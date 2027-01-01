@@ -142,10 +142,12 @@ Planet mit genug Bauplätzen und Rohstoffen für 7 Aufträge; Planet mit zu weni
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-28 11:22 · created as Draft
 - 2027-01-01 · Spieltest: User vermisst die Bauschlange, Entscheidung von 2026-12-28 bestätigt.
 - 2027-01-01 07:48 · Draft → Ready · user decided all product questions 2027-01-01
+- 2027-01-01 07:58 · base dc09538
+- 2027-01-01 07:58 · Ready → In Progress · delivery started
