@@ -6,6 +6,7 @@ Die Nummern in Klammern sind die Tickets im [Ticket-Index](https://github.com/lk
 
 ## Neu
 
+- Großes Bergungsschiff (2000 m³) und Pendelbergung, die ein Feld von selbst auf einen Planeten räumt (397)
 - Einwohner lassen sich in Konsole und Web einladen und ausladen, auch um eine Ruine neu zu besiedeln (376)
 - Schiffe behalten nach einem Kampf ihren Schaden und lassen sich an der Werft reparieren (392)
 - Piratennester: Feste Ziele in einigen Systemen, die du mit Fregatten angreifst; ein Sieg hinterlässt ein Trümmerfeld. Die Fregatte Mk I lässt sich jetzt bauen und ein Captain im Web ausbilden (074)

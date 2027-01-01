@@ -46,13 +46,13 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Das große Bergungsschiff lädt 2000 m³, kostet das Dreifache und ist erst mit seiner Forschung baubar (Test)
-- [ ] Ein Pendelauftrag räumt ein Feld, das mehrere Fahrten braucht, vollständig auf den Zielplaneten (Test)
-- [ ] Ohne Vorrat oder Lagerplatz wartet das Schiff mit Grund und macht danach weiter, ohne Fracht zu verlieren (Test)
-- [ ] Abbrechen beendet das Pendeln, Schiff und Fracht bleiben erhalten (Test)
-- [ ] Ein langer Zeitsprung und viele kurze ergeben denselben Stand (Test)
-- [ ] Konsole und Web starten, zeigen und beenden das Pendeln (Test)
-- [ ] `ships.md` und die Wiki-Seite Bergungsschiff beschreiben es (Code-Durchsicht)
+- [x] Das große Bergungsschiff lädt 2000 m³, kostet das Dreifache und ist erst mit seiner Forschung baubar (Test)
+- [x] Ein Pendelauftrag räumt ein Feld, das mehrere Fahrten braucht, vollständig auf den Zielplaneten (Test)
+- [x] Ohne Vorrat oder Lagerplatz wartet das Schiff mit Grund und macht danach weiter, ohne Fracht zu verlieren (Test)
+- [x] Abbrechen beendet das Pendeln, Schiff und Fracht bleiben erhalten (Test)
+- [x] Ein langer Zeitsprung und viele kurze ergeben denselben Stand (Test)
+- [x] Konsole und Web starten, zeigen und beenden das Pendeln (Test)
+- [x] `ships.md` und die Wiki-Seite Bergungsschiff beschreiben es (Code-Durchsicht)
 
 ## Manual Verification
 
@@ -75,7 +75,7 @@ Feld mit mehr Inhalt als ein Laderaum; Zielplanet mit fast vollem Lager.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -90,3 +90,5 @@ Feld mit mehr Inhalt als ein Laderaum; Zielplanet mit fast vollem Lager.
 - 2027-01-01 16:42 · Ready → In Progress · delivery started
 - 2027-01-01 17:04 · dev done: 3252, 1 test table fixed after
 - 2027-01-01 17:04 · In Progress → In QA
+- 2027-01-01 17:08 · In QA → In Acceptance · QA pass: 344 affected, 3252 by dev
+- 2027-01-01 17:08 · In Acceptance → Done · PO accepted
