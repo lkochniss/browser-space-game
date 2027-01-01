@@ -80,6 +80,11 @@ Ein Abriss ist ein Auftrag der Schlange wie Bau und Ausbau. Verworfen: Abriss l�
 - Verliert der Spieler den Planeten, verfällt die Schlange ohne Erstattung.
 - Alte Spielstände mit mehreren laufenden Bauten: sie laufen aus, neue starten erst unter dem Limit.
 
+### Startzeitpunkt (2027-01-01, PO)
+
+Der nächste Auftrag beginnt, sobald der vorige fertig ist, wie bei der Forschung. Verworfen: Start erst im nächsten
+Welt-Tick, dann bräuchten drei Bauten von je 30 Sekunden rund 30 Minuten und Vormerken wäre langsamer als von Hand.
+
 ### Dev-Modell
 
 opus: neue Entität mit Migration, Start im Welt-Tick, Erstattungen (Rohstoffe, Einwohner) an mehreren Stellen.
@@ -99,7 +104,7 @@ Keine
 ## Acceptance Criteria
 
 - [ ] Ohne neue Forschung läuft je Planet genau 1 Bau, 2 weitere lassen sich einreihen, der 4. Auftrag wird mit dem Grund "Bauschlange voll" abgelehnt; ein zweiter Planet hat eine eigene Schlange (Test)
-- [ ] Wartende Aufträge starten in ihrer Reihenfolge zu dem Tick, in dem der vorige fertig wird, auch innerhalb eines langen Zeitsprungs: ein Sprung und viele kurze ergeben denselben Stand (Test)
+- [ ] Wartende Aufträge starten in ihrer Reihenfolge zum Fertigstellungszeitpunkt des vorigen, ohne auf den nächsten Tick zu warten, auch innerhalb eines langen Zeitsprungs: ein Sprung und viele kurze ergeben denselben Stand (Test)
 - [ ] Rohstoffe werden beim Einreihen abgezogen und beim Start nicht erneut (Test)
 - [ ] Fehlen dem ersten wartenden Auftrag Einwohner, startet auch kein späterer; Konsole und Web nennen den Grund; mit genug Einwohnern startet er im nächsten Tick (Test)
 - [ ] Entfernen eines wartenden Auftrags erstattet 100 % und entfernt spätere Ausbauten desselben Gebäudes samt Erstattung; Abbruch des laufenden Baus erstattet 50 % und die wartenden Ausbauten dieses Gebäudes voll (Test)
@@ -143,6 +148,16 @@ Planet mit genug Bauplätzen und Rohstoffen für 7 Aufträge; Planet mit zu weni
 ## Status
 
 `In Progress`
+
+## Learnings
+
+- 2027-01-01 · dev · pitfall · changed console texts make tests/Demo/Command loop until memory runs out, paratest then aborts without result list; run that folder file by file first
+- 2027-01-01 · dev · pitfall · deleting or renaming a test file while paratest runs crashes the whole run
+- 2027-01-01 · dev · pitfall · getDurationSeconds() for upgrades counts waiting upgrades for display; at start pass the current level
+- 2027-01-01 · dev · aha · using the order ID as building ID gives stable IDs across long and short time jumps
+- 2027-01-01 · dev · aha · a OneToMany order collection on Planet lets slot, uniqueness and mine checks see waiting builds without changing callers
+- 2027-01-01 · dev · gap · ticket did not say that early builds are much shorter than a tick, so a tick-based start rule costs real time
+- 2027-01-01 · dev · fit · right: many places, decisions complete
 
 ## Progress Log
 

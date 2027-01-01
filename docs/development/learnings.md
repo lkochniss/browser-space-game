@@ -795,3 +795,10 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2026-12-31 | 381 | sonnet | dev | pitfall | - | ScriptPlayer::percentFor() caps at 100: check getStorageCapacityQuantity() before assuming shares fit. |
 | 2026-12-31 | 381 | sonnet | dev | aha | - | Diagnose a slow playthrough by timing each visit() and dumping the last Journal events. |
 | 2026-12-31 | 381 | sonnet | dev | fit | - | right: one cause in the test script |
+| 2027-01-01 | 365 | opus | dev | pitfall | Planet | changed console texts make tests/Demo/Command loop until memory runs out, paratest then aborts without result list; run that folder file by file first |
+| 2027-01-01 | 365 | opus | dev | pitfall | Planet | deleting or renaming a test file while paratest runs crashes the whole run |
+| 2027-01-01 | 365 | opus | dev | pitfall | Planet | getDurationSeconds() for upgrades counts waiting upgrades for display; at start pass the current level |
+| 2027-01-01 | 365 | opus | dev | aha | Planet | using the order ID as building ID gives stable IDs across long and short time jumps |
+| 2027-01-01 | 365 | opus | dev | aha | Planet | a OneToMany order collection on Planet lets slot, uniqueness and mine checks see waiting builds without changing callers |
+| 2027-01-01 | 365 | opus | dev | gap | Planet | ticket did not say that early builds are much shorter than a tick, so a tick-based start rule costs real time |
+| 2027-01-01 | 365 | opus | dev | fit | Planet | right: many places, decisions complete |
