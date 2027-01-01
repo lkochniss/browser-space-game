@@ -16,7 +16,7 @@ Vision. Die Spielersicht samt Geplantem steht im [Spiel-Wiki](../../wiki/index.m
 | [population.md](population.md) | Planet | Population-VO (total/assigned/cap), Operations, Invarianten, Hydration-Caveat |
 | [planets.md](planets.md) | Planet | Aggregat, PlanetType (7), PlanetSize (5), Generierung, Pop-Cap |
 | [buildings.md](buildings.md) | Building | 41 BuildingTypes, Cost/Duration-Config, Bauprozess, Storage-Cap, Tick-Reihenfolge |
-| [ships.md](ships.md) | Ship | 6 ShipTypes + 15 Combat-Klassen, Bau (Shipyard-Gate), Tank und Reichweite, Cargo, Salvage (polymorph), Colonize |
+| [ships.md](ships.md) | Ship | 7 ShipTypes + 15 Combat-Klassen, Bau (Shipyard-Gate), Tank und Reichweite, Cargo, Salvage (polymorph, Pendeln), Colonize |
 | [crew.md](crew.md) | Crew | Captain und Gouverneur, Akademie/Officer-Quarters, Wallclock-Training, XP-Level-Up, Assign, Permadeath |
 | [stargate.md](stargate.md) | Stargate | Sternentor: Stufen 1 bis 4, Einliefern von der Heimat, Boni, Außencluster (T-279, T-370) |
 | [governor.md](governor.md) | Governor | T-348 Gouverneure: Amt, Baureihenfolge im Welt-Tick, Überschuss-Routen, Lieferaufgaben (T-349), Bericht |

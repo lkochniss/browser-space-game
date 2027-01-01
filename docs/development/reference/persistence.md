@@ -61,8 +61,9 @@ bin/console doctrine:migrations:diff   # braucht laufenden MySQL
 bin/console doctrine:migrations:migrate
 ```
 
-**Jüngste Migrationen** (T-279, T-349, T-358, T-361, T-363, T-370, T-074):
+**Jüngste Migrationen** (T-279, T-349, T-358, T-361, T-363, T-370, T-074, T-397):
 
+- `Version20270101000003` (T-397): `ships.shuttle_field_id`, `ships.shuttle_planet_id` (NULL: kein Pendelauftrag)
 - `Version20270101000002` (T-074): `pois.nest_strength`, `pois.nest_returns_at`, `battles.defender_nest_id`
 | Migration | Inhalt |
 |-----------|--------|

@@ -27,7 +27,7 @@ So lange dauert es mit den ersten Antrieben von der Heimat zu einem Planeten in 
 |--------|-------------|---------------|
 | Kleiner Transporter | 1 h 10 min | 1 h 50 min |
 | Mittlerer Transporter | 1 h 33 min | 2 h 27 min |
-| Bergungsschiff | 1 h 45 min | 2 h 45 min |
+| Bergungsschiff, klein und groß | 1 h 45 min | 2 h 45 min |
 | Kolonieschiff | 2 h | 3 h 9 min |
 | Großer Transporter | 2 h 20 min | 3 h 40 min |
 

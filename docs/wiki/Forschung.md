@@ -14,6 +14,7 @@ Kosten der ersten Stufe. „Labor“ ist die nötige Stufe des Forschungslabors.
 | [[Fördertechnik]] (ohne Grenze) | mehr Förderung und Verarbeitung | 100 Eisenerz, 50 Kohle | Grundlagen-Bergbau | 1 |
 | Metallurgie | [[Eisenhütte]], Bauhof, Industriekomplex | 200 Eisenerz, 100 Kohle | Eisenmine Stufe 2 | 1 |
 | Tier-2-Bergbau | Silizium-, Aluminium-, Titan- und Uranmine | 150 Eisenbarren, 150 Kupfererz | Metallurgie, Eisenhütte | 1 |
+| Schwere Bergung | großes [[Bergungsschiff]] | 200 Eisenbarren, 100 Aluminiumerz | Schiffbau, Raumwerft | 2 |
 | Schiffbau | [[Raumwerft]] | 100 Eisenbarren, 100 Kupfererz | Metallurgie, Eisenhütte | 1 |
 | Astronomie | [[Teleskop]], Sondenlabor | 150 Eisenerz, 80 Kupfererz | Hauptquartier Stufe 2 | 1 |
 | Recycling-Verfahren | [[Recycling-Anlage]] | 150 Eisenerz, 100 Kupfererz | Hauptquartier Stufe 2 | 1 |

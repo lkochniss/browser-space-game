@@ -16,6 +16,7 @@ description: "Ist-Stand: Ships"
 | `TRANSPORT_MEDIUM` | Cargo (T-015) | 30 | 500 | — |
 | `TRANSPORT_LARGE` | Cargo (T-015) | 100 | 2000 | — |
 | `SALVAGE` | Bergung (T-016) | 25 | 500 | 50/min |
+| `SALVAGE_LARGE` | Bergung (T-397) | 75 | 2000 | 50/min |
 
 `ShipType::isTransport()` / `isSalvage()` für Type-Klassifizierung. Cost +
 Bauzeit via `ShipCostConfig`; Cargo-Volume (T-178) via `ShipCargoVolumeConfig`.
@@ -26,6 +27,10 @@ Kleiner Transporter (`TRANSPORT_SMALL`, T-329): 80 `IRON_BAR`, 15 Pop, 1800 s (3
 Er ist damit günstiger und größer als vorher (150 Barren, 100 m³, 48 Ticks).
 
 Großer Transporter (`TRANSPORT_LARGE`, T-339): 1000 `IRON_BAR`, 200 `ALUMINUM_ORE`, 25 `TITANIUM_BAR` (vorher 50 Titanerz), 100 Pop, 7200 s (120 min) Bauzeit.
+
+Großes Bergungsschiff (`SALVAGE_LARGE`, T-397): 750 `IRON_BAR`, 150 `ALUMINUM_ORE`, 75 Pop, 8100 s (135 min) Bauzeit, jeweils das
+Dreifache von `SALVAGE`. Tempo (0,8), Tank (144) und Rate sind gleich. Es braucht die Forschung `heavy_salvage`
+(`ShipType::getRequiredResearchSlug()`), sonst lehnt der Bau mit `ShipTypeResearchNotMetException` ab.
 
 ## Bauprozess (T-012)
 
@@ -381,6 +386,28 @@ Aktiv-Salvage Polymorph (T-021):
   geladen hat
 - Field-Cleanup bei `isEmpty()` (`em->remove`)
 
+### Pendelbergung (T-397)
+
+Ein Auftrag räumt ein Feld allein auf einen eigenen Planeten. Gilt für beide Bergungsschiffe.
+
+- **Zustand:** nur `ships.shuttle_field_id` und `shuttle_planet_id` (NULL: kein Auftrag). `SalvageShuttleProcessor::next()` leitet den
+  nächsten Schritt aus Ort, Fracht und Feld ab. Tick und Anzeige (`waiting()`) fragen dieselbe Stelle
+- **Tick:** `runTick($at)` läuft gleich nach `SalvageProcessor`, nur im Welt-Tick und mit dessen Zeit. Entladen und Abfliegen geht im selben Tick
+- **Ablauf:** zum Feld fliegen, alle Stoffe in der Reihenfolge des Felds bergen, voll (oder Feld leer, oder Tank bis auf den Heimweg leer) zum Ziel,
+  entladen, wieder hin. Ist das Feld leer und alles entladen, endet der Auftrag. Liegt das Ziel im System des Felds, fliegt das Schiff gar nicht
+- **Liegeplatz beim Bergen** (`workplace()`): das Ziel, sonst ein eigener Planet, sonst der mit dem kürzesten Weg zum Rand
+- **Abflug zum Feld** nur, wenn Tank und Bestand außer Flug und Heimweg auch die Arbeit decken (Ticks, die das Feld braucht, höchstens 48;
+  `assertCanWorkAfter()`). Sonst käme das Schiff leer zurück. Mit Zwischenstopps zählt der Vorrat des letzten Stopps
+- **Entladen** wie eine Handelsroute (`Planet::getRouteUnloadQuantity()`): was nicht passt, bleibt an Bord. Ohne Raumhafen gilt der übliche Verlust
+- **Warten:** `ShuttleWait` mit `ShuttleWaitReason`, Text aus `RefusalText::forWaitingShuttle()`. Der Start prüft Reichweite, Antrieb und Vorrat
+  nicht: das Schiff wartet und nennt den Grund. Es wartet unbegrenzt, der [Notheimflug](fleets.md#notheimflug-t-358) gilt nicht, er würfe die Fracht ab
+- **Flotte:** Das Schiff fliegt allein in einer eigenen Flotte (`SalvageShuttleService::start()` legt sie an). Am Ende wird sie an einem eigenen Planeten
+  aufgelöst, sonst bleibt sie, damit das Schiff nicht festsitzt
+- **Abbrechen:** `StopShuttleCommand` rechnet eine laufende Bergung ab, ein Flug geht zu Ende. Wer das Schiff von Hand steuert (Flug starten oder
+  abbrechen, Flotte auflösen, Bergung starten oder beenden), beendet das Pendeln auch
+- **Ablehnungen beim Start:** `ShuttleRefusedException` (Ziel nicht eigen, Flotte mit anderen Schiffen), dazu die der Bergung, `SystemNotExploredException`,
+  `ShipNotDockedException`. Nichts ändert sich
+
 ## Kolonisation (T-014)
 
 `ColonizePlanetCommand(shipId, targetPlanetId)` startet einen Flug (T-294) und liefert die Flotte. Die Kolonie entsteht erst
@@ -474,6 +501,8 @@ Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorr
 | `NotASalvageShipException` | Salvage-Action mit non-SALVAGE-Ship |
 | `NotATransportShipException` | Wird nirgends geworfen. Seit T-178 gibt es keinen Transport-Filter mehr, die Klasse ist nur noch definiert |
 | `InvalidSalvageTargetException` | POI ist kein SalvageableField oder leer |
+| `ShuttleRefusedException` | Pendelauftrag: Zielplanet nicht eigen oder Schiff mit anderen in einer Flotte (T-397) |
+| `ShipTypeResearchNotMetException` | Bau des großen Bergungsschiffs ohne `heavy_salvage` (T-397) |
 | `SalvageTargetNotInSystemException` | Ship ist nicht im POI-System |
 | `CargoCapacityExceededException` | Station-Storage Load > free units (T-015b/Station-Pfad) |
 | `ShipCargoOverflowException` | Ship-Volume-Cap überschritten (T-178) |
@@ -510,6 +539,7 @@ Sauerstoff für den Tank (Atmosphärenprozessor oder Lieferung). Fehlt dort Vorr
 - `src/Ship/Service/{Build,LoadCargo,UnloadCargo,StartSalvage,StopSalvage}CommandService.php`
 - `src/Ship/Service/SalvageSettlement.php` (T-342 Abrechnung außerhalb des Ticks, unter Sperre)
 - `src/Ship/Service/SalvageProcessor.php` (global, vom Tick-Loop gerufen)
+- `src/Ship/Service/{SalvageShuttleService,SalvageShuttleProcessor}.php`, `src/Ship/Command/{Start,Stop}ShuttleCommand.php`, `src/GameState/Service/ShuttleOverviewService.php` (T-397)
 - `src/Ship/Service/ShipTankService.php` (T-287 Tank prüfen und füllen)
 - `src/Ship/ValueObject/FleetSupplies.php` (T-328 Tanks und Fracht der Flotte)
 - `src/Fleet/Service/FlightPlanner.php` (Flugdauer, Verbrauch, Sprungweite, Heimweg)

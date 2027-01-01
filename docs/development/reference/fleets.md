@@ -54,7 +54,7 @@ Ein Flug ist eine Liste von Abschnitten (`FlightPlan::$segments`, `FlightSegment
 | `TRANSPORT_SMALL` (1,2) | 0:03 / 2 | 1:00 / 31 | 1:10 / 36 | 1:20 / 41 | 1:40 / 51 | 1:50 / 56 | 2:00 / 61 |
 | `TRANSPORT_MEDIUM` (0,9) | 0:04 / 3 | 1:20 / 41 | 1:33 / 48 | 1:47 / 54 | 2:13 / 68 | 2:27 / 75 | 2:40 / 81 |
 | `TRANSPORT_LARGE` (0,6) | 0:07 / 4 | 2:00 / 61 | 2:20 / 71 | 2:40 / 81 | 3:20 / 101 | 3:40 / 111 | 4:00 / 121 |
-| `SALVAGE` (0,8) | 0:05 / 3 | 1:30 / 45 | 1:45 / 53 | 2:00 / 60 | 2:30 / 75 | 2:45 / 83 | 3:00 / 90 |
+| `SALVAGE`, `SALVAGE_LARGE` (0,8) | 0:05 / 3 | 1:30 / 45 | 1:45 / 53 | 2:00 / 60 | 2:30 / 75 | 2:45 / 83 | 3:00 / 90 |
 
 Verbucht wird die Ankunft im nächsten Welt-Tick, ein Flug im System also nach höchstens einem Tick. Eine Handelsroute
 braucht je Strecke mindestens einen Tick: ankommen, ausladen und neu starten geschieht im selben Tick (T-290). Vorrat je Strecke bleibt gleich, weitere Routen fahren aber öfter
@@ -85,6 +85,8 @@ Wer aus Mangel an Vorrat nicht wegkommt, sitzt fest. Hält das `STRANDED_TICKS` 
 | Verbrauch | keiner: `consumption_permille` = 0 markiert den Notheimflug (`Fleet::isEmergencyFlight()`) |
 | Fracht | verfällt (`stock->jettison`). Passagiere und die Vorräte der Siedler bleiben an Bord und fliegen mit |
 | Lohnt sich nie | ein leerer Flug kostet Fracht und doppelte Zeit, ein versorgter ist immer besser |
+
+**Ausnahme (T-397):** Schiffe mit [Pendelauftrag](ships.md#pendelbergung-t-397) sitzen nie fest, sie warten mit ihrer Fracht.
 
 **Festsitzen:** Beginn in `Fleet::getStrandedSince()`, gesetzt im ersten Welt-Tick, in dem die Flotte festsitzt, und zurückgesetzt, sobald
 sie nicht mehr festsitzt. Festsitzen heißt:

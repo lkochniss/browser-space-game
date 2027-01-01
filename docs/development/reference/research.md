@@ -57,7 +57,7 @@ erreichen — sonst wirft `StartResearchCommandService` `LabLevelTooLowException
 | Tier | Required Lab | Beispiele |
 |------|--------------|-----------|
 | 1 | L1 | basic_mining, mining_efficiency, metallurgy, astronomy, shipbuilding, advanced_mining, recycling, propulsion_hydrogen, construction_speed_1, logistics_1 |
-| 2 | L2 | propulsion_ion, propulsion_fusion, ftl_hyperdrive |
+| 2 | L2 | heavy_salvage, propulsion_ion, propulsion_fusion, ftl_hyperdrive |
 | 3 | L3 | propulsion_antimatter, ftl_warp, ftl_jumpdrive |
 
 Booster lifting: ein Player mit Primary L2 + Booster L2 (effective 3.0)
@@ -214,6 +214,7 @@ Frei baubar ist alles, was unten nicht steht (siehe [buildings.md](buildings.md#
 | `metallurgy` | IRON_MINE L2 (am Start erfüllt: Start-Mine L5) | basic_mining L1 | IRON_SMELTER, CONSTRUCTION_YARD, INDUSTRIAL_COMPLEX |
 | `astronomy` | HQ L2 | basic_mining L1 | TELESCOPE, PROBE_LAB |
 | `shipbuilding` | IRON_SMELTER L1 | metallurgy L1 | SHIPYARD |
+| `heavy_salvage` (T-397) | SHIPYARD L1 | shipbuilding L1 | Schiff `SALVAGE_LARGE`; 200 IRON_BAR, 100 ALUMINUM_ORE, 1200 s, Labor Stufe 2 |
 | `advanced_mining` | IRON_SMELTER L1 | metallurgy L1 | SILICON_MINE, ALUMINUM_MINE, TITANIUM_MINE, URANIUM_MINE |
 | `recycling` | HQ L2 | basic_mining L1 | RECYCLING_PLANT |
 

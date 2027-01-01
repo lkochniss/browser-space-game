@@ -31,7 +31,7 @@ Oberfläche und Wiki sind deutsch, der Code ist englisch. Die deutschen Namen li
 | Deutsch | Code |
 |---------|------|
 | Schiff, Flotte | `Ship`, `Fleet` |
-| Transporter, Kolonieschiff, Bergungsschiff | `ShipType` `TRANSPORT_*`, `COLONY_SHIP`, `SALVAGE` |
+| Transporter, Kolonieschiff, Bergungsschiff | `ShipType` `TRANSPORT_*`, `COLONY_SHIP`, `SALVAGE`, `SALVAGE_LARGE` |
 | Kampfschiff | `ShipClass` |
 | Antrieb | `PropulsionType`, `Drive` |
 | Sternentor, Stufe | `Stargate`, `StargateStage` ([stargate.md](stargate.md)) |

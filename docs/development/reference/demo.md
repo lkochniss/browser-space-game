@@ -215,6 +215,8 @@ vorbereiten und starten, Flotten auflösen. Alles über dieselben Commands wie d
 | `GET /ships/{shipId}/jettison` (`resource`, `amount`) | `ship_jettison_confirm` | Rückfrage, `JettisonCargoCommandService::check()` (T-350) |
 | `POST /ships/{shipId}/jettison` (`resource`, `amount`) | `ship_jettison` | `JettisonCargoCommand` ([Abwerfen](ships.md#cargo-t-178--universal-volume-cargo)) |
 | `POST /ships/{shipId}/salvage` (`target` = `<poiId>:<rohstoff>`) | `ship_salvage_start` | `StartSalvageCommand` (T-204) |
+| `POST /shuttles` (`ship`, `field`, `target`) | `ship_shuttle_start` | `StartShuttleCommand` (T-397) |
+| `POST /ships/{shipId}/shuttle/stop` | `ship_shuttle_stop` | `StopShuttleCommand` (T-397) |
 | `POST /ships/{shipId}/salvage/stop` | `ship_salvage_stop` | `StopSalvageCommand` (T-204) |
 
 - Die Seite zeigt Flotten, dann je eigenem Planeten die Schiffe und Bauoptionen, zuletzt die Schiffe außerhalb eigener Planeten.
@@ -232,6 +234,10 @@ vorbereiten und starten, Flotten auflösen. Alles über dieselben Commands wie d
   außerhalb eigener Planeten. Fremde oder unbekannte IDs ergeben 404.
 - CSRF: ändernde Routen mit Feld `_token` (sonst 403), die Vorschau braucht keines. Ohne Spielstand 404.
   Redirect 303 auf `/fleets`, Ablehnungen als Fehlermeldung, danach verwirft `DiscardChanges` alles Ungespeicherte.
+
+**Pendelbergung (T-397):** Block `data-shuttles` aus `ShuttleOverviewService`: je Auftrag Feld, Ziel, was das Schiff tut oder worauf es wartet, und
+"Pendeln beenden". Darunter das Formular mit Schiff, Feld (alle erkundeten Systeme) und Zielplanet, ohne freies Schiff oder Feld steht der Grund.
+Ein pendelndes Schiff fehlt im Block "Bergung", sein Stand steht auch an seiner Zeile (`data-ship-shuttle`).
 
 **Bergung (T-204):**
 - Je eigenem Planeten mit fertigem Bergungsschiff der Block "Bergung" (`data-salvage`). Ein bergendes Schiff zeigt Rohstoff
@@ -453,6 +459,7 @@ Seite `/stargate` (Menüpunkt "Sternentor"): Stufen ansehen, beginnen, pausieren
 | Fracht laden / entladen | `Load/UnloadCargoCommand` |
 | Fracht abwerfen (T-350) | `JettisonCargoCommand`, auch für Schiffe im Flug; zeigt je Rohstoff die Höchstmenge und fragt nach |
 | Bergung starten / beenden | `Start/StopSalvageCommand` (polymorph: Asteroid + Debris) |
+| Pendelbergung starten / beenden | `Start/StopShuttleCommand` (T-397): Schiff, Feld aus allen erkundeten Systemen, Zielplanet. `Status` zeigt am Schiff Auftrag und Wartegrund |
 | Piratennest angreifen | `AttackNestCommand` ([Piratennester](#piratennester-t-074)) |
 | Planet kolonisieren | `ColonizePlanetCommand`; die Zielauswahl zeigt je Planet Flugzeit, Verbrauch und Ablehnungsgrund (T-294, T-295). Liegen Transporter am Planeten des Kolonieschiffs, fragt sie vorher nach Begleitern (Mehrfachauswahl, Vorgabe keine; T-328). `Status` zeigt die Antriebe |
 | Kolonieflug abbrechen | `AbortColonyFlightCommand` (T-294) |

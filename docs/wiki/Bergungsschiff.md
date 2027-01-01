@@ -7,3 +7,29 @@ Beim Bergen verbraucht es je Tick 1 [[Wasser]], 1 [[Nahrung]] und 1 [[Sauerstoff
 Stoppst du die Bergung, fliegt das Schiff ab oder wechselst du Ziel oder Rohstoff, bekommst du den Ertrag bis zu diesem Moment, begrenzt durch Feld, Frachtraum und Tank. Jeder angebrochene Tick kostet den vollen Vorrat.
 
 Ist die Bergung fertig, entlädst du das Schiff an einem eigenen Planeten wie einen Transporter. [[Trümmer]], Barren und Stahl brauchen dort einen [[Raumhafen]].
+
+## Zwei Größen
+
+| Schiff | Frachtraum | Kosten | Besatzung | Bauzeit | Forschung |
+|--------|------------|--------|-----------|---------|-----------|
+| Bergungsschiff | 500 m³ | 250 Eisenbarren, 50 Aluminiumerz | 25 | 45 min | keine |
+| Großes Bergungsschiff | 2.000 m³ | 750 Eisenbarren, 150 Aluminiumerz | 75 | 2 h 15 min | Schwere Bergung |
+
+Beide bergen und fliegen gleich schnell und haben den gleichen Tank. Das große spart Fahrten.
+
+## Pendeln: ein Feld von selbst leer räumen
+
+Mit einem Pendelauftrag räumt ein Bergungsschiff ein Feld allein leer. Du wählst Schiff, Feld und einen eigenen Zielplaneten: in der Konsole mit „Pendelbergung starten“, im Browser auf der Seite Schiffe unter „Pendelbergung“. Das Feld darf in jedem erkundeten [[Sonnensystem]] liegen.
+
+Das Schiff fliegt zum Feld, birgt alle Stoffe, bringt sie zum Zielplaneten, entlädt und kehrt zurück, bis das Feld leer ist. Es fliegt heim, sobald der Laderaum voll ist oder im Feld nichts mehr liegt. Liegt der Zielplanet im System des Felds, entfällt der Flug. Jeder Schritt beginnt mit einem [[Tick]], auch wenn du nicht spielst.
+
+Geht es nicht weiter, wartet das Schiff, und der Grund steht in der Konsole unter „Status“ und im Browser auf der Seite Schiffe:
+
+- **Vorrat fehlt:** Der Abflugplanet braucht genug [[Wasser]], [[Nahrung]] und [[Sauerstoff]] für Flug, Arbeit und Heimweg.
+- **Zu weit oder kein Antrieb:** Dir fehlt [[Antriebstechnologie]] oder ein eigener Planet dazwischen zum Tanken.
+- **Lager voll:** Entladen wird, was passt. Der Rest bleibt an Bord, bis im [[Lager]] Platz ist.
+- **Kein [[Raumhafen]]:** Barren, Bauteile und [[Trümmer]] bleiben an Bord. Von Erz geht ohne Raumhafen wie immer ein Fünftel verloren.
+
+Sobald der Grund behoben ist, macht es von selbst weiter. Solange es pendelt, wirft es keine Fracht ab, um nach Hause zu kommen.
+
+Mit „Pendelbergung beenden“ oder „Pendeln beenden“ hörst du jederzeit auf. Schiff und Fracht bleiben erhalten, ein laufender Flug geht zu Ende. Steuerst du das Schiff selbst (Flug, Bergung, Flotte auflösen), endet das Pendeln auch. Pendeln kann ein Schiff nur allein, nicht mit anderen in einer [[Flotte]].

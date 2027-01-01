@@ -48,7 +48,7 @@ eigene Transaktion:
    dieser Aufruf nichts und macht mit dem nächsten offenen Tick weiter (T-044). Danach alles neu laden (`EntityManager::clear()`), damit
    kein Tick auf Beständen rechnet, die ein anderer Prozess inzwischen geändert hat.
 2. [Fällige Aufträge](#fällige-aufträge-t-346) bis zur Tick-Zeit: Abriss, Flottenankunft, Forschung, Training. Danach verfallen alle [Ruinen](planets.md#ruine-t-361) (`ColonyRuinService::decayAll()`, unabhängig von Spielern).
-3. Bergung (`SalvageProcessor`).
+3. Bergung (`SalvageProcessor`), danach die [Pendelaufträge](ships.md#pendelbergung-t-397) (`SalvageShuttleProcessor`, T-397).
 4. [Handelsrouten](trade.md#state-machine-traderouteprocessor) (`TradeRouteProcessor`, T-290). Erstattung und Lagerverlust aus Schritt 2 sind dann schon gebucht.
 5. Je Spieler: Processors, dann Aussterben (`ColonyRuinService::abandonExtinct()`, T-361: Kolonie ohne Einwohner wird [Ruine](planets.md#ruine-t-361)), Teleskop, neue Versuche [wartender Flotten](fleets.md#zwischenstopps-t-307), dann
    [Notheimflug](fleets.md#notheimflug-t-358) festsitzender Flotten (`StrandedFleetService`, T-358), dann der
@@ -254,6 +254,7 @@ Alle Services laufen im `WorldTickService`, nicht im Command, und bekommen die S
 | `FleetArrivalService::resolveArrivedFleets()` | ja, über `DueOrderService` |
 | `FleetArrivalService::retryWaitingFleets()` | ja, nur im Tick, nach den Processors: wartende Flotten am Zwischenstopp (T-346) |
 | `StrandedFleetService::runTickForPlayer()` | ja, nur im Tick, direkt nach `retryWaitingFleets()`: Flotten, die einen Tag auf Vorrat warten, fliegen leer heim ([Notheimflug](fleets.md#notheimflug-t-358), T-358) |
+| `SalvageShuttleProcessor::runTick()` | ja, nur im Tick (T-397) |
 | `SalvageProcessor::runTick()` | ja, nur im Tick (einzelne Schiffe: `settle()`, T-281, T-342) |
 | `TelescopeDiscoveryService::runTickForPlayer()` | ja, nur im Tick |
 | `ProbeArrivalService::resolveArrivedProbes()` | ja, über `DueOrderService`, nach den Aufträgen: angekommene Sonden erkunden ihr System (T-363) |

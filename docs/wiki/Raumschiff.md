@@ -12,6 +12,7 @@ Raumschiffe werden in einer [[Raumwerft]] gebaut. Sie brauchen [[Erzeugnis]]se u
 | [[Kolonisationsschiff\|Kolonieschiff]] | 150 Eisenbarren | 50 | 60 min | 300 m³ | 0,7 | 120 |
 | Fregatte Mk I, siehe [[Raumschlacht]] | 500 Stahl, 200 Eisenbarren, 1 freier Captain | 30 | 6 h | 50 m³ | 1,0 | 96 |
 | [[Bergungsschiff]] | 250 Eisenbarren, 50 Aluminiumerz | 25 | 45 min | 500 m³ | 0,8 | 144 |
+| Großes [[Bergungsschiff]] | 750 Eisenbarren, 150 Aluminiumerz | 75 | 2 h 15 min | 2.000 m³ | 0,8 | 144 |
 
 Nach Stufe 2 des [[Sternentor]]s fassen die drei Transporter ein Viertel mehr: 250, 625 und 2.500 m³.
 
