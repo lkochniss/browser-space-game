@@ -108,10 +108,12 @@ Alter Spielstand ohne Nester; Flotte am Rand eines anderen Systems.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-24 · created as Draft
 - 2027-01-01 11:54 · Draft → Blocked · waits for battle fixes
 - 2027-01-01 12:07 · Blocked → Ready · 239 done
+- 2027-01-01 12:07 · base 1e9cd95
+- 2027-01-01 12:07 · Ready → In Progress · delivery started
