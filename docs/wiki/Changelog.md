@@ -16,11 +16,12 @@ Die neueste Version steht oben. Zu jeder gibt es eine Seite mit allen Änderunge
 
 [[Version 0.9.1|Alle Änderungen in Version 0.9.1]]
 
-## Version 0.9.0: Bauschlange
+## Version 0.9.0: Bauschlange und Piratennester
 
 01.01.2027
 
 - Bauaufträge lassen sich einreihen und starten von selbst; die Forschung verlängert die Schlange und erlaubt später zwei Bauten gleichzeitig
+- [[Raumschlacht|Piratennester]] als erste Gegner, mit der Fregatte Mk I als erstem Kriegsschiff
 
 [[Version 0.9.0|Alle Änderungen in Version 0.9.0]]
 

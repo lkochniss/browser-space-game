@@ -78,15 +78,15 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Eine neue Galaxie hat die Nester wie unter "Werte": 2 schwache im Startcluster, davon 1 im Heimatsystem, je 1 starkes pro Außenclustersystem (Test)
-- [ ] Ein vorhandener Spielstand bekommt sie beim Laden genau einmal (Test)
-- [ ] Eine Fregatte Mk I ohne Captain-Bonus besiegt ein schwaches Nest und überlebt; dieselbe Fregatte verliert gegen ein starkes (Test)
-- [ ] Nach dem Sieg ist das Nest 3 Tage lang nicht angreifbar und steht dann wieder mit voller Hülle da (Test)
-- [ ] Der Sieg hinterlässt ein Feld mit den genannten Mengen, das ein Bergungsschiff abbauen kann (Test)
-- [ ] Ein Angriff ohne Flotte im System, aus dem Flug oder ohne Kampfschiff wird mit Grund abgelehnt, nichts ändert sich (Test)
-- [ ] Konsole und Web zeigen Nester erkundeter Systeme mit Stärke und Stand, bieten den Angriff an und melden Ausgang, verlorene Schiffe und das Schicksal des Captains (Test)
-- [ ] Im Web lässt sich ein Captain ausbilden, sodass der Weg zur ersten Fregatte ohne Konsole geht (Test)
-- [ ] `combat.md`, `poi.md`, `demo.md` und die Wiki-Seite zum Kampf beschreiben die Nester (Code-Durchsicht)
+- [x] Eine neue Galaxie hat die Nester wie unter "Werte": 2 schwache im Startcluster, davon 1 im Heimatsystem, je 1 starkes pro Außenclustersystem (Test)
+- [x] Ein vorhandener Spielstand bekommt sie beim Laden genau einmal (Test)
+- [x] Eine Fregatte Mk I ohne Captain-Bonus besiegt ein schwaches Nest und überlebt; dieselbe Fregatte verliert gegen ein starkes (Test)
+- [x] Nach dem Sieg ist das Nest 3 Tage lang nicht angreifbar und steht dann wieder mit voller Hülle da (Test)
+- [x] Der Sieg hinterlässt ein Feld mit den genannten Mengen, das ein Bergungsschiff abbauen kann (Test)
+- [x] Ein Angriff ohne Flotte im System, aus dem Flug oder ohne Kampfschiff wird mit Grund abgelehnt, nichts ändert sich (Test)
+- [x] Konsole und Web zeigen Nester erkundeter Systeme mit Stärke und Stand, bieten den Angriff an und melden Ausgang, verlorene Schiffe und das Schicksal des Captains (Test)
+- [x] Im Web lässt sich ein Captain ausbilden, sodass der Weg zur ersten Fregatte ohne Konsole geht (Test)
+- [x] `combat.md`, `poi.md`, `demo.md` und die Wiki-Seite zum Kampf beschreiben die Nester (Code-Durchsicht)
 
 ## Manual Verification
 
@@ -113,7 +113,7 @@ Alter Spielstand ohne Nester; Flotte am Rand eines anderen Systems.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -121,6 +121,7 @@ Alter Spielstand ohne Nester; Flotte am Rand eines anderen Systems.
 - 2027-01-01 · dev · pitfall · a new ship option breaks count asserts in FleetPageTest and RefusalPagesTest; a new menu entry needs a case in GermanConsoleTest::MENU
 - 2027-01-01 · dev · aha · tests/Battle/NestWorld.php provides fleets and nests for later battle tickets
 - 2027-01-01 · dev · fit · right: many places, wrong premise about ship building
+- 2027-01-01 · qa · pitfall · app:world:advance does not run the demo save upgrade; test upgrades by mounting a scratch dir over /var/www/html/var (copy var/tailwind too)
 
 ## Progress Log
 
@@ -131,3 +132,5 @@ Alter Spielstand ohne Nester; Flotte am Rand eines anderen Systems.
 - 2027-01-01 12:07 · Ready → In Progress · delivery started
 - 2027-01-01 12:27 · dev done incl. tests and docs: 3152, 2 count asserts fixed after
 - 2027-01-01 12:27 · In Progress → In QA
+- 2027-01-01 12:37 · In QA → In Acceptance · QA pass 3152
+- 2027-01-01 12:37 · In Acceptance → Done · PO accepted

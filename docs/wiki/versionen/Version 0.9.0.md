@@ -1,4 +1,4 @@
-# Version 0.9.0: Bauschlange
+# Version 0.9.0: Bauschlange und Piratennester
 
 01.01.2027 · [[Changelog|Zurück zur Übersicht]]
 
@@ -6,6 +6,7 @@ Die Nummern in Klammern sind die Tickets im [Ticket-Index](https://github.com/lk
 
 ## Neu
 
+- Piratennester: Feste Ziele in einigen Systemen, die du mit Fregatten angreifst; ein Sieg hinterlässt ein Trümmerfeld. Die Fregatte Mk I lässt sich jetzt bauen und ein Captain im Web ausbilden (074)
 - Bauschlange: Je Planet baut ein Gebäude, zwei weitere Aufträge warten und starten von selbst. Die Forschung Bauleitung bringt bis zu fünf Warteplätze, Parallelbau zwei Bauten gleichzeitig (365)
 
 ## Geändert

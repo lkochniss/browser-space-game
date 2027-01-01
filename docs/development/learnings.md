@@ -822,3 +822,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-01 | 074 | opus | dev | pitfall | Faction | a new ship option breaks count asserts in FleetPageTest and RefusalPagesTest; a new menu entry needs a case in GermanConsoleTest::MENU |
 | 2027-01-01 | 074 | opus | dev | aha | Faction | tests/Battle/NestWorld.php provides fleets and nests for later battle tickets |
 | 2027-01-01 | 074 | opus | dev | fit | Faction | right: many places, wrong premise about ship building |
+| 2027-01-01 | 074 | opus | qa | pitfall | Faction | app:world:advance does not run the demo save upgrade; test upgrades by mounting a scratch dir over /var/www/html/var (copy var/tailwind too) |
