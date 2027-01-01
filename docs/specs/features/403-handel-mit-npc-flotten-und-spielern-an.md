@@ -28,6 +28,7 @@ Handel mit NPC-Handelsflotten und anderen Spielern, nur an Stationen (User 2027-
 
 ## Open Questions
 
+- Fest (User 2027-01-01): Handelsstützpunkt als Modul der Station; man stellt ein, was wie viel gehandelt wird und mit wem (NPC, Spieler, nur Freunde).
 - Was wird gehandelt, zu welchen Preisen, und wie kommen die NPC-Flotten? (später, User 2027-01-01: nur an Stationen)
 
 ## Acceptance Criteria
