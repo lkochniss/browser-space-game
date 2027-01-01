@@ -84,7 +84,9 @@ Round-Limit (10) ohne Sieger → DRAW.
 
 ## Nach dem Kampf
 
-- Überlebende Schiffe haben wieder volle Hülle (`battleCurrentHp = null`). Es gibt keine Reparatur.
+- Überlebende Schiffe behalten ihren Schaden in `battleCurrentHp` (T-392), `null` heißt volle Hülle. Der nächste Kampf
+  beginnt damit. Reparieren: [ships.md](ships.md#reparatur-t-392).
+- Schiffe in Reparatur kämpfen nicht. Eine angreifende Flotte mit einem solchen Schiff wird abgelehnt.
 - Eine Flotte ohne Schiffe wird aufgelöst. Wer auch immer eine Flotte löscht: `ForgetRemovedFleet` (Doctrine `preRemove`)
   entfernt vorher alle Verweise aus Kämpfen auf sie. Beendete Kämpfe können also ohne Flotte dastehen.
 

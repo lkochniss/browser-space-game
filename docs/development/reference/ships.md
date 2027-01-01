@@ -39,6 +39,22 @@ Großer Transporter (`TRANSPORT_LARGE`, T-339): 1000 `IRON_BAR`, 200 `ALUMINUM_O
 - `ShipRepository::findOwnedBy(Player)` (T-315): alle Schiffe eines Spielers, in Flotte, auf einem Planeten oder unterwegs.
   Schiffe ohne Heimatplanet (alte Spielstände) zählen zum Planeten, an dem sie liegen.
 
+## Reparatur (T-392)
+
+`RepairShipCommand(shipId)` → `RepairShipCommandService`. Nur auf Befehl, kein Abbruch, mehrere Schiffe gleichzeitig,
+ohne Einwohner und Captain.
+
+- Kosten und Dauer: fehlende Hülle / volle Hülle × 50 % der Baurohstoffe und der Bauzeit des Neubaus, je aufgerundet.
+  Volle Hülle: `ShipBlueprintRegistry::hullOf()` (ohne Kampfklasse 100). Die Rohstoffe gehen beim Befehl vom Planeten ab.
+- Voraussetzung: eigener Planet mit fertiger Werft, beschädigt, keine Bergung, keine Handelsroute und kein wartender
+  Flug der Flotte. Gründe: `ShipRepairRefusal` und `InsufficientResourcesException`. Auch Schiffe in einer liegenden
+  Flotte lassen sich reparieren.
+- Während der Reparatur (`Ship::isUnderRepair()`): keine neue Flotte oder Handelsroute, kein Flug (auch kein
+  Kolonieflug), keine Bergung, kein Kampf (`ShipUnderRepairException`).
+- Kein Tick nötig: `repair_finished_at` wird beim Lesen ausgewertet (`Ship::getHullDamagedTo()`), nach Ablauf ist die
+  Hülle voll. Wird der Planet zur Ruine, endet die Reparatur ohne Rückgabe, der Schaden bleibt.
+- Anzeige: Konsole `Status` und `Schiff reparieren`, Web `/fleets` (`POST /ships/{shipId}/repair`).
+
 ## Combat-Ship-Klassen (T-102)
 
 5 Familien × 3 Mark-Tiers = 15 Combat-Klassen. Parallel zu `ShipType` (das die

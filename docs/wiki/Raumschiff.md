@@ -17,6 +17,16 @@ Nach Stufe 2 des [[Sternentor]]s fassen die drei Transporter ein Viertel mehr: 2
 
 Die Auswahl enthält außerdem ein **Standardschiff**, das noch keine Aufgabe hat. Größere Kampfschiffe sind **geplant**.
 
+## Reparatur
+
+Im Kampf beschädigte Schiffe behalten ihren Schaden. Liegt ein Schiff an einem deiner [[Planet]]en mit fertiger [[Raumwerft]], kannst du es reparieren: in der Konsole mit „Schiff reparieren“, im Web auf der Seite Schiffe.
+
+Kosten und Dauer richten sich nach dem Schaden: höchstens die Hälfte der Rohstoffe und der Bauzeit eines neuen Schiffs. Eine zur Hälfte beschädigte Fregatte kostet also ein Viertel, 125 Stahl, 50 Eisenbarren und 1 Stunde 30 Minuten. Die Rohstoffe werden sofort abgezogen, abbrechen kannst du nicht. Mehrere Schiffe gleichzeitig sind möglich.
+
+Während der Reparatur bleibt das Schiff im Hafen: Es kommt in keine Flotte, fliegt nicht, kämpft nicht und birgt nicht. Auch eine Flotte mit einem solchen Schiff kann nicht starten oder angreifen. Fliegt die Flotte eine Handelsroute oder wartet sie auf den Weiterflug, beende das zuerst. Verlierst du den Planeten, bleibt der Schaden und die Rohstoffe sind weg.
+
+**Geplant:** Reparaturschiff und Reparatur an Handelsposten.
+
 ## Tank
 
 Jedes Schiff hat einen Tank für [[Wasser]], [[Nahrung]] und [[Sauerstoff]], getrennt von der Fracht. Im Hafen und am Rand eines Systems verbraucht es nichts. Beim Bergen verbraucht es von jedem 1 je [[Tick]], im Flug so viel, wie die Strecke braucht.

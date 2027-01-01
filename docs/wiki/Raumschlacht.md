@@ -29,6 +29,6 @@ Beide Seiten schießen gleichzeitig, höchstens 10 Runden lang. Der Schaden des 
 - **Sieg:** Ein [[Trümmerfeld]] mit der Beute bleibt zurück, ein [[Bergungsschiff]] holt sie. Das Nest ist nach 3 bis 5 Tagen [[Spielzeit]] mit voller Hülle wieder da.
 - **Niederlage oder Unentschieden:** Das Nest steht und hat beim nächsten Angriff wieder volle Hülle.
 
-Wird ein Schiff zerstört, sterben Besatzung und Passagiere, und die Fracht ist weg. Der Captain kann sich retten, bei einer Fregatte in 30 von 100 Fällen. Überlebende Schiffe haben nach dem Kampf wieder volle Hülle, eine Flotte ohne Schiffe löst sich auf.
+Wird ein Schiff zerstört, sterben Besatzung und Passagiere, und die Fracht ist weg. Der Captain kann sich retten, bei einer Fregatte in 30 von 100 Fällen. Überlebende Schiffe behalten ihren Schaden, auch im nächsten Kampf, bis du sie in der Werft [[Raumschiff|reparierst]]. Eine Flotte ohne Schiffe löst sich auf.
 
 **Geplant:** Angriffe der Piraten in den Außenclustern, Kämpfe um Stationen und Planeten, größere Kampfschiffe (Zerstörer, Kreuzer, Schlachtschiff, Träger). Verteidigungsgebäude lassen sich schon bauen, wirken aber noch nicht.
