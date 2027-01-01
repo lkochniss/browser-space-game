@@ -51,10 +51,10 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Ohne Vorkommen werden Harz- und Tritiummine mit dem Grund "kein Vorkommen" abgelehnt, in Konsole und Web, auch aus der Bauschlange und durch den Gouverneur (Test)
-- [ ] Der Tempel wird mit Grund abgelehnt und nicht ausgebaut; vorhandene lassen sich abreißen (Test)
-- [ ] Jeder Gebäudetyp hat einen Beschreibungssatz, Konsole und Web zeigen ihn; ein neuer Typ ohne Satz lässt den Test fehlschlagen (Test)
-- [ ] `buildings.md` und die Wiki-Seite Gebäude beschreiben die Sperren (Code-Durchsicht)
+- [x] Ohne Vorkommen werden Harz- und Tritiummine mit dem Grund "kein Vorkommen" abgelehnt, in Konsole und Web, auch aus der Bauschlange und durch den Gouverneur (Test)
+- [x] Der Tempel wird mit Grund abgelehnt und nicht ausgebaut; vorhandene lassen sich abreißen (Test)
+- [x] Jeder Gebäudetyp hat einen Beschreibungssatz, Konsole und Web zeigen ihn; ein neuer Typ ohne Satz lässt den Test fehlschlagen (Test)
+- [x] `buildings.md` und die Wiki-Seite Gebäude beschreiben die Sperren (Code-Durchsicht)
 
 ## Manual Verification
 
@@ -77,7 +77,7 @@ Planet mit und ohne Vorkommen; Spielstand mit Tempel.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -93,3 +93,5 @@ Planet mit und ohne Vorkommen; Spielstand mit Tempel.
 - 2027-01-01 15:12 · Ready → In Progress · delivery started
 - 2027-01-01 15:28 · dev done incl. tests and docs: 3174, 3 fixed after
 - 2027-01-01 15:28 · In Progress → In QA
+- 2027-01-01 15:36 · In QA → In Acceptance · QA pass 3174
+- 2027-01-01 15:36 · In Acceptance → Done · PO accepted
