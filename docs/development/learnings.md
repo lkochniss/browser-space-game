@@ -836,3 +836,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-01 | 396 | opus | dev | pitfall | POI | console chooseTransportShip() offered only transporters, salvage ships could not unload although web could: check console and web end to end |
 | 2027-01-01 | 396 | opus | dev | aha | POI | BattleResolver::finishBattle is the single place a battle leaves things behind; console choices accept the full 36-char id |
 | 2027-01-01 | 396 | opus | dev | fit | POI | right: decisions complete, several domains |
+| 2027-01-01 | 397 | opus | dev | pitfall | Ship | new ShipType: DriveTest::tanks() must list it; new waiting state needs an exception in StrandedFleetService; new WorldTickService dependency breaks WorldTickServiceTest |
+| 2027-01-01 | 397 | opus | dev | fit | Ship | right: many places, clear patterns |

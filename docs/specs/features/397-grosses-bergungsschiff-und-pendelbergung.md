@@ -75,7 +75,12 @@ Feld mit mehr Inhalt als ein Laderaum; Zielplanet mit fast vollem Lager.
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2027-01-01 · dev · pitfall · new ShipType: DriveTest::tanks() must list it; new waiting state needs an exception in StrandedFleetService; new WorldTickService dependency breaks WorldTickServiceTest
+- 2027-01-01 · dev · fit · right: many places, clear patterns
 
 ## Progress Log
 
@@ -83,3 +88,5 @@ Feld mit mehr Inhalt als ein Laderaum; Zielplanet mit fast vollem Lager.
 - 2027-01-01 14:00 · Draft → Ready · user decided product questions 2027-01-01
 - 2027-01-01 16:42 · base 2e6c528
 - 2027-01-01 16:42 · Ready → In Progress · delivery started
+- 2027-01-01 17:04 · dev done: 3252, 1 test table fixed after
+- 2027-01-01 17:04 · In Progress → In QA
