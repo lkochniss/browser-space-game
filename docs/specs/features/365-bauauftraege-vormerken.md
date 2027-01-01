@@ -160,6 +160,8 @@ Planet mit genug Bauplätzen und Rohstoffen für 7 Aufträge; Planet mit zu weni
 - 2027-01-01 · dev · fit · right: many places, decisions complete
 - 2027-01-01 · dev · pitfall · DueOrderService::nextDue() loops while a due time exists: an order that cannot start must drop out (BuildOrder::blocked)
 - 2027-01-01 · dev · pitfall · ConstructionCompletionService removes a finished demolition on load and loses its end time; handle anything starting from that end first
+- 2027-01-01 · doc · gap · docs/wiki/Planet.md and reference/research.md may still say logistics_1 adds planets (373 changed it); check
+- 2027-01-01 · doc · fit · right: about ten pages, no decision missing
 
 ## Progress Log
 

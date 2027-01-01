@@ -804,3 +804,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-01 | 365 | opus | dev | fit | Planet | right: many places, decisions complete |
 | 2027-01-01 | 365 | opus | dev | pitfall | Planet | DueOrderService::nextDue() loops while a due time exists: an order that cannot start must drop out (BuildOrder::blocked) |
 | 2027-01-01 | 365 | opus | dev | pitfall | Planet | ConstructionCompletionService removes a finished demolition on load and loses its end time; handle anything starting from that end first |
+| 2027-01-01 | 365 | opus | doc | gap | Planet | docs/wiki/Planet.md and reference/research.md may still say logistics_1 adds planets (373 changed it); check |
+| 2027-01-01 | 365 | opus | doc | fit | Planet | right: about ten pages, no decision missing |
