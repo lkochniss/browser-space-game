@@ -12,11 +12,11 @@ description: "NPC-besetzte Planeten, vor allem in Aussenclustern, die man mit Ka
 - **Epic**: None
 - **Domain**: None
 - **Blocked By**: None
-- **Dev Model**: sonnet
+- **Dev Model**: opus
 
 ## Summary
 
-NPC-besetzte Planeten als Ziele für Kampfflotten.
+Von Piraten besetzte Planeten in Außenclustern, die man angreift, plündert und danach mit einem Kolonieschiff übernimmt.
 
 ## Context
 
@@ -24,31 +24,39 @@ NPC-besetzte Planeten als Ziele für Kampfflotten.
 
 ## Decisions
 
-### 2026-12-31 · Angriffe nur draussen
+### Eroberung (2027-01-01, User)
 
-NPCs greifen von sich aus nur in Aussenclustern an (Schiffe und Kolonien, mit Vorwarnung). In Startclustern greift nur
-der Spieler an. Verworfen: nie; überall. (User)
+Der Angriff bringt nur Beute. Danach lässt sich der Planet mit einem Kolonieschiff übernehmen. Die Piraten tauchen dann
+auf einem anderen verlassenen Planeten wieder auf. Verworfen: Planet gehört direkt nach dem Sieg; nur Beute.
 
-### 2026-12-31 · Reihenfolge
+### Einzelregeln (2027-01-01, PO)
 
-Erst Kampf spielbar machen (208, 239), dann Piratenflotten (074), dann Piratenstationen und -planeten (175, 176, 374).
-Starke Gegner in den Aussenclustern (370), daheim nur schwache. (User)
+- Je Außencluster-System ein besetzter Planet, Werte wie das starke Nest, doppelte Beute.
+- Nach dem Sieg ist der Planet 3 bis 5 Tage frei. Kolonisiert ihn niemand, kehren die Piraten dorthin zurück.
+- Wird er kolonisiert, besetzen sie nach 3 bis 5 Tagen einen anderen unbesiedelten Planeten im selben Cluster. Gibt es
+  keinen, keinen.
+- Besetzte Planeten lassen sich nicht kolonisieren.
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Dev-Modell
+
+opus: neuer Zustand am Planeten, Kampf, Kolonisation und Rückkehr.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+Keine
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Jedes Außencluster-System hat einen besetzten Planeten, auch in vorhandenen Spielständen (Test)
+- [ ] Ein besetzter Planet lässt sich nicht kolonisieren, der Grund wird genannt (Test)
+- [ ] Ein Sieg gibt die Beute als Feld; danach ist die Kolonisation möglich (Test)
+- [ ] Ohne Kolonisation sind die Piraten nach 3 bis 5 Tagen zurück, mit Kolonisation auf einem anderen unbesiedelten Planeten (Test)
+- [ ] Konsole und Web zeigen Besetzung, Angriff und Rückkehr (Test)
+- [ ] `combat.md`, `planets.md` und die Wiki beschreiben es (Code-Durchsicht)
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
@@ -59,10 +67,11 @@ Starke Gegner in den Aussenclustern (370), daheim nur schwache. (User)
 
 | Test | What is added |
 |------|---------------|
+| `tests/Battle`, `tests/Planet` | Kriterien oben |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Außencluster mit freiem und besetztem Planeten.
 
 ## Progress Log
 

@@ -16,29 +16,37 @@ description: "Bei gleicher Zahl Versorger läuft Nahrung über, während Wasser 
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Auf erdähnlichen Planeten versorgt dieselbe Zahl Versorger Wasser und Nahrung gleich gut; andere Typen bleiben bewusst ungleich.
 
 ## Context
 
-<!-- fill: current state, read from docs/development/reference first; link the pages -->
+Wasseraufbereiter +10 je Tick, Agrarkuppel +12 ([Resources](../../development/reference/resources.md)). Enthält 322.
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Gleichgewicht (2027-01-01, User)
+
+Auf erdähnlichen Planeten sind Wasser und Nahrung gleich, die anderen Planetentypen sorgen bewusst für Ungleichgewicht.
+
+### Umsetzung (2027-01-01, PO)
+
+Der Wasseraufbereiter wird angehoben, bis er auf erdähnlich im Verhältnis zum Verbrauch so viel deckt wie die
+Agrarkuppel (bei gleichem Verbrauch also +12). Nahrung und die Faktoren der Typen bleiben.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+Keine
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Auf einem erdähnlichen Planeten bleiben bei gleicher Zahl Wasseraufbereiter und Agrarkuppeln und voller Bevölkerung Wasser- und Nahrungsüberschuss im selben Verhältnis zum Verbrauch (Test)
+- [ ] Die Faktoren der anderen Planetentypen sind unverändert (Test)
+- [ ] Die Testspiele A bis C laufen, die Meilensteine stehen im Bericht (Code-Durchsicht)
+- [ ] `resources.md` und die Wiki nennen die neuen Werte (Code-Durchsicht)
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
@@ -49,11 +57,17 @@ description: "Bei gleicher Zahl Versorger läuft Nahrung über, während Wasser 
 
 | Test | What is added |
 |------|---------------|
+| `tests/Resource`, `tests/Planet` | Kriterien oben |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Erdähnlicher Planet mit voller Bevölkerung.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-24 16:41 · created as Draft
+- 2027-01-01 14:09 · Draft → Ready · user decided 2027-01-01

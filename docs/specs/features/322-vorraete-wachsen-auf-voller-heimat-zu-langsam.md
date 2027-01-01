@@ -54,6 +54,11 @@ description: "Bei 475 Einwohnern bleiben 2 Wasser je Tick Ueberschuss (Spiellauf
 
 <!-- fill: "None" or the data that makes the tests prove something -->
 
+## Status
+
+`Won't Fix`
+
 ## Progress Log
 
 - 2026-12-25 05:55 · created as Draft
+- 2027-01-01 14:09 · Draft → Won't Fix · merged into 278

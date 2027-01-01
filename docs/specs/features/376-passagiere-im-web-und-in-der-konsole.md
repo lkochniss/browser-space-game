@@ -16,29 +16,31 @@ description: "Menschen lassen sich nur per Command verladen; eine Ruine kann man
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Einwohner lassen sich wie Fracht auf Transporter und Kolonieschiffe laden und entladen, in Konsole und Web.
 
 ## Context
 
-<!-- fill: current state, read from docs/development/reference first; link the pages -->
+Passagiere gibt es nur als Command ([Ships](../../development/reference/ships.md)); eine Ruine kann man so nicht besiedeln (aus 361).
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Wie Fracht (2027-01-01, User)
+
+Beim Laden und Entladen gibt man eine Zahl Einwohner an. Verworfen: nur zum Wiederbesiedeln.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+Keine
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] In Konsole und Web lassen sich freie Einwohner laden und am eigenen Planeten entladen; Grenzen und Gründe wie beim bestehenden Command (Test)
+- [ ] Eine Ruine lässt sich so mit Spielaktionen wieder besiedeln (Test)
+- [ ] `ships.md` und die Wiki nennen den Weg (Code-Durchsicht)
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
@@ -49,11 +51,17 @@ description: "Menschen lassen sich nur per Command verladen; eine Ruine kann man
 
 | Test | What is added |
 |------|---------------|
+| `tests/Controller`, `tests/Demo/Command` | Kriterien oben |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Transporter, Heimat mit freien Einwohnern, Ruine.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-31 08:46 · created as Draft
+- 2027-01-01 14:09 · Draft → Ready · user decided 2027-01-01
