@@ -147,7 +147,7 @@ Planet mit genug Bauplätzen und Rohstoffen für 7 Aufträge; Planet mit zu weni
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -162,6 +162,10 @@ Planet mit genug Bauplätzen und Rohstoffen für 7 Aufträge; Planet mit zu weni
 - 2027-01-01 · dev · pitfall · ConstructionCompletionService removes a finished demolition on load and loses its end time; handle anything starting from that end first
 - 2027-01-01 · doc · gap · docs/wiki/Planet.md and reference/research.md may still say logistics_1 adds planets (373 changed it); check
 - 2027-01-01 · doc · fit · right: about ten pages, no decision missing
+- 2027-01-01 · tester · pitfall · refunds above the storage limit are discarded: keep stocks low in refund tests
+- 2027-01-01 · tester · pitfall · HUB needs no workers and never blocks in a no-population fixture; use a mine as blocked head
+- 2027-01-01 · tester · gap · AC9 did not say that bulk shares must be shifted besides expanding the warehouse (silicon >70 % of base store)
+- 2027-01-01 · tester · fit · right: helpers covered most
 
 ## Progress Log
 
@@ -171,3 +175,5 @@ Planet mit genug Bauplätzen und Rohstoffen für 7 Aufträge; Planet mit zu weni
 - 2027-01-01 07:58 · base dc09538
 - 2027-01-01 07:58 · Ready → In Progress · delivery started
 - 2027-01-01 08:55 · dev done: queue per planet, starts at end of previous, 3104 green
+- 2027-01-01 09:09 · tests: AC1-13 mapped in BuildQueueAcceptanceTest/PageTest/ConsoleTest, 3119 green; AC14 code review
+- 2027-01-01 09:09 · In Progress → In QA

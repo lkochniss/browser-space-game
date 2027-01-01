@@ -806,3 +806,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-01 | 365 | opus | dev | pitfall | Planet | ConstructionCompletionService removes a finished demolition on load and loses its end time; handle anything starting from that end first |
 | 2027-01-01 | 365 | opus | doc | gap | Planet | docs/wiki/Planet.md and reference/research.md may still say logistics_1 adds planets (373 changed it); check |
 | 2027-01-01 | 365 | opus | doc | fit | Planet | right: about ten pages, no decision missing |
+| 2027-01-01 | 365 | opus | tester | pitfall | Planet | refunds above the storage limit are discarded: keep stocks low in refund tests |
+| 2027-01-01 | 365 | opus | tester | pitfall | Planet | HUB needs no workers and never blocks in a no-population fixture; use a mine as blocked head |
+| 2027-01-01 | 365 | opus | tester | gap | Planet | AC9 did not say that bulk shares must be shifted besides expanding the warehouse (silicon >70 % of base store) |
+| 2027-01-01 | 365 | opus | tester | fit | Planet | right: helpers covered most |
