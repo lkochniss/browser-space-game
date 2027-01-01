@@ -24,19 +24,35 @@ Eigene Ziele angreifbar, Crew zerstörter Schiffe bleibt gebunden, Schiffe nicht
 
 ## Decisions
 
-Noch keine, wird im Refinement entschieden.
+### Umfang (2027-01-01, PO)
+
+Teil des NPC-Pakets, vor den Piratenflotten (User 2026-12-31: erst Kampf spielbar machen). Reparatur von Schiffen und
+Erobern von Planeten nicht. Überlebende Schiffe haben nach jedem Kampf wieder volle Hülle: es gibt keine Reparatur,
+angeschlagene Schiffe blieben sonst für immer schwach. Verworfen: Schaden bleibt.
+
+### Dev-Modell
+
+sonnet: eine Domäne, drei klar umrissene Fehler.
+
+### Dev-Hinweise
+
+- `StartBattleCommandService::fleetLocation()` nimmt `originPlanet` auch im Flug und kennt den Systemrand (`originRim`, `isAtRim()`) nicht.
+- Crew zerstörter Schiffe: `StockLedger::rehomeCrew` kann weniger binden als `Ship::populationAssigned`; nur das wirklich Gebundene freigeben (T-361).
+- `BattleResolver::killDead()` löscht Schiffe; auch Ladung, Handelsrouten und leere Flotten bedenken.
 
 ## Open Questions
 
-- Sollen Schiffe reparierbar sein und Planeten eroberbar? Empfehlung: beides als eigene Features nach der Demo.
+Keine
 
 ## Acceptance Criteria
 
-- [ ] Zuerst ein Regressionstest, der ohne Fix fehlschlägt: ein Angriff auf den eigenen Planeten ist möglich
-- [ ] Crew zerstörter Schiffe zählt nicht mehr (Test)
-- [ ] Flotten im Flug nehmen nicht am Kampf am Startort teil (Test)
-- [ ] Volle Testsuite grün
-- [ ] Wiki-Notiz unter `docs/wiki/` und technische Referenzseite beschreiben das geänderte Verhalten
+- [ ] Ein Angriff auf eine eigene Flotte oder einen eigenen Planeten wird abgelehnt, nichts ändert sich (Test)
+- [ ] Nach dem Verlust eines Schiffs sind genau die wirklich gebundenen Einwohner nicht mehr gebunden und nicht wieder frei: sie sind tot (Test)
+- [ ] Eine Flotte im Flug kann weder angreifen noch angegriffen werden (Test)
+- [ ] Eine Flotte am Systemrand zählt als in diesem System (Test)
+- [ ] Überlebende Schiffe haben nach dem Kampf volle Hülle (Test)
+- [ ] Eine Flotte ohne Schiffe wird nach dem Kampf aufgelöst (Test)
+- [ ] `combat.md` beschreibt die Regeln (Code-Durchsicht)
 
 ## Manual Verification
 
@@ -46,23 +62,26 @@ None
 
 | Excluded | Why |
 |----------|-----|
+| Schiffsreparatur, Planeten erobern | eigene Features |
+| Kampf in Konsole und Web | 074 |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
-| PHPUnit je AC | siehe ACs |
+| `tests/Battle` | je ein Test pro Kriterium, zuerst fehlschlagend |
 
 ## Fixtures Needed
 
-Werden im Refinement festgelegt.
+Flotte am Rand, Flotte im Flug, Schiff mit nur teilweise gebundener Besatzung.
 
 ## Status
 
-`Draft`
+`Ready`
 
 ## Progress Log
 
 - 2026-12-24 09:30 · created as Draft
 - 2026-12-31 07:54 · aus 238: UnassignCrewCommand loest einen Captain vom Kampfschiff, danach baut derselbe das naechste; vor einer Oberflaeche dafuer sperren
 - 2026-12-31 09:03 · aus 361: faellt durch Verfall eine Stufe, hat ein zerstoerter Geschuetzturm wieder volle HP
+- 2027-01-01 11:54 · Draft → Ready · scope set with user, NPC package

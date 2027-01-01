@@ -30,6 +30,8 @@ Noch keine, wird im Refinement entschieden.
 
 - Gegen wen kämpft man in der Demo? Empfehlung: eine feste Piraten-Flotte im Heimatsystem als Übungsziel.
 
+(PO, 2027-01-01) Der Kampfteil (Kampf starten) ist nach 074 gewandert.
+
 ## Acceptance Criteria
 
 - [ ] Menüpunkte für Kampf starten, Route anlegen/pausieren/fortsetzen/abbrechen, Gebäude reparieren, Skillpunkt vergeben, Captain abziehen

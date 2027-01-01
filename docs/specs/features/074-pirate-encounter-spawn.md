@@ -1,58 +1,116 @@
 ---
 title: "074 — Pirat-Encounter-Spawn"
 date: 2026-12-24
-description: "Pirat-Random-Encounters in Systemen, Threat-skaliert"
+description: "Feste Piratennester, die man mit Kampfflotten angreift; ein Sieg hinterlässt ein Trümmerfeld."
 ---
 
-# T-074 Pirat-Encounter-Spawn
+# 074 — Piratennester als Ziele
+
+## Type, Epic, Domain
 
 - **Type**: Feature
 - **Epic**: NPC Factions
 - **Domain**: Faction
-- **Blocked By**: T-073, T-007, T-017
-- **Effort**: L
-- **Depends on**: T-073 (Faction-Foundation), T-007 (SolarSystem), T-017 (Flotte)
-- **Blocks**: T-077 (World-Boss), T-099 (Threat-Skalierung)
+- **Blocked By**: 239
+- **Dev Model**: opus
 
-## Beschreibung
-Pirat-Flotten spawnen passiv in Systemen. Random-Encounter beim Spieler-Schiff-Bewegung oder als statisches POI in Systemen.
+## Summary
 
-PvE-Quelle: Combat ohne andere Spieler. Loot + Reputation-Gain (Pirate-Faction sinkt, Imperium-Faction steigt — aber Pirate ist always-hostile, Tier bleibt HOSTILE).
+Feste Piratennester in einigen Systemen. Man greift sie mit einer Kampfflotte in Konsole oder Web an; ein Sieg
+hinterlässt ein Trümmerfeld, das ein Bergungsschiff abräumt.
 
-## Acceptance Criteria
-- [ ] PirateEncounter-Entity (Position System+Coords, FleetComposition, expiresAt)
-- [ ] Spawn-Service: pro Tick X% Chance pro System für Pirat-Spawn (System-Level/Spieler-Score abhängig)
-- [ ] Pirat-Flotte ist mit `factionId = pirate_consortium` markiert
-- [ ] Spieler-Schiff-Movement durchquert System mit Pirat → triggert Encounter (auto-attack)
-- [ ] Encounter-Resolution via T-103 Battle-Engine
-- [ ] Loot bei Sieg: T-080 Loot-Tabelle (vorausgesetzt T-080 done)
-- [ ] Pirat-Flotte despawnt nach 7 Tagen wenn nicht engaged
+## Context
 
-## Affected Tests
-- tests/Faction/Service/PirateEncounterSpawnTest.php
-- tests/Battle/Service/PirateEncounterResolutionTest.php (sobald T-103 ready)
-
-## Fixtures Needed
-Yes — Test-Systems, Player-Score-Setup
-
-## Notes
-- Spawn-Rate: Bubble-Phase 0% (T-150), nach Bubble graduell hoch
-- Pirat-Stärke skaliert mit Player-Score (T-099)
-- Bewegung-Schiff-Detection auch via Sensor-Array (T-068) — Vorwarnzeit
-
-## Status
-
-`Draft`
+[Combat](../../development/reference/combat.md), [Fleets](../../development/reference/fleets.md),
+[Ships](../../development/reference/ships.md), [Factions](../../development/reference/factions.md). Bisher löst nur ein
+Test einen Kampf aus. Im Web lassen sich Schiffe bauen und Flotten fliegen, Captains nur in der Konsole ausbilden.
 
 ## Decisions
 
-### 2026-12-31 · Angriffe nur draussen
+### 2026-12-31 · Angriffe nur draußen
 
-NPCs greifen von sich aus nur in Aussenclustern an (Schiffe und Kolonien, mit Vorwarnung). In Startclustern greift nur
-der Spieler an. Verworfen: nie; überall. (User)
+NPCs greifen von sich aus nur in Außenclustern an. In Startclustern greift nur der Spieler an. Starke Gegner draußen,
+daheim nur schwache. (User)
 
-### 2026-12-31 · Reihenfolge
+### 2027-01-01 · Feste Nester (User)
 
-Erst Kampf spielbar machen (208, 239), dann Piratenflotten (074), dann Piratenstationen und -planeten (175, 176, 374).
-Starke Gegner in den Aussenclustern (370), daheim nur schwache. (User)
+Nester stehen von Anfang an in bestimmten Systemen und kommen nach einigen Tagen wieder. Verworfen: Zufallsflotten je
+Tick.
 
+### 2027-01-01 · Beute (User)
+
+Am Ort entsteht ein Trümmerfeld mit Rohstoffen. Verworfen: Gutschrift direkt ins Lager.
+
+### 2027-01-01 · Umfang (User)
+
+Kampf und Piratennester in Konsole und Web. NPC-Angriffe, Stationen und Planeten später. Ersetzt die früheren Kriterien
+(Zufallsspawn, Reputation, Loot-Tabelle).
+
+### 2027-01-01 · Werte (PO)
+
+- Ein Nest ist ein eigener POI mit Hülle und Schaden, ohne NPC-Schiffe.
+- Schwaches Nest: 1500 Hülle, 60 Schaden, Feld mit 300 Eisenbarren und 100 Stahl. Eine Fregatte Mk I gewinnt.
+  Je eines im Heimatsystem und in einem anderen System des Startclusters.
+- Starkes Nest: 12000 Hülle, 800 Schaden, Feld mit 3000 Eisenbarren und 1500 Stahl. Je eines pro System der Außencluster.
+- Nach dem Sieg kehrt das Nest 3 Tage Spielzeit später mit voller Hülle zurück. Bei Niederlage oder Unentschieden hat es
+  beim nächsten Angriff wieder volle Hülle.
+- Ein Angriff braucht eine angedockte Flotte oder eine am Rand desselben Systems und wirkt sofort.
+- Vorhandene Spielstände bekommen die Nester beim Laden.
+
+### Dev-Modell
+
+opus: neuer POI mit Migration und Nachrüsten alter Spielstände, Kampf, Bergung, Konsole und Web.
+
+### Dev-Hinweise
+
+- `DemoSession::addMissingBuildQueue` zeigt, wie alte Demo-Spielstände nachgerüstet werden.
+- `DebrisField` nimmt heute nur `DEBRIS_*`, `StartSalvageCommandService` nur `SalvageableField`; das Nestfeld muss mit dem Bergungsschiff abbaubar sein.
+- Geänderte Auswahltexte lassen Konsolentests endlos laufen: `tests/Demo/Command` einzeln ausführen.
+
+## Open Questions
+
+Keine
+
+## Acceptance Criteria
+
+- [ ] Eine neue Galaxie hat die Nester wie unter "Werte": 2 schwache im Startcluster, davon 1 im Heimatsystem, je 1 starkes pro Außenclustersystem (Test)
+- [ ] Ein vorhandener Spielstand bekommt sie beim Laden genau einmal (Test)
+- [ ] Eine Fregatte Mk I ohne Captain-Bonus besiegt ein schwaches Nest und überlebt; dieselbe Fregatte verliert gegen ein starkes (Test)
+- [ ] Nach dem Sieg ist das Nest 3 Tage lang nicht angreifbar und steht dann wieder mit voller Hülle da (Test)
+- [ ] Der Sieg hinterlässt ein Feld mit den genannten Mengen, das ein Bergungsschiff abbauen kann (Test)
+- [ ] Ein Angriff ohne Flotte im System, aus dem Flug oder ohne Kampfschiff wird mit Grund abgelehnt, nichts ändert sich (Test)
+- [ ] Konsole und Web zeigen Nester erkundeter Systeme mit Stärke und Stand, bieten den Angriff an und melden Ausgang, verlorene Schiffe und das Schicksal des Captains (Test)
+- [ ] Im Web lässt sich ein Captain ausbilden, sodass der Weg zur ersten Fregatte ohne Konsole geht (Test)
+- [ ] `combat.md`, `poi.md`, `demo.md` und die Wiki-Seite zum Kampf beschreiben die Nester (Code-Durchsicht)
+
+## Manual Verification
+
+None
+
+## Not In This Ticket
+
+| Excluded | Why |
+|----------|-----|
+| Angriffe durch NPCs | später |
+| Piratenstationen und -planeten | 175, 176, 374 |
+| Reputation, Loot-Tabellen | 080 |
+| Handelsrouten, Skillpunkte in der Konsole | 208 |
+
+## Affected Tests
+
+| Test | What is added |
+|------|---------------|
+| `tests/Battle`, `tests/Controller`, `tests/Demo/Command` | Kriterien oben |
+
+## Fixtures Needed
+
+Alter Spielstand ohne Nester; Flotte am Rand eines anderen Systems.
+
+## Status
+
+`Blocked`
+
+## Progress Log
+
+- 2026-12-24 · created as Draft
+- 2027-01-01 11:54 · Draft → Blocked · waits for battle fixes
