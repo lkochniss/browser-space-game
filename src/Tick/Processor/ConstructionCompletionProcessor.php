@@ -33,9 +33,10 @@ readonly class ConstructionCompletionProcessor implements TickProcessorInterface
     ) {
     }
 
-    public function process(Planet $planet, ?DateTimeImmutable $now = null): void
+    /** @param bool $demolish FALSE: fertige Abrisse bleiben stehen */
+    public function process(Planet $planet, ?DateTimeImmutable $now = null, bool $demolish = true): void
     {
-        if ($now !== null) {
+        if ($now !== null && $demolish) {
             foreach ($planet->getBuildings()->toArray() as $building) {
                 if ($this->isDemolished($building, $now)) {
                     $this->demolish($planet, $building, $now);
@@ -47,9 +48,9 @@ readonly class ConstructionCompletionProcessor implements TickProcessorInterface
     }
 
     /** T-313: Würde `process()` an diesem Planeten etwas ändern? */
-    public function isDue(Planet $planet, DateTimeImmutable $now): bool
+    public function isDue(Planet $planet, DateTimeImmutable $now, bool $demolish = true): bool
     {
-        foreach ($planet->getBuildings() as $building) {
+        foreach ($demolish ? $planet->getBuildings() : [] as $building) {
             if ($this->isDemolished($building, $now)) {
                 return true;
             }

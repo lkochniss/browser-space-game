@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Building\Service;
 
 use App\Building\Exception\BuildingNotFoundException;
+use App\Building\Exception\InsufficientPopulationException;
 use App\Building\Model\BuildOrder;
 use App\Building\ValueObject\BuildJob;
 use App\Planet\Model\Planet;
@@ -13,13 +14,15 @@ use DomainException;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
- * T-365: Startet wartende Bauaufträge. Es startet immer der erste; kann er nicht, warten alle dahinter.
+ * T-365: Startet wartende Bauaufträge, sobald der vorige fertig ist (`DueOrderService`). Es startet immer der erste; kann er nicht,
+ * warten alle dahinter, und nur der Welt-Tick versucht es erneut. So ist ein langer Sprung gleich vielen kurzen.
  */
 readonly class BuildQueueStarter
 {
     public function __construct(
         private EntityManagerInterface $em,
         private BuildQueueService $queue,
+        private BuildQueueCapCalculator $caps,
         private BuildBuildingCommandService $build,
         private UpgradeBuildingCommandService $upgrade,
         private DemolishBuildingCommandService $demolish,
@@ -27,9 +30,27 @@ readonly class BuildQueueStarter
     }
 
     /**
-     * Nur im Welt-Tick aufrufen, mit der Zeit des Ticks: so ist ein langer Sprung gleich vielen kurzen. Fällige Bauten müssen
-     * verbucht sein.
+     * Wann der erste wartende Auftrag an der Reihe ist: Ein Bau ist frei, er ist bestellt und sein Gebäude fertig. NULL, wenn keiner
+     * wartet oder nur noch der Tick es erneut versucht.
      */
+    public function nextStart(Planet $planet): ?DateTimeImmutable
+    {
+        $order = $planet->getBuildOrders()[0] ?? null;
+        if ($order === null || $order->isBlocked()) {
+            return null;
+        }
+        $ends = [];
+        foreach ($planet->getBuildings() as $building) {
+            $ends[] = max($building->getFinishedAt(), $building->getDemolishAt());
+        }
+        rsort($ends);
+        $upgraded = $order->getJob() === BuildJob::UPGRADE ? $order->findBuilding()?->getFinishedAt() : null;
+
+        // Endet der soundsovielte Bau von hinten, läuft danach einer weniger als erlaubt.
+        return max($order->getQueuedAt(), $ends[$this->caps->running($planet->getPlayer()) - 1] ?? null, $upgraded);
+    }
+
+    /** Startet zu dieser Zeit, was starten kann. Fällige Bauten müssen verbucht sein. */
     public function startWaiting(Planet $planet, DateTimeImmutable $at): void
     {
         foreach ($planet->getBuildOrders() as $order) {
@@ -43,6 +64,10 @@ readonly class BuildQueueStarter
                 $this->queue->drop($planet, $order, $at);
                 $this->em->flush();
                 continue;
+            }
+            if ($blocker instanceof InsufficientPopulationException) {
+                $order->markBlocked();
+                $this->em->flush();
             }
             if ($blocker !== null) {
                 return;

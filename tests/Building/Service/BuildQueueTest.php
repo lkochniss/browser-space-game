@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Building\Service;
 
+use App\Building\Command\DemolishBuildingCommand;
 use App\Building\Model\Building;
 use App\Demo\Service\DemoSession;
 use App\Tick\Service\TimeAdvanceService;
@@ -89,7 +90,7 @@ final class BuildQueueTest extends IntegrationTestCase
         $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::IRON_MINE));
         $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::HUB));
 
-        // Mine fertig, der nächste Tick kommt erst noch
+        // Mine fertig, aber noch nicht gebucht
         $clock = self::getContainer()->get(AdjustableClock::class);
         $clock->advanceSeconds(20);
         $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::AGRI_DOME));
@@ -98,8 +99,8 @@ final class BuildQueueTest extends IntegrationTestCase
         self::assertCount(2, $planet->getBuildOrders());
     }
 
-    /** Ein Sprung und viele kurze ergeben denselben Stand, und jeder Auftrag beginnt zu einem Tick. */
-    public function test_waiting_orders_start_one_after_another_in_the_tick(): void
+    /** Ein Sprung und viele kurze ergeben denselben Stand, jeder Auftrag beginnt mit dem Ende des vorigen. */
+    public function test_waiting_orders_start_exactly_when_the_previous_one_ends(): void
     {
         $time = self::getContainer()->get(TimeAdvanceService::class);
         $clock = self::getContainer()->get(AdjustableClock::class);
@@ -124,11 +125,69 @@ final class BuildQueueTest extends IntegrationTestCase
             foreach ($planet->getBuildings() as $building) {
                 $state[] = $building->getType()->value . ' ' . $building->getLevel() . ' ' . $building->getFinishedAt()?->format('H:i:s');
             }
+            // HUB und DEPOT je 30 s, Mine 10 s
+            self::assertContains('hub 1 12:00:30', $state);
+            self::assertContains('depot 1 12:01:00', $state);
+            self::assertContains('iron_mine 1 12:01:10', $state);
             sort($state);
             $states[] = $state;
         }
 
         self::assertSame($states[0], $states[1]);
+    }
+
+    public function test_the_order_after_a_demolition_starts_when_it_ends(): void
+    {
+        $clock = self::getContainer()->get(AdjustableClock::class);
+        $clock->reset(new \DateTimeImmutable('2030-01-01 12:00:00'));
+        $planet = $this->bootstrapPlanet();
+        $player = $planet->getPlayer();
+        $hub = Building::createNewBuilding(BuildingType::HUB);
+        $planet->addBuilding($hub, $clock->now());
+        $this->em->flush();
+        $time = self::getContainer()->get(TimeAdvanceService::class);
+        $time->advance($player->getId(), 1);
+        $planet = self::getContainer()->get(PlanetRepository::class)->find($planet->getId());
+        $end = $this->bus->dispatch(new DemolishBuildingCommand($planet->getId(), $hub->getId()))->getDemolishAt();
+        $order = $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::IRON_MINE));
+
+        // Eine Aktion dazwischen bucht den Abriss nicht vorweg, sonst ginge sein Ende verloren.
+        $clock->advanceSeconds(60);
+        $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::AGRI_DOME));
+        $time->advance($player->getId(), 1);
+
+        $this->em->clear();
+        self::assertNull($this->em->find(Building::class, $hub->getId()));
+        self::assertEquals($end->modify('+10 seconds'), $this->em->find(Building::class, $order->getId())->getFinishedAt());
+    }
+
+    /** Ein blockierter Auftrag versucht es nur im Tick erneut, die dahinter warten mit. */
+    public function test_an_order_without_workers_retries_only_in_the_tick(): void
+    {
+        $clock = self::getContainer()->get(AdjustableClock::class);
+        $clock->reset(new \DateTimeImmutable('2030-01-01 12:00:00'));
+        $planet = $this->bootstrapPlanet();
+        $playerId = $planet->getPlayer()->getId();
+        $time = self::getContainer()->get(TimeAdvanceService::class);
+        $time->advance($playerId, 1);
+        $planet = self::getContainer()->get(PlanetRepository::class)->find($planet->getId());
+        $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::HUB));
+        $mine = $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::IRON_MINE))->getId();
+        $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::DEPOT, StorageKind::BULK));
+        $free = $planet->getPopulation()->getFree();
+        $planet->getPopulation()->assign($free);
+        $this->em->flush();
+
+        $time->advance($playerId, 60);
+        $planet = self::getContainer()->get(PlanetRepository::class)->find($planet->getId());
+        self::assertCount(2, $planet->getBuildOrders());
+        $planet->getPopulation()->release($free);
+        $this->em->flush();
+
+        $time->advance($playerId, 60);
+        self::assertNull($this->em->find(Building::class, $mine));
+        $time->advance($playerId, 780);
+        self::assertEquals(new \DateTimeImmutable('2030-01-01 12:15:10'), $this->em->find(Building::class, $mine)->getFinishedAt());
     }
 
     /** Ein Spielstand von vor T-365: drei laufende Bauten, die Tabelle fehlt. */

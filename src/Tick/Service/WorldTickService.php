@@ -163,7 +163,7 @@ readonly class WorldTickService
                 // T-358: Wer jetzt noch auf Vorrat wartet, fliegt nach einem Tag leer nach Hause.
                 $this->strandedFleets->runTickForPlayer($player, $at);
                 $this->researchQueue->startNext($player, $at, $at);
-                // T-365: Vor dem Gouverneur, er baut nur, wenn niemand wartet.
+                // T-365: Was auf Einwohner wartet, versucht es hier erneut. Vor dem Gouverneur, er baut nur, wenn niemand wartet.
                 foreach ($player->getPlanets() as $planet) {
                     $this->buildQueue->startWaiting($planet, $at);
                 }

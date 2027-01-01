@@ -13,6 +13,8 @@ use Doctrine\ORM\EntityManagerInterface;
 /**
  * T-313: Verbucht fällige Bauabschlüsse (Abriss, Einwohnergrenze) sofort, ohne Tick: beim Laden des
  * Spielstands und vor jeder Bauaktion. Dieselbe Rechnung wie im Tick, sonst läuft nichts mit.
+ *
+ * T-365: Warten Bauaufträge, bucht den Abriss erst der nächste Zeitschritt (`DueOrderService`): ab seinem Ende läuft der nächste.
  */
 readonly class ConstructionCompletionService
 {
@@ -36,7 +38,7 @@ readonly class ConstructionCompletionService
         $now = $this->clock->now();
         $due = [];
         foreach ($planets as $planet) {
-            if ($this->processor->isDue($planet, $now)) {
+            if ($this->processor->isDue($planet, $now, $planet->getBuildOrders() === [])) {
                 $due[] = $planet;
             }
         }
@@ -50,7 +52,7 @@ readonly class ConstructionCompletionService
             $this->store->lock();
             foreach ($due as $planet) {
                 $this->reload($planet);
-                $this->processor->process($planet, $now);
+                $this->processor->process($planet, $now, $planet->getBuildOrders() === []);
             }
         });
         $this->stock->keepOverflow();

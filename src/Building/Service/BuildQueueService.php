@@ -24,8 +24,8 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
- * T-365: Die Bauschlange eines Planeten: Plätze, Einreihen und Entfernen. Bezahlt wird beim Einreihen. Gestartet werden
- * wartende Aufträge nur im Welt-Tick (`BuildQueueStarter`).
+ * T-365: Die Bauschlange eines Planeten: Plätze, Einreihen und Entfernen. Bezahlt wird beim Einreihen, gestartet wird in
+ * `BuildQueueStarter`.
  */
 readonly class BuildQueueService
 {
@@ -97,7 +97,7 @@ readonly class BuildQueueService
     }
 
     /** Spielaktion: Nimmt einen wartenden Auftrag heraus, samt späteren Ausbauten desselben Gebäudes. Alles wird voll erstattet. */
-    public function remove(PlanetId $planetId, BuildingId $orderId): void
+    public function remove(PlanetId $planetId, BuildingId $orderId): Planet
     {
         $planet = $this->planetRepository->find($planetId) ?? throw new PlanetNotFoundException($planetId);
         $this->completion->complete([$planet]);
@@ -115,7 +115,7 @@ readonly class BuildQueueService
             }
             $this->em->flush();
 
-            return;
+            return $planet;
         }
 
         throw new BuildOrderNotFoundException($orderId);

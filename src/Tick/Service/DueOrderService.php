@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tick\Service;
 
+use App\Building\Service\BuildQueueStarter;
 use App\Crew\Service\CrewTrainingCompletionService;
 use App\Fleet\Service\FleetArrivalService;
 use App\Player\Model\Player;
@@ -15,7 +16,7 @@ use App\Tick\Processor\ConstructionCompletionProcessor;
 use DateTimeImmutable;
 
 /**
- * T-346: Bucht fällige Aufträge in Echtzeit (Abriss, Ankunft, Forschung, Training, Sonden) in der Reihenfolge ihrer Fälligkeit, jeden
+ * T-346: Bucht fällige Aufträge in Echtzeit (Abriss, nächster Bau, Ankunft, Forschung, Training, Sonden) in der Reihenfolge ihrer Fälligkeit, jeden
  * zu seiner Zeit. Sonst sähe ein langer Sprung andere Bestände als viele kurze: ein Flug tankt vor einem späteren Abriss, die nächste
  * Forschung zahlt mit einer früheren Erstattung.
  *
@@ -30,6 +31,7 @@ readonly class DueOrderService
         private ConstructionCompletionProcessor $constructionCompletion,
         private ActiveResearchRepository $activeResearch,
         private ProbeArrivalService $probeArrival,
+        private BuildQueueStarter $buildQueue,
     ) {
     }
 
@@ -40,7 +42,8 @@ readonly class DueOrderService
      */
     public function complete(DateTimeImmutable $at, array $players, ?PlayerId $reportFor, array &$counts): void
     {
-        while (($due = $this->nextDue($at, $players)) !== null) {
+        $due = null;
+        while (($due = $this->nextDue($at, $players, $due)) !== null) {
             // Bei gleicher Fälligkeit zuerst der Bau: Erstattung, Lagerverlust und Einwohnergrenze gelten für alles danach.
             $this->completeConstruction($due, $players);
             $counts['fleets'] += $this->fleetArrival->resolveArrivedFleets($due);
@@ -48,6 +51,7 @@ readonly class DueOrderService
                 $researched = $this->researchCompletion->runTickForPlayer($player, $due, $at);
                 $counts['research'] += $reportFor === null || $player->getId()->equals($reportFor) ? $researched : 0;
             }
+            $this->startConstruction($due, $players);
         }
         // T-363: Sonden berühren keinen Bestand, ihre Reihenfolge zu den anderen Aufträgen ist egal.
         $counts['explored'] += $this->probeArrival->resolveArrivedProbes($at, $reportFor);
@@ -59,14 +63,17 @@ readonly class DueOrderService
     /**
      * Neu nach jeder Buchung: eine Ankunft startet die nächste Etappe, eine Forschung die nächste.
      *
-     * @param list<Player> $players
+     * @param list<Player>           $players
+     * @param DateTimeImmutable|null $last    bis hierhin ist gebucht: wird durch Forschung ein zweiter Bau frei, beginnt er nicht früher
      */
-    private function nextDue(DateTimeImmutable $at, array $players): ?DateTimeImmutable
+    private function nextDue(DateTimeImmutable $at, array $players, ?DateTimeImmutable $last): ?DateTimeImmutable
     {
         $times = [$this->fleetArrival->nextArrival($at)];
         foreach ($players as $player) {
             $times[] = $this->activeResearch->findActiveForPlayer($player)?->getFinishedAt();
             foreach ($player->getPlanets() as $planet) {
+                $start = $this->buildQueue->nextStart($planet);
+                $times[] = $start === null ? null : max($start, $last);
                 foreach ($planet->getBuildings() as $building) {
                     $times[] = $building->getDemolishAt();
                 }
@@ -75,6 +82,23 @@ readonly class DueOrderService
         $due = array_filter($times, static fn (?DateTimeImmutable $time): bool => $time !== null && $time <= $at);
 
         return $due === [] ? null : min($due);
+    }
+
+    /**
+     * T-365: Der nächste wartende Bauauftrag beginnt genau dann, wenn der vorige fertig ist.
+     *
+     * @param list<Player> $players
+     */
+    private function startConstruction(DateTimeImmutable $due, array $players): void
+    {
+        foreach ($players as $player) {
+            foreach ($player->getPlanets() as $planet) {
+                $start = $this->buildQueue->nextStart($planet);
+                if ($start !== null && $start <= $due) {
+                    $this->buildQueue->startWaiting($planet, $due);
+                }
+            }
+        }
     }
 
     /**

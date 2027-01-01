@@ -42,6 +42,7 @@ readonly class CancelBuildCommandService
         private StockLedger $stock,
         private ConstructionCompletionService $completion,
         private BuildQueueService $queue,
+        private BuildQueueStarter $starter,
     ) {
     }
 
@@ -98,6 +99,8 @@ readonly class CancelBuildCommandService
         }
 
         $this->em->flush();
+        // T-365: Der Bau ist frei, der nächste Auftrag beginnt sofort.
+        $this->starter->startWaiting($planet, $now);
 
         return $building;
     }

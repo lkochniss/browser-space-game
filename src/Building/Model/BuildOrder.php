@@ -58,6 +58,20 @@ class BuildOrder
     ) {
     }
 
+    /** Der Start ist an fehlenden Einwohnern gescheitert. Dann versucht es nur noch der Welt-Tick erneut. */
+    #[ORM\Column(name: 'blocked', type: 'boolean', options: ['default' => false])]
+    private bool $blocked = false;
+
+    public function isBlocked(): bool
+    {
+        return $this->blocked;
+    }
+
+    public function markBlocked(): void
+    {
+        $this->blocked = true;
+    }
+
     public function getId(): BuildingId
     {
         return $this->id;

@@ -45,7 +45,7 @@
     {% if planet.runningBuildings is not empty or planet.buildQueue is not empty %}
         <section data-build-queue>
             <h3 class="font-semibold">Bauschlange</h3>
-            <p class="text-sm text-muted">Wartende Aufträge sind bezahlt und starten von selbst mit dem nächsten Tick, sobald ein Bau frei ist. Kann der erste nicht starten, warten alle.</p>
+            <p class="text-sm text-muted">Wartende Aufträge sind bezahlt und starten von selbst, sobald der vorige fertig ist. Kann der erste nicht starten, warten alle, und jeder Tick versucht es erneut.</p>
             <ol class="divide-y divide-line">
                 {% for building in planet.runningBuildings %}
                     <li class="py-2" data-running="{{ building.id }}">
