@@ -112,6 +112,13 @@ class HoppingPlayer extends ScriptPlayer
             return;
         }
 
+        // The colony under the waiting ship died out: nothing starts from a ruin, so fly home.
+        if ($ship->getPlanet()->getPlayer() === null && $ship->getFleet() !== null) {
+            yield $this->move($ship, $home);
+
+            return;
+        }
+
         $goal = $this->game->systemLabel($target);
         if (in_array($this->scenario, [Scenario::ALONE, Scenario::STARGATE], true) || !$this->journal->has('S1') || in_array($goal, ['S0', 'S1'], true)) {
             yield from $this->launch($ship, $target);
@@ -381,6 +388,14 @@ class HoppingPlayer extends ScriptPlayer
                 $tank = in_array($type, Ship::TANK_RESOURCES, true) ? $route->supplies() : 0;
                 if ($planet->getStorageCapacityQuantity($type, $this->game->now()) < $this->storeFor($planet, $type, $amount + $tank)) {
                     $reason = sprintf('Lager auf %s zu klein für %s', $this->game->systemLabel($planet), $type->getLabel());
+                    continue 2;
+                }
+            }
+            // A full planet grows no third supplier: what is missing there never comes.
+            foreach ($planet->getBuildingSlotsUsed() < $planet->getEffectiveBuildingSlotCap($this->game->now()) ? [] : $this->provisions($ship, $target) as $resource => $amount) {
+                $type = ResourceType::from($resource);
+                if ($type->getStorageKind() !== StorageKind::BULK && $planet->getResourceAmount($type) < $amount) {
+                    $reason = sprintf('%s voll bebaut, %s fehlt', $this->game->systemLabel($planet), $type->getLabel());
                     continue 2;
                 }
             }

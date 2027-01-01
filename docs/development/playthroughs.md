@@ -130,3 +130,5 @@ Median ab Spielstart, S1 / S3 / S4: A 255 / 322 / 364, B 255 / 322 / 364, C 255 
 
 Median ab Spielstart, S1 / S3 / S4: A, B 255 / 322 / 364, C 255 / 322 / 358 (6 von 8 Galaxien, 401), P (Militär ab
 Raumwerft) 862 / 926 / 984, Q (Militär nach den Heimatkolonien) 256 / 333 / 375. Keine Verluste in P und Q.
+
+Nach der Korrektur am Handflug (401): C 255 / 322 / 341, S3 in 8 und S4 in 7 von 8 Galaxien.

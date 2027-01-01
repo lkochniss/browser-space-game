@@ -76,6 +76,12 @@ Beides liegt am Testskript (`tests/Playthrough/HoppingPlayer.php`, Handflug), ni
 Behebung im Skript: Zwischenplanet nur mit Überschuss oder Zulieferung wählen; nach Verlassen der Kolonie das Schiff
 zurückfliegen.
 
+## Teilbehebung (2027-01-01)
+
+Zwischenplanet ohne freien Bauplatz und ohne nötigen Vorrat wird übersprungen; von einer verlassenen Kolonie fliegt das
+Schiff zurück. Lauf C: S3 in 8 von 8, S4 in 7 von 8 (vorher 6 und 6), Median 255 / 322 / 341. Offen: Galaxie 2 erreicht
+S4 nicht, der Zwischenstopp auf dem Gasriesen S1 hat keine Nahrung (210 Ticks).
+
 ## Progress Log
 
 - 2027-01-01 14:09 · created as Draft
