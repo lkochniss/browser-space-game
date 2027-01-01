@@ -7,6 +7,7 @@ description: "Technische Dokumentation"
 # Entwicklung
 
 - [Handbuch](HANDBOOK.md)
+- [Ideen](ideen.md): noch nicht beschlossen, ohne Ticket
 - [Referenz](reference/index.md)
 - [ADR](adr/index.md)
 - [Frontend-Guideline](frontend-guideline.md)
