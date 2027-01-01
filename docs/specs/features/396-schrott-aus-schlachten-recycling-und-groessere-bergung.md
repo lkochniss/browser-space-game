@@ -68,13 +68,13 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Jedes zerstörte Schiff, eigenes und fremdes, bringt die Schrottmengen seiner Klasse ins Feld der Schlacht, auch bei Niederlage und Unentschieden (Test)
-- [ ] Ein Nestsieg legt genau ein Feld mit der bisherigen Beute und dem Nest-Schrott an (Test)
-- [ ] Bergungsschiff nimmt Schrott auf, er lässt sich am eigenen Planeten entladen, und das Recyclingzentrum verarbeitet ihn: der Weg vom Kampf bis zum Rohstoff geht mit Spielaktionen in Konsole und Web (Test)
-- [ ] Die Chancen und Mengen je Schrottart entsprechen "Mengen und Chancen"; jede Zeile ist mit festem Zufall erreichbar (Test)
-- [ ] Seltene Erzeugnisse werden auch ohne ihre Forschung gutgeschrieben, Lagergrenzen gelten (Test)
-- [ ] Web und Konsole zeigen den Inhalt eines Felds und den Schrottbestand des Planeten (Test)
-- [ ] `combat.md`, `poi.md`, `buildings.md` und die Wiki-Seiten Trümmerfeld und Recycling beschreiben es (Code-Durchsicht)
+- [x] Jedes zerstörte Schiff, eigenes und fremdes, bringt die Schrottmengen seiner Klasse ins Feld der Schlacht, auch bei Niederlage und Unentschieden (Test)
+- [x] Ein Nestsieg legt genau ein Feld mit der bisherigen Beute und dem Nest-Schrott an (Test)
+- [x] Bergungsschiff nimmt Schrott auf, er lässt sich am eigenen Planeten entladen, und das Recyclingzentrum verarbeitet ihn: der Weg vom Kampf bis zum Rohstoff geht mit Spielaktionen in Konsole und Web (Test)
+- [x] Die Chancen und Mengen je Schrottart entsprechen "Mengen und Chancen"; jede Zeile ist mit festem Zufall erreichbar (Test)
+- [x] Seltene Erzeugnisse werden auch ohne ihre Forschung gutgeschrieben, Lagergrenzen gelten (Test)
+- [x] Web und Konsole zeigen den Inhalt eines Felds und den Schrottbestand des Planeten (Test)
+- [x] `combat.md`, `poi.md`, `buildings.md` und die Wiki-Seiten Trümmerfeld und Recycling beschreiben es (Code-Durchsicht)
 
 ## Manual Verification
 
@@ -98,7 +98,7 @@ Schlacht mit eigenen und fremden Verlusten; Planet mit Recyclingzentrum und fest
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -114,3 +114,5 @@ Schlacht mit eigenen und fremden Verlusten; Planet mit Recyclingzentrum und fest
 - 2027-01-01 16:25 · Ready → In Progress · delivery started
 - 2027-01-01 16:40 · dev done incl. tests and docs: 3228 green
 - 2027-01-01 16:40 · In Progress → In QA
+- 2027-01-01 16:42 · In QA → In Acceptance · QA pass: 92 affected, 3228 by dev
+- 2027-01-01 16:42 · In Acceptance → Done · PO accepted

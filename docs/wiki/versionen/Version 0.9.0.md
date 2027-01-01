@@ -13,6 +13,7 @@ Die Nummern in Klammern sind die Tickets im [Ticket-Index](https://github.com/lk
 
 ## Geändert
 
+- Aus Schlachten bleibt je nach zerstörten Schiffen Schrott, das Recycling bringt eine breitere Auswahl bis hin zu seltenen Erzeugnissen (396)
 - Der Wasseraufbereiter liefert so viel wie die Agrarkuppel (278)
 - Gebäude ohne Wirkung lassen sich nicht mehr bauen, und jedes Gebäude sagt, was es bringt (362)
 - Besiegte Piratennester kommen nach 3 bis 5 Tagen Spielzeit zurück (074)
