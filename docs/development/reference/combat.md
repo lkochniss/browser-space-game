@@ -42,12 +42,20 @@ Synchroner Resolver. Loop bis max 10 Rounds oder eine Seite leer:
    - Pro alive Ship: `damage_per_ship = floor(remaining / N_alive)`
 4. Damage gegen Attacker: gleich, aber ohne Shield-Buffer (asymmetrisch
    zugunsten Defender)
-5. Kill-Marker: `Ship.battleCurrentHp <= 0` → `em->remove($ship)`. Vorher löscht `TradeRouteRepository::removeOf()` alle Routen des Schiffs,
+5. Kill-Marker: `Ship.battleCurrentHp <= 0` → `em->remove($ship)`. Besatzung und Passagiere sterben
+   (`StockLedger::loseShipPopulation()`: nur die wirklich gebundenen Stellen, `Ship::getPopulationBound()`, T-361),
+   ihre Fracht ist weg. Vorher löscht `TradeRouteRepository::removeOf()` alle Routen des Schiffs,
    auch aktive (T-347, siehe [Handel](trade.md#fleet-binding))
 6. Captain-Permadeath-Roll pro Killed Ship
 7. Increment Round + Win-Check
 
 Round-Limit (10) ohne Sieger → DRAW.
+
+## Nach dem Kampf
+
+- Überlebende Schiffe haben wieder volle Hülle (`battleCurrentHp = null`). Es gibt keine Reparatur.
+- Eine Flotte ohne Schiffe wird aufgelöst. Vorher entfernt `BattleRepository::forgetFleet()` alle Verweise aus
+  Kämpfen auf sie; dasselbe macht `DisbandFleetCommand`. Beendete Kämpfe können also ohne Flotte dastehen.
 
 ## Captain-Stats + Permadeath
 
@@ -89,7 +97,10 @@ Replay) kann das ergänzen.
   - genau eines der beiden Defender-Felder gesetzt
   - Attacker-Fleet non-empty
   - Defender-Fleet non-empty (wenn gesetzt)
-  - Attacker + Defender im selben SolarSystem
+  - Ziel gehört nicht dem Angreifer (weder Flotte noch Planet)
+  - weder Angreifer noch Verteidiger im Flug (`IN_TRANSIT`); an einem Zwischenstopp liegend zählt nicht als Flug
+  - Attacker + Defender im selben SolarSystem; eine Flotte am Systemrand zählt zu diesem System
+- Eine Ablehnung wirft `InvalidBattleTargetException` und ändert nichts
 - Persist Battle-Entity (status=RUNNING, `startedAt` aus `ClockInterface`)
 - Synchron `BattleResolver::resolve($battle)` aufrufen
 
