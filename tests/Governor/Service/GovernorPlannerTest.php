@@ -8,6 +8,9 @@ use App\Building\Command\BuildBuildingCommand;
 use App\Building\Exception\BuildingLockedException;
 use App\Building\Exception\ConstructionBusyException;
 use App\Building\Model\Building;
+use App\Building\Model\BuildOrder;
+use App\Building\ValueObject\BuildingId;
+use App\Building\ValueObject\BuildJob;
 use App\Building\Service\BuildingCostConfig;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandBusInterface;
@@ -351,6 +354,20 @@ final class GovernorPlannerTest extends IntegrationTestCase
             $this->unmanned($colony, BuildingType::TEMPLE)->setFinishedAt(new DateTimeImmutable('2030-02-01'));
         }
         self::assertInstanceOf(ConstructionBusyException::class, $this->plan($colony)->blockers[0]->cause);
+    }
+
+    /** T-365: Wartet ein Auftrag, beginnt er auch bei freiem Bau nichts. */
+    public function test_a_waiting_order_blocks_the_governor_although_nothing_is_running(): void
+    {
+        $colony = $this->colony($this->player, stock: ['iron_ore' => 200, 'coal' => 60]);
+        $this->assertNext(GovernorNeed::POWER, BuildingType::HUB, 1, $this->plan($colony));
+
+        $colony->addBuildOrder(new BuildOrder(BuildingId::generate(), $colony, BuildJob::BUILD, BuildingType::IRON_MINE, 1, $this->clock->now()));
+        $plan = $this->plan($colony);
+
+        self::assertSame(0, $colony->countActiveBuildJobs($this->clock->now()));
+        self::assertNull($plan->project);
+        self::assertInstanceOf(ConstructionBusyException::class, $plan->blockers[0]->cause);
     }
 
     public function test_mines_leave_people_for_the_next_supplier(): void
