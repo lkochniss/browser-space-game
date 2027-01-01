@@ -30,10 +30,15 @@ Asteroiden werden mit 5 je Minute abgebaut; ein leeres Feld erscheint nach Tagen
 Viel langsamer, sonst gibt es nie Engpässe: 5 je Minute. Nur Asteroiden, Trümmerfelder bleiben bei 50 (wenig Inhalt).
 Neue Felder sollen entstehen. Verworfen: 2 und 10 je Minute, ein Tempo für alles.
 
+### Laufzeit eines Felds (2027-01-01, User)
+
+Ein Erz soll 14 bis 28 Tage reichen, damit Rohstofftransport und Expansion wichtig sind. PO: Tempo bleibt 5 je Minute,
+neue Felder enthalten 100.000 bis 200.000 je Erz (vorher 200.000 bis 500.000). Vorhandene Felder behalten ihren Inhalt.
+
 ### Einzelregeln (2027-01-01, PO)
 
 - Ein leeres Feld erscheint nach 3 bis 5 Tagen Spielzeit in einem anderen System desselben Clusters mit weniger als zwei
-  Feldern, mit neuem Zufallsinhalt nach den bisherigen Regeln. Gibt es keines, im selben System.
+  Feldern, mit neuem Zufallsinhalt mit 1 bis 3 Erzen zu je 100.000 bis 200.000. Gibt es keines, im selben System.
 - Anzeigen, Schätzungen und Bergungsgrenze (405) rechnen mit dem Tempo des Felds.
 - Laufende Bergungen alter Spielstände rechnen ab dem Laden mit dem neuen Tempo.
 
@@ -50,6 +55,7 @@ Keine
 - [ ] An Asteroiden holt ein Bergungsschiff 5 je Minute, an Trümmerfeldern weiter 50 (Test)
 - [ ] Ein leer abgebautes Feld erscheint nach 3 bis 5 Tagen neu, nach der Regel unter "Einzelregeln" (Test)
 - [ ] Ein langer Zeitsprung und viele kurze ergeben denselben Stand (Test)
+- [ ] Neue Felder enthalten 100.000 bis 200.000 je Erz, ein Erz reicht damit 14 bis 28 Tage (Test)
 - [ ] Alte Spielstände laden (Test)
 - [ ] `poi.md`, `ships.md` und die Wiki nennen Tempo und Neuentstehen (Code-Durchsicht)
 
