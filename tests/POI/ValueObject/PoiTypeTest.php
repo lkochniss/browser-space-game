@@ -16,6 +16,7 @@ final class PoiTypeTest extends TestCase
             'nebula',
             'station',
             'unknown_fleet',
+            'pirate_nest',
             'asteroid_field',
             'wormhole',
             'black_hole',

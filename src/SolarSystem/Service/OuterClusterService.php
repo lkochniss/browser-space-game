@@ -12,6 +12,7 @@ use App\Planet\ValueObject\PlanetId;
 use App\Planet\ValueObject\PlanetSize;
 use App\Planet\ValueObject\PlanetType;
 use App\Player\Model\Player;
+use App\POI\Service\PirateNestPlacement;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
 use DateTimeImmutable;
@@ -43,6 +44,7 @@ readonly class OuterClusterService
         private SystemPlacementService $placement,
         private PlanetOrbitService $orbits,
         private ClockInterface $clock,
+        private PirateNestPlacement $nests,
     ) {
     }
 
@@ -71,6 +73,7 @@ readonly class OuterClusterService
                 $system->addPlanet($this->planets->create(PlanetId::generate(), $type, $this->pick(self::SIZES)));
             }
             $this->orbits->distribute($system);
+            $this->nests->placeStrong($system);
             $systems[] = $system;
         }
         $this->placement->placeBehindGate($gate, $systems);

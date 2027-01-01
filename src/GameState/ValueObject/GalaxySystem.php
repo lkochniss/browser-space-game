@@ -18,6 +18,7 @@ final readonly class GalaxySystem
      * @param ProbeStatus|null   $probe    eigene Sonde auf dem Weg dorthin
      * @param array<string, string> $launchChoices fertige Sonden für dieses System, ID => Name und Flugzeit
      * @param list<SalvageField> $fields    T-204: bergbare Felder mit Inhalt, leer, solange das System nicht erkundet ist
+     * @param list<NestStatus> $nests        T-074: Piratennester, leer, solange das System nicht erkundet ist
      */
     public function __construct(
         public string $id,
@@ -29,6 +30,7 @@ final readonly class GalaxySystem
         public array $launchChoices = [],
         public ClusterKind $cluster = ClusterKind::START,
         public array $fields = [],
+        public array $nests = [],
     ) {
     }
 }

@@ -22,6 +22,7 @@ use App\Planet\Service\ColonyRuinService;
 use App\Player\Repository\PlayerRepository;
 use App\POI\Model\SpaceStation;
 use App\POI\Repository\PoiRepository;
+use App\POI\Service\PirateNestPlacement;
 use App\POI\ValueObject\PoiId;
 use App\Resource\Service\PopulationConsumptionConfig;
 use App\Resource\Service\StockLedger;
@@ -184,6 +185,7 @@ final class DemoSessionTest extends IntegrationTestCase
             new RequestStack(),
             new PopulationConsumptionConfig(),
             self::getContainer()->get(ColonyRuinService::class),
+            new PirateNestPlacement(),
         );
 
         try {
@@ -557,6 +559,7 @@ final class DemoSessionTest extends IntegrationTestCase
             new RequestStack(),
             new PopulationConsumptionConfig(),
             self::getContainer()->get(ColonyRuinService::class),
+            new PirateNestPlacement(),
         );
 
         $this->expectException(LogicException::class);

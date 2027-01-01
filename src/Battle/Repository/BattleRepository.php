@@ -19,7 +19,7 @@ class BattleRepository extends ServiceEntityRepository
         parent::__construct($registry, Battle::class);
     }
 
-    /** Vor dem Löschen einer Flotte: kein Kampf darf mehr auf sie zeigen. Der Aufrufer speichert. */
+    /** Kein Kampf darf mehr auf eine gelöschte Flotte zeigen. Ruft `ForgetRemovedFleet` bei jedem Löschen auf, der Löschende speichert. */
     public function forgetFleet(Fleet $fleet): void
     {
         foreach ([...$this->findBy(['attackerFleet' => $fleet]), ...$this->findBy(['defenderFleet' => $fleet])] as $battle) {

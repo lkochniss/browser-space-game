@@ -47,6 +47,7 @@ readonly class GalaxyOverviewService
         private RefusalText $refusals,
         private ClockInterface $clock,
         private SalvageOverviewService $salvage,
+        private NestOverviewService $nests,
     ) {
     }
 
@@ -208,7 +209,7 @@ readonly class GalaxyOverviewService
             }
             usort($planets, static fn (GalaxyPlanet $a, GalaxyPlanet $b): int => $a->label <=> $b->label);
 
-            return new GalaxySystem($id, $system->getName(), $distance->label($system), $planets, cluster: $system->getCluster(), fields: $this->salvage->fieldsOf($system));
+            return new GalaxySystem($id, $system->getName(), $distance->label($system), $planets, cluster: $system->getCluster(), fields: $this->salvage->fieldsOf($system), nests: $this->nests->nestsOf($player, $system));
         }, $systems);
     }
 

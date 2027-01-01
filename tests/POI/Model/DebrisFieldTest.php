@@ -56,6 +56,13 @@ final class DebrisFieldTest extends TestCase
         $field->setAmount(ResourceType::IRON_ORE, 10);
     }
 
+    public function test_it_takes_refined_goods_from_a_nest(): void
+    {
+        $field = $this->makeField([ResourceType::IRON_BAR->value => 300, ResourceType::STEEL->value => 100]);
+
+        self::assertSame([300, 100], [$field->getAmount(ResourceType::IRON_BAR), $field->getAmount(ResourceType::STEEL)]);
+    }
+
     public function test_construct_with_non_debris_resource_throws(): void
     {
         $this->expectException(InvalidArgumentException::class);

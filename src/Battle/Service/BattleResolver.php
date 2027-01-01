@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Battle\Service;
 
 use App\Battle\Model\Battle;
-use App\Battle\Repository\BattleRepository;
+use App\Battle\ValueObject\BattleLoss;
 use App\Battle\ValueObject\BattleStatus;
 use App\Common\Interface\ClockInterface;
 use App\Common\ValueObject\Rounding;
@@ -31,6 +31,7 @@ use Doctrine\ORM\EntityManagerInterface;
  *  - Round = Σ Side-Damage, gleichmäßig auf Gegner-Schiffe verteilt
  *  - Planet-Defense (T-068): Shield-HP absorbiert vor Schiff-Damage;
  *    Turret + AA-Damage zählt zu Defender-Side
+ *  - Piratennest (T-074): eigene Hülle und eigener Schaden, keine Schiffe
  *  - Schiff stirbt bei HP <= 0 → `em->remove()` samt Handelsrouten, Besatzung und Passagieren; Captain-Permadeath-Roll
  *  - Nach dem Kampf: Überlebende haben volle Hülle, leere Flotten werden aufgelöst
  *
@@ -49,7 +50,6 @@ readonly class BattleResolver
         private ClockInterface $clock,
         private TradeRouteRepository $tradeRoutes,
         private StockLedger $stock,
-        private BattleRepository $battles,
         private BattleRandomizer $randomizer = new BattleRandomizer(),
     ) {
     }
@@ -59,6 +59,9 @@ readonly class BattleResolver
         $attackerShips = $this->ships($battle->getAttackerFleet());
         $defenderShips = $this->ships($battle->getDefenderFleet());
         $defenderPlanet = $battle->getDefenderPlanet();
+
+        $nest = $battle->getDefenderNest()?->getStrength();
+        $nestHull = $nest?->getHull() ?? 0;
 
         $this->initBattleHp($attackerShips);
         $this->initBattleHp($defenderShips);
@@ -70,12 +73,12 @@ readonly class BattleResolver
         }
 
         for ($round = 0; $round < self::MAX_ROUNDS; $round++) {
-            if ($this->allDead($attackerShips) || ($this->allDead($defenderShips) && $defenderPlanet === null)) {
+            if ($this->allDead($attackerShips) || ($this->allDead($defenderShips) && $defenderPlanet === null && $nestHull <= 0)) {
                 break;
             }
 
             $attackerDamage = $this->totalDamage($attackerShips);
-            $defenderDamage = $this->totalDamage($defenderShips);
+            $defenderDamage = $this->totalDamage($defenderShips) + ($nest?->getDamage() ?? 0);
             if ($defenderPlanet !== null) {
                 $stats = $defenderPlanet->getDefenseStats($this->clock->now());
                 $defenderDamage += $stats->turretDamage + $stats->aaDamage;
@@ -89,7 +92,9 @@ readonly class BattleResolver
                     $shieldHp -= $absorbed;
                     $effective -= $absorbed;
                 }
-                if ($effective > 0) {
+                if ($nest !== null) {
+                    $nestHull -= $effective;
+                } elseif ($effective > 0) {
                     $this->distributeDamage($defenderShips, $effective);
                 }
             }
@@ -100,7 +105,7 @@ readonly class BattleResolver
                 $this->distributeDamage($attackerShips, $defenderDamage);
             }
 
-            $this->killDead($attackerShips);
+            $battle->addAttackerLosses($this->killDead($attackerShips));
             $this->killDead($defenderShips);
 
             $battle->incrementRound();
@@ -110,7 +115,7 @@ readonly class BattleResolver
 
                 return;
             }
-            if ($this->allDead($defenderShips) && $defenderPlanet === null) {
+            if ($this->allDead($defenderShips) && $defenderPlanet === null && $nestHull <= 0) {
                 $this->finishBattle($battle, BattleStatus::ENDED_ATTACKER_WIN);
 
                 return;
@@ -183,15 +188,22 @@ readonly class BattleResolver
     }
 
     /**
+     * Zerstörte Schiffe fallen aus der Liste, damit sie nur einmal sterben.
+     *
      * @param list<Ship> $ships
+     *
+     * @return list<BattleLoss>
      */
-    private function killDead(array $ships): void
+    private function killDead(array &$ships): array
     {
+        $alive = [];
+        $losses = [];
         foreach ($ships as $ship) {
             if (($ship->getBattleCurrentHp() ?? 1) > 0) {
+                $alive[] = $ship;
                 continue;
             }
-            $this->captainPermadeathRoll($ship);
+            $losses[] = $this->captainPermadeathRoll($ship);
             // T-347: auch aktive Routen, die Zeilen zeigen auf das Schiff.
             $this->tradeRoutes->removeOf($ship);
             // Besatzung und Passagiere sterben mit dem Schiff.
@@ -199,17 +211,20 @@ readonly class BattleResolver
             $ship->getFleet()?->detachShip($ship);
             $this->em->remove($ship);
         }
+        $ships = $alive;
+
+        return $losses;
     }
 
     /**
      * T-104a × T-102 Permadeath-Roll. Wenn Captain assigned: per Pod-Chance
      * survived (IDLE auf Heimat-Planet, assignedShip=null) oder DEAD.
      */
-    private function captainPermadeathRoll(Ship $ship): void
+    private function captainPermadeathRoll(Ship $ship): BattleLoss
     {
         $captain = $this->crewRepo->findByAssignedShip($ship);
         if ($captain === null) {
-            return;
+            return new BattleLoss($ship, null, false);
         }
 
         $podChance = $ship->getEscapePodSurvivalChance();
@@ -217,9 +232,11 @@ readonly class BattleResolver
         if ($roll < $podChance) {
             $captain->unassign();
 
-            return;
+            return new BattleLoss($ship, $captain, true);
         }
         $captain->markDead();
+
+        return new BattleLoss($ship, $captain, false);
     }
 
     /**
@@ -268,7 +285,6 @@ readonly class BattleResolver
             $ship->setBattleCurrentHp(null);
         }
         if ($fleet->getShips()->isEmpty()) {
-            $this->battles->forgetFleet($fleet);
             $this->em->remove($fleet);
         }
     }

@@ -9,7 +9,10 @@ use App\GameState\ValueObject\ShipOption;
 use App\Planet\Model\Planet;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Service\BuildShipCommandService;
+use App\Ship\Service\ShipBlueprintRegistry;
+use App\Ship\Service\ShipCargoVolumeConfig;
 use App\Ship\Service\ShipCostConfig;
+use App\Ship\ValueObject\ShipClass;
 use App\Ship\ValueObject\ShipType;
 use App\Stargate\Service\StargateBonuses;
 
@@ -25,6 +28,8 @@ readonly class ShipOptionService
         private StorageShortfallService $shortfalls,
         private RefusalText $refusals,
         private ClockInterface $clock,
+        private ShipBlueprintRegistry $blueprints,
+        private ShipCargoVolumeConfig $cargoVolumes,
     ) {
     }
 
@@ -32,18 +37,19 @@ readonly class ShipOptionService
     public function forPlanet(Planet $planet): array
     {
         $options = [];
-        foreach (ShipType::cases() as $type) {
+        foreach ([...ShipType::cases(), ...ShipClass::OFFERED] as $type) {
             $blocker = $this->buildService->findBlocker($planet, $type);
             $resources = [];
-            foreach ($this->costConfig->getResourceCost($type) as $value => $amount) {
+            $blueprint = $type instanceof ShipClass ? $this->blueprints->get($type) : null;
+            foreach ($this->costOf($type) as $value => $amount) {
                 $resources[] = ['resource' => ResourceType::from($value), 'amount' => $amount];
             }
             $options[] = new ShipOption(
                 $type,
                 $resources,
-                $this->costConfig->getPopulationCost($type),
-                $this->costConfig->getDurationSeconds($type),
-                $this->stargate->cargoVolume($planet->getPlayer(), $type),
+                $blueprint?->populationCost ?? $this->costConfig->getPopulationCost($type),
+                $blueprint?->buildDurationSeconds ?? $this->costConfig->getDurationSeconds($type),
+                $type instanceof ShipClass ? $this->cargoVolumes->getCargoVolume(ShipType::GENERIC, $type) : $this->stargate->cargoVolume($planet->getPlayer(), $type),
                 $blocker === null ? null : $this->refusals->for($blocker),
                 $this->storageHints($planet, $type),
             );
@@ -57,11 +63,17 @@ readonly class ShipOptionService
      *
      * @return list<string>
      */
-    public function storageHints(Planet $planet, ShipType $type): array
+    public function storageHints(Planet $planet, ShipType|ShipClass $type): array
     {
         return array_map(
             static fn ($shortfall): string => $shortfall->hint($shortfall->resource->getLabel()),
-            $this->shortfalls->find([$planet], $this->costConfig->getResourceCost($type), $this->clock->now(), onlyMissing: true),
+            $this->shortfalls->find([$planet], $this->costOf($type), $this->clock->now(), onlyMissing: true),
         );
+    }
+
+    /** @return array<string, int> */
+    public function costOf(ShipType|ShipClass $type): array
+    {
+        return $type instanceof ShipClass ? $this->blueprints->get($type)->buildCost : $this->costConfig->getResourceCost($type);
     }
 }

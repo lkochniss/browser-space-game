@@ -29,6 +29,7 @@ use App\POI\Model\AsteroidField;
 use App\POI\Model\DebrisField;
 use App\POI\Model\Wormhole;
 use App\POI\Repository\PoiRepository;
+use App\POI\Service\PirateNestPlacement;
 use App\POI\ValueObject\PoiId;
 use App\Governor\Model\GovernorPost;
 use App\Building\Model\BuildOrder;
@@ -42,6 +43,7 @@ use App\Ship\Model\Ship;
 use App\SolarSystem\Repository\SolarSystemRepository;
 use App\SolarSystem\Service\PlanetOrbitService;
 use App\SolarSystem\Service\SystemPlacementService;
+use App\SolarSystem\ValueObject\ClusterKind;
 use App\Stargate\Model\Stargate;
 use App\Tick\Model\WorldTicks;
 use App\Tick\Service\ConstructionCompletionService;
@@ -87,7 +89,12 @@ readonly class DemoSession
         'player_system_discoveries' => [self::EXPLORED_MARKER => 'DATETIME'],
         'probes' => ['target_system_id' => 'CHAR(36)', 'launched_by_id' => 'CHAR(36)', 'arrives_at' => 'DATETIME'],
         'solar_systems' => ['position_x' => 'INTEGER', 'position_y' => 'INTEGER', 'gate_system_id' => 'CHAR(36)'],
+        'pois' => [self::NEST_MARKER => 'VARCHAR(16)', 'nest_returns_at' => 'DATETIME'],
+        'battles' => ['defender_nest_id' => 'CHAR(36)'],
     ];
+
+    /** T-074: Fehlt diese Spalte von `pois`, ist der Spielstand älter als die Piratennester. */
+    private const NEST_MARKER = 'nest_strength';
 
     /** T-295: Fehlt diese Spalte von `fleets`, ist der Spielstand älter als die beiden Antriebe. */
     private const DRIVES_MARKER = 'consumption_permille';
@@ -155,6 +162,7 @@ readonly class DemoSession
         private RequestStack $requests,
         private PopulationConsumptionConfig $consumption,
         private ColonyRuinService $ruins,
+        private PirateNestPlacement $nests,
         private StockLedger $stock = new StockLedger(),
     ) {
     }
@@ -212,9 +220,10 @@ readonly class DemoSession
         $needsTanks = $this->mayChangeSchema() && $this->missingColumns('fleets', [self::DRIVES_MARKER => '', self::RIM_MARKER => '']) !== [];
         $needsOxygen = $this->mayChangeSchema() && $this->missingColumns('planets', [self::OXYGEN_MARKER => '']) !== [];
         $needsExploration = $this->mayChangeSchema() && $this->missingColumns('player_system_discoveries', [self::EXPLORED_MARKER => '']) !== [];
-        if ($needsTanks || $needsOxygen || $needsExploration) {
+        $needsNests = $this->mayChangeSchema() && $this->missingColumns('pois', [self::NEST_MARKER => '']) !== [];
+        if ($needsTanks || $needsOxygen || $needsExploration || $needsNests) {
             // Spalten und Vorräte gemeinsam, sonst blieben sie nach einem Abbruch aus.
-            $this->em->getConnection()->transactional(function () use ($upgrade, $needsTanks, $needsOxygen, $needsExploration): void {
+            $this->em->getConnection()->transactional(function () use ($upgrade, $needsTanks, $needsOxygen, $needsExploration, $needsNests): void {
                 // T-338: Hat ein gleichzeitiger Aufruf die Spalte inzwischen angelegt, gibt es keinen zweiten Vorrat.
                 $needsOxygen = $needsOxygen && $this->missingColumns('planets', [self::OXYGEN_MARKER => '']) !== [];
                 $upgrade();
@@ -226,6 +235,9 @@ readonly class DemoSession
                 }
                 if ($needsExploration) {
                     $this->markSystemsInUseExplored();
+                }
+                if ($needsNests) {
+                    $this->addMissingPirateNests();
                 }
             });
         } else {
@@ -757,6 +769,23 @@ readonly class DemoSession
         }
     }
 
+    /** T-074: Einmal je Spielstand, nach den Positionen auf der Karte. */
+    private function addMissingPirateNests(): void
+    {
+        $startCluster = $this->solarSystemRepository->findInStartClusters();
+        foreach ($this->em->getRepository(Planet::class)->findBy(['isHomePlanet' => true]) as $home) {
+            if ($home->getSolarSystem() !== null) {
+                $this->nests->placeWeak($home->getSolarSystem(), $startCluster);
+            }
+        }
+        foreach ($this->solarSystemRepository->findAll() as $system) {
+            if ($system->getCluster() === ClusterKind::OUTER) {
+                $this->nests->placeStrong($system);
+            }
+        }
+        $this->em->flush();
+    }
+
     /** T-283: In Spielständen von vorher besteht das Heimatsystem nur aus dem Startplaneten. */
     private function addMissingHomeSystemPlanets(): void
     {
@@ -797,7 +826,7 @@ readonly class DemoSession
 
     /**
      * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
-     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209), Forschungs-Warteschlange (T-303), Bauschlange (T-365), Gouverneure (T-348) und Sternentor (T-279) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312, T-240, T-290, T-341, T-349 (Handelsrouten), T-349 (Gouverneure), T-333 (Flotten, Planeten), T-358 (Flotten), T-363 (Entdeckungen, Sonden), T-338 (Planeten), T-370 (Systeme) und T-361 (Planeten, Gebäude, Schiffe).
+     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209), Forschungs-Warteschlange (T-303), Bauschlange (T-365), Gouverneure (T-348) und Sternentor (T-279) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312, T-240, T-290, T-341, T-349 (Handelsrouten), T-349 (Gouverneure), T-333 (Flotten, Planeten), T-358 (Flotten), T-363 (Entdeckungen, Sonden), T-074 (POIs, Kämpfe), T-338 (Planeten), T-370 (Systeme) und T-361 (Planeten, Gebäude, Schiffe).
      *
      * @throws OutdatedSaveException
      */

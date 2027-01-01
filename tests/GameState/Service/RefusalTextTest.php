@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\GameState\Service;
 
 use App\Battle\Exception as Battle;
+use App\Battle\Exception\NestAttackRefusedException;
+use App\Battle\ValueObject\NestAttackRefusal;
 use App\Building\Exception as Building;
 use App\Building\ValueObject\BuildingId;
 use App\Building\ValueObject\BuildingType;
@@ -50,6 +52,7 @@ use App\Resource\ValueObject\StorageKind;
 use App\Ship\Exception as Ship;
 use App\Ship\Model\Ship as ShipModel;
 use App\Ship\ValueObject\PropulsionType;
+use App\Ship\ValueObject\ShipClass;
 use App\Ship\ValueObject\ShipId;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Exception\SolarSystemNotFoundException;
@@ -84,10 +87,6 @@ final class RefusalTextTest extends IntegrationTestCase
         Crew\TierLockViolationException::class => ['src/Crew/Command/AllocateSkillPointCommandHandler.php'],
         HostileFactionRepLockedException::class => ['src/Faction/Service/ReputationService.php'],
         StationConstructionDeprecatedException::class => ['src/POI/Service/BuildSpaceStationCommandService.php'],
-        // Kampfschiffe baut das Web nicht, `FleetController` übergibt nie eine Klasse.
-        Ship\MissingCaptainException::class => ['src/Ship/Service/BuildShipCommandService.php'],
-        Ship\MissingShipyardLevelException::class => ['src/Ship/Service/BuildShipCommandService.php'],
-        Ship\ShipClassResearchNotMetException::class => ['src/Ship/Service/BuildShipCommandService.php'],
         Ship\ShipBlueprintNotFoundException::class => ['src/Ship/Service/ShipBlueprintRegistry.php'],
         Ship\NotATransportShipException::class => [],
         // Ohne eigene Klasse geworfen: hat nie einen Text.
@@ -288,6 +287,9 @@ final class RefusalTextTest extends IntegrationTestCase
             [new Research\ResearchNotQueuedException(ResearchId::generate()), 'Diese Forschung steht nicht in deiner Warteschlange.'],
             [new Research\ResearchNodeNotFoundException('mining_efficiency_1'), 'Diese Forschung gibt es nicht.'],
 
+            [new Ship\MissingCaptainException(ShipClass::FRIGATE_MK1), 'Für den Bau (Fregatte Mk I) brauchst du einen freien Captain.'],
+            [new Ship\MissingShipyardLevelException(ShipClass::DESTROYER_MK1, 3, 1), 'Für den Bau (Zerstörer Mk I) braucht die Raumwerft Stufe 3, sie hat Stufe 1.'],
+            [new Ship\ShipClassResearchNotMetException(ShipClass::FRIGATE_MK2, 'frigate_mk2'), 'Für den Bau (Fregatte Mk II) fehlt die Forschung Frigate Mk II.'],
             [new Ship\MissingShipyardException($planetId), "Auf dem Planeten $on fehlt eine fertige Raumwerft."],
             [new Ship\InsufficientResourcesException(ResourceType::IRON_BAR, 150, 120), 'Zu wenig Eisenbarren: 150 nötig, 120 vorhanden.'],
             [new Ship\InsufficientPopulationException(20, 7), 'Zu wenig freie Bevölkerung: 20 nötig, 7 frei.'],
@@ -391,6 +393,11 @@ final class RefusalTextTest extends IntegrationTestCase
             [new GovernorTaskRefusedException(GovernorTaskRefusal::SAME_PLANET), 'Das Ziel muss ein anderer Planet sein als der des Gouverneurs.'],
             [new GovernorTaskRefusedException(GovernorTaskRefusal::INVALID_AMOUNT), 'Die Menge je Tag muss eine ganze Zahl von 4 bis 1000000 sein.'],
             [new GovernorTaskRefusedException(GovernorTaskRefusal::NOT_PRODUCIBLE), 'Trümmer lassen sich nicht erzeugen. Wähle einen anderen Rohstoff.'],
+            [new NestAttackRefusedException(NestAttackRefusal::UNKNOWN_NEST), 'Dieses Piratennest gibt es nicht.'],
+            [new NestAttackRefusedException(NestAttackRefusal::NOT_STANDING), 'Dieses Piratennest ist zerstört und noch nicht zurück.'],
+            [new NestAttackRefusedException(NestAttackRefusal::NO_FLEET_IN_SYSTEM), 'Keine deiner Flotten liegt im System dieses Piratennests.'],
+            [new NestAttackRefusedException(NestAttackRefusal::IN_TRANSIT), 'Diese Flotte ist im Flug. Angreifen kann sie erst nach der Ankunft.'],
+            [new NestAttackRefusedException(NestAttackRefusal::NO_WARSHIP), 'Diese Flotte hat kein Kampfschiff.'],
             [new StargateRefusedException(StargateRefusal::UNKNOWN_STAGE, 9), 'Diese Stufe hat das Sternentor nicht.'],
             [new StargateRefusedException(StargateRefusal::ALREADY_DONE, 1), 'Stufe 1 des Sternentors ist schon fertig.'],
             [new StargateRefusedException(StargateRefusal::ALREADY_STARTED, 1), 'Stufe 1 des Sternentors ist schon begonnen.'],

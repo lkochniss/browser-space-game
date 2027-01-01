@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Ship\Service;
 
 use App\Common\Interface\ClockInterface;
+use App\Crew\Model\Crew;
 use App\Crew\Repository\CrewRepository;
 use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
@@ -103,10 +104,16 @@ readonly class BuildShipCommandService
     /**
      * T-315: Warum sich dieses Schiff gerade nicht bauen lässt, mit denselben Prüfungen wie der Bau. Ändert nichts.
      */
-    public function findBlocker(Planet $planet, ShipType $type): ?DomainException
+    public function findBlocker(Planet $planet, ShipType|ShipClass $type): ?DomainException
     {
+        $now = $this->clock->now();
         try {
-            $this->assertBuildable($planet, $type, $this->clock->now());
+            if ($type instanceof ShipClass) {
+                $this->assertShipyard($planet, $now);
+                $this->assertCombatShipBuildable($planet, $type, $now);
+            } else {
+                $this->assertBuildable($planet, $type, $now);
+            }
         } catch (DomainException $e) {
             return $e;
         }
@@ -129,15 +136,12 @@ readonly class BuildShipCommandService
     }
 
     /**
-     * T-102 Combat-Schiff-Bau via Blueprint-Registry. Validiert Shipyard-Level
-     * + Mark-Research (Q5) + Captain-Availability (Q2) zusätzlich zu Resources
-     * + Pop.
+     * T-102: Shipyard-Level + Mark-Research (Q5) + Captain-Availability (Q2) zusätzlich zu Resources + Pop.
+     *
+     * @return Crew|null der freie Captain für das neue Schiff
      */
-    private function buildCombatShip(
-        Planet $planet,
-        ShipClass $shipClass,
-        DateTimeImmutable $now,
-    ): Ship {
+    private function assertCombatShipBuildable(Planet $planet, ShipClass $shipClass, DateTimeImmutable $now): ?Crew
+    {
         $shipyardLevel = $planet->getShipyardLevel($now);
         $requiredShipyardLevel = $shipClass->getRequiredShipyardLevel();
         if ($shipyardLevel < $requiredShipyardLevel) {
@@ -170,6 +174,19 @@ readonly class BuildShipCommandService
 
         $this->checkResources($planet, $bp->buildCost);
         $this->checkPopulation($planet, $bp->populationCost);
+
+        return $captain;
+    }
+
+    /** T-102 Combat-Schiff-Bau via Blueprint-Registry. */
+    private function buildCombatShip(
+        Planet $planet,
+        ShipClass $shipClass,
+        DateTimeImmutable $now,
+    ): Ship {
+        $captain = $this->assertCombatShipBuildable($planet, $shipClass, $now);
+        $owner = $planet->getPlayer();
+        $bp = $this->blueprintRegistry->get($shipClass);
 
         $this->debitResources($planet, $bp->buildCost);
         $this->stock->bindPopulation($planet, $bp->populationCost);

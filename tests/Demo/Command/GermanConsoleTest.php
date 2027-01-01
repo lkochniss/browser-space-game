@@ -35,6 +35,7 @@ use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StorageKind;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
+use App\Ship\ValueObject\ShipClass;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\Tests\Integration\IntegrationTestCase;
@@ -76,6 +77,7 @@ final class GermanConsoleTest extends IntegrationTestCase
         'Fracht abwerfen' => [['{transport}', 'Eisenerz', '5', 'ja'], ['an Bord', 'unwiderruflich', '5 Eisenerz abgeworfen.']],
         'Bergung starten' => [['{salvage}', '{debris}', '1'], ['Bergungsschiff', 'Bergungsziel', 'Trümmerfeld', 'Rohstoff zum Bergen', 'Bergung gestartet']],
         'Bergung beenden' => [[], ['Kein Schiff birgt gerade.']],
+        'Piratennest angreifen' => [['1'], ['Piratennest #', 'schwach, Hülle 1500, Schaden 60 je Runde', 'Diese Flotte hat kein Kampfschiff.']],
         'Planet kolonisieren' => [['{colony}', 'keine', '{free}'], ['Kolonieschiff', 'Begleiter', 'Zielplanet', 'Kolonieschiff unterwegs nach']],
         'Kolonieflug abbrechen' => [[], ['Kein Kolonieschiff ist zu einem Planeten unterwegs.']],
         'Zeit vorspulen' => [['+1 h'], ['Uhr vorstellen um', '+1 Tag', 'Sekunden eingeben', 'Vorgespult um 3600 s', 'Flotten angekommen:']],
@@ -169,7 +171,7 @@ final class GermanConsoleTest extends IntegrationTestCase
             'Beenden',
         ]);
 
-        foreach ([...BuildingType::cases(), ...ShipType::cases(), ProbeType::SYSTEM, ...ResourceType::cases()] as $case) {
+        foreach ([...BuildingType::cases(), ...ShipType::cases(), ...ShipClass::OFFERED, ProbeType::SYSTEM, ...ResourceType::cases()] as $case) {
             self::assertStringContainsString('] ' . $case->getLabel(), str_replace(['] 🔒 ', '] ✓ '], '] ', $output));
         }
         foreach (self::getContainer()->get(ResearchTree::class)->all() as $node) {

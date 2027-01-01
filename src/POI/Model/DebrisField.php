@@ -14,10 +14,10 @@ use InvalidArgumentException;
 /**
  * T-021 Trümmerfeld POI-Subtype.
  *
- * Hält Trümmer als Map<DEBRIS_*-ResourceType-value, count> in `debris_contents`
- * JSON-Spalte. Spawn-Quellen:
+ * Hält Trümmer und Erzeugnisse (T-074: Beute aus Piratennestern) als Map<ResourceType-value, count> in
+ * `debris_contents` JSON-Spalte. Spawn-Quellen:
  *  - WorldFixture / Demo-Galaxy: deterministischer Spawn für Tests/Demo
- *  - T-103 Battle-Resolution (Folge): aus Verlusten
+ *  - T-074: Sieg über ein Piratennest
  *
  * Bergungsschiffe (T-016) extrahieren Trümmer in Cargo. RecyclingProcessor
  * konsumiert Trümmer auf Planet und konvertiert sie via Wahrscheinlichkeits-
@@ -26,12 +26,12 @@ use InvalidArgumentException;
 #[ORM\Entity]
 class DebrisField extends Poi implements SalvageableField
 {
-    /** @var array<string, int> Map<DEBRIS_*-ResourceType-value, count> */
+    /** @var array<string, int> Map<ResourceType-value, count> */
     #[ORM\Column(name: 'debris_contents', type: 'json', nullable: true)]
     private array $contents = [];
 
     /**
-     * @param array<string, int> $contents Map<DEBRIS_*-ResourceType-value, count>; nur DEBRIS-Resources erlaubt.
+     * @param array<string, int> $contents Map<ResourceType-value, count>; nur DEBRIS und REFINED erlaubt.
      */
     public function __construct(
         PoiId $id,
@@ -60,9 +60,9 @@ class DebrisField extends Poi implements SalvageableField
 
     public function setAmount(ResourceType $type, int $amount): void
     {
-        if ($type->getCategory() !== ResourceCategory::DEBRIS) {
+        if (!in_array($type->getCategory(), [ResourceCategory::DEBRIS, ResourceCategory::REFINED], true)) {
             throw new InvalidArgumentException(sprintf(
-                'DebrisField only accepts DEBRIS-category resources, got %s',
+                'DebrisField only accepts DEBRIS and REFINED resources, got %s',
                 $type->value,
             ));
         }

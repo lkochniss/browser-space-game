@@ -11,6 +11,7 @@ use App\Discovery\Service\SystemExplorationService;
 use App\POI\Model\AsteroidField;
 use App\POI\Model\Nebula;
 use App\POI\Model\Wormhole;
+use App\POI\Service\PirateNestPlacement;
 use App\POI\ValueObject\PoiId;
 use App\Planet\Model\Planet;
 use App\Planet\ValueObject\PlanetId;
@@ -79,6 +80,7 @@ class ClaimStartPlanetCommandService
         private readonly SystemPlacementService $placement,
         private readonly PlanetOrbitService $orbits,
         private readonly WildPlanetFactory $wildPlanets,
+        private readonly PirateNestPlacement $nests,
     ) {
     }
 
@@ -137,6 +139,7 @@ class ClaimStartPlanetCommandService
         $this->placement->place($startSystem, array_slice($systems, 1));
         array_map($this->orbits->distribute(...), $systems);
         $this->generateWormholePairs($systems);
+        $this->nests->placeWeak($startSystem, $systems);
 
         return $systems;
     }

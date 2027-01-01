@@ -10,6 +10,7 @@ use App\Crew\Model\Crew;
 use App\POI\Model\AsteroidField;
 use App\POI\Model\DebrisField;
 use App\POI\Model\Nebula;
+use App\POI\Model\PirateNest;
 use App\POI\Model\Poi;
 use App\POI\Model\SpaceStation;
 use App\POI\Model\Wormhole;
@@ -121,6 +122,7 @@ final class ObjectLabel
             $poi instanceof Nebula => 'Nebel',
             $poi instanceof Wormhole => 'Wurmloch',
             $poi instanceof SpaceStation => 'Raumstation',
+            $poi instanceof PirateNest => 'Piratennest',
             default => 'Objekt',
         };
 
@@ -140,9 +142,7 @@ final class ObjectLabel
     /** T-343: Typ ohne Kennung. */
     public static function shipType(Ship $ship): string
     {
-        $class = $ship->getShipClass();
-
-        return $class === null ? $ship->getType()->getLabel() : sprintf('%s Mk %d', ucfirst($class->getFamily()), $class->getTier());
+        return $ship->getShipClass()?->getLabel() ?? $ship->getType()->getLabel();
     }
 
     public static function fleet(Fleet $fleet): string

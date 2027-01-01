@@ -43,6 +43,7 @@ use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\Service\JettisonCargoCommandService;
 use App\Ship\Service\UnloadStorageCheck;
+use App\Ship\ValueObject\ShipClass;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\Repository\SolarSystemRepository;
@@ -104,12 +105,17 @@ final class FleetController extends AbstractController
         if (!$planet->isOwnedBy($player)) {
             throw $this->createNotFoundException('Planet nicht gefunden.');
         }
-        $type = ShipType::tryFrom($request->request->getString('type'))
+        $value = $request->request->getString('type');
+        $class = ShipClass::tryFrom($value);
+        $type = ShipType::tryFrom($value)
+            ?? (in_array($class, ShipClass::OFFERED, true) ? $class : null)
             ?? throw new BadRequestHttpException('Unbekannter Schiffstyp.');
 
         return $this->run(
             function () use ($planet, $type): string {
-                $this->bus->dispatch(new BuildShipCommand($planet->getId(), $type));
+                $this->bus->dispatch($type instanceof ShipClass
+                    ? new BuildShipCommand($planet->getId(), shipClass: $type)
+                    : new BuildShipCommand($planet->getId(), $type));
 
                 return sprintf('Bau gestartet: %s.', $type->getLabel());
             },

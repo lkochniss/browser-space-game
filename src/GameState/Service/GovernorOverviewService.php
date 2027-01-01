@@ -231,7 +231,7 @@ readonly class GovernorOverviewService
         return $members;
     }
 
-    /** Warum sich gerade kein Gouverneur ausbilden lässt, NULL wenn es geht. */
+    /** Warum sich gerade niemand ausbilden lässt, NULL wenn es geht. */
     public function trainingBlocker(Player $player): ?string
     {
         $now = $this->clock->now();
@@ -245,10 +245,10 @@ readonly class GovernorOverviewService
         };
     }
 
-    public function trainingDuration(Player $player): string
+    public function trainingDuration(Player $player, CrewType $type): string
     {
-        return DurationLabel::fromSeconds(CrewType::GOVERNOR->getTrainingDurationSeconds(
-            $this->crew->countAliveByPlayerAndType($player, CrewType::GOVERNOR),
+        return DurationLabel::fromSeconds($type->getTrainingDurationSeconds(
+            $this->crew->countAliveByPlayerAndType($player, $type),
         ));
     }
 

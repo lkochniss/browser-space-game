@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Demo\Command;
 
+use App\Battle\Command\AttackNestCommand;
 use App\Building\Command\BuildBuildingCommand;
 use App\Building\Command\UpgradeBuildingCommand;
 use App\Building\Exception\InsufficientResourcesException as InsufficientBuildingResources;
@@ -57,7 +58,10 @@ use App\Fleet\ValueObject\FlightSegmentKind;
 use App\Fleet\ValueObject\RouteName;
 use App\GameState\Service\PlayerStatusService;
 use App\GameState\Service\ProbeOverviewService;
+use App\GameState\Service\NestOverviewService;
 use App\GameState\Service\RefusalText;
+use App\GameState\Service\ShipOptionService;
+use App\GameState\ValueObject\BattleReport;
 use App\GameState\Service\StargateOverviewService;
 use App\GameState\ValueObject\ColonyProvision;
 use App\GameState\ValueObject\ObjectLabel;
@@ -71,6 +75,7 @@ use App\GameState\ValueObject\StorageStatus;
 use App\Planet\Model\Planet;
 use App\POI\Model\AsteroidField;
 use App\POI\Model\DebrisField;
+use App\POI\Model\PirateNest;
 use App\POI\Model\Nebula;
 use App\POI\Model\SpaceStation;
 use App\POI\Model\Wormhole;
@@ -107,6 +112,7 @@ use App\Ship\Command\JettisonCargoCommand;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\Service\ShipCostConfig;
 use App\Ship\ValueObject\FleetSupplies;
+use App\Ship\ValueObject\ShipClass;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\Repository\SolarSystemRepository;
@@ -227,6 +233,8 @@ class InteractiveDemoCommand extends Command
         private readonly UpgradeBuildingCommandService $upgradeService,
         private readonly \App\GameState\Service\FleetOverviewService $fleetOverview,
         private readonly \App\GameState\Service\GalaxyOverviewService $galaxyOverview,
+        private readonly NestOverviewService $nestOverview,
+        private readonly ShipOptionService $shipOptions,
     ) {
         parent::__construct();
     }
@@ -328,6 +336,7 @@ class InteractiveDemoCommand extends Command
                     'Fracht abwerfen' => $this->jettisonCargo($io, $player),
                     'Bergung starten' => $this->startSalvage($io, $player),
                     'Bergung beenden' => $this->stopSalvage($io, $player),
+                    'Piratennest angreifen' => $this->attackNest($io, $player),
                     'Planet kolonisieren' => $this->colonizePlanet($io, $player),
                     'Kolonieflug abbrechen' => $this->abortColonyFlight($io, $player),
                     'Zeit vorspulen' => $this->tickForward($io, $player),
@@ -473,6 +482,7 @@ class InteractiveDemoCommand extends Command
             'Fracht abwerfen',
             'Bergung starten',
             'Bergung beenden',
+            'Piratennest angreifen',
             'Planet kolonisieren',
             'Kolonieflug abbrechen',
             'Zeit vorspulen',
@@ -686,7 +696,7 @@ class InteractiveDemoCommand extends Command
         $poiLines = [];
         foreach ($systemIds as $sys) {
             foreach ($this->poiRepository->findBySolarSystem($sys) as $poi) {
-                $detail = $this->poiDetail($poi);
+                $detail = $this->poiDetail($poi, $player);
                 $poiLines[] = sprintf('  [%s] %s (%s) — %s', $sys->getName(), ObjectLabel::poi($poi), $detail, $poi->getName() ?? '');
             }
         }
@@ -851,7 +861,7 @@ class InteractiveDemoCommand extends Command
 
             // POIs
             foreach ($pois as $poi) {
-                $detail = $this->poiDetail($poi);
+                $detail = $this->poiDetail($poi, $player);
                 if ($poi instanceof Wormhole) {
                     $detail .= sprintf(', Gegenstück %s', $poi->getTwin() === null ? '?' : ObjectLabel::poi($poi->getTwin()));
                 }
@@ -1415,13 +1425,30 @@ class InteractiveDemoCommand extends Command
             $choices[$st->value] = sprintf('%s (%s, Fracht %d m³)', $st->getLabel(), implode(', ', $costParts), $this->stargateBonuses->cargoVolume($player, $st))
                 . $this->storageMarker([$planet], $resources);
         }
-        $enumValue = $this->pick($io, 'Schiffstyp', $choices, $this->names(ShipType::cases()));
+        foreach ($this->shipOptions->forPlanet($planet) as $option) {
+            if (!$option->type instanceof ShipClass) {
+                continue;
+            }
+            $costs = array_map(static fn (array $item): string => sprintf('%d %s', $item['amount'], $item['resource']->getLabel()), $option->resources);
+            $choices[$option->type->value] = sprintf(
+                '%s (%s, %d Bevölkerung, 1 freier Captain, %s, Fracht %d m³)',
+                $option->type->getLabel(),
+                implode(', ', $costs),
+                $option->population,
+                $option->getDurationLabel(),
+                $option->cargoVolume,
+            ) . $this->storageMarker([$planet], $this->shipOptions->costOf($option->type));
+        }
+        $enumValue = $this->pick($io, 'Schiffstyp', $choices, $this->names([...ShipType::cases(), ...ShipClass::OFFERED]));
         $this->lastActionParams = [
             'planet_id' => (string) $planet->getId(),
             'ship_type' => (string) $enumValue,
         ];
-        $this->attemptedCost = [[$planet], $this->shipCostConfig->getResourceCost(ShipType::from((string) $enumValue))];
-        $ship = $this->dispatch(new BuildShipCommand($planet->getId(), ShipType::from((string) $enumValue)));
+        $type = ShipType::tryFrom($enumValue) ?? ShipClass::from($enumValue);
+        $this->attemptedCost = [[$planet], $this->shipOptions->costOf($type)];
+        $ship = $this->dispatch($type instanceof ShipClass
+            ? new BuildShipCommand($planet->getId(), shipClass: $type)
+            : new BuildShipCommand($planet->getId(), $type));
         $io->success(sprintf('Bau gestartet: %s, fertig %s', ObjectLabel::ship($ship), $ship->getFinishedAt()?->format('H:i:s') ?? '—'));
 
         return true;
@@ -2012,6 +2039,46 @@ class InteractiveDemoCommand extends Command
         $io->success('Bergung beendet.');
 
         return true;
+    }
+
+    private function attackNest(SymfonyStyle $io, Player $player): bool
+    {
+        $choices = [];
+        $nests = [];
+        foreach ($this->exploration->exploredSystems($player) as $system) {
+            foreach ($this->nestOverview->nestsOf($player, $system) as $nest) {
+                if ($nest->isStanding()) {
+                    $nests[$nest->id] = $nest;
+                    $choices[$nest->id] = sprintf('%s, %s (%s)', $nest->label, $system->getName(), $nest->describe());
+                }
+            }
+        }
+        if ($choices === []) {
+            $io->note('In deinen erkundeten Systemen steht gerade kein Piratennest.');
+
+            return true;
+        }
+        $nest = $nests[$this->pick($io, 'Piratennest', $choices)];
+        if ($nest->blocker !== null) {
+            $io->warning($nest->blocker);
+
+            return true;
+        }
+        $fleetId = $this->pick($io, 'Flotte', $nest->fleets);
+        $this->lastActionParams = ['nest_id' => $nest->id, 'fleet_id' => $fleetId];
+
+        $battle = $this->dispatch(new AttackNestCommand($player->getId(), new \App\Fleet\ValueObject\FleetId($fleetId), new \App\POI\ValueObject\PoiId($nest->id)));
+        $report = BattleReport::forNest($battle, $battle->getDefenderNest());
+        BattleReport::isWon($battle) ? $io->success($report) : $io->warning($report);
+
+        return true;
+    }
+
+    private function nestDetail(Player $player, PirateNest $nest): string
+    {
+        $status = $this->nestOverview->statusOf($player, $nest);
+
+        return sprintf('%s, %s', $status->describe(), $status->isStanding() ? 'steht' : sprintf('zerstört, zurück in %s', $status->getReturnsInLabel()));
     }
 
     private function colonizePlanet(SymfonyStyle $io, Player $player): bool
@@ -2883,7 +2950,7 @@ class InteractiveDemoCommand extends Command
     }
 
     /**
-     * @param array<BuildingType|ProbeType|ResourceType|ShipType|StorageKind> $cases
+     * @param array<BuildingType|ProbeType|ResourceType|ShipClass|ShipType|StorageKind> $cases
      *
      * @return array<string, string> Wert => deutscher Name
      */
@@ -2922,13 +2989,14 @@ class InteractiveDemoCommand extends Command
         return $this->researchTree->has($slug) ? $this->researchTree->get($slug)->name : 'Unbekannte Forschung';
     }
 
-    private function poiDetail(\App\POI\Model\Poi $poi): string
+    private function poiDetail(\App\POI\Model\Poi $poi, Player $player): string
     {
         return match (true) {
             $poi instanceof AsteroidField => sprintf('Asteroidenfeld, Inhalt %d', $poi->getTotalAmount()),
             $poi instanceof DebrisField => sprintf('Trümmerfeld, Inhalt %d', $poi->getTotalAmount()),
             $poi instanceof Nebula => sprintf('Nebel, Tarnung %d', $poi->getConcealmentLevel()),
             $poi instanceof Wormhole => 'Wurmloch',
+            $poi instanceof PirateNest => $this->nestDetail($player, $poi),
             $poi instanceof SpaceStation => sprintf('Raumstation, %s', $poi->getStatus()->getLabel()),
             default => 'Unbekanntes Objekt',
         };

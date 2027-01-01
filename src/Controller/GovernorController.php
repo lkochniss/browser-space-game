@@ -38,7 +38,7 @@ use Symfony\Component\Routing\Requirement\Requirement;
 use Throwable;
 
 /**
- * T-348: Der Kader, und Gouverneure ausbilden, einsetzen und abberufen. T-349: Ihre Aufgaben. Fremde und unbekannte IDs ergeben 404.
+ * T-348: Der Kader, und Gouverneure ausbilden, einsetzen und abberufen. T-349: Ihre Aufgaben. T-074: Captains ausbilden. Fremde und unbekannte IDs ergeben 404.
  */
 final class GovernorController extends AbstractController
 {
@@ -65,7 +65,8 @@ final class GovernorController extends AbstractController
             'members' => $members,
             'cap' => $player->getCrewCap($this->clock->now()),
             'trainingBlocker' => $this->overview->trainingBlocker($player),
-            'trainingDuration' => $this->overview->trainingDuration($player),
+            'trainingDuration' => $this->overview->trainingDuration($player, CrewType::GOVERNOR),
+            'captainDuration' => $this->overview->trainingDuration($player, CrewType::CAPTAIN),
             'csrfToken' => $this->csrfTokens->get(),
         ]);
     }
@@ -76,6 +77,14 @@ final class GovernorController extends AbstractController
         $player = $this->player($request);
 
         return $this->run(new StartCrewTrainingCommand($player->getId(), CrewType::GOVERNOR), 'Ausbildung zum Gouverneur gestartet.', 'crew');
+    }
+
+    #[Route('/crew/captains', name: 'captain_train', methods: ['POST'])]
+    public function trainCaptain(Request $request): Response
+    {
+        $player = $this->player($request);
+
+        return $this->run(new StartCrewTrainingCommand($player->getId(), CrewType::CAPTAIN), 'Ausbildung zum Captain gestartet.', 'crew');
     }
 
     #[Route('/planets/{planetId}/governor', name: 'governor_assign', requirements: ['planetId' => Requirement::UUID], methods: ['POST'])]

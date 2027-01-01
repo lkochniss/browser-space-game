@@ -39,4 +39,16 @@
             <p id="train-blocker" class="text-sm text-warning" data-blocker>{{ trainingBlocker }}</p>
         {% endif %}
     </section>
+    <section class="card space-y-2" data-train-captain>
+        <h2>Captain ausbilden</h2>
+        <p class="text-sm text-muted">Jedes Kampfschiff braucht einen eigenen Captain. Beim Bau auf der Seite Schiffe übernimmt ein freier Captain das neue Schiff.</p>
+        <p class="text-sm">Dauer: <span data-duration>{{ captainDuration }}</span></p>
+        <form method="post" action="{{ path('captain_train') }}">
+            <input type="hidden" name="_token" value="{{ csrfToken }}">
+            <button type="submit" class="btn"{% if trainingBlocker is not null %} disabled aria-describedby="captain-blocker"{% endif %}>Ausbilden</button>
+        </form>
+        {% if trainingBlocker is not null %}
+            <p id="captain-blocker" class="text-sm text-warning" data-blocker>{{ trainingBlocker }}</p>
+        {% endif %}
+    </section>
 {% endblock %}

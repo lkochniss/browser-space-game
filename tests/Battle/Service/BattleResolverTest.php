@@ -9,7 +9,6 @@ use App\Battle\Command\StartBattleCommandHandler;
 use App\Battle\Exception\InvalidBattleTargetException;
 use App\Fleet\Command\DisbandFleetCommand;
 use App\Battle\Model\Battle;
-use App\Battle\Repository\BattleRepository;
 use App\Resource\Service\StockLedger;
 use App\Battle\Service\BattleRandomizer;
 use App\Battle\Service\BattleResolver;
@@ -171,7 +170,6 @@ final class BattleResolverTest extends IntegrationTestCase
             self::getContainer()->get(AdjustableClock::class),
             self::getContainer()->get(TradeRouteRepository::class),
             self::getContainer()->get(StockLedger::class),
-            self::getContainer()->get(BattleRepository::class),
             new class extends BattleRandomizer {
                 public function roll(): int
                 {
@@ -208,7 +206,6 @@ final class BattleResolverTest extends IntegrationTestCase
             self::getContainer()->get(AdjustableClock::class),
             self::getContainer()->get(TradeRouteRepository::class),
             self::getContainer()->get(StockLedger::class),
-            self::getContainer()->get(BattleRepository::class),
             new class extends BattleRandomizer {
                 public function roll(): int
                 {

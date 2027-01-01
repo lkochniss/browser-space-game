@@ -4,18 +4,21 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Battle\Command\AttackNestCommand;
 use App\Common\Interface\ClockInterface;
 use App\Common\Interface\CommandBusInterface;
 use App\Common\Service\CsrfTokens;
 use App\Common\Service\DiscardChanges;
 use App\Demo\Service\DemoSession;
 use App\Discovery\Repository\PlayerSystemDiscoveryRepository;
+use App\Discovery\Service\SystemExplorationService;
 use App\Fleet\Model\Fleet;
 use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FleetId;
 use App\GameState\Service\FleetOverviewService;
 use App\GameState\Service\GalaxyOverviewService;
 use App\GameState\Service\RefusalText;
+use App\GameState\ValueObject\BattleReport;
 use App\GameState\ValueObject\DurationLabel;
 use App\GameState\ValueObject\ObjectLabel;
 use App\Planet\Command\AbortColonyFlightCommand;
@@ -24,6 +27,9 @@ use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
+use App\POI\Model\PirateNest;
+use App\POI\Repository\PoiRepository;
+use App\POI\ValueObject\PoiId;
 use App\Probe\Command\BuildProbeCommand;
 use App\Probe\Command\LaunchProbeCommand;
 use App\Probe\Model\Probe;
@@ -67,6 +73,8 @@ final class GalaxyController extends AbstractController
         private readonly SolarSystemRepository $systems,
         private readonly PlayerSystemDiscoveryRepository $discoveries,
         private readonly ProbeRepository $probes,
+        private readonly PoiRepository $pois,
+        private readonly SystemExplorationService $exploration,
     ) {
     }
 
@@ -160,6 +168,30 @@ final class GalaxyController extends AbstractController
         });
     }
 
+    /** T-074: Fremde und unbekannte Flotten und Nester nicht erkundeter Systeme ergeben 404. */
+    #[Route('/nests/{nestId}/attack', name: 'nest_attack', requirements: ['nestId' => Requirement::UUID], methods: ['POST'])]
+    public function attackNest(Request $request, string $nestId): Response
+    {
+        $player = $this->player($request);
+        $nest = $this->pois->find(new PoiId($nestId));
+        if (!$nest instanceof PirateNest || !$this->exploration->isExplored($player, $nest->getSolarSystem())) {
+            throw $this->createNotFoundException('Piratennest nicht gefunden.');
+        }
+        $fleetId = $request->request->getString('fleet');
+        $fleet = $this->ownFleet($player, Uuid::isValid($fleetId) ? $fleetId : throw $this->createNotFoundException('Flotte nicht gefunden.'));
+
+        return $this->run(function () use ($player, $fleet, $nest): string {
+            $battle = $this->bus->dispatch(new AttackNestCommand($player->getId(), $fleet->getId(), $nest->getId()));
+            $report = BattleReport::forNest($battle, $nest);
+            if (BattleReport::isWon($battle)) {
+                return $report;
+            }
+            $this->addFlash('info', $report);
+
+            return '';
+        });
+    }
+
     #[Route('/flights/{fleetId}/abort', name: 'colony_abort', requirements: ['fleetId' => Requirement::UUID], methods: ['POST'])]
     public function abort(Request $request, string $fleetId): Response
     {
@@ -179,11 +211,14 @@ final class GalaxyController extends AbstractController
         });
     }
 
-    /** @param Closure(): string $action führt das Command aus und liefert die Erfolgsmeldung */
+    /** @param Closure(): string $action führt das Command aus und liefert die Erfolgsmeldung, leer ohne Meldung */
     private function run(Closure $action): Response
     {
         try {
-            $this->addFlash('success', $action());
+            $message = $action();
+            if ($message !== '') {
+                $this->addFlash('success', $message);
+            }
         } catch (DomainException $e) {
             $this->discardChanges->__invoke();
             $this->addFlash('error', $this->refusals->for($e));

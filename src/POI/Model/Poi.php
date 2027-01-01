@@ -34,6 +34,7 @@ use Doctrine\ORM\Mapping as ORM;
     'asteroid_field' => AsteroidField::class,
     'wormhole' => Wormhole::class,
     'black_hole' => Poi::class,
+    'pirate_nest' => PirateNest::class,
 ])]
 class Poi
 {

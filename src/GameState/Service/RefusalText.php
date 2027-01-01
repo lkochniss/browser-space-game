@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\GameState\Service;
 
+use App\Battle\Exception\NestAttackRefusedException;
+use App\Battle\ValueObject\NestAttackRefusal;
 use App\Building\Exception as Building;
 use App\Building\ValueObject\BuildingType;
 use App\Building\ValueObject\IndustrialComplexRefusal;
@@ -86,7 +88,7 @@ readonly class RefusalText
 
     public function for(DomainException $e): string
     {
-        $text = $this->building($e) ?? $this->research($e) ?? $this->ship($e) ?? $this->flight($e) ?? $this->colony($e) ?? $this->crew($e) ?? $this->probeAndSalvage($e) ?? $this->trade($e) ?? $this->governor($e) ?? $this->stargate($e) ?? $this->common($e);
+        $text = $this->building($e) ?? $this->research($e) ?? $this->ship($e) ?? $this->flight($e) ?? $this->colony($e) ?? $this->crew($e) ?? $this->probeAndSalvage($e) ?? $this->trade($e) ?? $this->governor($e) ?? $this->stargate($e) ?? $this->nestAttack($e) ?? $this->common($e);
         if ($text === null) {
             $this->logger->warning('No refusal text for {class}: {message}', ['class' => $e::class, 'message' => $e->getMessage(), 'exception' => $e]);
         }
@@ -186,6 +188,21 @@ readonly class RefusalText
             StargateRefusal::PREVIOUS_STAGE_OPEN => sprintf('Zuerst muss Stufe %d des Sternentors fertig sein.', $e->stage - 1),
             StargateRefusal::NOT_ENOUGH_PLANETS => sprintf('Stufe %d des Sternentors braucht mindestens %d eigene Planeten, du hast %d.', $e->stage, $e->requiredPlanets, $e->planets),
             StargateRefusal::NOTHING_STARTED => 'Am Sternentor ist keine Stufe begonnen.',
+        };
+    }
+
+    private function nestAttack(DomainException $e): ?string
+    {
+        if (!$e instanceof NestAttackRefusedException) {
+            return null;
+        }
+
+        return match ($e->refusal) {
+            NestAttackRefusal::UNKNOWN_NEST => 'Dieses Piratennest gibt es nicht.',
+            NestAttackRefusal::NOT_STANDING => 'Dieses Piratennest ist zerstört und noch nicht zurück.',
+            NestAttackRefusal::NO_FLEET_IN_SYSTEM => 'Keine deiner Flotten liegt im System dieses Piratennests.',
+            NestAttackRefusal::IN_TRANSIT => 'Diese Flotte ist im Flug. Angreifen kann sie erst nach der Ankunft.',
+            NestAttackRefusal::NO_WARSHIP => 'Diese Flotte hat kein Kampfschiff.',
         };
     }
 
@@ -401,6 +418,19 @@ readonly class RefusalText
                 'Auf dem Planeten %s fehlt eine fertige %s.',
                 $this->planet($e->planetId),
                 BuildingType::SHIPYARD->getLabel(),
+            ),
+            $e instanceof Ship\MissingCaptainException => sprintf('Für den Bau (%s) brauchst du einen freien Captain.', $e->class->getLabel()),
+            $e instanceof Ship\MissingShipyardLevelException => sprintf(
+                'Für den Bau (%s) braucht die %s Stufe %d, sie hat Stufe %d.',
+                $e->class->getLabel(),
+                BuildingType::SHIPYARD->getLabel(),
+                $e->requiredLevel,
+                $e->actualLevel,
+            ),
+            $e instanceof Ship\ShipClassResearchNotMetException => sprintf(
+                'Für den Bau (%s) fehlt die Forschung %s.',
+                $e->class->getLabel(),
+                $this->tree->has($e->requiredSlug) ? $this->tree->get($e->requiredSlug)->name : 'dazu',
             ),
             $e instanceof Ship\InsufficientResourcesException => self::tooFew($e->resourceType, $e->required, $e->available),
             $e instanceof Ship\InsufficientPopulationException => self::tooFewPeople($e->required, $e->free),

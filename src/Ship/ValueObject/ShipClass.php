@@ -35,6 +35,22 @@ enum ShipClass: string
     case CARRIER_MK2 = 'carrier_mk2';
     case CARRIER_MK3 = 'carrier_mk3';
 
+    /** T-074: Diese Klassen bieten Konsole und Web zum Bau an. */
+    public const OFFERED = [self::FRIGATE_MK1];
+
+    public function getLabel(): string
+    {
+        $family = match ($this->getFamily()) {
+            'frigate' => 'Fregatte',
+            'destroyer' => 'Zerstörer',
+            'cruiser' => 'Kreuzer',
+            'battleship' => 'Schlachtschiff',
+            'carrier' => 'Träger',
+        };
+
+        return sprintf('%s Mk %s', $family, str_repeat('I', $this->getTier()));
+    }
+
     public function getFamily(): string
     {
         return match ($this) {

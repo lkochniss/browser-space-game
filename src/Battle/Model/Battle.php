@@ -6,11 +6,13 @@ namespace App\Battle\Model;
 
 use App\Battle\Repository\BattleRepository;
 use App\Battle\ValueObject\BattleId;
+use App\Battle\ValueObject\BattleLoss;
 use App\Battle\ValueObject\BattleStatus;
 use App\Common\Doctrine\Type\BattleIdType;
 use App\Fleet\Model\Fleet;
 use App\Planet\Model\Planet;
 use App\Player\Model\Player;
+use App\POI\Model\PirateNest;
 use App\SolarSystem\Model\SolarSystem;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
@@ -20,8 +22,8 @@ use Doctrine\ORM\Mapping as ORM;
  * Round-by-Round Replay-Log = T-103d (Out-of-Scope hier).
  *
  * Defender ist polymorph: entweder gegen eine `defenderFleet` (Fleet-vs-
- * Fleet im selben System) ODER gegen einen `defenderPlanet` (Planet-Defense
- * mit Shield/Turret/AA-Stack aus T-068). Genau eines ist non-null.
+ * Fleet im selben System), gegen einen `defenderPlanet` (Planet-Defense
+ * mit Shield/Turret/AA-Stack aus T-068) ODER gegen ein `defenderNest` (T-074). Genau eines ist non-null.
  */
 #[ORM\Entity(repositoryClass: BattleRepository::class)]
 #[ORM\Table(name: 'battles')]
@@ -35,6 +37,9 @@ class Battle
 
     #[ORM\Column(name: 'ended_at', type: 'datetime_immutable', nullable: true)]
     private ?DateTimeImmutable $endedAt = null;
+
+    /** @var list<BattleLoss> T-074: Nicht gespeichert, nur für die Meldung direkt nach dem Kampf. */
+    private array $attackerLosses = [];
 
     public function __construct(
         #[ORM\Id]
@@ -63,6 +68,10 @@ class Battle
         #[ORM\ManyToOne(targetEntity: SolarSystem::class)]
         #[ORM\JoinColumn(name: 'location_system_id', referencedColumnName: 'id', nullable: true)]
         private ?SolarSystem $location = null,
+
+        #[ORM\ManyToOne(targetEntity: PirateNest::class)]
+        #[ORM\JoinColumn(name: 'defender_nest_id', referencedColumnName: 'id', nullable: true)]
+        private ?PirateNest $defenderNest = null,
     ) {
     }
 
@@ -99,6 +108,23 @@ class Battle
     public function getDefenderPlanet(): ?Planet
     {
         return $this->defenderPlanet;
+    }
+
+    public function getDefenderNest(): ?PirateNest
+    {
+        return $this->defenderNest;
+    }
+
+    /** @param list<BattleLoss> $losses */
+    public function addAttackerLosses(array $losses): void
+    {
+        $this->attackerLosses = [...$this->attackerLosses, ...$losses];
+    }
+
+    /** @return list<BattleLoss> */
+    public function getAttackerLosses(): array
+    {
+        return $this->attackerLosses;
     }
 
     public function getLocation(): ?SolarSystem

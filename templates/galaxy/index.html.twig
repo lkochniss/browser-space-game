@@ -147,6 +147,30 @@
                     </ul>
                 </div>
             {% endif %}
+            {% for nest in system.nests %}
+                <div class="space-y-2" data-nest="{{ nest.id }}" data-state="{{ nest.standing ? 'standing' : 'defeated' }}">
+                    <h3 class="font-medium">{{ nest.label }}</h3>
+                    <p class="text-sm" data-strength>{{ nest.describe }}</p>
+                    {% if not nest.standing %}
+                        <p class="text-sm text-muted" data-returns>Zerstört, zurück in {% include '_remaining.html.twig' with {seconds: nest.returnsIn, label: nest.returnsInLabel} only %}</p>
+                    {% elseif nest.blocker is not null %}
+                        <p class="text-sm text-muted" data-blocker>Steht. {{ nest.blocker }}</p>
+                    {% else %}
+                        <form method="post" action="{{ path('nest_attack', {nestId: nest.id}) }}" class="space-y-2" data-attack-form>
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <label class="block">Steht. Angreifen mit
+                                <select class="field block w-full" name="fleet">
+                                    {% for id, name in nest.fleets %}
+                                        <option value="{{ id }}">{{ name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </label>
+                            <button type="submit" class="btn">Angreifen</button>
+                            <p class="text-sm text-muted">Der Kampf beginnt sofort. Zerstörte Schiffe sind verloren, ihr Captain kann sterben.</p>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endfor %}
             {% endif %}
         </section>
     {% else %}

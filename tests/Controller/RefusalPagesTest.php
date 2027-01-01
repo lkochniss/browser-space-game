@@ -34,6 +34,7 @@ use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\PropulsionType;
 use App\Ship\ValueObject\ShipId;
+use App\Ship\ValueObject\ShipClass;
 use App\Ship\ValueObject\ShipType;
 use App\SolarSystem\Model\SolarSystem;
 use App\SolarSystem\ValueObject\SolarSystemId;
@@ -73,7 +74,7 @@ final class RefusalPagesTest extends WebTestCase
 
         $expected = sprintf('Gesperrt: Auf dem Planeten %s fehlt eine fertige Raumwerft.', ObjectLabel::planet($this->home()));
         $blockers = $crawler->filter('[data-option] [data-blocker]')->each(static fn (Crawler $b): string => $b->text());
-        self::assertSame(array_fill(0, count(ShipType::cases()), $expected), $blockers);
+        self::assertSame(array_fill(0, count(ShipType::cases()) + count(ShipClass::OFFERED), $expected), $blockers);
         $this->assertReadable($expected);
     }
 

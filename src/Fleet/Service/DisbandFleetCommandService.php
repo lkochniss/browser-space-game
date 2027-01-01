@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Fleet\Service;
 
-use App\Battle\Repository\BattleRepository;
 use App\Fleet\Exception\FleetAlreadyInTransitException;
 use App\Fleet\Exception\FleetAtRimException;
 use App\Fleet\Exception\FleetNotAtOwnPlanetException;
@@ -25,7 +24,6 @@ readonly class DisbandFleetCommandService
     public function __construct(
         private EntityManagerInterface $em,
         private FleetRepository $fleetRepository,
-        private BattleRepository $battles,
     ) {
     }
 
@@ -54,7 +52,6 @@ readonly class DisbandFleetCommandService
             $fleet->detachShip($ship);
         }
 
-        $this->battles->forgetFleet($fleet);
         $this->em->remove($fleet);
         $this->em->flush();
     }

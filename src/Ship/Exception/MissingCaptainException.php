@@ -8,7 +8,7 @@ use App\Ship\ValueObject\ShipClass;
 
 final class MissingCaptainException extends \DomainException
 {
-    public function __construct(ShipClass $class)
+    public function __construct(public readonly ShipClass $class)
     {
         parent::__construct(sprintf(
             'Building %s requires an idle Captain (T-104a). No idle Captain available for player.',

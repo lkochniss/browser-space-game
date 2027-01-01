@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\GameState\ValueObject;
 
 use App\Resource\ValueObject\ResourceType;
+use App\Ship\ValueObject\ShipClass;
 use App\Ship\ValueObject\ShipType;
 
 /**
- * T-315: Ein Schiffstyp, wie ihn ein Planet gerade anbietet.
+ * T-315: Ein Schiffstyp oder eine Klasse von Kampfschiffen (T-074), wie ihn ein Planet gerade anbietet.
  */
 final readonly class ShipOption
 {
@@ -18,7 +19,7 @@ final readonly class ShipOption
      * @param list<string>                                     $storageHints
      */
     public function __construct(
-        public ShipType $type,
+        public ShipType|ShipClass $type,
         public array $resources,
         public int $population,
         public int $durationSeconds,
