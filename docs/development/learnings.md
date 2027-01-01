@@ -818,3 +818,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-01 | 239 | sonnet | dev | pitfall | Battle | battles.attacker_fleet_id/defender_fleet_id block deleting a fleet: call BattleRepository::forgetFleet() first; tests need EnforcesForeignKeys |
 | 2027-01-01 | 239 | sonnet | dev | fit | Battle | right: one domain plus fleet |
 | 2027-01-01 | 239 | sonnet | qa | pitfall | Battle | fleets are deleted in 7 places (Battle, Trade, Fleet, ColonyFlight, Colonize): any FK to fleets needs all of them (preRemove listener or onDelete SET NULL) |
+| 2027-01-01 | 074 | opus | dev | gap | Faction | ticket assumed warships could be built in web/console; only tests could (FleetController never passed a ShipClass). Verify player paths before writing ACs |
+| 2027-01-01 | 074 | opus | dev | pitfall | Faction | a new ship option breaks count asserts in FleetPageTest and RefusalPagesTest; a new menu entry needs a case in GermanConsoleTest::MENU |
+| 2027-01-01 | 074 | opus | dev | aha | Faction | tests/Battle/NestWorld.php provides fleets and nests for later battle tickets |
+| 2027-01-01 | 074 | opus | dev | fit | Faction | right: many places, wrong premise about ship building |

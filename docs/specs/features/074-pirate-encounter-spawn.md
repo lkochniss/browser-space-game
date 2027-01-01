@@ -57,6 +57,11 @@ Kampf und Piratennester in Konsole und Web. NPC-Angriffe, Stationen und Planeten
 - Ein Angriff braucht eine angedockte Flotte oder eine am Rand desselben Systems und wirkt sofort.
 - Vorhandene Spielstände bekommen die Nester beim Laden.
 
+### Fregatte Mk I (2027-01-01, PO)
+
+Kriegsschiffe ließen sich bisher weder in Konsole noch im Web bauen. Dieses Ticket bietet genau die Fregatte Mk I an,
+sonst wäre kein Nest angreifbar. Größere Klassen nicht.
+
 ### Dev-Modell
 
 opus: neuer POI mit Migration und Nachrüsten alter Spielstände, Kampf, Bergung, Konsole und Web.
@@ -108,7 +113,14 @@ Alter Spielstand ohne Nester; Flotte am Rand eines anderen Systems.
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2027-01-01 · dev · gap · ticket assumed warships could be built in web/console; only tests could (FleetController never passed a ShipClass). Verify player paths before writing ACs
+- 2027-01-01 · dev · pitfall · a new ship option breaks count asserts in FleetPageTest and RefusalPagesTest; a new menu entry needs a case in GermanConsoleTest::MENU
+- 2027-01-01 · dev · aha · tests/Battle/NestWorld.php provides fleets and nests for later battle tickets
+- 2027-01-01 · dev · fit · right: many places, wrong premise about ship building
 
 ## Progress Log
 
@@ -117,3 +129,5 @@ Alter Spielstand ohne Nester; Flotte am Rand eines anderen Systems.
 - 2027-01-01 12:07 · Blocked → Ready · 239 done
 - 2027-01-01 12:07 · base 1e9cd95
 - 2027-01-01 12:07 · Ready → In Progress · delivery started
+- 2027-01-01 12:27 · dev done incl. tests and docs: 3152, 2 count asserts fixed after
+- 2027-01-01 12:27 · In Progress → In QA
