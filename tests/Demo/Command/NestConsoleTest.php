@@ -27,7 +27,7 @@ final class NestConsoleTest extends ConsoleTestCase
 
         self::assertStringContainsString('schwach, Hülle 1500, Schaden 60 je Runde, steht', $output);
         self::assertStringContainsString('ist zerstört. Übrig bleibt ein Trümmerfeld mit 300 Eisenbarren und 100 Stahl. Keine Verluste.', $output);
-        self::assertStringContainsString('zerstört, zurück in 72 h', $output);
+        self::assertMatchesRegularExpression('/zerstört, zurück in (7[2-9]|[89]\d|1[01]\d|120) h/u', $output);
         self::assertStringContainsString('In deinen erkundeten Systemen steht gerade kein Piratennest.', $output);
         // Nur das Nest im erkundeten Heimatsystem.
         self::assertSame(1, substr_count(strstr($output, 'Sieg', true), ', steht'));

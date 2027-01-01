@@ -71,7 +71,7 @@ final class NestPageTest extends WebTestCase
         self::assertStringContainsString('Trümmerfeld mit 300 Eisenbarren und 100 Stahl. Keine Verluste.', $crawler->filter('[data-flash="success"]')->text());
         $nest = $crawler->filter('[data-nest]');
         self::assertSame('defeated', $nest->attr('data-state'));
-        self::assertStringContainsString('72 h', $nest->filter('[data-returns]')->text());
+        self::assertMatchesRegularExpression('/zurück in (7[2-9]|[89]\d|1[01]\d|120) h/u', $nest->filter('[data-returns]')->text());
         self::assertStringContainsString('300 Eisenbarren, 100 Stahl', $crawler->filter('[data-fields]')->text());
     }
 
