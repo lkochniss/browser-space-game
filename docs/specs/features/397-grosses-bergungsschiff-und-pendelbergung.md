@@ -75,9 +75,11 @@ Feld mit mehr Inhalt als ein Laderaum; Zielplanet mit fast vollem Lager.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2027-01-01 14:00 · created as Draft
 - 2027-01-01 14:00 · Draft → Ready · user decided product questions 2027-01-01
+- 2027-01-01 16:42 · base 2e6c528
+- 2027-01-01 16:42 · Ready → In Progress · delivery started
