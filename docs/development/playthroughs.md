@@ -125,3 +125,8 @@ Median in Ticks ab Spielstart, S1 / S3 / S4: A 257 / 328 / 367, B 257 / 328 / 36
 
 Median ab Spielstart, S1 / S3 / S4: A 255 / 322 / 364, B 255 / 322 / 364, C 255 / 322 / 358 (davor 257 / 328 / 367,
 257 / 328 / 369, 257 / 328 / 364). C weiter nur in 6 von 8 Galaxien (401).
+
+## Abschlusslauf 2027-01-01 (nach 362, 376, 278, 396, 397)
+
+Median ab Spielstart, S1 / S3 / S4: A, B 255 / 322 / 364, C 255 / 322 / 358 (6 von 8 Galaxien, 401), P (Militär ab
+Raumwerft) 862 / 926 / 984, Q (Militär nach den Heimatkolonien) 256 / 333 / 375. Keine Verluste in P und Q.
