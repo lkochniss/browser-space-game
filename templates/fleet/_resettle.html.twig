@@ -1,0 +1,9 @@
+{# T-376: Passagiere an einer Ruine aussteigen lassen, das besiedelt sie neu. #}
+<form method="post" action="{{ path('ship_cargo', {shipId: ship.id}) }}" class="space-y-2 text-sm" data-resettle-form="{{ ship.id }}">
+    <input type="hidden" name="_token" value="{{ csrfToken }}">
+    <input type="hidden" name="resource" value="population">
+    <label class="block">Einwohner an der Ruine aussteigen lassen (an Bord {{ ship.passengers }})
+        <input class="field block w-full" type="number" name="amount" min="1" max="{{ ship.passengers }}" step="1" value="{{ ship.passengers }}" required>
+    </label>
+    <button type="submit" class="btn" name="action" value="unload">Ruine neu besiedeln</button>
+</form>

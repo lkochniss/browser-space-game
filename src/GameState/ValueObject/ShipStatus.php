@@ -39,6 +39,10 @@ final readonly class ShipStatus
         public int $maxHull = 0,
         public ?int $repairSeconds = null,
         public ?ShipRepairOption $repair = null,
+        /** T-376: Transporter und Kolonieschiffe bekommen in Web und Konsole Passagier-Aktionen. */
+        public bool $carriesPassengers = false,
+        /** T-376: Liegt mit Passagieren an einer Ruine. */
+        public bool $canResettle = false,
     ) {
     }
 

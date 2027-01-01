@@ -97,7 +97,7 @@ readonly class FleetOverviewService
             foreach ($planet->getResources() as $resource) {
                 $stock[$resource->getType()->value] = $resource->getAmount();
             }
-            $planets[] = new PlanetShips($id, ObjectLabel::planet($planet), $docked[$id] ?? [], $this->shipOptions->forPlanet($planet), $stock, $planet->getCargoLanding($now));
+            $planets[] = new PlanetShips($id, ObjectLabel::planet($planet), $docked[$id] ?? [], $this->shipOptions->forPlanet($planet), $stock, $planet->getCargoLanding($now), $planet->getPopulation()->getFree());
         }
 
         $fleets = [];
@@ -299,6 +299,8 @@ readonly class FleetOverviewService
             $maxHull,
             $repairing ? DurationLabel::secondsUntil($ship->getRepairFinishedAt(), $now) : null,
             $repair,
+            $ship->getType()->isTransport() || $ship->getType() === ShipType::COLONY_SHIP,
+            $ship->isReady($now) && $hold->getPopCount() > 0 && $planet?->isRuin() === true,
         );
     }
 

@@ -57,6 +57,9 @@
                     <li class="py-2">
                         {% include 'fleet/_ship.html.twig' with {ship: ship, showFleet: false} only %}
                         <span class="block text-sm text-muted">Standort: <span data-location>{{ ship.location ?? 'unbekannt' }}</span></span>
+                        {% if ship.canResettle %}
+                            {% include 'fleet/_resettle.html.twig' with {ship: ship, csrfToken: csrfToken} only %}
+                        {% endif %}
                     </li>
                 {% endfor %}
             </ul>

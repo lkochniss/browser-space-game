@@ -121,6 +121,19 @@
                                     </div>
                                 </form>
                             {% endif %}
+                            {% if ship.carriesPassengers and (planet.freePopulation > 0 or ship.passengers > 0) %}
+                                <form method="post" action="{{ path('ship_cargo', {shipId: ship.id}) }}" class="space-y-2" data-passenger-form="{{ ship.id }}">
+                                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                    <input type="hidden" name="resource" value="population">
+                                    <label class="block">Einwohner (frei auf dem Planeten {{ planet.freePopulation }}, an Bord {{ ship.passengers }})
+                                        <input class="field block w-full" type="number" name="amount" min="1" step="1" required>
+                                    </label>
+                                    <div class="flex flex-wrap gap-2">
+                                        <button type="submit" class="btn data-last-action:ring-2 data-last-action:ring-accent" name="action" value="load">Einsteigen</button>
+                                        <button type="submit" class="btn data-last-action:ring-2 data-last-action:ring-accent" name="action" value="unload">Aussteigen</button>
+                                    </div>
+                                </form>
+                            {% endif %}
                         </li>
                     {% endif %}
                 {% endfor %}

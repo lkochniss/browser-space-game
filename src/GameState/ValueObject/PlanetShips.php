@@ -24,6 +24,7 @@ final readonly class PlanetShips
         public array $options,
         public array $stock,
         public CargoLanding $landing,
+        public int $freePopulation = 0,
     ) {
     }
 

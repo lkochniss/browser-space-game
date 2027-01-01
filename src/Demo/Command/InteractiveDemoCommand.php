@@ -103,6 +103,7 @@ use App\Probe\Model\Probe;
 use App\Probe\Repository\ProbeRepository;
 use App\Probe\ValueObject\ProbeId;
 use App\Probe\ValueObject\ProbeType;
+use App\Resource\Service\ResourceVolumeConfig;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StorageKind;
@@ -341,6 +342,8 @@ class InteractiveDemoCommand extends Command
                     'Fracht laden' => $this->loadCargo($io, $player),
                     'Fracht entladen' => $this->unloadCargo($io, $player),
                     'Fracht abwerfen' => $this->jettisonCargo($io, $player),
+                    'Passagiere einladen' => $this->loadPassengers($io, $player),
+                    'Passagiere ausladen' => $this->unloadPassengers($io, $player),
                     'Bergung starten' => $this->startSalvage($io, $player),
                     'Bergung beenden' => $this->stopSalvage($io, $player),
                     'Piratennest angreifen' => $this->attackNest($io, $player),
@@ -488,6 +491,8 @@ class InteractiveDemoCommand extends Command
             'Fracht laden',
             'Fracht entladen',
             'Fracht abwerfen',
+            'Passagiere einladen',
+            'Passagiere ausladen',
             'Bergung starten',
             'Bergung beenden',
             'Piratennest angreifen',
@@ -2015,6 +2020,85 @@ class InteractiveDemoCommand extends Command
         }
 
         return true;
+    }
+
+    /** T-376 */
+    private function loadPassengers(SymfonyStyle $io, Player $player): bool
+    {
+        $ship = $this->choosePassengerShip($io, $player, false);
+        if ($ship === null) {
+            return true;
+        }
+        $free = $ship->getPlanet()?->getPopulation()->getFree() ?? 0;
+        $room = (int) ($ship->getCargoVolumeFree() / ResourceVolumeConfig::getPopMulti());
+        $io->text(sprintf('Freie Einwohner: %d, Platz an Bord für %d.', $free, $room));
+        $amount = (int) $this->askAmount($io, 'Anzahl', (string) max(1, min($free, $room)));
+        if ($amount < 1) {
+            $io->warning('Die Menge muss mindestens 1 sein.');
+
+            return true;
+        }
+        $this->lastActionParams = ['ship_id' => (string) $ship->getId(), 'population' => $amount];
+        $this->dispatch(new LoadCargoCommand(shipId: $ship->getId(), popCount: $amount));
+        $io->success(sprintf('%d Einwohner geladen auf %s', $amount, ObjectLabel::ship($ship)));
+
+        return true;
+    }
+
+    /** T-376 */
+    private function unloadPassengers(SymfonyStyle $io, Player $player): bool
+    {
+        $ship = $this->choosePassengerShip($io, $player, true);
+        if ($ship === null) {
+            return true;
+        }
+        $onBoard = $ship->getCargo()->getPopCount();
+        $ruin = $ship->getPlanet()?->isRuin() === true;
+        $amount = (int) $this->askAmount($io, 'Anzahl', (string) $onBoard);
+        if ($amount < 1) {
+            $io->warning('Die Menge muss mindestens 1 sein.');
+
+            return true;
+        }
+        $this->lastActionParams = ['ship_id' => (string) $ship->getId(), 'population' => $amount];
+        $this->dispatch(new UnloadCargoCommand(shipId: $ship->getId(), popCount: $amount));
+        // Neu laden: Die Weltsperre leert den EntityManager.
+        $left = $onBoard - ($this->shipRepository->find($ship->getId()) ?? $ship)->getCargo()->getPopCount();
+        $io->success(sprintf('%d Einwohner ausgestiegen', $left) . ($ruin ? ', die Ruine ist wieder besiedelt' : ''));
+        if ($left < $amount) {
+            $io->warning(sprintf('%d bleiben an Bord: Es fehlt Wohnraum.', $amount - $left));
+        }
+
+        return true;
+    }
+
+    /** Fertige Transporter und Kolonieschiffe: zum Einladen am eigenen Planeten, zum Ausladen auch an einer Ruine. */
+    private function choosePassengerShip(SymfonyStyle $io, Player $player, bool $unload): ?\App\Ship\Model\Ship
+    {
+        $ships = [];
+        $choices = [];
+        foreach ($this->shipRepository->findOwnedBy($player) as $ship) {
+            $planet = $ship->getPlanet();
+            if (
+                $planet === null
+                || !$ship->isReady($this->clock->now())
+                || !($ship->getType()->isTransport() || $ship->getType() === ShipType::COLONY_SHIP)
+                || !($planet->isOwnedBy($player) || ($unload && $planet->isRuin()))
+                || ($unload && $ship->getCargo()->getPopCount() === 0)
+            ) {
+                continue;
+            }
+            $id = (string) $ship->getId();
+            $ships[$id] = $ship;
+            $choices[$id] = sprintf('%s auf %s%s (an Bord %d Einwohner)', ObjectLabel::ship($ship), $this->planetLabel($planet), $planet->isRuin() ? ' (Ruine)' : '', $ship->getCargo()->getPopCount());
+        }
+        if ($ships === []) {
+            $io->note($unload ? 'Kein Schiff hat Passagiere an Bord, das hier aussteigen lassen kann.' : 'Kein fertiger Transporter oder Kolonieschiff an einem eigenen Planeten.');
+
+            return null;
+        }
+
+        return $ships[$this->pick($io, 'Schiff', $choices)];
     }
 
     /** T-350: Fracht ins All, auch im Flug. */

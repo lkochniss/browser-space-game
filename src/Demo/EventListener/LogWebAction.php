@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Demo\EventListener;
 
+use App\Controller\FleetController;
 use App\Demo\Service\DemoActionLogger;
 use App\Demo\Service\DemoSession;
 use App\Demo\Service\StateSnapshotter;
@@ -126,7 +127,12 @@ final readonly class LogWebAction
     {
         $route = $request->attributes->getString('_route');
         if ($route === 'ship_cargo') {
-            return ($request->request->all()['action'] ?? null) === 'unload' ? 'Fracht entladen' : 'Fracht laden';
+            $unload = ($request->request->all()['action'] ?? null) === 'unload';
+            if (($request->request->all()['resource'] ?? null) === FleetController::PASSENGERS) {
+                return $unload ? 'Passagiere ausladen' : 'Passagiere einladen';
+            }
+
+            return $unload ? 'Fracht entladen' : 'Fracht laden';
         }
 
         return self::ACTIONS[$route] ?? $route;

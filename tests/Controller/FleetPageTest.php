@@ -10,6 +10,7 @@ use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandBusInterface;
 use App\Common\Service\AdjustableClock;
 use App\Demo\Service\DemoSession;
+use App\Discovery\Service\SystemExplorationService;
 use App\Fleet\Command\CreateFleetCommand;
 use App\Fleet\Command\MoveFleetCommand;
 use App\Fleet\Model\Fleet;
@@ -23,6 +24,7 @@ use App\Player\ValueObject\PlayerId;
 use App\POI\Model\SpaceStation;
 use App\POI\ValueObject\PoiId;
 use App\Research\Model\PlayerResearch;
+use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
 use App\Ship\Model\Ship;
 use App\Ship\ValueObject\ShipId;
@@ -1259,6 +1261,67 @@ final class FleetPageTest extends WebTestCase
     private function shipIdOf(string $fleetId): string
     {
         return (string) $this->em()->getRepository(Ship::class)->findOneBy(['fleet' => $this->fleet($fleetId)])?->getId();
+    }
+
+    /** T-376 */
+    public function test_free_people_board_and_leave_at_the_own_planet_within_the_command_limits(): void
+    {
+        (new StockLedger())->growPopulation($this->home(), 100);
+        $id = $this->addFreighter($this->homeId);
+        $this->em()->flush();
+        $free = $this->planet($this->homeId)->getPopulation()->getFree();
+
+        $this->submitPassengers($id, 10, 'load');
+        self::assertStringContainsString('10 Einwohner geladen auf', $this->client->followRedirect()->filter('[data-flash="success"]')->text());
+        self::assertSame(10, $this->ship($id)->getCargo()->getPopCount());
+        self::assertSame($free - 10, $this->planet($this->homeId)->getPopulation()->getFree());
+
+        $this->submitPassengers($id, 4, 'unload');
+        self::assertStringContainsString('4 Einwohner ausgestiegen', $this->client->followRedirect()->filter('[data-flash="success"]')->text());
+        self::assertSame(6, $this->ship($id)->getCargo()->getPopCount());
+
+        $token = $this->token();
+        $before = $this->snapshot();
+        foreach ([['load', 100_000, 'Laderaum ist zu klein'], ['unload', 7, 'an Bord: 7 nötig, 6 vorhanden']] as [$action, $amount, $reason]) {
+            $this->client->request('POST', "/ships/$id/cargo", ['_token' => $token, 'resource' => 'population', 'amount' => (string) $amount, 'action' => $action]);
+            $this->assertRefused($reason, $before);
+        }
+    }
+
+    /** T-376 */
+    public function test_a_ruin_is_resettled_by_flying_passengers_there(): void
+    {
+        (new StockLedger())->growPopulation($this->home(), 100);
+        $this->stock($this->homeId, 1000);
+        $ship = $this->addFreighter($this->homeId);
+        $this->em()->flush();
+        $this->submitPassengers($ship, 5, 'load');
+        $fleetId = (string) $this->bus()->dispatch(new CreateFleetCommand($this->player()->getId(), [new ShipId($ship)]))->getId();
+        $ruinId = $this->addPlanet(1001, $this->player());
+        $ruin = $this->planet($ruinId);
+        self::getContainer()->get(SystemExplorationService::class)->markExplored($this->player(), $ruin->getSolarSystem(), $this->clock()->now());
+        $this->player()->losePlanet($ruin);
+        $ruin->becomeRuin($this->clock()->now());
+        $this->em()->flush();
+        $this->move($fleetId, $ruinId);
+        $this->clock()->reset($this->fleet($fleetId)->getArrivedAt());
+        self::getContainer()->get(FleetArrivalService::class)->resolveArrivedFleets();
+
+        $form = $this->page()->filter(sprintf('[data-resettle-form="%s"] button', $ship))->form(['amount' => '5']);
+        $this->client->submit($form);
+
+        self::assertStringContainsString('Die Ruine ist wieder besiedelt.', $this->client->followRedirect()->filter('[data-flash="success"]')->text());
+        $ruin = $this->planet($ruinId);
+        self::assertFalse($ruin->isRuin());
+        self::assertTrue($ruin->isOwnedBy($this->player()));
+        self::assertSame(5, $ruin->getPopulation()->getTotal());
+    }
+
+    private function submitPassengers(string $shipId, int $amount, string $action): void
+    {
+        $form = $this->page()->filter(sprintf('[data-passenger-form="%s"] button[value="%s"]', $shipId, $action))->form(['amount' => (string) $amount]);
+        $this->client->submit($form);
+        self::assertResponseRedirects('/fleets', 303);
     }
 
     private function addPlanet(int $x, Player $owner): string

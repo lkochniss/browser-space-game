@@ -9,7 +9,12 @@
 
     <ul class="space-y-2">
         {% for ship in fleet.ships %}
-            <li>{% include 'fleet/_ship.html.twig' with {ship: ship, showFleet: false} only %}</li>
+            <li>
+                {% include 'fleet/_ship.html.twig' with {ship: ship, showFleet: false} only %}
+                {% if ship.canResettle and not fleet.inTransit %}
+                    {% include 'fleet/_resettle.html.twig' with {ship: ship, csrfToken: csrfToken} only %}
+                {% endif %}
+            </li>
         {% else %}
             <li class="text-sm text-muted">Keine Schiffe.</li>
         {% endfor %}

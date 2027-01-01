@@ -68,6 +68,9 @@ use Throwable;
  */
 final class FleetController extends AbstractController
 {
+    /** T-376: Wert im Feld `resource` für Passagiere. */
+    public const PASSENGERS = 'population';
+
     public function __construct(
         private readonly DemoSession $demoSession,
         private readonly CommandBusInterface $bus,
@@ -146,11 +149,14 @@ final class FleetController extends AbstractController
     {
         $player = $this->player($request);
         $ship = $this->ownShip($player, $shipId);
-        if ($ship->getStation() !== null || $ship->getPlanet()?->isOwnedBy($player) === false) {
+        $passengers = $request->request->getString('resource') === self::PASSENGERS;
+        // T-376: An einer Ruine dürfen nur Passagiere aussteigen.
+        $resettles = $passengers && $request->request->getString('action') === 'unload' && $ship->getPlanet()?->isRuin() === true;
+        if ($ship->getStation() !== null || (!$resettles && $ship->getPlanet()?->isOwnedBy($player) === false)) {
             throw $this->createNotFoundException('Schiff nicht gefunden.');
         }
-        $resource = ResourceType::tryFrom($request->request->getString('resource'))
-            ?? throw new BadRequestHttpException('Unbekannter Rohstoff.');
+        $resource = $passengers ? null : ResourceType::tryFrom($request->request->getString('resource'))
+                ?? throw new BadRequestHttpException('Unbekannter Rohstoff.');
         $amount = filter_var($request->request->getString('amount'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         if ($amount === false) {
             throw new BadRequestHttpException('Ungültige Menge.');
@@ -160,6 +166,10 @@ final class FleetController extends AbstractController
             'unload' => false,
             default => throw new BadRequestHttpException('Unbekannte Aktion.'),
         };
+
+        if ($resource === null) {
+            return $this->run(fn (): string => $this->movePassengers($ship, $amount, $load));
+        }
 
         return $this->run(function () use ($ship, $resource, $amount, $load): string {
             if (!$load) {
@@ -174,6 +184,26 @@ final class FleetController extends AbstractController
             return sprintf('%d %s %s %s.', $amount, $resource->getLabel(), $load ? 'geladen auf' : 'entladen von', ObjectLabel::ship($ship))
                 . ($landed === $amount ? '' : sprintf(' Ohne Raumhafen kamen %d an, %d gingen beim Eintritt verloren.', $landed, $amount - $landed));
         });
+    }
+
+    /** T-376 */
+    private function movePassengers(Ship $ship, int $amount, bool $load): string
+    {
+        if ($load) {
+            $this->bus->dispatch(new LoadCargoCommand($ship->getId(), popCount: $amount));
+
+            return sprintf('%d Einwohner geladen auf %s.', $amount, ObjectLabel::ship($ship));
+        }
+        $onBoard = $ship->getCargo()->getPopCount();
+        $ruin = $ship->getPlanet()?->isRuin() === true;
+        $label = ObjectLabel::ship($ship);
+        $after = $this->bus->dispatch(new UnloadCargoCommand($ship->getId(), popCount: $amount));
+        // Neu laden: Die Weltsperre leert den EntityManager.
+        $left = $onBoard - ($this->ships->find($after->getId()) ?? $after)->getCargo()->getPopCount();
+
+        return sprintf('%d Einwohner ausgestiegen aus %s.', $left, $label)
+            . ($ruin ? ' Die Ruine ist wieder besiedelt.' : '')
+            . ($left === $amount ? '' : sprintf(' %d bleiben an Bord: Es fehlt Wohnraum.', $amount - $left));
     }
 
     /** T-204: Bergung wie in der Konsole, nur für Schiffe an eigenen Planeten. Das Ziel ist `Feld:Rohstoff`. */

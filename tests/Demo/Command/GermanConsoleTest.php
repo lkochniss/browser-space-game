@@ -76,6 +76,8 @@ final class GermanConsoleTest extends IntegrationTestCase
         'Fracht laden' => [['{transport}', 'Eisenerz', '10'], ['Transporter', 'Menge', '10 Eisenerz geladen auf']],
         'Fracht entladen' => [['{transport}', 'Eisenerz', '5'], ['Rohstoff', '5 Eisenerz entladen']],
         'Fracht abwerfen' => [['{transport}', 'Eisenerz', '5', 'ja'], ['an Bord', 'unwiderruflich', '5 Eisenerz abgeworfen.']],
+        'Passagiere einladen' => [['{transport}', '2'], ['Freie Einwohner', 'Anzahl', '2 Einwohner geladen auf']],
+        'Passagiere ausladen' => [[], ['Kein Schiff hat Passagiere an Bord']],
         'Bergung starten' => [['{salvage}', '{debris}', '1'], ['Bergungsschiff', 'Bergungsziel', 'Trümmerfeld', 'Rohstoff zum Bergen', 'Bergung gestartet']],
         'Bergung beenden' => [[], ['Kein Schiff birgt gerade.']],
         'Piratennest angreifen' => [['1'], ['Piratennest #', 'schwach, Hülle 1500, Schaden 60 je Runde', 'Diese Flotte hat kein Kampfschiff.']],
@@ -178,6 +180,25 @@ final class GermanConsoleTest extends IntegrationTestCase
         foreach (self::getContainer()->get(ResearchTree::class)->all() as $node) {
             self::assertStringContainsString('] ' . $node->name . ' ', $output);
         }
+    }
+
+    /** T-376: einladen, zur Ruine, dort aussteigen. */
+    public function test_passengers_resettle_a_ruin_from_the_console(): void
+    {
+        $this->buildWorld();
+        ['{transport}' => $transport, '{free}' => $free] = $this->ids;
+        $this->play(['Passagiere einladen', $transport, '2', 'Beenden']);
+        $this->em->clear();
+        $ruin = $this->em->find(Planet::class, new PlanetId($free));
+        $ruin->becomeRuin(self::getContainer()->get(AdjustableClock::class)->now());
+        $this->em->find(Ship::class, new ShipId($transport))->setPlanet($ruin);
+        $this->em->flush();
+
+        $output = $this->play(['Passagiere ausladen', $transport, '2', 'Beenden']);
+
+        self::assertStringContainsString('2 Einwohner ausgestiegen, die Ruine ist wieder besiedelt', $output, $output);
+        $this->em->clear();
+        self::assertSame(2, $this->em->find(Planet::class, new PlanetId($free))->getPopulation()->getTotal());
     }
 
     public function test_an_invalid_choice_is_rejected_in_german(): void
