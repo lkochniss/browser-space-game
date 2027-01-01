@@ -77,7 +77,12 @@ Planet mit und ohne Vorkommen; Spielstand mit Tempel.
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2027-01-01 · dev · aha · rules in assertBuildable/assertUpgradable cover web, console and governor; only the console build menu builds its own labels
+- 2027-01-01 · dev · fit · right: few places
 
 ## Progress Log
 
@@ -86,3 +91,5 @@ Planet mit und ohne Vorkommen; Spielstand mit Tempel.
 - 2027-01-01 14:04 · Draft → Ready · user decided 2027-01-01
 - 2027-01-01 15:12 · base ee93aa2
 - 2027-01-01 15:12 · Ready → In Progress · delivery started
+- 2027-01-01 15:28 · dev done incl. tests and docs: 3174, 3 fixed after
+- 2027-01-01 15:28 · In Progress → In QA
