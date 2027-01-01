@@ -62,6 +62,20 @@ description: "Testspiel C, Galaxien 2 und 3: S3 und S4 nie; in Galaxie 2 246-mal
 
 <!-- fill: "None" or the data that makes the tests prove something -->
 
+## Ursache (untersucht 2027-01-01)
+
+Beides liegt am Testskript (`tests/Playthrough/HoppingPlayer.php`, Handflug), nicht am Spiel.
+
+- **Galaxie 2:** Das Kolonieschiff fliegt von Hand zur neuen Kolonie auf S1 (Gasriese) und soll von dort nach S3. Das
+  Skript wartet 218 Ticks auf Wasser und baut dort nichts mehr. Die Kolonie hungert (ab Tick 553) und wird verlassen.
+  Das Schiff liegt dann an einer Ruine, und das Skript versucht endlos von dort zu starten
+  (`ColonyShipNotDockedException`). Dass das Zurückhalten der Rohstoffe den Ausbau verhindert, ist gefolgert.
+- **Galaxie 3:** Als Zwischenplanet wählt das Skript eine kleine Vulkanwelt mit 8 von 8 Bauplätzen. Nahrung wächst dort
+  nicht (1736 auf Lager, 2038 nötig), ein dritter Versorger passt nicht. Das Skript wählt nie einen anderen Planeten.
+
+Behebung im Skript: Zwischenplanet nur mit Überschuss oder Zulieferung wählen; nach Verlassen der Kolonie das Schiff
+zurückfliegen.
+
 ## Progress Log
 
 - 2027-01-01 14:09 · created as Draft
