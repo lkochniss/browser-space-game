@@ -241,6 +241,8 @@ final class RefusalTextTest extends IntegrationTestCase
             [new Building\BuildingAlreadyExistsException(BuildingType::HQ), 'Hauptquartier gibt es auf jedem Planeten nur einmal. Bau das vorhandene Gebäude aus.'],
             [new Building\BuildingAlreadyExistsException(BuildingType::SPACEPORT), 'Raumhafen gibt es auf jedem Planeten nur einmal.'],
             [new Building\BuildingMaxLevelReachedException(BuildingType::SPACEPORT, 1), 'Raumhafen ist schon auf der höchsten Stufe 1.'],
+            [new Building\BuildingWithoutEffectException(BuildingType::TEMPLE, false), 'Tempel hat noch keine Wirkung und lässt sich deshalb nicht bauen oder ausbauen.'],
+            [new Building\BuildingWithoutEffectException(BuildingType::TRITIUM_MINE, true), 'Tritiummine geht hier nicht: Auf diesem Planeten gibt es kein Vorkommen.'],
             [new Building\SpaceportNotNeededException(), 'Dein Heimatplanet hat schon einen Raumhafen, du brauchst dort keinen zu bauen.'],
             [new Building\PlanetSlotsFullException(9, 10, 2), 'Zu wenig Bauplätze: 9 von 10 belegt, der Bau braucht 2. Bau vorhandene Gebäude aus oder besiedle einen größeren Planeten.'],
             [new Building\BuildQueueFullException(4, 3), 'Bauschlange voll: 4 von 3 Warteplätzen belegt. Warte, bis der nächste Auftrag startet, oder entferne einen.'],

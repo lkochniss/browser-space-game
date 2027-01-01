@@ -318,6 +318,12 @@ readonly class RefusalText
                 $e->type->getLabel(),
                 $e->maxLevel,
             ),
+            $e instanceof Building\BuildingWithoutEffectException => sprintf(
+                $e->noDeposit
+                    ? '%s geht hier nicht: Auf diesem Planeten gibt es kein Vorkommen.'
+                    : '%s hat noch keine Wirkung und lässt sich deshalb nicht bauen oder ausbauen.',
+                $e->type->getLabel(),
+            ),
             $e instanceof Building\SpaceportNotNeededException => 'Dein Heimatplanet hat schon einen Raumhafen, du brauchst dort keinen zu bauen.',
             $e instanceof Building\IndustrialComplexSiteException => match ($e->refusal) {
                 IndustrialComplexRefusal::HOME_PLANET => 'Der Industriekomplex geht nur auf einer Kolonie, nicht auf deinem Heimatplaneten.',

@@ -13,6 +13,7 @@ use App\Building\Exception\InsufficientResourcesException;
 use App\Building\Exception\PlanetNotFoundException;
 use App\Building\Exception\BuildingOrderWaitingException;
 use App\Building\Exception\ConstructionBusyException;
+use App\Building\Exception\BuildingWithoutEffectException;
 use App\Building\Model\Building;
 use App\Building\Model\BuildOrder;
 use App\Building\ValueObject\BuildJob;
@@ -126,6 +127,10 @@ readonly class UpgradeBuildingCommandService
     /** T-365: Warum ein wartender, schon bezahlter Ausbau noch nicht beginnen kann. */
     public function findStartBlocker(Planet $planet, Building $building, DateTimeImmutable $now): ?DomainException
     {
+        $withoutEffect = BuildingWithoutEffectException::find($planet, $building->getType());
+        if ($withoutEffect !== null) {
+            return $withoutEffect;
+        }
         if (!$building->isReady($now)) {
             return new BuildingUnderConstructionException($building->getType(), $building->getId());
         }
@@ -167,6 +172,10 @@ readonly class UpgradeBuildingCommandService
     private function assertUpgradable(Planet $planet, Building $building, DateTimeImmutable $now): void
     {
         $type = $building->getType();
+        $withoutEffect = BuildingWithoutEffectException::find($planet, $type);
+        if ($withoutEffect !== null) {
+            throw $withoutEffect;
+        }
         $level = $this->plannedLevel($planet, $building);
         if ($type->isMaxLevel($level)) {
             throw new BuildingMaxLevelReachedException($type, $type->getMaxLevel());

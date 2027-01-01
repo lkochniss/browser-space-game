@@ -53,6 +53,20 @@ final class BuildingActionTest extends WebTestCase
         self::assertGreaterThan(0, $crawler->filter('[data-option="depot"] select[name="storage_kind"]')->count());
     }
 
+    /** T-362 */
+    public function test_every_option_is_described_and_those_without_effect_are_disabled(): void
+    {
+        $crawler = $this->client->request('GET', '/');
+
+        foreach (BuildingType::cases() as $type) {
+            self::assertSame($type->getDescription(), $crawler->filter(sprintf('[data-option="%s"] [data-description]', $type->value))->text(), $type->value);
+        }
+        foreach (['temple' => 'keine Wirkung', 'plastic_resin_mine' => 'kein Vorkommen', 'tritium_mine' => 'kein Vorkommen'] as $type => $reason) {
+            self::assertStringContainsString($reason, $crawler->filter(sprintf('[data-option="%s"] [data-blocker]', $type))->text());
+            self::assertCount(1, $crawler->filter(sprintf('[data-option="%s"] button[disabled]', $type)));
+        }
+    }
+
     /** T-339 */
     public function test_the_planetary_shield_shows_its_shield_module_price(): void
     {

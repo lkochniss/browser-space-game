@@ -369,6 +369,60 @@ enum BuildingType: string
         }
     }
 
+    /** T-362: Tempel und Verteidigung bewirken noch nichts, im Spiel greift nichts einen Planeten an. */
+    public function hasEffect(): bool
+    {
+        return $this !== self::TEMPLE && !$this->isDefenseBuilding();
+    }
+
+    /** T-362: Ein Satz zur Wirkung für Konsole und Web. Ohne `default`: ein neuer Fall braucht einen Satz. */
+    public function getDescription(): string
+    {
+        return match ($this) {
+            self::IRON_MINE             => 'Fördert Eisenerz aus einem Vorkommen auf dem Planeten.',
+            self::COAL_MINE             => 'Fördert Kohle aus einem Vorkommen auf dem Planeten.',
+            self::COPPER_MINE           => 'Fördert Kupfererz aus einem Vorkommen auf dem Planeten.',
+            self::SILICON_MINE          => 'Fördert Silizium aus einem Vorkommen auf dem Planeten.',
+            self::ALUMINUM_MINE         => 'Fördert Aluminiumerz aus einem Vorkommen auf dem Planeten.',
+            self::TITANIUM_MINE         => 'Fördert Titanerz aus einem Vorkommen auf dem Planeten.',
+            self::URANIUM_MINE          => 'Fördert Uranerz aus einem Vorkommen auf dem Planeten.',
+            self::PLASTIC_RESIN_MINE    => 'Fördert Kunstharz und geht nur mit Vorkommen auf dem Planeten.',
+            self::TRITIUM_MINE          => 'Fördert Tritium und geht nur mit Vorkommen auf dem Planeten.',
+            self::HQ                    => 'Bringt Wohnraum, Schüttgutlager und Bauplätze und auf hohen Stufen schnelleres Bauen.',
+            self::HUB                   => 'Erzeugt Strom und bietet Wohnraum.',
+            self::IRON_SMELTER          => 'Verarbeitet Eisenerz und Kohle zu Eisenbarren.',
+            self::SHIPYARD              => 'Baut Raumschiffe.',
+            self::PROBE_LAB             => 'Baut Sonden, mit denen du Systeme erkundest.',
+            self::RECYCLING_PLANT       => 'Verwertet Trümmer auf dem Planeten zu Rohstoffen.',
+            self::TELESCOPE             => 'Deckt nach und nach unbekannte Sonnensysteme auf.',
+            self::RESEARCH_LAB          => 'Ermöglicht Forschung, höhere Stufen forschen schneller.',
+            self::DEPOT                 => 'Vergrößert das Lager der gewählten Art.',
+            self::WATER_RECLAIMER       => 'Gewinnt Wasser für die Bevölkerung.',
+            self::AGRI_DOME             => 'Erzeugt Nahrung für die Bevölkerung.',
+            self::ATMOSPHERIC_PROCESSOR => 'Erzeugt Sauerstoff.',
+            self::CONSTRUCTION_YARD     => 'Verkürzt die Bauzeiten auf diesem Planeten.',
+            self::HOSPITAL              => 'Bietet zusätzlichen Wohnraum.',
+            self::CULTURAL_CENTER       => 'Erhöht Förderung und Verarbeitung auf diesem Planeten.',
+            self::TEMPLE                => 'Hat noch keine Wirkung und ist deshalb gesperrt.',
+            self::ALUMINUM_REFINERY     => 'Verarbeitet Aluminiumerz und Kohle zu Aluminiumbarren.',
+            self::COPPER_REFINERY       => 'Verarbeitet Kupfererz und Kohle zu Kupferbarren.',
+            self::TITANIUM_REFINERY     => 'Verarbeitet Titanerz und Kohle zu Titanbarren.',
+            self::STEEL_SMELTER         => 'Verarbeitet Eisenbarren und Kohle zu Stahl.',
+            self::CHIP_FAB              => 'Fertigt Chips aus Kupferbarren und Silizium.',
+            self::COMPOSITE_PLANT       => 'Fertigt Verbundstoff aus Aluminiumbarren und Kunstharz.',
+            self::HULL_FOUNDRY          => 'Fertigt Rumpfplatten aus Stahl und Verbundstoff.',
+            self::SHIELD_ASSEMBLER      => 'Fertigt Schildmodule aus Chips und Tritium.',
+            self::ACADEMY               => 'Bildet Captains und Gouverneure aus.',
+            self::OFFICER_QUARTERS      => 'Bietet Plätze für Captains und Gouverneure.',
+            self::PLANETARY_SHIELD      => 'Hat noch keine Wirkung und ist deshalb gesperrt.',
+            self::DEFENSE_TURRET        => 'Hat noch keine Wirkung und ist deshalb gesperrt.',
+            self::SENSOR_ARRAY          => 'Hat noch keine Wirkung und ist deshalb gesperrt.',
+            self::AA_BATTERY            => 'Hat noch keine Wirkung und ist deshalb gesperrt.',
+            self::SPACEPORT             => 'Lässt Fracht ohne Verlust landen.',
+            self::INDUSTRIAL_COMPLEX    => 'Lässt alle Raffinerien mehr verarbeiten, Minen gibt es daneben nicht.',
+        };
+    }
+
     /** T-045: Anzeigename im Web. Ohne `default`: ein neuer Fall braucht einen Namen. */
     public function getLabel(): string
     {

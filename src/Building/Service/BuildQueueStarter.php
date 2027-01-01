@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Building\Service;
 
 use App\Building\Exception\BuildingNotFoundException;
+use App\Building\Exception\BuildingWithoutEffectException;
 use App\Building\Exception\InsufficientPopulationException;
 use App\Building\Model\BuildOrder;
 use App\Building\ValueObject\BuildJob;
@@ -59,7 +60,8 @@ readonly class BuildQueueStarter
                 return;
             }
             $blocker = $this->findBlocker($order, $at);
-            if ($blocker instanceof BuildingNotFoundException) {
+            // T-362: auch ein alter Auftrag für ein wirkungsloses Gebäude wird erstattet.
+            if ($blocker instanceof BuildingNotFoundException || $blocker instanceof BuildingWithoutEffectException) {
                 // Wird nie mehr möglich und würde die Schlange für immer sperren.
                 $this->queue->drop($planet, $order, $at);
                 $this->em->flush();
@@ -80,7 +82,8 @@ readonly class BuildQueueStarter
     public function findBlocker(BuildOrder $order, DateTimeImmutable $now): ?DomainException
     {
         if ($order->getJob() === BuildJob::BUILD) {
-            return $this->build->findWorkerBlocker($order->getPlanet(), $order->getType());
+            return BuildingWithoutEffectException::find($order->getPlanet(), $order->getType())
+                ?? $this->build->findWorkerBlocker($order->getPlanet(), $order->getType());
         }
         $building = $order->findBuilding();
         if ($building === null) {

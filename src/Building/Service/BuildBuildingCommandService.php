@@ -6,6 +6,7 @@ namespace App\Building\Service;
 
 use App\Building\Exception\BuildingLockedException;
 use App\Building\Exception\BuildingAlreadyExistsException;
+use App\Building\Exception\BuildingWithoutEffectException;
 use App\Building\Exception\ConstructionBusyException;
 use App\Building\Exception\IndustrialComplexSiteException;
 use App\Building\Exception\InsufficientPopulationException;
@@ -194,6 +195,12 @@ readonly class BuildBuildingCommandService
 
     private function assertBuildable(Planet $planet, BuildingType $type, DateTimeImmutable $now): void
     {
+        // T-362: vor allem anderen, sonst riete die Ablehnung zum Ausbau.
+        $withoutEffect = BuildingWithoutEffectException::find($planet, $type);
+        if ($withoutEffect !== null) {
+            throw $withoutEffect;
+        }
+
         if ($type === BuildingType::SPACEPORT && $planet->isHomePlanet()) {
             throw new SpaceportNotNeededException();
         }

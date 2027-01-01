@@ -285,6 +285,7 @@
             {% for option in options.builds %}
                 <li class="py-3" data-option="{{ option.type.value }}">
                     <h3 class="font-medium">{{ option.type.label }}</h3>
+                    <p class="text-sm" data-description>{{ option.type.description }}</p>
                     {% if planet.supplyPercent[option.type.value] is defined %}
                         <p class="text-sm text-muted" data-supply-percent="{{ planet.supplyPercent[option.type.value] }}">Ertrag hier: {{ planet.supplyPercent[option.type.value] }} %</p>
                     {% endif %}

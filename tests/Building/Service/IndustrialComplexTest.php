@@ -120,6 +120,12 @@ final class IndustrialComplexTest extends IntegrationTestCase
     #[DataProvider('mines')]
     public function test_any_mine_blocks_the_complex_and_the_complex_blocks_any_mine(BuildingType $mine): void
     {
+        // T-362: Harz- und Tritiummine brauchen ein Vorkommen.
+        foreach ([BuildingType::PLASTIC_RESIN_MINE->value => ResourceType::PLASTIC_RESIN, BuildingType::TRITIUM_MINE->value => ResourceType::TRITIUM_ORE] as $type => $resource) {
+            if ($mine->value === $type) {
+                self::getContainer()->get(\App\Resource\Service\StockLedger::class)->createDeposit($this->planet, $resource, 100);
+            }
+        }
         $this->add(BuildingType::SPACEPORT);
         $building = $this->add($mine);
         $this->assertSiteRefused(IndustrialComplexRefusal::HAS_MINES);

@@ -6,6 +6,7 @@ namespace App\Demo\Command;
 
 use App\Battle\Command\AttackNestCommand;
 use App\Building\Command\BuildBuildingCommand;
+use App\Building\Exception\BuildingWithoutEffectException;
 use App\Building\Command\UpgradeBuildingCommand;
 use App\Building\Exception\InsufficientResourcesException as InsufficientBuildingResources;
 use App\Ship\Command\RepairShipCommand;
@@ -903,6 +904,13 @@ class InteractiveDemoCommand extends Command
                 $costStr = 'keine Kosten hinterlegt';
             }
 
+            // T-362: Wirkungslos hier, auch wenn es schon steht
+            $withoutEffect = BuildingWithoutEffectException::find($planet, $bt);
+            if ($withoutEffect !== null) {
+                $choices[$bt->value] = sprintf('🔒 %s (%s) — %s', $bt->getLabel(), $costStr, $this->refusals->for($withoutEffect));
+                continue;
+            }
+
             // T-331: Die Heimat zählt schon als Raumhafen
             if ($bt === BuildingType::SPACEPORT && $planet->isHomePlanet()) {
                 $choices[$bt->value] = sprintf('✓ %s (der Heimatplanet zählt schon als einer)', $bt->getLabel());
@@ -937,6 +945,10 @@ class InteractiveDemoCommand extends Command
                 $choices[$bt->value] .= $this->storageMarker([$planet], $this->buildingResourceCost($bt, 0));
             }
         }
+        $io->listing(array_map(
+            static fn (BuildingType $type): string => sprintf('%s: %s', $type->getLabel(), $type->getDescription()),
+            BuildingType::cases(),
+        ));
         $enumValue = $this->pick($io, 'Gebäudetyp', $choices, $this->names(BuildingType::cases()));
         $this->lastActionParams = [
             'planet_id' => (string) $planet->getId(),
