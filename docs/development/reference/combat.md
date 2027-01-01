@@ -15,10 +15,10 @@ Stand: Der Spieler greift in Konsole und Web [Piratennester](#piratennester-t-07
 
 Ein Nest ist ein POI (`PirateNest`, siehe [poi.md](poi.md#piratenest-t-074)) ohne Schiffe. Werte in `NestStrength`:
 
-| Stärke | Ort | Hülle | Schaden je Runde | Trümmerfeld nach dem Sieg |
-|--------|-----|-------|------------------|---------------------------|
-| schwach | Heimatsystem und das nächste andere System des Startclusters | 1500 | 60 | 300 Eisenbarren, 100 Stahl |
-| stark | jedes System eines Außenclusters | 12000 | 800 | 3000 Eisenbarren, 1500 Stahl |
+| Stärke | Ort | Hülle | Schaden je Runde | Beute (`getLoot()`) | Schrott LOW / MEDIUM / HIGH (`getScrap()`, T-396) |
+|--------|-----|-------|------------------|---------------------|------------------------------------------------|
+| schwach | Heimatsystem und das nächste andere System des Startclusters | 1500 | 60 | 300 Eisenbarren, 100 Stahl | 30 / 5 / 0 |
+| stark | jedes System eines Außenclusters | 12000 | 800 | 3000 Eisenbarren, 1500 Stahl | 200 / 100 / 40 |
 
 `AttackNestCommand(playerId, fleetId, nestId)` wirkt sofort. `AttackNestCommandService::findRefusal()` prüft auch für die
 Anzeige. Ablehnungen (`NestAttackRefusedException`) ändern nichts:
@@ -33,7 +33,7 @@ Anzeige. Ablehnungen (`NestAttackRefusedException`) ändern nichts:
 
 Eine fremde Flotte ergibt `FleetNotFoundException`.
 
-- Sieg: `PirateNest::defeat()` setzt die Rückkehr zufällig 3 bis 5 Tage Spielzeit später (je Sieg neu), im System entsteht ein neues `DebrisField`.
+- Sieg: `PirateNest::defeat()` setzt die Rückkehr zufällig 3 bis 5 Tage Spielzeit später (je Sieg neu). Beute und Schrott legt der `BattleResolver` in das [Feld der Schlacht](#schrott-t-396).
   Kampf, Nest und Feld werden gemeinsam gespeichert.
 - Niederlage oder Unentschieden: Das Nest bleibt. Seine Hülle zählt nur innerhalb eines Kampfes, der nächste Angriff trifft
   auf die volle.
@@ -89,6 +89,25 @@ Round-Limit (10) ohne Sieger → DRAW.
 - Schiffe in Reparatur kämpfen nicht. Eine angreifende Flotte mit einem solchen Schiff wird abgelehnt.
 - Eine Flotte ohne Schiffe wird aufgelöst. Wer auch immer eine Flotte löscht: `ForgetRemovedFleet` (Doctrine `preRemove`)
   entfernt vorher alle Verweise aus Kämpfen auf sie. Beendete Kämpfe können also ohne Flotte dastehen.
+
+## Schrott (T-396)
+
+Jedes zerstörte Schiff beider Seiten hinterlässt Schrott nach seiner Klasse (`WreckConfig::scrapOf()`, Mk-Tier egal):
+
+| Schiff | `DEBRIS_LOW` | `DEBRIS_MEDIUM` | `DEBRIS_HIGH` |
+|--------|--------------|-----------------|---------------|
+| ohne Kampfklasse | 10 | 0 | 0 |
+| Fregatte | 20 | 5 | 0 |
+| Zerstörer | 30 | 15 | 2 |
+| Kreuzer | 40 | 30 | 8 |
+| Schlachtschiff | 60 | 50 | 20 |
+| Träger | 60 | 50 | 25 |
+
+- `BattleResolver::leaveDebris()` legt am Ende höchstens ein `DebrisField` in `Battle.location` an: Schrott aller zerstörten
+  Schiffe, nach einem Sieg über ein Nest dazu dessen Beute und Schrott. Das gilt auch bei Niederlage und Unentschieden.
+- Ohne Verluste und ohne besiegtes Nest entsteht kein Feld, ohne `location` auch nicht.
+- `Battle::getDebrisField()` ist nicht gespeichert, nur für die Meldung (`BattleReport`).
+- Weiter geht es mit Bergung ([ships.md](ships.md)) und [Recycling](resources.md#recycling-mechanik-t-021).
 
 ## Captain-Stats + Permadeath
 
@@ -201,7 +220,7 @@ Wiring in T-190 Tactic-RPS.
 
 - `src/Battle/Model/Battle.php`
 - `src/Battle/ValueObject/{BattleId,BattleStatus,BattleLoss,DefenseStats,NestAttackRefusal}.php`
-- `src/Battle/Service/{BattleResolver,BattleRandomizer,StartBattleCommandService,AttackNestCommandService}.php`
+- `src/Battle/Service/{BattleResolver,BattleRandomizer,WreckConfig,StartBattleCommandService,AttackNestCommandService}.php`
 - `src/Battle/Command/{StartBattle,AttackNest}Command{,Handler}.php`
 - `src/Battle/EventListener/ForgetRemovedFleet.php`
 - `src/GameState/Service/NestOverviewService.php`, `src/GameState/ValueObject/{NestStatus,BattleReport}.php`

@@ -1,6 +1,6 @@
 ---
 title: "Resources"
-date: 2026-12-31
+date: 2027-01-01
 description: "Ist-Stand: Resources"
 ---
 
@@ -116,11 +116,13 @@ Hull-Plate) braucht 3 Ticks (1 Schritt pro Tick).
 2 DEBRIS-Items pro Tick (Reihenfolge LOW → MEDIUM → HIGH). Pro Item würfelt
 `RecyclingTable × Randomizer` einen Output:
 
-| Tier | Tabelle (gewichtet) |
-|------|---------------------|
-| `DEBRIS_LOW` | 70% IRON_ORE (5-15) / 20% COAL (3-10) / 10% nichts |
-| `DEBRIS_MEDIUM` | 50% IRON_BAR (3-8) / 30% SILICON (5-15) / 15% TITANIUM_ORE (2-5) / 5% nichts |
-| `DEBRIS_HIGH` | 40% TITANIUM_ORE (5-12) / 30% URANIUM_ORE (3-8) / 20% IRON_BAR (8-20) / 10% ALUMINUM_ORE (10-25) |
+| Tier | Chance je Stück (Menge), T-396 |
+|------|--------------------------------|
+| `DEBRIS_LOW` | 40% IRON_ORE (5-15) / 20% COPPER_ORE (3-10) / 18% COAL (3-10) / 8% IRON_BAR (1-3) / 4% COPPER_BAR (1-2) / 10% nichts |
+| `DEBRIS_MEDIUM` | 30% IRON_BAR (3-8) / 20% SILICON (5-15) / 18% STEEL (2-5) / 12% TITANIUM_ORE (2-5) / 8% COPPER_BAR (2-5) / 5% CHIP (1-2) / 2% COMPOSITE (1) / 5% nichts |
+| `DEBRIS_HIGH` | 25% STEEL (5-12) / 20% TITANIUM_BAR (2-6) / 15% COMPOSITE (1-3) / 15% URANIUM_ORE (3-8) / 12% CHIP (1-3) / 8% ALUMINUM_BAR (3-8) / 3% SHIELD_MODULE (1) / 2% nichts |
+
+Erzeugnisse fallen auch ohne ihre Forschung. Was nicht ins Lager oder über den Schüttgut-Anteil passt, verfällt mit Hinweis.
 
 Mit der [Arbeiterquote](population.md#arbeiterquote-t-271) sinkt die Menge anteilig (T-271). Ohne Einwohner läuft kein Recycling.
 

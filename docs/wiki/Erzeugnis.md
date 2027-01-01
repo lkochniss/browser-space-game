@@ -14,6 +14,6 @@ Erzeugnisse entstehen aus [[Rohstoff]]en oder anderen Erzeugnissen. Man braucht 
 | Rumpfplatte | Rumpfgießerei | 4 Stahl, 2 Verbundstoff |
 | Schildmodul | Schildwerk | 3 Chips, 1 Tritium |
 
-Jede Stufe verarbeitet je [[Tick]] ein Stück, die Eisenhütte drei. Ein Erzeugnis wird erst im nächsten Tick weiterverarbeitet, eine Kette aus drei Schritten braucht also drei Ticks. Mehr Durchsatz bringen [[Fördertechnik]] und der Industriekomplex, siehe [[Industriewelt]].
+Jede Stufe verarbeitet je [[Tick]] ein Stück, die Eisenhütte drei. Ein Erzeugnis wird erst im nächsten Tick weiterverarbeitet, eine Kette aus drei Schritten braucht also drei Ticks. Einige Erzeugnisse fallen auch beim [[Recycling-Anlage|Recycling]] von [[Trümmer]]n an. Mehr Durchsatz bringen [[Fördertechnik]] und der Industriekomplex, siehe [[Industriewelt]].
 
 Titanbarren brauchen Warp- und Sprungantrieb sowie der große [[Transportschiff|Transporter]]. Stahl, Rumpfplatten, Schildmodule und Titanbarren braucht das [[Sternentor]]. Sonst dienen sie, wie die Chips, vor allem der Verteidigung und damit Inhalten, die noch nichts bewirken, siehe [[Raumschlacht]].

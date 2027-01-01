@@ -1,6 +1,6 @@
 ---
 title: "Demo-Sandbox (Interactive CLI)"
-date: 2026-12-31
+date: 2027-01-01
 description: "Ist-Stand: Demo-Sandbox (Interactive CLI)"
 ---
 
@@ -293,7 +293,7 @@ Beide Wege nutzen `NestOverviewService` und `BattleReport`, Regeln in [combat.md
 - Web: `/galaxy` zeigt Nester erkundeter Systeme (`data-nest`, `data-state` = `standing` oder `defeated`) mit Formular, wenn eine
   Flotte angreifen kann, sonst mit Grund. Sieg als Erfolgsmeldung, Niederlage und Unentschieden als Hinweis. 404 für Nester
   nicht erkundeter Systeme und fremde Flotten.
-- Beide melden Ausgang, Trümmerfeld, verlorene Schiffe und ob deren Captains überlebt haben.
+- Beide melden Ausgang, Trümmerfeld mit Inhalt (auch bei Niederlage und Unentschieden mit Verlusten, T-396), verlorene Schiffe und ob deren Captains überlebt haben.
 - Erste Fregatte: Captain ausbilden (`/crew`), dann Fregatte Mk I bauen. Konsole und Web bieten nur die Klassen aus
   `ShipClass::OFFERED` an, heute eine.
 
@@ -384,6 +384,8 @@ Seite `/crew` (`GovernorController`, Template `templates/crew/index.html.twig`) 
   (`SpaceportRequiredException`)
 - Konsole Bauen: Auf der Heimat steht der Raumhafen mit ✓ und dem Hinweis, dass die Heimat schon zählt. Gebaut, ohne Ausbau-Hinweis
 - Konsole Ausbauen: Gebäude auf höchster Stufe fehlen in der Liste
+- Konsole Entladen: Die Auswahl nennt erst die Transporter, dann die Bergungsschiffe (T-396).
+- Konsole `Status`, `Galaxie` und `Bergung starten` nennen den Inhalt jedes Felds je Rohstoff (T-396).
 - Konsole Entladen: Ohne Raumhafen zeigt die Aktion die Quote (80 %) und je Rohstoff, wie viel ankommt oder dass er nicht geht.
   Die Erfolgsmeldung nennt den Verlust
 - Tests: `tests/Controller/BuildingActionTest.php`, `tests/Controller/FleetPageTest.php`, `tests/Demo/Command/RouteConsoleTest.php`

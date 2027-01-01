@@ -49,13 +49,15 @@ nicht mehr nur `AsteroidField`.
 ## DebrisField (T-021)
 
 - Map `debris_contents: array<ResourceType-value, int>` als JSON
-- Nur **DEBRIS** (DEBRIS_LOW/MEDIUM/HIGH) und **REFINED** (T-074: Beute aus Piratennestern) erlaubt
+- Nur **DEBRIS** (DEBRIS_LOW/MEDIUM/HIGH) und **REFINED** (Beute aus Piratennestern) erlaubt
 - Spawn-Quellen: WorldFixture (Sol-Gamma 8/4/1),
-  Demo-Galaxy-Garantie, Sieg über ein Piratennest (je Sieg ein eigenes Feld)
+  Demo-Galaxy-Garantie, Schlachten: je Schlacht höchstens ein eigenes Feld mit dem Schrott zerstörter Schiffe und der
+  Beute eines besiegten Nests ([combat.md](combat.md#schrott-t-396), T-396)
+- Leer geborgene Felder löscht der `SalvageProcessor`. `ObjectLabel::contents()` nennt den Inhalt für Konsole und Meldungen
 
 ## PirateNest (T-074)
 
-- `nest_strength` (`NestStrength`: `weak`, `strong`) bestimmt Hülle, Schaden und Beute, Werte in
+- `nest_strength` (`NestStrength`: `weak`, `strong`) bestimmt Hülle, Schaden, Beute und Schrott, Werte in
   [combat.md](combat.md#piratennester-t-074)
 - `nest_returns_at`: Spielzeit der Rückkehr nach einem Sieg, `NULL` = nie besiegt. `isStanding($now)`. Die Zeile bleibt, auch
   wenn das Nest besiegt ist

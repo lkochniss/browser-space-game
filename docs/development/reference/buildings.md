@@ -170,7 +170,7 @@ Tier-Mapping: research.md.
 | `SHIPYARD` | Schiffsbau | `Planet::hasShipyard($now)` / `getShipyardLevel($now)` | T-011, ships.md |
 | `PROBE_LAB` | Sondenbau | `Planet::hasProbeLab($now)` / `getProbeLabLevel($now)` | T-013, probes.md |
 | `TELESCOPE` | Galaxy-Discovery | `Planet::getTelescopeLevel($now)` | T-018, discovery.md |
-| `RECYCLING_PLANT` | DEBRIS-Konversion | (über `RecyclingProcessor` ausgewertet) | T-021, resources.md |
+| `RECYCLING_PLANT` | DEBRIS-Konversion: je Stufe und Tick 2 Stück, Chancen je Schrottart (T-396) | (über `RecyclingProcessor` ausgewertet) | T-021, [resources.md](resources.md#recycling-mechanik-t-021) |
 | `RESEARCH_LAB` | Forschungs-Voraussetzung + Speed-Multiplier | `Planet::getResearchLabLevel($now)` | T-025, research.md |
 | `SPACEPORT` | Entladen von Fracht ohne Verlust-Regel | `Planet::hasSpaceport($now)` / `getCargoLanding($now)` | T-331, ships.md |
 
