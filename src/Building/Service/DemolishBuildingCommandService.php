@@ -135,7 +135,7 @@ readonly class DemolishBuildingCommandService
     /** T-340: Eine Kolonie mit Raumhafen bekommt ihr Eisen per Schiff. Die Heimat bleibt die Quelle, die nie versiegt. */
     private function mayLoseLastIronMine(Planet $planet, BuildingType $type, DateTimeImmutable $now): bool
     {
-        return $type === BuildingType::IRON_MINE && !$planet->isHomePlanet() && $planet->hasSpaceport($now);
+        return $type === BuildingType::IRON_MINE && !$planet->isHomePlanet() && $planet->hasLastingSpaceport($now);
     }
 
     /** Ein Gebäude im Neubau oder Abriss zählt nicht: der Neubau ließe sich noch abbrechen. Ein wartender Abriss zählt wie ein laufender (T-365). */

@@ -7,6 +7,7 @@ namespace App\Tests\Building\Service;
 use App\Building\Command\BuildBuildingCommand;
 use App\Building\Command\CancelBuildCommand;
 use App\Building\Command\DemolishBuildingCommand;
+use App\Building\Command\RemoveBuildOrderCommand;
 use App\Building\Command\UpgradeBuildingCommand;
 use App\Building\Exception\BuildingAlreadyExistsException;
 use App\Building\Exception\BuildingLockedException;
@@ -15,6 +16,7 @@ use App\Building\Exception\BuildingNotDemolishableException;
 use App\Building\Exception\IndustrialComplexSiteException;
 use App\Building\Exception\MineOnIndustrialWorldException;
 use App\Building\Model\Building;
+use App\Building\Model\BuildOrder;
 use App\Building\Service\ResourceBuildingMap;
 use App\Building\ValueObject\BuildingType;
 use App\Building\ValueObject\IndustrialComplexRefusal;
@@ -164,6 +166,44 @@ final class IndustrialComplexTest extends IntegrationTestCase
         self::assertTrue($port->isBeingDemolished());
     }
 
+    /** T-365 */
+    public function test_a_waiting_spaceport_demolition_blocks_the_complex_until_it_is_removed(): void
+    {
+        $port = $this->add(BuildingType::SPACEPORT);
+        $this->build(BuildingType::HUB);
+        $this->demolish($port);
+        $order = $this->planet->getBuildOrders()[0];
+        self::assertFalse($port->isBeingDemolished(), 'der Abriss wartet');
+
+        $this->assertSiteRefused(IndustrialComplexRefusal::NEEDS_SPACEPORT);
+
+        $this->bus->dispatch(new RemoveBuildOrderCommand($this->planet->getId(), $order->getId()));
+        self::assertInstanceOf(BuildOrder::class, $this->build(BuildingType::INDUSTRIAL_COMPLEX));
+    }
+
+    /** T-365 */
+    public function test_a_waiting_complex_keeps_the_spaceport(): void
+    {
+        $port = $this->add(BuildingType::SPACEPORT);
+        $this->build(BuildingType::HUB);
+        self::assertInstanceOf(BuildOrder::class, $this->build(BuildingType::INDUSTRIAL_COMPLEX));
+
+        $this->assertRefused(BuildingNotDemolishableException::class, fn () => $this->demolish($port));
+        self::assertCount(1, $this->planet->getBuildOrders());
+    }
+
+    /** T-365 */
+    public function test_a_waiting_spaceport_demolition_keeps_the_last_iron_mine(): void
+    {
+        $mine = $this->add(BuildingType::IRON_MINE);
+        $port = $this->add(BuildingType::SPACEPORT);
+        $this->build(BuildingType::HUB);
+        $this->demolish($port);
+
+        $this->assertRefused(BuildingNotDemolishableException::class, fn () => $this->demolish($mine));
+        self::assertCount(1, $this->planet->getBuildOrders());
+    }
+
     public function test_cancelling_the_build_frees_the_planet_again(): void
     {
         $port = $this->add(BuildingType::SPACEPORT);
@@ -280,7 +320,7 @@ final class IndustrialComplexTest extends IntegrationTestCase
         return $building;
     }
 
-    private function build(BuildingType $type): Building
+    private function build(BuildingType $type): Building|BuildOrder
     {
         return $this->bus->dispatch(new BuildBuildingCommand($this->planet->getId(), $type));
     }

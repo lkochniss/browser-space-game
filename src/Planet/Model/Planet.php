@@ -519,6 +519,18 @@ class Planet
         return $this->isHomePlanet || $this->getHighestEffectiveLevel(BuildingType::SPACEPORT, $now) > 0;
     }
 
+    /** T-365: Ein fertiger Raumhafen, der auch bleibt: Ein wartender Abriss zählt wie ein laufender. */
+    public function hasLastingSpaceport(?DateTimeImmutable $now = null): bool
+    {
+        foreach ($this->buildOrders as $order) {
+            if ($order->getJob() === BuildJob::DEMOLISH && $order->getType() === BuildingType::SPACEPORT) {
+                return false;
+            }
+        }
+
+        return $this->hasSpaceport($now);
+    }
+
     /** T-340: Steht hier eine Mine? Auch im Bau oder Abriss oder als Neubau eingereiht. */
     public function hasMine(): bool
     {

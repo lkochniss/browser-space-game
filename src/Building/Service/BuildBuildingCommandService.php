@@ -156,7 +156,7 @@ readonly class BuildBuildingCommandService
 
     /**
      * T-340: Minen und Industriekomplex schließen sich aus, der Komplex braucht dazu eine Kolonie mit fertigem
-     * Raumhafen. Gebäude im Bau und im Abriss zählen als vorhanden.
+     * Raumhafen, dessen Abriss auch nicht wartet (T-365). Sonst zählen Gebäude im Bau und im Abriss als vorhanden.
      */
     public function findSiteBlocker(Planet $planet, BuildingType $type, DateTimeImmutable $now): ?DomainException
     {
@@ -169,7 +169,7 @@ readonly class BuildBuildingCommandService
 
         $refusal = match (true) {
             $planet->isHomePlanet() => IndustrialComplexRefusal::HOME_PLANET,
-            !$planet->hasSpaceport($now) => IndustrialComplexRefusal::NEEDS_SPACEPORT,
+            !$planet->hasLastingSpaceport($now) => IndustrialComplexRefusal::NEEDS_SPACEPORT,
             $planet->hasMine() => IndustrialComplexRefusal::HAS_MINES,
             default => null,
         };
