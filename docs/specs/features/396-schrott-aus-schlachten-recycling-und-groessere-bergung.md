@@ -34,6 +34,10 @@ Die Menge hängt von der Zahl der zerstörten Schiffe ab, größere Schiffe hint
 Recyclingzentrum wandelt mit Chancen je Schrottart um: normale Trümmer meist Eisen, Kupfer und Ähnliches, mit geringer
 Wahrscheinlichkeit auch etwas Seltenes.
 
+### Erzeugnisse im Loot (2027-01-01, User)
+
+Die Chancen enthalten auch Erzeugnisse, und die Loot-Tabellen werden erweitert (mehr als die heutigen Rohstoffe und Barren).
+
 ## Open Questions
 
 - Hinterlassen Nester weiter auch Barren und Stahl, oder nur noch Schrott?
