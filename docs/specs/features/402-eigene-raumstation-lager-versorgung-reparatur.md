@@ -42,7 +42,7 @@ auf Planeten. Verworfen: feste drei Funktionen; Produktion über Versorger hinau
 
 - Start nach Übernahme: Lager, Raumwerft, Habitat, Wasser-, Nahrungs- und Sauerstoffversorger, je Stufe 1.
 - Höchststufen: Lager 10, Habitat 3, Raumwerft 5, Versorger 3.
-- Lager 2000 m³ je Stufe. Habitat 50 Einwohner je Stufe.
+- Lager 5000 m³ je Stufe (User: "mehr Lager", 2027-01-01; vorher 2000). Habitat 50 Einwohner je Stufe.
 - Ein Versorger liefert halb so viel wie auf einem erdähnlichen Planeten und kostet das Dreifache.
 - Keine Minen, keine Hütten.
 
