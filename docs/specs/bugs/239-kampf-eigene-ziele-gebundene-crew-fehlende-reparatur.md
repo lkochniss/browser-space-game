@@ -77,7 +77,12 @@ Flotte am Rand, Flotte im Flug, Schiff mit nur teilweise gebundener Besatzung.
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2027-01-01 · dev · pitfall · battles.attacker_fleet_id/defender_fleet_id block deleting a fleet: call BattleRepository::forgetFleet() first; tests need EnforcesForeignKeys
+- 2027-01-01 · dev · fit · right: one domain plus fleet
 
 ## Progress Log
 
@@ -87,3 +92,5 @@ Flotte am Rand, Flotte im Flug, Schiff mit nur teilweise gebundener Besatzung.
 - 2027-01-01 11:54 · Draft → Ready · scope set with user, NPC package
 - 2027-01-01 11:54 · base be8d784
 - 2027-01-01 11:54 · Ready → In Progress · delivery started
+- 2027-01-01 12:05 · dev done incl. tests and docs: 3129 green
+- 2027-01-01 12:05 · In Progress → In QA

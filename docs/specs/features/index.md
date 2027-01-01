@@ -297,4 +297,6 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [388-versteckte-orte-und-scanner-forschung.md](388-versteckte-orte-und-scanner-forschung.md) | Feature | None | None | Draft | None | Aus 244: manche POIs findet man nur mit genug Scanner-Forschung. Mitfliegende und schnellere Sonden verworfen. |
 | [389-sauerstoff-nur-auf-welten-ohne-atmosphaere.md](389-sauerstoff-nur-auf-welten-ohne-atmosphaere.md) | Feature | None | None | Draft | None | Aus 244 (User 2026-12-31: spaeter). |
 | [390-eigene-raumstation-je-system-als-verteilzentrum-sammelpunkt.md](390-eigene-raumstation-je-system-als-verteilzentrum-sammelpunkt.md) | Feature | None | None | Draft | None | Aus den Obsidian-Notizen (User 2026-12-31: Entwurf, nach den NPCs verfeinern). |
-| [392-schiffe-reparieren.md](392-schiffe-reparieren.md) | Feature | None | Ship | Draft | None | Im Kampf beschädigte Schiffe behalten ihren Schaden und lassen sich gegen Rohstoffe und Zeit reparieren. |
+| [392-schiffe-reparieren.md](392-schiffe-reparieren.md) | Feature | None | Ship | Ready | None | Im Kampf beschädigte Schiffe behalten ihren Schaden und lassen sich gegen Rohstoffe und Zeit reparieren. |
+| [393-reparaturschiff.md](393-reparaturschiff.md) | Feature | None | Ship | Draft | None | Ein eigenes Schiff repariert beschädigte Schiffe unterwegs. |
+| [394-reparatur-am-handelsposten-gegen-aufpreis.md](394-reparatur-am-handelsposten-gegen-aufpreis.md) | Feature | None | Ship | Draft | None | An einem Handelsposten lassen sich Schiffe teurer als in der eigenen Werft reparieren. |

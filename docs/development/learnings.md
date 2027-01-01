@@ -815,3 +815,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-01 | 365 | opus | qa | fit | Planet | right: one cross-rule interaction missed |
 | 2027-01-01 | 365 | opus | dev | pitfall | Planet | Planet::hasSpaceport() is the current state; checks that accept orders need hasLastingSpaceport(), a demolition may be waiting |
 | 2027-01-01 | 365 | opus | po | aha | Planet | start rule for queued work: exactly at the end of the previous job, as research does; state it in the ticket |
+| 2027-01-01 | 239 | sonnet | dev | pitfall | Battle | battles.attacker_fleet_id/defender_fleet_id block deleting a fleet: call BattleRepository::forgetFleet() first; tests need EnforcesForeignKeys |
+| 2027-01-01 | 239 | sonnet | dev | fit | Battle | right: one domain plus fleet |

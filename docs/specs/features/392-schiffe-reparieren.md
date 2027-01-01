@@ -25,38 +25,71 @@ Schiffe lassen sich nicht reparieren. Darum stellt 239 nach jedem Kampf die voll
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Orte (2027-01-01, User)
+
+Repariert wird an einem Planeten mit Werft, durch ein eigenes Reparaturschiff oder an einem Handelsposten gegen Aufpreis.
+
+### Schnitt (2027-01-01, PO)
+
+Dieses Ticket baut die Werft. Das Reparaturschiff (393) ist eine neue Schiffsklasse, Handelsposten gibt es noch nicht
+(112, 394). Verworfen: alles in einem Ticket.
+
+### Kosten und Auslöser (2027-01-01, User)
+
+Anteil des Schadens mal 50 % der Rohstoffe und der Bauzeit des Neubaus, nur auf Befehl. Verworfen: volle Kosten; 25 %;
+automatisch beim Andocken.
+
+### Einzelregeln (2027-01-01, PO)
+
+- Rohstoffe werden beim Befehl vom Planeten abgezogen und aufgerundet. Kein Abbruch.
+- Während der Reparatur bleibt das Schiff angedockt und kann keiner Flotte beitreten und nicht abfliegen.
+- Keine Einwohner und kein Captain nötig, mehrere Schiffe gleichzeitig sind möglich.
+- Die volle Hülle nach jedem Kampf (239) entfällt.
+
+### Dev-Modell
+
+sonnet: eine Domäne, Muster wie beim Gebäude-Reparieren.
 
 ## Open Questions
 
-- Wo wird repariert: nur in einem Raumhafen oder einer Werft, oder überall am eigenen Planeten?
-- Was kostet es und wie lange dauert es, im Verhältnis zu den Baukosten?
-- Von selbst beim Andocken oder nur auf Befehl?
+Keine
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Überlebende Schiffe behalten nach einem Kampf ihren Schaden, auch im nächsten Kampf (Test)
+- [ ] An einem eigenen Planeten mit fertiger Werft kostet die Reparatur eines halb beschädigten Schiffs 25 % der Baurohstoffe und 25 % der Bauzeit (Test)
+- [ ] Ohne Werft, im Flug, am Rand, ohne Schaden oder mit zu wenig Rohstoffen wird sie mit Grund abgelehnt, nichts ändert sich (Test)
+- [ ] Nach Ablauf der Zeit hat das Schiff volle Hülle; ein langer Zeitsprung und viele kurze ergeben dasselbe (Test)
+- [ ] Ein Schiff in Reparatur kann keiner Flotte beitreten und nicht abfliegen (Test)
+- [ ] Konsole und Web zeigen den Zustand je Schiff und starten die Reparatur (Test)
+- [ ] `ships.md`, `combat.md` und die Wiki-Seiten beschreiben die Reparatur (Code-Durchsicht)
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Reparaturschiff | 393 |
+| Handelsposten | 394, braucht 112 |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| `tests/Battle`, `tests/Ship`, `tests/Controller`, `tests/Demo/Command` | Kriterien oben |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Schiff mit halber Hülle; Planet mit und ohne Werft.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2027-01-01 11:56 · created as Draft
+- 2027-01-01 12:05 · Draft → Ready · user decided places, cost, trigger
