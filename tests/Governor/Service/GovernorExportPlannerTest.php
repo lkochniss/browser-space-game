@@ -119,6 +119,19 @@ final class GovernorExportPlannerTest extends IntegrationTestCase
         self::assertSame(ResourceType::WATER, $export->goods[0]->resource);
     }
 
+    /** T-392: Ein Transporter in der Werft steht nicht zur Wahl, sonst stünde der Posten bis zum Ende der Reparatur. */
+    public function test_a_transporter_under_repair_is_not_free(): void
+    {
+        $source = $this->post->getPlanet();
+        $planner = self::getContainer()->get(GovernorExportPlanner::class);
+        [$ship] = $planner->freeTransporters($source, $this->now());
+
+        $ship->startRepair($this->now()->modify('+1 hour'));
+
+        self::assertSame([], $planner->freeTransporters($source, $this->now()));
+        self::assertSame([$ship], $planner->freeTransporters($source, $this->now()->modify('+1 hour')));
+    }
+
     /** T-349: Was er täglich liefern soll, verschenkt er nicht nebenher. */
     public function test_the_good_of_his_task_is_no_surplus(): void
     {

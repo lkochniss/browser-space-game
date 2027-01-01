@@ -271,7 +271,7 @@ readonly class GovernorExportPlanner
     {
         $free = array_filter(
             $this->ships->findByPlanet($planet),
-            fn (Ship $ship): bool => $ship->isTransport() && $ship->isReady($now) && $ship->getFleet() === null && !$ship->isSalvaging()
+            fn (Ship $ship): bool => $ship->isTransport() && $ship->isReady($now) && $ship->getFleet() === null && !$ship->isSalvaging() && !$ship->isUnderRepair($now)
                 && $ship->getCargo()->getPopCount() === 0
                 && array_filter($ship->getCargo()->getResources(), static fn (int $amount, string $value): bool => $amount > ($allowed[$value] ?? 0), ARRAY_FILTER_USE_BOTH) === []
                 && ($ship->getOwner() ?? $planet->getPlayer()) === $planet->getPlayer()
