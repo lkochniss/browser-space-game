@@ -134,18 +134,18 @@ hergestellt (statt Mining-Deposits). `RenewableProductionProcessor` iteriert:
 
 | Building | Resource | Base-Rate (per Tick × Level) |
 |----------|----------|------------------------------|
-| `WATER_RECLAIMER` | WATER | +10 |
+| `WATER_RECLAIMER` | WATER | +12 |
 | `AGRI_DOME` | FOOD | +12 |
 | `ATMOSPHERIC_PROCESSOR` | OXYGEN | +6 |
 
 Der Planetentyp senkt den Ertrag (T-338, Tabelle in [planets.md](planets.md#versorgung-je-typ-t-338)):
 `floor(Summe der Stufen × Base-Rate × Prozent / 100)`. Abgerundet wird die Summe je Planet, nicht jedes Gebäude: Eine Stufe
-Wasseraufbereitung liefert auf einer Wüstenwelt 2, zwei Stufen 5. Web (`[data-supply-percent]`, auch in der Bauliste) und Konsole
+Wasseraufbereitung liefert auf einer Wüstenwelt 3, zwei Stufen 6. Web (`[data-supply-percent]`, auch in der Bauliste) und Konsole
 (`[Ertrag 25 %]`) zeigen den Anteil am Versorger (`PlanetStatus::$supplyPercent`).
 
 Bei vollem Lager pausiert die Erzeugung (T-213). Tier-0 (kein Research-Lock —
 sind Lebenserhaltung). Verbrauchs-Referenz: 100 Pop × 0.1 = 10 W/F per Tick, ohne Atemluft dazu 10 O.
-Auf einem Terran-Planeten tragen je ein Versorger Stufe 1 rund 100 Einwohner, begrenzt durch das Wasser (T-264).
+Auf einem Terran-Planeten tragen je ein Versorger Stufe 1 rund 120 Einwohner, Wasser und Nahrung gleich (T-278).
 `ResourceProductionConfig` führt eigene Werte für WATER und FOOD, die hier nicht wirken.
 
 ## Tick-Reihenfolge

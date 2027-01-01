@@ -42,13 +42,13 @@ Planet (Entity)
 
 | Type | Ertrag Wasser | Ertrag Nahrung | Ertrag Sauerstoff | Sauerstoff-Verbrauch | Einwohner je Versorger Stufe 1 |
 |------|---------------|----------------|-------------------|----------------------|-------------------------------|
-| `TERRAN` | 100 % | 100 % | 100 % | – | 100 (Wasser) |
+| `TERRAN` | 100 % | 100 % | 100 % | – | 120 (Wasser, Nahrung) |
 | `OCEAN` | 100 % | 100 % | 100 % | – | 120 (Nahrung) |
 | `BARREN` | 50 % | 50 % | 50 % | 0.1 | 30 (Sauerstoff) |
 | `GAS_GIANT` | 50 % | 25 % | 100 % | 0.1 | 30 (Nahrung) |
 | `VOLCANIC` | 50 % | 25 % | 50 % | 0.1 | 25 (Nahrung) |
 | `ICE` | 100 % | 25 % | 50 % | 0.1 | 25 (Nahrung) |
-| `DESERT` | 25 % | 50 % | 75 % | 0.1 | 13 (Wasser) |
+| `DESERT` | 25 % | 50 % | 75 % | 0.1 | 20 (Wasser) |
 
 - `getSupplyPercent(ResourceType)`: Anteil des Grundertrags, für alle anderen Rohstoffe 100. Gerechnet in
   [`RenewableProductionConfig`](resources.md#renewable-production-t-097a).

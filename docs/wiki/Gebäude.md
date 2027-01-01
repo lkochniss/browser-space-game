@@ -10,7 +10,7 @@ Kosten gelten für die erste Stufe. „Plätze“ sind Bauplätze, „Arbeiter�
 
 | Gebäude | Wirkung je Stufe | Kosten | Arbeiter | Plätze | Forschung |
 |---------|------------------|--------|----------|--------|-----------|
-| Wasseraufbereitung | 10 [[Wasser]] je Tick | 100 Eisenerz | 5 | 1 | – |
+| Wasseraufbereitung | 12 [[Wasser]] je Tick | 100 Eisenerz | 5 | 1 | – |
 | Agrarkuppel | 12 [[Nahrung]] je Tick | 100 Eisenerz | 5 | 1 | – |
 | Atmosphärenprozessor | 6 [[Sauerstoff]] je Tick | 100 Eisenerz | 5 | 1 | – |
 | [[Hub]] | [[Strom]] und +100 Wohnraum | 50 Eisenerz, 25 Kohle | 0 | 1 | – |
