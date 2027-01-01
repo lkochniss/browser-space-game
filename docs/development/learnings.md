@@ -831,3 +831,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-01 | 362 | sonnet | dev | fit | Building | right: few places |
 | 2027-01-01 | 376 | sonnet | dev | pitfall | - | new Ship(TRANSPORT_LARGE) without cargoVolumeCapacity holds 0 m3 (FleetPageTest::addShip); use addFreighter() for load tests |
 | 2027-01-01 | 376 | sonnet | dev | fit | - | right: few places |
+| 2027-01-01 | 278 | sonnet | dev | pitfall | - | changing a base yield breaks tests in Tick, Trade, GameState, Building, Common and Playthrough (12 files), incl. forecast tick counts and RoundingCallSitesTest |
+| 2027-01-01 | 278 | sonnet | dev | fit | - | right: one-line change, work in expectations |

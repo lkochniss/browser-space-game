@@ -65,7 +65,12 @@ Erdähnlicher Planet mit voller Bevölkerung.
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2027-01-01 · dev · pitfall · changing a base yield breaks tests in Tick, Trade, GameState, Building, Common and Playthrough (12 files), incl. forecast tick counts and RoundingCallSitesTest
+- 2027-01-01 · dev · fit · right: one-line change, work in expectations
 
 ## Progress Log
 
@@ -73,3 +78,5 @@ Erdähnlicher Planet mit voller Bevölkerung.
 - 2027-01-01 14:09 · Draft → Ready · user decided 2027-01-01
 - 2027-01-01 15:55 · base 6611ff8
 - 2027-01-01 15:55 · Ready → In Progress · delivery started
+- 2027-01-01 16:10 · dev done incl. tests and docs
+- 2027-01-01 16:10 · In Progress → In QA
