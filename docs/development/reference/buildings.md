@@ -179,10 +179,10 @@ Macht eine Kolonie zur Industriewelt: Alle Raffinerien (Rezepte aus `RefinementC
 
 | Regel | Umsetzung |
 |-------|-----------|
-| Nur auf einer Kolonie mit fertigem Raumhafen und ohne Minen | `BuildBuildingCommandService::findSiteBlocker()`, `IndustrialComplexSiteException` mit `IndustrialComplexRefusal`. Eine Mine im Bau oder Abriss zählt noch als Mine (`Planet::hasMine()`, `BuildingType::isMine()`) |
-| Keine Mine daneben | dieselbe Methode, `MineOnIndustrialWorldException`. Der Komplex zählt vom Baubeginn bis zum Ende seines Abrisses |
-| Raumhafen bleibt, solange der Komplex steht | `DemolishBuildingCommandService::findBlocker()`, `BuildingNotDemolishableException` |
-| Letzte Eisenmine | auf einer Kolonie mit fertigem Raumhafen abreißbar, sonst und auf der Heimat geschützt |
+| Nur auf einer Kolonie mit fertigem Raumhafen und ohne Minen | `BuildBuildingCommandService::findSiteBlocker()`, `IndustrialComplexSiteException` mit `IndustrialComplexRefusal`. Eine Mine im Bau oder Abriss zählt noch als Mine (`Planet::hasMine()`, `BuildingType::isMine()`). Ein Raumhafen, dessen Abriss läuft oder in der [Bauschlange](#bau-queue-t-365) wartet, zählt nicht mehr (`Planet::hasLastingSpaceport()`, T-365) |
+| Keine Mine daneben | dieselbe Methode, `MineOnIndustrialWorldException`. Der Komplex zählt vom Einreihen oder Baubeginn bis zum Ende seines Abrisses |
+| Raumhafen bleibt, solange der Komplex steht, gebaut wird oder in der Bauschlange wartet | `DemolishBuildingCommandService::findBlocker()`, `BuildingNotDemolishableException` |
+| Letzte Eisenmine | auf einer Kolonie mit fertigem Raumhafen, dessen Abriss nicht wartet, abreißbar, sonst und auf der Heimat geschützt |
 
 Sackgassen: Der Komplex lässt sich immer abreißen und sein Neubau abbrechen. Eine Kolonie ohne Mine bekommt Eisen von der Heimat, deren
 letzte Eisenmine nie weg kann. Fehlt der Einsatz, pausieren die Raffinerien, verloren geht nichts. Auf einem Planeten der Größe TINY
