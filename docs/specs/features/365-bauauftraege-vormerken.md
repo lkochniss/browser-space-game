@@ -147,7 +147,7 @@ Planet mit genug Bauplätzen und Rohstoffen für 7 Aufträge; Planet mit zu weni
 
 ## Status
 
-`In QA`
+`In Progress`
 
 ## Learnings
 
@@ -166,6 +166,9 @@ Planet mit genug Bauplätzen und Rohstoffen für 7 Aufträge; Planet mit zu weni
 - 2027-01-01 · tester · pitfall · HUB needs no workers and never blocks in a no-population fixture; use a mine as blocked head
 - 2027-01-01 · tester · gap · AC9 did not say that bulk shares must be shifted besides expanding the warehouse (silicon >70 % of base store)
 - 2027-01-01 · tester · fit · right: helpers covered most
+- 2027-01-01 · qa · pitfall · queued orders are checked against today's planet state: rules like spaceport/industrial complex must also count waiting demolitions
+- 2027-01-01 · po · gap · ticket listed the enqueue checks but not site rules between buildings
+- 2027-01-01 · qa · fit · right: one cross-rule interaction missed
 
 ## Progress Log
 
@@ -177,3 +180,5 @@ Planet mit genug Bauplätzen und Rohstoffen für 7 Aufträge; Planet mit zu weni
 - 2027-01-01 08:55 · dev done: queue per planet, starts at end of previous, 3104 green
 - 2027-01-01 09:09 · tests: AC1-13 mapped in BuildQueueAcceptanceTest/PageTest/ConsoleTest, 3119 green; AC14 code review
 - 2027-01-01 09:09 · In Progress → In QA
+- 2027-01-01 11:04 · REJECTED by qa (1/2) · queue bypasses T-340: spaceport demolition queued, then industrial complex accepted and built without spaceport (BuildBuildingCommandService:172, DemolishBuildingCommandService:107)
+- 2027-01-01 11:04 · In QA → In Progress · rework loop 1/2
