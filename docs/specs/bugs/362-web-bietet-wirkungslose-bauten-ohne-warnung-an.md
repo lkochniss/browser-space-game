@@ -16,37 +16,49 @@ description: "Harz- und Tritiummine ohne Vorkommen, Tempel ohne Wirkung, Sondenl
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Konsole und Web bieten nichts mehr an, was keine Wirkung hat, und jedes Gebäude sagt, was es bringt.
 
 ## Repro Steps
 
-<!-- fill: numbered steps -->
+1. Auf einem Planeten ohne Harz- oder Tritiumvorkommen die Mine bauen.
+2. Einen Tempel bauen.
 
 ## Expected vs Actual
 
-<!-- fill: expected / actual -->
+Erwartet: Ablehnung mit Grund. Tatsächlich: Der Bau geht und bringt nichts.
 
 ## Root Cause
 
-<!-- fill: known cause, or "Unknown — part of the work" -->
+Unknown — part of the work
 
 ## Decisions
 
-<!-- fill: one ### per decision taken in refinement, with the rejected alternative and why -->
+### Minen, Tempel, Texte (2027-01-01, User)
+
+Harz- und Tritiummine ohne Vorkommen werden gesperrt und bleiben mit Grund sichtbar (verworfen: ausblenden). Der Tempel
+ist gesperrt, bis er eine Wirkung hat (399; verworfen: jetzt eine Wirkung). Jedes Gebäude bekommt einen Satz zur
+Wirkung in Konsole und Web.
+
+### Rest (2027-01-01, PO)
+
+Die Mk-Forschungen bekommen ihren Nutzen durch 398, Bergungsschiff und Recycling durch 396 und 397. Hat das Sondenlabor
+oder ein anderes Gebäude ebenfalls keine Wirkung, wird es wie der Tempel gesperrt und im Bericht genannt. Vorhandene
+Gebäude bleiben stehen und lassen sich abreißen.
 
 ## Open Questions
 
-<!-- fill: questions for the user; must be empty (or "None") before Ready -->
+Keine
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Ohne Vorkommen werden Harz- und Tritiummine mit dem Grund "kein Vorkommen" abgelehnt, in Konsole und Web, auch aus der Bauschlange und durch den Gouverneur (Test)
+- [ ] Der Tempel wird mit Grund abgelehnt und nicht ausgebaut; vorhandene lassen sich abreißen (Test)
+- [ ] Jeder Gebäudetyp hat einen Beschreibungssatz, Konsole und Web zeigen ihn; ein neuer Typ ohne Satz lässt den Test fehlschlagen (Test)
+- [ ] `buildings.md` und die Wiki-Seite Gebäude beschreiben die Sperren (Code-Durchsicht)
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
@@ -57,12 +69,18 @@ description: "Harz- und Tritiummine ohne Vorkommen, Tempel ohne Wirkung, Sondenl
 
 | Test | What is added |
 |------|---------------|
+| `tests/Building`, `tests/Controller`, `tests/Demo/Command` | Kriterien oben |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Planet mit und ohne Vorkommen; Spielstand mit Tempel.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2026-12-28 04:07 · created as Draft
 - 2026-12-28 11:42 · Doku-Durchsicht 2026-12-28, weitere wirkungslose Angebote: Standardschiff (in Web und Konsole baubar, ohne Aufgabe); Captain ausbilden/foerdern kostet Rohstoffe, wirkt nur im nicht ausloesbaren Kampf; Herkunft waehlen nennt Boni, die nicht wirken (T-196), Wahl ist dauerhaft; Planetenschild, Geschuetzturm, Flugabwehr, Sensorphalanx wirken nicht; Demo-Ziel Truemmer nur ueber die Konsole erreichbar
+- 2027-01-01 14:04 · Draft → Ready · user decided 2027-01-01
