@@ -1,12 +1,20 @@
 ---
 title: "Changelog"
-date: 2026-12-31
+date: 2027-01-01
 description: "Was in welcher Version dazugekommen ist"
 ---
 
 # Changelog
 
 Die neueste Version steht oben. Zu jeder gibt es eine Seite mit allen Änderungen.
+
+## Version 0.9.0: Bauschlange
+
+01.01.2027
+
+- Bauaufträge lassen sich einreihen und starten von selbst; die Forschung verlängert die Schlange und erlaubt später zwei Bauten gleichzeitig
+
+[[Version 0.9.0|Alle Änderungen in Version 0.9.0]]
 
 ## Version 0.8.0: Dichte Stellen
 

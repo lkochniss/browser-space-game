@@ -814,3 +814,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-01 | 365 | opus | po | gap | Planet | ticket listed the enqueue checks but not site rules between buildings |
 | 2027-01-01 | 365 | opus | qa | fit | Planet | right: one cross-rule interaction missed |
 | 2027-01-01 | 365 | opus | dev | pitfall | Planet | Planet::hasSpaceport() is the current state; checks that accept orders need hasLastingSpaceport(), a demolition may be waiting |
+| 2027-01-01 | 365 | opus | po | aha | Planet | start rule for queued work: exactly at the end of the previous job, as research does; state it in the ticket |

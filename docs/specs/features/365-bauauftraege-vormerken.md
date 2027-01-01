@@ -103,20 +103,20 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Ohne neue Forschung läuft je Planet genau 1 Bau, 2 weitere lassen sich einreihen, der 4. Auftrag wird mit dem Grund "Bauschlange voll" abgelehnt; ein zweiter Planet hat eine eigene Schlange (Test)
-- [ ] Wartende Aufträge starten in ihrer Reihenfolge zum Fertigstellungszeitpunkt des vorigen, ohne auf den nächsten Tick zu warten, auch innerhalb eines langen Zeitsprungs: ein Sprung und viele kurze ergeben denselben Stand (Test)
-- [ ] Rohstoffe werden beim Einreihen abgezogen und beim Start nicht erneut (Test)
-- [ ] Fehlen dem ersten wartenden Auftrag Einwohner, startet auch kein späterer; Konsole und Web nennen den Grund; mit genug Einwohnern startet er im nächsten Tick (Test)
-- [ ] Entfernen eines wartenden Auftrags erstattet 100 % und entfernt spätere Ausbauten desselben Gebäudes samt Erstattung; Abbruch des laufenden Baus erstattet 50 % und die wartenden Ausbauten dieses Gebäudes voll (Test)
-- [ ] Bau, Ausbau und Abriss teilen sich Bauplatz und Schlange; ein eingereihter Neubau belegt seine Bauplätze und gilt für Einzigartigkeit als vorhanden (Test)
-- [ ] `build_planning` 1/2/3 erlaubt 3/4/5 wartende Aufträge (Test)
-- [ ] Mit `parallel_construction` laufen 2 Bauten gleichzeitig und höchstens 4 warten, der 7. Auftrag wird abgelehnt (Test)
-- [ ] `parallel_construction` ist vom echten Start aus erforschbar: die Kosten passen mit ausgebautem Lager in die Lagergrenzen (Test)
-- [ ] HQ Stufe 0-4/5-9/10-14 gibt Bautempo ×1,00/×1,05/×1,10 auf seinem Planeten; HQ und `logistics_1` ändern die Zahl der Bauten nicht; die Beschreibung von `logistics_1` nennt keine Bauplätze (Test)
-- [ ] Der Gouverneur beginnt keinen Bau, solange ein Auftrag wartet oder kein Bauplatz frei ist (Test)
-- [ ] Web-Demo und Konsole zeigen je Planet laufende und wartende Aufträge in Reihenfolge und können einreihen und entfernen (Test)
-- [ ] Ein Spielstand mit 3 laufenden Bauten lädt, alle 3 werden fertig, ein neuer Auftrag wartet bis dahin (Test)
-- [ ] `buildings.md`, `research.md`, `governor.md` und die Wiki-Seiten Gebäude und Forschung beschreiben die Schlange; die alten Regeln (3 bis 8 gleichzeitig) stehen nirgends mehr (Code-Durchsicht)
+- [x] Ohne neue Forschung läuft je Planet genau 1 Bau, 2 weitere lassen sich einreihen, der 4. Auftrag wird mit dem Grund "Bauschlange voll" abgelehnt; ein zweiter Planet hat eine eigene Schlange (Test)
+- [x] Wartende Aufträge starten in ihrer Reihenfolge zum Fertigstellungszeitpunkt des vorigen, ohne auf den nächsten Tick zu warten, auch innerhalb eines langen Zeitsprungs: ein Sprung und viele kurze ergeben denselben Stand (Test)
+- [x] Rohstoffe werden beim Einreihen abgezogen und beim Start nicht erneut (Test)
+- [x] Fehlen dem ersten wartenden Auftrag Einwohner, startet auch kein späterer; Konsole und Web nennen den Grund; mit genug Einwohnern startet er im nächsten Tick (Test)
+- [x] Entfernen eines wartenden Auftrags erstattet 100 % und entfernt spätere Ausbauten desselben Gebäudes samt Erstattung; Abbruch des laufenden Baus erstattet 50 % und die wartenden Ausbauten dieses Gebäudes voll (Test)
+- [x] Bau, Ausbau und Abriss teilen sich Bauplatz und Schlange; ein eingereihter Neubau belegt seine Bauplätze und gilt für Einzigartigkeit als vorhanden (Test)
+- [x] `build_planning` 1/2/3 erlaubt 3/4/5 wartende Aufträge (Test)
+- [x] Mit `parallel_construction` laufen 2 Bauten gleichzeitig und höchstens 4 warten, der 7. Auftrag wird abgelehnt (Test)
+- [x] `parallel_construction` ist vom echten Start aus erforschbar: die Kosten passen mit ausgebautem Lager in die Lagergrenzen (Test)
+- [x] HQ Stufe 0-4/5-9/10-14 gibt Bautempo ×1,00/×1,05/×1,10 auf seinem Planeten; HQ und `logistics_1` ändern die Zahl der Bauten nicht; die Beschreibung von `logistics_1` nennt keine Bauplätze (Test)
+- [x] Der Gouverneur beginnt keinen Bau, solange ein Auftrag wartet oder kein Bauplatz frei ist (Test)
+- [x] Web-Demo und Konsole zeigen je Planet laufende und wartende Aufträge in Reihenfolge und können einreihen und entfernen (Test)
+- [x] Ein Spielstand mit 3 laufenden Bauten lädt, alle 3 werden fertig, ein neuer Auftrag wartet bis dahin (Test)
+- [x] `buildings.md`, `research.md`, `governor.md` und die Wiki-Seiten Gebäude und Forschung beschreiben die Schlange; die alten Regeln (3 bis 8 gleichzeitig) stehen nirgends mehr (Code-Durchsicht)
 
 ## Manual Verification
 
@@ -147,7 +147,7 @@ Planet mit genug Bauplätzen und Rohstoffen für 7 Aufträge; Planet mit zu weni
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -170,6 +170,7 @@ Planet mit genug Bauplätzen und Rohstoffen für 7 Aufträge; Planet mit zu weni
 - 2027-01-01 · po · gap · ticket listed the enqueue checks but not site rules between buildings
 - 2027-01-01 · qa · fit · right: one cross-rule interaction missed
 - 2027-01-01 · dev · pitfall · Planet::hasSpaceport() is the current state; checks that accept orders need hasLastingSpaceport(), a demolition may be waiting
+- 2027-01-01 · po · aha · start rule for queued work: exactly at the end of the previous job, as research does; state it in the ticket
 
 ## Progress Log
 
@@ -185,3 +186,5 @@ Planet mit genug Bauplätzen und Rohstoffen für 7 Aufträge; Planet mit zu weni
 - 2027-01-01 11:04 · In QA → In Progress · rework loop 1/2
 - 2027-01-01 11:14 · rework done: waiting spaceport demolition blocks complex and last iron mine, 3122 green
 - 2027-01-01 11:14 · In Progress → In QA
+- 2027-01-01 11:15 · In QA → In Acceptance · QA pass after rework
+- 2027-01-01 11:15 · In Acceptance → Done · PO accepted, all 14 ACs

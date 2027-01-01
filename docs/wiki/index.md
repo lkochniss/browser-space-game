@@ -13,7 +13,7 @@ Das Wiki beschreibt, was es **heute** im Spiel gibt. Was erst kommen soll, ist m
 <!-- Pflege: Jedes Ticket, das eine Spielmechanik ändert, pflegt die Notiz hier und die technische Referenzseite
 (docs/development/HANDBOOK.md). Der Ordner ist auch ein Obsidian-Vault; Website: mkdocs.yml. -->
 
-**Aktuelle Version: 0.8.0** vom 31.12.2026, siehe [[Changelog]].
+**Aktuelle Version: 0.9.0** vom 01.01.2027, siehe [[Changelog]].
 
 ## Die ersten Schritte
 
