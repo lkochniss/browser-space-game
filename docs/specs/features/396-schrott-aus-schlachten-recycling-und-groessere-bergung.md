@@ -98,9 +98,11 @@ Schlacht mit eigenen und fremden Verlusten; Planet mit Recyclingzentrum und fest
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2027-01-01 13:56 · created as Draft
 - 2027-01-01 14:00 · Draft → Ready · user decided product questions 2027-01-01
+- 2027-01-01 16:25 · base 46b2a53
+- 2027-01-01 16:25 · Ready → In Progress · delivery started
