@@ -59,9 +59,11 @@ Transporter, Heimat mit freien Einwohnern, Ruine.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-31 08:46 · created as Draft
 - 2027-01-01 14:09 · Draft → Ready · user decided 2027-01-01
+- 2027-01-01 15:36 · base a51aa20
+- 2027-01-01 15:36 · Ready → In Progress · delivery started
