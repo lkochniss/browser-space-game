@@ -59,7 +59,12 @@ Transporter, Heimat mit freien Einwohnern, Ruine.
 
 ## Status
 
-`In Progress`
+`In QA`
+
+## Learnings
+
+- 2027-01-01 · dev · pitfall · new Ship(TRANSPORT_LARGE) without cargoVolumeCapacity holds 0 m3 (FleetPageTest::addShip); use addFreighter() for load tests
+- 2027-01-01 · dev · fit · right: few places
 
 ## Progress Log
 
@@ -67,3 +72,5 @@ Transporter, Heimat mit freien Einwohnern, Ruine.
 - 2027-01-01 14:09 · Draft → Ready · user decided 2027-01-01
 - 2027-01-01 15:36 · base a51aa20
 - 2027-01-01 15:36 · Ready → In Progress · delivery started
+- 2027-01-01 15:51 · dev done incl. tests and docs: 3179 green
+- 2027-01-01 15:51 · In Progress → In QA

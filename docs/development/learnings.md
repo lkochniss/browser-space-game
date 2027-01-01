@@ -829,3 +829,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-01 | 392 | sonnet | qa | pitfall | Ship | a new 'ship is busy' state must also go into GovernorExportPlanner::freeTransporters(), which picks ships in the world tick |
 | 2027-01-01 | 362 | sonnet | dev | aha | Building | rules in assertBuildable/assertUpgradable cover web, console and governor; only the console build menu builds its own labels |
 | 2027-01-01 | 362 | sonnet | dev | fit | Building | right: few places |
+| 2027-01-01 | 376 | sonnet | dev | pitfall | - | new Ship(TRANSPORT_LARGE) without cargoVolumeCapacity holds 0 m3 (FleetPageTest::addShip); use addFreighter() for load tests |
+| 2027-01-01 | 376 | sonnet | dev | fit | - | right: few places |
