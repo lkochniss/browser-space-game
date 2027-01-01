@@ -39,10 +39,10 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Auf einem erdähnlichen Planeten bleiben bei gleicher Zahl Wasseraufbereiter und Agrarkuppeln und voller Bevölkerung Wasser- und Nahrungsüberschuss im selben Verhältnis zum Verbrauch (Test)
-- [ ] Die Faktoren der anderen Planetentypen sind unverändert (Test)
-- [ ] Die Testspiele A bis C laufen, die Meilensteine stehen im Bericht (Code-Durchsicht)
-- [ ] `resources.md` und die Wiki nennen die neuen Werte (Code-Durchsicht)
+- [x] Auf einem erdähnlichen Planeten bleiben bei gleicher Zahl Wasseraufbereiter und Agrarkuppeln und voller Bevölkerung Wasser- und Nahrungsüberschuss im selben Verhältnis zum Verbrauch (Test)
+- [x] Die Faktoren der anderen Planetentypen sind unverändert (Test)
+- [x] Die Testspiele A bis C laufen, die Meilensteine stehen im Bericht (Code-Durchsicht)
+- [x] `resources.md` und die Wiki nennen die neuen Werte (Code-Durchsicht)
 
 ## Manual Verification
 
@@ -65,7 +65,7 @@ Erdähnlicher Planet mit voller Bevölkerung.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -80,3 +80,5 @@ Erdähnlicher Planet mit voller Bevölkerung.
 - 2027-01-01 15:55 · Ready → In Progress · delivery started
 - 2027-01-01 16:10 · dev done incl. tests and docs
 - 2027-01-01 16:10 · In Progress → In QA
+- 2027-01-01 16:25 · In QA → In Acceptance · QA pass 3180
+- 2027-01-01 16:25 · In Acceptance → Done · PO accepted, playthroughs run

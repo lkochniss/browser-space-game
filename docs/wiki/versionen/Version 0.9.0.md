@@ -13,6 +13,7 @@ Die Nummern in Klammern sind die Tickets im [Ticket-Index](https://github.com/lk
 
 ## Geändert
 
+- Der Wasseraufbereiter liefert so viel wie die Agrarkuppel (278)
 - Gebäude ohne Wirkung lassen sich nicht mehr bauen, und jedes Gebäude sagt, was es bringt (362)
 - Besiegte Piratennester kommen nach 3 bis 5 Tagen Spielzeit zurück (074)
 - Drei bis acht gleichzeitige Bauten gibt es nicht mehr. Das HQ beschleunigt jetzt das Bauen, Logistik gibt keine Bauplätze mehr in der Schlange (365)

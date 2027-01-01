@@ -120,3 +120,8 @@ Ticket 277.
 
 Median in Ticks ab Spielstart, S1 / S3 / S4: A 257 / 328 / 367, B 257 / 328 / 369, C 257 / 328 / 364 (0.8.0: 297 / 363 /
 413, 297 / 365 / 420, 297 / 356 / 412). C erreicht S3 und S4 nur in 6 von 8 Galaxien (401). Ursachen nicht untersucht.
+
+## Lauf 2027-01-01 nach mehr Wasser (278)
+
+Median ab Spielstart, S1 / S3 / S4: A 255 / 322 / 364, B 255 / 322 / 364, C 255 / 322 / 358 (davor 257 / 328 / 367,
+257 / 328 / 369, 257 / 328 / 364). C weiter nur in 6 von 8 Galaxien (401).
