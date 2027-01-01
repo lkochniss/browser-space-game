@@ -129,7 +129,8 @@ Maintenance-Mangel → ABANDONED)?
 
 ## Status
 
-`Draft`
+`Won't Fix`
 
-Decisions pending.
+## Progress Log
 
+- 2027-01-01 14:11 · Draft → Won't Fix · merged into 175
