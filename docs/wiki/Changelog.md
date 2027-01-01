@@ -8,6 +8,14 @@ description: "Was in welcher Version dazugekommen ist"
 
 Die neueste Version steht oben. Zu jeder gibt es eine Seite mit allen Änderungen.
 
+## Version 0.9.1: Kampfregeln
+
+01.01.2027
+
+- Fehlerbehebungen im Kampf
+
+[[Version 0.9.1|Alle Änderungen in Version 0.9.1]]
+
 ## Version 0.9.0: Bauschlange
 
 01.01.2027

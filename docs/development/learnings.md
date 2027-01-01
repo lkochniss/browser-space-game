@@ -817,3 +817,4 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-01 | 365 | opus | po | aha | Planet | start rule for queued work: exactly at the end of the previous job, as research does; state it in the ticket |
 | 2027-01-01 | 239 | sonnet | dev | pitfall | Battle | battles.attacker_fleet_id/defender_fleet_id block deleting a fleet: call BattleRepository::forgetFleet() first; tests need EnforcesForeignKeys |
 | 2027-01-01 | 239 | sonnet | dev | fit | Battle | right: one domain plus fleet |
+| 2027-01-01 | 239 | sonnet | qa | pitfall | Battle | fleets are deleted in 7 places (Battle, Trade, Fleet, ColonyFlight, Colonize): any FK to fleets needs all of them (preRemove listener or onDelete SET NULL) |

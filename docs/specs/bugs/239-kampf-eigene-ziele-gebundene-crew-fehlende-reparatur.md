@@ -46,13 +46,13 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Ein Angriff auf eine eigene Flotte oder einen eigenen Planeten wird abgelehnt, nichts ändert sich (Test)
-- [ ] Nach dem Verlust eines Schiffs sind genau die wirklich gebundenen Einwohner nicht mehr gebunden und nicht wieder frei: sie sind tot (Test)
-- [ ] Eine Flotte im Flug kann weder angreifen noch angegriffen werden (Test)
-- [ ] Eine Flotte am Systemrand zählt als in diesem System (Test)
-- [ ] Überlebende Schiffe haben nach dem Kampf volle Hülle (Test)
-- [ ] Eine Flotte ohne Schiffe wird nach dem Kampf aufgelöst (Test)
-- [ ] `combat.md` beschreibt die Regeln (Code-Durchsicht)
+- [x] Ein Angriff auf eine eigene Flotte oder einen eigenen Planeten wird abgelehnt, nichts ändert sich (Test)
+- [x] Nach dem Verlust eines Schiffs sind genau die wirklich gebundenen Einwohner nicht mehr gebunden und nicht wieder frei: sie sind tot (Test)
+- [x] Eine Flotte im Flug kann weder angreifen noch angegriffen werden (Test)
+- [x] Eine Flotte am Systemrand zählt als in diesem System (Test)
+- [x] Überlebende Schiffe haben nach dem Kampf volle Hülle (Test)
+- [x] Eine Flotte ohne Schiffe wird nach dem Kampf aufgelöst (Test)
+- [x] `combat.md` beschreibt die Regeln (Code-Durchsicht)
 
 ## Manual Verification
 
@@ -77,12 +77,13 @@ Flotte am Rand, Flotte im Flug, Schiff mit nur teilweise gebundener Besatzung.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
 - 2027-01-01 · dev · pitfall · battles.attacker_fleet_id/defender_fleet_id block deleting a fleet: call BattleRepository::forgetFleet() first; tests need EnforcesForeignKeys
 - 2027-01-01 · dev · fit · right: one domain plus fleet
+- 2027-01-01 · qa · pitfall · fleets are deleted in 7 places (Battle, Trade, Fleet, ColonyFlight, Colonize): any FK to fleets needs all of them (preRemove listener or onDelete SET NULL)
 
 ## Progress Log
 
@@ -94,3 +95,5 @@ Flotte am Rand, Flotte im Flug, Schiff mit nur teilweise gebundener Besatzung.
 - 2027-01-01 11:54 · Ready → In Progress · delivery started
 - 2027-01-01 12:05 · dev done incl. tests and docs: 3129 green
 - 2027-01-01 12:05 · In Progress → In QA
+- 2027-01-01 12:07 · In QA → In Acceptance · QA pass
+- 2027-01-01 12:07 · In Acceptance → Done · PO accepted; other fleet deletions go into 074

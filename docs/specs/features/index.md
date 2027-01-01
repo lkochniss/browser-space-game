@@ -83,7 +83,7 @@ description: "Ticket-Index features: Status und Abhängigkeiten"
 | [071-power-plants.md](071-power-plants.md) | Feature | Energy System | Building | Draft | T-065 | Solar/Fusion/Antimaterie-Reactor (3 Tiers) |
 | [072-erzeugnis-production-buildings.md](072-erzeugnis-production-buildings.md) | Feature | Resources Tier-2/3 | Building | Won't Fix | T-067 | Durch T-067 abgedeckt; AI-Foundry gehört zu T-115 |
 | [073-npc-faction-foundation.md](073-npc-faction-foundation.md) | Feature | NPC Factions | Faction | Done | None | Faction-Domain + lazy Reputation + 4 Seeds (Pirate/Renegade/Xenos/MerchantGuild); Migration + 4 Test-Suiten |
-| [074-pirate-encounter-spawn.md](074-pirate-encounter-spawn.md) | Feature | NPC Factions | Faction | Blocked | 239 | Feste Piratennester als Ziele; ein Sieg hinterlässt ein Trümmerfeld. |
+| [074-pirate-encounter-spawn.md](074-pirate-encounter-spawn.md) | Feature | NPC Factions | Faction | Ready | 239 | Feste Piratennester als Ziele; ein Sieg hinterlässt ein Trümmerfeld. |
 | [075-renegade-xenos-outposts.md](075-renegade-xenos-outposts.md) | Feature | NPC Factions | POI | Draft | T-073, T-019 | Statische POI-Threats (Renegade-Stronghold/Xenos-Hive/Wormhole-Gate) |
 | [076-galaxy-events.md](076-galaxy-events.md) | Feature | Galaxy Events | SolarSystem | Draft | T-007, T-019 | Limited-Time-Galaxy-Events (Warp-Storm, Anomalie, Invasion, Friedensfest) |
 | [077-world-boss-raid-target.md](077-world-boss-raid-target.md) | Feature | NPC Factions | Faction | Draft | T-052, T-103, T-074, T-075 | Allianz-PvE-Bosse mit Multi-Player-Damage-Tracking |
