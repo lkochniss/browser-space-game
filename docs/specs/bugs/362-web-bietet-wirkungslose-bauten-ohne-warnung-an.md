@@ -77,10 +77,12 @@ Planet mit und ohne Vorkommen; Spielstand mit Tempel.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2026-12-28 04:07 · created as Draft
 - 2026-12-28 11:42 · Doku-Durchsicht 2026-12-28, weitere wirkungslose Angebote: Standardschiff (in Web und Konsole baubar, ohne Aufgabe); Captain ausbilden/foerdern kostet Rohstoffe, wirkt nur im nicht ausloesbaren Kampf; Herkunft waehlen nennt Boni, die nicht wirken (T-196), Wahl ist dauerhaft; Planetenschild, Geschuetzturm, Flugabwehr, Sensorphalanx wirken nicht; Demo-Ziel Truemmer nur ueber die Konsole erreichbar
 - 2027-01-01 14:04 · Draft → Ready · user decided 2027-01-01
+- 2027-01-01 15:12 · base ee93aa2
+- 2027-01-01 15:12 · Ready → In Progress · delivery started
