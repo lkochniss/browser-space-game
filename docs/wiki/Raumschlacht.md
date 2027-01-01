@@ -26,7 +26,7 @@ Der Angriff wirkt sofort. Flotten im Flug und Flotten ohne Kampfschiff können n
 
 Beide Seiten schießen gleichzeitig, höchstens 10 Runden lang. Der Schaden des Nests verteilt sich gleichmäßig auf deine Schiffe. Eine Fregatte Mk I hat 1.000 Hülle und 200 Schaden je Runde, ein erfahrener Captain erhöht den Schaden. Transporter in der Flotte halten fast nichts aus.
 
-- **Sieg:** Ein [[Trümmerfeld]] mit der Beute bleibt zurück, ein [[Bergungsschiff]] holt sie. Das Nest ist 3 Tage [[Spielzeit]] später mit voller Hülle wieder da.
+- **Sieg:** Ein [[Trümmerfeld]] mit der Beute bleibt zurück, ein [[Bergungsschiff]] holt sie. Das Nest ist nach 3 bis 5 Tagen [[Spielzeit]] mit voller Hülle wieder da.
 - **Niederlage oder Unentschieden:** Das Nest steht und hat beim nächsten Angriff wieder volle Hülle.
 
 Wird ein Schiff zerstört, sterben Besatzung und Passagiere, und die Fracht ist weg. Der Captain kann sich retten, bei einer Fregatte in 30 von 100 Fällen. Überlebende Schiffe haben nach dem Kampf wieder volle Hülle, eine Flotte ohne Schiffe löst sich auf.

@@ -16,7 +16,9 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity]
 class PirateNest extends Poi
 {
-    private const RETURN_AFTER = '+3 days';
+    /** Rückkehr nach einem Sieg: zufällig zwischen 3 und 5 Tagen Spielzeit. */
+    public const RETURN_MIN_SECONDS = 3 * 86400;
+    public const RETURN_MAX_SECONDS = 5 * 86400;
 
     #[ORM\Column(name: 'nest_strength', type: 'string', length: 16, nullable: true, enumType: NestStrength::class)]
     private NestStrength $strength;
@@ -48,6 +50,6 @@ class PirateNest extends Poi
 
     public function defeat(DateTimeImmutable $now): void
     {
-        $this->returnsAt = $now->modify(self::RETURN_AFTER);
+        $this->returnsAt = $now->modify(sprintf('+%d seconds', random_int(self::RETURN_MIN_SECONDS, self::RETURN_MAX_SECONDS)));
     }
 }

@@ -127,17 +127,35 @@ final class PirateNestTest extends IntegrationTestCase
         self::assertSame(BattleStatus::ENDED_ATTACKER_WIN, $this->attack($this->fleetAt($this->player, $outer, ships: 10), $nest)->getStatus());
     }
 
-    public function test_a_defeated_nest_returns_after_three_days_with_a_full_hull(): void
+    public function test_a_defeated_nest_returns_after_three_to_five_days_with_a_full_hull(): void
     {
         $fleet = $this->fleetAt($this->player, $this->home);
         $this->attack($fleet, $this->nest);
 
-        $this->clock->reset(new DateTimeImmutable('2030-01-04 11:59:59'));
+        $returnsAt = $this->nest->getReturnsAt();
+        self::assertGreaterThanOrEqual(new DateTimeImmutable('2030-01-04 12:00:00'), $returnsAt);
+        self::assertLessThanOrEqual(new DateTimeImmutable('2030-01-06 12:00:00'), $returnsAt);
+
+        $this->clock->reset($returnsAt->modify('-1 second'));
         $this->assertRefused(NestAttackRefusal::NOT_STANDING, $fleet, $this->nest);
 
-        $this->clock->reset(new DateTimeImmutable('2030-01-04 12:00:00'));
+        $this->clock->reset($returnsAt);
         $battle = $this->attack($fleet, $this->nest);
         self::assertSame([BattleStatus::ENDED_ATTACKER_WIN, 8], [$battle->getStatus(), $battle->getRounds()]);
+    }
+
+    public function test_the_return_time_varies(): void
+    {
+        $now = new DateTimeImmutable('2030-01-01 12:00:00');
+        $seconds = [];
+        for ($i = 0; $i < 50; ++$i) {
+            $this->nest->defeat($now);
+            $seconds[] = $this->nest->getReturnsAt()->getTimestamp() - $now->getTimestamp();
+        }
+
+        self::assertGreaterThanOrEqual(PirateNest::RETURN_MIN_SECONDS, min($seconds));
+        self::assertLessThanOrEqual(PirateNest::RETURN_MAX_SECONDS, max($seconds));
+        self::assertGreaterThan(1, count(array_unique($seconds)));
     }
 
     public function test_the_debris_can_be_salvaged(): void

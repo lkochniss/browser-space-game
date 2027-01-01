@@ -33,7 +33,7 @@ Anzeige. Ablehnungen (`NestAttackRefusedException`) ändern nichts:
 
 Eine fremde Flotte ergibt `FleetNotFoundException`.
 
-- Sieg: `PirateNest::defeat()` setzt die Rückkehr auf 3 Tage Spielzeit später, im System entsteht ein neues `DebrisField`.
+- Sieg: `PirateNest::defeat()` setzt die Rückkehr zufällig 3 bis 5 Tage Spielzeit später (je Sieg neu), im System entsteht ein neues `DebrisField`.
   Kampf, Nest und Feld werden gemeinsam gespeichert.
 - Niederlage oder Unentschieden: Das Nest bleibt. Seine Hülle zählt nur innerhalb eines Kampfes, der nächste Angriff trifft
   auf die volle.

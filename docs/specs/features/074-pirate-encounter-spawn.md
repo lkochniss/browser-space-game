@@ -52,10 +52,14 @@ Kampf und Piratennester in Konsole und Web. NPC-Angriffe, Stationen und Planeten
 - Schwaches Nest: 1500 Hülle, 60 Schaden, Feld mit 300 Eisenbarren und 100 Stahl. Eine Fregatte Mk I gewinnt.
   Je eines im Heimatsystem und in einem anderen System des Startclusters.
 - Starkes Nest: 12000 Hülle, 800 Schaden, Feld mit 3000 Eisenbarren und 1500 Stahl. Je eines pro System der Außencluster.
-- Nach dem Sieg kehrt das Nest 3 Tage Spielzeit später mit voller Hülle zurück. Bei Niederlage oder Unentschieden hat es
+- Nach dem Sieg kehrt das Nest 3 bis 5 Tage Spielzeit später mit voller Hülle zurück. Bei Niederlage oder Unentschieden hat es
   beim nächsten Angriff wieder volle Hülle.
 - Ein Angriff braucht eine angedockte Flotte oder eine am Rand desselben Systems und wirkt sofort.
 - Vorhandene Spielstände bekommen die Nester beim Laden.
+
+### Rückkehr (2027-01-01, User)
+
+Ein besiegtes Nest kehrt nach 3 bis 5 Tagen Spielzeit zurück, je Sieg neu gewürfelt. Verworfen: fest 3 Tage.
 
 ### Fregatte Mk I (2027-01-01, PO)
 
@@ -81,7 +85,7 @@ Keine
 - [x] Eine neue Galaxie hat die Nester wie unter "Werte": 2 schwache im Startcluster, davon 1 im Heimatsystem, je 1 starkes pro Außenclustersystem (Test)
 - [x] Ein vorhandener Spielstand bekommt sie beim Laden genau einmal (Test)
 - [x] Eine Fregatte Mk I ohne Captain-Bonus besiegt ein schwaches Nest und überlebt; dieselbe Fregatte verliert gegen ein starkes (Test)
-- [x] Nach dem Sieg ist das Nest 3 Tage lang nicht angreifbar und steht dann wieder mit voller Hülle da (Test)
+- [x] Nach dem Sieg ist das Nest 3 bis 5 Tage lang nicht angreifbar und steht dann wieder mit voller Hülle da (Test)
 - [x] Der Sieg hinterlässt ein Feld mit den genannten Mengen, das ein Bergungsschiff abbauen kann (Test)
 - [x] Ein Angriff ohne Flotte im System, aus dem Flug oder ohne Kampfschiff wird mit Grund abgelehnt, nichts ändert sich (Test)
 - [x] Konsole und Web zeigen Nester erkundeter Systeme mit Stärke und Stand, bieten den Angriff an und melden Ausgang, verlorene Schiffe und das Schicksal des Captains (Test)
