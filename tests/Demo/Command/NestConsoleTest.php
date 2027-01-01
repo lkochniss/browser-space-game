@@ -26,7 +26,7 @@ final class NestConsoleTest extends ConsoleTestCase
         $output = $this->text($this->play(['Galaxie', 'Piratennest angreifen', '1', '1', 'Galaxie', 'Piratennest angreifen', 'Beenden']));
 
         self::assertStringContainsString('schwach, Hülle 1500, Schaden 60 je Runde, steht', $output);
-        self::assertStringContainsString('ist zerstört. Übrig bleibt ein Trümmerfeld mit 300 Eisenbarren und 100 Stahl. Keine Verluste.', $output);
+        self::assertStringContainsString('ist zerstört. Übrig bleibt ein Trümmerfeld mit 300 Eisenbarren, 100 Stahl, 30 Trümmer (gering), 5 Trümmer (mittel). Keine Verluste.', $output);
         self::assertMatchesRegularExpression('/zerstört, zurück in (7[2-9]|[89]\d|1[01]\d|120) h/u', $output);
         self::assertStringContainsString('In deinen erkundeten Systemen steht gerade kein Piratennest.', $output);
         // Nur das Nest im erkundeten Heimatsystem.

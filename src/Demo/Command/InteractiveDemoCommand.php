@@ -1966,7 +1966,7 @@ class InteractiveDemoCommand extends Command
 
     private function unloadCargo(SymfonyStyle $io, Player $player): bool
     {
-        $ship = $this->chooseTransportShip($io, $player);
+        $ship = $this->chooseTransportShip($io, $player, withSalvage: true);
         if ($ship === null) {
             return true;
         }
@@ -2164,7 +2164,7 @@ class InteractiveDemoCommand extends Command
 
         $choices = [];
         foreach ($fields as $f) {
-            $choices[$f->getId()->__toString()] = sprintf('%s (Inhalt %d)', ObjectLabel::poi($f), $f->getTotalAmount());
+            $choices[$f->getId()->__toString()] = sprintf('%s (Inhalt %s)', ObjectLabel::poi($f), ObjectLabel::contents($f));
         }
         $poiIdStr = $this->pick($io, 'Bergungsziel', $choices);
 
@@ -2953,18 +2953,25 @@ class InteractiveDemoCommand extends Command
         return $this->fleetRepository->find(new \App\Fleet\ValueObject\FleetId($idStr));
     }
 
-    private function chooseTransportShip(SymfonyStyle $io, Player $player): ?\App\Ship\Model\Ship
+    /** @param bool $withSalvage T-396: auch Bergungsschiffe, hinter den Transportern */
+    private function chooseTransportShip(SymfonyStyle $io, Player $player, bool $withSalvage = false): ?\App\Ship\Model\Ship
     {
-        $ships = [];
+        $ships = $salvagers = [];
         foreach ($player->getPlanets() as $planet) {
             foreach ($this->shipRepository->findByPlanet($planet) as $ship) {
-                if ($ship->getType()->isTransport() && $ship->isReady($this->clock->now())) {
+                if (!$ship->isReady($this->clock->now())) {
+                    continue;
+                }
+                if ($ship->getType()->isTransport()) {
                     $ships[] = $ship;
+                } elseif ($withSalvage && $ship->getType()->isSalvage()) {
+                    $salvagers[] = $ship;
                 }
             }
         }
+        $ships = [...$ships, ...$salvagers];
         if ($ships === []) {
-            $io->note('Kein fertiger Transporter.');
+            $io->note($withSalvage ? 'Kein fertiger Transporter und kein fertiges Bergungsschiff.' : 'Kein fertiger Transporter.');
 
             return null;
         }
@@ -2972,7 +2979,7 @@ class InteractiveDemoCommand extends Command
         foreach ($ships as $s) {
             $choices[$s->getId()->__toString()] = sprintf('%s auf %s (Fracht %d/%d m³)', ObjectLabel::ship($s), $this->planetLabel($s->getPlanet()), $s->getCargoVolumeUsed(), $s->getCargoVolumeCapacity());
         }
-        $idStr = $this->pick($io, 'Transporter', $choices);
+        $idStr = $this->pick($io, $withSalvage ? 'Schiff' : 'Transporter', $choices);
 
         return $this->shipRepository->find(new \App\Ship\ValueObject\ShipId($idStr));
     }
@@ -3155,8 +3162,8 @@ class InteractiveDemoCommand extends Command
     private function poiDetail(\App\POI\Model\Poi $poi, Player $player): string
     {
         return match (true) {
-            $poi instanceof AsteroidField => sprintf('Asteroidenfeld, Inhalt %d', $poi->getTotalAmount()),
-            $poi instanceof DebrisField => sprintf('Trümmerfeld, Inhalt %d', $poi->getTotalAmount()),
+            $poi instanceof AsteroidField => sprintf('Asteroidenfeld, Inhalt %s', ObjectLabel::contents($poi)),
+            $poi instanceof DebrisField => sprintf('Trümmerfeld, Inhalt %s', ObjectLabel::contents($poi)),
             $poi instanceof Nebula => sprintf('Nebel, Tarnung %d', $poi->getConcealmentLevel()),
             $poi instanceof Wormhole => 'Wurmloch',
             $poi instanceof PirateNest => $this->nestDetail($player, $poi),

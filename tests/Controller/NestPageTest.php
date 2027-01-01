@@ -68,11 +68,11 @@ final class NestPageTest extends WebTestCase
 
         $crawler = $this->attack();
 
-        self::assertStringContainsString('Trümmerfeld mit 300 Eisenbarren und 100 Stahl. Keine Verluste.', $crawler->filter('[data-flash="success"]')->text());
+        self::assertStringContainsString('Trümmerfeld mit 300 Eisenbarren, 100 Stahl, 30 Trümmer (gering), 5 Trümmer (mittel). Keine Verluste.', $crawler->filter('[data-flash="success"]')->text());
         $nest = $crawler->filter('[data-nest]');
         self::assertSame('defeated', $nest->attr('data-state'));
         self::assertMatchesRegularExpression('/zurück in (7[2-9]|[89]\d|1[01]\d|120) h/u', $nest->filter('[data-returns]')->text());
-        self::assertStringContainsString('300 Eisenbarren, 100 Stahl', $crawler->filter('[data-fields]')->text());
+        self::assertStringContainsString('300 Eisenbarren, 100 Stahl, 30 Trümmer (gering), 5 Trümmer (mittel)', $crawler->filter('[data-fields]')->text());
     }
 
     public function test_a_loss_names_the_ship_and_its_captain(): void
@@ -88,7 +88,7 @@ final class NestPageTest extends WebTestCase
         $crawler = $this->attack();
 
         self::assertCount(0, $crawler->filter('[data-flash="success"]'));
-        self::assertMatchesRegularExpression('/Niederlage: .* Verloren: Fregatte Mk I #\w{4} \(Captain #\w{4} (ist tot|hat überlebt und ist wieder frei)\)\./u', $crawler->filter('[data-flash="info"]')->text());
+        self::assertMatchesRegularExpression('/Niederlage: .* Übrig bleibt ein Trümmerfeld mit 20 Trümmer \(gering\), 5 Trümmer \(mittel\)\. Verloren: Fregatte Mk I #\w{4} \(Captain #\w{4} (ist tot|hat überlebt und ist wieder frei)\)\./u', $crawler->filter('[data-flash="info"]')->text());
         self::assertSame('standing', $crawler->filter('[data-nest]')->attr('data-state'));
     }
 

@@ -12,6 +12,7 @@ use App\Common\Doctrine\Type\BattleIdType;
 use App\Fleet\Model\Fleet;
 use App\Planet\Model\Planet;
 use App\Player\Model\Player;
+use App\POI\Model\DebrisField;
 use App\POI\Model\PirateNest;
 use App\SolarSystem\Model\SolarSystem;
 use DateTimeImmutable;
@@ -40,6 +41,9 @@ class Battle
 
     /** @var list<BattleLoss> T-074: Nicht gespeichert, nur für die Meldung direkt nach dem Kampf. */
     private array $attackerLosses = [];
+
+    /** T-396: Nicht gespeichert, nur für die Meldung direkt nach dem Kampf. */
+    private ?DebrisField $debrisField = null;
 
     public function __construct(
         #[ORM\Id]
@@ -125,6 +129,16 @@ class Battle
     public function getAttackerLosses(): array
     {
         return $this->attackerLosses;
+    }
+
+    public function leaveDebris(DebrisField $field): void
+    {
+        $this->debrisField = $field;
+    }
+
+    public function getDebrisField(): ?DebrisField
+    {
+        return $this->debrisField;
     }
 
     public function getLocation(): ?SolarSystem

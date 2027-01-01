@@ -17,7 +17,7 @@ use InvalidArgumentException;
  * Hält Trümmer und Erzeugnisse (T-074: Beute aus Piratennestern) als Map<ResourceType-value, count> in
  * `debris_contents` JSON-Spalte. Spawn-Quellen:
  *  - WorldFixture / Demo-Galaxy: deterministischer Spawn für Tests/Demo
- *  - T-074: Sieg über ein Piratennest
+ *  - T-074, T-396: Schlachten, Schrott zerstörter Schiffe und die Beute eines Piratennests
  *
  * Bergungsschiffe (T-016) extrahieren Trümmer in Cargo. RecyclingProcessor
  * konsumiert Trümmer auf Planet und konvertiert sie via Wahrscheinlichkeits-

@@ -12,6 +12,8 @@ use App\Common\ValueObject\Rounding;
 use App\Crew\Repository\CrewRepository;
 use App\Fleet\Model\Fleet;
 use App\Planet\Model\Planet;
+use App\POI\Model\DebrisField;
+use App\POI\ValueObject\PoiId;
 use App\Resource\Service\StockLedger;
 use App\Ship\Model\Ship;
 use App\Ship\Service\ShipBlueprintRegistry;
@@ -33,6 +35,7 @@ use Doctrine\ORM\EntityManagerInterface;
  *    Turret + AA-Damage zählt zu Defender-Side
  *  - Piratennest (T-074): eigene Hülle und eigener Schaden, keine Schiffe
  *  - Schiff stirbt bei HP <= 0 → `em->remove()` samt Handelsrouten, Besatzung und Passagieren; Captain-Permadeath-Roll
+ *  - Zerstörte Schiffe beider Seiten hinterlassen Schrott, ein besiegtes Nest Beute und Schrott: höchstens ein Feld je Schlacht (T-396)
  *  - Nach dem Kampf: Überlebende behalten ihren Schaden (T-392), leere Flotten werden aufgelöst
  *
  * Round-Limit: 10. Draw wenn beide Seiten leben nach Limit.
@@ -62,6 +65,9 @@ readonly class BattleResolver
 
         $nest = $battle->getDefenderNest()?->getStrength();
         $nestHull = $nest?->getHull() ?? 0;
+
+        /** @var list<BattleLoss> $destroyed beider Seiten */
+        $destroyed = [];
 
         $this->initBattleHp($attackerShips);
         $this->initBattleHp($defenderShips);
@@ -105,25 +111,26 @@ readonly class BattleResolver
                 $this->distributeDamage($attackerShips, $defenderDamage);
             }
 
-            $battle->addAttackerLosses($this->killDead($attackerShips));
-            $this->killDead($defenderShips);
+            $attackerLosses = $this->killDead($attackerShips);
+            $battle->addAttackerLosses($attackerLosses);
+            $destroyed = [...$destroyed, ...$attackerLosses, ...$this->killDead($defenderShips)];
 
             $battle->incrementRound();
 
             if ($this->allDead($attackerShips)) {
-                $this->finishBattle($battle, BattleStatus::ENDED_DEFENDER_WIN);
+                $this->finishBattle($battle, BattleStatus::ENDED_DEFENDER_WIN, $destroyed);
 
                 return;
             }
             if ($this->allDead($defenderShips) && $defenderPlanet === null && $nestHull <= 0) {
-                $this->finishBattle($battle, BattleStatus::ENDED_ATTACKER_WIN);
+                $this->finishBattle($battle, BattleStatus::ENDED_ATTACKER_WIN, $destroyed);
 
                 return;
             }
         }
 
         // Round-Limit erreicht → DRAW.
-        $this->finishBattle($battle, BattleStatus::DRAW);
+        $this->finishBattle($battle, BattleStatus::DRAW, $destroyed);
     }
 
     /**
@@ -285,9 +292,36 @@ readonly class BattleResolver
         }
     }
 
-    private function finishBattle(Battle $battle, BattleStatus $status): void
+    /**
+     * T-396: Ein Feld mit allem, was von der Schlacht übrig ist, ohne Reste keins.
+     *
+     * @param list<BattleLoss> $destroyed
+     */
+    private function leaveDebris(Battle $battle, array $destroyed): void
+    {
+        $system = $battle->getLocation();
+        $nest = $battle->getStatus() === BattleStatus::ENDED_ATTACKER_WIN ? $battle->getDefenderNest()?->getStrength() : null;
+        $contents = $nest === null ? [] : [...$nest->getLoot(), ...$nest->getScrap()];
+        foreach ($destroyed as $loss) {
+            foreach (WreckConfig::scrapOf($loss->ship->getShipClass()) as $value => $amount) {
+                $contents[$value] = ($contents[$value] ?? 0) + $amount;
+            }
+        }
+        if ($system === null || $contents === []) {
+            return;
+        }
+
+        $field = new DebrisField(PoiId::generate(), $system, $nest === null ? 'Trümmer einer Schlacht' : 'Trümmer eines Piratennests', $contents);
+        $system->addPoi($field);
+        $this->em->persist($field);
+        $battle->leaveDebris($field);
+    }
+
+    /** @param list<BattleLoss> $destroyed */
+    private function finishBattle(Battle $battle, BattleStatus $status, array $destroyed): void
     {
         $battle->endWith($status, $this->clock->now());
+        $this->leaveDebris($battle, $destroyed);
         foreach ([$battle->getAttackerFleet(), $battle->getDefenderFleet()] as $fleet) {
             if ($fleet !== null) {
                 $this->afterBattle($fleet);

@@ -58,7 +58,7 @@ final class RecyclingProcessorTest extends TestCase
         $planet = $this->makePlanet(debrisLow: 10, recyclingLevel: 3);
 
         // 6 rolls × 2 calls (weight + amount). Always pick last entry (null) — output: nothing
-        // Weights: 70+20+10=100; roll 95 → "null" entry. amount-call irrelevant for null entry.
+        // Die letzten 10 von 100 bringen nichts; roll 95 → "null" entry. amount-call irrelevant for null entry.
         $sequence = [];
         for ($i = 0; $i < 6; $i++) {
             $sequence[] = 95;  // hit "null" entry
@@ -75,10 +75,10 @@ final class RecyclingProcessorTest extends TestCase
         // Lvl 2 → 4 Units. Hat 1 LOW + 5 MEDIUM. Sollte 1 LOW + 3 MEDIUM konsumieren.
         $planet = $this->makePlanet(debrisLow: 1, debrisMedium: 5, recyclingLevel: 2);
 
-        // 4 rolls × 2 = 8 nums. Always weight=95 (null) und amount=0 (won't be reached for null).
+        // 96 bis 100 bringt bei beiden Arten nichts, also nur ein Wurf je Stück.
         $sequence = [];
         for ($i = 0; $i < 4; $i++) {
-            $sequence[] = 95;
+            $sequence[] = 96;
         }
         $processor = new RecyclingProcessor(new RecyclingTable(), $this->fixedRandomizer($sequence));
         $processor->process($planet, new \DateTimeImmutable('now'));
@@ -105,8 +105,8 @@ final class RecyclingProcessorTest extends TestCase
         $medium->setAmount(5);
         $planet->addResource($medium);
 
-        // 95 liegt bei Medium im Ausgabe-Bereich oder im Leer-Eintrag, die Menge ist hier egal
-        $processor = new RecyclingProcessor(new RecyclingTable(), $this->fixedRandomizer([95, 1, 95, 1]));
+        // 96 bringt bei Medium nichts
+        $processor = new RecyclingProcessor(new RecyclingTable(), $this->fixedRandomizer([96, 96]));
         $processor->process($planet, new \DateTimeImmutable('now'));
 
         self::assertSame(3, $planet->getResource(ResourceType::DEBRIS_MEDIUM)->getAmount());

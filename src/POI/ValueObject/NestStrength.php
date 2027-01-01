@@ -38,6 +38,15 @@ enum NestStrength: string
         };
     }
 
+    /** @return array<string, int> T-396: Schrott, der nach einem Sieg zusätzlich zur Beute im Feld liegt */
+    public function getScrap(): array
+    {
+        return match ($this) {
+            self::WEAK => [ResourceType::DEBRIS_LOW->value => 30, ResourceType::DEBRIS_MEDIUM->value => 5],
+            self::STRONG => [ResourceType::DEBRIS_LOW->value => 200, ResourceType::DEBRIS_MEDIUM->value => 100, ResourceType::DEBRIS_HIGH->value => 40],
+        };
+    }
+
     public function getLabel(): string
     {
         return match ($this) {

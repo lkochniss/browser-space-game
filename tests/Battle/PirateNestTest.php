@@ -95,7 +95,7 @@ final class PirateNestTest extends IntegrationTestCase
         self::assertCount(1, $this->em->find(Fleet::class, $fleet->getId())->getShips());
     }
 
-    public function test_the_same_frigate_loses_against_a_strong_nest_and_leaves_no_field(): void
+    public function test_the_same_frigate_loses_against_a_strong_nest_and_leaves_its_scrap(): void
     {
         $this->enforceForeignKeys();
         [$outer] = self::getContainer()->get(OuterClusterService::class)->open($this->player, $this->system, 1);
@@ -109,7 +109,8 @@ final class PirateNestTest extends IntegrationTestCase
         self::assertSame(BattleStatus::ENDED_DEFENDER_WIN, $battle->getStatus());
         self::assertCount(1, $battle->getAttackerLosses());
         self::assertNull($this->em->find(Fleet::class, $fleetId));
-        self::assertSame($fields, $this->em->getRepository(DebrisField::class)->count([]));
+        self::assertSame($fields + 1, $this->em->getRepository(DebrisField::class)->count([]));
+        self::assertSame(['debris_low' => 20, 'debris_medium' => 5], $battle->getDebrisField()?->getContents());
     }
 
     public function test_a_nest_has_its_full_hull_again_after_it_won(): void
@@ -165,7 +166,7 @@ final class PirateNestTest extends IntegrationTestCase
         $new = array_values(array_filter($this->em->getRepository(DebrisField::class)->findAll(), static fn (DebrisField $f): bool => !in_array((string) $f->getId(), $before, true)));
         self::assertCount(1, $new);
         self::assertSame($this->system, $new[0]->getSolarSystem());
-        self::assertSame(['iron_bar' => 300, 'steel' => 100], $new[0]->getContents());
+        self::assertSame(['iron_bar' => 300, 'steel' => 100, 'debris_low' => 30, 'debris_medium' => 5], $new[0]->getContents());
         $salvager = new Ship(ShipId::generate(), ShipType::SALVAGE, 0, 0, 0, 0, 1000);
         $salvager->setPlanet($this->home);
         $salvager->setFinishedAt(new DateTimeImmutable('2000-01-01'));
@@ -173,7 +174,7 @@ final class PirateNestTest extends IntegrationTestCase
         $this->em->flush();
         $fieldId = $new[0]->getId();
 
-        foreach ([[ResourceType::STEEL, '12:02:00', 100], [ResourceType::IRON_BAR, '12:10:00', 300]] as [$type, $time, $amount]) {
+        foreach ([[ResourceType::STEEL, '12:02:00', 100], [ResourceType::IRON_BAR, '12:10:00', 300], [ResourceType::DEBRIS_LOW, '12:12:00', 30], [ResourceType::DEBRIS_MEDIUM, '12:14:00', 5]] as [$type, $time, $amount]) {
             self::getContainer()->get(CommandBusInterface::class)->dispatch(new StartSalvageCommand($salvager->getId(), $fieldId, $type));
             $this->clock->reset(new DateTimeImmutable('2030-01-01 ' . $time));
             self::getContainer()->get(SalvageProcessor::class)->runTick();

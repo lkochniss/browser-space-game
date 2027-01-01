@@ -16,7 +16,6 @@ use App\Fleet\Repository\FleetRepository;
 use App\Fleet\ValueObject\FleetId;
 use App\Planet\Model\Planet;
 use App\Player\ValueObject\PlayerId;
-use App\POI\Model\DebrisField;
 use App\POI\Model\PirateNest;
 use App\POI\Repository\PoiRepository;
 use App\POI\ValueObject\PoiId;
@@ -24,7 +23,7 @@ use App\Ship\Model\Ship;
 use App\SolarSystem\Model\SolarSystem;
 use Doctrine\ORM\EntityManagerInterface;
 
-/** T-074: Angriff auf ein Piratennest. Ein Sieg hinterlässt ein Trümmerfeld, das Nest kommt nach drei Tagen wieder. */
+/** T-074: Angriff auf ein Piratennest. Das Trümmerfeld legt der `BattleResolver` an, das Nest kommt nach 3 bis 5 Tagen wieder. */
 readonly class AttackNestCommandService
 {
     public function __construct(
@@ -52,25 +51,21 @@ readonly class AttackNestCommandService
         }
 
         $now = $this->clock->now();
-        $system = $nest->getSolarSystem();
         $battle = new Battle(
             id: BattleId::generate(),
             attacker: $fleet->getPlayer(),
             attackerFleet: $fleet,
             startedAt: $now,
-            location: $system,
+            location: $nest->getSolarSystem(),
             defenderNest: $nest,
         );
 
-        return $this->em->getConnection()->transactional(function () use ($battle, $nest, $system, $now): Battle {
+        return $this->em->getConnection()->transactional(function () use ($battle, $nest, $now): Battle {
             $this->em->persist($battle);
             $this->em->flush();
             $this->resolver->resolve($battle);
             if ($battle->getStatus() === BattleStatus::ENDED_ATTACKER_WIN) {
                 $nest->defeat($now);
-                $field = new DebrisField(PoiId::generate(), $system, 'Trümmer eines Piratennests', $nest->getStrength()->getLoot());
-                $system->addPoi($field);
-                $this->em->persist($field);
                 $this->em->flush();
             }
 

@@ -12,8 +12,10 @@ use App\POI\Model\DebrisField;
 use App\POI\Model\Nebula;
 use App\POI\Model\PirateNest;
 use App\POI\Model\Poi;
+use App\POI\Model\SalvageableField;
 use App\POI\Model\SpaceStation;
 use App\POI\Model\Wormhole;
+use App\Resource\ValueObject\ResourceType;
 use App\Resource\ValueObject\StorageKind;
 use App\Fleet\Model\Fleet;
 use App\Fleet\ValueObject\FlightSegment;
@@ -127,6 +129,17 @@ final class ObjectLabel
         };
 
         return sprintf('%s %s', $kind, self::short($poi->getId()));
+    }
+
+    /** T-396: "300 Eisenbarren, 100 Stahl", leer "nichts". */
+    public static function contents(SalvageableField $field): string
+    {
+        $parts = [];
+        foreach ($field->getContents() as $value => $amount) {
+            $parts[] = sprintf('%d %s', $amount, ResourceType::from($value)->getLabel());
+        }
+
+        return $parts === [] ? 'nichts' : implode(', ', $parts);
     }
 
     public static function player(Player $player): string
