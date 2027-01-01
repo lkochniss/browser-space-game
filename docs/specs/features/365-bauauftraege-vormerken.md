@@ -33,6 +33,11 @@ Zuerst ein vorgemerkter Bauauftrag, durch Forschung bis 5; wenig später auf 2 P
 
 Die heutige Bauschlange (3 bis 8 gleichzeitig) entfällt. Es baut immer nur ein Gebäude, weitere warten in der Warteschlange. Die Warteschlange hat am Anfang 2 Plätze, Forschung erweitert sie bis höchstens 5. Eine sehr teure letzte Stufe erlaubt zwei Gebäude gleichzeitig.
 
+### Bestätigt beim Spieltest (2027-01-01, User)
+
+Drei gleichzeitige Bauten fühlen sich nicht wie eine Bauschlange an und entwerten die spätere Forschung für zwei parallele Bauten. Erwartet: am Anfang 3 Aufträge hintereinander, per Forschung höchstens 6, als letzte, sehr teure Stufe 2 gleichzeitig.
+(PO-Lesart) Das sind 1 laufender plus 2 wartende Aufträge, höchstens 1 plus 5.
+
 ## Open Questions
 
 - HQ-Bonus und `logistics_1` geben heute Bauplätze in der Bauschlange: Was bringen sie stattdessen? Belegt ein Abriss den einen Bauplatz?
@@ -68,3 +73,4 @@ Die heutige Bauschlange (3 bis 8 gleichzeitig) entfällt. Es baut immer nur ein 
 ## Progress Log
 
 - 2026-12-28 11:22 · created as Draft
+- 2027-01-01 · Spieltest: User vermisst die Bauschlange, Entscheidung von 2026-12-28 bestätigt.
