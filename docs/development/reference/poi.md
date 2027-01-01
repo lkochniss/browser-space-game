@@ -1,6 +1,6 @@
 ---
 title: "POIs (Points of Interest)"
-date: 2026-12-24
+date: 2027-01-01
 description: "Ist-Stand: POIs (Points of Interest)"
 ---
 
@@ -17,7 +17,8 @@ Single-Table-Inheritance auf Tabelle `pois`. Discriminator-Column `type`.
 | `nebula` | `Nebula` | T-022 ✓ | Stealth (concealmentLevel 1-10) |
 | `wormhole` | `Wormhole` | T-085 ✓ | Bidirektionales Pair (twin), tech-locked |
 | `station` | `SpaceStation` | T-023 ✓ | Pop + Storage + Cargo, max 1/System |
-| `unknown_fleet` | (Stub→T-074) | offen | NPC-Pirate-Fleets |
+| `pirate_nest` | `PirateNest` | T-074 ✓ | Festes Ziel für Kampfflotten |
+| `unknown_fleet` | (Stub→T-075) | offen | NPC-Pirate-Fleets |
 | `black_hole` | (Stub→T-086) | offen | — |
 
 ## SalvageableField-Interface (T-021)
@@ -47,10 +48,21 @@ nicht mehr nur `AsteroidField`.
 
 ## DebrisField (T-021)
 
-- Map `debris_contents: array<DEBRIS_*-value, int>` als JSON
-- Nur **DEBRIS-ResourceCategory** erlaubt (DEBRIS_LOW/MEDIUM/HIGH)
+- Map `debris_contents: array<ResourceType-value, int>` als JSON
+- Nur **DEBRIS** (DEBRIS_LOW/MEDIUM/HIGH) und **REFINED** (T-074: Beute aus Piratennestern) erlaubt
 - Spawn-Quellen: WorldFixture (Sol-Gamma 8/4/1),
-  Demo-Galaxy-Garantie. T-103 Battle-Spawn folgt.
+  Demo-Galaxy-Garantie, Sieg über ein Piratennest (je Sieg ein eigenes Feld)
+
+## PirateNest (T-074)
+
+- `nest_strength` (`NestStrength`: `weak`, `strong`) bestimmt Hülle, Schaden und Beute, Werte in
+  [combat.md](combat.md#piratennester-t-074)
+- `nest_returns_at`: Spielzeit der Rückkehr nach einem Sieg, `NULL` = nie besiegt. `isStanding($now)`. Die Zeile bleibt, auch
+  wenn das Nest besiegt ist
+- `PirateNestPlacement`: 2 schwache beim Anlegen der Galaxie (Heimat und das nächste andere System), 1 starkes je System beim
+  Öffnen eines Außenclusters. Höchstens ein Nest je System
+- Alte Demo-Spielstände: Fehlt die Spalte `nest_strength`, legt `DemoSession` beim Laden Spalten und Nester gemeinsam an.
+  Die Migration `Version20270101000002` legt nur die Spalten an. `WorldFixture` enthält keine Nester
 
 ## Nebula (T-022)
 
@@ -85,9 +97,10 @@ danach kann der ganze Build-Path hart entfernt werden.
 
 - `src/POI/Model/Poi.php` (STI-Base, DiscriminatorMap)
 - `src/POI/Model/SalvageableField.php` (Interface, T-021)
-- `src/POI/Model/{AsteroidField,DebrisField,Nebula,Wormhole,SpaceStation}.php`
+- `src/POI/Model/{AsteroidField,DebrisField,Nebula,Wormhole,SpaceStation,PirateNest}.php`
 - `src/POI/Repository/PoiRepository.php` (`findBySolarSystem`, `findAll`)
-- `src/POI/ValueObject/{PoiId,PoiType,StationStatus}.php`
+- `src/POI/ValueObject/{PoiId,PoiType,StationStatus,NestStrength}.php`
+- `src/POI/Service/PirateNestPlacement.php`
 
 ## Cross-Domain
 
@@ -97,6 +110,5 @@ danach kann der ganze Build-Path hart entfernt werden.
 
 ## Geplant
 
-- **T-074/T-075** UnknownFleet-POI als NPC-Pirate-Encounter-Container
+- **T-075** UnknownFleet-POI als NPC-Pirate-Encounter-Container
 - **T-086** BlackHole-POI mit eigenen Mechaniken
-- **T-021 Battle-Spawn** wartet auf T-103 BattleResolver

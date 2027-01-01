@@ -266,6 +266,7 @@ losschicken, Planeten kolonisieren und Kolonieflüge abbrechen. Dieselben Comman
 | `POST /galaxy/flights/{fleetId}/abort` | `colony_abort` | `AbortColonyFlightCommand` |
 | `POST /galaxy/planets/{planetId}/probes` | `probe_build` | `BuildProbeCommand` (nur Systemsonde) |
 | `POST /galaxy/systems/{systemId}/probe` | `probe_launch` | `LaunchProbeCommand` |
+| `POST /galaxy/nests/{nestId}/attack` (`fleet`) | `nest_attack` | `AttackNestCommand` ([Piratennester](#piratennester-t-074)) |
 
 - Die Seite zeigt zuerst die Kolonieflüge (mit Abbruch-Knopf), dann das Formular "Planet kolonisieren" mit den
   startbereiten Kolonieschiffen. Liegen an deren Planeten Transporter, lassen sie sich als Begleiter ankreuzen (T-328). Darunter die erkundeten Systeme mit ihren Planeten und Besitzer; freie Planeten
@@ -282,6 +283,19 @@ losschicken, Planeten kolonisieren und Kolonieflüge abbrechen. Dieselben Comman
   Fehlermeldung, danach verwirft `DiscardChanges` alles Ungespeicherte.
 - Anders als die Konsole: Deren Menü `Planet kolonisieren` listet alle Planeten ohne Sichtbarkeitsprüfung
   (siehe [discovery.md](discovery.md#sichtbarkeit)).
+
+## Piratennester (T-074)
+
+Beide Wege nutzen `NestOverviewService` und `BattleReport`, Regeln in [combat.md](combat.md#piratennester-t-074).
+
+- Konsole: `Galaxie` zeigt je Nest Stärke, Hülle, Schaden und `steht` oder `zerstört, zurück in …`. `Piratennest angreifen` fragt
+  nach Nest (nur stehende in erkundeten Systemen) und Flotte und kämpft sofort.
+- Web: `/galaxy` zeigt Nester erkundeter Systeme (`data-nest`, `data-state` = `standing` oder `defeated`) mit Formular, wenn eine
+  Flotte angreifen kann, sonst mit Grund. Sieg als Erfolgsmeldung, Niederlage und Unentschieden als Hinweis. 404 für Nester
+  nicht erkundeter Systeme und fremde Flotten.
+- Beide melden Ausgang, Trümmerfeld, verlorene Schiffe und ob deren Captains überlebt haben.
+- Erste Fregatte: Captain ausbilden (`/crew`), dann Fregatte Mk I bauen. Konsole und Web bieten nur die Klassen aus
+  `ShipClass::OFFERED` an, heute eine.
 
 ## Web: Handel (T-341)
 
@@ -310,6 +324,7 @@ Seite `/crew` (`GovernorController`, Template `templates/crew/index.html.twig`) 
 |-------|------|----------------------|
 | `GET /crew` | `crew` | liest `GovernorOverviewService::crew()` |
 | `POST /crew/governors` | `governor_train` | `StartCrewTrainingCommand` mit `GOVERNOR` |
+| `POST /crew/captains` | `captain_train` | `StartCrewTrainingCommand` mit `CAPTAIN` (T-074). Zuweisen und fördern geht nur in der Konsole |
 | `POST /planets/{id}/governor` (`governor`) | `governor_assign` | `AssignGovernorCommand` |
 | `POST /planets/{id}/governor/recall` | `governor_recall` | `RecallGovernorCommand` |
 | `POST /planets/{id}/governor/task` (`resource`, `target`, `per_day`) | `governor_task` | `SetGovernorTaskCommand`, legt an und ändert (T-349) |
@@ -428,7 +443,7 @@ Seite `/stargate` (Menüpunkt "Sternentor"): Stufen ansehen, beginnen, pausieren
 | Herkunft wählen | `SetPlayerBackgroundCommand` |
 | Gebäude bauen | `BuildBuildingCommand` mit Cost-Preview im Label; locked Buildings mit 🔒 + Forschungs-Reason (T-170). Beim Depot folgt die Frage nach der Lagerart (T-257) |
 | Gebäude ausbauen | `UpgradeBuildingCommand`, beim Depot mit Frage nach der Lagerart (T-257) |
-| Schiff bauen | `BuildShipCommand` mit Shipyard-Pre-Check |
+| Schiff bauen | `BuildShipCommand` mit Shipyard-Pre-Check, dazu Fregatte Mk I (T-074) |
 | Sonde bauen | `BuildProbeCommand` mit Probe-Lab-Pre-Check, nur Systemsonde (T-363) |
 | Sonde losschicken | `LaunchProbeCommand`: Sonde und entdecktes, nicht erkundetes System, Ankunft nach 600 s je Schritt ([probes.md](probes.md#losschicken-launchprobecommandservice-t-363)) |
 | Flotte bilden / Flug starten / Flotte auflösen | `Create/Move/DisbandFleetCommand`. Status zeigt je Schiff, auch unterwegs, Inhalt und Größe des Tanks (`Tank 62 von 120`). Move fragt, ob der Tank ganz gefüllt werden soll (Vorgabe nein, T-306). Liegt das Ziel außer Reichweite, zeigt Move vor dem Start Stopps, Dauer und Verbrauch (`MoveFleetCommandService::preview()`, samt Anteil aus der Fracht der Transporter, T-328) und fragt, ob der Flug über die Stopps starten soll (T-307). Gibt es mehrere Routen (T-332), fragt Move nach der Route mit Stopps und Mengen je Stopp, Vorgabe die schnellste. Status zeigt die laufende Etappe bzw. den Grund des Wartens. Ziele sind auch die Ränder ("Rand von …"), Move listet vor dem Start alle Abschnitte mit Dauer und Verbrauch (T-333) |
@@ -436,6 +451,7 @@ Seite `/stargate` (Menüpunkt "Sternentor"): Stufen ansehen, beginnen, pausieren
 | Fracht laden / entladen | `Load/UnloadCargoCommand` |
 | Fracht abwerfen (T-350) | `JettisonCargoCommand`, auch für Schiffe im Flug; zeigt je Rohstoff die Höchstmenge und fragt nach |
 | Bergung starten / beenden | `Start/StopSalvageCommand` (polymorph: Asteroid + Debris) |
+| Piratennest angreifen | `AttackNestCommand` ([Piratennester](#piratennester-t-074)) |
 | Planet kolonisieren | `ColonizePlanetCommand`; die Zielauswahl zeigt je Planet Flugzeit, Verbrauch und Ablehnungsgrund (T-294, T-295). Liegen Transporter am Planeten des Kolonieschiffs, fragt sie vorher nach Begleitern (Mehrfachauswahl, Vorgabe keine; T-328). `Status` zeigt die Antriebe |
 | Kolonieflug abbrechen | `AbortColonyFlightCommand` (T-294) |
 | **Zeit vorspulen** | Auswahl +15 min / +1 h / +4 h / +1 Tag / Sekunden eingeben → `TimeAdvanceService::advance()` (siehe [tick.md](tick.md)): ein Tick je 15 Minuten, höchstens 7 Tage auf einmal. Die Ausgabe nennt `Ticks: N` |
@@ -555,4 +571,4 @@ Konsole und Web denselben Code nutzen.
 
 ## Nicht in der Demo
 
-Kampf, Trade-Routes, Gebäude-Reparatur, Captain-Skills, Captain abziehen. Diese Mechaniken laufen nur in Tests.
+Kampf gegen Flotten und Planeten, Trade-Routes, Gebäude-Reparatur, Captain-Skills, Captain abziehen. Diese Mechaniken laufen nur in Tests.

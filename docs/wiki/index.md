@@ -33,11 +33,11 @@ Die Demo führt dazu eine kleine Liste, siehe [[Ziele]].
 
 **Fortschritt:** [[Forschung]] · [[Fördertechnik]] · [[Antriebstechnologie]] · [[Sternentor]] · [[Ziele]]
 
-**Raumfahrt:** [[Raumschiff]] · [[Flotte]] · [[Transportschiff]] · [[Kolonisationsschiff]] · [[Bergungsschiff]] · [[Handel]] · [[Erkundung]] · [[Sonde]] · [[POI]]
+**Raumfahrt:** [[Raumschiff]] · [[Flotte]] · [[Transportschiff]] · [[Kolonisationsschiff]] · [[Bergungsschiff]] · [[Handel]] · [[Erkundung]] · [[Sonde]] · [[POI]] · [[Raumschlacht]]
 
 **Personen:** [[Crew]] · [[Gouverneur]] · [[Herkunft]]
 
-**Geplant:** [[Raumschlacht]] · [[Orbitalsonde]] · [[Tiefenscan-Sonde]] · [[Raumstation]] · [[Terraforming]] · [[Fraktionen]]
+**Geplant:** [[Orbitalsonde]] · [[Tiefenscan-Sonde]] · [[Raumstation]] · [[Terraforming]] · [[Fraktionen]]
 
 ## Web und Konsole
 
@@ -48,8 +48,8 @@ Das Spiel läuft als Demo im Browser und in der Konsole, beide mit demselben Spi
 | Planeten: bauen, ausbauen, abbrechen, abreißen, Lagergrenzen, Anteile, Abwerfen | |
 | Forschung starten und vormerken | Hilfslabore wählen |
 | Schiffe bauen, Flotten, Flüge, Fracht laden und abwerfen, Bergung | Bevölkerung als Passagiere |
-| Galaxie ansehen, Systemsonden bauen und losschicken, kolonisieren, Handelsrouten | Aktions-Log ansehen |
-| Gouverneure ausbilden und einsetzen | Captains, Herkunft |
+| Galaxie ansehen, Systemsonden bauen und losschicken, kolonisieren, Handelsrouten, Piratennester angreifen | Aktions-Log ansehen |
+| Gouverneure ausbilden und einsetzen, Captains ausbilden | Captains zuweisen und fördern, Herkunft |
 | Ziele, neues Spiel, Zeit vorspulen | |
 
 Im Web steht bei jeder Bau- und Forschungsmöglichkeit, was sie kostet, wie lange sie dauert und, falls sie gerade nicht geht, warum. Restzeiten zählen sekündlich herunter. In der Konsole wählst du Einträge mit Nummer oder Namen und beantwortest Fragen mit ja oder nein.

@@ -61,8 +61,9 @@ bin/console doctrine:migrations:diff   # braucht laufenden MySQL
 bin/console doctrine:migrations:migrate
 ```
 
-**Jüngste Migrationen** (T-279, T-349, T-358, T-361, T-363, T-370):
+**Jüngste Migrationen** (T-279, T-349, T-358, T-361, T-363, T-370, T-074):
 
+- `Version20270101000002` (T-074): `pois.nest_strength`, `pois.nest_returns_at`, `battles.defender_nest_id`
 | Migration | Inhalt |
 |-----------|--------|
 | `Version20261231000004` | `solar_systems.gate_system_id` (CHAR(36), NULL: Startcluster; Index, FK auf `solar_systems`), T-370, siehe [stargate.md](stargate.md#außencluster-t-370) |

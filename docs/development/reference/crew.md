@@ -146,5 +146,4 @@ Seite Kader `/crew` (T-348): Liste, belegte Plätze, Gouverneure ausbilden ([dem
 
 - **T-104b** Wirkung der Captain-Skills im Kampf (Vergabe und Lese-API gibt es, siehe [combat.md](combat.md#captain-skill-trees-t-104b))
 - **T-194** Ingenieur und Diplomat
-- **T-103** Folge: Kampf aus Web oder Konsole auslösbar (T-208)
 - **T-131** Spion

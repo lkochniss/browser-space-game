@@ -70,6 +70,8 @@ Stats / 9× Cost vs. Mk I.
 `MissingShipyardLevelException` / `ShipClassResearchNotMetException` /
 `MissingCaptainException` werfen bei Verletzung.
 
+Konsole und Web bieten nur `ShipClass::OFFERED` an (T-074: Fregatte Mk I), das Command nimmt jede Klasse.
+
 ### Escape-Pod-Survival-Chance (Q3)
 
 Für T-104a Captain-Permadeath. Bei Schiff-Verlust roll'd Battle-Resolver

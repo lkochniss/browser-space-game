@@ -1,15 +1,45 @@
 ---
 title: "Combat"
-date: 2026-12-24
+date: 2027-01-01
 description: "Ist-Stand: Combat"
 ---
 
 # Combat
 
-T-103 Foundation Battle-Resolver. PvE-only (NPC-vs-Player + Player-vs-NPC im
-selben System). PvP wird in einem späteren Epic geöffnet.
+T-103 Foundation Battle-Resolver. PvE-only. PvP wird in einem späteren Epic geöffnet.
 
-Stand: Kein Command in der Demo-CLI löst Kämpfe aus, `StartBattleCommand` nutzen nur Tests.
+Stand: Der Spieler greift in Konsole und Web [Piratennester](#piratennester-t-074) an. Kämpfe gegen Flotten und Planeten
+(`StartBattleCommand`) nutzen nur Tests. NPCs greifen nie selbst an.
+
+## Piratennester (T-074)
+
+Ein Nest ist ein POI (`PirateNest`, siehe [poi.md](poi.md#piratenest-t-074)) ohne Schiffe. Werte in `NestStrength`:
+
+| Stärke | Ort | Hülle | Schaden je Runde | Trümmerfeld nach dem Sieg |
+|--------|-----|-------|------------------|---------------------------|
+| schwach | Heimatsystem und das nächste andere System des Startclusters | 1500 | 60 | 300 Eisenbarren, 100 Stahl |
+| stark | jedes System eines Außenclusters | 12000 | 800 | 3000 Eisenbarren, 1500 Stahl |
+
+`AttackNestCommand(playerId, fleetId, nestId)` wirkt sofort. `AttackNestCommandService::findRefusal()` prüft auch für die
+Anzeige. Ablehnungen (`NestAttackRefusedException`) ändern nichts:
+
+| `NestAttackRefusal` | Wann |
+|---------------------|------|
+| `UNKNOWN_NEST` | keine solche POI |
+| `NOT_STANDING` | besiegt und noch nicht zurück |
+| `IN_TRANSIT` | Flotte im Flug |
+| `NO_FLEET_IN_SYSTEM` | Flotte liegt weder an einem Planeten noch am Rand dieses Systems |
+| `NO_WARSHIP` | kein Schiff mit `ShipClass` |
+
+Eine fremde Flotte ergibt `FleetNotFoundException`.
+
+- Sieg: `PirateNest::defeat()` setzt die Rückkehr auf 3 Tage Spielzeit später, im System entsteht ein neues `DebrisField`.
+  Kampf, Nest und Feld werden gemeinsam gespeichert.
+- Niederlage oder Unentschieden: Das Nest bleibt. Seine Hülle zählt nur innerhalb eines Kampfes, der nächste Angriff trifft
+  auf die volle.
+- `Battle::getAttackerLosses()` nennt verlorene Schiffe und das Schicksal ihrer Captains. Nicht gespeichert, nur für die
+  Meldung (`BattleReport`).
+- Anzeige: `NestOverviewService`. Konsole und Web siehe [demo.md](demo.md#piratennester-t-074).
 
 ## Battle-Entity
 
@@ -23,22 +53,23 @@ Felder:
 | `attacker: ?Player` | Angreifer (NULL für NPC-Player) |
 | `attackerFleet: ?Fleet` | Fleet die Angriff initiiert |
 | `defenderFleet: ?Fleet` | Defender-Fleet ODER |
-| `defenderPlanet: ?Planet` | Planet-Defense-Target (mit T-068 Stats) |
+| `defenderPlanet: ?Planet` | Planet-Defense-Target (mit T-068 Stats) ODER |
+| `defenderNest: ?PirateNest` | Piratennest (T-074) |
 | `location: ?SolarSystem` | System wo der Battle stattfindet |
 | `status: BattleStatus` | RUNNING / ENDED_ATTACKER_WIN / ENDED_DEFENDER_WIN / DRAW |
 | `rounds: int` | Anzahl gespielter Rounds (0..10) |
 
-Genau eines der beiden Defender-Felder ist gesetzt — `InvalidBattleTargetException`
-sonst.
+Genau eines der drei Defender-Felder ist gesetzt.
 
 ## Round-Engine (BattleResolver)
 
 Synchroner Resolver. Loop bis max 10 Rounds oder eine Seite leer:
 
 1. `attackerDamage = Σ ship.effectiveDamage` über alive Ships (mit Captain-Boost)
-2. `defenderDamage = Σ ship.effectiveDamage` + Planet-`turretDamage + aaDamage` (T-068)
+2. `defenderDamage = Σ ship.effectiveDamage` + Planet-`turretDamage + aaDamage` (T-068) + Schaden des Nests (T-074)
 3. Damage gegen Defender:
    - Wenn `shieldHp > 0`: absorbed first, rest auf Ships
+   - Piratennest: alles geht auf seine Hülle
    - Pro alive Ship: `damage_per_ship = floor(remaining / N_alive)`
 4. Damage gegen Attacker: gleich, aber ohne Shield-Buffer (asymmetrisch
    zugunsten Defender)
@@ -54,8 +85,8 @@ Round-Limit (10) ohne Sieger → DRAW.
 ## Nach dem Kampf
 
 - Überlebende Schiffe haben wieder volle Hülle (`battleCurrentHp = null`). Es gibt keine Reparatur.
-- Eine Flotte ohne Schiffe wird aufgelöst. Vorher entfernt `BattleRepository::forgetFleet()` alle Verweise aus
-  Kämpfen auf sie; dasselbe macht `DisbandFleetCommand`. Beendete Kämpfe können also ohne Flotte dastehen.
+- Eine Flotte ohne Schiffe wird aufgelöst. Wer auch immer eine Flotte löscht: `ForgetRemovedFleet` (Doctrine `preRemove`)
+  entfernt vorher alle Verweise aus Kämpfen auf sie. Beendete Kämpfe können also ohne Flotte dastehen.
 
 ## Captain-Stats + Permadeath
 
@@ -167,9 +198,11 @@ Wiring in T-190 Tactic-RPS.
 ## Files
 
 - `src/Battle/Model/Battle.php`
-- `src/Battle/ValueObject/{BattleId,BattleStatus,DefenseStats}.php`
-- `src/Battle/Service/{BattleResolver,BattleRandomizer,StartBattleCommandService}.php`
-- `src/Battle/Command/StartBattleCommand{,Handler}.php`
+- `src/Battle/ValueObject/{BattleId,BattleStatus,BattleLoss,DefenseStats,NestAttackRefusal}.php`
+- `src/Battle/Service/{BattleResolver,BattleRandomizer,StartBattleCommandService,AttackNestCommandService}.php`
+- `src/Battle/Command/{StartBattle,AttackNest}Command{,Handler}.php`
+- `src/Battle/EventListener/ForgetRemovedFleet.php`
+- `src/GameState/Service/NestOverviewService.php`, `src/GameState/ValueObject/{NestStatus,BattleReport}.php`
 - `src/Battle/Repository/BattleRepository.php`
 - `src/Battle/Exception/InvalidBattleTargetException.php`
 - Ship-Erweiterung: `Ship.battleCurrentHp` (T-103 Battle-State zwischen Rounds)

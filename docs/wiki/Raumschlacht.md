@@ -1,7 +1,34 @@
 # Raumschlacht
 
-**Geplant.** Heute gibt es keine Kämpfe: Niemand greift dich an, und du kannst niemanden angreifen.
+Mit Kampfschiffen greifst du **Piratennester** an. Die Piraten greifen dich nicht an, und andere Spieler auch nicht.
 
-Vorbereitet sind Kampfschiffe (Fregatte, Zerstörer, Kreuzer, Schlachtschiff, Träger), Verteidigungsgebäude und Captains, siehe [[Crew]]. Verteidigungsgebäude lassen sich schon bauen, Kampfschiffe noch nicht.
+## Piratennester
 
-Schon festgelegte Regeln: Eigene Flotten und Planeten lassen sich nicht angreifen, Flotten im Flug weder angreifen noch angegriffen werden. Eine Flotte am Rand eines [[Sonnensystem]]s zählt zu diesem System. Wird ein Schiff zerstört, sterben Besatzung und Passagiere. Überlebende Schiffe haben nach dem Kampf wieder volle Hülle, eine Flotte ohne Schiffe löst sich auf.
+Nester stehen von Anfang an fest in bestimmten [[Sonnensystem]]en. Du siehst sie auf der Seite Galaxie, sobald das System erkundet ist.
+
+| Nest | Wo | Hülle | Schaden je Runde | Beute |
+|------|----|-------|------------------|-------|
+| schwach | im Heimatsystem und in einem weiteren System deines Startclusters | 1.500 | 60 | 300 Eisenbarren, 100 Stahl |
+| stark | in jedem System hinter dem [[Sternentor]] | 12.000 | 800 | 3.000 Eisenbarren, 1.500 Stahl |
+
+Ein schwaches Nest schafft eine einzelne Fregatte Mk I. Gegen ein starkes geht sie unter.
+
+## Der Weg zum ersten Angriff
+
+1. Akademie und Offiziersquartier bauen und auf der Seite Kader einen Captain ausbilden, siehe [[Crew]].
+2. In der [[Raumwerft]] eine Fregatte Mk I bauen: 500 Stahl, 200 Eisenbarren, 30 Einwohner, 6 Stunden. Der freie Captain übernimmt sie.
+3. Eine [[Flotte]] mit der Fregatte bilden. Für ein Nest in einem anderen System fliegst du sie dorthin, der Rand des Systems genügt.
+4. Auf der Seite Galaxie beim Nest „Angreifen“ wählen, in der Konsole „Piratennest angreifen“.
+
+Der Angriff wirkt sofort. Flotten im Flug und Flotten ohne Kampfschiff können nicht angreifen.
+
+## Ablauf
+
+Beide Seiten schießen gleichzeitig, höchstens 10 Runden lang. Der Schaden des Nests verteilt sich gleichmäßig auf deine Schiffe. Eine Fregatte Mk I hat 1.000 Hülle und 200 Schaden je Runde, ein erfahrener Captain erhöht den Schaden. Transporter in der Flotte halten fast nichts aus.
+
+- **Sieg:** Ein [[Trümmerfeld]] mit der Beute bleibt zurück, ein [[Bergungsschiff]] holt sie. Das Nest ist 3 Tage [[Spielzeit]] später mit voller Hülle wieder da.
+- **Niederlage oder Unentschieden:** Das Nest steht und hat beim nächsten Angriff wieder volle Hülle.
+
+Wird ein Schiff zerstört, sterben Besatzung und Passagiere, und die Fracht ist weg. Der Captain kann sich retten, bei einer Fregatte in 30 von 100 Fällen. Überlebende Schiffe haben nach dem Kampf wieder volle Hülle, eine Flotte ohne Schiffe löst sich auf.
+
+**Geplant:** Angriffe der Piraten in den Außenclustern, Kämpfe um Stationen und Planeten, größere Kampfschiffe (Zerstörer, Kreuzer, Schlachtschiff, Träger). Verteidigungsgebäude lassen sich schon bauen, wirken aber noch nicht.
