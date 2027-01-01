@@ -22,6 +22,7 @@ Die neueste Version steht oben. Zu jeder gibt es eine Seite mit allen Änderunge
 
 - Bauaufträge lassen sich einreihen und starten von selbst; die Forschung verlängert die Schlange und erlaubt später zwei Bauten gleichzeitig
 - [[Raumschlacht|Piratennester]] als erste Gegner, mit der Fregatte Mk I als erstem Kriegsschiff
+- Beschädigte Schiffe lassen sich an der Werft reparieren
 
 [[Version 0.9.0|Alle Änderungen in Version 0.9.0]]
 

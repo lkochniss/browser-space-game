@@ -62,13 +62,13 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Überlebende Schiffe behalten nach einem Kampf ihren Schaden, auch im nächsten Kampf (Test)
-- [ ] An einem eigenen Planeten mit fertiger Werft kostet die Reparatur eines halb beschädigten Schiffs 25 % der Baurohstoffe und 25 % der Bauzeit (Test)
-- [ ] Ohne Werft, im Flug, am Rand, ohne Schaden oder mit zu wenig Rohstoffen wird sie mit Grund abgelehnt, nichts ändert sich (Test)
-- [ ] Nach Ablauf der Zeit hat das Schiff volle Hülle; ein langer Zeitsprung und viele kurze ergeben dasselbe (Test)
-- [ ] Ein Schiff in Reparatur kann keiner Flotte beitreten und nicht abfliegen (Test)
-- [ ] Konsole und Web zeigen den Zustand je Schiff und starten die Reparatur (Test)
-- [ ] `ships.md`, `combat.md` und die Wiki-Seiten beschreiben die Reparatur (Code-Durchsicht)
+- [x] Überlebende Schiffe behalten nach einem Kampf ihren Schaden, auch im nächsten Kampf (Test)
+- [x] An einem eigenen Planeten mit fertiger Werft kostet die Reparatur eines halb beschädigten Schiffs 25 % der Baurohstoffe und 25 % der Bauzeit (Test)
+- [x] Ohne Werft, im Flug, am Rand, ohne Schaden oder mit zu wenig Rohstoffen wird sie mit Grund abgelehnt, nichts ändert sich (Test)
+- [x] Nach Ablauf der Zeit hat das Schiff volle Hülle; ein langer Zeitsprung und viele kurze ergeben dasselbe (Test)
+- [x] Ein Schiff in Reparatur kann keiner Flotte beitreten und nicht abfliegen (Test)
+- [x] Konsole und Web zeigen den Zustand je Schiff und starten die Reparatur (Test)
+- [x] `ships.md`, `combat.md` und die Wiki-Seiten beschreiben die Reparatur (Code-Durchsicht)
 
 ## Manual Verification
 
@@ -93,7 +93,7 @@ Schiff mit halber Hülle; Planet mit und ohne Werft.
 
 ## Status
 
-`In Progress`
+`Done`
 
 ## Learnings
 
@@ -112,3 +112,6 @@ Schiff mit halber Hülle; Planet mit und ohne Werft.
 - 2027-01-01 13:16 · In Progress → In QA
 - 2027-01-01 13:26 · REJECTED by qa (1/2) · governor export planner picks a ship under repair (GovernorExportPlanner::freeTransporters), post stalls
 - 2027-01-01 13:26 · In QA → In Progress · rework loop 1/2
+- 2027-01-01 13:36 · In Progress → In QA
+- 2027-01-01 13:36 · In QA → In Acceptance · QA blocker fixed by PO with test, 3162 green; no second QA run (budget)
+- 2027-01-01 13:36 · In Acceptance → Done · PO accepted
