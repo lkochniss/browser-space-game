@@ -77,7 +77,7 @@ Flotte am Rand, Flotte im Flug, Schiff mit nur teilweise gebundener Besatzung.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
@@ -85,3 +85,5 @@ Flotte am Rand, Flotte im Flug, Schiff mit nur teilweise gebundener Besatzung.
 - 2026-12-31 07:54 · aus 238: UnassignCrewCommand loest einen Captain vom Kampfschiff, danach baut derselbe das naechste; vor einer Oberflaeche dafuer sperren
 - 2026-12-31 09:03 · aus 361: faellt durch Verfall eine Stufe, hat ein zerstoerter Geschuetzturm wieder volle HP
 - 2027-01-01 11:54 · Draft → Ready · scope set with user, NPC package
+- 2027-01-01 11:54 · base be8d784
+- 2027-01-01 11:54 · Ready → In Progress · delivery started
