@@ -6,7 +6,11 @@ namespace App\Tests\Battle\Service;
 
 use App\Battle\Command\StartBattleCommand;
 use App\Battle\Command\StartBattleCommandHandler;
+use App\Battle\Exception\InvalidBattleTargetException;
+use App\Fleet\Command\DisbandFleetCommand;
 use App\Battle\Model\Battle;
+use App\Battle\Repository\BattleRepository;
+use App\Resource\Service\StockLedger;
 use App\Battle\Service\BattleRandomizer;
 use App\Battle\Service\BattleResolver;
 use App\Battle\ValueObject\BattleId;
@@ -166,6 +170,8 @@ final class BattleResolverTest extends IntegrationTestCase
             self::getContainer()->get(CrewRepository::class),
             self::getContainer()->get(AdjustableClock::class),
             self::getContainer()->get(TradeRouteRepository::class),
+            self::getContainer()->get(StockLedger::class),
+            self::getContainer()->get(BattleRepository::class),
             new class extends BattleRandomizer {
                 public function roll(): int
                 {
@@ -201,6 +207,8 @@ final class BattleResolverTest extends IntegrationTestCase
             self::getContainer()->get(CrewRepository::class),
             self::getContainer()->get(AdjustableClock::class),
             self::getContainer()->get(TradeRouteRepository::class),
+            self::getContainer()->get(StockLedger::class),
+            self::getContainer()->get(BattleRepository::class),
             new class extends BattleRandomizer {
                 public function roll(): int
                 {
@@ -262,7 +270,145 @@ final class BattleResolverTest extends IntegrationTestCase
         self::assertSame(2, $result->ticksProcessed);
     }
 
+    public function test_an_attack_on_an_own_fleet_or_planet_is_rejected(): void
+    {
+        $attacker = $this->seedFleetWithShips(1, ShipClass::BATTLESHIP_MK1);
+        $planet = $attacker->getOriginPlanet();
+        $ship = $this->makeShip(ShipClass::FRIGATE_MK1, $planet);
+        $own = $this->fleetFromShip($attacker->getPlayer(), $planet, $ship);
+        $this->systemWith($planet);
+
+        foreach ([[$own->getId(), null], [null, $planet->getId()]] as [$fleetId, $planetId]) {
+            $this->assertRejected(new StartBattleCommand($attacker->getId(), $fleetId, $planetId));
+        }
+        self::assertNull($ship->getBattleCurrentHp());
+        self::assertCount(1, $own->getShips());
+    }
+
+    public function test_the_bound_crew_of_a_destroyed_ship_dies(): void
+    {
+        $attacker = $this->seedFleetWithShips(1, ShipClass::BATTLESHIP_MK1);
+        $player = $this->newPlayer();
+        $planet = $this->planetForPlayer($player);
+        $ship = $this->makeShip(ShipClass::FRIGATE_MK1, $planet);
+        $defender = $this->fleetFromShip($player, $planet, $ship);
+        // Das Schiff braucht 30 Leute, gebunden sind am Heimatplaneten nur 10 (T-361).
+        $planet->getPopulation()->grow(50);
+        $planet->getPopulation()->assign(10);
+        $ship->moveHome($planet, 10);
+        $this->systemWith($attacker->getOriginPlanet(), $planet);
+        $total = $planet->getPopulation()->getTotal();
+        $positions = $planet->getPopulation()->getPositions();
+        $free = $planet->getPopulation()->getFree();
+
+        $this->attack($attacker, $defender);
+
+        self::assertSame($total - 10, $planet->getPopulation()->getTotal());
+        self::assertSame($positions - 10, $planet->getPopulation()->getPositions());
+        self::assertSame($free, $planet->getPopulation()->getFree());
+    }
+
+    public function test_a_fleet_in_transit_can_neither_attack_nor_be_attacked(): void
+    {
+        $flying = $this->seedFleetWithShips(1, ShipClass::BATTLESHIP_MK1);
+        $docked = $this->seedFleetWithShips(1, ShipClass::FRIGATE_MK1);
+        $this->systemWith($flying->getOriginPlanet(), $docked->getOriginPlanet());
+        $flying->setStatus(FleetStatus::IN_TRANSIT);
+        $flying->setTargetPlanet($docked->getOriginPlanet());
+        $this->em->flush();
+
+        $this->assertRejected(new StartBattleCommand($flying->getId(), $docked->getId()));
+        $this->assertRejected(new StartBattleCommand($docked->getId(), $flying->getId()));
+        $this->assertRejected(new StartBattleCommand($flying->getId(), null, $docked->getOriginPlanet()->getId()));
+    }
+
+    public function test_a_fleet_at_the_rim_is_in_that_system(): void
+    {
+        $atRim = $this->seedFleetWithShips(1, ShipClass::BATTLESHIP_MK1);
+        $docked = $this->seedFleetWithShips(1, ShipClass::FRIGATE_MK1);
+        $system = $this->systemWith($docked->getOriginPlanet());
+        $atRim->setOrigin($system);
+        $this->em->flush();
+
+        $battle = $this->attack($atRim, $docked);
+
+        self::assertSame($system, $battle->getLocation());
+        self::assertSame(BattleStatus::ENDED_ATTACKER_WIN, $battle->getStatus());
+    }
+
+    public function test_surviving_ships_have_full_hull_again(): void
+    {
+        $attacker = $this->seedFleetWithShips(1, ShipClass::BATTLESHIP_MK1);
+        $defender = $this->seedFleetWithShips(1, ShipClass::FRIGATE_MK1);
+        $this->systemWith($attacker->getOriginPlanet(), $defender->getOriginPlanet());
+
+        $this->attack($attacker, $defender);
+
+        self::assertNull($attacker->getShips()->first()->getBattleCurrentHp());
+    }
+
+    public function test_a_fleet_without_ships_is_dissolved_after_the_battle(): void
+    {
+        $attacker = $this->seedFleetWithShips(1, ShipClass::BATTLESHIP_MK1);
+        $defender = $this->seedFleetWithShips(1, ShipClass::FRIGATE_MK1);
+        $this->systemWith($attacker->getOriginPlanet(), $defender->getOriginPlanet());
+        $defenderId = $defender->getId();
+        $this->enforceForeignKeys();
+
+        $battle = $this->attack($attacker, $defender);
+
+        $this->em->clear();
+        self::assertNull($this->em->find(Fleet::class, $defenderId));
+        self::assertNull($this->em->find(Battle::class, $battle->getId())->getDefenderFleet());
+    }
+
+    /** Eine Flotte, die schon gekämpft hat, lässt sich auflösen: der Kampf verliert nur den Verweis. */
+    public function test_a_fleet_that_fought_can_still_be_disbanded(): void
+    {
+        $attacker = $this->seedFleetWithShips(1, ShipClass::BATTLESHIP_MK1);
+        $defender = $this->seedFleetWithShips(1, ShipClass::FRIGATE_MK1);
+        $this->systemWith($attacker->getOriginPlanet(), $defender->getOriginPlanet());
+        $this->enforceForeignKeys();
+        $this->attack($attacker, $defender);
+        $attackerId = $attacker->getId();
+
+        self::getContainer()->get(CommandBusInterface::class)->dispatch(new DisbandFleetCommand($attackerId));
+
+        $this->em->clear();
+        self::assertNull($this->em->find(Fleet::class, $attackerId));
+    }
+
     // === Helpers ===
+
+    private function systemWith(Planet ...$planets): SolarSystem
+    {
+        $system = new SolarSystem(SolarSystemId::generate(), 'Sol-Test');
+        foreach ($planets as $planet) {
+            $system->addPlanet($planet);
+            $this->em->persist($planet);
+        }
+        $this->em->persist($system);
+        $this->em->flush();
+
+        return $system;
+    }
+
+    private function attack(Fleet $attacker, Fleet $defender): Battle
+    {
+        return self::getContainer()->get(CommandBusInterface::class)
+            ->dispatch(new StartBattleCommand($attacker->getId(), $defender->getId()));
+    }
+
+    private function assertRejected(StartBattleCommand $command): void
+    {
+        $battles = $this->em->getRepository(Battle::class)->count([]);
+        try {
+            self::getContainer()->get(StartBattleCommandHandler::class)($command);
+            self::fail('Angriff wurde nicht abgelehnt');
+        } catch (InvalidBattleTargetException) {
+            self::assertSame($battles, $this->em->getRepository(Battle::class)->count([]));
+        }
+    }
 
     private function newPlayer(): Player
     {

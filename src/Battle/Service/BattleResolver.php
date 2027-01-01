@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Battle\Service;
 
 use App\Battle\Model\Battle;
+use App\Battle\Repository\BattleRepository;
 use App\Battle\ValueObject\BattleStatus;
 use App\Common\Interface\ClockInterface;
 use App\Common\ValueObject\Rounding;
 use App\Crew\Repository\CrewRepository;
 use App\Fleet\Model\Fleet;
 use App\Planet\Model\Planet;
+use App\Resource\Service\StockLedger;
 use App\Ship\Model\Ship;
 use App\Ship\Service\ShipBlueprintRegistry;
 use App\Ship\ValueObject\ShipClass;
@@ -29,7 +31,8 @@ use Doctrine\ORM\EntityManagerInterface;
  *  - Round = Σ Side-Damage, gleichmäßig auf Gegner-Schiffe verteilt
  *  - Planet-Defense (T-068): Shield-HP absorbiert vor Schiff-Damage;
  *    Turret + AA-Damage zählt zu Defender-Side
- *  - Schiff stirbt bei HP <= 0 → `em->remove()` samt seinen Handelsrouten; Captain-Permadeath-Roll
+ *  - Schiff stirbt bei HP <= 0 → `em->remove()` samt Handelsrouten, Besatzung und Passagieren; Captain-Permadeath-Roll
+ *  - Nach dem Kampf: Überlebende haben volle Hülle, leere Flotten werden aufgelöst
  *
  * Round-Limit: 10. Draw wenn beide Seiten leben nach Limit.
  */
@@ -45,6 +48,8 @@ readonly class BattleResolver
         private CrewRepository $crewRepo,
         private ClockInterface $clock,
         private TradeRouteRepository $tradeRoutes,
+        private StockLedger $stock,
+        private BattleRepository $battles,
         private BattleRandomizer $randomizer = new BattleRandomizer(),
     ) {
     }
@@ -134,9 +139,6 @@ readonly class BattleResolver
     private function initBattleHp(array $ships): void
     {
         foreach ($ships as $ship) {
-            if ($ship->getBattleCurrentHp() !== null) {
-                continue;
-            }
             $ship->setBattleCurrentHp($this->maxHp($ship));
         }
     }
@@ -192,6 +194,9 @@ readonly class BattleResolver
             $this->captainPermadeathRoll($ship);
             // T-347: auch aktive Routen, die Zeilen zeigen auf das Schiff.
             $this->tradeRoutes->removeOf($ship);
+            // Besatzung und Passagiere sterben mit dem Schiff.
+            $this->stock->loseShipPopulation($ship);
+            $ship->getFleet()?->detachShip($ship);
             $this->em->remove($ship);
         }
     }
@@ -256,9 +261,26 @@ readonly class BattleResolver
         return (int) Rounding::floor($base * $multi);
     }
 
+    /** Ohne Reparatur haben Überlebende wieder volle Hülle. Eine Flotte ohne Schiffe gibt es nicht mehr. */
+    private function afterBattle(Fleet $fleet): void
+    {
+        foreach ($fleet->getShips() as $ship) {
+            $ship->setBattleCurrentHp(null);
+        }
+        if ($fleet->getShips()->isEmpty()) {
+            $this->battles->forgetFleet($fleet);
+            $this->em->remove($fleet);
+        }
+    }
+
     private function finishBattle(Battle $battle, BattleStatus $status): void
     {
         $battle->endWith($status, $this->clock->now());
+        foreach ([$battle->getAttackerFleet(), $battle->getDefenderFleet()] as $fleet) {
+            if ($fleet !== null) {
+                $this->afterBattle($fleet);
+            }
+        }
         $this->em->flush();
     }
 }

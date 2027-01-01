@@ -86,6 +86,16 @@ class Battle
         return $this->defenderFleet;
     }
 
+    public function forgetFleet(Fleet $fleet): void
+    {
+        if ($this->attackerFleet === $fleet) {
+            $this->attackerFleet = null;
+        }
+        if ($this->defenderFleet === $fleet) {
+            $this->defenderFleet = null;
+        }
+    }
+
     public function getDefenderPlanet(): ?Planet
     {
         return $this->defenderPlanet;

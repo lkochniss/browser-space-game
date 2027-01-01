@@ -49,6 +49,9 @@ readonly class StartBattleCommandService
         if ($attacker->getShips()->isEmpty()) {
             throw InvalidBattleTargetException::emptyFleet('Attacker');
         }
+        if ($attacker->isInTransit()) {
+            throw InvalidBattleTargetException::fleetInTransit('Attacker');
+        }
 
         $defenderFleet = null;
         $defenderPlanet = null;
@@ -60,6 +63,12 @@ readonly class StartBattleCommandService
             if ($defenderFleet->getShips()->isEmpty()) {
                 throw InvalidBattleTargetException::emptyFleet('Defender');
             }
+            if ($defenderFleet->getPlayer()->getId()->equals($attacker->getPlayer()->getId())) {
+                throw InvalidBattleTargetException::ownTarget();
+            }
+            if ($defenderFleet->isInTransit()) {
+                throw InvalidBattleTargetException::fleetInTransit('Defender');
+            }
             $defenderLocation = $this->fleetLocation($defenderFleet);
             if ($location?->getId()->equals($defenderLocation?->getId()) !== true) {
                 throw InvalidBattleTargetException::notInSameSystem();
@@ -67,6 +76,9 @@ readonly class StartBattleCommandService
         } else {
             $defenderPlanet = $this->planetRepo->find($defenderPlanetId)
                 ?? throw new \DomainException(sprintf('Defender-Planet %s not found', $defenderPlanetId));
+            if ($defenderPlanet->isOwnedBy($attacker->getPlayer())) {
+                throw InvalidBattleTargetException::ownTarget();
+            }
             $planetSystem = $defenderPlanet->getSolarSystem();
             if ($location?->getId()->equals($planetSystem?->getId()) !== true) {
                 throw InvalidBattleTargetException::notInSameSystem();
@@ -90,14 +102,11 @@ readonly class StartBattleCommandService
         return $battle;
     }
 
+    /** Nur für Flotten, die liegen: am Planeten oder am Rand eines Systems. */
     private function fleetLocation(Fleet $fleet): ?SolarSystem
     {
-        $origin = $fleet->getOriginPlanet();
-        if ($origin !== null) {
-            return $origin->getSolarSystem();
-        }
-        $target = $fleet->getTargetPlanet();
+        $origin = $fleet->getOrigin();
 
-        return $target?->getSolarSystem();
+        return $origin instanceof Planet ? $origin->getSolarSystem() : $origin;
     }
 }

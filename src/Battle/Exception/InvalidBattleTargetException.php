@@ -16,6 +16,16 @@ final class InvalidBattleTargetException extends \DomainException
         return new self('StartBattleCommand cannot have BOTH defenderFleetId AND defenderPlanetId — choose one');
     }
 
+    public static function ownTarget(): self
+    {
+        return new self('Eigene Flotten und Planeten lassen sich nicht angreifen.');
+    }
+
+    public static function fleetInTransit(string $side): self
+    {
+        return new self(sprintf('%s-Fleet ist im Flug.', $side));
+    }
+
     public static function notInSameSystem(): self
     {
         return new self('Attacker- und Defender-Fleet müssen im selben SolarSystem sein.');
