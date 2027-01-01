@@ -31,6 +31,7 @@ final readonly class LogWebAction
         'building_build' => 'Gebäude bauen',
         'building_upgrade' => 'Gebäude ausbauen',
         'building_cancel' => 'Bau abbrechen',
+        'building_unqueue' => 'Bauauftrag entfernen',
         'building_demolish' => 'Gebäude abreißen',
         'building_repair' => 'Gebäude reparieren',
         'storage_limit_set' => 'Lagergrenzen',

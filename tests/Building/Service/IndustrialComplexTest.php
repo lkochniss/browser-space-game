@@ -172,6 +172,7 @@ final class IndustrialComplexTest extends IntegrationTestCase
         $this->bus->dispatch(new CancelBuildCommand($this->planet->getId(), $complex->getId()));
 
         $this->build(BuildingType::IRON_MINE);
+        $this->finishJobs();
         $this->demolish($port);
         self::assertTrue($port->isBeingDemolished());
     }

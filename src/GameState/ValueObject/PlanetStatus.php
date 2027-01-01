@@ -23,7 +23,12 @@ readonly class PlanetStatus
         public int $populationAssigned,
         public array $resources,
         public array $buildings,
-        public int $buildQueueUsed,
+        /** T-365: laufende Bauaufträge, in alten Spielständen kurz mehr als erlaubt. */
+        public int $buildsRunning,
+        public int $buildsRunningCap,
+        /** @var list<BuildOrderStatus> T-365: wartende Bauaufträge in Startreihenfolge */
+        public array $buildQueue,
+        /** T-365: So viele Aufträge dürfen warten. */
         public int $buildQueueCap,
         public int $buildingSlotsUsed,
         public int $buildingSlotCap,
@@ -46,6 +51,18 @@ readonly class PlanetStatus
         /** T-348: Die Heimat bekommt keinen Gouverneur. */
         public bool $isHome,
     ) {
+    }
+
+    /** @return list<BuildingStatus> T-365: laufende Aufträge, der nächste fertige zuerst */
+    public function getRunningBuildings(): array
+    {
+        $running = array_values(array_filter(
+            $this->buildings,
+            static fn (BuildingStatus $building): bool => $building->remainingSeconds !== null,
+        ));
+        usort($running, static fn (BuildingStatus $a, BuildingStatus $b): int => $a->remainingSeconds <=> $b->remainingSeconds);
+
+        return $running;
     }
 
     public function isHome(): bool

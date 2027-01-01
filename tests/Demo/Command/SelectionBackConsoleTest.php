@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Demo\Command;
 
+use App\Building\ValueObject\BuildJob;
+use App\Building\ValueObject\BuildingId;
+use App\Building\Model\BuildOrder;
 use App\Building\ValueObject\BuildingType;
 use App\Crew\Model\Crew;
 use App\Crew\ValueObject\CrewId;
@@ -115,6 +118,8 @@ final class SelectionBackConsoleTest extends ConsoleTestCase
         $this->em->persist(PlayerResearch::generate($this->player, 'ftl_hyperdrive', 1));
         $this->em->persist(new QueuedResearch(ResearchId::generate(), $this->player, 'basic_mining', 1, $now, (string) $this->home->getId()));
 
+        $this->home->addBuildOrder(new BuildOrder(BuildingId::generate(), $this->home, BuildJob::BUILD, BuildingType::HUB, 1, $now));
+
         $gate = new Stargate(StargateId::generate(), $this->player);
         $gate->startNextStage();
         $this->em->persist($gate);
@@ -134,6 +139,7 @@ final class SelectionBackConsoleTest extends ConsoleTestCase
             'Lagerart' => [['Gebäude bauen', '1', 'Depot'], 'Lagerart (+'],
             'Ausbau' => [['Gebäude ausbauen', '1'], 'Gebäude zum Ausbauen'],
             'Bauabbruch' => [['Bau abbrechen', '1'], 'Bau zum Abbrechen'],
+            'Bauauftrag' => [['Bauauftrag entfernen', '1'], 'Bauauftrag entfernen'],
             'Abriss' => [['Gebäude abreißen', '1'], 'Gebäude zum Abreißen'],
             'Reparatur' => [['Gebäude reparieren', '1'], 'Gebäude zum Reparieren'],
             'Lagergrenze' => [['Lagergrenzen', '1'], 'Rohstoff'],

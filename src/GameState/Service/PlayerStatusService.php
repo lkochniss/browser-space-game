@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\GameState\Service;
 
 use App\Building\Service\BuildQueueCapCalculator;
+use App\Building\Service\BuildQueueStarter;
+use App\Building\ValueObject\BuildJob;
+use App\GameState\ValueObject\BuildOrderStatus;
 use App\Building\Service\Workforce;
 use App\Common\Interface\ClockInterface;
 use App\GameState\ValueObject\BuildingStatus;
@@ -41,6 +44,8 @@ readonly class PlayerStatusService
         private TickPreviewService $tickPreview,
         private Workforce $workforce,
         private RenewableProductionConfig $renewables,
+        private BuildQueueStarter $buildQueue,
+        private RefusalText $refusals,
     ) {
     }
 
@@ -104,8 +109,10 @@ readonly class PlayerStatusService
             populationAssigned: $population->getAssigned(),
             resources: $resources,
             buildings: $buildings,
-            buildQueueUsed: $planet->countActiveBuildJobs($now),
-            buildQueueCap: $this->queueCapCalculator->compute($planet, $player, $now),
+            buildsRunning: $planet->countActiveBuildJobs($now),
+            buildsRunningCap: $this->queueCapCalculator->running($player),
+            buildQueue: $this->buildQueue($planet, $player, $now),
+            buildQueueCap: $this->queueCapCalculator->waiting($player),
             buildingSlotsUsed: $planet->getBuildingSlotsUsed(),
             buildingSlotCap: $planet->getEffectiveBuildingSlotCap($now),
             powerProduced: $planet->getPowerProduced($now),
@@ -139,6 +146,33 @@ readonly class PlayerStatusService
             supplyPercent: $this->renewables->getPercentByBuilding($planet->getType()),
             isHome: $planet->isHomePlanet(),
         );
+    }
+
+    /** @return list<BuildOrderStatus> */
+    private function buildQueue(Planet $planet, Player $player, DateTimeImmutable $now): array
+    {
+        $hasFreeCrew = $planet->countActiveBuildJobs($now) < $this->queueCapCalculator->running($player);
+        $levels = [];
+        $queue = [];
+        foreach ($planet->getBuildOrders() as $order) {
+            $building = $order->findBuilding();
+            $level = $building?->getLevel() ?? 1;
+            if ($order->getJob() === BuildJob::UPGRADE && $building !== null) {
+                $id = (string) $building->getId();
+                $level = $levels[$id] = ($levels[$id] ?? $level) + 1;
+            }
+            $blocker = $hasFreeCrew && $queue === [] ? $this->buildQueue->findBlocker($order, $now) : null;
+            $queue[] = new BuildOrderStatus(
+                (string) $order->getId(),
+                $order->getJob(),
+                $order->getType(),
+                $level,
+                $order->getStorageKind(),
+                $blocker === null ? null : $this->refusals->for($blocker),
+            );
+        }
+
+        return $queue;
     }
 
     /**

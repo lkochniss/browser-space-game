@@ -145,19 +145,20 @@ final class DemolishActionTest extends WebTestCase
             $ids[] = (string) $this->addReady(BuildingType::WATER_RECLAIMER)->getId();
         }
         $page = $this->load();
-        self::assertSame('3', $page->filter('[data-queue-cap]')->text());
+        self::assertSame('1', $page->filter('[data-running-cap]')->text());
+        self::assertSame('2', $page->filter('[data-queue-cap]')->text());
         foreach (array_slice($ids, 0, 3) as $id) {
             $page = $this->submit($page->filter(sprintf('[data-building="%s"] [data-demolish] form', $id)));
             self::assertCount(1, $page->filter('[data-flash="success"]'));
         }
 
         $details = $page->filter(sprintf('[data-building="%s"] [data-demolish]', $ids[3]));
-        self::assertStringContainsString('Warteschlange ist voll', $details->filter('[data-blocker]')->text());
+        self::assertStringContainsString('Bauschlange voll', $details->filter('[data-blocker]')->text());
         self::assertCount(1, $details->filter('button[disabled]'));
         // Laufende Abrisse bieten keinen zweiten an.
         self::assertCount(0, $page->filter(sprintf('[data-building="%s"] [data-demolish]', $ids[0])));
 
-        $this->assertDemolishRefused($ids[3], 'Warteschlange ist voll');
+        $this->assertDemolishRefused($ids[3], 'Bauschlange voll');
         $this->assertDemolishRefused($ids[0], 'wird gerade abgerissen');
     }
 

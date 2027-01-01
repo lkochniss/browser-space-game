@@ -5,7 +5,7 @@
         {% for item in option.refund %}{{ item.amount }} {{ item.resource.label }}, {% endfor %}{{ option.population }} Bevölkerung.
         Dauer: <span data-duration>{{ option.durationLabel }}</span>
     </p>
-    <p class="text-muted">Das Gebäude wirkt ab sofort nicht mehr. Was nicht ins Lager passt, verfällt. Der Abriss lässt sich nicht abbrechen.</p>
+    <p class="text-muted">Sobald der Abriss beginnt, wirkt das Gebäude nicht mehr. Was nicht ins Lager passt, verfällt. Ein laufender Abriss lässt sich nicht abbrechen.</p>
     {% for lost in option.lostStorage %}
         <p class="text-warning" data-lost-storage>{{ lost.kind.label }} verliert {{ lost.volume }} m³.</p>
     {% endfor %}

@@ -73,7 +73,7 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         self::assertStringContainsString('Bevölkerung: 50/225 (gebunden 0)', $output);
         self::assertStringContainsString('Eisenerz=900', $output);
         self::assertStringContainsString('Hauptquartier Stufe 1 (fertig)', $output);
-        self::assertStringContainsString('Bauschlange: 0/3', $output);
+        self::assertStringContainsString('Bauschlange: baut 0/1, wartend 0/2', $output);
         self::assertStringContainsString('Bauplätze: 5/22', $output);
         self::assertStringContainsString('Strom: 75/17 (Quote 1.00)', $output);
         self::assertStringContainsString('Vorgespult um 900 s — Uhr: 2030-01-01 12:15:00 | Ticks: 1 |', $output);
@@ -144,27 +144,30 @@ final class InteractiveDemoCommandTest extends IntegrationTestCase
         return $planet;
     }
 
-    public function test_upgrading_an_unfinished_building_shows_the_rejection(): void
+    public function test_upgrading_an_unfinished_building_queues_the_order(): void
     {
         self::getContainer()->get(AdjustableClock::class)->reset(new DateTimeImmutable('2030-01-01 12:00:00'));
         $player = self::getContainer()->get(DemoSession::class)->getOrCreatePlayer();
         $planetId = $player->getPlanets()->first()->getId();
         $building = self::getContainer()->get(CommandBusInterface::class)
             ->dispatch(new BuildBuildingCommand($planetId, BuildingType::WATER_RECLAIMER));
-        $label = sprintf('%s → Stufe 1, im Bau', BuildingType::WATER_RECLAIMER->getLabel());
         $finishedAt = $building->getFinishedAt();
         $logger = new DemoActionLogger($this->tmpDir);
 
         $tester = new CommandTester($this->buildCommand($logger));
-        $tester->setInputs(['Gebäude ausbauen', $label, 'Beenden']);
+        $planet = $player->getPlanets()->first();
+        $planet->getResource(ResourceType::IRON_ORE)->setAmount(900);
+        $this->em->flush();
+        $index = (string) ($planet->getBuildings()->indexOf($building) + 1);
+        $tester->setInputs(['Gebäude ausbauen', $index, 'Status', 'Bauauftrag entfernen', '1', 'Beenden']);
         $exit = $tester->execute([]);
         $output = preg_replace('/\s+/', ' ', $tester->getDisplay());
 
         self::assertSame(0, $exit);
-        self::assertStringContainsString('[ERROR]', $output);
-        self::assertStringContainsString('ist noch im Bau', $output);
-        self::assertStringNotContainsString('Ausbau gestartet', $output);
-        self::assertSame([false], array_column($logger->readLast(10), 'success'));
+        self::assertStringContainsString('noch im Bau', $output);
+        self::assertStringContainsString('Ausbau eingereiht: Wasseraufbereitung Stufe 2', $output);
+        self::assertStringContainsString('1. wartet: Ausbau Wasseraufbereitung Stufe 2', $output);
+        self::assertStringContainsString('Auftrag entfernt: Ausbau Wasseraufbereitung Stufe 2', $output);
         $this->em->clear();
         $reloaded = $this->em->find(Building::class, $building->getId());
         self::assertSame(1, $reloaded->getLevel());

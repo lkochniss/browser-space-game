@@ -49,15 +49,15 @@ final class UpgradeListConsoleTest extends ConsoleTestCase
         self::assertSame(3, $this->fresh($mine)->getLevel());
     }
 
-    public function test_a_building_under_construction_is_marked_with_the_level_being_built(): void
+    public function test_a_building_under_construction_is_marked_and_offers_the_level_after_it(): void
     {
         $this->building($this->home, BuildingType::IRON_MINE, 2, '2030-01-02');
         $this->em->flush();
 
         $output = $this->play(['Gebäude ausbauen', '0', 'Beenden']);
 
-        self::assertMatchesRegularExpression('/^\s*\[\d+\s*\] Eisenmine → Stufe 2, im Bau$/mu', $output);
-        self::assertStringNotContainsString('Eisenmine → Stufe 3', $output);
+        self::assertMatchesRegularExpression('/Eisenmine → Stufe 3 \([^)]+\), noch im Bau/u', $output);
+        self::assertStringNotContainsString('Eisenmine → Stufe 2', $output);
     }
 
     /** T-331 und T-383: Die höchste Stufe fehlt erst, wenn sie fertig ist. */

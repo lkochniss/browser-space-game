@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Building\Command;
 
+use App\Tests\Building\TwoCrews;
+use App\Building\Model\BuildOrder;
 use App\Building\Command\BuildBuildingCommand;
 use App\Building\Command\CancelBuildCommand;
 use App\Building\Command\UpgradeBuildingCommand;
-use App\Building\Exception\BuildingUnderConstructionException;
 use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\ClockInterface;
@@ -49,10 +50,13 @@ final class PopulationAboveCapTest extends IntegrationTestCase
     public function test_new_builds_during_upgrade_keep_total(): void
     {
         [, $planetId, $buildings] = $this->seedFullPlanet(BuildingType::HUB);
+        $this->giveTwoCrews($planetId);
         $this->bus->dispatch(new UpgradeBuildingCommand($planetId, $buildings['hub']->getId()));
 
-        $this->bus->dispatch(new BuildBuildingCommand($planetId, BuildingType::HUB));
+        $hub = $this->bus->dispatch(new BuildBuildingCommand($planetId, BuildingType::HUB));
         self::assertPopulation(total: 200, assigned: 0, cap: 200, planet: $this->reload($planetId));
+        // T-365: zwei Bauten gleichzeitig, der dritte Auftrag würde warten
+        $this->bus->dispatch(new CancelBuildCommand($planetId, $hub->getId()));
 
         $this->bus->dispatch(new BuildBuildingCommand($planetId, BuildingType::IRON_MINE));
         self::assertPopulation(total: 200, assigned: 5, cap: 200, planet: $this->reload($planetId));
@@ -62,6 +66,7 @@ final class PopulationAboveCapTest extends IntegrationTestCase
     {
         [, $planetId, $buildings] = $this->seedFullPlanet(BuildingType::HUB, BuildingType::HQ);
         self::assertPopulation(total: 225, assigned: 0, cap: 225, planet: $this->reload($planetId));
+        $this->giveTwoCrews($planetId);
         $hubId = $buildings['hub']->getId();
         $hqId = $buildings['hq']->getId();
 
@@ -78,17 +83,13 @@ final class PopulationAboveCapTest extends IntegrationTestCase
         self::assertPopulation(total: 225, assigned: 0, cap: 225, planet: $this->reload($planetId));
     }
 
-    public function test_rejected_second_upgrade_of_the_same_hub_and_cancel_keep_total(): void
+    public function test_waiting_second_upgrade_of_the_same_hub_and_cancel_keep_total(): void
     {
         [, $planetId, $buildings] = $this->seedFullPlanet(BuildingType::HUB);
         $hubId = $buildings['hub']->getId();
         $this->bus->dispatch(new UpgradeBuildingCommand($planetId, $hubId));
 
-        try {
-            $this->bus->dispatch(new UpgradeBuildingCommand($planetId, $hubId));
-            self::fail('Upgrade of an unfinished building must be rejected.');
-        } catch (BuildingUnderConstructionException) {
-        }
+        self::assertInstanceOf(BuildOrder::class, $this->bus->dispatch(new UpgradeBuildingCommand($planetId, $hubId)));
         self::assertPopulation(total: 200, assigned: 0, cap: 200, planet: $this->reload($planetId));
 
         $this->bus->dispatch(new CancelBuildCommand($planetId, $hubId));
@@ -98,6 +99,7 @@ final class PopulationAboveCapTest extends IntegrationTestCase
     public function test_cancelling_a_new_build_during_upgrade_keeps_total(): void
     {
         [, $planetId, $buildings] = $this->seedFullPlanet(BuildingType::HUB);
+        $this->giveTwoCrews($planetId);
         $this->bus->dispatch(new UpgradeBuildingCommand($planetId, $buildings['hub']->getId()));
         $mine = $this->bus->dispatch(new BuildBuildingCommand($planetId, BuildingType::IRON_MINE));
 
@@ -223,6 +225,11 @@ final class PopulationAboveCapTest extends IntegrationTestCase
         $this->em->flush();
 
         return [$player->getId(), $planet->getId(), $buildings];
+    }
+
+    private function giveTwoCrews(PlanetId $planetId): void
+    {
+        TwoCrews::give($this->em, $this->reload($planetId)->getPlayer());
     }
 
     private function tick(PlayerId $playerId, int $seconds): void

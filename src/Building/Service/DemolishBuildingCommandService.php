@@ -8,9 +8,12 @@ use App\Building\Exception\BuildingBeingDemolishedException;
 use App\Building\Exception\BuildingNotDemolishableException;
 use App\Building\Exception\BuildingNotFoundException;
 use App\Building\Exception\BuildingUnderConstructionException;
+use App\Building\Exception\BuildingOrderWaitingException;
 use App\Building\Exception\BuildQueueFullException;
 use App\Building\Exception\PlanetNotFoundException;
 use App\Building\Model\Building;
+use App\Building\Model\BuildOrder;
+use App\Building\ValueObject\BuildJob;
 use App\Building\ValueObject\BuildingId;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\ClockInterface;
@@ -24,8 +27,8 @@ use DomainException;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
- * T-261: Startet den Abriss. Er dauert die halbe Bauzeit der aktuellen Stufe und belegt
- * einen Platz in der Bauschlange; das Gebäude wirkt sofort nicht mehr. Entfernt und
+ * T-261: Startet den Abriss. Er dauert die halbe Bauzeit der aktuellen Stufe und ist ein
+ * Auftrag der Bauschlange wie Bau und Ausbau (T-365). Ab dem Start wirkt das Gebäude nicht mehr. Entfernt und
  * erstattet wird erst am Ende (`ConstructionCompletionProcessor`).
  */
 readonly class DemolishBuildingCommandService
@@ -39,12 +42,13 @@ readonly class DemolishBuildingCommandService
         private BuildingDurationConfig $durationConfig,
         private ClockInterface $clock,
         private ConstructionSpeedResearchConfig $constructionSpeedResearch,
-        private BuildQueueCapCalculator $queueCapCalculator,
+        private BuildQueueService $queue,
         private ConstructionCompletionService $completion,
     ) {
     }
 
-    public function __invoke(PlanetId $planetId, BuildingId $buildingId): Building
+    /** T-365: Das Gebäude, wenn der Abriss sofort startet, sonst der wartende Auftrag. */
+    public function __invoke(PlanetId $planetId, BuildingId $buildingId): Building|BuildOrder
     {
         $planet = $this->planetRepository->find($planetId);
         if ($planet === null) {
@@ -57,13 +61,20 @@ readonly class DemolishBuildingCommandService
             throw new BuildingNotFoundException($planetId, $buildingId);
         }
 
-        $type = $building->getType();
         $now = $this->clock->now();
         $blocker = $this->findBlocker($planet, $building);
         if ($blocker !== null) {
             throw $blocker;
         }
 
+        return $this->queue->startsAtOnce($planet, $now)
+            ? $this->start($planet, $building, $now)
+            : $this->queue->enqueue($planet, BuildJob::DEMOLISH, $building->getType(), $now, building: $building);
+    }
+
+    /** T-365: Beginnt einen geprüften Abriss. */
+    public function start(Planet $planet, Building $building, DateTimeImmutable $now): Building
+    {
         $duration = $this->getDurationSeconds($planet, $building, $now);
         $building->startDemolition($now->add(new DateInterval(sprintf('PT%dS', $duration))));
         $planet->recalculatePopulationCap($now);
@@ -85,6 +96,11 @@ readonly class DemolishBuildingCommandService
         if (!$building->isReady($now)) {
             return new BuildingUnderConstructionException($type, $buildingId);
         }
+        foreach ([BuildJob::DEMOLISH, BuildJob::UPGRADE] as $job) {
+            if ($planet->countWaiting($job, $building) > 0) {
+                return new BuildingOrderWaitingException($type, $buildingId, $job);
+            }
+        }
         $keepOne = in_array($type, self::KEEP_ONE, true) && !$this->mayLoseLastIronMine($planet, $type, $now);
         $onlyOneOfItsKind = $keepOne && !$this->hasOtherWorking($planet, $building, $now);
         // T-340: Ohne Raumhafen landen keine Barren, und ein Teil der Rohstoffe ginge verloren.
@@ -93,10 +109,12 @@ readonly class DemolishBuildingCommandService
             return new BuildingNotDemolishableException($type);
         }
 
-        $active = $planet->countActiveBuildJobs($now);
-        $queueCap = $this->queueCapCalculator->compute($planet, $planet->getPlayer(), $now);
-        if ($active >= $queueCap) {
-            return new BuildQueueFullException($active, $queueCap);
+        if (!$this->queue->startsAtOnce($planet, $now)) {
+            try {
+                $this->queue->assertPlaceFree($planet);
+            } catch (BuildQueueFullException $e) {
+                return $e;
+            }
         }
 
         return null;
@@ -107,7 +125,8 @@ readonly class DemolishBuildingCommandService
         $type = $building->getType();
         $speedMulti = $planet->getEffectiveConstructionSpeedMultiplier($type)
             * $this->constructionSpeedResearch->getMultiplier($planet->getPlayer())
-            * $planet->getConstructionYardSpeedMultiplier($now);
+            * $planet->getConstructionYardSpeedMultiplier($now)
+            * $planet->getHqSpeedMultiplier($now);
         $buildDuration = $this->durationConfig->getDurationSeconds($type, $building->getLevel() - 1) / $speedMulti;
 
         return (int) max(1, round($buildDuration / 2));
@@ -119,11 +138,12 @@ readonly class DemolishBuildingCommandService
         return $type === BuildingType::IRON_MINE && !$planet->isHomePlanet() && $planet->hasSpaceport($now);
     }
 
-    /** Ein Gebäude im Neubau oder Abriss zählt nicht: der Neubau ließe sich noch abbrechen. */
+    /** Ein Gebäude im Neubau oder Abriss zählt nicht: der Neubau ließe sich noch abbrechen. Ein wartender Abriss zählt wie ein laufender (T-365). */
     private function hasOtherWorking(Planet $planet, Building $building, DateTimeImmutable $now): bool
     {
         foreach ($planet->getBuildings() as $other) {
-            if ($other !== $building && $other->getType() === $building->getType() && $other->getEffectiveLevel($now) > 0) {
+            if ($other !== $building && $other->getType() === $building->getType() && $other->getEffectiveLevel($now) > 0
+                && $planet->countWaiting(BuildJob::DEMOLISH, $other) === 0) {
                 return true;
             }
         }

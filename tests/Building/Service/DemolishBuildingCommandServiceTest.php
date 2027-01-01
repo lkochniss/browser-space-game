@@ -14,6 +14,7 @@ use App\Building\Exception\BuildingNotInProgressException;
 use App\Building\Exception\BuildingUnderConstructionException;
 use App\Building\Exception\BuildQueueFullException;
 use App\Building\Model\Building;
+use App\Building\Model\BuildOrder;
 use App\Building\Service\BuildingCostConfig;
 use App\Building\Service\DemolitionRefund;
 use App\Building\ValueObject\BuildingType;
@@ -298,7 +299,7 @@ final class DemolishBuildingCommandServiceTest extends IntegrationTestCase
         self::assertSame($before, $state());
     }
 
-    private function build(BuildingType $type, ?StorageKind $kind = null): Building
+    private function build(BuildingType $type, ?StorageKind $kind = null): Building|BuildOrder
     {
         return $this->bus->dispatch(new BuildBuildingCommand($this->planet->getId(), $type, $kind));
     }

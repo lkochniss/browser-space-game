@@ -228,12 +228,12 @@ final class BuildingActionTest extends WebTestCase
     {
         $token = $this->token();
         $cap = $this->client->getCrawler()->filter('[data-queue-cap]')->text();
-        for ($i = 0; $i < (int) $cap; ++$i) {
+        for ($i = 0; $i < 1 + (int) $cap; ++$i) {
             $this->post($this->buildUrl(), ['_token' => $token, 'type' => BuildingType::IRON_MINE->value]);
         }
         $this->client->request('GET', '/');
 
-        $this->assertRejected($token, BuildingType::IRON_MINE, 'Die Bau-Warteschlange ist voll');
+        $this->assertRejected($token, BuildingType::IRON_MINE, 'Bauschlange voll');
     }
 
     public function test_locked_building_shows_message_and_changes_nothing(): void

@@ -8,6 +8,7 @@ use App\Battle\Exception as Battle;
 use App\Building\Exception as Building;
 use App\Building\ValueObject\BuildingId;
 use App\Building\ValueObject\BuildingType;
+use App\Building\ValueObject\BuildJob;
 use App\Building\ValueObject\IndustrialComplexRefusal;
 use App\Common\Exception\InvalidTimeAdvanceException;
 use App\Crew\Exception as Crew;
@@ -243,12 +244,15 @@ final class RefusalTextTest extends IntegrationTestCase
             [new Building\BuildingMaxLevelReachedException(BuildingType::SPACEPORT, 1), 'Raumhafen ist schon auf der höchsten Stufe 1.'],
             [new Building\SpaceportNotNeededException(), 'Dein Heimatplanet hat schon einen Raumhafen, du brauchst dort keinen zu bauen.'],
             [new Building\PlanetSlotsFullException(9, 10, 2), 'Zu wenig Bauplätze: 9 von 10 belegt, der Bau braucht 2. Bau vorhandene Gebäude aus oder besiedle einen größeren Planeten.'],
-            [new Building\BuildQueueFullException(4, 3), 'Die Bau-Warteschlange ist voll: 4 von 3 Plätzen belegt. Warte, bis ein laufender Bau fertig ist.'],
+            [new Building\BuildQueueFullException(4, 3), 'Bauschlange voll: 4 von 3 Warteplätzen belegt. Warte, bis der nächste Auftrag startet, oder entferne einen.'],
+            [new Building\ConstructionBusyException(), 'Auf dem Planeten wird gerade gebaut, oder ein Auftrag wartet. Der Gouverneur beginnt erst, wenn die Bauschlange leer und ein Bau frei ist.'],
+            [new Building\BuildOrderNotFoundException($building), 'Dieser Auftrag wartet nicht mehr: Er läuft schon oder wurde entfernt.'],
+            [new Building\BuildingOrderWaitingException(BuildingType::HUB, $building, BuildJob::UPGRADE), 'Für Hub wartet schon ein Ausbau in der Bauschlange. Entferne ihn zuerst.'],
             [Building\InvalidStorageKindException::missing(BuildingType::DEPOT), 'Depot: Wähle eine Lagerart, die vergrößert wird.'],
             [Building\InvalidStorageKindException::notSupported(BuildingType::HUB), 'Hub hat keine wählbare Lagerart.'],
             [new Building\BuildingNotDamagedException($building), 'Das Gebäude ist nicht beschädigt, es gibt nichts zu reparieren.'],
             [new Building\RepairCooldownActiveException($building, 3660), 'Das Gebäude wurde gerade erst repariert. Die nächste Reparatur geht in 1 h 1 min.'],
-            [new Building\BuildingUnderConstructionException(BuildingType::HUB, $building), 'Hub ist noch im Bau. Ausbau, Abriss und Reparatur gehen erst, wenn der laufende Bau fertig ist.'],
+            [new Building\BuildingUnderConstructionException(BuildingType::HUB, $building), 'Hub ist noch im Bau. Das geht erst, wenn der laufende Bau fertig ist.'],
             [new Building\BuildingBeingDemolishedException(BuildingType::HUB, $building), 'Hub wird gerade abgerissen.'],
             [new Building\BuildingNotDemolishableException(BuildingType::HQ), 'Hauptquartier lässt sich nicht abreißen.'],
             [new Building\BuildingNotDemolishableException(BuildingType::HUB), 'Hub lässt sich nicht abreißen: Ein Planet braucht mindestens ein wirkendes Gebäude dieser Art.'],

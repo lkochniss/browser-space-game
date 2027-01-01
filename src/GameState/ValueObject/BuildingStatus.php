@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\GameState\ValueObject;
 
 use App\Building\ValueObject\BuildingType;
+use App\Building\ValueObject\BuildJob;
 use App\Resource\ValueObject\StorageKind;
 use DateTimeImmutable;
 
@@ -26,6 +27,16 @@ readonly class BuildingStatus
         /** T-361: Zustand in Prozent, unter 100 ist das Gebäude beschädigt. */
         public int $condition = 100,
     ) {
+    }
+
+    /** T-365: Art des laufenden Auftrags. */
+    public function getJob(): BuildJob
+    {
+        return match (true) {
+            $this->demolishAt !== null => BuildJob::DEMOLISH,
+            $this->level > 1 => BuildJob::UPGRADE,
+            default => BuildJob::BUILD,
+        };
     }
 
     public function getRemainingLabel(): ?string

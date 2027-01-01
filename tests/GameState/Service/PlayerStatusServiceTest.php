@@ -97,8 +97,9 @@ final class PlayerStatusServiceTest extends IntegrationTestCase
         self::assertTrue($buildings['shipyard']->ready);
         self::assertEquals($now, $buildings['shipyard']->finishedAt);
 
-        self::assertSame(1, $first->buildQueueUsed);
-        self::assertSame(5, $first->buildQueueCap);
+        self::assertSame([1, 1], [$first->buildsRunning, $first->buildsRunningCap]);
+        self::assertSame([], $first->buildQueue);
+        self::assertSame(2, $first->buildQueueCap);
         // HQ 3 + Mine 1 + Hub 1 + Werft 3 + Depot 2
         self::assertSame(10, $first->buildingSlotsUsed);
         self::assertSame(22, $first->buildingSlotCap);
@@ -124,7 +125,7 @@ final class PlayerStatusServiceTest extends IntegrationTestCase
         // Je nach Planetentyp kommen leere Bestandszeilen der Vorkommen dazu (T-262)
         self::assertSame(['coal' => 11], array_filter($second->resources));
         self::assertSame([], $second->buildings);
-        self::assertSame(0, $second->buildQueueUsed);
+        self::assertSame(0, $second->buildsRunning);
         self::assertSame(0, $second->buildingSlotsUsed);
         self::assertSame(0, $second->powerProduced);
         self::assertFalse($second->isPowerLow());

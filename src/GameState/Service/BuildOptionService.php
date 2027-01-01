@@ -6,6 +6,7 @@ namespace App\GameState\Service;
 
 use App\Building\Service\BuildBuildingCommandService;
 use App\Building\Service\BuildingCostConfig;
+use App\Building\Service\BuildQueueService;
 use App\Building\Service\DemolishBuildingCommandService;
 use App\Building\Service\DemolitionRefund;
 use App\Building\Service\RepairBuildingCommandService;
@@ -34,6 +35,7 @@ readonly class BuildOptionService
         private BuildBuildingCommandService $buildService,
         private UpgradeBuildingCommandService $upgradeService,
         private DemolishBuildingCommandService $demolishService,
+        private BuildQueueService $queue,
         private DemolitionRefund $demolitionRefund,
         private RepairBuildingCommandService $repairService,
         private BuildingCostConfig $costConfig,
@@ -51,6 +53,7 @@ readonly class BuildOptionService
         $now = $this->clock->now();
         $options = [];
         foreach ($player->getPlanets() as $planet) {
+            $queued = !$this->queue->startsAtOnce($planet, $now);
             $builds = [];
             foreach (BuildingType::cases() as $type) {
                 $builds[] = $this->option(
@@ -60,21 +63,26 @@ readonly class BuildOptionService
                     $this->buildService->getDurationSeconds($planet, $type, $now),
                     $this->buildService->findBlocker($planet, $type),
                     $now,
+                    1,
+                    $queued,
                 );
             }
 
             $upgrades = [];
             foreach ($planet->getBuildings() as $building) {
-                if (!$building->isReady($now) || $building->isBeingDemolished() || $building->getType()->isMaxLevel($building->getLevel())) {
+                $level = $this->upgradeService->plannedLevel($planet, $building);
+                if ($building->isBeingDemolished() || $building->getType()->isMaxLevel($level)) {
                     continue;
                 }
                 $upgrades[(string) $building->getId()] = $this->option(
                     $planet,
                     $building->getType(),
-                    $this->costConfig->getCost($building->getType(), $building->getLevel()),
+                    $this->costConfig->getCost($building->getType(), $level),
                     $this->upgradeService->getDurationSeconds($planet, $building, $now),
                     $this->upgradeService->findBlocker($planet, $building),
                     $now,
+                    $level + 1,
+                    $queued || !$building->isReady($now),
                 );
             }
 
@@ -139,6 +147,8 @@ readonly class BuildOptionService
         int $duration,
         ?DomainException $blocker,
         DateTimeImmutable $now,
+        int $level,
+        bool $queued,
     ): BuildOption {
         $resources = [];
         foreach ($cost->iterateResources() as [$resource, $amount]) {
@@ -152,6 +162,8 @@ readonly class BuildOptionService
             $duration,
             $blocker === null ? null : $this->refusals->for($blocker),
             $this->storageHints($planet, $cost, $now),
+            $level,
+            $queued,
         );
     }
 

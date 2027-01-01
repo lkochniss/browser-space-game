@@ -23,6 +23,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * Refund-Strategie (Decision):
  * - 50% der Resources zurück (floor), was nicht ins Lager passt, verfällt (T-213)
  * - 100% Pop wird auf Planet released
+ * - Wartende Ausbauten dieses Gebäudes fallen mit weg, voll erstattet (T-365)
  *
  * Initial-Build (Building Level 1, gerade entstanden):
  * - Building wird gelöscht (em->remove)
@@ -40,6 +41,7 @@ readonly class CancelBuildCommandService
         private ClockInterface $clock,
         private StockLedger $stock,
         private ConstructionCompletionService $completion,
+        private BuildQueueService $queue,
     ) {
     }
 
@@ -79,6 +81,8 @@ readonly class CancelBuildCommandService
         if ($cost->populationCost > 0) {
             $this->stock->releasePopulation($planet, $cost->populationCost);
         }
+
+        $this->queue->dropUpgradesOf($planet, $building, $now);
 
         // Mutation
         if ($level === 1) {

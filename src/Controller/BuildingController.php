@@ -7,14 +7,17 @@ namespace App\Controller;
 use App\Building\Command\BuildBuildingCommand;
 use App\Building\Command\CancelBuildCommand;
 use App\Building\Command\DemolishBuildingCommand;
+use App\Building\Command\RemoveBuildOrderCommand;
 use App\Building\Command\RepairBuildingCommand;
 use App\Building\Command\UpgradeBuildingCommand;
 use App\Building\Exception\InsufficientResourcesException;
+use App\Building\Model\BuildOrder;
 use App\Building\Service\BuildingCostConfig;
 use App\Building\Service\RepairBuildingCommandService;
 use App\Building\ValueObject\BuildingCost;
 use App\Building\ValueObject\BuildingId;
 use App\Building\ValueObject\BuildingType;
+use App\Building\ValueObject\BuildJob;
 use App\Common\Interface\ClockInterface;
 use App\Common\Interface\CommandBusInterface;
 use App\Common\Interface\CommandInterface;
@@ -88,7 +91,8 @@ final class BuildingController extends AbstractController
         $name = 'Gebäude';
         foreach ($planet->getBuildings() as $building) {
             if ((string) $building->getId() === $buildingId) {
-                $cost = $this->costConfig->getCost($building->getType(), $building->getLevel());
+                $level = $building->getLevel() + $planet->countWaiting(BuildJob::UPGRADE, $building);
+                $cost = $this->costConfig->getCost($building->getType(), $level);
                 $name = $building->getType()->getLabel();
             }
         }
@@ -109,7 +113,19 @@ final class BuildingController extends AbstractController
         return $this->run(
             $planet,
             new CancelBuildCommand($planet->getId(), new BuildingId($buildingId)),
-            'Auftrag abgebrochen: 50 % der Rohstoffe und die Bevölkerung sind zurück.',
+            'Auftrag abgebrochen: 50 % der Rohstoffe und die Bevölkerung sind zurück. Wartende Ausbauten des Gebäudes sind entfernt und voll erstattet.',
+        );
+    }
+
+    #[Route('/build-queue/{orderId}/remove', name: 'building_unqueue', requirements: ['orderId' => Requirement::UUID], methods: ['POST'])]
+    public function unqueue(Request $request, string $planetId, string $orderId): Response
+    {
+        $planet = $this->ownPlanet($request, $planetId);
+
+        return $this->run(
+            $planet,
+            new RemoveBuildOrderCommand($planet->getId(), new BuildingId($orderId)),
+            'Auftrag entfernt: Alle Rohstoffe sind zurück. Spätere Ausbauten desselben Gebäudes sind mit entfernt.',
         );
     }
 
@@ -232,8 +248,10 @@ final class BuildingController extends AbstractController
     private function run(Planet $planet, CommandInterface $command, string $success, ?BuildingCost $cost = null): Response
     {
         try {
-            $this->bus->dispatch($command);
-            $this->addFlash('success', $success);
+            $result = $this->bus->dispatch($command);
+            $this->addFlash('success', $result instanceof BuildOrder
+                ? sprintf('In die Bauschlange eingereiht: %s %s.', $result->getJob()->getLabel(), $result->getType()->getLabel())
+                : $success);
             $this->flashOverflow();
         } catch (DomainException $e) {
             // Vor dem Verwerfen: die Hinweise brauchen den noch geladenen Planeten.

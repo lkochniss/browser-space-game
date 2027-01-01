@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Demo\Command;
 
+use App\Building\ValueObject\BuildJob;
+use App\Building\Model\BuildOrder;
 use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingId;
 use App\Building\ValueObject\BuildingType;
@@ -53,10 +55,11 @@ final class GermanConsoleTest extends IntegrationTestCase
         'Ziele' => [[], ['Ziele der Demo', 'auf Stufe 2 ausbauen', 'Fortschritt:']],
         'Galaxie' => [[], ['Galaxie', '— eigen', '— Heimat', 'Trümmerfeld, Inhalt', 'Wurmloch, Gegenstück']],
         'Log anzeigen' => [[], ['Aktions-Log der Demo', 'Einträge:']],
-        'Gebäude bauen' => [['Eisenmine'], ['Gebäudetyp', 'Eisenmine (', 'Bevölkerung', 'Bau gestartet: Eisenmine']],
-        'Gebäude ausbauen' => [['1'], ['Gebäude zum Ausbauen', 'Hauptquartier → Stufe 2', 'Ausbau gestartet: Hauptquartier']],
+        'Gebäude bauen' => [['Eisenmine'], ['Gebäudetyp', 'Eisenmine (', 'Bevölkerung', 'Bau eingereiht: Eisenmine']],
+        'Gebäude ausbauen' => [['1'], ['Gebäude zum Ausbauen', 'Hauptquartier → Stufe 2', 'Ausbau eingereiht: Hauptquartier']],
         'Bau abbrechen' => [['1'], ['Bau zum Abbrechen', 'Neubau', 'Auftrag abgebrochen']],
-        'Gebäude abreißen' => [['{shipyard}'], ['Gebäude zum Abreißen', 'Abriss gestartet']],
+        'Bauauftrag entfernen' => [['1'], ['Bauauftrag entfernen', 'Neubau Hub Stufe 1', 'Auftrag entfernt: Neubau Hub Stufe 1']],
+        'Gebäude abreißen' => [['{shipyard}'], ['Gebäude zum Abreißen', 'Abriss eingereiht']],
         'Gebäude reparieren' => [['1'], ['Gebäude zum Reparieren', 'Eisenmine Stufe 5, Zustand 90 %', 'Repariert: Eisenmine Stufe 5, Zustand wieder 100 %.']],
         'Lagergrenzen' => [['Eisenbarren', '50'], ['Rohstoff', 'Grenze in % von', 'Eisenbarren wird bis 50 %']],
         'Schüttgut aufteilen' => [['60', '40', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0'], ['Eisenerz in %', 'noch 40 % frei', 'Summe: 100 %', 'Schüttgutlager neu verteilt.']],
@@ -181,7 +184,7 @@ final class GermanConsoleTest extends IntegrationTestCase
         $output = $this->play(['Gebäude bauen', 'iron_mine', 'Eisenmine', 'Beenden']);
 
         self::assertStringContainsString('Ungültige Eingabe: "iron_mine".', $output);
-        self::assertStringContainsString('Bau gestartet: Eisenmine', $output);
+        self::assertStringContainsString('Bau eingereiht: Eisenmine', $output);
     }
 
     public function test_a_running_queue_and_a_flight_use_research_and_place_names(): void
@@ -259,6 +262,8 @@ final class GermanConsoleTest extends IntegrationTestCase
         $unfinished = new Building(BuildingId::generate(), BuildingType::COPPER_MINE, 1);
         $unfinished->setFinishedAt($clock->now()->modify('+1 hour'));
         $home->addBuilding($unfinished, $clock->now());
+        // Wartet dahinter, für "Bauauftrag entfernen".
+        $home->addBuildOrder(new BuildOrder(BuildingId::generate(), $home, BuildJob::BUILD, BuildingType::HUB, 1, $clock->now()));
         foreach (ResourceType::cases() as $type) {
             $home->ensureResource($type)->setAmount(match (true) {
                 in_array($type, [ResourceType::WATER, ResourceType::FOOD, ResourceType::OXYGEN], true) => 3000,

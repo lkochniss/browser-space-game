@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller;
 
+use App\Tests\Building\TwoCrews;
 use App\Building\Model\Building;
 use App\Building\ValueObject\BuildingId;
 use App\Building\ValueObject\BuildingType;
@@ -264,13 +265,19 @@ final class StatusPageTest extends WebTestCase
         self::getContainer()->get(EntityManagerInterface::class)->flush();
         $clock = self::getContainer()->get(AdjustableClock::class);
 
+        TwoCrews::give(self::getContainer()->get(EntityManagerInterface::class), $player);
         $crawler = $this->buildDepot($this->client->request('GET', '/'), StorageKind::BULK);
         $first = $this->depotIds()[0];
         $clock->advanceSeconds(5);
         $crawler = $this->buildDepot($crawler, StorageKind::WATER_TANK);
         $water = array_values(array_diff($this->depotIds(), [$first]))[0];
         $clock->advanceSeconds(5);
-        $crawler = $this->buildDepot($crawler, StorageKind::BULK);
+        // T-365: Ein dritter laufender Bau kommt nur noch aus alten Spielständen.
+        $third = Building::createNewBuilding(BuildingType::DEPOT, StorageKind::BULK);
+        $third->setFinishedAt($clock->now()->modify('+30 seconds'));
+        self::getContainer()->get(DemoSession::class)->findPlayer()->getPlanets()->first()->addBuilding($third, $clock->now());
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
+        $crawler = $this->client->request('GET', '/');
         $second = array_values(array_diff($this->depotIds(), [$first, $water]))[0];
 
         self::assertCount(3, $crawler->filter('[data-depot-job]'));
@@ -439,7 +446,9 @@ final class StatusPageTest extends WebTestCase
                 'population-assigned' => $planet->populationAssigned,
                 'power-produced' => $planet->powerProduced,
                 'power-consumed' => $planet->powerConsumed,
-                'queue-used' => $planet->buildQueueUsed,
+                'running-used' => $planet->buildsRunning,
+                'running-cap' => $planet->buildsRunningCap,
+                'queue-used' => count($planet->buildQueue),
                 'queue-cap' => $planet->buildQueueCap,
                 'slots-used' => $planet->buildingSlotsUsed,
                 'slots-cap' => $planet->buildingSlotCap,

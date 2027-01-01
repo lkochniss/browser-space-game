@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\Building\Service;
 
+use App\Building\Command\RemoveBuildOrderCommand;
+use App\Building\Model\BuildOrder;
 use App\Building\Command\BuildBuildingCommand;
 use App\Building\Command\UpgradeBuildingCommand;
-use App\Building\Exception\BuildingUnderConstructionException;
 use App\Building\Model\Building;
 use App\Building\Service\BuildingDurationConfig;
 use App\Building\ValueObject\BuildingId;
@@ -133,11 +134,10 @@ final class ShortEarlyBuildDurationTest extends IntegrationTestCase
         $clock->advanceSeconds($wait - 1);
         self::assertFalse($this->building($planetId, $id)->isReady($clock->now()));
         self::assertSame(0, $this->building($planetId, $id)->getEffectiveLevel($clock->now()));
-        try {
-            $bus->dispatch(new UpgradeBuildingCommand($planetId, $id));
-            self::fail('Upgrade before the build is finished must be rejected.');
-        } catch (BuildingUnderConstructionException) {
-        }
+        // T-365: Vorher wartet der Ausbau.
+        $order = $bus->dispatch(new UpgradeBuildingCommand($planetId, $id));
+        self::assertInstanceOf(BuildOrder::class, $order);
+        $bus->dispatch(new RemoveBuildOrderCommand($planetId, $order->getId()));
 
         $clock->advanceSeconds(10 - ($wait - 1));
         self::assertTrue($this->building($planetId, $id)->isReady($clock->now()));

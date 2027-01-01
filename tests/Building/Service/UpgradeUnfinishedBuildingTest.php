@@ -6,14 +6,15 @@ namespace App\Tests\Building\Service;
 
 use App\Building\Command\BuildBuildingCommand;
 use App\Building\Command\CancelBuildCommand;
+use App\Building\Command\RemoveBuildOrderCommand;
 use App\Building\Command\UpgradeBuildingCommand;
-use App\Building\Exception\BuildingUnderConstructionException;
 use App\Building\Exception\BuildingNotFoundException;
 use App\Building\Exception\BuildingNotInProgressException;
 use App\Building\Exception\BuildQueueFullException;
 use App\Building\Exception\InsufficientPopulationException;
 use App\Building\Exception\InsufficientResourcesException;
 use App\Building\ValueObject\BuildingId;
+use App\Building\Model\BuildOrder;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandBusInterface;
 use App\Common\Service\AdjustableClock;
@@ -24,55 +25,40 @@ use App\Planet\ValueObject\PlanetId;
 use App\Player\ValueObject\PlayerId;
 use App\Resource\ValueObject\ResourceType;
 use App\Tests\Integration\IntegrationTestCase;
+use App\Tests\Building\TwoCrews;
 use DateTimeImmutable;
 
 final class UpgradeUnfinishedBuildingTest extends IntegrationTestCase
 {
     /** Regression T-232: build, upgrade at once, cancel used to yield a finished building for free. */
-    public function test_build_upgrade_cancel_does_not_finish_the_building(): void
+    public function test_build_upgrade_cancel_leaves_nothing_behind(): void
     {
         [$bus, $planetId] = $this->startPlanet();
+        $this->giveIron($planetId, 500);
 
-        $building = $bus->dispatch(new BuildBuildingCommand($planetId, BuildingType::WATER_RECLAIMER));
-        try {
-            $bus->dispatch(new UpgradeBuildingCommand($planetId, $building->getId()));
-            $bus->dispatch(new CancelBuildCommand($planetId, $building->getId()));
-        } catch (\DomainException) {
-            // rejection is the fix
-        }
-
-        $planet = self::getContainer()->get(PlanetRepository::class)->find($planetId);
-        $now = self::getContainer()->get(AdjustableClock::class)->now();
-        foreach ($planet->getBuildings() as $b) {
-            if ($b->getId()->equals($building->getId())) {
-                self::assertSame(1, $b->getLevel());
-                self::assertFalse($b->isReady($now), 'Building must not be finished without waiting');
-
-                return;
-            }
-        }
-        self::fail('Building vanished');
-    }
-
-    public function test_rejected_upgrade_of_a_new_build_changes_nothing(): void
-    {
-        [$bus, $planetId] = $this->startPlanet();
         $id = $bus->dispatch(new BuildBuildingCommand($planetId, BuildingType::WATER_RECLAIMER))->getId();
+        // T-365: der Ausbau wartet, bis der Neubau fertig ist
+        self::assertInstanceOf(BuildOrder::class, $bus->dispatch(new UpgradeBuildingCommand($planetId, $id)));
+        self::assertSame(1, $this->state($planetId)[(string) $id][0]);
+        $bus->dispatch(new CancelBuildCommand($planetId, $id));
 
-        $this->assertRejectedWithoutChange($bus, $planetId, $id);
+        self::assertArrayNotHasKey((string) $id, $this->state($planetId));
+        self::assertSame([], self::getContainer()->get(PlanetRepository::class)->find($planetId)->getBuildOrders());
     }
 
-    public function test_rejected_upgrade_of_a_running_upgrade_changes_nothing_and_cancel_restores_the_level(): void
+    public function test_cancelling_a_running_upgrade_restores_the_level_and_drops_the_waiting_one(): void
     {
         [$bus, $planetId] = $this->startPlanet();
         $id = $bus->dispatch(new BuildBuildingCommand($planetId, BuildingType::WATER_RECLAIMER))->getId();
         self::getContainer()->get(AdjustableClock::class)->advanceSeconds(86_400);
+        $this->giveIron($planetId, 900);
+        $bus->dispatch(new UpgradeBuildingCommand($planetId, $id));
         $bus->dispatch(new UpgradeBuildingCommand($planetId, $id));
 
-        $this->assertRejectedWithoutChange($bus, $planetId, $id);
-
         $building = $bus->dispatch(new CancelBuildCommand($planetId, $id));
+
         self::assertSame(1, $building->getLevel());
+        self::assertSame([], $building->getPlanet()->getBuildOrders());
     }
 
     public function test_upgrade_with_full_queue_is_rejected_without_change(): void
@@ -119,6 +105,7 @@ final class UpgradeUnfinishedBuildingTest extends IntegrationTestCase
     {
         [$bus, $planetId] = $this->startPlanet();
         $clock = self::getContainer()->get(AdjustableClock::class);
+        $this->giveTwoCrews($planetId);
         $other = $bus->dispatch(new BuildBuildingCommand($planetId, BuildingType::AGRI_DOME))->getId();
         $cancelled = $bus->dispatch(new BuildBuildingCommand($planetId, BuildingType::WATER_RECLAIMER))->getId();
         $otherBefore = $this->state($planetId)[(string) $other];
@@ -138,6 +125,7 @@ final class UpgradeUnfinishedBuildingTest extends IntegrationTestCase
         [$bus, $planetId] = $this->startPlanet();
         $clock = self::getContainer()->get(AdjustableClock::class);
         $mine = $this->levelOneMine($planetId);
+        $this->giveTwoCrews($planetId);
         $other = $bus->dispatch(new BuildBuildingCommand($planetId, BuildingType::AGRI_DOME))->getId();
         $bus->dispatch(new UpgradeBuildingCommand($planetId, $mine));
         $otherBefore = $this->state($planetId)[(string) $other];
@@ -158,7 +146,7 @@ final class UpgradeUnfinishedBuildingTest extends IntegrationTestCase
         self::assertSame(1, $this->state($planetId)[(string) $mine][0], 'Cancelled upgrade must never arrive');
     }
 
-    public function test_upgrade_is_possible_exactly_when_the_running_job_finishes(): void
+    public function test_upgrade_starts_at_once_exactly_when_the_running_job_finishes(): void
     {
         [$bus, $planetId] = $this->startPlanet();
         $clock = self::getContainer()->get(AdjustableClock::class);
@@ -170,7 +158,9 @@ final class UpgradeUnfinishedBuildingTest extends IntegrationTestCase
         foreach ([2, 3] as $level) {
             $finishedAt = $this->state($planetId)[(string) $id][1];
             $clock->reset($clock->now()->setTimestamp($finishedAt - 1));
-            $this->assertRejectedWithoutChange($bus, $planetId, $id);
+            $order = $bus->dispatch(new UpgradeBuildingCommand($planetId, $id));
+            self::assertInstanceOf(BuildOrder::class, $order);
+            $bus->dispatch(new RemoveBuildOrderCommand($planetId, $order->getId()));
 
             $clock->advanceSeconds(1);
             self::assertSame($level, $bus->dispatch(new UpgradeBuildingCommand($planetId, $id))->getLevel());
@@ -189,6 +179,11 @@ final class UpgradeUnfinishedBuildingTest extends IntegrationTestCase
         $this->em->flush();
 
         return $id;
+    }
+
+    private function giveTwoCrews(PlanetId $planetId): void
+    {
+        TwoCrews::give($this->em, self::getContainer()->get(PlanetRepository::class)->find($planetId)->getPlayer());
     }
 
     private function giveIron(PlanetId $planetId, int $amount): void
@@ -213,7 +208,7 @@ final class UpgradeUnfinishedBuildingTest extends IntegrationTestCase
         CommandBusInterface $bus,
         PlanetId $planetId,
         BuildingId $id,
-        string $exception = BuildingUnderConstructionException::class,
+        string $exception,
     ): void {
         $before = $this->state($planetId);
         try {

@@ -155,6 +155,7 @@ readonly class ColonyRuinService
                 $planet->getBuildings()->removeElement($building);
             }
         }
+        $planet->clearBuildOrders();
         $planet->recalculatePopulationCap($at);
 
         $player->losePlanet($planet);

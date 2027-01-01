@@ -8,11 +8,14 @@ use App\Building\Exception\BuildingBeingDemolishedException;
 use App\Building\Exception\BuildingMaxLevelReachedException;
 use App\Building\Exception\BuildingNotFoundException;
 use App\Building\Exception\BuildingUnderConstructionException;
-use App\Building\Exception\BuildQueueFullException;
 use App\Building\Exception\InsufficientPopulationException;
 use App\Building\Exception\InsufficientResourcesException;
 use App\Building\Exception\PlanetNotFoundException;
+use App\Building\Exception\BuildingOrderWaitingException;
+use App\Building\Exception\ConstructionBusyException;
 use App\Building\Model\Building;
+use App\Building\Model\BuildOrder;
+use App\Building\ValueObject\BuildJob;
 use App\Building\ValueObject\BuildingType;
 use App\Building\ValueObject\BuildingCost;
 use App\Building\ValueObject\BuildingId;
@@ -38,13 +41,14 @@ readonly class UpgradeBuildingCommandService
         private BuildingDurationConfig $durationConfig,
         private ClockInterface $clock,
         private ConstructionSpeedResearchConfig $constructionSpeedResearch,
-        private BuildQueueCapCalculator $queueCapCalculator,
+        private BuildQueueService $queue,
         private StockLedger $stock,
         private ConstructionCompletionService $completion,
     ) {
     }
 
-    public function __invoke(PlanetId $planetId, BuildingId $buildingId, ?StorageKind $storageKind = null): Building
+    /** T-365: Das Gebäude, wenn der Ausbau sofort startet, sonst der wartende Auftrag. */
+    public function __invoke(PlanetId $planetId, BuildingId $buildingId, ?StorageKind $storageKind = null): Building|BuildOrder
     {
         $planet = $this->planetRepository->find($planetId);
         if ($planet === null) {
@@ -57,19 +61,40 @@ readonly class UpgradeBuildingCommandService
             throw new BuildingNotFoundException($planetId, $buildingId);
         }
 
-        return $this->upgradeAt($planet, $building, $storageKind, $this->clock->now());
+        $now = $this->clock->now();
+        if ($this->startsAtOnce($planet, $building, $now)) {
+            return $this->upgradeAt($planet, $building, $storageKind, $now);
+        }
+
+        $type = $building->getType();
+        $type->assertStorageKind($storageKind);
+        $this->assertUpgradable($planet, $building, $now);
+        $cost = $this->costConfig->getCost($type, $this->plannedLevel($planet, $building));
+
+        return $this->queue->enqueue($planet, BuildJob::UPGRADE, $type, $now, $cost->resources, $building, $storageKind);
     }
 
     /** T-348: Derselbe Ausbau zu einer gegebenen Zeit, siehe `BuildBuildingCommandService::buildAt()`. */
     public function upgradeAt(Planet $planet, Building $building, ?StorageKind $storageKind, DateTimeImmutable $now): Building
     {
+        if (!$this->startsAtOnce($planet, $building, $now)) {
+            throw new ConstructionBusyException();
+        }
         $building->getType()->assertStorageKind($storageKind);
 
         $this->assertUpgradable($planet, $building, $now);
-        $cost = $this->costConfig->getCost($building->getType(), $building->getLevel());
-        $duration = $this->getDurationSeconds($planet, $building, $now);
+        $this->debitResources($planet, $this->costConfig->getCost($building->getType(), $building->getLevel()));
 
-        $this->debitResources($planet, $cost);
+        return $this->start($planet, $building, $storageKind, $now);
+    }
+
+    /** T-365: Beginnt einen geprüften und bezahlten Ausbau: bindet die Einwohner und legt die Bauzeit fest. */
+    public function start(Planet $planet, Building $building, ?StorageKind $storageKind, DateTimeImmutable $now): Building
+    {
+        $cost = $this->costConfig->getCost($building->getType(), $building->getLevel());
+        // Weitere wartende Ausbauten zählen hier nicht: begonnen wird die nächste Stufe.
+        $duration = $this->getDurationSeconds($planet, $building, $now, $building->getLevel());
+
         $this->stock->bindPopulation($planet, $cost->populationCost, $building->getType()->keepsAlive());
 
         $building->raiseLevel($storageKind);
@@ -86,7 +111,7 @@ readonly class UpgradeBuildingCommandService
         return $building;
     }
 
-    /** T-200: Warum der Ausbau gerade nicht geht, `null` wenn er geht. Ändert nichts. */
+    /** T-200: Warum der Ausbau gerade nicht geht, `null` wenn er geht. Ändert nichts. T-365: Ist kein Bau frei, geht es ums Einreihen. */
     public function findBlocker(Planet $planet, Building $building, ?DateTimeImmutable $now = null): ?DomainException
     {
         try {
@@ -98,16 +123,43 @@ readonly class UpgradeBuildingCommandService
         return null;
     }
 
-    /** Bauzeit der nächsten Stufe, mit allen Boni. */
-    public function getDurationSeconds(Planet $planet, Building $building, DateTimeImmutable $now): int
+    /** T-365: Warum ein wartender, schon bezahlter Ausbau noch nicht beginnen kann. */
+    public function findStartBlocker(Planet $planet, Building $building, DateTimeImmutable $now): ?DomainException
     {
-        $rawDuration = $this->durationConfig->getDurationSeconds($building->getType(), $building->getLevel());
+        if (!$building->isReady($now)) {
+            return new BuildingUnderConstructionException($building->getType(), $building->getId());
+        }
+
+        return $this->findWorkerBlocker($planet, $building->getType(), $building->getLevel());
+    }
+
+    /** T-365: Stufe, auf die der nächste Ausbau aufsetzt: laufender Bau und wartende Ausbauten zählen schon. */
+    public function plannedLevel(Planet $planet, Building $building): int
+    {
+        return $building->getLevel() + $planet->countWaiting(BuildJob::UPGRADE, $building);
+    }
+
+    /** Ein laufendes Gebäude stellt sich auch dann an, wenn ein zweiter Bau frei wäre. */
+    private function startsAtOnce(Planet $planet, Building $building, DateTimeImmutable $now): bool
+    {
+        return $building->isReady($now) && $this->queue->startsAtOnce($planet, $now);
+    }
+
+    /**
+     * Bauzeit der nächsten Stufe, mit allen Boni, die jetzt gelten.
+     *
+     * @param int|null $level Stufe vor dem Ausbau, ohne Angabe `plannedLevel()`
+     */
+    public function getDurationSeconds(Planet $planet, Building $building, DateTimeImmutable $now, ?int $level = null): int
+    {
+        $rawDuration = $this->durationConfig->getDurationSeconds($building->getType(), $level ?? $this->plannedLevel($planet, $building));
         // T-063: PlanetType × Size Construction-Speed-Bonus
         $speedMulti = $planet->getEffectiveConstructionSpeedMultiplier($building->getType());
         // T-064: Forschungs-Bonus stackt multiplikativ
         $speedMulti *= $this->constructionSpeedResearch->getMultiplier($planet->getPlayer());
         // T-064b → T-172 Rename: Lokales Construction-Yard-Building stackt multiplikativ
         $speedMulti *= $planet->getConstructionYardSpeedMultiplier($now);
+        $speedMulti *= $planet->getHqSpeedMultiplier($now);
 
         return (int) max(1, round($rawDuration / $speedMulti));
     }
@@ -115,25 +167,28 @@ readonly class UpgradeBuildingCommandService
     private function assertUpgradable(Planet $planet, Building $building, DateTimeImmutable $now): void
     {
         $type = $building->getType();
-        if ($type->isMaxLevel($building->getLevel())) {
+        $level = $this->plannedLevel($planet, $building);
+        if ($type->isMaxLevel($level)) {
             throw new BuildingMaxLevelReachedException($type, $type->getMaxLevel());
         }
         if ($building->isBeingDemolished()) {
             throw new BuildingBeingDemolishedException($building->getType(), $building->getId());
         }
-        if (!$building->isReady($now)) {
-            throw new BuildingUnderConstructionException($building->getType(), $building->getId());
+        if ($planet->countWaiting(BuildJob::DEMOLISH, $building) > 0) {
+            throw new BuildingOrderWaitingException($type, $building->getId(), BuildJob::DEMOLISH);
         }
 
-        $active = $planet->countActiveBuildJobs($now);
-        $queueCap = $this->queueCapCalculator->compute($planet, $planet->getPlayer(), $now);
-        if ($active >= $queueCap) {
-            throw new BuildQueueFullException($active, $queueCap);
+        $startsAtOnce = $this->startsAtOnce($planet, $building, $now);
+        if (!$startsAtOnce) {
+            $this->queue->assertPlaceFree($planet);
         }
 
-        $cost = $this->costConfig->getCost($building->getType(), $building->getLevel());
-        $this->checkResources($planet, $cost);
-        $this->checkPopulation($planet, $cost, $building->getType());
+        $this->checkResources($planet, $this->costConfig->getCost($type, $level));
+        // T-365: Hinter anderen Aufträgen zählen die Einwohner erst beim Start.
+        $workerBlocker = $startsAtOnce ? $this->findWorkerBlocker($planet, $type, $level) : null;
+        if ($workerBlocker !== null) {
+            throw $workerBlocker;
+        }
     }
 
     private function findBuilding(Planet $planet, BuildingId $buildingId): ?Building
@@ -157,17 +212,17 @@ readonly class UpgradeBuildingCommandService
         }
     }
 
-    private function checkPopulation(Planet $planet, BuildingCost $cost, BuildingType $type): void
+    private function findWorkerBlocker(Planet $planet, BuildingType $type, int $level): ?InsufficientPopulationException
     {
         // T-345: sonst bliebe eine verhungerte Kolonie ohne den Versorger, der ihr fehlt.
         if ($type->keepsAlive() && $planet->getPopulation()->isStarved()) {
-            return;
+            return null;
         }
 
+        $needed = $this->costConfig->getCost($type, $level)->populationCost;
         $free = $planet->getPopulation()->getFree();
-        if ($free < $cost->populationCost) {
-            throw new InsufficientPopulationException($cost->populationCost, $free);
-        }
+
+        return $free < $needed ? new InsufficientPopulationException($needed, $free) : null;
     }
 
     private function debitResources(Planet $planet, BuildingCost $cost): void

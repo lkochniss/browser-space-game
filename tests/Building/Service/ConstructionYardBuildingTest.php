@@ -83,6 +83,7 @@ final class ConstructionYardBuildingTest extends IntegrationTestCase
         $planet->addBuilding($hub);
         $this->em->flush();
 
+        $bus->dispatch(new \App\Building\Command\CancelBuildCommand($planet->getId(), $b1->getId()));
         $b2 = $bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::IRON_MINE));
         $duration2 = $b2->getFinishedAt()->getTimestamp()
             - (new DateTimeImmutable())->getTimestamp();

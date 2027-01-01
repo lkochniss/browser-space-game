@@ -4,41 +4,42 @@ declare(strict_types=1);
 
 namespace App\Building\Service;
 
-use App\Planet\Model\Planet;
 use App\Player\Model\Player;
 use App\Research\Repository\PlayerResearchRepository;
-use DateTimeImmutable;
 
 /**
- * T-094c + T-094d: berechnet den effektiven Parallel-Build-Cap pro Planet.
- *
- * Formel:
- *   foundation = 3 (T-094 MAX_CONCURRENT_BUILDS)
- *   hqBonus    = HQ-Level / 5 (T-094c)
- *   logBonus   = logistics_1.level (T-094d, +1 pro Level)
- *   final      = min(8, foundation + hqBonus + logBonus)
- *
- * Hard-Cap 8 schließt beide Bonus-Quellen ein.
+ * T-365: Wie viele Aufträge je Planet gleichzeitig laufen und wie viele warten dürfen. Beides kommt nur aus eigener
+ * Forschung, nicht aus HQ oder Logistik.
  */
 readonly class BuildQueueCapCalculator
 {
-    public const HARD_CAP = 8;
+    public const WAITING_RESEARCH = 'build_planning';
+    public const PARALLEL_RESEARCH = 'parallel_construction';
+
+    private const BASE_WAITING = 2;
+
+    /** Laufende und wartende Aufträge zusammen. */
+    private const MAX_TOTAL = 6;
 
     public function __construct(
         private PlayerResearchRepository $playerResearchRepository,
     ) {
     }
 
-    public function compute(Planet $planet, ?Player $player, ?DateTimeImmutable $now): int
+    /** So viele Aufträge laufen höchstens gleichzeitig. */
+    public function running(?Player $player): int
     {
-        $base = $planet->getEffectiveBuildQueueCap($now); // T-094c HQ-Bonus
-        if ($player === null) {
-            return $base;
-        }
-        $logisticsLevel = $this->playerResearchRepository
-            ->findOneByPlayerAndSlug($player, 'logistics_1')
-            ?->getLevel() ?? 0;
+        return $this->levelOf($player, self::PARALLEL_RESEARCH) > 0 ? 2 : 1;
+    }
 
-        return min(self::HARD_CAP, $base + $logisticsLevel);
+    /** So viele Aufträge warten höchstens. */
+    public function waiting(?Player $player): int
+    {
+        return min(self::BASE_WAITING + $this->levelOf($player, self::WAITING_RESEARCH), self::MAX_TOTAL - $this->running($player));
+    }
+
+    private function levelOf(?Player $player, string $slug): int
+    {
+        return $player === null ? 0 : $this->playerResearchRepository->findOneByPlayerAndSlug($player, $slug)?->getLevel() ?? 0;
     }
 }

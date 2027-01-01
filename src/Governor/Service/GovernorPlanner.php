@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Governor\Service;
 
 use App\Building\Model\Building;
+use App\Building\Exception\BuildQueueFullException;
+use App\Building\Exception\ConstructionBusyException;
 use App\Building\Service\BuildBuildingCommandService;
+use App\Building\Service\BuildQueueService;
 use App\Building\Service\BuildingCostConfig;
 use App\Building\Service\ResourceBuildingMap;
 use App\Building\Service\UpgradeBuildingCommandService;
@@ -76,6 +79,7 @@ readonly class GovernorPlanner
         private ResourceBuildingMap $mines,
         private GovernorTaskSupplyService $taskSupply,
         private GovernorTaskPlanner $tasks,
+        private BuildQueueService $queue,
     ) {
     }
 
@@ -463,6 +467,10 @@ readonly class GovernorPlanner
         $cause = $project->building === null
             ? $this->build->findBlocker($planet, $project->type, $now)
             : $this->upgrade->findBlocker($planet, $project->building, $now);
+        // T-365: Er reiht nie ein.
+        if (($cause === null || $cause instanceof BuildQueueFullException) && !$this->queue->startsAtOnce($planet, $now)) {
+            $cause = new ConstructionBusyException();
+        }
 
         return $cause === null ? null : new GovernorBlocker($need, GovernorBlockerReason::REFUSED, $project, cause: $cause);
     }

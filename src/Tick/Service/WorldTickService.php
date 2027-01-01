@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tick\Service;
 
+use App\Building\Service\BuildQueueStarter;
 use App\Common\Service\Randomizer;
 use App\Discovery\Service\TelescopeDiscoveryService;
 use App\Fleet\Service\FleetArrivalService;
@@ -49,6 +50,7 @@ readonly class WorldTickService
         private GovernorStewardService $governors,
         private StrandedFleetService $strandedFleets,
         private ColonyRuinService $ruins,
+        private BuildQueueStarter $buildQueue,
     ) {
     }
 
@@ -161,6 +163,10 @@ readonly class WorldTickService
                 // T-358: Wer jetzt noch auf Vorrat wartet, fliegt nach einem Tag leer nach Hause.
                 $this->strandedFleets->runTickForPlayer($player, $at);
                 $this->researchQueue->startNext($player, $at, $at);
+                // T-365: Vor dem Gouverneur, er baut nur, wenn niemand wartet.
+                foreach ($player->getPlanets() as $planet) {
+                    $this->buildQueue->startWaiting($planet, $at);
+                }
                 // T-348: Zuletzt, wie ein Spieler, der nach dem Tick auf seine Kolonien schaut.
                 $this->governors->runTickForPlayer($player, $at);
             }

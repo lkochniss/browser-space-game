@@ -86,6 +86,17 @@ readonly class StateSnapshotter
                 ];
             }
 
+            $buildQueue = [];
+            foreach ($planet->getBuildOrders() as $order) {
+                $buildQueue[] = [
+                    'id' => (string) $order->getId(),
+                    'job' => $order->getJob()->value,
+                    'type' => $order->getType()->value,
+                    'building_id' => $order->findBuilding() === null ? null : (string) $order->findBuilding()->getId(),
+                    'queued_at' => $order->getQueuedAt()->format(\DateTimeInterface::ATOM),
+                ];
+            }
+
             $pop = $planet->getPopulation();
             $planets[] = [
                 'id' => (string) $planet->getId(),
@@ -102,6 +113,7 @@ readonly class StateSnapshotter
                     'cap' => $pop->getCap(),
                 ],
                 'buildings' => $buildings,
+                'build_queue' => $buildQueue,
                 'deposits' => $deposits,
             ];
         }

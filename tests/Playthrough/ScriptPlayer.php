@@ -293,6 +293,12 @@ abstract class ScriptPlayer
         if ($building !== null && ($current >= $level || !$building->isReady($this->game->now()))) {
             return self::DONE;
         }
+        // T-365: already paid, it starts on its own.
+        foreach ($planet->getBuildOrders() as $order) {
+            if ($order->getType() === $type && $order->findBuilding() === $building) {
+                return self::DONE;
+            }
+        }
         $step = sprintf('%s %d', $type->getLabel(), $current + 1);
         if (isset($this->failed[$planet->getId() . $step])) {
             return self::BLOCKED;

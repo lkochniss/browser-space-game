@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Building\Service;
 
+use App\Tests\Building\TwoCrews;
 use App\Building\Command\BuildBuildingCommand;
 use App\Building\Exception\BuildingAlreadyExistsException;
 use App\Building\Exception\PlanetSlotsFullException;
@@ -51,6 +52,7 @@ final class BuildingUniquenessTest extends IntegrationTestCase
             }
         }
 
+        TwoCrews::give($this->em, $planet->getPlayer());
         $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::IRON_MINE));
         $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::IRON_MINE));
 

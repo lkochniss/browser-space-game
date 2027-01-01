@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Tests\Building\Service;
 
+use App\Building\Model\Building;
+use App\Demo\Service\DemoSession;
+use App\Tick\Service\TimeAdvanceService;
 use App\Building\Command\BuildBuildingCommand;
 use App\Building\Command\UpgradeBuildingCommand;
 use App\Building\Exception\BuildQueueFullException;
 use App\Building\Service\BuildBuildingCommandService;
+use App\Building\Model\BuildOrder;
 use App\Building\ValueObject\BuildingType;
 use App\Common\Interface\CommandBusInterface;
 use App\Common\Service\AdjustableClock;
@@ -31,17 +35,20 @@ final class BuildQueueTest extends IntegrationTestCase
         $this->bus = self::getContainer()->get(CommandBusInterface::class);
     }
 
-    public function test_max_3_parallel_builds(): void
+    public function test_one_build_runs_and_two_wait(): void
     {
         $planet = $this->bootstrapPlanet();
 
-        // 3 verschiedene Tier-0 Buildings parallel — alle drei sollten durchlaufen
         $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::IRON_MINE));
         $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::HUB));
         $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::DEPOT, StorageKind::BULK));
 
         $clock = self::getContainer()->get(AdjustableClock::class);
-        self::assertSame(3, $planet->countActiveBuildJobs($clock->now()));
+        self::assertSame(1, $planet->countActiveBuildJobs($clock->now()));
+        self::assertSame(
+            [BuildingType::HUB, BuildingType::DEPOT],
+            array_map(static fn (BuildOrder $order): BuildingType => $order->getType(), $planet->getBuildOrders()),
+        );
     }
 
     public function test_4th_build_throws_queue_full(): void
@@ -65,10 +72,10 @@ final class BuildQueueTest extends IntegrationTestCase
         $clock = self::getContainer()->get(AdjustableClock::class);
         $clock->advanceSeconds(99999); // ready
         $this->em->refresh($building);
-        // 2 weitere parallel starten
+        // Einer läuft, einer wartet
         $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::HUB));
         $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::DEPOT, StorageKind::BULK));
-        // Upgrade auf existing IRON_MINE = 3. Slot
+        // Der Ausbau belegt den zweiten Warteplatz
         $this->bus->dispatch(new UpgradeBuildingCommand($planet->getId(), $building->getId()));
 
         // 4. Build sollte werfen
@@ -76,25 +83,79 @@ final class BuildQueueTest extends IntegrationTestCase
         $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::AGRI_DOME));
     }
 
-    public function test_finished_build_frees_slot(): void
+    public function test_new_orders_line_up_behind_waiting_ones_even_when_nothing_runs(): void
     {
         $planet = $this->bootstrapPlanet();
-
-        $b1 = $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::IRON_MINE));
+        $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::IRON_MINE));
         $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::HUB));
-        $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::DEPOT, StorageKind::BULK));
 
-        // Clock voraus → b1 fertig (b2/b3 dauern länger, sind noch active)
+        // Mine fertig, der nächste Tick kommt erst noch
         $clock = self::getContainer()->get(AdjustableClock::class);
-        $clock->advanceSeconds(20); // > IRON_MINE-Dauer (10s), < HUB und DEPOT (30s)
-
-        $active = $planet->countActiveBuildJobs($clock->now());
-        self::assertSame(2, $active, 'IRON_MINE fertig, 2 weitere noch aktiv');
-
-        // 3. Slot frei → neuer Bau geht
+        $clock->advanceSeconds(20);
         $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::AGRI_DOME));
 
+        self::assertSame(0, $planet->countActiveBuildJobs($clock->now()));
+        self::assertCount(2, $planet->getBuildOrders());
+    }
+
+    /** Ein Sprung und viele kurze ergeben denselben Stand, und jeder Auftrag beginnt zu einem Tick. */
+    public function test_waiting_orders_start_one_after_another_in_the_tick(): void
+    {
+        $time = self::getContainer()->get(TimeAdvanceService::class);
+        $clock = self::getContainer()->get(AdjustableClock::class);
+        $states = [];
+        foreach ([[7200], array_fill(0, 72, 100)] as $steps) {
+            $clock->reset(new \DateTimeImmutable('2030-01-01 12:00:00'));
+            $this->em->getConnection()->executeStatement('DELETE FROM world_ticks');
+            $planet = $this->bootstrapPlanet();
+            $playerId = $planet->getPlayer()->getId();
+            $ironBefore = $planet->getResourceAmount(ResourceType::IRON_ORE);
+            $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::HUB));
+            $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::DEPOT, StorageKind::BULK));
+            $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::IRON_MINE));
+            self::assertLessThan($ironBefore, $planet->getResourceAmount(ResourceType::IRON_ORE));
+            foreach ($steps as $seconds) {
+                $time->advance($playerId, $seconds);
+            }
+            $this->em->clear();
+            $planet = self::getContainer()->get(PlanetRepository::class)->find($planet->getId());
+            self::assertSame([], $planet->getBuildOrders());
+            $state = ['iron' => $planet->getResourceAmount(ResourceType::IRON_ORE), 'assigned' => $planet->getPopulation()->getAssigned()];
+            foreach ($planet->getBuildings() as $building) {
+                $state[] = $building->getType()->value . ' ' . $building->getLevel() . ' ' . $building->getFinishedAt()?->format('H:i:s');
+            }
+            sort($state);
+            $states[] = $state;
+        }
+
+        self::assertSame($states[0], $states[1]);
+    }
+
+    /** Ein Spielstand von vor T-365: drei laufende Bauten, die Tabelle fehlt. */
+    public function test_an_old_save_finishes_its_three_builds_and_a_new_order_waits(): void
+    {
+        $session = self::getContainer()->get(DemoSession::class);
+        $clock = self::getContainer()->get(AdjustableClock::class);
+        $planet = $session->getOrCreatePlayer()->getPlanets()->first();
+        $before = $planet->getBuildings()->count();
+        for ($i = 0; $i < 3; ++$i) {
+            $building = Building::createNewBuilding(BuildingType::HUB);
+            $building->setFinishedAt($clock->now()->modify('+1 hour'));
+            $planet->addBuilding($building, $clock->now());
+        }
+        $this->em->flush();
+        $this->em->clear();
+        $this->em->getConnection()->executeStatement('DROP TABLE build_queue');
+
+        $player = $session->findPlayer();
+        $planet = $player->getPlanets()->first();
         self::assertSame(3, $planet->countActiveBuildJobs($clock->now()));
+        self::assertInstanceOf(BuildOrder::class, $this->bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::IRON_MINE)));
+
+        self::getContainer()->get(TimeAdvanceService::class)->advance($player->getId(), 7200);
+        $planet = $session->findPlayer()->getPlanets()->first();
+        self::assertCount($before + 4, $planet->getBuildings());
+        self::assertSame(0, $planet->countActiveBuildJobs($clock->now()));
     }
 
     private function bootstrapPlanet(): \App\Planet\Model\Planet

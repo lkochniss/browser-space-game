@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Research\Service;
 
+use App\Building\Service\BuildQueueCapCalculator;
 use App\Building\ValueObject\BuildingType;
 use App\Fleet\Service\DriveService;
 use App\Research\Exception\ResearchNodeNotFoundException;
@@ -174,12 +175,42 @@ class ResearchTree
             ],
         ));
 
-        // T-094d: Logistics-Forschung erhöht Bau-Queue-Parallel-Slot-Cap.
-        // 3 Levels — jede gibt +1 Slot. Stack mit T-094c HQ-Bonus, gemeinsam Hard-Cap 8.
+        // T-365: Plätze der Bauschlange, siehe BuildQueueCapCalculator.
+        $this->register(new ResearchNode(
+            slug: BuildQueueCapCalculator::WAITING_RESEARCH,
+            name: 'Bauleitung',
+            description: 'In der Bauschlange jedes Planeten warten mehr Aufträge: ein Platz je Stufe.',
+            baseDurationSeconds: 600,
+            maxLevel: 3,
+            prerequisites: [
+                new ResearchLevelPrerequisite('metallurgy', 1),
+                new BuildingLevelPrerequisite(BuildingType::IRON_SMELTER, 1),
+            ],
+            resourceCostBase: [
+                ResourceType::IRON_BAR->value => 300,
+                ResourceType::COPPER_ORE->value => 200,
+            ],
+        ));
+        $this->register(new ResearchNode(
+            slug: BuildQueueCapCalculator::PARALLEL_RESEARCH,
+            name: 'Parallelbau',
+            description: 'Auf jedem Planeten laufen 2 Bauaufträge gleichzeitig, dazu warten höchstens 4.',
+            baseDurationSeconds: 86_400,
+            maxLevel: 1,
+            prerequisites: [
+                new ResearchLevelPrerequisite(BuildQueueCapCalculator::WAITING_RESEARCH, 3),
+            ],
+            resourceCostBase: [
+                ResourceType::IRON_BAR->value => 4000,
+                ResourceType::SILICON->value => 2000,
+            ],
+        ));
+
+        // T-094d: Logistik erhöht die Planetengrenze (PlayerPlanetCapCalculator), keine Bauaufträge mehr (T-365).
         $this->register(new ResearchNode(
             slug: 'logistics_1',
             name: 'Logistik-Optimierung',
-            description: 'Mehr gleichzeitige Bauten je Planet: ein Platz je Stufe.',
+            description: 'Du darfst mehr Planeten besitzen: einer mehr je Stufe.',
             baseDurationSeconds: 600,
             maxLevel: 3,
             prerequisites: [

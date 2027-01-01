@@ -6,19 +6,11 @@ namespace App\Building\Exception;
 
 use DomainException;
 
-/**
- * T-094 Bau-Queue: Foundation Parallel-Slot-Limit. Wird geworfen wenn Player
- * versucht einen weiteren Build/Upgrade auf einem Planeten zu starten, dessen
- * laufende Build/Upgrade-Jobs bereits den Slot-Cap erreicht haben.
- */
+/** T-365: Alle Warteplätze der Bauschlange dieses Planeten sind belegt. */
 class BuildQueueFullException extends DomainException
 {
-    public function __construct(public readonly int $activeCount, public readonly int $maxSlots)
+    public function __construct(public readonly int $waiting, public readonly int $places)
     {
-        parent::__construct(sprintf(
-            'Bau-Queue voll: %d von %d Slots belegt. Warte bis ein laufender Bau fertig ist.',
-            $activeCount,
-            $maxSlots,
-        ));
+        parent::__construct(sprintf('Build queue full: %d of %d waiting places taken.', $waiting, $places));
     }
 }

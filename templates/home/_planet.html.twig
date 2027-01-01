@@ -33,13 +33,43 @@
         </div>
         <div>
             <dt class="text-sm text-muted">Bauschlange</dt>
-            <dd><span data-queue-used>{{ planet.buildQueueUsed }}</span>/<span data-queue-cap>{{ planet.buildQueueCap }}</span></dd>
+            <dd>baut: <span data-running-used>{{ planet.buildsRunning }}</span>/<span data-running-cap>{{ planet.buildsRunningCap }}</span></dd>
+            <dd class="text-sm text-muted">wartend: <span data-queue-used>{{ planet.buildQueue|length }}</span>/<span data-queue-cap>{{ planet.buildQueueCap }}</span></dd>
         </div>
         <div>
             <dt class="text-sm text-muted">Bauplätze</dt>
             <dd><span data-slots-used>{{ planet.buildingSlotsUsed }}</span>/<span data-slots-cap>{{ planet.buildingSlotCap }}</span></dd>
         </div>
     </dl>
+
+    {% if planet.runningBuildings is not empty or planet.buildQueue is not empty %}
+        <section data-build-queue>
+            <h3 class="font-semibold">Bauschlange</h3>
+            <p class="text-sm text-muted">Wartende Aufträge sind bezahlt und starten von selbst mit dem nächsten Tick, sobald ein Bau frei ist. Kann der erste nicht starten, warten alle.</p>
+            <ol class="divide-y divide-line">
+                {% for building in planet.runningBuildings %}
+                    <li class="py-2" data-running="{{ building.id }}">
+                        {{ building.job.label }} {{ building.type.label }} Stufe {{ building.level }}, läuft noch
+                        {% include '_remaining.html.twig' with {seconds: building.remainingSeconds, label: building.remainingLabel} only %}
+                    </li>
+                {% endfor %}
+                {% for order in planet.buildQueue %}
+                    <li class="flex flex-wrap items-center justify-between gap-2 py-2" data-waiting="{{ order.id }}">
+                        <span>
+                            <span data-name>{{ order.label }}</span>, wartet
+                            {% if order.blocker is not null %}
+                                <span class="block text-warning" data-blocker>{{ order.blocker }}</span>
+                            {% endif %}
+                        </span>
+                        <form method="post" action="{{ path('building_unqueue', {planetId: planet.id, orderId: order.id}) }}" data-remove>
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <button type="submit" class="btn">Entfernen</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ol>
+        </section>
+    {% endif %}
 
     {% if not planet.home %}
         {% include 'home/_governor.html.twig' with {planetId: planet.id, governor: governor, idle: idleGovernors, csrfToken: csrfToken} only %}
@@ -212,17 +242,18 @@
                             {% endif %}
                             {% if options.upgrades[building.id] is defined %}
                                 <details id="upgrade-{{ building.id }}" data-upgrade>
-                                    <summary class="cursor-pointer text-accent">Ausbau</summary>
+                                    <summary class="cursor-pointer text-accent">Ausbau auf Stufe {{ options.upgrades[building.id].level }}</summary>
                                     {% include 'home/_build_option.html.twig' with {
                                         option: options.upgrades[building.id],
                                         action: path('building_upgrade', {planetId: planet.id, buildingId: building.id}),
                                         type: null,
-                                        label: 'Ausbauen',
+                                        label: options.upgrades[building.id].queued ? 'Ausbau einreihen' : 'Ausbauen',
                                         csrfToken: csrfToken,
                                         storageKinds: storageKinds,
                                     } only %}
                                 </details>
-                            {% elseif building.demolishAt is null and not building.ready %}
+                            {% endif %}
+                            {% if building.demolishAt is null and not building.ready %}
                                 <form method="post" action="{{ path('building_cancel', {planetId: planet.id, buildingId: building.id}) }}" data-cancel>
                                     <input type="hidden" name="_token" value="{{ csrfToken }}">
                                     <button type="submit" class="btn">Abbrechen</button>
@@ -261,7 +292,7 @@
                         option: option,
                         action: path('building_build', {planetId: planet.id}),
                         type: option.type.value,
-                        label: 'Bauen',
+                        label: option.queued ? 'Einreihen' : 'Bauen',
                         csrfToken: csrfToken,
                         storageKinds: storageKinds,
                     } only %}

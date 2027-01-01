@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Planet\Model;
 
 use App\Building\Model\Building;
+use App\Building\Model\BuildOrder;
 use App\Building\ValueObject\BuildingType;
+use App\Building\ValueObject\BuildJob;
 use App\Common\Doctrine\Type\PlanetIdType;
 use App\Common\ValueObject\Rounding;
 use App\Planet\Exception\BulkStorageLimitException;
@@ -62,6 +64,16 @@ class Planet
         orphanRemoval: true,
     )]
     private Collection $buildings;
+
+    /** @var Collection<int, BuildOrder> T-365: wartende Bauaufträge in Startreihenfolge */
+    #[ORM\OneToMany(
+        targetEntity: BuildOrder::class,
+        mappedBy: 'planet',
+        cascade: ['persist', 'remove'],
+        orphanRemoval: true,
+    )]
+    #[ORM\OrderBy(['position' => 'ASC'])]
+    private Collection $buildOrders;
 
     /** @var Collection<int, Resource> */
     #[ORM\OneToMany(
@@ -146,6 +158,7 @@ class Planet
         private PlanetSize $size = PlanetSize::MEDIUM,
     ) {
         $this->buildings = new ArrayCollection();
+        $this->buildOrders = new ArrayCollection();
         $this->resources = new ArrayCollection();
         $this->resourceDeposits = new ArrayCollection();
         $this->population = Population::empty(self::BASE_POPULATION_CAP);
@@ -174,6 +187,7 @@ class Planet
             return $child;
         };
         $copy->buildings = new ArrayCollection(array_map($copyOf, $this->buildings->toArray()));
+        $copy->buildOrders = new ArrayCollection($this->buildOrders->toArray());
         $copy->resources = new ArrayCollection(array_map($copyOf, $this->resources->toArray()));
         $copy->resourceDeposits = new ArrayCollection(array_map($copyOf, $this->resourceDeposits->toArray()));
 
@@ -233,6 +247,49 @@ class Planet
             $building->setPlanet($this);
             $this->recalculatePopulationCap($now);
         }
+    }
+
+    /** @return list<BuildOrder> T-365: wartende Bauaufträge, der nächste zuerst */
+    public function getBuildOrders(): array
+    {
+        return array_values($this->buildOrders->toArray());
+    }
+
+    public function addBuildOrder(BuildOrder $order): void
+    {
+        $this->buildOrders->add($order);
+    }
+
+    public function removeBuildOrder(BuildOrder $order): void
+    {
+        $this->buildOrders->removeElement($order);
+    }
+
+    public function clearBuildOrders(): void
+    {
+        $this->buildOrders->clear();
+    }
+
+    /** T-365: So viele Aufträge dieser Art warten für dieses Gebäude. */
+    public function countWaiting(BuildJob $job, Building $building): int
+    {
+        return count(array_filter(
+            $this->getBuildOrders(),
+            static fn (BuildOrder $order): bool => $order->isFor($job, $building),
+        ));
+    }
+
+    /** @return list<BuildingType> T-365: eingereihte Neubauten, sie zählen für Bauplätze und Einzigartigkeit schon als vorhanden */
+    private function waitingBuilds(): array
+    {
+        $types = [];
+        foreach ($this->buildOrders as $order) {
+            if ($order->getJob() === BuildJob::BUILD) {
+                $types[] = $order->getType();
+            }
+        }
+
+        return $types;
     }
 
     /**
@@ -462,11 +519,16 @@ class Planet
         return $this->isHomePlanet || $this->getHighestEffectiveLevel(BuildingType::SPACEPORT, $now) > 0;
     }
 
-    /** T-340: Steht hier eine Mine? Auch im Bau oder Abriss. */
+    /** T-340: Steht hier eine Mine? Auch im Bau oder Abriss oder als Neubau eingereiht. */
     public function hasMine(): bool
     {
         foreach ($this->buildings as $building) {
             if ($building->getType()->isMine()) {
+                return true;
+            }
+        }
+        foreach ($this->waitingBuilds() as $type) {
+            if ($type->isMine()) {
                 return true;
             }
         }
@@ -547,7 +609,7 @@ class Planet
 
     /**
      * T-171: belegte Building-Slots auf diesem Planeten (Σ getSlotSize() aller
-     * existierenden Buildings — egal ob ready oder in Bau).
+     * existierenden Buildings — egal ob ready oder in Bau). Eingereihte Neubauten belegen ihre Plätze schon (T-365).
      */
     public function getBuildingSlotsUsed(): int
     {
@@ -555,13 +617,16 @@ class Planet
         foreach ($this->buildings as $b) {
             $sum += $b->getType()->getSlotSize();
         }
+        foreach ($this->waitingBuilds() as $type) {
+            $sum += $type->getSlotSize();
+        }
 
         return $sum;
     }
 
     /**
      * T-171: prüft ob auf dem Planeten bereits eine Instanz dieses unique-Building-Type
-     * existiert. Nicht-unique Buildings: stets false.
+     * existiert oder eingereiht ist (T-365). Nicht-unique Buildings: stets false.
      */
     public function hasBuildingOfType(BuildingType $type): bool
     {
@@ -574,25 +639,13 @@ class Planet
             }
         }
 
-        return false;
+        return in_array($type, $this->waitingBuilds(), true);
     }
 
-    /**
-     * T-094c: Effektiver Bau-Queue-Slot-Cap inkl. HQ-Bonus.
-     *
-     * Foundation-Cap = `BuildBuildingCommandService::MAX_CONCURRENT_BUILDS` (3).
-     * HQ-Bonus: +1 pro 5 HQ-Level (L5=+1, L10=+2, L15=+3, ...) bis Hard-Cap.
-     *
-     * Hard-Cap = 8 — auch HQ L40+ macht keinen Sinn als Parallel-Slot-Quelle,
-     * Logistics-Forschung (T-094d) wird der nächste Bonus-Pfad.
-     */
-    public function getEffectiveBuildQueueCap(?DateTimeImmutable $now = null): int
+    /** T-365: Bautempo durch das HQ dieses Planeten: je 5 Stufen 5 % mehr. */
+    public function getHqSpeedMultiplier(?DateTimeImmutable $now = null): float
     {
-        $base = 3; // T-094 Foundation
-        $hqLevel = $this->getHqLevel($now);
-        $bonus = intdiv($hqLevel, 5);
-
-        return min(8, $base + $bonus);
+        return 1.0 + 0.05 * intdiv($this->getHqLevel($now), 5);
     }
 
     /**

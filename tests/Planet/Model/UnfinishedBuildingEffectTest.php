@@ -111,26 +111,26 @@ final class UnfinishedBuildingEffectTest extends TestCase
     }
 
     /**
-     * MEDIUM: 18 Bauplätze, 3 Warteschlangen-Plätze. Platzbonus HQ-Stufe - 1, Schlange +1 je 5 Stufen.
+     * MEDIUM: 18 Bauplätze. Platzbonus HQ-Stufe - 1, Bautempo +5 % je 5 Stufen (T-365).
      *
-     * @return iterable<string, array{int, string, int, int}>
+     * @return iterable<string, array{int, string, int, float}>
      */
     public static function hqCases(): iterable
     {
-        yield 'new' => [1, '+1 second', 18, 3];
-        yield 'L2 to L3' => [3, '+1 second', 19, 3];
-        yield 'L3 done now' => [3, '+0 seconds', 20, 3];
-        yield 'L4 to L5' => [5, '+1 second', 21, 3];
-        yield 'L5 done now' => [5, '+0 seconds', 22, 4];
+        yield 'new' => [1, '+1 second', 18, 1.0];
+        yield 'L2 to L3' => [3, '+1 second', 19, 1.0];
+        yield 'L3 done now' => [3, '+0 seconds', 20, 1.0];
+        yield 'L4 to L5' => [5, '+1 second', 21, 1.0];
+        yield 'L5 done now' => [5, '+0 seconds', 22, 1.05];
     }
 
     #[DataProvider('hqCases')]
-    public function test_hq_slot_and_queue_bonus(int $level, string $finishedIn, int $slots, int $queue): void
+    public function test_hq_slot_and_speed_bonus(int $level, string $finishedIn, int $slots, float $speed): void
     {
         $planet = $this->planetWith(BuildingType::HQ, $level, $finishedIn);
 
         self::assertSame($slots, $planet->getEffectiveBuildingSlotCap($this->now));
-        self::assertSame($queue, $planet->getEffectiveBuildQueueCap($this->now));
+        self::assertEqualsWithDelta($speed, $planet->getHqSpeedMultiplier($this->now), 0.0001);
     }
 
     /**

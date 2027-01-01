@@ -136,6 +136,11 @@ final class PlayerStatsCountersTest extends IntegrationTestCase
         $bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::IRON_MINE));
         $bus->dispatch(new BuildBuildingCommand($planet->getId(), BuildingType::DEPOT, StorageKind::BULK));
 
+        // T-365: Gezählt wird beim Start, zwei Aufträge warten noch.
+        $this->em->clear();
+        self::assertSame(1, $this->em->find(Player::class, $player->getId())->getStatsBuildingsBuilt());
+        self::getContainer()->get(\App\Tick\Service\TimeAdvanceService::class)->advance($player->getId(), 86_400);
+
         $this->em->clear();
         $reloaded = $this->em->find(Player::class, $player->getId());
         self::assertSame(3, $reloaded->getStatsBuildingsBuilt());

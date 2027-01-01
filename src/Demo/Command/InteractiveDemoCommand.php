@@ -11,6 +11,8 @@ use App\Ship\Exception\InsufficientResourcesException as InsufficientShipResourc
 use App\Probe\Exception\InsufficientResourcesException as InsufficientProbeResources;
 use App\Research\Exception\InsufficientResearchResourcesException;
 use App\Building\Model\Building;
+use App\Building\Model\BuildOrder;
+use App\Building\ValueObject\BuildingId;
 use App\Building\Service\BuildBuildingCommandService;
 use App\Building\Service\RepairBuildingCommandService;
 use App\Building\Service\BuildingCostConfig;
@@ -308,6 +310,7 @@ class InteractiveDemoCommand extends Command
                     'Gebäude bauen' => $this->buildBuilding($io, $player),
                     'Gebäude ausbauen' => $this->upgradeBuilding($io, $player),
                     'Bau abbrechen' => $this->cancelBuild($io, $player),
+                    'Bauauftrag entfernen' => $this->removeBuildOrder($io, $player),
                     'Gebäude abreißen' => $this->demolishBuilding($io, $player),
                     'Gebäude reparieren' => $this->repairBuilding($io, $player),
                     'Lagergrenzen' => $this->setStorageLimit($io, $player),
@@ -452,6 +455,7 @@ class InteractiveDemoCommand extends Command
             'Gebäude bauen',
             'Gebäude ausbauen',
             'Bau abbrechen',
+            'Bauauftrag entfernen',
             'Gebäude abreißen',
             'Gebäude reparieren',
             'Lagergrenzen',
@@ -574,7 +578,7 @@ class InteractiveDemoCommand extends Command
                 }
                 $io->text('  Gebäude: ' . implode(', ', $bLines));
             }
-            $io->text(sprintf('  Bauschlange: %d/%d', $planet->buildQueueUsed, $planet->buildQueueCap));
+            $this->showBuildQueue($io, $planet);
             $io->text(sprintf('  Bauplätze: %d/%d', $planet->buildingSlotsUsed, $planet->buildingSlotCap));
             // T-065: Throttle-Tag bei Unter-Versorgung
             $powerLine = sprintf('  Strom: %d/%d (Quote %.2f)', $planet->powerProduced, $planet->powerConsumed, $planet->powerRatio);
@@ -900,7 +904,7 @@ class InteractiveDemoCommand extends Command
             } elseif ($bt->isUnique() && $planet->hasBuildingOfType($bt)) {
                 // T-171: Unique bereits gebaut → Hint auf Upgrade
                 $choices[$bt->value] = sprintf(
-                    '✓ %s (einmalig, gebaut%s)',
+                    '✓ %s (einmalig, gebaut oder eingereiht%s)',
                     $bt->getLabel(),
                     $bt->isMaxLevel(1) ? '' : ' — Gebäude ausbauen',
                 );
@@ -923,8 +927,13 @@ class InteractiveDemoCommand extends Command
         $buildingType = BuildingType::from((string) $enumValue);
         $storageKind = $this->chooseStorageKind($io, $planet, $buildingType);
         $this->attemptedCost = [[$planet], $this->buildingResourceCost($buildingType, 0)];
-        $this->dispatch(new BuildBuildingCommand($planet->getId(), $buildingType, $storageKind));
-        $io->success(sprintf('Bau gestartet: %s auf %s', $buildingType->getLabel(), $this->planetLabel($planet)));
+        $result = $this->dispatch(new BuildBuildingCommand($planet->getId(), $buildingType, $storageKind));
+        $io->success(sprintf(
+            '%s: %s auf %s',
+            $result instanceof BuildOrder ? 'Bau eingereiht' : 'Bau gestartet',
+            $buildingType->getLabel(),
+            $this->planetLabel($planet),
+        ));
 
         return true;
     }
@@ -1174,7 +1183,45 @@ class InteractiveDemoCommand extends Command
         ];
         $label = ObjectLabel::building($building);
         $this->dispatch(new \App\Building\Command\CancelBuildCommand($planet->getId(), $building->getId()));
-        $io->success(sprintf('Auftrag abgebrochen: %s. 50 %% der Rohstoffe und die Bevölkerung sind zurück.', $label));
+        $io->success(sprintf('Auftrag abgebrochen: %s. 50 %% der Rohstoffe und die Bevölkerung sind zurück, wartende Ausbauten des Gebäudes sind entfernt und voll erstattet.', $label));
+
+        return true;
+    }
+
+    /** T-365 */
+    private function removeBuildOrder(SymfonyStyle $io, Player $player): bool
+    {
+        $planet = $this->choosePlayerPlanet($io, $player);
+        if ($planet === null) {
+            return true;
+        }
+
+        $orders = [];
+        foreach ($this->statusService->getStatus($player->getId())->planets as $status) {
+            if ($status->id === (string) $planet->getId()) {
+                $orders = $status->buildQueue;
+            }
+        }
+        if ($orders === []) {
+            $io->note('Auf diesem Planeten wartet kein Bauauftrag.');
+
+            return true;
+        }
+
+        $choices = [];
+        foreach ($orders as $i => $order) {
+            $choices[$i + 1] = $order->getLabel();
+        }
+        $order = $orders[(int) $this->pick($io, 'Bauauftrag entfernen', $choices) - 1];
+
+        $this->lastActionParams = [
+            'planet_id' => (string) $planet->getId(),
+            'order_id' => $order->id,
+            'job' => $order->job->value,
+            'building_type' => $order->type->value,
+        ];
+        $this->dispatch(new \App\Building\Command\RemoveBuildOrderCommand($planet->getId(), new BuildingId($order->id)));
+        $io->success(sprintf('Auftrag entfernt: %s. Alle Rohstoffe sind zurück, spätere Ausbauten des Gebäudes sind mit entfernt.', $order->getLabel()));
 
         return true;
     }
@@ -1209,6 +1256,11 @@ class InteractiveDemoCommand extends Command
         ];
         $label = ObjectLabel::building($building);
         $building = $this->dispatch(new \App\Building\Command\DemolishBuildingCommand($planet->getId(), $building->getId()));
+        if ($building instanceof BuildOrder) {
+            $io->success(sprintf('Abriss eingereiht: %s', $label));
+
+            return true;
+        }
         $io->success(sprintf(
             'Abriss gestartet: %s, fertig %s',
             $label,
@@ -1298,34 +1350,37 @@ class InteractiveDemoCommand extends Command
             'planet_id' => (string) $planet->getId(),
             'building_id' => (string) $building->getId(),
             'building_type' => $building->getType()->value,
-            'from_level' => $building->getLevel(),
+            'from_level' => $level = $this->upgradeService->plannedLevel($planet, $building),
         ];
         $storageKind = $this->chooseStorageKind($io, $planet, $building->getType());
-        $this->attemptedCost = [[$planet], $this->buildingResourceCost($building->getType(), $building->getLevel())];
-        $label = sprintf('%s Stufe %d%s', $building->getType()->getLabel(), $building->getLevel() + 1, ObjectLabel::buildingMarks($building));
-        $this->dispatch(new UpgradeBuildingCommand($planet->getId(), $building->getId(), $storageKind));
-        $io->success(sprintf('Ausbau gestartet: %s', $label));
+        $this->attemptedCost = [[$planet], $this->buildingResourceCost($building->getType(), $level)];
+        $label = sprintf('%s Stufe %d%s', $building->getType()->getLabel(), $level + 1, ObjectLabel::buildingMarks($building));
+        $result = $this->dispatch(new UpgradeBuildingCommand($planet->getId(), $building->getId(), $storageKind));
+        $io->success(sprintf('%s: %s', $result instanceof BuildOrder ? 'Ausbau eingereiht' : 'Ausbau gestartet', $label));
 
         return true;
     }
 
-    /** T-383: Wie beim Neubau: Zielstufe, Kosten, Bauzeit und Sperrgrund. Ein laufender Auftrag steht als "im Bau". */
+    /** T-383: Wie beim Neubau: Zielstufe, Kosten, Bauzeit und Sperrgrund. Laufende und wartende Ausbauten zählen zur Stufe (T-365). */
     private function upgradeLabel(Planet $planet, Building $building, \DateTimeImmutable $now): string
     {
         $type = $building->getType();
-        if (!$building->isReady($now)) {
-            // Die Stufe zählt schon die, die gerade entsteht.
-            return sprintf('%s → Stufe %d%s, im Bau', $type->getLabel(), $building->getLevel(), ObjectLabel::buildingMarks($building));
+        $level = $this->upgradeService->plannedLevel($planet, $building);
+        if ($type->isMaxLevel($level)) {
+            // Die höchste Stufe entsteht gerade oder wartet schon.
+            return sprintf('%s → Stufe %d%s, %s', $type->getLabel(), $level, ObjectLabel::buildingMarks($building), $level > $building->getLevel() ? 'eingereiht' : 'im Bau');
         }
-
-        $cost = $this->buildingCostConfig->getCost($type, currentLevel: $building->getLevel());
+        $cost = $this->buildingCostConfig->getCost($type, currentLevel: $level);
         $parts = [];
         foreach ($cost->resources as $resource => $amount) {
             $parts[] = sprintf('%d %s', $amount, ResourceType::from($resource)->getLabel());
         }
         $parts[] = sprintf('%d Bevölkerung', $cost->populationCost);
         $parts[] = DurationLabel::fromSeconds($this->upgradeService->getDurationSeconds($planet, $building, $now));
-        $label = sprintf('%s → Stufe %d%s (%s)', $type->getLabel(), $building->getLevel() + 1, ObjectLabel::buildingMarks($building), implode(', ', $parts));
+        $label = sprintf('%s → Stufe %d%s (%s)', $type->getLabel(), $level + 1, ObjectLabel::buildingMarks($building), implode(', ', $parts));
+        if (!$building->isReady($now)) {
+            $label .= ', noch im Bau';
+        }
 
         $blocker = $this->upgradeService->findBlocker($planet, $building, $now);
         if ($blocker !== null) {
@@ -2169,6 +2224,35 @@ class InteractiveDemoCommand extends Command
     }
 
     /** T-303: Vorgemerkte Forschungen und warum die erste wartet. */
+    /** T-365: Erst was läuft, dann was wartet, in Startreihenfolge. */
+    private function showBuildQueue(SymfonyStyle $io, PlanetStatus $planet): void
+    {
+        $io->text(sprintf(
+            '  Bauschlange: baut %d/%d, wartend %d/%d',
+            $planet->buildsRunning,
+            $planet->buildsRunningCap,
+            count($planet->buildQueue),
+            $planet->buildQueueCap,
+        ));
+        foreach ($planet->getRunningBuildings() as $building) {
+            $io->text(sprintf(
+                '    läuft: %s %s Stufe %d, noch %s',
+                $building->getJob()->getLabel(),
+                $building->type->getLabel(),
+                $building->level,
+                $building->getRemainingLabel(),
+            ));
+        }
+        foreach ($planet->buildQueue as $i => $order) {
+            $io->text(sprintf(
+                '    %d. wartet: %s%s',
+                $i + 1,
+                $order->getLabel(),
+                $order->blocker === null ? '' : sprintf(' <fg=red>%s</>', $order->blocker),
+            ));
+        }
+    }
+
     private function showResearchQueue(SymfonyStyle $io, Player $player): void
     {
         foreach ($this->researchQueue->list($player) as $i => $item) {

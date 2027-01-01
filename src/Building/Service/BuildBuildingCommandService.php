@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Building\Service;
 
 use App\Building\Exception\BuildingLockedException;
-use App\Building\Exception\BuildQueueFullException;
 use App\Building\Exception\BuildingAlreadyExistsException;
+use App\Building\Exception\ConstructionBusyException;
 use App\Building\Exception\IndustrialComplexSiteException;
 use App\Building\Exception\InsufficientPopulationException;
 use App\Building\Exception\InsufficientResourcesException;
@@ -15,9 +15,11 @@ use App\Building\Exception\PlanetNotFoundException;
 use App\Building\Exception\PlanetSlotsFullException;
 use App\Building\Exception\SpaceportNotNeededException;
 use App\Building\Model\Building;
+use App\Building\Model\BuildOrder;
 use App\Building\ValueObject\BuildingCost;
 use App\Building\ValueObject\BuildingId;
 use App\Building\ValueObject\BuildingType;
+use App\Building\ValueObject\BuildJob;
 use App\Building\ValueObject\IndustrialComplexRefusal;
 use App\Common\Interface\ClockInterface;
 use App\Planet\Model\Planet;
@@ -36,12 +38,6 @@ use DomainException;
 
 readonly class BuildBuildingCommandService
 {
-    /**
-     * T-094 Foundation: hardcoded Parallel-Slot-Cap pro Planet.
-     * Folge-Tickets erhöhen via Hub-Upgrade / Logistics-Forschung.
-     */
-    public const MAX_CONCURRENT_BUILDS = 3;
-
     public function __construct(
         private EntityManagerInterface $em,
         private PlanetRepository $planetRepository,
@@ -51,7 +47,7 @@ readonly class BuildBuildingCommandService
         private BuildingUnlockConfig $unlockConfig,
         private PlayerResearchRepository $playerResearchRepository,
         private ConstructionSpeedResearchConfig $constructionSpeedResearch,
-        private BuildQueueCapCalculator $queueCapCalculator,
+        private BuildQueueService $queue,
         private StockLedger $stock,
         private ConstructionCompletionService $completion,
     ) {
@@ -74,7 +70,8 @@ readonly class BuildBuildingCommandService
         return $level >= $req['level'];
     }
 
-    public function __invoke(PlanetId $planetId, BuildingType $type, ?StorageKind $storageKind = null): Building
+    /** T-365: Der Neubau, wenn er sofort startet, sonst der wartende Auftrag. */
+    public function __invoke(PlanetId $planetId, BuildingType $type, ?StorageKind $storageKind = null): Building|BuildOrder
     {
         $planet = $this->planetRepository->find($planetId);
         if ($planet === null) {
@@ -82,23 +79,42 @@ readonly class BuildBuildingCommandService
         }
         $this->completion->complete([$planet]);
 
-        return $this->buildAt($planet, $type, $storageKind, $this->clock->now());
+        $now = $this->clock->now();
+        if ($this->queue->startsAtOnce($planet, $now)) {
+            return $this->buildAt($planet, $type, $storageKind, $now);
+        }
+
+        $this->checkUnlock($planet, $type);
+        $type->assertStorageKind($storageKind);
+        $this->assertBuildable($planet, $type, $now);
+
+        return $this->queue->enqueue($planet, BuildJob::BUILD, $type, $now, $this->costConfig->getCost($type)->resources, storageKind: $storageKind);
     }
 
     /**
      * T-348: Derselbe Bau zu einer gegebenen Zeit, im Welt-Tick steht die Uhr schon am Ende des Sprungs. Fällige Bauten müssen verbucht sein.
+     * Reiht nie ein (T-365).
      *
      * @param BuildingId|null $id im Tick eine feste, sonst ergäbe ein langer Sprung andere IDs als viele kurze
      */
     public function buildAt(Planet $planet, BuildingType $type, ?StorageKind $storageKind, DateTimeImmutable $now, ?BuildingId $id = null): Building
     {
+        if (!$this->queue->startsAtOnce($planet, $now)) {
+            throw new ConstructionBusyException();
+        }
         $this->checkUnlock($planet, $type);
         $type->assertStorageKind($storageKind);
 
         $this->assertBuildable($planet, $type, $now);
-        $cost = $this->costConfig->getCost($type);
+        $this->debitResources($planet, $this->costConfig->getCost($type));
 
-        $this->debitResources($planet, $cost);
+        return $this->start($planet, $type, $storageKind, $now, $id);
+    }
+
+    /** T-365: Beginnt einen geprüften und bezahlten Neubau: bindet die Einwohner und legt die Bauzeit fest. */
+    public function start(Planet $planet, BuildingType $type, ?StorageKind $storageKind, DateTimeImmutable $now, ?BuildingId $id = null): Building
+    {
+        $cost = $this->costConfig->getCost($type);
         $this->stock->bindPopulation($planet, $cost->populationCost, $type->keepsAlive());
 
         $duration = $this->getDurationSeconds($planet, $type, $now);
@@ -124,7 +140,7 @@ readonly class BuildBuildingCommandService
 
     /**
      * T-200: Warum `$type` hier gerade nicht gebaut werden kann, `null` wenn es geht. Ändert
-     * nichts. Die Lagerart beim Depot wählt erst der Bau selbst.
+     * nichts. Die Lagerart beim Depot wählt erst der Bau selbst. T-365: Ist kein Bau frei, geht es ums Einreihen.
      */
     public function findBlocker(Planet $planet, BuildingType $type, ?DateTimeImmutable $now = null): ?DomainException
     {
@@ -171,6 +187,7 @@ readonly class BuildBuildingCommandService
         $speedMulti *= $this->constructionSpeedResearch->getMultiplier($planet->getPlayer());
         // T-064b → T-172 Rename: Lokales Construction-Yard-Building stackt multiplikativ
         $speedMulti *= $planet->getConstructionYardSpeedMultiplier($now);
+        $speedMulti *= $planet->getHqSpeedMultiplier($now);
 
         return (int) max(1, round($rawDuration / $speedMulti));
     }
@@ -199,15 +216,17 @@ readonly class BuildBuildingCommandService
             throw new PlanetSlotsFullException($used, $cap, $needed);
         }
 
-        $active = $planet->countActiveBuildJobs($now);
-        $queueCap = $this->queueCapCalculator->compute($planet, $planet->getPlayer(), $now);
-        if ($active >= $queueCap) {
-            throw new BuildQueueFullException($active, $queueCap);
+        $startsAtOnce = $this->queue->startsAtOnce($planet, $now);
+        if (!$startsAtOnce) {
+            $this->queue->assertPlaceFree($planet);
         }
 
-        $cost = $this->costConfig->getCost($type);
-        $this->checkResources($planet, $cost);
-        $this->checkPopulation($planet, $cost, $type);
+        $this->checkResources($planet, $this->costConfig->getCost($type));
+        // T-365: Hinter anderen Aufträgen zählen die Einwohner erst beim Start.
+        $workerBlocker = $startsAtOnce ? $this->findWorkerBlocker($planet, $type) : null;
+        if ($workerBlocker !== null) {
+            throw $workerBlocker;
+        }
     }
 
     private function checkUnlock(Planet $planet, BuildingType $type): void
@@ -240,17 +259,18 @@ readonly class BuildBuildingCommandService
         }
     }
 
-    private function checkPopulation(Planet $planet, BuildingCost $cost, BuildingType $type): void
+    /** Fehlen für den Neubau freie Einwohner? */
+    public function findWorkerBlocker(Planet $planet, BuildingType $type): ?InsufficientPopulationException
     {
         // T-345: sonst bliebe eine verhungerte Kolonie ohne den Versorger, der ihr fehlt.
         if ($type->keepsAlive() && $planet->getPopulation()->isStarved()) {
-            return;
+            return null;
         }
 
+        $needed = $this->costConfig->getCost($type)->populationCost;
         $free = $planet->getPopulation()->getFree();
-        if ($free < $cost->populationCost) {
-            throw new InsufficientPopulationException($cost->populationCost, $free);
-        }
+
+        return $free < $needed ? new InsufficientPopulationException($needed, $free) : null;
     }
 
     private function debitResources(Planet $planet, BuildingCost $cost): void

@@ -6,7 +6,6 @@ namespace App\Tests\Planet\Service;
 
 use App\Building\Command\BuildBuildingCommand;
 use App\Building\Command\DemolishBuildingCommand;
-use App\Building\Exception\BuildQueueFullException;
 use App\Building\Exception\InsufficientResourcesException;
 use App\Building\Command\UpgradeBuildingCommand;
 use App\Building\Model\Building;
@@ -88,8 +87,9 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         foreach ($types as $type) {
             $this->build($player, $type);
         }
-        $lab = fn (): Building => $this->buildingsOfType($this->planet($this->reload($player)), BuildingType::RESEARCH_LAB)[0];
-        for ($i = 0; $i < 100 && !$lab()->isReady($clock->now()); $i++) {
+        // T-365: Das Labor wartet erst in der Bauschlange.
+        $lab = fn (): ?Building => $this->buildingsOfType($this->planet($this->reload($player)), BuildingType::RESEARCH_LAB)[0] ?? null;
+        for ($i = 0; $i < 100 && $lab()?->isReady($clock->now()) !== true; $i++) {
             $this->tick($player, 1);
         }
 
@@ -483,10 +483,10 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $planetId = $this->planet($player)->getId();
         foreach ([BuildingType::WATER_RECLAIMER, BuildingType::AGRI_DOME, BuildingType::ATMOSPHERIC_PROCESSOR] as $type) {
             $bus->dispatch(new BuildBuildingCommand($planetId, $type));
+            // T-318, T-365: Ein Versorger baut 30 s, dann ist der nächste Bau frei, noch ohne Tick
+            $time->advance($playerId, 30);
         }
 
-        // T-318: Versorger bauen 30 s, dann ist die Bau-Queue frei, noch ohne Tick
-        $time->advance($playerId, 30);
         $bus->dispatch(new BuildBuildingCommand($planetId, BuildingType::RESEARCH_LAB));
         self::assertSame(100, $this->planet($this->reload($player))->getResource(ResourceType::IRON_ORE)->getAmount());
 
@@ -511,21 +511,13 @@ final class StartPlanetPlayableTest extends IntegrationTestCase
         $clock = self::getContainer()->get(ClockInterface::class);
         $start = $clock->now()->getTimestamp();
         $planetId = $this->planet($player)->getId();
-        foreach ([BuildingType::WATER_RECLAIMER, BuildingType::AGRI_DOME, BuildingType::ATMOSPHERIC_PROCESSOR] as $type) {
-            $bus->dispatch(new BuildBuildingCommand($planetId, $type));
-        }
-
-        // The build queue has to run empty before the lab fits, wait in small steps.
-        $labOrdered = false;
-        while (!$labOrdered && $clock->now()->getTimestamp() - $start < 300) {
-            $time->advance($playerId, 10);
-            try {
-                $bus->dispatch(new BuildBuildingCommand($planetId, BuildingType::RESEARCH_LAB));
-                $labOrdered = true;
-            } catch (BuildQueueFullException) {
+        // T-365: one job at a time. Without a waiting order the next one starts at once.
+        foreach ([BuildingType::WATER_RECLAIMER, BuildingType::AGRI_DOME, BuildingType::ATMOSPHERIC_PROCESSOR, BuildingType::RESEARCH_LAB] as $type) {
+            while ($this->planet($this->reload($player))->countActiveBuildJobs($clock->now()) > 0 && $clock->now()->getTimestamp() - $start < 300) {
+                $time->advance($playerId, 10);
             }
+            self::assertInstanceOf(Building::class, $bus->dispatch(new BuildBuildingCommand($planetId, $type)));
         }
-        self::assertTrue($labOrdered, 'lab not ordered within 5 minutes');
         $lab = fn (): Building => $this->buildingsOfType($this->planet($this->reload($player)), BuildingType::RESEARCH_LAB)[0];
         while (!$lab()->isReady($clock->now()) && $clock->now()->getTimestamp() - $start < 300) {
             $time->advance($playerId, 10);

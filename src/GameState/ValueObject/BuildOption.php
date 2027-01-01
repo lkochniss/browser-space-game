@@ -24,6 +24,10 @@ final readonly class BuildOption
         /** Sperrgrund, `null` wenn die Aktion gerade geht. */
         public ?string $blocker,
         public array $storageHints,
+        /** T-365: Stufe danach. */
+        public int $level = 1,
+        /** T-365: Der Auftrag stellt sich an, statt sofort zu starten. */
+        public bool $queued = false,
     ) {
     }
 

@@ -316,15 +316,22 @@ readonly class RefusalText
                 $e->needed,
             ),
             $e instanceof Building\BuildQueueFullException => sprintf(
-                'Die Bau-Warteschlange ist voll: %d von %d Plätzen belegt. Warte, bis ein laufender Bau fertig ist.',
-                $e->activeCount,
-                $e->maxSlots,
+                'Bauschlange voll: %d von %d Warteplätzen belegt. Warte, bis der nächste Auftrag startet, oder entferne einen.',
+                $e->waiting,
+                $e->places,
+            ),
+            $e instanceof Building\ConstructionBusyException => 'Auf dem Planeten wird gerade gebaut, oder ein Auftrag wartet. Der Gouverneur beginnt erst, wenn die Bauschlange leer und ein Bau frei ist.',
+            $e instanceof Building\BuildOrderNotFoundException => 'Dieser Auftrag wartet nicht mehr: Er läuft schon oder wurde entfernt.',
+            $e instanceof Building\BuildingOrderWaitingException => sprintf(
+                'Für %s wartet schon ein %s in der Bauschlange. Entferne ihn zuerst.',
+                $e->type->getLabel(),
+                $e->waiting->getLabel(),
             ),
             $e instanceof Building\InvalidStorageKindException => $e->missing
                 ? sprintf('%s: Wähle eine Lagerart, die vergrößert wird.', $e->type->getLabel())
                 : sprintf('%s hat keine wählbare Lagerart.', $e->type->getLabel()),
             $e instanceof Building\BuildingUnderConstructionException => sprintf(
-                '%s ist noch im Bau. Ausbau, Abriss und Reparatur gehen erst, wenn der laufende Bau fertig ist.',
+                '%s ist noch im Bau. Das geht erst, wenn der laufende Bau fertig ist.',
                 $e->type->getLabel(),
             ),
             $e instanceof Building\BuildingNotDamagedException => 'Das Gebäude ist nicht beschädigt, es gibt nichts zu reparieren.',

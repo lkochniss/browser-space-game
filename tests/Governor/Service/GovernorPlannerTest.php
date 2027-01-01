@@ -6,7 +6,7 @@ namespace App\Tests\Governor\Service;
 
 use App\Building\Command\BuildBuildingCommand;
 use App\Building\Exception\BuildingLockedException;
-use App\Building\Exception\BuildQueueFullException;
+use App\Building\Exception\ConstructionBusyException;
 use App\Building\Model\Building;
 use App\Building\Service\BuildingCostConfig;
 use App\Building\ValueObject\BuildingType;
@@ -350,7 +350,7 @@ final class GovernorPlannerTest extends IntegrationTestCase
         for ($i = 0; $i < 3; ++$i) {
             $this->unmanned($colony, BuildingType::TEMPLE)->setFinishedAt(new DateTimeImmutable('2030-02-01'));
         }
-        self::assertInstanceOf(BuildQueueFullException::class, $this->plan($colony)->blockers[0]->cause);
+        self::assertInstanceOf(ConstructionBusyException::class, $this->plan($colony)->blockers[0]->cause);
     }
 
     public function test_mines_leave_people_for_the_next_supplier(): void

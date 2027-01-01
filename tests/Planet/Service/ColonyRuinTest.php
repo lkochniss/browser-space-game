@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Planet\Service;
 
+use App\Tests\Building\TwoCrews;
 use App\Building\Command\BuildBuildingCommand;
 use App\Building\Command\UpgradeBuildingCommand;
 use App\Building\Model\Building;
@@ -479,6 +480,7 @@ final class ColonyRuinTest extends IntegrationTestCase
         foreach ([ResourceType::IRON_BAR, ResourceType::STEEL] as $bars) {
             $this->setStock($colony, $bars, 200);
         }
+        TwoCrews::give($this->em, $this->fresh($player));
         $new = $this->bus->dispatch(new BuildBuildingCommand($colony->getId(), BuildingType::WATER_RECLAIMER));
         $this->bus->dispatch(new UpgradeBuildingCommand($colony->getId(), $smelter->getId()));
         $underway = $this->bus->dispatch(new BuildShipCommand($colony->getId(), ShipType::TRANSPORT_SMALL));
