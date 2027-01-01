@@ -20,7 +20,7 @@ Von Piraten besetzte Planeten in Außenclustern, die man angreift, plündert und
 
 ## Context
 
-<!-- fill: current state, read from docs/development/reference first; link the pages -->
+[Combat](../../development/reference/combat.md), [Planets](../../development/reference/planets.md), Piratennester aus 074.
 
 ## Decisions
 
@@ -73,7 +73,12 @@ None
 
 Außencluster mit freiem und besetztem Planeten.
 
+## Status
+
+`Ready`
+
 ## Progress Log
 
 - 2026-12-31 07:23 · created as Draft
 - 2026-12-31 16:28 · aus 244: Flottenbegegnung, Verstecken im Nebel und Hinterhalt gehoeren ins NPC-Paket (374/074)
+- 2027-01-01 14:09 · Draft → Ready · user decided 2027-01-01
