@@ -12,7 +12,7 @@ description: "Zerstörte Schiffe hinterlassen Schrott je nach Zahl und Größe; 
 - **Epic**: None
 - **Domain**: POI
 - **Blocked By**: None
-- **Dev Model**: sonnet
+- **Dev Model**: opus
 
 ## Summary
 
@@ -38,37 +38,69 @@ Wahrscheinlichkeit auch etwas Seltenes.
 
 Die Chancen enthalten auch Erzeugnisse, und die Loot-Tabellen werden erweitert (mehr als die heutigen Rohstoffe und Barren).
 
+### Beute, eigene Verluste, Erzeugnisse (2027-01-01, User)
+
+Nester geben Barren und Stahl wie bisher und dazu Schrott (verworfen: nur Schrott). Auch eigene zerstörte Schiffe
+hinterlassen Schrott. Seltene Erzeugnisse fallen auch ohne die passende Forschung (verworfen: erst nach Forschung).
+Größeres Bergungsschiff und Pendeln stehen in 397.
+
+### Mengen und Chancen (2027-01-01, PO)
+
+Schrott je zerstörtem Schiff (leicht / mittel / schwer): zivil 10/0/0, Fregatte 20/5/0, Zerstörer 30/15/2, Kreuzer
+40/30/8, Schlachtschiff 60/50/20, Träger 60/50/25. Nest zusätzlich zur Beute: schwach 30/5/0, stark 200/100/40.
+Eine Schlacht legt höchstens ein Feld an, mit Beute und Schrott; auch eine Niederlage oder ein Unentschieden.
+
+Chance in Prozent je Stück Schrott (Menge je Treffer):
+
+- Leicht: Eisenerz 40 (5-15), Kupfererz 20 (3-10), Kohle 18 (3-10), Eisenbarren 8 (1-3), Kupferbarren 4 (1-2), nichts 10.
+- Mittel: Eisenbarren 30 (3-8), Silizium 20 (5-15), Stahl 18 (2-5), Titanerz 12 (2-5), Kupferbarren 8 (2-5), Chip 5 (1-2),
+  Verbundstoff 2 (1), nichts 5.
+- Schwer: Stahl 25 (5-12), Titanbarren 20 (2-6), Verbundstoff 15 (1-3), Uranerz 15 (3-8), Chip 12 (1-3), Aluminiumbarren
+  8 (3-8), Schildmodul 3 (1), nichts 2.
+
+### Dev-Modell
+
+opus: Kampf, Felder, Bergung, Lagergrenzen und Recycling greifen ineinander.
+
 ## Open Questions
 
-- Hinterlassen Nester weiter auch Barren und Stahl, oder nur noch Schrott?
-- Zählen auch eigene zerstörte Schiffe?
-- Welche Menge je Schiffsklasse, und welche seltenen Stoffe mit welcher Chance? Die heutige Tabelle gibt bei normalen Trümmern kein Kupfer.
-- Größeres Bergungsschiff: eine zweite Größe, oder eine Forschung für mehr Laderaum?
+Keine
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Jedes zerstörte Schiff, eigenes und fremdes, bringt die Schrottmengen seiner Klasse ins Feld der Schlacht, auch bei Niederlage und Unentschieden (Test)
+- [ ] Ein Nestsieg legt genau ein Feld mit der bisherigen Beute und dem Nest-Schrott an (Test)
+- [ ] Bergungsschiff nimmt Schrott auf, er lässt sich am eigenen Planeten entladen, und das Recyclingzentrum verarbeitet ihn: der Weg vom Kampf bis zum Rohstoff geht mit Spielaktionen in Konsole und Web (Test)
+- [ ] Die Chancen und Mengen je Schrottart entsprechen "Mengen und Chancen"; jede Zeile ist mit festem Zufall erreichbar (Test)
+- [ ] Seltene Erzeugnisse werden auch ohne ihre Forschung gutgeschrieben, Lagergrenzen gelten (Test)
+- [ ] Web und Konsole zeigen den Inhalt eines Felds und den Schrottbestand des Planeten (Test)
+- [ ] `combat.md`, `poi.md`, `buildings.md` und die Wiki-Seiten Trümmerfeld und Recycling beschreiben es (Code-Durchsicht)
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Größeres Bergungsschiff, Pendeln | 397 |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| `tests/Battle`, Recycling-Tests, `tests/Controller`, `tests/Demo/Command` | Kriterien oben |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Schlacht mit eigenen und fremden Verlusten; Planet mit Recyclingzentrum und fester Zufallsquelle.
+
+## Status
+
+`Ready`
 
 ## Progress Log
 
 - 2027-01-01 13:56 · created as Draft
+- 2027-01-01 14:00 · Draft → Ready · user decided product questions 2027-01-01
