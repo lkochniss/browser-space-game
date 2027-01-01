@@ -158,6 +158,8 @@ Planet mit genug Bauplätzen und Rohstoffen für 7 Aufträge; Planet mit zu weni
 - 2027-01-01 · dev · aha · a OneToMany order collection on Planet lets slot, uniqueness and mine checks see waiting builds without changing callers
 - 2027-01-01 · dev · gap · ticket did not say that early builds are much shorter than a tick, so a tick-based start rule costs real time
 - 2027-01-01 · dev · fit · right: many places, decisions complete
+- 2027-01-01 · dev · pitfall · DueOrderService::nextDue() loops while a due time exists: an order that cannot start must drop out (BuildOrder::blocked)
+- 2027-01-01 · dev · pitfall · ConstructionCompletionService removes a finished demolition on load and loses its end time; handle anything starting from that end first
 
 ## Progress Log
 
@@ -166,3 +168,4 @@ Planet mit genug Bauplätzen und Rohstoffen für 7 Aufträge; Planet mit zu weni
 - 2027-01-01 07:48 · Draft → Ready · user decided all product questions 2027-01-01
 - 2027-01-01 07:58 · base dc09538
 - 2027-01-01 07:58 · Ready → In Progress · delivery started
+- 2027-01-01 08:55 · dev done: queue per planet, starts at end of previous, 3104 green

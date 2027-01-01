@@ -802,3 +802,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-01 | 365 | opus | dev | aha | Planet | a OneToMany order collection on Planet lets slot, uniqueness and mine checks see waiting builds without changing callers |
 | 2027-01-01 | 365 | opus | dev | gap | Planet | ticket did not say that early builds are much shorter than a tick, so a tick-based start rule costs real time |
 | 2027-01-01 | 365 | opus | dev | fit | Planet | right: many places, decisions complete |
+| 2027-01-01 | 365 | opus | dev | pitfall | Planet | DueOrderService::nextDue() loops while a due time exists: an order that cannot start must drop out (BuildOrder::blocked) |
+| 2027-01-01 | 365 | opus | dev | pitfall | Planet | ConstructionCompletionService removes a finished demolition on load and loses its end time; handle anything starting from that end first |
