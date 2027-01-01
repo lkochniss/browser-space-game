@@ -16,7 +16,7 @@ description: "Im Kampf beschädigte Schiffe behalten ihren Schaden und lassen si
 
 ## Summary
 
-<!-- fill: what changes and why, in two to four sentences -->
+Im Kampf beschädigte Schiffe behalten ihren Schaden und lassen sich gegen Rohstoffe und Zeit reparieren.
 
 ## Context
 
