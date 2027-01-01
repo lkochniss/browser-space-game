@@ -92,7 +92,7 @@ Upgrades skalieren von einer eigenen Basis (200 IRON_ORE, 100 SILICON, 50 COPPER
 ## Upgrade (T-010 + T-062)
 
 - `UpgradeBuildingCommand(planetId, buildingId)` über CommandBus
-- T-232: Nur ein fertiges Gebäude (`isReady($now)`) kann ausgebaut werden, sonst `BuildingUnderConstructionException` (geprüft vor Bauschlange, Rohstoffen und Pop). Sonst würde `CancelBuildCommand` die vorherige Stufe eines unfertigen Gebäudes sofort fertigstellen
+- T-232, T-365: Ausbauen lässt sich ein vorhandenes Gebäude, fertig oder im Bau. Ein wartender Ausbau startet erst, wenn das Gebäude fertig ist (`BuildQueueStarter`). Ein laufender Ausbau-Abbruch stellt die vorige Stufe nicht früher fertig
 - Cost: `base × Kostenfaktor` ([Tabelle](#buildingtypes)), nur für Resources. Jede Stufe bindet so viele Einwohner wie der Neubau (T-304),
   Abbruch und Abriss geben genau diese wieder frei
 - Bauzeit: `min(Basis / 30 × 3^level, Basis × 2^level)` Sekunden, `level` ist das aktuelle Level (siehe oben)
@@ -534,7 +534,7 @@ ohne Mines, oder Mining-Hub ohne Strategic Buildings).
 | Upgrade (Level N+1, in Bau) | Level → N, beim Depot samt gewählter Lagerart (T-257), finishedAt=null (sofort wieder ready); 50% Upgrade-Cost-Refund; 100% Upgrade-Pop released |
 | Bereits ready | `BuildingNotInProgressException` |
 
-Ein laufender Ausbau beginnt immer auf einem fertigen Gebäude (T-232), die Rückkehr zu Level N stellt also nichts früher fertig.
+Ein Ausbau beginnt immer auf einem fertigen Gebäude (T-232), die Rückkehr zu Level N stellt also nichts früher fertig. Wartende Ausbauten desselben Gebäudes fallen beim Abbruch weg und kommen voll zurück (T-365).
 
 Was von der Erstattung nicht ins Lager passt, verfällt (T-213).
 
@@ -571,31 +571,50 @@ Jedes Gebäude hat einen Zustand in Prozent (`Building::getCondition()`, Spalte 
 
 Ein Abriss lässt sich nicht abbrechen.
 
-## Bau-Queue (T-094 Foundation)
+## Bau-Queue (T-365)
 
-Pro Planet **parallele Build/Upgrade-Jobs** mit dynamischem Cap. `Planet::countActiveBuildJobs($now)`
-zählt Buildings mit `!isReady($now)` und laufende Abrisse (T-261). `BuildBuildingCommandService` und
-`UpgradeBuildingCommandService` werfen `BuildQueueFullException` bei Überschreitung.
+Je Planet baut immer **nur ein Auftrag**. Weitere Aufträge warten in der Bauschlange und starten von selbst. Ein Auftrag
+ist Neubau, Ausbau oder Abriss (`BuildJob`), alle drei teilen sich Bauplatz und Schlange. Die Schlange gilt je Planet,
+nicht je Spieler.
 
-Bau-Queue (parallel) und Slot-Cap (total, je nach PlanetSize) sind komplementär.
+| Regel | Wert |
+|-------|------|
+| Laufend | 1, mit Forschung `parallel_construction` 2 |
+| Wartend | 2, je Stufe `build_planning` +1, höchstens 5 (ohne Parallelbau) bzw. 4 (mit Parallelbau) |
+| Gesamt | höchstens 6 (laufend und wartend zusammen); der 7. Auftrag wird mit "Bauschlange voll" abgelehnt |
+| Bezahlt | Rohstoffe beim Einreihen. Einwohner werden erst beim Start gebunden |
+| Start | Der nächste wartende Auftrag beginnt genau zum Ende des vorigen (Zeit, nicht Tick). Ist der Bauplatz frei und die Schlange leer, startet er sofort |
+| Bauzeit | Wird beim Start mit den dann gültigen Boni berechnet (Forschung, Planettyp, Bautempo des HQ) |
+| Blockiert | Fehlen dem ersten wartenden Auftrag Einwohner, warten alle dahinter. Neuer Versuch nur im Welt-Tick (`WorldTickService`) |
+| Entfernen | `RemoveBuildOrderCommand`: wartender Auftrag voll erstattet. Spätere Ausbauten desselben Gebäudes fallen mit weg (voll erstattet). Der nächste startet sofort |
+| Abbruch laufender Bau | `CancelBuildCommand`: 50 % Erstattung, wartende Ausbauten dieses Gebäudes fallen weg (voll erstattet). Der nächste startet sofort |
+| Erstattung | Was nicht ins Lager passt, verfällt (T-213) |
+| Fertiger Abriss | Wird im nächsten Zeitschritt verbucht (Tick oder [fällige Aufträge](tick.md#fällige-aufträge-t-346)), solange Aufträge warten |
+| Planetenverlust | Die Schlange verfällt ohne Erstattung |
+| Gouverneur | Reiht nie ein. Er baut nur, wenn ein Bauplatz frei und die Schlange leer ist ([governor.md](governor.md)) |
+| Alte Spielstände | Mehrere laufende Bauten laufen aus. Neue Aufträge starten erst unter dem Limit |
 
-**T-094c HQ-Slot-Bonus:** `Planet::getEffectiveBuildQueueCap($now) = min(8, 3 + HQ-Level/5)`.
+**Ausbau in der Schlange:** Auch ein noch nicht fertiges Gebäude lässt sich ausbauen, auch mehrfach hintereinander. Jede Stufe
+kostet ihren eigenen Preis. Der Ausbau startet erst, wenn das Gebäude fertig ist. Für ein Gebäude mit wartendem Ausbau wird kein
+Abriss angenommen, und umgekehrt.
 
-| HQ-Level | Planet-Cap (HQ only) |
-|----------|----------------------|
-| 0–4 | 3 |
-| 5–9 | 4 |
-| 10–14 | 5 |
-| 15–19 | 6 |
-| 20–24 | 7 |
-| 25+ | 8 (hard cap) |
+**Bauplätze:** Eingereihte Neubauten belegen ihre Bauplätze schon und gelten für Einzigartigkeit als vorhanden (`Planet`,
+`waitingBuilds()`).
 
-**T-094d Logistics-Forschung:** `logistics_1` (3 Levels, +1 Slot pro Level).
-Stack mit HQ-Bonus, gemeinsam Hard-Cap 8.
+**Zählen für die Schlange:** `BuildQueueCapCalculator` ist die einzige Quelle für Zahl der laufenden und wartenden Plätze,
+nur aus eigener Forschung. HQ und `logistics_1` ändern die Zahl nicht.
 
-`BuildQueueCapCalculator::compute($planet, $player, $now)` ist Single-Source-of-Truth
-— Build/Upgrade-Services + Demo-CLI rufen ihn. Beispiel: HQ L10 (+2) + logistics_1 L3
-(+3) = 8 (cap reached).
+| Forschung | Wirkung | Knoten |
+|-----------|---------|--------|
+| `build_planning` "Bauleitung" (3 Stufen) | +1 wartender Platz je Stufe | [research.md](research.md#bauschlange-t-365) |
+| `parallel_construction` "Parallelbau" (1 Stufe) | 2 laufende Aufträge, wartend höchstens 4 | [research.md](research.md#bauschlange-t-365) |
+
+**HQ-Bautempo (T-365):** Ein HQ gibt `Planet::getHqSpeedMultiplier($now) = 1.0 + 0.05 × intdiv(HQ-Level, 5)`: HQ 0–4 ×1,00,
+5–9 ×1,05, 10–14 ×1,10, nur auf seinem Planeten. Es wirkt auf Bau, Ausbau und Abriss dort.
+
+**Services und Dateien:** `BuildQueueService` (Einreihen, Entfernen, Abbruch der Ausbauten), `BuildQueueStarter`
+(Start, Blockade, nächster Start), `BuildQueueCapCalculator` (Limits), `BuildOrder` (Model, `position`, `queuedAt`,
+Erstattung in `paid`), `DueOrderService` (bucht den Start zur Zeit des Endes, siehe [tick.md](tick.md#fällige-aufträge-t-346)).
 
 ## Bauzeit-Boost (T-064)
 
@@ -611,7 +630,7 @@ Build- und Upgrade-Service multiplizieren mit `Planet::getEffectiveConstructionS
 **Lokales Construction-Yard-Building (T-064b):** strikt-unique pro Planet, Slot-Size 2,
 gated by `metallurgy` L1. `Planet::getConstructionHubSpeedMultiplier($now) = 1.10^level`
 (kein Hub = 1.0). Stackt multiplikativ mit T-064-Forschung + T-063-Planet-Type-Bonus.
-Build- und Upgrade-Service multiplizieren alle drei zusammen.
+Build- und Upgrade-Service multiplizieren alle drei zusammen, dazu das HQ-Bautempo (T-365, siehe [Bau-Queue](#bau-queue-t-365)).
 
 Player kann so eine **Industrie-Welt** spezialisieren: Construction-Yard L5 = ×1.61
 nur auf diesem Planeten, kombiniert mit Forschung × Planet-Type-Bonus.

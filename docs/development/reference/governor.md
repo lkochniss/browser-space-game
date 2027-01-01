@@ -38,7 +38,7 @@ Fremde Planeten und Personen: `PlanetNotFoundException`, `CrewNotFoundException`
 `WorldTickService` ruft `GovernorStewardService::runTickForPlayer($player, $at)` als letzten Schritt je Spieler, nach Produktion und Verbrauch.
 
 1. Eigene Routen prüfen ([unten](#eigene-routen)).
-2. Für jedes Amt einen Plan rechnen (`GovernorPlanner`). Läuft sein Bau noch, ist der Plan leer: höchstens ein Vorhaben gleichzeitig.
+2. Für jedes Amt einen Plan rechnen (`GovernorPlanner`). Läuft sein Bau noch oder wartet ein Auftrag in der [Bau-Queue](buildings.md#bau-queue-t-365), ist der Plan leer: höchstens ein Vorhaben gleichzeitig.
 3. Je Amt eine Handlung, die erste mögliche: Vorhaben fürs Überleben, Route seiner Aufgabe anlegen, anderes Vorhaben, Route für Überschuss (`GovernorExportPlanner`).
 
 IDs neuer Gebäude und Flotten sind `uuid5` aus Amt und Tick-Zeit, die Rechnung nutzt nur die Tick-Zeit: Ein langer Sprung ergibt denselben Stand wie viele kurze.
@@ -57,6 +57,8 @@ als fertig, wenn sie binnen 96 Ticks fertig werden.
 | `HOUSING` Wohnraum | Einwohner ab 95 % der Grenze und unter 30 frei, oder ein Depot bzw. eine Mine braucht mehr Strom | Hub, vorher Versorger, bis sie 100 Einwohner mehr tragen |
 | `STORAGE` Lager | die Förderung von etwas, das hier entsteht, steht wegen vollem Lager. Nicht bei einer Grenze, die der Spieler gesetzt hat | Depot dieser Lagerart, höchstens 3 Stufen je Art |
 | `MINING` Förderung | Vorkommen reicht mindestens 96 Ticks | je Vorkommen eine Mine, Eisenerz zuerst. Danach Ausbau, solange der Bestand unter der halben Grenze liegt |
+
+Er reiht nie in die Bauschlange ein. Er beginnt einen Bau nur, wenn kein Auftrag wartet und ein Bauplatz frei ist (T-365).
 
 **Neubau oder Ausbau:** Neubau, solange danach 3 Bauplätze frei bleiben, sonst Ausbau der niedrigsten Stufe. Bei Strom und Versorgung nimmt er notfalls auch die letzten Plätze.
 

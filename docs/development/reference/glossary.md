@@ -18,6 +18,7 @@ Oberfläche und Wiki sind deutsch, der Code ist englisch. Die deutschen Namen li
 | Planet, Umlaufbahn | `Planet`, `orbit` |
 | Bevölkerung, Arbeitskräfte | `Population`, `Workforce` |
 | Gebäude, Bauplatz, Bauschlange | `Building`, Slot, Build Queue |
+| Bauauftrag (laufend oder wartend) | `BuildOrder`, `BuildJob` (`BUILD`, `UPGRADE`, `DEMOLISH`) |
 | Rohstoff, Erzeugnis | `ResourceType` mit `ResourceCategory` `FINITE`, `RENEWABLE`, `REFINED`, `DEBRIS` |
 | Vorkommen | `ResourceDeposit` |
 | Lager, Schüttgutlager, Lagerhaus | `StorageKind`, `BULK`, `WAREHOUSE` |

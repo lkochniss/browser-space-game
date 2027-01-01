@@ -86,16 +86,16 @@ Vorher geholte Entities sind nach dem Aufruf nicht mehr verwaltet: neu laden, Un
 `DueOrderService::complete($at, $players, ...)` bucht alles, was bis `$at` fällig ist, **in der Reihenfolge der Fälligkeit und jeweils zu
 seiner Zeit**. `WorldTickService` ruft ihn am Anfang jedes Ticks und nach dem letzten Tick auf.
 
-1. Früheste offene Fälligkeit suchen: Abriss (`demolishAt`), Ankunft (`FleetArrivalService::nextArrival()`), laufende Forschung.
-2. Zu diesem Zeitpunkt buchen: zuerst den Bauabschluss aller Planeten, dann Ankünfte, dann Forschung samt Start der nächsten.
+1. Früheste offene Fälligkeit suchen: Abriss (`demolishAt`), Ankunft (`FleetArrivalService::nextArrival()`), laufende Forschung, Ende des vorigen Bauauftrags der [Bau-Queue](buildings.md#bau-queue-t-365) (`BuildQueueStarter::nextStart()`).
+2. Zu diesem Zeitpunkt buchen: zuerst den Bauabschluss aller Planeten, dann Ankünfte, dann Forschung samt Start der nächsten, dann der nächste wartende Bauauftrag (`BuildQueueStarter::startWaiting()`).
 3. Wiederholen, bis nichts mehr fällig ist. Eine Ankunft am Zwischenstopp oder eine Forschung kann den nächsten Auftrag auslösen.
 4. Training und Einwohnergrenze zu `$at`.
 
 - **Warum nach Zeit:** Ist ein Abriss vor der Forschung fällig, zahlt seine Erstattung die nächste. Ist er danach fällig, wartet sie auf
   den Tick. Dasselbe gilt für den Lagerverlust und eine Flotte, die am Stopp tankt. Eine feste Reihenfolge je Aufruf ergäbe im langen Sprung andere Bestände.
-- **Sofort** (auch ohne Tick): Ankunft, Weiterflug direkt bei der Ankunft am Stopp, Forschung fertig und die nächste gestartet, Training, Bauabschluss.
+- **Sofort** (auch ohne Tick): Ankunft, Weiterflug direkt bei der Ankunft am Stopp, Forschung fertig und die nächste gestartet, Training, Bauabschluss, wartender Bauauftrag zur Endzeit des vorigen (T-365). So beginnt ein Auftrag genau dann, wenn der vorige endet, auch im langen Sprung.
 - **Nur im Tick:** der erneute Versuch einer Flotte oder Forschung, die mangels Bestand schon wartet
-  (`FleetArrivalService::retryWaitingFleets()`, `ResearchQueueService::startNext()`).
+  (`FleetArrivalService::retryWaitingFleets()`, `ResearchQueueService::startNext()`), und ein Bauauftrag, der mangels Einwohner blockiert ist (`BuildQueueStarter`, T-365).
 - **Tests:** `tests/Tick/Service/OrdersBetweenTicksTest.php`
 
 ## Hintergrundlauf (T-044)
@@ -145,7 +145,7 @@ Erstattung, Lagerverlust) und die Einwohnergrenze, ohne dass ein Tick läuft. Au
 | Auslöser | Aufruf |
 |----------|--------|
 | Laden des Spielstands (Web und Konsole) | `DemoSession::getOrCreatePlayer()` |
-| Vor jeder Bauaktion | Bau, Ausbau, Abbruch, Abriss, Reparatur (`*CommandService`) |
+| Vor jeder Bauaktion | Bau, Ausbau, Abbruch, Abriss, Reparatur (`*CommandService`), Einreihen und Entfernen der Bau-Queue (T-365) |
 | Vor jedem Menüpunkt der Konsole | `InteractiveDemoCommand` |
 | Jeder Tick und nach dem letzten fälligen | `WorldTickService::advanceTo()` über `DueOrderService`, siehe [Fällige Aufträge](#fällige-aufträge-t-346) |
 
@@ -197,7 +197,7 @@ nichts, Flüge und Bergungen zahlen aus dem [Tank](ships.md#tank-und-reichweite-
 
 | Priorität | Processor | Aufgabe |
 |-----------|-----------|---------|
-| 70 | `ConstructionCompletionProcessor` | Abriss abschließen, Pop-Cap neu berechnen, fertige Gebäude wirken im selben Tick ([Bauabschluss](#bauabschluss-ohne-tick-t-313)) |
+| 70 | `ConstructionCompletionProcessor` | Abriss abschließen, Pop-Cap neu berechnen, fertige Gebäude wirken im selben Tick ([Bauabschluss](#bauabschluss-ohne-tick-t-313)). Ein fertiger Abriss wird im nächsten Zeitschritt verbucht, solange Bauaufträge warten (T-365) |
 | 60 | `RenewableProductionProcessor` | Wasser, Nahrung, Sauerstoff |
 | 50 | `ResourceProductionProcessor` | Mining |
 | 40 | `RefinementProductionProcessor` | alle Refinery-Rezepte |

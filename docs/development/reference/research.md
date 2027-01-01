@@ -45,8 +45,8 @@ effectiveDuration = node.baseDurationSeconds × node.levelGrowth^(targetLevel-1)
 Resource-Cost skaliert ebenfalls `levelGrowth^(targetLevel-1)`. `levelGrowth` ist 2 (analog Building-Upgrades), bei
 [Forschung ohne Stufengrenze](#forschung-ohne-stufengrenze-t-297) 1,6.
 
-`logistics_1` (3 Stufen) hebt je Stufe auch die Höchstzahl der Planeten um 1 ([planets.md](planets.md#planet-cap-pro-player-t-101)),
-zusätzlich zur Bau-Warteschlange ([buildings.md](buildings.md)).
+`logistics_1` (3 Stufen) hebt je Stufe auch die Höchstzahl der Planeten um 1 ([planets.md](planets.md#planet-cap-pro-player-t-101)).
+Die Plätze der Bauschlange kommen nicht mehr von Logistik, sondern von `build_planning` und `parallel_construction` ([Bauschlange](#bauschlange-t-365)).
 
 ## Lab-Tier-Gating (T-069)
 
@@ -271,6 +271,17 @@ Bestände mehrerer Planeten nutzen.
 `ResearchDurationConfig::MAX_DURATION_SECONDS` (100 Jahre). Regeln für neue Nodes dieser Art: [ADR](../adr/index.md).
 Die Nutzenkurve mit frühem Anstieg, `Grenze × L / (L + 4)`, liefert `BenefitCurve::early()` (T-301), genutzt vom Tempo der Antriebe und der Fördertechnik.
 
+## Bauschlange (T-365)
+
+Beide Knoten sind in `ResearchTree` registriert und zählen über `BuildQueueCapCalculator` (Konstanten `WAITING_RESEARCH`, `PARALLEL_RESEARCH`) in die [Bau-Queue](buildings.md#bau-queue-t-365).
+
+| Knoten | Stufen | Wirkung | Voraussetzung | Kosten (Grundwert) | Dauer |
+|--------|--------|---------|---------------|--------------------|-------|
+| `build_planning` "Bauleitung" | 3 | +1 wartender Bauauftrag je Planet und Stufe (Basis 2) | Metallurgie L1, Eisenhütte L1 | 300 Eisenbarren, 200 Kupfererz | 600 s |
+| `parallel_construction` "Parallelbau" | 1 | 2 laufende Bauaufträge je Planet, wartend höchstens 4 | `build_planning` L3 | 4.000 Eisenbarren, 2.000 Silizium | 86.400 s |
+
+Gesamt höchstens 6 Aufträge je Planet (laufend und wartend). Die Voraussetzungen werden beim Start geprüft, wie bei allen Knoten.
+
 ## Domain-Exceptions
 
 | Exception | Trigger |
@@ -313,6 +324,7 @@ Player-Planeten (Booster-Labs siehe Multi-Lab Opt-In).
 - `src/Research/ValueObject/ResearchId.php` (UUID)
 - `src/Research/Model/{ResearchNode,PlayerResearch,ActiveResearch,QueuedResearch}.php`
 - `src/Research/Repository/{PlayerResearch,ActiveResearch,QueuedResearch}Repository.php`
+- `src/Building/Service/BuildQueueCapCalculator.php` (Plätze der Bauschlange, T-365)
 - `src/Research/Service/{ResearchTree,ResearchDurationConfig,StartResearchCommandService,ResearchCompletionService,ResearchQueueService}.php`
 - `src/Research/Command/{StartResearch,QueueResearch,RemoveQueuedResearch}Command.php` + Handler
 - `src/Research/Exception/*.php` (DomainExceptions)
@@ -331,4 +343,3 @@ Player-Planeten (Booster-Labs siehe Multi-Lab Opt-In).
 - **T-098** Specialist-Tracks
 - **T-117** Allianz-Forschung
 - Weitere Zweige und das Tree-Design: T-126 bis T-139
-- **T-365** mehr vormerken, sehr späte Stufe mit zwei parallelen Bauten

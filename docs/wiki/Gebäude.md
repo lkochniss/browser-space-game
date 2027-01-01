@@ -14,7 +14,7 @@ Kosten gelten für die erste Stufe. „Plätze“ sind Bauplätze, „Arbeiter�
 | Agrarkuppel | 12 [[Nahrung]] je Tick | 100 Eisenerz | 5 | 1 | – |
 | Atmosphärenprozessor | 6 [[Sauerstoff]] je Tick | 100 Eisenerz | 5 | 1 | – |
 | [[Hub]] | [[Strom]] und +100 Wohnraum | 50 Eisenerz, 25 Kohle | 0 | 1 | – |
-| Hauptquartier (einmal) | +25 Wohnraum, +2.500 m³ Schüttgut[[Lager\|lager]], mehr Bauplätze und Bauschlange | 200 Eisenerz, 100 Kohle | 20 | 3 | – |
+| Hauptquartier (einmal) | +25 Wohnraum, +2.500 m³ Schüttgut[[Lager\|lager]], mehr Bauplätze, schnelleres Bauen auf seinem Planeten | 200 Eisenerz, 100 Kohle | 20 | 3 | – |
 | Krankenhaus (einmal) | +20 Wohnraum | 250 Eisenerz, 50 Kupfererz | 30 | 1 | – |
 | Kulturzentrum (einmal) | +2 % Förderung und Verarbeitung, höchstens 20 % | 200 Eisenerz, 50 Silizium | 20 | 1 | – |
 | Tempel (einmal) | **noch keine** | 150 Eisenerz | 15 | 1 | – |
@@ -90,17 +90,23 @@ Arbeitskräfte braucht jede Stufe nur so viele wie der Neubau. Eine Eisenmine bi
 
 ## Bauschlange
 
-Je Planet laufen am Anfang bis zu 3 Bauten, Ausbauten und Abrisse gleichzeitig. Mehr Plätze bringen das Hauptquartier (je 5 Stufen einer) und die Forschung Logistik-Optimierung (je Stufe einer), höchstens 8.
+Je Planet baut immer nur ein Gebäude. Neubauten, Ausbauten und Abrisse reihst du in eine Schlange ein. Sie warten dort und starten von selbst, genau in dem Moment, in dem der vorige fertig wird.
+
+Am Anfang passen zwei wartende Aufträge hinter den laufenden. Die Forschung [[Forschung|Bauleitung]] verlängert die Schlange um einen Platz je Stufe, bis drei. Die letzte, sehr teure Stufe [[Forschung|Parallelbau]] lässt zwei Bauten gleichzeitig laufen. Dann sind es höchstens sechs Aufträge, zwei laufende und vier wartende.
+
+Rohstoffe zahlst du beim Einreihen, Einwohner erst beim Start. Fehlen dem ersten wartenden Auftrag freie Einwohner, warten alle dahinter, bis die Welt das nächste Mal weiterläuft. Einen wartenden Auftrag kannst du entfernen und bekommst alle Rohstoffe zurück. Ein Abbruch eines laufenden Baus gibt die Hälfte zurück, wie sonst auch. Der Start des nächsten Auftrags folgt dann sofort.
+
+Der Gouverneur reiht nichts ein. Er beginnt nur einen Bau, wenn die Schlange leer ist und ein Bauplatz frei ist.
 
 ## Ausbauen
 
 Während eines Ausbaus arbeitet das Gebäude auf der alten Stufe weiter: Es produziert, liefert und verbraucht Strom und kann genutzt werden wie zuvor. Lagerplatz und Boni (zum Beispiel das [[Bevölkerung]]slimit) bleiben erhalten. Die neue Stufe gilt erst nach der Fertigstellung. Auch der Ausbau des einzigen [[Hub]]s oder Versorgers lässt also weder den Strom noch die Versorgung ausfallen.
 
-Ausbauen lässt sich nur ein fertiges Gebäude.
+Ausbauen lässt sich auch ein Gebäude, das gerade gebaut wird. Der Ausbau wartet dann in der Schlange, bis das Gebäude fertig ist. Mehrere Ausbauten lassen sich hintereinander einreihen, jede Stufe kostet ihren eigenen Preis.
 
 ## Abbrechen
 
-Einen laufenden Bau oder Ausbau kann man abbrechen. Dabei gibt es die Hälfte der [[Rohstoff]]e zurück (was nicht ins [[Lager]] passt, verfällt) und die gebundenen Arbeitskräfte werden wieder frei. Ein abgebrochener Neubau verschwindet, ein abgebrochener Ausbau bleibt auf der bisherigen Stufe.
+Einen laufenden Bau oder Ausbau kann man abbrechen. Dabei gibt es die Hälfte der [[Rohstoff]]e zurück (was nicht ins [[Lager]] passt, verfällt) und die gebundenen Arbeitskräfte werden wieder frei. Ein abgebrochener Neubau verschwindet, ein abgebrochener Ausbau bleibt auf der bisherigen Stufe. Wartende Ausbauten desselben Gebäudes fallen dabei weg und kommen ganz zurück.
 
 ## Abreißen
 

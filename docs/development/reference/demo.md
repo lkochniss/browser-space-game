@@ -88,7 +88,7 @@ Fehlerseite. Geprüft wird nur, ob gemappte Tabellen und Spalten vorhanden sind,
 
 Je Planet eine Karte (`templates/home/_planet.html.twig`): Typ und Größe,
 [Versorgungswarnungen](population.md#versorgungswarnung-t-259), Bevölkerung (gesamt/Cap, gebunden), Arbeitermangel (nur bei Quote unter 100 %, `data-workforce-low`), Strom
-(Hinweis mit Prozent bei Mangel), Bauschlange, Bauplätze, Rohstoffe mit Bestand, Lagergrenze (vorhandene
+(Hinweis mit Prozent bei Mangel), Bauschlange (laufende und wartende Aufträge in Reihenfolge, T-365), Bauplätze, Rohstoffe mit Bestand, Lagergrenze (vorhandene
 oder selbst begrenzte, wie in der Konsole) und Spalte „je Tick“ (T-310), Belegung je Lagerart, Gebäude mit Stufe und Fertigstellung
 (`fertig`, `Neubau`/`Ausbau fertig am ...`, `Abriss bis ...`), bei laufendem Bau oder Abriss mit Restzeit
 (`BuildingStatus::getRemainingLabel()`, Format wie die Bauzeit: `DurationLabel`).
@@ -138,6 +138,7 @@ oder selbst begrenzte, wie in der Konsole) und Spalte „je Tick“ (T-310), Bel
 | `/planets/{planetId}/buildings/{buildingId}/cancel` | `building_cancel` | `CancelBuildCommand` |
 | `/planets/{planetId}/buildings/{buildingId}/demolish` | `building_demolish` | `DemolishBuildingCommand` (T-336) |
 | `/planets/{planetId}/buildings/{buildingId}/repair` | `building_repair` | `RepairBuildingCommand` (T-361) |
+| `/planets/{planetId}/build-queue/{orderId}/remove` | `building_unqueue` | `RemoveBuildOrderCommand` (T-365) |
 | `/planets/{planetId}/storage-limits` (`resource`, `percent`) | `storage_limit_set` | `SetStorageLimitCommand` (T-336) |
 
 - CSRF: Feld `_token`, ein Token je Sitzung (`App\Common\Service\CsrfTokens`), sonst 403. Eigener Dienst,
@@ -416,6 +417,7 @@ Seite `/stargate` (Menüpunkt "Sternentor"): Stufen ansehen, beginnen, pausieren
 | **Ziele** (T-082c) | `DemoGoalChecker` — 6 Mini-Quests mit ✓/✗ |
 | Galaxie | `GalaxyOverviewService`: entdeckte Systeme (T-018), erkundete mit Planeten (T-363), mit Schritten ab der Heimat (T-293) |
 | Bau abbrechen | `CancelBuildCommand` |
+| Bauauftrag entfernen (T-365) | `RemoveBuildOrderCommand`: wartender Auftrag, voll erstattet, spätere Ausbauten desselben Gebäudes mit ([Bau-Queue](buildings.md#bau-queue-t-365)) |
 | Gebäude abreißen | `DemolishBuildingCommand`; fertig beim nächsten Tick nach Ablauf (T-261) |
 | Gebäude reparieren (T-361) | `RepairBuildingCommand`: Planet, dann nur beschädigte Gebäude, je mit Zustand und Kosten. Verfall ohne Wartezeit, Kampfschaden nach 24 h |
 | Lagergrenzen | `SetStorageLimitCommand`: Planet, Rohstoff, dann 0 bis 100 % (T-257), ohne Schüttgut |

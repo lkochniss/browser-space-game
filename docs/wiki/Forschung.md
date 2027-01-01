@@ -18,7 +18,9 @@ Kosten der ersten Stufe. „Labor“ ist die nötige Stufe des Forschungslabors.
 | Astronomie | [[Teleskop]], Sondenlabor | 150 Eisenerz, 80 Kupfererz | Hauptquartier Stufe 2 | 1 |
 | Recycling-Verfahren | [[Recycling-Anlage]] | 150 Eisenerz, 100 Kupfererz | Hauptquartier Stufe 2 | 1 |
 | Effiziente Bauverfahren (3 Stufen) | 10 % schneller bauen je Stufe | 150 Eisenbarren, 100 Kupfererz | Metallurgie, Eisenhütte | 1 |
-| Logistik-Optimierung (3 Stufen) | Bauschlange und Planeten-Limit +1 je Stufe | 150 Eisenbarren, 100 Kupfererz | Metallurgie, Eisenhütte | 1 |
+| Logistik-Optimierung (3 Stufen) | Planeten-Limit +1 je Stufe | 150 Eisenbarren, 100 Kupfererz | Metallurgie, Eisenhütte | 1 |
+| Bauleitung (3 Stufen) | Ein wartender Bauauftrag mehr je Planet und Stufe | 300 Eisenbarren, 200 Kupfererz | Metallurgie, Eisenhütte | 3 |
+| Parallelbau | Zwei Bauten gleichzeitig je Planet, die Schlange wartet bis zu 4 Aufträge | 4.000 Eisenbarren, 2.000 Silizium | Bauleitung (3 Stufen) | 1 |
 
 Die Antriebe stehen mit ihrer Wirkung unter [[Antriebstechnologie]]:
 
