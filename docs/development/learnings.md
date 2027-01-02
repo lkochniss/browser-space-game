@@ -869,3 +869,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-02 | 406 | sonnet | tester | fit | POI | right: edge cases follow from ticket rules |
 | 2027-01-02 | 406 | sonnet | qa | gap | POI | ranges for respawned fields (20k-500k) and start fields (200k-500k) were blurred in wiki and poi.md; say which field a number means |
 | 2027-01-02 | 406 | sonnet | qa | fit | POI | right: one rate change and one timed respawn |
+| 2027-01-02 | 398 | opus | dev | pitfall | Ship | BuildingCostConfig doubles from level 4: check every 'level N or higher' gate against slots and depots, not only the product cost |
+| 2027-01-02 | 398 | opus | dev | pitfall | Ship | console menus with more than 9 entries pad numbers ([2 ]), breaking regexes like \[\d+\] |
+| 2027-01-02 | 398 | opus | po | gap | Ship | ticket fixed values and demanded reachability without checking it; for unlock tickets compute reachability during refinement |
+| 2027-01-02 | 398 | opus | dev | fit | Ship | hard: small code change, but reachability calculation and a balance decision |

@@ -32,6 +32,16 @@ Alle Kampfschiffklassen werden baubar. Verworfen: nur Fregatten; Forschungen aus
 
 Vorhandene Werte, Kosten, Werftstufen und Voraussetzungen bleiben. Balancing erst nach Testspielen.
 
+### Werftstufe des Trägers (2027-01-02, User)
+
+Mit Stufe 10 (362.880 m³ Lager für den Ausbau) ist der Träger nirgends baubar. Er verlangt jetzt Stufe 8 wie das
+Schlachtschiff. Verworfen: Stufe 9; Werftausbau verbilligen.
+
+### Größte Stufen auf großen Kolonien (2027-01-02, User)
+
+Die größten Stufen (Mk III) dürfen eine sehr große Kolonie verlangen und müssen nicht auf der Heimat baubar sein.
+"Vom echten Start aus baubar" heißt: auf einem erreichbaren Planeten.
+
 ## Open Questions
 
 Keine
@@ -67,9 +77,17 @@ Spielstart mit ausgebauter Werft und Lagern.
 
 `In Progress`
 
+## Learnings
+
+- 2027-01-02 · dev · pitfall · BuildingCostConfig doubles from level 4: check every 'level N or higher' gate against slots and depots, not only the product cost
+- 2027-01-02 · dev · pitfall · console menus with more than 9 entries pad numbers ([2 ]), breaking regexes like \[\d+\]
+- 2027-01-02 · po · gap · ticket fixed values and demanded reachability without checking it; for unlock tickets compute reachability during refinement
+- 2027-01-02 · dev · fit · hard: small code change, but reachability calculation and a balance decision
+
 ## Progress Log
 
 - 2027-01-01 14:04 · created as Draft
 - 2027-01-01 14:04 · Draft → Ready · user decided 2027-01-01
 - 2027-01-02 11:55 · base b5097db
 - 2027-01-02 11:55 · Ready → In Progress · delivery started
+- 2027-01-02 12:02 · dev done: all 15 classes offered; carrier shipyard 10->8 (user); Mk III needs HUGE colony
