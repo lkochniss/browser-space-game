@@ -88,6 +88,8 @@ Trümmerfeld mit mehr Inhalt als freiem Lagerplatz; Bergungsschiff am Feld.
 - 2027-01-02 · dev · aha · Planet::getUnloadableQuantity() with a huge quantity gives how much cargo can be unloaded there, incl. spaceport loss and bulk share
 - 2027-01-02 · dev · gap · ticket did not say whether cargo on board counts for the warning, or whether the suggested limit is prefilled (applied) or only a hint
 - 2027-01-02 · dev · fit · right: two surfaces plus one migration; most work was preview UI and console test scripts
+- 2027-01-02 · doc · gap · ticket did not state that cargo of the same resource already on board counts towards the missing amount
+- 2027-01-02 · doc · fit · right: three existing pages and a clear dev report
 
 ## Progress Log
 

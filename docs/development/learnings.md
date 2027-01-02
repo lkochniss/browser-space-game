@@ -844,3 +844,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-02 | 405 | sonnet | dev | aha | Ship | Planet::getUnloadableQuantity() with a huge quantity gives how much cargo can be unloaded there, incl. spaceport loss and bulk share |
 | 2027-01-02 | 405 | sonnet | dev | gap | Ship | ticket did not say whether cargo on board counts for the warning, or whether the suggested limit is prefilled (applied) or only a hint |
 | 2027-01-02 | 405 | sonnet | dev | fit | Ship | right: two surfaces plus one migration; most work was preview UI and console test scripts |
+| 2027-01-02 | 405 | sonnet | doc | gap | Ship | ticket did not state that cargo of the same resource already on board counts towards the missing amount |
+| 2027-01-02 | 405 | sonnet | doc | fit | Ship | right: three existing pages and a clear dev report |
