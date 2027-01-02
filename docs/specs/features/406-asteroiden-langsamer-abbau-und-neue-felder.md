@@ -80,9 +80,11 @@ System mit fast leerem Feld, Nachbarsystem mit Platz; feste Zufallsquelle.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2027-01-01 16:58 · created as Draft
 - 2027-01-01 16:58 · Draft → Ready · user decided 2027-01-01
+- 2027-01-02 11:17 · base fe833b1
+- 2027-01-02 11:17 · Ready → In Progress · delivery started
