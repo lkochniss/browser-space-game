@@ -12,6 +12,7 @@ Die neueste Version steht oben. Zu jeder gibt es eine Seite mit allen Änderunge
 
 02.01.2027
 
+- Alle Kriegsschiffklassen sind baubar, bis zum Träger Mk III
 - Die Bergung sagt vorher, ob das Lager reicht, und lässt sich auf Menge oder Dauer begrenzen
 - Asteroiden geben ihr Erz langsam her, und leere Felder entstehen nach Wochen neu
 

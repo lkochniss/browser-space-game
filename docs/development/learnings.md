@@ -878,3 +878,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-02 | 398 | opus | tester | pitfall | Ship | ship population stays bound after a build (release between builds); in WebTestCase re-find the planet after a request |
 | 2027-01-02 | 398 | opus | tester | aha | Ship | WarshipReachabilityTest helpers (supply/build/upgrade/settle via StockLedger) prove cost reachability through real commands |
 | 2027-01-02 | 398 | opus | tester | fit | Ship | hard: AC3 needed a slot, storage and population calculation |
+| 2027-01-02 | 398 | opus | qa | gap | Ship | wiki pages use the PlanetSize labels (gross, riesig), not free wording; research names are English while ship names are German |
+| 2027-01-02 | 398 | opus | qa | fit | Ship | right: small code change, reachability and balance justified opus |

@@ -6,6 +6,7 @@ Die Nummern in Klammern sind die Tickets im [Ticket-Index](https://github.com/lk
 
 ## Neu
 
+- Alle Kampfschiffe lassen sich bauen: Zerstörer, Kreuzer, Schlachtschiff und Träger samt Mk II und III; der Träger braucht Raumwerft 8 (398)
 - Vor einer Bergung siehst du, wie viel Lagerplatz sie braucht, wirst gewarnt, wenn er fehlt, und kannst sie auf eine Menge oder Dauer begrenzen (405)
 
 ## Geändert

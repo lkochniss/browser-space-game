@@ -93,7 +93,7 @@ Stats / 9× Cost vs. Mk I.
 
 Konsole und Web bieten alle 15 Klassen (Mk I bis III) an, gesperrte Einträge nennen den ersten fehlenden Grund. Das Command prüft dieselben Gates. `ShipClass::OFFERED` gibt es nicht mehr (T-398).
 
-**Standort (T-398):** Mk III von Schlachtschiff und Träger verlangt eine sehr große Kolonie (HUGE). Auf der Heimat passen Schlachtschiff und Träger nur, wenn höchstens etwa 8 Plätze an andere Gebäude gehen.
+**Standort (T-398):** Mk III von Schlachtschiff und Träger verlangt eine Kolonie auf einem riesigen Planeten (HUGE). Auf der Heimat passen Schlachtschiff und Träger bis Mk II nur, wenn höchstens etwa 8 Plätze an andere Gebäude gehen.
 
 ### Escape-Pod-Survival-Chance (Q3)
 

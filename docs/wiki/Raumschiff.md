@@ -30,7 +30,8 @@ Fünf Klassen, je in drei Stufen Mk I bis III. Jede Stufe ist stärker und teure
 | Schlachtschiff | 10.000 Stahl, 3.000 Eisenbarren, 500 Chip, 200 Verbundstoff, 50 Rumpfplatte, 100 Schildmodul | 8 | 250 | 72 h | 200 m³ |
 | Träger | 7.000 Stahl, 2.500 Eisenbarren, 400 Chip, 150 Verbundstoff, 30 Rumpfplatte, 80 Schildmodul | 8 | 180 | 60 h | 150 m³ |
 
-- Schlachtschiff und Träger in Stufe Mk III brauchen eine **sehr große Kolonie**. Auf der Heimat passen sie nur, wenn höchstens etwa 8 Plätze an andere Gebäude gehen.
+- Schlachtschiff und Träger in Stufe Mk III brauchen eine Kolonie auf einem **riesigen** Planeten.
+- Auf der Heimat passen Schlachtschiff und Träger bis Mk II nur, wenn höchstens etwa 8 Bauplätze an andere Gebäude gehen.
 - Die Raumwerft-Stufe aus der Tabelle gilt für alle drei Stufen der Klasse.
 
 ## Reparatur
