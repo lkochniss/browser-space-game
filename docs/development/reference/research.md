@@ -13,7 +13,7 @@ RESEARCH_LAB-Building auf einem Player-Planeten ist Voraussetzung; höheres
 Lab-Level reduziert Forschungs-Dauer multiplikativ.
 
 Die Knoten stehen in `ResearchTree`: Gebäude-Freischaltungen, Fördertechnik, Bauverfahren, Logistik und Antriebe sind wirksam.
-Ein Teil der Knoten (vor allem Kampfschiff-Stufen) hat noch keine Wirkung im Spiel (T-362).
+Die Kampfschiff-Stufen `<family>_mk2` und `<family>_mk3` schalten Mk II und III der Klasse frei (T-398). Ohne den Knoten bleibt die Klasse gesperrt. Ein Teil der übrigen Knoten hat noch keine Wirkung im Spiel (T-362).
 
 ## Decisions (2026-06-19, ergänzt 2026-06-22 T-025c)
 

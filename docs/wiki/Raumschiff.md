@@ -16,7 +16,22 @@ Raumschiffe werden in einer [[Raumwerft]] gebaut. Sie brauchen [[Erzeugnis]]se u
 
 Nach Stufe 2 des [[Sternentor]]s fassen die drei Transporter ein Viertel mehr: 250, 625 und 2.500 m³.
 
-Die Auswahl enthält außerdem ein **Standardschiff**, das noch keine Aufgabe hat. Größere Kampfschiffe sind **geplant**.
+Die Auswahl enthält außerdem ein **Standardschiff**, das noch keine Aufgabe hat.
+
+## Kampfschiffe
+
+Fünf Klassen, je in drei Stufen Mk I bis III. Jede Stufe ist stärker und teurer als die vorige. Mk III ist etwa 2,25-mal so stark und kostet das Neunfache von Mk I. Für Mk II und III brauchst du die passende Forschung. Gesperrte Einträge in Konsole und Web nennen den fehlenden Grund.
+
+| Klasse (Mk I) | Kosten | Raumwerft-Stufe | Besatzung | Bauzeit | Frachtraum |
+|---------------|--------|-----------------|-----------|---------|------------|
+| Fregatte | 500 Stahl, 200 Eisenbarren | 1 | 30 | 6 h | 50 m³ |
+| Zerstörer | 1.500 Stahl, 500 Eisenbarren, 50 Chip | 3 | 60 | 12 h | 80 m³ |
+| Kreuzer | 4.000 Stahl, 1.500 Eisenbarren, 200 Chip, 50 Verbundstoff | 5 | 120 | 36 h | 120 m³ |
+| Schlachtschiff | 10.000 Stahl, 3.000 Eisenbarren, 500 Chip, 200 Verbundstoff, 50 Rumpfplatte, 100 Schildmodul | 8 | 250 | 72 h | 200 m³ |
+| Träger | 7.000 Stahl, 2.500 Eisenbarren, 400 Chip, 150 Verbundstoff, 30 Rumpfplatte, 80 Schildmodul | 8 | 180 | 60 h | 150 m³ |
+
+- Schlachtschiff und Träger in Stufe Mk III brauchen eine **sehr große Kolonie**. Auf der Heimat passen sie nur, wenn höchstens etwa 8 Plätze an andere Gebäude gehen.
+- Die Raumwerft-Stufe aus der Tabelle gilt für alle drei Stufen der Klasse.
 
 ## Reparatur
 

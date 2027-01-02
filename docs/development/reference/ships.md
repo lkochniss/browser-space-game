@@ -83,7 +83,7 @@ Stats / 9× Cost vs. Mk I.
 
 | Gate | Anforderung |
 |------|-------------|
-| Shipyard-Level | Frigate ≥ 1 / Destroyer ≥ 3 / Cruiser ≥ 5 / Battleship ≥ 8 / Carrier ≥ 10 |
+| Shipyard-Level | Frigate ≥ 1 / Destroyer ≥ 3 / Cruiser ≥ 5 / Battleship ≥ 8 / Carrier ≥ 8 (T-398: vorher 10, nie erreichbar) |
 | Mark-Research | Mk II/III braucht `<family>_mk<tier>` Research-Node Lvl 1 |
 | Captain (T-104a, T-238) | Alle Combat-Klassen brauchen einen IDLE-Captain auf Player; Gouverneure zählen nicht. Der Captain wird beim Bau an das neue Schiff gebunden, ohne freien Captain kein Kampfschiff |
 | Resources + Pop | Wie Blueprint-Cost |
@@ -91,7 +91,9 @@ Stats / 9× Cost vs. Mk I.
 `MissingShipyardLevelException` / `ShipClassResearchNotMetException` /
 `MissingCaptainException` werfen bei Verletzung.
 
-Konsole und Web bieten nur `ShipClass::OFFERED` an (T-074: Fregatte Mk I), das Command nimmt jede Klasse.
+Konsole und Web bieten alle 15 Klassen (Mk I bis III) an, gesperrte Einträge nennen den ersten fehlenden Grund. Das Command prüft dieselben Gates. `ShipClass::OFFERED` gibt es nicht mehr (T-398).
+
+**Standort (T-398):** Mk III von Schlachtschiff und Träger verlangt eine sehr große Kolonie (HUGE). Auf der Heimat passen Schlachtschiff und Träger nur, wenn höchstens etwa 8 Plätze an andere Gebäude gehen.
 
 ### Escape-Pod-Survival-Chance (Q3)
 

@@ -302,8 +302,8 @@ Beide Wege nutzen `NestOverviewService` und `BattleReport`, Regeln in [combat.md
   Flotte angreifen kann, sonst mit Grund. Sieg als Erfolgsmeldung, Niederlage und Unentschieden als Hinweis. 404 für Nester
   nicht erkundeter Systeme und fremde Flotten.
 - Beide melden Ausgang, Trümmerfeld mit Inhalt (auch bei Niederlage und Unentschieden mit Verlusten, T-396), verlorene Schiffe und ob deren Captains überlebt haben.
-- Erste Fregatte: Captain ausbilden (`/crew`), dann Fregatte Mk I bauen. Konsole und Web bieten nur die Klassen aus
-  `ShipClass::OFFERED` an, heute eine.
+- Erste Fregatte: Captain ausbilden (`/crew`), dann Fregatte Mk I bauen. Konsole und Web bieten alle Kampfschiffklassen
+  an (T-398). Gesperrte Einträge nennen den fehlenden Grund.
 
 ## Web: Handel (T-341)
 

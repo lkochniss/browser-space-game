@@ -38,7 +38,7 @@ Vision. Die Spielersicht samt Geplantem steht im [Spiel-Wiki](../../wiki/index.m
 ## Nur angelegt, ohne Wirkung im Spiel
 
 Code und Tests gibt es, aber weder Web noch Konsole erreichen eine Wirkung: Kampf gegen Flotten und Planeten samt
-Verteidigungsgebäuden, Kampfschiffe außer Fregatte Mk I, Fraktionen und Ruf, Herkunfts-Boni, Raumstationen, Nebel, `TEMPLE`.
+Verteidigungsgebäuden, Fraktionen und Ruf, Herkunfts-Boni, Raumstationen, Nebel, `TEMPLE`.
 
 ## Domains in `src/`
 
