@@ -95,9 +95,10 @@ Gebäude und Depots je Stufe aus den echten Configs; alter Spielstand mit gefül
 
 ## Status
 
-`Blocked`
+`Ready`
 
 ## Progress Log
 
 - 2027-01-02 12:13 · created as Draft
 - 2027-01-02 12:24 · Draft → Blocked · refined with user 2027-01-02
+- 2027-01-02 12:26 · Blocked → Ready · blockers done
