@@ -15,8 +15,8 @@ description: "Ist-Stand: Ships"
 | `TRANSPORT_SMALL` | Cargo (T-015, T-329) | 15 | 200 | — |
 | `TRANSPORT_MEDIUM` | Cargo (T-015) | 30 | 500 | — |
 | `TRANSPORT_LARGE` | Cargo (T-015) | 100 | 2000 | — |
-| `SALVAGE` | Bergung (T-016) | 25 | 500 | 50/min |
-| `SALVAGE_LARGE` | Bergung (T-397) | 75 | 2000 | 50/min |
+| `SALVAGE` | Bergung (T-016) | 25 | 500 | je Feld, siehe [POI](poi.md#asteroidfield-t-020) |
+| `SALVAGE_LARGE` | Bergung (T-397) | 75 | 2000 | je Feld, siehe [POI](poi.md#asteroidfield-t-020) |
 
 `ShipType::isTransport()` / `isSalvage()` für Type-Klassifizierung. Cost +
 Bauzeit via `ShipCostConfig`; Cargo-Volume (T-178) via `ShipCargoVolumeConfig`.
@@ -370,7 +370,7 @@ Aktiv-Salvage Polymorph (T-021):
   Ship in selbem System. Birgt das Schiff diesen Rohstoff an diesem Ziel schon, passiert nichts
 - Voller Laderaum (T-204): passt keine Einheit des Rohstoffs mehr hinein, lehnt der Start mit `ShipCargoOverflowException`
   ab, bevor etwas abgerechnet oder getankt wird. Gilt für Web und Konsole
-- `SalvageProcessor` (global, kein TickProcessor, läuft nur im Welt-Tick): pro Tick `extractable = floor(deltaMinutes × 50)`
+- `SalvageProcessor` (global, kein TickProcessor, läuft nur im Welt-Tick): pro Tick `extractable = floor(deltaMinutes × Feldrate)`: 5 je Minute an Asteroidenfeldern, 50 an Trümmerfeldern ([POI](poi.md#asteroidfield-t-020), T-406). Die Rate hängt am Feld, nicht am Schiff
   vs. Field-Bestand vs. Cargo-Frei
 - Tank (T-287): Start füllt ihn am eigenen Planeten für 48 Ticks (T-306), jeder Tick Arbeit kostet 1 Wasser, Nahrung und Sauerstoff
 - Stop-Conditions: Field empty, Cargo voll, Tank leer (an nicht eigenen Planeten: nur noch der [Heimweg](#heimweg) übrig), Abflug, Grenze erreicht (T-405), oder explizit via `StopSalvageCommand`

@@ -61,8 +61,10 @@ bin/console doctrine:migrations:diff   # braucht laufenden MySQL
 bin/console doctrine:migrations:migrate
 ```
 
-**Jüngste Migrationen** (T-279, T-349, T-358, T-361, T-363, T-370, T-074, T-397):
+**Jüngste Migrationen** (T-279, T-349, T-358, T-361, T-363, T-370, T-074, T-397, T-405, T-406):
 
+- `Version20270102000002` (T-406): Tabelle `field_respawns` (vorgemerkte Asteroidenfelder, Fälligkeit, System), siehe [POI](poi.md#neuentstehen-t-406)
+- `Version20270102000001` (T-405): `ships.salvage_amount_left`, `ships.salvage_until` (NULL: keine Grenze)
 - `Version20270101000003` (T-397): `ships.shuttle_field_id`, `ships.shuttle_planet_id` (NULL: kein Pendelauftrag)
 - `Version20270101000002` (T-074): `pois.nest_strength`, `pois.nest_returns_at`, `battles.defender_nest_id`
 | Migration | Inhalt |

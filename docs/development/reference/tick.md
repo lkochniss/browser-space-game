@@ -47,7 +47,7 @@ eigene Transaktion:
 1. Tick belegen (`WorldTickStore::claim()`, atomares `UPDATE`). Hat ein anderer Prozess ihn schon verarbeitet, bucht
    dieser Aufruf nichts und macht mit dem nächsten offenen Tick weiter (T-044). Danach alles neu laden (`EntityManager::clear()`), damit
    kein Tick auf Beständen rechnet, die ein anderer Prozess inzwischen geändert hat.
-2. [Fällige Aufträge](#fällige-aufträge-t-346) bis zur Tick-Zeit: Abriss, Flottenankunft, Forschung, Training. Danach verfallen alle [Ruinen](planets.md#ruine-t-361) (`ColonyRuinService::decayAll()`, unabhängig von Spielern).
+2. [Fällige Aufträge](#fällige-aufträge-t-346) bis zur Tick-Zeit: Abriss, Flottenankunft, Forschung, Training. Danach verfallen alle [Ruinen](planets.md#ruine-t-361) (`ColonyRuinService::decayAll()`, unabhängig von Spielern), dann entstehen fällige [Asteroidenfelder neu](poi.md#neuentstehen-t-406) (`FieldRespawnService::runTick()`, T-406).
 3. Bergung (`SalvageProcessor`), danach die [Pendelaufträge](ships.md#pendelbergung-t-397) (`SalvageShuttleProcessor`, T-397).
 4. [Handelsrouten](trade.md#state-machine-traderouteprocessor) (`TradeRouteProcessor`, T-290). Erstattung und Lagerverlust aus Schritt 2 sind dann schon gebucht.
 5. Je Spieler: Processors, dann Aussterben (`ColonyRuinService::abandonExtinct()`, T-361: Kolonie ohne Einwohner wird [Ruine](planets.md#ruine-t-361)), Teleskop, neue Versuche [wartender Flotten](fleets.md#zwischenstopps-t-307), dann
@@ -254,6 +254,7 @@ Alle Services laufen im `WorldTickService`, nicht im Command, und bekommen die S
 | `FleetArrivalService::resolveArrivedFleets()` | ja, über `DueOrderService` |
 | `FleetArrivalService::retryWaitingFleets()` | ja, nur im Tick, nach den Processors: wartende Flotten am Zwischenstopp (T-346) |
 | `StrandedFleetService::runTickForPlayer()` | ja, nur im Tick, direkt nach `retryWaitingFleets()`: Flotten, die einen Tag auf Vorrat warten, fliegen leer heim ([Notheimflug](fleets.md#notheimflug-t-358), T-358) |
+| `FieldRespawnService::runTick()` | ja, nur im Tick, vor der Bergung: fällige Asteroidenfelder entstehen neu ([POI](poi.md#neuentstehen-t-406), T-406) |
 | `SalvageShuttleProcessor::runTick()` | ja, nur im Tick (T-397) |
 | `SalvageProcessor::runTick()` | ja, nur im Tick (einzelne Schiffe: `settle()`, T-281, T-342) |
 | `TelescopeDiscoveryService::runTickForPlayer()` | ja, nur im Tick |

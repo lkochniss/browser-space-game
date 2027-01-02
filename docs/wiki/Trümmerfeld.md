@@ -13,6 +13,6 @@ Neue Felder entstehen in einer [[Raumschlacht]]: Jedes zerstörte Schiff, deines
 | Schlachtschiff | 60 | 50 | 20 |
 | Träger | 60 | 50 | 25 |
 
-Besiegst du ein Piratennest, liegen im selben Feld auch seine Eisenbarren, sein Stahl und der Schrott des Nests. Jede Schlacht hinterlässt höchstens ein Feld. Ist es leer geborgen, verschwindet es.
+Besiegst du ein Piratennest, liegen im selben Feld auch seine Eisenbarren, sein Stahl und der Schrott des Nests. Jede Schlacht hinterlässt höchstens ein Feld. Ist es leer geborgen, verschwindet es und kommt nicht wieder.
 
 Was in einem Feld liegt, zeigen die Seite Galaxie und in der Konsole „Galaxie“ und „Status“.

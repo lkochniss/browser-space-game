@@ -4,7 +4,7 @@ Neben [[Planet]]en liegen in manchen [[Sonnensystem]]en besondere Orte. Sie lass
 
 | Ort | Heute |
 |-----|-------|
-| [[Asteroidenfeld]] | ein [[Bergungsschiff]] baut dort Erz ab |
+| [[Asteroidenfeld]] | ein [[Bergungsschiff]] baut dort Erz ab, ein leeres Feld erscheint später an anderer Stelle neu |
 | [[Trümmerfeld]] | ein Bergungsschiff sammelt [[Trümmer]] |
 | Piratennest | Ziel für Kampfschiffe, siehe [[Raumschlacht]] |
 | [[Wurmloch]] | Abkürzung zwischen zwei Systemen |

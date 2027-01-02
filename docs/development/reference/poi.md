@@ -43,8 +43,9 @@ nicht mehr nur `AsteroidField`.
 - Map `asteroid_contents: array<ResourceType-value, int>` als JSON
 - Nur **FINITE-Resources** (Erze) erlaubt
 - Galaxy-Init: 0-2 pro System, 1-3 zufällige Erze, je 200.000-500.000 Einheiten (T-255)
-- Laufzeit mit einem Bergungsschiff (50 je Minute): etwa 3 bis 7 Tage je Rohstoff, mit drei Rohstoffen bis
-  etwa 3 Wochen
+- Bergungsrate: **5 je Minute** (`AsteroidField::SALVAGE_RATE_PER_MINUTE`, T-406). Ein Bergungsschiff braucht je Erz
+  28 bis 69 Tage Spielzeit, ein Feld mit drei Erzen bis etwa 7 Monate
+- Neu entstandene Felder haben 20.000-500.000 je Erz, siehe [Neuentstehen](#neuentstehen-t-406)
 
 ## DebrisField (T-021)
 
@@ -53,6 +54,7 @@ nicht mehr nur `AsteroidField`.
 - Spawn-Quellen: WorldFixture (Sol-Gamma 8/4/1),
   Demo-Galaxy-Garantie, Schlachten: je Schlacht höchstens ein eigenes Feld mit dem Schrott zerstörter Schiffe und der
   Beute eines besiegten Nests ([combat.md](combat.md#schrott-t-396), T-396)
+- Bergungsrate: **50 je Minute** (`DebrisField::SALVAGE_RATE_PER_MINUTE`, T-406). Trümmerfelder kommen nach dem Leerräumen nicht wieder
 - Leer geborgene Felder löscht der `SalvageProcessor`. `ObjectLabel::contents()` nennt den Inhalt für Konsole und Meldungen
 
 ## PirateNest (T-074)
@@ -95,6 +97,25 @@ Stations sind nicht baubar — die Tech ist im Universum verschollen. Quellen:
 Command/Handler/Service-Klassen bleiben als Stub bestehen bis T-175 deployt ist;
 danach kann der ganze Build-Path hart entfernt werden.
 
+## Neuentstehen (T-406)
+
+Ein Asteroidenfeld, das der `SalvageProcessor` leer räumt, wird vorgemerkt (`FieldRespawnService::schedule()`). Das alte
+Feld ist danach gelöscht, der Eintrag liegt in `field_respawns` (Id des alten Felds, Fälligkeit, System des alten Felds).
+
+| Regel | Wert |
+|-------|------|
+| Fälligkeit | 14 bis 28 Tage Spielzeit nach dem Leerräumen, Zufall je Feld |
+| Ziel | anderes System desselben Clusters mit weniger als zwei Asteroidenfeldern, zufällig; gibt es keins, dasselbe System |
+| Inhalt | 1 bis 3 verschiedene Erze zu je 20.000 bis 500.000 |
+| Name | `Asteroid Belt #n`, die niedrigste freie Nummer im Ziel-System |
+| Trümmerfelder | kein Neuentstehen |
+
+- Läuft im Welt-Tick vor der Bergung (`WorldTickService`, nach dem Ruinenverfall, siehe [tick.md](tick.md#welt-ticks-t-209)). Ein Feld, das
+  in diesem Tick fällig wird, sehen Bergung und Pendelschiffe schon in diesem Tick
+- Der Zufall kommt aus dem Seed des Ticks, je Feld mit eigenem Scope. Gleiche Welt ergibt gleiche Felder
+- Felder, die vor T-406 leer geräumt wurden, kommen nicht zurück. Alte Spielstände bekommen die Tabelle beim Laden
+  (Migration in [persistence.md](persistence.md))
+
 ## Files
 
 - `src/POI/Model/Poi.php` (STI-Base, DiscriminatorMap)
@@ -103,6 +124,9 @@ danach kann der ganze Build-Path hart entfernt werden.
 - `src/POI/Repository/PoiRepository.php` (`findBySolarSystem`, `findAll`)
 - `src/POI/ValueObject/{PoiId,PoiType,StationStatus,NestStrength}.php`
 - `src/POI/Service/PirateNestPlacement.php`
+- `src/POI/Service/FieldRespawnService.php` (Vormerken und Neuentstehen, T-406)
+- `src/POI/Model/FieldRespawn.php`, `src/POI/Repository/FieldRespawnRepository.php` (Tabelle `field_respawns`, T-406)
+- `migrations/Version20270102000002.php` (T-406)
 
 ## Cross-Domain
 
