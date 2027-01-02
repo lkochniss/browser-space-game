@@ -114,6 +114,9 @@ use App\Ship\Command\LoadCargoCommand;
 use App\Ship\Command\StartSalvageCommand;
 use App\Ship\Command\StartShuttleCommand;
 use App\Ship\Command\StopSalvageCommand;
+use App\Ship\Service\SalvagePreviewService;
+use App\Ship\ValueObject\SalvageLimit;
+use App\Ship\ValueObject\SalvagePreview;
 use App\Ship\Command\StopShuttleCommand;
 use App\Ship\Command\UnloadCargoCommand;
 use App\Ship\Command\JettisonCargoCommand;
@@ -246,6 +249,8 @@ class InteractiveDemoCommand extends Command
         private readonly NestOverviewService $nestOverview,
         private readonly ShipOptionService $shipOptions,
         private readonly ShuttleOverviewService $shuttles,
+        private readonly SalvagePreviewService $salvagePreviews,
+        private readonly \App\GameState\Service\SalvageOverviewService $salvageOverview,
     ) {
         parent::__construct();
     }
@@ -644,6 +649,8 @@ class InteractiveDemoCommand extends Command
             $extra = '';
             if ($ship->isSalvaging()) {
                 $extra = sprintf(' [birgt %s]', $ship->getSalvageResourceType()?->getLabel() ?? 'Rohstoffe');
+                $limit = $this->salvageOverview->limitOf($ship, $now);
+                $extra .= $limit === null ? '' : ' ' . $limit;
             }
             $shuttle = $this->shuttles->statusOf($ship);
             if ($shuttle !== null) {
@@ -2188,19 +2195,58 @@ class InteractiveDemoCommand extends Command
         }
         $resVal = $this->pick($io, 'Rohstoff zum Bergen', $resourceChoices, $this->names(array_map(ResourceType::from(...), array_keys($resourceChoices))));
 
+        $resource = ResourceType::from($resVal);
+        $limit = $this->askSalvageLimit($io, $salvageShip, $field, $resource);
+
         $this->lastActionParams = [
             'ship_id' => (string) $salvageShip->getId(),
             'poi_id' => $poiIdStr,
             'resource_type' => $resVal,
-        ];
+        ] + ($limit === null ? [] : ['limit_amount' => $limit->amount, 'limit_hours' => $limit->hours]);
         $this->dispatch(new StartSalvageCommand(
             shipId: $salvageShip->getId(),
             poiId: new \App\POI\ValueObject\PoiId($poiIdStr),
-            resourceType: ResourceType::from($resVal),
+            resourceType: $resource,
+            limit: $limit,
         ));
-        $io->success(sprintf('Bergung gestartet — %s birgt %s, 50 je Minute', ObjectLabel::ship($salvageShip), ResourceType::from($resVal)->getLabel()));
+        $io->success(sprintf('Bergung gestartet — %s birgt %s, %d je Minute', ObjectLabel::ship($salvageShip), $resource->getLabel(), $salvageShip->getType()->getSalvageRatePerMinute()));
 
         return true;
+    }
+
+    /** T-405: Zeigt die Höchstbelegung und fragt nach einer Grenze. Vorschlag der Menge: was ins Lager passt. */
+    private function askSalvageLimit(SymfonyStyle $io, \App\Ship\Model\Ship $ship, \App\POI\Model\SalvageableField $field, ResourceType $resource): ?SalvageLimit
+    {
+        $preview = $this->salvagePreviews->preview($ship, $field, $resource, null, $this->clock->now());
+        // Passt nichts (Laderaum voll), lehnt die Aktion ab: nach keiner Grenze fragen.
+        if ($preview?->units === 0) {
+            return null;
+        }
+        $this->showSalvagePreview($io, $preview);
+        $type = $this->pick($io, 'Grenze', ['none' => 'Ohne Grenze', 'amount' => 'Menge (Einheiten)', 'hours' => 'Dauer (Stunden Spielzeit)'], default: 'none');
+        if ($type === 'none') {
+            return null;
+        }
+        $suggestion = $preview?->suggestion() ?? 0;
+        $answer = $type === 'amount'
+            ? $this->askAmount($io, 'Höchstens wie viele Einheiten?', (string) max(1, $suggestion > 0 ? $suggestion : (int) $preview?->units))
+            : $this->askAmount($io, 'Höchstens wie viele Stunden?', '1');
+        $number = ctype_digit($answer) ? (int) $answer : 0;
+        $limit = $type === 'amount' ? SalvageLimit::amount($number) : SalvageLimit::hours($number);
+        $this->showSalvagePreview($io, $this->salvagePreviews->preview($ship, $field, $resource, $limit, $this->clock->now()));
+
+        return $limit;
+    }
+
+    private function showSalvagePreview(SymfonyStyle $io, ?SalvagePreview $preview): void
+    {
+        if ($preview === null) {
+            return;
+        }
+        $io->writeln($preview->summary());
+        if ($preview->warning() !== null) {
+            $io->warning($preview->warning());
+        }
     }
 
     private function stopSalvage(SymfonyStyle $io, Player $player): bool

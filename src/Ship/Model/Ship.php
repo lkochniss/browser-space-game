@@ -14,6 +14,7 @@ use App\Resource\ValueObject\ResourceType;
 use App\Ship\Exception\ShipCargoOverflowException;
 use App\Ship\Repository\ShipRepository;
 use App\Ship\ValueObject\PropulsionType;
+use App\Ship\ValueObject\SalvageLimit;
 use App\Ship\ValueObject\ShipCargo;
 use App\Ship\ValueObject\ShipClass;
 use App\Ship\ValueObject\ShipId;
@@ -106,6 +107,14 @@ class Ship
 
     #[ORM\Column(name: 'salvage_last_tick_at', type: 'datetime_immutable', nullable: true)]
     private ?DateTimeImmutable $salvageLastTickAt = null;
+
+    /** T-405: So viele Einheiten darf die Bergung noch holen, NULL: keine Mengengrenze. */
+    #[ORM\Column(name: 'salvage_amount_left', type: 'integer', nullable: true)]
+    private ?int $salvageAmountLeft = null;
+
+    /** T-405: Bis zu dieser Spielzeit wird geborgen, NULL: keine Zeitgrenze. */
+    #[ORM\Column(name: 'salvage_until', type: 'datetime_immutable', nullable: true)]
+    private ?DateTimeImmutable $salvageUntil = null;
 
     /** T-397: Feld eines Pendelauftrags, NULL: das Schiff pendelt nicht. Das Feld kann inzwischen leer und gelöscht sein. */
     #[ORM\Column(name: 'shuttle_field_id', type: 'string', length: 36, nullable: true)]
@@ -493,8 +502,28 @@ class Ship
         return $this->salvageTargetPoiId !== null;
     }
 
-    public function startSalvage(string $poiId, ResourceType $resource, DateTimeImmutable $now): void
+    public function getSalvageAmountLeft(): ?int
     {
+        return $this->salvageAmountLeft;
+    }
+
+    public function getSalvageUntil(): ?DateTimeImmutable
+    {
+        return $this->salvageUntil;
+    }
+
+    /** T-405: Zieht Geborgenes von der Mengengrenze ab. */
+    public function useSalvageAmount(int $amount): void
+    {
+        if ($this->salvageAmountLeft !== null) {
+            $this->salvageAmountLeft = max(0, $this->salvageAmountLeft - $amount);
+        }
+    }
+
+    public function startSalvage(string $poiId, ResourceType $resource, DateTimeImmutable $now, ?SalvageLimit $limit = null): void
+    {
+        $this->salvageAmountLeft = $limit?->amount;
+        $this->salvageUntil = $limit?->hours === null ? null : $now->modify(sprintf('+%d seconds', $limit->hours * 3600));
         $this->salvageTargetPoiId = $poiId;
         $this->salvageResourceType = $resource->value;
         $this->salvageLastTickAt = $now;
@@ -510,6 +539,8 @@ class Ship
         $this->salvageTargetPoiId = null;
         $this->salvageResourceType = null;
         $this->salvageLastTickAt = null;
+        $this->salvageAmountLeft = null;
+        $this->salvageUntil = null;
     }
 
     public function isShuttling(): bool

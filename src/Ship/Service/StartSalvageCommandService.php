@@ -24,6 +24,7 @@ use App\Ship\Exception\ShipNotFoundException;
 use App\Ship\Exception\ShipNotReadyException;
 use App\Ship\Model\Ship;
 use App\Ship\Repository\ShipRepository;
+use App\Ship\ValueObject\SalvageLimit;
 use App\Ship\ValueObject\ShipId;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -47,7 +48,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * salvageLastTickAt = now. SalvageProcessor (Tick) macht den eigentlichen
  * Extract.
  *
- * Idempotent: Wenn Schiff bereits denselben Rohstoff am selben Ziel birgt → no-op.
+ * Idempotent: Wenn Schiff bereits denselben Rohstoff am selben Ziel birgt → no-op. T-405: mit Grenze gilt die neue Grenze.
  * T-342: Ein Wechsel des Ziels oder Rohstoffs rechnet vorher bis zur Spielzeit ab.
  */
 readonly class StartSalvageCommandService
@@ -63,7 +64,7 @@ readonly class StartSalvageCommandService
     ) {
     }
 
-    public function __invoke(ShipId $shipId, PoiId $poiId, ResourceType $resourceType): Ship
+    public function __invoke(ShipId $shipId, PoiId $poiId, ResourceType $resourceType, ?SalvageLimit $limit = null): Ship
     {
         $ship = $this->shipRepository->find($shipId);
         if ($ship === null) {
@@ -75,7 +76,7 @@ readonly class StartSalvageCommandService
         }
 
         // Dasselbe Ziel läuft schon: nichts abrechnen, tanken oder zurücksetzen.
-        if ($ship->getSalvageTargetPoiId() === $poiId->__toString() && $ship->getSalvageResourceType() === $resourceType) {
+        if ($limit === null && $ship->getSalvageTargetPoiId() === $poiId->__toString() && $ship->getSalvageResourceType() === $resourceType) {
             return $ship;
         }
 
@@ -136,7 +137,7 @@ readonly class StartSalvageCommandService
         $this->settlement->settle([$ship], $now);
         $this->tanks->fillForSalvage($ship, $ship->getPlanet(), $owner, $this->planner->reserveOf($ship));
 
-        $ship->startSalvage($poiId->__toString(), $resourceType, $now);
+        $ship->startSalvage($poiId->__toString(), $resourceType, $now, $limit);
         $this->em->flush();
 
         return $ship;

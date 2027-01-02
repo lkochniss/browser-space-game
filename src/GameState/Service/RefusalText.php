@@ -673,6 +673,7 @@ readonly class RefusalText
                 ? 'Bergen geht nur bei Asteroidenfeldern und Trümmerfeldern.'
                 : sprintf('In diesem Feld gibt es nichts mehr zu bergen: %s ist aufgebraucht.', $e->emptyOf->getLabel()),
             $e instanceof Ship\PoiNotFoundException => 'Dieses Bergungsziel gibt es nicht.',
+            $e instanceof Ship\InvalidSalvageLimitException => sprintf('Die Grenze der Bergung muss eine ganze Zahl von 1 bis %d sein.', $e->max),
             $e instanceof Ship\ShuttleRefusedException => match ($e->reason) {
                 ShuttleRefusal::TARGET_NOT_OWNED => 'Der Zielplanet gehört dir nicht.',
                 ShuttleRefusal::FLEET_NOT_ALONE => 'Dieses Schiff fliegt mit anderen in einer Flotte. Löse sie auf, pendeln kann es nur allein.',

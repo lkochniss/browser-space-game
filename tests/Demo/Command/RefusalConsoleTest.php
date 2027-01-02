@@ -115,7 +115,7 @@ final class RefusalConsoleTest extends IntegrationTestCase
             }
         };
 
-        $output = $this->play(['Bergung starten', (string) $ship->getId(), (string) $field->getId(), 'Eisenerz', 'Beenden'], $empty);
+        $output = $this->play(['Bergung starten', (string) $ship->getId(), (string) $field->getId(), 'Eisenerz', 'Ohne Grenze', 'Beenden'], $empty);
 
         self::assertStringContainsString('Fehler: In diesem Feld gibt es nichts mehr zu bergen: Eisenerz ist aufgebraucht.', $output);
         self::assertStringNotContainsString('not a valid salvage target', $output);

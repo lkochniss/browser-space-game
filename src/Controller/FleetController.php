@@ -39,6 +39,7 @@ use App\Ship\Command\LoadCargoCommand;
 use App\Ship\Command\StartSalvageCommand;
 use App\Ship\Command\StartShuttleCommand;
 use App\Ship\Command\StopSalvageCommand;
+use App\Ship\ValueObject\SalvageLimit;
 use App\Ship\Command\StopShuttleCommand;
 use App\Ship\Command\UnloadCargoCommand;
 use App\Ship\Exception\InsufficientResourcesException;
@@ -208,7 +209,7 @@ final class FleetController extends AbstractController
             . ($left === $amount ? '' : sprintf(' %d bleiben an Bord: Es fehlt Wohnraum.', $amount - $left));
     }
 
-    /** T-204: Bergung wie in der Konsole, nur für Schiffe an eigenen Planeten. Das Ziel ist `Feld:Rohstoff`. */
+    /** T-204: Bergung wie in der Konsole, nur für Schiffe an eigenen Planeten. Das Ziel ist `Feld:Rohstoff`. T-405: mit Grenze. */
     #[Route('/ships/{shipId}/salvage', name: 'ship_salvage_start', requirements: ['shipId' => Requirement::UUID], methods: ['POST'])]
     public function startSalvage(Request $request, string $shipId): Response
     {
@@ -219,8 +220,18 @@ final class FleetController extends AbstractController
         }
         $resource = ResourceType::tryFrom($value) ?? throw new BadRequestHttpException('Unbekannter Rohstoff.');
 
-        return $this->run(function () use ($ship, $poiId, $resource): string {
-            $ship = $this->bus->dispatch(new StartSalvageCommand($ship->getId(), new PoiId($poiId), $resource));
+        $limitType = $request->request->getString('limit_type');
+        $limitValue = trim($request->request->getString('limit'));
+
+        return $this->run(function () use ($ship, $poiId, $resource, $limitType, $limitValue): string {
+            // Keine Zahl und zu große Zahlen werden 0 bzw. PHP_INT_MAX, beides lehnt `SalvageLimit` ab.
+            $number = ctype_digit($limitValue) ? (int) $limitValue : 0;
+            $limit = match ($limitType) {
+                'amount' => SalvageLimit::amount($number),
+                'hours' => SalvageLimit::hours($number),
+                default => null,
+            };
+            $ship = $this->bus->dispatch(new StartSalvageCommand($ship->getId(), new PoiId($poiId), $resource, $limit));
 
             return sprintf('Bergung gestartet: %s birgt %s, %d je Minute.', ObjectLabel::ship($ship), $resource->getLabel(), $ship->getType()->getSalvageRatePerMinute());
         });

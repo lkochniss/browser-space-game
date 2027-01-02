@@ -29,6 +29,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * - Limitiere durch verfügbares Field-Amount + Schiff-Cargo-Free
  * - StockLedger::salvage (Field → Schiff)
  * - Update salvageLastTickAt = now
+ * - T-405: eine Mengengrenze deckelt `extractable`, eine Zeitgrenze die Stichzeit; ist sie erreicht, endet die Bergung
  * - T-287: je Tick 1 Wasser, Nahrung und Sauerstoff aus dem Tank, er begrenzt auch die Zeit
  * - Stop-Conditions: Field empty ODER Cargo voll ODER Tank leer bzw. nur noch der Heimweg übrig → ship.stopSalvage()
  * - Field-Cleanup: wenn AsteroidField.isEmpty() → em->remove(field)
@@ -159,11 +160,22 @@ readonly class SalvageProcessor
             return false;
         }
 
+        // T-405: Nach der Zeitgrenze zählt keine Zeit mehr, auch bei einem langen Sprung.
+        $until = $ship->getSalvageUntil();
+        $expired = $until !== null && $now >= $until;
+        if ($expired) {
+            $now = $until;
+        }
+
         $deltaSeconds = min(
             max(0, $now->getTimestamp() - $lastTick->getTimestamp()),
             $workTicks * TickLength::SECONDS,
         );
         if ($deltaSeconds === 0) {
+            if ($expired) {
+                $ship->stopSalvage();
+            }
+
             return false;
         }
 
@@ -173,15 +185,20 @@ readonly class SalvageProcessor
 
         if ($extractable <= 0) {
             // Noch kein voller Unit-Tick erreicht — überspring, kein lastTick-Update.
+            if ($expired) {
+                $ship->stopSalvage();
+            }
+
             return false;
         }
 
         $available = $field->getAmount($resource);
         $maxByVolume = $ship->maxAddableResource($resource, $extractable);
-        $taken = min($extractable, $available, $maxByVolume);
+        $taken = min($extractable, $available, $maxByVolume, $ship->getSalvageAmountLeft() ?? $extractable);
 
         if ($taken > 0) {
             $this->stock->salvage($field, $ship, $resource, $taken);
+            $ship->useSalvageAmount($taken);
         }
 
         $this->stock->drainTank($ship, TickLength::ticksFor($deltaSeconds));
@@ -189,7 +206,7 @@ readonly class SalvageProcessor
 
         // Stop-Conditions
         $newFieldAmount = $field->getAmount($resource);
-        if ($newFieldAmount === 0 || $ship->maxAddableResource($resource, 1) === 0 || $this->workTicks($ship) === 0) {
+        if ($expired || $ship->getSalvageAmountLeft() === 0 || $newFieldAmount === 0 || $ship->maxAddableResource($resource, 1) === 0 || $this->workTicks($ship) === 0) {
             $ship->stopSalvage();
         }
 

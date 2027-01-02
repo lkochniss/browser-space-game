@@ -49,7 +49,7 @@ final class ScrapConsoleTest extends ConsoleTestCase
             'Galaxie',
             'Status',
             'Schüttgut aufteilen', ...$shares,
-            'Bergung starten', $ship, (string) $field->getId(), 'Trümmer (gering)',
+            'Bergung starten', $ship, (string) $field->getId(), 'Trümmer (gering)', 'Ohne Grenze',
             'Zeit vorspulen', '+1 h',
             'Fracht entladen', $ship, 'Trümmer (gering)', '30',
             'Status',

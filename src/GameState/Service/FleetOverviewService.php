@@ -84,7 +84,7 @@ readonly class FleetOverviewService
             }
             $planet = $ship->getPlanet();
             if ($planet?->isOwnedBy($player) === true) {
-                $salvage = $ship->getType()->isSalvage() && $ship->isReady($now) && !$ship->isShuttling() ? $this->salvage->statusOf($ship) : null;
+                $salvage = $ship->getType()->isSalvage() && $ship->isReady($now) && !$ship->isShuttling() ? $this->salvage->statusOf($ship, $now) : null;
                 $docked[(string) $planet->getId()][] = $this->ship($ship, $drives, $now, $salvage);
             } elseif ($ship->getFleet() === null) {
                 $stray[] = $this->ship($ship, $drives, $now);

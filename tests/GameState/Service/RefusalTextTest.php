@@ -430,6 +430,7 @@ final class RefusalTextTest extends IntegrationTestCase
             [new Ship\InvalidSalvageTargetException(PoiId::generate(), 'x'), 'Bergen geht nur bei Asteroidenfeldern und Trümmerfeldern.'],
             [new Ship\InvalidSalvageTargetException(PoiId::generate(), 'x', ResourceType::IRON_ORE), 'In diesem Feld gibt es nichts mehr zu bergen: Eisenerz ist aufgebraucht.'],
             [new Ship\PoiNotFoundException(PoiId::generate()), 'Dieses Bergungsziel gibt es nicht.'],
+            [new Ship\InvalidSalvageLimitException(10), 'Die Grenze der Bergung muss eine ganze Zahl von 1 bis 10 sein.'],
             [new Ship\ShuttleRefusedException(ShuttleRefusal::TARGET_NOT_OWNED), 'Der Zielplanet gehört dir nicht.'],
             [new Ship\ShuttleRefusedException(ShuttleRefusal::FLEET_NOT_ALONE), 'Dieses Schiff fliegt mit anderen in einer Flotte. Löse sie auf, pendeln kann es nur allein.'],
             [new Ship\ShipTypeResearchNotMetException(ShipType::SALVAGE_LARGE, 'heavy_salvage'), 'Für den Bau (Großes Bergungsschiff) fehlt die Forschung Schwere Bergung.'],

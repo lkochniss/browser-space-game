@@ -17,7 +17,7 @@ class StartSalvageCommandHandler implements CommandHandlerInterface
 
     public function __invoke(StartSalvageCommand $command): Ship
     {
-        $ship = $this->service->__invoke($command->shipId, $command->poiId, $command->resourceType);
+        $ship = $this->service->__invoke($command->shipId, $command->poiId, $command->resourceType, $command->limit);
         $this->shuttles->takeOver([$ship]);
 
         return $ship;

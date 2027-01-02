@@ -59,6 +59,9 @@
                         <h4 class="text-base font-medium">{{ ship.label }}</h4>
                         {% if ship.salvage.target is not null %}
                             <p data-salvage-state>Birgt <span data-salvage-resource>{{ ship.salvagingResource }}</span> aus <span data-salvage-field>{{ ship.salvage.target }}</span>.</p>
+                            {% if ship.salvage.limit is not null %}
+                                <p data-salvage-limit>{{ ship.salvage.limit }}</p>
+                            {% endif %}
                             <form method="post" action="{{ path('ship_salvage_stop', {shipId: ship.id}) }}" data-salvage-stop>
                                 <input type="hidden" name="_token" value="{{ csrfToken }}">
                                 <button type="submit" class="btn">Bergung beenden</button>
@@ -66,10 +69,10 @@
                         {% elseif ship.salvage.blocker is not null %}
                             <p class="text-warning" data-blocker>{{ ship.salvage.blocker }}</p>
                         {% else %}
-                            <form method="post" action="{{ path('ship_salvage_start', {shipId: ship.id}) }}" class="space-y-2" data-salvage-start>
+                            <form method="post" action="{{ path('ship_salvage_start', {shipId: ship.id}) }}" class="space-y-2" data-salvage-start data-controller="salvage">
                                 <input type="hidden" name="_token" value="{{ csrfToken }}">
                                 <label class="block">Feld und Rohstoff
-                                    <select class="field block w-full" name="target">
+                                    <select class="field block w-full" name="target" data-salvage-target="target" data-action="salvage#choose">
                                         {% for field in ship.salvage.choices %}
                                             <optgroup label="{{ field.label }}">
                                                 {% for value, content in field.contents %}
@@ -78,6 +81,28 @@
                                             </optgroup>
                                         {% endfor %}
                                     </select>
+                                </label>
+                                {# T-405: Vorbelegt ist die erste Wahl. Eine Grenze nur, wenn nicht alles ins Lager passt. #}
+                                {% set first = ship.salvage.previews|first %}
+                                {% set suggest = first and first.missing > 0 and first.suggestion > 0 %}
+                                {% for key, preview in ship.salvage.previews %}
+                                    <div data-salvage-target="preview" data-salvage-preview="{{ key }}" data-per-unit="{{ preview.volumePerUnit }}"
+                                         data-units="{{ preview.units }}" data-aboard="{{ preview.aboard }}" data-room="{{ preview.room }}"
+                                         data-suggestion="{{ preview.missing > 0 and preview.suggestion > 0 ? preview.suggestion : '' }}"
+                                         data-rate="{{ preview.ratePerMinute }}" {{ not loop.first ? 'hidden' }}>
+                                        <p>Belegt höchstens <span data-volume>{{ preview.volume }}</span> m³, frei auf {{ preview.planetName }}: <span data-free>{{ preview.freeVolume }}</span> m³.</p>
+                                        <p class="text-warning" data-salvage-warning {{ preview.missing == 0 ? 'hidden' }}>{{ preview.warningParts[0] }}<span data-missing>{{ preview.missing }}</span>{{ preview.warningParts[1] }}</p>
+                                    </div>
+                                {% endfor %}
+                                <label class="block">Grenze
+                                    <select class="field block w-full" name="limit_type" data-salvage-target="type" data-action="salvage#update">
+                                        <option value="">Ohne Grenze</option>
+                                        <option value="amount" {{ suggest ? 'selected' }}>Höchstens diese Menge (Einheiten)</option>
+                                        <option value="hours">Höchstens diese Dauer (Stunden Spielzeit)</option>
+                                    </select>
+                                </label>
+                                <label class="block">Menge oder Stunden
+                                    <input class="field block w-full" type="number" name="limit" min="1" step="1" value="{{ suggest ? first.suggestion : '' }}" data-salvage-target="limit" data-action="salvage#update">
                                 </label>
                                 <button type="submit" class="btn">Bergung starten</button>
                             </form>

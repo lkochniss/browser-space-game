@@ -78,7 +78,7 @@ final class GermanConsoleTest extends IntegrationTestCase
         'Fracht abwerfen' => [['{transport}', 'Eisenerz', '5', 'ja'], ['an Bord', 'unwiderruflich', '5 Eisenerz abgeworfen.']],
         'Passagiere einladen' => [['{transport}', '2'], ['Freie Einwohner', 'Anzahl', '2 Einwohner geladen auf']],
         'Passagiere ausladen' => [[], ['Kein Schiff hat Passagiere an Bord']],
-        'Bergung starten' => [['{salvage}', '{debris}', '1'], ['Bergungsschiff', 'Bergungsziel', 'Trümmerfeld', 'Rohstoff zum Bergen', 'Bergung gestartet']],
+        'Bergung starten' => [['{salvage}', '{debris}', '1', '1'], ['Bergungsschiff', 'Bergungsziel', 'Trümmerfeld', 'Rohstoff zum Bergen', 'Belegt höchstens', 'Grenze', 'Bergung gestartet']],
         'Bergung beenden' => [[], ['Kein Schiff birgt gerade.']],
         'Pendelbergung starten' => [['{salvage}', '{debris}', '1'], ['Bergungsschiff', 'Bergungsziel', 'Trümmerfeld', 'Zielplanet', 'pendelt jetzt und bringt alles nach']],
         'Pendelbergung beenden' => [[], ['Kein Schiff pendelt gerade.']],

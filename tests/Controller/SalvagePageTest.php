@@ -80,7 +80,7 @@ final class SalvagePageTest extends WebTestCase
 
         self::assertSame([$ship], $crawler->filter('[data-salvage-ship]')->each(static fn (Crawler $c): string => $c->attr('data-salvage-ship')));
         self::assertCount(0, $crawler->filter(sprintf('[data-salvage-ship="%s"], [data-salvage-ship="%s"]', $building, $transport)));
-        $values = $crawler->filter(sprintf('[data-salvage-ship="%s"] option', $ship))->each(static fn (Crawler $o): string => $o->attr('value'));
+        $values = $crawler->filter(sprintf('[data-salvage-ship="%s"] select[name=target] option', $ship))->each(static fn (Crawler $o): string => $o->attr('value'));
         self::assertEqualsCanonicalizing(
             [$this->first . ':iron_ore', $this->second . ':iron_ore', $this->second . ':copper_ore'],
             $values,
