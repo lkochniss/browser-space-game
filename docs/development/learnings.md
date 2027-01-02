@@ -861,3 +861,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-02 | 406 | sonnet | dev | aha | POI | a new table for old demo saves: follow addMissingStargates() plus an optional[] entry in DemoSession::assertSchemaIsCurrent() |
 | 2027-01-02 | 406 | sonnet | dev | gap | POI | 'same cluster' is undefined for start systems once there are several players (only gateSystem) |
 | 2027-01-02 | 406 | sonnet | dev | fit | POI | right: one rate move and one timed respawn; most effort in existing tests |
+| 2027-01-02 | 406 | sonnet | doc | pitfall | POI | after changing a rate, grep docs and wiki for the old value (50/min, x 50) and the removed method name |
+| 2027-01-02 | 406 | sonnet | doc | pitfall | POI | persistence.md's migration list had missed the previous ticket: compare the latest migration files with the list |
+| 2027-01-02 | 406 | sonnet | doc | fit | POI | right: 8 files plus one new reference section |

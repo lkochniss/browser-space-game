@@ -89,6 +89,9 @@ System mit fast leerem Feld, Nachbarsystem mit Platz; feste Zufallsquelle.
 - 2027-01-02 · dev · aha · a new table for old demo saves: follow addMissingStargates() plus an optional[] entry in DemoSession::assertSchemaIsCurrent()
 - 2027-01-02 · dev · gap · 'same cluster' is undefined for start systems once there are several players (only gateSystem)
 - 2027-01-02 · dev · fit · right: one rate move and one timed respawn; most effort in existing tests
+- 2027-01-02 · doc · pitfall · after changing a rate, grep docs and wiki for the old value (50/min, x 50) and the removed method name
+- 2027-01-02 · doc · pitfall · persistence.md's migration list had missed the previous ticket: compare the latest migration files with the list
+- 2027-01-02 · doc · fit · right: 8 files plus one new reference section
 
 ## Progress Log
 
