@@ -82,9 +82,18 @@ System mit fast leerem Feld, Nachbarsystem mit Platz; feste Zufallsquelle.
 
 `In Progress`
 
+## Learnings
+
+- 2027-01-02 · dev · pitfall · many salvage tests in Ship, Demo and Trade had 50/min built into their numbers; a rate change is mostly test work
+- 2027-01-02 · dev · pitfall · SalvageProcessor books nothing and drains no tank until a whole unit is reached (12 s on asteroids); very short time steps in tests change
+- 2027-01-02 · dev · aha · a new table for old demo saves: follow addMissingStargates() plus an optional[] entry in DemoSession::assertSchemaIsCurrent()
+- 2027-01-02 · dev · gap · 'same cluster' is undefined for start systems once there are several players (only gateSystem)
+- 2027-01-02 · dev · fit · right: one rate move and one timed respawn; most effort in existing tests
+
 ## Progress Log
 
 - 2027-01-01 16:58 · created as Draft
 - 2027-01-01 16:58 · Draft → Ready · user decided 2027-01-01
 - 2027-01-02 11:17 · base fe833b1
 - 2027-01-02 11:17 · Ready → In Progress · delivery started
+- 2027-01-02 11:37 · dev done: rate per field (asteroid 5, debris 50), field_respawns table and tick, old demo saves upgraded

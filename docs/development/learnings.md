@@ -856,3 +856,8 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-02 | 405 | sonnet | qa | aha | Ship | salvage limits and stop conditions live in SalvageProcessor::processShip; tick, settle() and preview all go through it |
 | 2027-01-02 | 405 | sonnet | qa | pitfall | Ship | full suite takes about 12.5 min, longer than one 10 min foreground call: run it in the background |
 | 2027-01-02 | 405 | sonnet | qa | fit | Ship | right: two surfaces, one migration, contained processor change |
+| 2027-01-02 | 406 | sonnet | dev | pitfall | POI | many salvage tests in Ship, Demo and Trade had 50/min built into their numbers; a rate change is mostly test work |
+| 2027-01-02 | 406 | sonnet | dev | pitfall | POI | SalvageProcessor books nothing and drains no tank until a whole unit is reached (12 s on asteroids); very short time steps in tests change |
+| 2027-01-02 | 406 | sonnet | dev | aha | POI | a new table for old demo saves: follow addMissingStargates() plus an optional[] entry in DemoSession::assertSchemaIsCurrent() |
+| 2027-01-02 | 406 | sonnet | dev | gap | POI | 'same cluster' is undefined for start systems once there are several players (only gateSystem) |
+| 2027-01-02 | 406 | sonnet | dev | fit | POI | right: one rate move and one timed respawn; most effort in existing tests |
