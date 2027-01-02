@@ -11,74 +11,109 @@ description: "Manche fremde Planeten sind verstrahlt: deutlich mehr Rohstoff, ab
 - **Type**: Feature
 - **Epic**: None
 - **Domain**: Planet
-- **Blocked By**: None
-- **Dev Model**: sonnet
+- **Blocked By**: 408
+- **Dev Model**: opus
 
 ## Summary
 
-Manche fremde Planeten sind verstrahlt. Sie lohnen sich deutlich mehr als andere, brauchen aber einen erforschten und
-laufend versorgten Schutz.
+Manche fremde Planeten sind verstrahlt. Dort fördern Minen dreimal so viel, dafür braucht die Kolonie einen erforschten und
+laufend mit Bleibarren versorgten Schutz.
 
 ## Context
 
-[Planets](../../development/reference/planets.md): sieben Typen mit Verbrauch, Versorger-Ertrag, Vorkommen und Förder-Boni,
-keine Gefahren. Vorkommen halten schon heute rund zwei Spieljahre (255), Hunger wirkt langsam (265), eine ausgestorbene
-Kolonie wird Ruine (361).
+[Planets](../../development/reference/planets.md): sieben Typen, keine Gefahren. Vorkommen halten schon heute rund zwei
+Spieljahre (255), Hunger wirkt langsam (265), eine ausgestorbene Kolonie wird Ruine (361).
 
 ## Decisions
 
 ### Eigenschaft statt Typ (2027-01-02, User)
 
-Verstrahlung ist eine Eigenschaft zusätzlich zum Planetentyp. Verworfen: achter Planetentyp.
+Verstrahlung ist eine Eigenschaft zusätzlich zum Typ. Verworfen: achter Typ.
 
-### Lohn in Stufen (2027-01-02, User)
+### Lohn (2027-01-02, User)
 
-Dieses Ticket: mehr von bekannten Rohstoffen (angedacht 3- bis 5-fach, siehe offene Frage). Ein exklusiver Stoff folgt
-später, wenn er eine Verwendung hat. Verworfen: exklusiver Stoff sofort.
+Dreifache Förderrate der Minen. Ein exklusiver Stoff folgt später. Verworfen: größere Vorkommen (bringen nichts), nur
+doppelte Rate.
 
-### Mittleres Spiel (2027-01-02, User)
+### Zugang und Ausfall (2027-01-02, User)
 
-Verstrahlte Planeten liegen in normalen fremden Systemen. Verworfen: erst im Außencluster.
+Nur in normalen fremden Systemen. Kolonisieren erst mit der Schutzforschung. Ohne Nachschub Warnung, sinkende Förderung und
+langsames Sterben, die Kolonie bleibt rettbar.
 
-### Ohne Forschung gesperrt (2027-01-02, User)
+### Wahrscheinlichkeit (2027-01-02, User)
 
-Kolonisieren geht erst mit der Schutzforschung, die Ablehnung nennt den Grund. Verworfen: siedeln mit Verlusten.
+Je Typ, höchstens 30 %, Startplanet nie, mindestens ein verstrahlter Planet je Galaxie: Erdähnlich 3 %, Ozean 8 %, Eis 15 %,
+Wüste 20 %, Ödland 25 %, Vulkan 30 %. Vorgelegt waren auch 12 % für Gasriesen; der PO setzt 0 %, weil sie keine Vorkommen
+haben und die dreifache Förderung dort nichts brächte.
 
-### Ausfall des Schutzes (2027-01-02, User)
+### Vorhandene Spielstände (2027-01-02, User)
 
-Warnung vorher, Förderung sinkt, Einwohner sterben langsam, die Kolonie bleibt rettbar. Verworfen: nur Förderstopp;
-schnelles Aussterben.
+Unbesiedelte fremde Planeten werden nachträglich ausgewürfelt, besiedelte nie.
+
+### Einzelregeln (2027-01-02, PO)
+
+- Nicht im Heimatsystem und nicht im Außencluster.
+- Das Gebäude Strahlenschutz verbraucht 1 Bleibarren je Stunde Spielzeit. Es steht beim Gründen bereits und belegt keinen Bauplatz.
+- Das Kolonieschiff zu einem verstrahlten Planeten braucht zusätzlich 100 Bleibarren, die als Vorrat der Kolonie ankommen.
+- Warnung in Konsole und Web, sobald der Vorrat keine 24 Stunden mehr reicht.
+- Ohne Bleibarren: Förderung halb so hoch wie auf einem normalen Planeten, je Tag sterben 10 % der Einwohner, nie unter 10.
+  Mit der nächsten Lieferung endet beides sofort.
+- Die Dreifachförderung gilt für alle Minen, nicht für Versorger und Hütten.
+- Die Forschung Strahlenschutz liegt auf derselben Stufe wie die für Titan.
+
+### Dev-Modell
+
+opus: wirkt auf Förderung, Bevölkerung, Kolonisation, Welt-Erzeugung und alte Spielstände.
+
+### Dev-Hinweise
+
+- `Planet::getResource`-Zeilen bei neuen Vorkommen und Kolonien anlegen (227: fehlende Zeile bricht Ticks ab).
+- Ein neuer Dienst in `WorldTickService` bricht `WorldTickServiceTest`.
+- Alte Spielstände laufen über `DemoSession`, nicht nur über Migrationen.
 
 ## Open Questions
 
-- Lohn: Förderrate, Menge oder beides? Die Menge allein bringt nichts, Vorkommen reichen schon zwei Spieljahre.
-- Was verbraucht das Schutzgebäude?
-- Wie häufig, und was passiert in vorhandenen Spielständen?
+Keine
 
 ## Acceptance Criteria
 
-<!-- fill: every AC measurable and testable; tag human-only checks with [manual] -->
-
-- [ ] 
+- [ ] Neue Galaxien würfeln nach der Tabelle, mit mindestens einem und ohne Startplanet, Heimatsystem, Gasriese, Außencluster (Test)
+- [ ] Alte Spielstände verstrahlen nur unbesiedelte fremde Planeten (Test)
+- [ ] Konsole und Web zeigen die Verstrahlung eines erkundeten Planeten (Test)
+- [ ] Ohne Forschung oder ohne die 100 Bleibarren wird die Kolonisation mit Grund abgelehnt, nichts ändert sich (Test)
+- [ ] Mit versorgtem Schutz fördern Minen dreimal so viel wie auf demselben Typ ohne Verstrahlung (Test)
+- [ ] Der Schutz verbraucht 1 Bleibarren je Stunde, die Warnung erscheint unter 24 Stunden Vorrat (Test)
+- [ ] Ohne Vorrat halbe Förderung und 10 % Verluste je Tag bis höchstens auf 10; Lieferung beendet das (Test)
+- [ ] Ein langer Zeitsprung und viele kurze ergeben denselben Stand (Test)
+- [ ] Handelsrouten und Gouverneur können die Kolonie mit Bleibarren versorgen (Test)
+- [ ] `planets.md` und die Wiki beschreiben Verstrahlung und Schutz (Code-Durchsicht)
 
 ## Manual Verification
 
-<!-- fill: "None", or which [manual] ACs block this ticket, or which checks moved to the collected manual-run ticket NNN -->
+None
 
 ## Not In This Ticket
 
 | Excluded | Why |
 |----------|-----|
+| Exklusiver Rohstoff | später, sobald er eine Verwendung hat |
+| Weitere Gefahren (Gift, Beben) | später nach demselben Muster |
 
 ## Affected Tests
 
 | Test | What is added |
 |------|---------------|
+| `tests/Planet`, `tests/Tick`, `tests/Ship`, `tests/Demo` | Kriterien oben |
 
 ## Fixtures Needed
 
-<!-- fill: "None" or the data that makes the tests prove something -->
+Verstrahlte und normale Welt gleichen Typs und gleicher Größe mit gleicher Mine; Kolonie mit knappem Vorrat; alter Spielstand.
+
+## Status
+
+`Blocked`
 
 ## Progress Log
 
 - 2027-01-02 11:51 · created as Draft
+- 2027-01-02 11:55 · Draft → Blocked · refined, waits for lead chain
