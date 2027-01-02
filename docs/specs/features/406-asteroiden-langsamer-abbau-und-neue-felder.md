@@ -80,7 +80,7 @@ System mit fast leerem Feld, Nachbarsystem mit Platz; feste Zufallsquelle.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -92,6 +92,9 @@ System mit fast leerem Feld, Nachbarsystem mit Platz; feste Zufallsquelle.
 - 2027-01-02 · doc · pitfall · after changing a rate, grep docs and wiki for the old value (50/min, x 50) and the removed method name
 - 2027-01-02 · doc · pitfall · persistence.md's migration list had missed the previous ticket: compare the latest migration files with the list
 - 2027-01-02 · doc · fit · right: 8 files plus one new reference section
+- 2027-01-02 · tester · aha · random world events: set a min/max stub Randomizer in the container before first use plus fixed SolarSystemIds makes target choice testable
+- 2027-01-02 · tester · gap · 'fewer than two fields' does not say whether debris fields count; code counts only asteroid fields
+- 2027-01-02 · tester · fit · right: edge cases follow from ticket rules
 
 ## Progress Log
 
@@ -100,3 +103,5 @@ System mit fast leerem Feld, Nachbarsystem mit Platz; feste Zufallsquelle.
 - 2027-01-02 11:17 · base fe833b1
 - 2027-01-02 11:17 · Ready → In Progress · delivery started
 - 2027-01-02 11:37 · dev done: rate per field (asteroid 5, debris 50), field_respawns table and tick, old demo saves upgraded
+- 2027-01-02 11:41 · tests: 20 new FieldRespawn tests, AC1-5; 679 targeted green
+- 2027-01-02 11:41 · In Progress → In QA

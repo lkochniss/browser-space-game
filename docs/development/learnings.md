@@ -864,3 +864,6 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-02 | 406 | sonnet | doc | pitfall | POI | after changing a rate, grep docs and wiki for the old value (50/min, x 50) and the removed method name |
 | 2027-01-02 | 406 | sonnet | doc | pitfall | POI | persistence.md's migration list had missed the previous ticket: compare the latest migration files with the list |
 | 2027-01-02 | 406 | sonnet | doc | fit | POI | right: 8 files plus one new reference section |
+| 2027-01-02 | 406 | sonnet | tester | aha | POI | random world events: set a min/max stub Randomizer in the container before first use plus fixed SolarSystemIds makes target choice testable |
+| 2027-01-02 | 406 | sonnet | tester | gap | POI | 'fewer than two fields' does not say whether debris fields count; code counts only asteroid fields |
+| 2027-01-02 | 406 | sonnet | tester | fit | POI | right: edge cases follow from ticket rules |
