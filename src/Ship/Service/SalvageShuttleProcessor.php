@@ -247,7 +247,7 @@ readonly class SalvageShuttleProcessor
         }
         $ticks = 0;
         foreach ($field->getContents() as $amount) {
-            $ticks += intdiv($amount - 1, $ship->getType()->getSalvageRatePerMinute() * intdiv(TickLength::SECONDS, 60)) + 1;
+            $ticks += intdiv($amount - 1, $field->getSalvageRatePerMinute() * intdiv(TickLength::SECONDS, 60)) + 1;
         }
         $needed = $travel + min($ticks, ShipTankService::SALVAGE_TICKS, $capacity - $travel);
 

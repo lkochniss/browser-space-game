@@ -57,7 +57,7 @@ final class SalvageLimitConsoleTest extends ConsoleTestCase
     public function test_the_suggested_amount_is_what_fits_and_the_salvage_ends_there(): void
     {
         // Leere Antwort übernimmt den Vorschlag.
-        $output = $this->play([...$this->choose(), 'Menge (Einheiten)', '', 'Status', 'Zeit vorspulen', 'Sekunden eingeben', '3600', 'Beenden']);
+        $output = $this->play([...$this->choose(), 'Menge (Einheiten)', '', 'Status', 'Zeit vorspulen', 'Sekunden eingeben', '7200', 'Beenden']);
 
         self::assertStringContainsString(sprintf('Belegt höchstens %d m³', $this->room * 2), $output);
         self::assertStringContainsString(sprintf('Hört nach noch %d Einheiten auf.', $this->room), $output);
@@ -70,7 +70,7 @@ final class SalvageLimitConsoleTest extends ConsoleTestCase
     {
         $this->play([...$this->choose(), 'Dauer (Stunden Spielzeit)', '2', 'Zeit vorspulen', 'Sekunden eingeben', '86400', 'Beenden']);
 
-        self::assertSame(6000, $this->fresh($this->ship)->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(600, $this->fresh($this->ship)->getCargo()->getResource(ResourceType::IRON_ORE));
         self::assertFalse($this->fresh($this->ship)->isSalvaging());
     }
 

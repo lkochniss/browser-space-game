@@ -172,8 +172,8 @@ final class SalvageCommandTest extends IntegrationTestCase
 
         $this->em->clear();
         $reloaded = self::getContainer()->get(ShipRepository::class)->find($ship->getId());
-        self::assertSame(500, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
-        self::assertSame(500, self::getContainer()->get(PoiRepository::class)->find($field->getId())->getAmount(ResourceType::IRON_ORE));
+        self::assertSame(50, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(50, self::getContainer()->get(PoiRepository::class)->find($field->getId())->getAmount(ResourceType::IRON_ORE));
         self::assertSame($water - 1, $reloaded->getSupply(ResourceType::WATER));
         self::assertFalse($reloaded->isSalvaging());
     }
@@ -187,7 +187,7 @@ final class SalvageCommandTest extends IntegrationTestCase
         $this->bus->dispatch(new StopSalvageCommand($ship->getId()));
 
         $this->em->clear();
-        self::assertSame(1000, self::getContainer()->get(ShipRepository::class)->find($ship->getId())->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(100, self::getContainer()->get(ShipRepository::class)->find($ship->getId())->getCargo()->getResource(ResourceType::IRON_ORE));
         self::assertNull(self::getContainer()->get(PoiRepository::class)->find($field->getId()));
     }
 
@@ -208,7 +208,7 @@ final class SalvageCommandTest extends IntegrationTestCase
 
         $this->em->clear();
         $reloaded = self::getContainer()->get(ShipRepository::class)->find($ship->getId());
-        self::assertSame(500, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(50, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
         self::assertSame($water - 2, $reloaded->getSupply(ResourceType::WATER), 'ein Tick dazwischen: zwei Abschnitte');
     }
 
@@ -232,16 +232,16 @@ final class SalvageCommandTest extends IntegrationTestCase
             $this->bus->dispatch(new StopSalvageCommand($ship->getId()));
         }
 
-        // Durchgehend: 134 s ergeben 111 Einheiten und kosten 1 Vorrat.
-        self::assertLessThanOrEqual(111, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
+        // Durchgehend: 134 s ergeben 11 Einheiten und kosten 1 Vorrat.
+        self::assertLessThanOrEqual(11, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
         self::assertGreaterThanOrEqual(1, $before - $supplies());
     }
 
-    /** T-281: Der Frachtraum begrenzt auch die Abrechnung beim Stoppen: frei sind 100 m³ = 50 Erz, möglich wären 500. */
+    /** T-281: Der Frachtraum begrenzt auch die Abrechnung beim Stoppen: frei sind 10 m³ = 5 Erz, möglich wären 50. */
     public function test_stop_salvage_stays_within_the_hold(): void
     {
         [$ship, $field] = $this->seedSalvageScenario();
-        $ship->loadResourceCargo(ResourceType::WATER, 2900);
+        $ship->loadResourceCargo(ResourceType::WATER, 2990);
         $this->em->flush();
         $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $field->getId(), ResourceType::IRON_ORE));
 
@@ -249,9 +249,9 @@ final class SalvageCommandTest extends IntegrationTestCase
         $this->bus->dispatch(new StopSalvageCommand($ship->getId()));
 
         [$reloaded, $reloadedField] = $this->reload($ship, $field);
-        self::assertSame(50, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(5, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
         self::assertSame(0, $reloaded->getCargoVolumeFree());
-        self::assertSame(950, $reloadedField->getAmount(ResourceType::IRON_ORE));
+        self::assertSame(95, $reloadedField->getAmount(ResourceType::IRON_ORE));
         self::assertFalse($reloaded->isSalvaging());
     }
 
@@ -268,15 +268,15 @@ final class SalvageCommandTest extends IntegrationTestCase
 
         [$reloaded, $reloadedField] = $this->reload($ship, $field);
         self::assertSame(0, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
-        self::assertSame(1000, $reloadedField->getAmount(ResourceType::IRON_ORE));
+        self::assertSame(100, $reloadedField->getAmount(ResourceType::IRON_ORE));
         self::assertFalse($reloaded->isSalvaging());
     }
 
-    /** T-281: 1 Vorrat reicht für 1 Tick (750 Erz), nicht für die ganze Stunde (3000). */
+    /** T-281: 1 Vorrat reicht für 1 Tick (75 Erz), nicht für die ganze Stunde (300). */
     public function test_stop_salvage_with_a_nearly_empty_tank_pays_only_one_tick(): void
     {
         [$ship, $field] = $this->seedSalvageScenario(cargoVolume: 20_000);
-        $field->setAmount(ResourceType::IRON_ORE, 10_000);
+        $field->setAmount(ResourceType::IRON_ORE, 1000);
         $this->em->flush();
         $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $field->getId(), ResourceType::IRON_ORE));
         $ship->setSupplies(1, 1, 1);
@@ -286,8 +286,8 @@ final class SalvageCommandTest extends IntegrationTestCase
         $this->bus->dispatch(new StopSalvageCommand($ship->getId()));
 
         [$reloaded, $reloadedField] = $this->reload($ship, $field);
-        self::assertSame(750, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
-        self::assertSame(9250, $reloadedField->getAmount(ResourceType::IRON_ORE));
+        self::assertSame(75, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(925, $reloadedField->getAmount(ResourceType::IRON_ORE));
         self::assertSame(0, $reloaded->getTankTicks());
     }
 
@@ -295,7 +295,7 @@ final class SalvageCommandTest extends IntegrationTestCase
     public function test_stop_salvage_away_from_home_keeps_the_way_home_reserve(): void
     {
         [$ship, $field, $system] = $this->seedSalvageScenario(cargoVolume: 20_000);
-        $field->setAmount(ResourceType::IRON_ORE, 10_000);
+        $field->setAmount(ResourceType::IRON_ORE, 1000);
         $foreign = Planet::generatePlanet(PlanetId::generate());
         $foreign->setSolarSystem($system);
         $this->em->persist($foreign);
@@ -310,7 +310,7 @@ final class SalvageCommandTest extends IntegrationTestCase
         $this->bus->dispatch(new StopSalvageCommand($ship->getId()));
 
         [$reloaded] = $this->reload($ship, $field);
-        self::assertSame(1500, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE), '2 Ticks Arbeit');
+        self::assertSame(150, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE), '2 Ticks Arbeit');
         self::assertSame($reserve, $reloaded->getTankTicks());
     }
 
@@ -340,11 +340,11 @@ final class SalvageCommandTest extends IntegrationTestCase
         $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $field->getId(), ResourceType::IRON_ORE));
         self::getContainer()->get(AdvanceableClockInterface::class)->advanceSeconds(600);
 
-        $this->bus->dispatch(new JettisonCargoCommand($ship->getOwner()->getId(), $ship->getId(), ResourceType::IRON_ORE, 100));
+        $this->bus->dispatch(new JettisonCargoCommand($ship->getOwner()->getId(), $ship->getId(), ResourceType::IRON_ORE, 10));
 
         [$reloaded, $reloadedField] = $this->reload($ship, $field);
-        self::assertSame(400, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
-        self::assertSame(500, $reloadedField->getAmount(ResourceType::IRON_ORE));
+        self::assertSame(40, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(50, $reloadedField->getAmount(ResourceType::IRON_ORE));
         self::assertTrue($reloaded->isSalvaging());
     }
 
@@ -352,7 +352,7 @@ final class SalvageCommandTest extends IntegrationTestCase
     public function test_advancing_the_world_after_stop_books_nothing_twice(): void
     {
         [$ship, $field] = $this->seedSalvageScenario(cargoVolume: 20_000);
-        $field->setAmount(ResourceType::IRON_ORE, 10_000);
+        $field->setAmount(ResourceType::IRON_ORE, 1000);
         $this->em->flush();
         $playerId = $ship->getOwner()->getId();
         $clock = self::getContainer()->get(AdvanceableClockInterface::class);
@@ -369,9 +369,9 @@ final class SalvageCommandTest extends IntegrationTestCase
 
         self::assertSame(4, $result->ticksProcessed);
         [$reloaded, $reloadedField] = $this->reload($ship, $field);
-        // 900 s + 900 s + 200 s: 750 + 750 + 166.
-        self::assertSame(1666, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
-        self::assertSame(8334, $reloadedField->getAmount(ResourceType::IRON_ORE));
+        // 900 s + 900 s + 200 s: 75 + 75 + 16.
+        self::assertSame(166, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(834, $reloadedField->getAmount(ResourceType::IRON_ORE));
         self::assertSame($tank, $reloaded->getTankTicks());
         self::assertFalse($reloaded->isSalvaging());
     }
@@ -384,14 +384,14 @@ final class SalvageCommandTest extends IntegrationTestCase
     }
 
     /**
-     * T-281: Abschnitte 293, 900, 900 und 307 s ergeben 244 + 750 + 750 + 255 Erz und 4 Vorrat, ob die Ticks vorher liefen oder
-     * erst beim Stoppen nachgerechnet werden. In einem Stück wären es 2000 Erz und 3 Vorrat.
+     * T-281: Abschnitte 293, 900, 900 und 307 s ergeben 24 + 75 + 75 + 25 Erz und 4 Vorrat, ob die Ticks vorher liefen oder
+     * erst beim Stoppen nachgerechnet werden. In einem Stück wären es 200 Erz und 3 Vorrat.
      */
     #[DataProvider('ticksRunOrOverdue')]
     public function test_stop_salvage_gives_the_same_whether_ticks_ran_or_are_overdue(bool $runTicks): void
     {
         [$ship, $field] = $this->seedSalvageScenario(cargoVolume: 20_000);
-        $field->setAmount(ResourceType::IRON_ORE, 10_000);
+        $field->setAmount(ResourceType::IRON_ORE, 1000);
         $this->em->flush();
         $playerId = $ship->getOwner()->getId();
         $clock = self::getContainer()->get(AdvanceableClockInterface::class);
@@ -408,18 +408,18 @@ final class SalvageCommandTest extends IntegrationTestCase
         $this->bus->dispatch(new StopSalvageCommand($ship->getId()));
 
         [$reloaded, $reloadedField] = $this->reload($ship, $field);
-        self::assertSame(1999, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
-        self::assertSame(8001, $reloadedField->getAmount(ResourceType::IRON_ORE));
+        self::assertSame(199, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(801, $reloadedField->getAmount(ResourceType::IRON_ORE));
         self::assertSame($tank - 4, $reloaded->getTankTicks());
     }
 
     /**
-     * T-281: Start/Stopp in Schleife über Tickgrenzen hinweg. Durchgehend ergeben 2331 s 1942 Erz und kosten 3 Vorrat.
+     * T-281: Start/Stopp in Schleife über Tickgrenzen hinweg. Durchgehend ergeben 2331 s 194 Erz und kosten 3 Vorrat.
      */
     public function test_start_stop_loop_across_ticks_never_beats_continuous_salvage(): void
     {
         [$ship, $field] = $this->seedSalvageScenario(cargoVolume: 20_000);
-        $field->setAmount(ResourceType::IRON_ORE, 10_000);
+        $field->setAmount(ResourceType::IRON_ORE, 1000);
         $this->em->flush();
         $playerId = $ship->getOwner()->getId();
         $clock = self::getContainer()->get(AdvanceableClockInterface::class);
@@ -440,9 +440,9 @@ final class SalvageCommandTest extends IntegrationTestCase
 
         [$reloaded, $reloadedField] = $this->reload($ship, $field);
         $mined = $reloaded->getCargo()->getResource(ResourceType::IRON_ORE);
-        self::assertLessThanOrEqual(1942, $mined);
-        self::assertGreaterThan(1900, $mined, 'jeder Abbruch bucht seine Zeit');
-        self::assertSame(10_000 - $mined, $reloadedField->getAmount(ResourceType::IRON_ORE));
+        self::assertLessThanOrEqual(194, $mined);
+        self::assertGreaterThan(190, $mined, 'jeder Abbruch bucht seine Zeit');
+        self::assertSame(1000 - $mined, $reloadedField->getAmount(ResourceType::IRON_ORE));
         self::assertGreaterThanOrEqual(3, $spent);
     }
 
@@ -467,8 +467,8 @@ final class SalvageCommandTest extends IntegrationTestCase
 
         [$reloaded, $reloadedField] = $this->reload($ship, $field);
         self::assertTrue($reloaded->getFleet()->isInTransit());
-        self::assertSame(500, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
-        self::assertSame(500, $reloadedField->getAmount(ResourceType::IRON_ORE));
+        self::assertSame(50, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(50, $reloadedField->getAmount(ResourceType::IRON_ORE));
         self::assertSame(95, $reloaded->getSupply(ResourceType::WATER));
         self::assertFalse($reloaded->isSalvaging());
     }
@@ -487,7 +487,7 @@ final class SalvageCommandTest extends IntegrationTestCase
     public function test_leaving_the_system_ends_the_salvage_for_good(): void
     {
         [$ship, $field, $system] = $this->seedSalvageScenario(cargoVolume: 20_000);
-        $field->setAmount(ResourceType::IRON_ORE, 10_000);
+        $field->setAmount(ResourceType::IRON_ORE, 1000);
         $otherSystem = new SolarSystem(SolarSystemId::generate(), 'Sol-Other');
         $this->em->persist($otherSystem);
         // Ein eigener Planet dort: das System gilt damit als erkundet.
@@ -506,8 +506,8 @@ final class SalvageCommandTest extends IntegrationTestCase
         [$departed, $departedField] = $this->reload($ship, $field);
         self::assertTrue($departed->getFleet()->isInTransit());
         self::assertFalse($departed->isSalvaging());
-        self::assertSame(500, $departed->getCargo()->getResource(ResourceType::IRON_ORE));
-        self::assertSame(9500, $departedField->getAmount(ResourceType::IRON_ORE));
+        self::assertSame(50, $departed->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(950, $departedField->getAmount(ResourceType::IRON_ORE));
         $arrival = $departed->getFleet()->getArrivedAt();
 
         $clock->advanceSeconds($arrival->getTimestamp() - $clock->now()->getTimestamp() + 1800);
@@ -517,8 +517,8 @@ final class SalvageCommandTest extends IntegrationTestCase
         self::assertTrue($arrived->getFleet()->isDocked());
         self::assertSame((string) $otherSystem->getId(), (string) $arrived->getPlanet()->getSolarSystem()->getId());
         self::assertFalse($arrived->isSalvaging());
-        self::assertSame(500, $arrived->getCargo()->getResource(ResourceType::IRON_ORE));
-        self::assertSame(9500, $arrivedField->getAmount(ResourceType::IRON_ORE));
+        self::assertSame(50, $arrived->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(950, $arrivedField->getAmount(ResourceType::IRON_ORE));
     }
 
     public function test_refused_departure_books_nothing(): void
@@ -539,7 +539,7 @@ final class SalvageCommandTest extends IntegrationTestCase
         [$reloaded, $reloadedField] = $this->reload($ship, $field);
         self::assertTrue($reloaded->isSalvaging());
         self::assertSame(0, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
-        self::assertSame(1000, $reloadedField->getAmount(ResourceType::IRON_ORE));
+        self::assertSame(100, $reloadedField->getAmount(ResourceType::IRON_ORE));
         self::assertSame(1, $reloaded->getSupply(ResourceType::WATER));
     }
 
@@ -570,7 +570,7 @@ final class SalvageCommandTest extends IntegrationTestCase
         $since = $ship->getSalvageLastTickAt();
 
         for ($i = 0; $i < 10; ++$i) {
-            $clock->advanceSeconds(2);
+            $clock->advanceSeconds(20);
             $world->advanceTo($clock->now(), $playerId);
             $this->retryWaitingFleets($ship);
         }
@@ -590,12 +590,12 @@ final class SalvageCommandTest extends IntegrationTestCase
         }
         self::assertEquals([$since, $tank], [$ship->getSalvageLastTickAt(), $ship->getSupply(ResourceType::WATER)]);
 
-        // Vorrat kommt an: jetzt fliegt sie, und die 22 Sekunden sind einmal abgerechnet.
+        // Vorrat kommt an: jetzt fliegt sie, und die 220 Sekunden sind einmal abgerechnet.
         foreach (Ship::TANK_RESOURCES as $type) {
             $ship->getPlanet()->ensureResource($type)->setAmount(1000);
         }
         $this->em->flush();
-        $clock->advanceSeconds(2);
+        $clock->advanceSeconds(20);
         $world->advanceTo($clock->now(), $playerId);
         $this->retryWaitingFleets($ship);
 
@@ -616,8 +616,8 @@ final class SalvageCommandTest extends IntegrationTestCase
     /** @return iterable<string, array{int, int}> */
     public static function waitingFleets(): iterable
     {
-        yield 'Tank reicht nicht' => [-1, 1000];
-        yield 'Tank reicht nur ohne Abrechnung' => [0, 1000];
+        yield 'Tank reicht nicht' => [-1, 100];
+        yield 'Tank reicht nur ohne Abrechnung' => [0, 100];
         yield 'Feld fast leer' => [0, 1];
     }
 
@@ -647,8 +647,8 @@ final class SalvageCommandTest extends IntegrationTestCase
         self::assertTrue($reloaded->getFleet()->isInTransit());
         self::assertEquals($home->getId(), $reloaded->getFleet()->getTargetPlanet()->getId());
         self::assertFalse($reloaded->isSalvaging());
-        self::assertSame(500, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
-        self::assertSame(500, $reloadedField->getAmount(ResourceType::IRON_ORE));
+        self::assertSame(50, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(50, $reloadedField->getAmount(ResourceType::IRON_ORE));
         self::assertSame($tank - 1, $reloaded->getSupply(ResourceType::WATER));
     }
 
@@ -665,7 +665,7 @@ final class SalvageCommandTest extends IntegrationTestCase
         [$reloaded, $reloadedField] = $this->reload($ship, $field);
         self::assertEquals($since, $reloaded->getSalvageLastTickAt());
         self::assertSame(0, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
-        self::assertSame(1000, $reloadedField->getAmount(ResourceType::IRON_ORE));
+        self::assertSame(100, $reloadedField->getAmount(ResourceType::IRON_ORE));
         self::assertSame(96, $reloaded->getSupply(ResourceType::WATER));
     }
 
@@ -673,8 +673,8 @@ final class SalvageCommandTest extends IntegrationTestCase
     public function test_starting_another_salvage_books_the_old_one_first(bool $otherField): void
     {
         [$ship, $field, $system] = $this->seedSalvageScenario();
-        $field->setAmount(ResourceType::COPPER_ORE, 1000);
-        $other = new AsteroidField(PoiId::generate(), $system, 'Zweites Feld', [ResourceType::IRON_ORE->value => 1000]);
+        $field->setAmount(ResourceType::COPPER_ORE, 100);
+        $other = new AsteroidField(PoiId::generate(), $system, 'Zweites Feld', [ResourceType::IRON_ORE->value => 100]);
         $this->em->persist($other);
         $this->em->flush();
         $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $field->getId(), ResourceType::IRON_ORE));
@@ -685,8 +685,8 @@ final class SalvageCommandTest extends IntegrationTestCase
         $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $targetId, $resource));
 
         [$reloaded, $reloadedField] = $this->reload($ship, $field);
-        self::assertSame(500, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
-        self::assertSame(500, $reloadedField->getAmount(ResourceType::IRON_ORE));
+        self::assertSame(50, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(50, $reloadedField->getAmount(ResourceType::IRON_ORE));
         self::assertSame((string) $targetId, $reloaded->getSalvageTargetPoiId());
         self::assertSame($resource, $reloaded->getSalvageResourceType());
         self::assertSame(95, $reloaded->getSupply(ResourceType::WATER));
@@ -706,29 +706,29 @@ final class SalvageCommandTest extends IntegrationTestCase
     public function test_stop_salvage_after_a_parallel_tick_books_nothing_twice(): void
     {
         [$ship, $field] = $this->seedSalvageScenario(cargoVolume: 20_000);
-        $field->setAmount(ResourceType::IRON_ORE, 10_000);
+        $field->setAmount(ResourceType::IRON_ORE, 1000);
         $this->em->flush();
         $this->bus->dispatch(new StartSalvageCommand($ship->getId(), $field->getId(), ResourceType::IRON_ORE));
         $clock = self::getContainer()->get(AdvanceableClockInterface::class);
         $clock->advanceSeconds(600);
 
-        // Am EntityManager vorbei, wie der Tick eines anderen Prozesses: 500 Erz gebucht, dazu 5500 von anderen geholt.
+        // Am EntityManager vorbei, wie der Tick eines anderen Prozesses: 50 Erz gebucht, dazu 550 von anderen geholt.
         $connection = $this->em->getConnection();
         $connection->executeStatement(
             'UPDATE ships SET salvage_last_tick_at = ?, cargo_resources = ?, supply_water = 95, supply_food = 95, supply_oxygen = 95 WHERE id = ?',
-            [$clock->now()->format('Y-m-d H:i:s'), json_encode([ResourceType::IRON_ORE->value => 500]), (string) $ship->getId()],
+            [$clock->now()->format('Y-m-d H:i:s'), json_encode([ResourceType::IRON_ORE->value => 50]), (string) $ship->getId()],
         );
         $connection->executeStatement(
             'UPDATE pois SET asteroid_contents = ? WHERE id = ?',
-            [json_encode([ResourceType::IRON_ORE->value => 4000]), (string) $field->getId()],
+            [json_encode([ResourceType::IRON_ORE->value => 400]), (string) $field->getId()],
         );
 
         $clock->advanceSeconds(300);
         $this->bus->dispatch(new StopSalvageCommand($ship->getId()));
 
         [$reloaded, $reloadedField] = $this->reload($ship, $field);
-        self::assertSame(750, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
-        self::assertSame(3750, $reloadedField->getAmount(ResourceType::IRON_ORE));
+        self::assertSame(75, $reloaded->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(375, $reloadedField->getAmount(ResourceType::IRON_ORE));
         self::assertSame(94, $reloaded->getSupply(ResourceType::WATER));
     }
 
@@ -842,7 +842,7 @@ final class SalvageCommandTest extends IntegrationTestCase
             id: PoiId::generate(),
             solarSystem: $system,
             name: 'Test-Field',
-            contents: [ResourceType::IRON_ORE->value => 1000],
+            contents: [ResourceType::IRON_ORE->value => 100],
         );
 
         $ship = new Ship(

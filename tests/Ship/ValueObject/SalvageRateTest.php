@@ -10,9 +10,8 @@ use PHPUnit\Framework\TestCase;
 
 final class SalvageRateTest extends TestCase
 {
-    public function test_salvage_ship_has_rate(): void
+    public function test_salvage_ship_can_salvage(): void
     {
-        self::assertSame(50, ShipType::SALVAGE->getSalvageRatePerMinute());
         self::assertTrue(ShipType::SALVAGE->isSalvage());
     }
 
@@ -31,9 +30,8 @@ final class SalvageRateTest extends TestCase
     }
 
     #[DataProvider('nonSalvageProvider')]
-    public function test_non_salvage_ship_has_zero_rate(ShipType $type): void
+    public function test_non_salvage_ship_cannot_salvage(ShipType $type): void
     {
-        self::assertSame(0, $type->getSalvageRatePerMinute());
         self::assertFalse($type->isSalvage());
     }
 }

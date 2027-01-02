@@ -56,7 +56,7 @@ class ClaimStartPlanetCommandService
     private const START_IRON_STOCK = 600;
 
     // T-020: 0-2 Asteroidenfelder pro System, jeweils 1-3 zufällige FINITE-Resources.
-    // T-255: 200.000-500.000 je Rohstoff, ein Feld hält bei 50/min Tage bis Wochen
+    // T-255: 200.000-500.000 je Rohstoff. T-406: bei 5/min etwa 28 bis 69 Tage
     private const ASTEROID_FIELD_MAX_PER_SYSTEM = 2;
     private const ASTEROID_FIELD_MAX_RESOURCE_TYPES = 3;
     private const ASTEROID_FIELD_AMOUNT_MIN = 200_000;

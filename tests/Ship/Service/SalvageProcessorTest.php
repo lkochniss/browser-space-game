@@ -39,8 +39,8 @@ final class SalvageProcessorTest extends IntegrationTestCase
 
     public function test_extracts_resources_per_minute_rate(): void
     {
-        // Salvage-Rate: 50 Units/min. tickAgo=2min → 100 Units extrahierbar.
-        // Free-Volume=500 m³ / IRON_ORE-Multi 2.0 = 250 Units → 100 passt.
+        // Asteroiden: 5 Units/min. tickAgo=2min → 10 Units extrahierbar.
+        // Free-Volume=500 m³ / IRON_ORE-Multi 2.0 = 250 Units → 10 passt.
         [$ship, $field] = $this->seedActiveSalvage(
             fieldAmount: 1000,
             freeVolumeM3: 500,
@@ -54,16 +54,16 @@ final class SalvageProcessorTest extends IntegrationTestCase
         $reloadedShip = self::getContainer()->get(ShipRepository::class)->find($ship->getId());
         $reloadedField = self::getContainer()->get(PoiRepository::class)->find($field->getId());
 
-        self::assertSame(100, $reloadedShip->getCargo()->getResource(ResourceType::IRON_ORE));
-        self::assertSame(900, $reloadedField->getAmount(ResourceType::IRON_ORE));
+        self::assertSame(10, $reloadedShip->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(990, $reloadedField->getAmount(ResourceType::IRON_ORE));
         self::assertTrue($reloadedShip->isSalvaging(), 'ship still salvaging after partial extract');
     }
 
     public function test_stops_when_field_empty_and_removes_field(): void
     {
-        // 5min × 50 = 250 möglich, aber nur 30 da. Free 1000 m³ ≫ 30 × 2 = 60 m³.
+        // 5min × 5 = 25 möglich, aber nur 20 da. Free 1000 m³ ≫ 20 × 2 = 40 m³.
         [$ship, $field] = $this->seedActiveSalvage(
-            fieldAmount: 30,
+            fieldAmount: 20,
             freeVolumeM3: 1000,
             tickAgoMinutes: 5,
         );
@@ -75,20 +75,20 @@ final class SalvageProcessorTest extends IntegrationTestCase
         $reloadedShip = self::getContainer()->get(ShipRepository::class)->find($ship->getId());
         $reloadedField = self::getContainer()->get(PoiRepository::class)->find($field->getId());
 
-        self::assertSame(30, $reloadedShip->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(20, $reloadedShip->getCargo()->getResource(ResourceType::IRON_ORE));
         self::assertNull($reloadedField, 'empty field is removed by processor');
         self::assertFalse($reloadedShip->isSalvaging(), 'ship stopped salvaging');
     }
 
     public function test_stops_when_cargo_full(): void
     {
-        // Capacity=Free=100 m³, IRON_ORE-Multi 2.0 → max 50 Units.
-        // 5min × 50 = 250 möglich, aber Volume-Cap stoppt bei 50.
+        // Capacity=Free=40 m³, IRON_ORE-Multi 2.0 → max 20 Units.
+        // 5min × 5 = 25 möglich, aber Volume-Cap stoppt bei 20.
         [$ship] = $this->seedActiveSalvage(
             fieldAmount: 1000,
-            freeVolumeM3: 100,
+            freeVolumeM3: 40,
             tickAgoMinutes: 5,
-            cargoVolumeCapacity: 100,
+            cargoVolumeCapacity: 40,
         );
 
         $this->processor->runTick();
@@ -96,7 +96,7 @@ final class SalvageProcessorTest extends IntegrationTestCase
         $this->em->clear();
 
         $reloadedShip = self::getContainer()->get(ShipRepository::class)->find($ship->getId());
-        self::assertSame(50, $reloadedShip->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(20, $reloadedShip->getCargo()->getResource(ResourceType::IRON_ORE));
         self::assertSame(0, $reloadedShip->maxAddableResource(ResourceType::IRON_ORE, 1));
         self::assertFalse($reloadedShip->isSalvaging(), 'cargo full → stop salvage');
     }

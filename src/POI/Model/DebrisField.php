@@ -26,6 +26,9 @@ use InvalidArgumentException;
 #[ORM\Entity]
 class DebrisField extends Poi implements SalvageableField
 {
+    /** T-406: Trümmerfelder halten wenig, sie bleiben schnell. */
+    public const int SALVAGE_RATE_PER_MINUTE = 50;
+
     /** @var array<string, int> Map<ResourceType-value, count> */
     #[ORM\Column(name: 'debris_contents', type: 'json', nullable: true)]
     private array $contents = [];
@@ -43,6 +46,11 @@ class DebrisField extends Poi implements SalvageableField
         foreach ($contents as $key => $amount) {
             $this->setAmount(ResourceType::from($key), $amount);
         }
+    }
+
+    public function getSalvageRatePerMinute(): int
+    {
+        return self::SALVAGE_RATE_PER_MINUTE;
     }
 
     public function getAmount(ResourceType $type): int

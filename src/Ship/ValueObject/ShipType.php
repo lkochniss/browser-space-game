@@ -90,21 +90,6 @@ enum ShipType: string
     }
 
     /**
-     * T-016 Salvage-Rate (Resource-Units pro Minute) bei aktivem Salvage-Action.
-     * Nur Bergungsschiffe können salvagen — andere returnen 0.
-     *
-     * Foundation-Wert: 50 Units/min = 3000/h. T-127 Mining/Industrie-Branch
-     * kann später Rate-Boni bringen.
-     */
-    public function getSalvageRatePerMinute(): int
-    {
-        return match ($this) {
-            self::SALVAGE, self::SALVAGE_LARGE => 50,
-            default => 0,
-        };
-    }
-
-    /**
      * T-104a / T-102 Captain-Permadeath-Roll: bei Schiff-Verlust hat der Captain
      * `X%`-Chance, in einer Escape-Pod zu überleben. Foundation = 0 für alle
      * existing ShipTypes (Cargo/Salvage/Generic). T-102 ShipClasses füllen

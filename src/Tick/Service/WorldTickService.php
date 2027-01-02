@@ -13,6 +13,7 @@ use App\Planet\Service\ColonyRuinService;
 use App\Player\Model\Player;
 use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
+use App\POI\Service\FieldRespawnService;
 use App\Research\Service\ResearchQueueService;
 use App\Ship\Service\SalvageProcessor;
 use App\Ship\Service\SalvageShuttleProcessor;
@@ -53,6 +54,7 @@ readonly class WorldTickService
         private ColonyRuinService $ruins,
         private BuildQueueStarter $buildQueue,
         private SalvageShuttleProcessor $shuttles,
+        private FieldRespawnService $fieldRespawns,
     ) {
     }
 
@@ -150,6 +152,8 @@ readonly class WorldTickService
             $this->dueOrders->complete($at, $players, $reportFor, $counts);
             // T-361: Unabhängig von Spielern, Ruinen gehören niemandem.
             $this->ruins->decayAll($at);
+            // T-406: Vor der Bergung, damit Pendelschiffe und Anzeigen das neue Feld ab diesem Tick sehen.
+            $this->fieldRespawns->runTick($at);
             $counts['salvages'] += $this->salvageProcessor->runTick($at);
             // T-397: Gleich danach: wer gerade voll wurde, fliegt noch in diesem Tick los.
             $this->shuttles->runTick($at);

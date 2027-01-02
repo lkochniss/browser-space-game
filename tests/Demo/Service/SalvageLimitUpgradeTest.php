@@ -46,7 +46,7 @@ final class SalvageLimitUpgradeTest extends IntegrationTestCase
         self::getContainer()->get(SalvageProcessor::class)->runTick($start->modify('+2 hours'));
         $this->em->clear();
         $loaded = $this->em->find(Ship::class, $id);
-        self::assertSame(6000, $loaded->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(600, $loaded->getCargo()->getResource(ResourceType::IRON_ORE));
         self::assertTrue($loaded->isSalvaging(), 'ohne Grenze wie bisher');
     }
 

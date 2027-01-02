@@ -127,7 +127,7 @@ final class ShipTankTest extends IntegrationTestCase
             self::assertTrue($ship->isSalvaging(), "Tick $tick");
             // Umladen, sonst endet die Arbeit am vollen Frachtraum.
             if ($tick > 1) {
-                $ship->unloadResourceCargo(ResourceType::IRON_ORE, 750);
+                $ship->unloadResourceCargo(ResourceType::IRON_ORE, 75);
             }
             $this->salvageTick();
         }
@@ -293,7 +293,7 @@ final class ShipTankTest extends IntegrationTestCase
         $this->salvageTick();
         self::assertFalse($ship->isSalvaging());
         self::assertSame([3, 3, 3], $this->tank($ship));
-        self::assertSame(1500, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(150, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
 
         $this->move($fleet, $this->home);
         $this->arrive($fleet);
@@ -434,10 +434,10 @@ final class ShipTankTest extends IntegrationTestCase
         $this->salvageTick();
         self::assertSame([0, 0, 0], $this->tank($ship));
         self::assertFalse($ship->isSalvaging());
-        self::assertSame(1500, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(150, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
 
         $this->salvageTick();
-        self::assertSame(1500, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(150, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
         self::assertSame($this->home, $ship->getPlanet());
 
         $message = $this->rejection(fn () => $this->startSalvage($ship), InsufficientShipSuppliesException::class);
@@ -454,7 +454,7 @@ final class ShipTankTest extends IntegrationTestCase
         $this->clock->advanceSeconds(10 * 900);
         self::getContainer()->get(SalvageProcessor::class)->runTick();
 
-        self::assertSame(1500, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
+        self::assertSame(150, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
         self::assertFalse($ship->isSalvaging());
     }
 

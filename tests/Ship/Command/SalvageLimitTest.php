@@ -33,8 +33,8 @@ use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * T-405: Höchstbelegung vor dem Start und Bergung mit Mengen- oder Zeitgrenze. Das Bergungsschiff holt 50 Einheiten je
- * Minute, Eisenerz belegt 2 m³ je Einheit.
+ * T-405: Höchstbelegung vor dem Start und Bergung mit Mengen- oder Zeitgrenze. An Asteroiden holt das Bergungsschiff
+ * 5 Einheiten je Minute, Eisenerz belegt 2 m³ je Einheit.
  */
 final class SalvageLimitTest extends IntegrationTestCase
 {
@@ -95,7 +95,7 @@ final class SalvageLimitTest extends IntegrationTestCase
     public static function previewLimits(): iterable
     {
         yield 'Menge' => [SalvageLimit::amount(200), 200, 400];
-        yield 'Dauer' => [SalvageLimit::hours(1), 3000, 6000];
+        yield 'Dauer' => [SalvageLimit::hours(1), 300, 600];
         yield 'Menge über dem Laderaum' => [SalvageLimit::amount(9000), 5000, 10_000];
     }
 
@@ -180,12 +180,12 @@ final class SalvageLimitTest extends IntegrationTestCase
     {
         [$ship, $field] = $this->running(SalvageLimit::amount(170));
 
-        $this->tickAt('+2 minutes');
+        $this->tickAt('+20 minutes');
         self::assertSame(100, $this->iron($ship));
         self::assertTrue($this->fresh($ship)->isSalvaging());
         self::assertSame(70, $this->fresh($ship)->getSalvageAmountLeft());
 
-        $this->tickAt('+4 minutes');
+        $this->tickAt('+40 minutes');
 
         self::assertSame(170, $this->iron($ship));
         self::assertSame(99_830, $this->fresh($field)->getAmount(ResourceType::IRON_ORE));
@@ -212,9 +212,9 @@ final class SalvageLimitTest extends IntegrationTestCase
 
         $this->tickAt('+10 hours');
 
-        // 60 Minuten je 50, ohne Grenze wären es 30000.
-        self::assertSame(3000, $this->iron($ship));
-        self::assertSame(97_000, $this->fresh($field)->getAmount(ResourceType::IRON_ORE));
+        // 60 Minuten je 5, ohne Grenze wären es 3000.
+        self::assertSame(300, $this->iron($ship));
+        self::assertSame(99_700, $this->fresh($field)->getAmount(ResourceType::IRON_ORE));
         self::assertFalse($this->fresh($ship)->isSalvaging());
         self::assertNull($this->fresh($ship)->getSalvageUntil());
     }
@@ -226,12 +226,12 @@ final class SalvageLimitTest extends IntegrationTestCase
         foreach (['+10 minutes', '+25 minutes', '+40 minutes', '+50 minutes'] as $at) {
             $this->tickAt($at);
         }
-        self::assertSame(2500, $this->iron($ship));
+        self::assertSame(250, $this->iron($ship));
         self::assertTrue($this->fresh($ship)->isSalvaging());
 
         $this->tickAt('+70 minutes');
 
-        self::assertSame(3000, $this->iron($ship));
+        self::assertSame(300, $this->iron($ship));
         self::assertFalse($this->fresh($ship)->isSalvaging());
     }
 
@@ -241,7 +241,7 @@ final class SalvageLimitTest extends IntegrationTestCase
 
         $this->tickAt('+1 hour');
 
-        self::assertSame(3000, $this->iron($ship));
+        self::assertSame(300, $this->iron($ship));
         self::assertFalse($this->fresh($ship)->isSalvaging());
     }
 
@@ -250,7 +250,7 @@ final class SalvageLimitTest extends IntegrationTestCase
     public function test_a_new_limit_on_a_running_salvage_books_the_work_first_and_replaces_the_old_one(): void
     {
         [$ship, $field] = $this->running(SalvageLimit::amount(500));
-        $this->advance(120);
+        $this->advance(1200);
 
         $this->start($this->fresh($ship), $this->fresh($field), SalvageLimit::amount(30));
 
@@ -265,11 +265,11 @@ final class SalvageLimitTest extends IntegrationTestCase
     {
         [$ship, $field] = $this->running(SalvageLimit::hours(1));
 
-        $this->start($this->fresh($ship), $this->fresh($field), SalvageLimit::amount(4000));
+        $this->start($this->fresh($ship), $this->fresh($field), SalvageLimit::amount(400));
 
         self::assertNull($this->fresh($ship)->getSalvageUntil());
         $this->tickAt('+2 hours');
-        self::assertSame(4000, $this->iron($ship));
+        self::assertSame(400, $this->iron($ship));
     }
 
     public function test_starting_the_running_target_without_a_limit_keeps_the_limit(): void

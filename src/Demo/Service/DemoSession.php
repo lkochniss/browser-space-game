@@ -27,6 +27,7 @@ use App\Player\Repository\PlayerRepository;
 use App\Player\ValueObject\PlayerId;
 use App\POI\Model\AsteroidField;
 use App\POI\Model\DebrisField;
+use App\POI\Model\FieldRespawn;
 use App\POI\Model\Wormhole;
 use App\POI\Repository\PoiRepository;
 use App\POI\Service\PirateNestPlacement;
@@ -246,6 +247,7 @@ readonly class DemoSession
         $this->addMissingResearchQueue();
         $this->addMissingGovernorPosts();
         $this->addMissingStargates();
+        $this->addMissingFieldRespawns();
         if ($needsRuins) {
             $this->abandonExtinctColonies();
         }
@@ -447,6 +449,19 @@ readonly class DemoSession
         }
 
         $metadata = $this->em->getClassMetadata(Stargate::class);
+        if (!$this->em->getConnection()->createSchemaManager()->tablesExist([$metadata->getTableName()])) {
+            (new SchemaTool($this->em))->createSchema([$metadata]);
+        }
+    }
+
+    /** T-406: Ohne die Tabelle wartet noch kein Feld auf sein Neuentstehen. Früher leer geräumte Felder bleiben weg. */
+    private function addMissingFieldRespawns(): void
+    {
+        if (!$this->mayChangeSchema()) {
+            return;
+        }
+
+        $metadata = $this->em->getClassMetadata(FieldRespawn::class);
         if (!$this->em->getConnection()->createSchemaManager()->tablesExist([$metadata->getTableName()])) {
             (new SchemaTool($this->em))->createSchema([$metadata]);
         }
@@ -826,7 +841,7 @@ readonly class DemoSession
 
     /**
      * T-250: Jede gemappte Tabelle und Spalte muss da sein. Nachgerüstet statt gemeldet
-     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209), Forschungs-Warteschlange (T-303), Bauschlange (T-365), Gouverneure (T-348) und Sternentor (T-279) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312, T-240, T-290, T-341, T-349 (Handelsrouten), T-349 (Gouverneure), T-333 (Flotten, Planeten), T-358 (Flotten), T-363 (Entdeckungen, Sonden), T-074 (POIs, Kämpfe), T-338 (Planeten), T-370 (Systeme), T-392 (Schiffe) und T-361 (Planeten, Gebäude, Schiffe).
+     * werden die Tabellen für Weltuhr, Welt-Ticks (T-209), Forschungs-Warteschlange (T-303), Bauschlange (T-365), Gouverneure (T-348) Sternentor (T-279) und neu entstehende Felder (T-406) und die Spalten aus T-213 (Schiffe), T-257 (Gebäude, Planeten), T-260 (Planeten), T-261 (Gebäude), T-293 (Systeme), T-294 (Schiffe, Flotten), T-295 (Flotten), T-307 (Flotten), T-312, T-240, T-290, T-341, T-349 (Handelsrouten), T-349 (Gouverneure), T-333 (Flotten, Planeten), T-358 (Flotten), T-363 (Entdeckungen, Sonden), T-074 (POIs, Kämpfe), T-338 (Planeten), T-370 (Systeme), T-392 (Schiffe) und T-361 (Planeten, Gebäude, Schiffe).
      *
      * @throws OutdatedSaveException
      */
@@ -853,6 +868,7 @@ readonly class DemoSession
             $optional[] = $this->em->getClassMetadata(BuildOrder::class)->getTableName();
             $optional[] = $this->em->getClassMetadata(GovernorPost::class)->getTableName();
             $optional[] = $this->em->getClassMetadata(Stargate::class)->getTableName();
+            $optional[] = $this->em->getClassMetadata(FieldRespawn::class)->getTableName();
         }
 
         $missing = [];

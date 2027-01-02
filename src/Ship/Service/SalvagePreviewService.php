@@ -35,7 +35,7 @@ readonly class SalvagePreviewService
             $units = min($units, $limit->amount);
         }
         if ($limit?->hours !== null) {
-            $units = min($units, $limit->hours * 60 * $ship->getType()->getSalvageRatePerMinute());
+            $units = min($units, $limit->hours * 60 * $field->getSalvageRatePerMinute());
         }
         $multi = ResourceVolumeConfig::getMultiForResource($resource);
 
@@ -48,7 +48,7 @@ readonly class SalvagePreviewService
             $ship->getCargo()->getResource($resource),
             $planet->getUnloadableQuantity($resource, self::UNBOUNDED, $now),
             $planet->getCargoLanding($now)->accepts($resource),
-            $ship->getType()->getSalvageRatePerMinute(),
+            $field->getSalvageRatePerMinute(),
         );
     }
 }

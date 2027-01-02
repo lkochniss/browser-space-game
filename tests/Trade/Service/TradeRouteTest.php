@@ -531,9 +531,9 @@ final class TradeRouteTest extends IntegrationTestCase
         $ship = $this->em->find(Ship::class, $ship->getId());
         self::assertTrue($ship->getFleet()->isInTransit());
         self::assertSame(50, $ship->getCargo()->getResource(ResourceType::IRON_ORE));
-        self::assertSame(100, $ship->getCargo()->getResource(ResourceType::COPPER_ORE));
+        self::assertSame(10, $ship->getCargo()->getResource(ResourceType::COPPER_ORE));
         self::assertSame(950, $this->em->find(Planet::class, $source->getId())->getResourceAmount(ResourceType::IRON_ORE));
-        self::assertSame(900, $this->em->find(AsteroidField::class, $field->getId())->getAmount(ResourceType::COPPER_ORE));
+        self::assertSame(990, $this->em->find(AsteroidField::class, $field->getId())->getAmount(ResourceType::COPPER_ORE));
     }
 
     /** T-240: Fortsetzen ändert die Art nicht, die Einzelfahrt endet nach der Lieferung. */

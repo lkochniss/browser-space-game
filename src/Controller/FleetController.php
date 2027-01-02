@@ -29,6 +29,8 @@ use App\Planet\Model\Planet;
 use App\Planet\Repository\PlanetRepository;
 use App\Planet\ValueObject\PlanetId;
 use App\Player\Model\Player;
+use App\POI\Model\SalvageableField;
+use App\POI\Repository\PoiRepository;
 use App\POI\ValueObject\PoiId;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
@@ -87,6 +89,7 @@ final class FleetController extends AbstractController
         private readonly ShipRepository $ships,
         private readonly PlanetRepository $planets,
         private readonly SolarSystemRepository $systems,
+        private readonly PoiRepository $pois,
         private readonly ClockInterface $clock,
         private readonly StockLedger $stock,
         private readonly UnloadStorageCheck $storageCheck,
@@ -231,9 +234,12 @@ final class FleetController extends AbstractController
                 'hours' => SalvageLimit::hours($number),
                 default => null,
             };
+            // Vor dem Start lesen: das Tempo gehört zum Feld.
+            $field = $this->pois->find(new PoiId($poiId));
+            $rate = $field instanceof SalvageableField ? $field->getSalvageRatePerMinute() : 0;
             $ship = $this->bus->dispatch(new StartSalvageCommand($ship->getId(), new PoiId($poiId), $resource, $limit));
 
-            return sprintf('Bergung gestartet: %s birgt %s, %d je Minute.', ObjectLabel::ship($ship), $resource->getLabel(), $ship->getType()->getSalvageRatePerMinute());
+            return sprintf('Bergung gestartet: %s birgt %s, %d je Minute.', ObjectLabel::ship($ship), $resource->getLabel(), $rate);
         });
     }
 

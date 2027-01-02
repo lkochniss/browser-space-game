@@ -8,8 +8,10 @@ use App\Common\Interface\ClockInterface;
 use App\Common\ValueObject\Rounding;
 use App\Fleet\Exception\InterSystemTravelLockedException;
 use App\Fleet\Service\FlightPlanner;
+use App\POI\Model\AsteroidField;
 use App\POI\Model\SalvageableField;
 use App\POI\Repository\PoiRepository;
+use App\POI\Service\FieldRespawnService;
 use App\POI\ValueObject\PoiId;
 use App\Resource\Service\StockLedger;
 use App\Resource\ValueObject\ResourceType;
@@ -25,14 +27,14 @@ use Doctrine\ORM\EntityManagerInterface;
  *
  * Pro aktivem Salvage-Schiff:
  * - Berechne `delta = now - salvageLastTickAt` (in Minuten)
- * - `extractable = floor(delta × ratePerMinute)`
+ * - `extractable = floor(delta × ratePerMinute)`, das Tempo kommt vom Feld (T-406)
  * - Limitiere durch verfügbares Field-Amount + Schiff-Cargo-Free
  * - StockLedger::salvage (Field → Schiff)
  * - Update salvageLastTickAt = now
  * - T-405: eine Mengengrenze deckelt `extractable`, eine Zeitgrenze die Stichzeit; ist sie erreicht, endet die Bergung
  * - T-287: je Tick 1 Wasser, Nahrung und Sauerstoff aus dem Tank, er begrenzt auch die Zeit
  * - Stop-Conditions: Field empty ODER Cargo voll ODER Tank leer bzw. nur noch der Heimweg übrig → ship.stopSalvage()
- * - Field-Cleanup: wenn AsteroidField.isEmpty() → em->remove(field)
+ * - Field-Cleanup: wenn das Feld leer ist → em->remove(field), ein Asteroidenfeld wird zum Neuentstehen vorgemerkt (T-406)
  */
 readonly class SalvageProcessor
 {
@@ -44,6 +46,7 @@ readonly class SalvageProcessor
         private StockLedger $stock,
         private FlightPlanner $planner,
         private WorldTickStore $ticks,
+        private FieldRespawnService $respawns,
     ) {
     }
 
@@ -180,7 +183,7 @@ readonly class SalvageProcessor
         }
 
         $deltaMinutes = $deltaSeconds / 60.0;
-        $rate = $ship->getType()->getSalvageRatePerMinute();
+        $rate = $field->getSalvageRatePerMinute();
         $extractable = (int) Rounding::floor($deltaMinutes * $rate);
 
         if ($extractable <= 0) {
@@ -213,6 +216,9 @@ readonly class SalvageProcessor
         // Field-Cleanup
         if ($field->isEmpty()) {
             if ($copies === null) {
+                if ($field instanceof AsteroidField) {
+                    $this->respawns->schedule($field, $now);
+                }
                 $this->em->remove($field);
             } else {
                 $copies[$targetIdStr] = null;

@@ -18,6 +18,9 @@ interface SalvageableField
 {
     public function getSolarSystem(): SolarSystem;
 
+    /** T-406: Einheiten, die ein Bergungsschiff hier je Minute holt. */
+    public function getSalvageRatePerMinute(): int;
+
     public function getAmount(ResourceType $type): int;
 
     /**

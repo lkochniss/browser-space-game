@@ -24,6 +24,9 @@ use InvalidArgumentException;
 #[ORM\Entity]
 class AsteroidField extends Poi implements SalvageableField
 {
+    /** T-406: 75 je Tick, ein Feld reicht Tage bis Wochen. */
+    public const int SALVAGE_RATE_PER_MINUTE = 5;
+
     /** @var array<string, int> Map<ResourceType-value, amount> */
     #[ORM\Column(name: 'asteroid_contents', type: 'json', nullable: true)]
     private array $contents = [];
@@ -41,6 +44,11 @@ class AsteroidField extends Poi implements SalvageableField
         foreach ($contents as $key => $amount) {
             $this->setAmount(ResourceType::from($key), $amount);
         }
+    }
+
+    public function getSalvageRatePerMinute(): int
+    {
+        return self::SALVAGE_RATE_PER_MINUTE;
     }
 
     public function getAmount(ResourceType $type): int

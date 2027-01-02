@@ -2209,7 +2209,7 @@ class InteractiveDemoCommand extends Command
             resourceType: $resource,
             limit: $limit,
         ));
-        $io->success(sprintf('Bergung gestartet — %s birgt %s, %d je Minute', ObjectLabel::ship($salvageShip), $resource->getLabel(), $salvageShip->getType()->getSalvageRatePerMinute()));
+        $io->success(sprintf('Bergung gestartet — %s birgt %s, %d je Minute', ObjectLabel::ship($salvageShip), $resource->getLabel(), $field->getSalvageRatePerMinute()));
 
         return true;
     }
