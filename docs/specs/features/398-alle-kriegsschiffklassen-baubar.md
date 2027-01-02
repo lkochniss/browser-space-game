@@ -75,7 +75,7 @@ Spielstart mit ausgebauter Werft und Lagern.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -85,6 +85,9 @@ Spielstart mit ausgebauter Werft und Lagern.
 - 2027-01-02 · dev · fit · hard: small code change, but reachability calculation and a balance decision
 - 2027-01-02 · doc · gap · unlocking something means grepping OFFERED/class names across ships.md, research.md, demo.md, reference index and wiki; tickets list only some
 - 2027-01-02 · doc · fit · right: six files, mostly find-and-replace
+- 2027-01-02 · tester · pitfall · ship population stays bound after a build (release between builds); in WebTestCase re-find the planet after a request
+- 2027-01-02 · tester · aha · WarshipReachabilityTest helpers (supply/build/upgrade/settle via StockLedger) prove cost reachability through real commands
+- 2027-01-02 · tester · fit · hard: AC3 needed a slot, storage and population calculation
 
 ## Progress Log
 
@@ -93,3 +96,5 @@ Spielstart mit ausgebauter Werft und Lagern.
 - 2027-01-02 11:55 · base b5097db
 - 2027-01-02 11:55 · Ready → In Progress · delivery started
 - 2027-01-02 12:02 · dev done: all 15 classes offered; carrier shipyard 10->8 (user); Mk III needs HUGE colony
+- 2027-01-02 12:14 · tests: 37 new, AC1-4; 1035 targeted green; Battleship Mk III barely fits on HUGE
+- 2027-01-02 12:14 · In Progress → In QA
