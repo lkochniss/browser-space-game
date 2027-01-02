@@ -873,3 +873,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-02 | 398 | opus | dev | pitfall | Ship | console menus with more than 9 entries pad numbers ([2 ]), breaking regexes like \[\d+\] |
 | 2027-01-02 | 398 | opus | po | gap | Ship | ticket fixed values and demanded reachability without checking it; for unlock tickets compute reachability during refinement |
 | 2027-01-02 | 398 | opus | dev | fit | Ship | hard: small code change, but reachability calculation and a balance decision |
+| 2027-01-02 | 398 | opus | doc | gap | Ship | unlocking something means grepping OFFERED/class names across ships.md, research.md, demo.md, reference index and wiki; tickets list only some |
+| 2027-01-02 | 398 | opus | doc | fit | Ship | right: six files, mostly find-and-replace |

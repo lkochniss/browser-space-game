@@ -83,6 +83,8 @@ Spielstart mit ausgebauter Werft und Lagern.
 - 2027-01-02 · dev · pitfall · console menus with more than 9 entries pad numbers ([2 ]), breaking regexes like \[\d+\]
 - 2027-01-02 · po · gap · ticket fixed values and demanded reachability without checking it; for unlock tickets compute reachability during refinement
 - 2027-01-02 · dev · fit · hard: small code change, but reachability calculation and a balance decision
+- 2027-01-02 · doc · gap · unlocking something means grepping OFFERED/class names across ships.md, research.md, demo.md, reference index and wiki; tickets list only some
+- 2027-01-02 · doc · fit · right: six files, mostly find-and-replace
 
 ## Progress Log
 
