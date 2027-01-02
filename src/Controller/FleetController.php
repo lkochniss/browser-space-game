@@ -116,9 +116,8 @@ final class FleetController extends AbstractController
             throw $this->createNotFoundException('Planet nicht gefunden.');
         }
         $value = $request->request->getString('type');
-        $class = ShipClass::tryFrom($value);
         $type = ShipType::tryFrom($value)
-            ?? (in_array($class, ShipClass::OFFERED, true) ? $class : null)
+            ?? ShipClass::tryFrom($value)
             ?? throw new BadRequestHttpException('Unbekannter Schiffstyp.');
 
         return $this->run(

@@ -101,7 +101,7 @@ final class ShipBlueprintRegistryTest extends TestCase
         self::assertSame(3, ShipClass::DESTROYER_MK1->getRequiredShipyardLevel());
         self::assertSame(5, ShipClass::CRUISER_MK1->getRequiredShipyardLevel());
         self::assertSame(8, ShipClass::BATTLESHIP_MK1->getRequiredShipyardLevel());
-        self::assertSame(10, ShipClass::CARRIER_MK1->getRequiredShipyardLevel());
+        self::assertSame(8, ShipClass::CARRIER_MK1->getRequiredShipyardLevel());
     }
 
     public function test_required_research_slug(): void

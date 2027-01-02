@@ -45,8 +45,9 @@ final class StorageMarkerConsoleTest extends ConsoleTestCase
     {
         $output = $this->play([...$path, 'Beenden']);
 
-        self::assertStringContainsString($entry, $output);
-        self::assertStringNotContainsString('über Lagergrenze', $output);
+        // T-398: Nur dieser Eintrag, die großen Kampfschiffe kosten auch mit vollem Bestand mehr als die Grenze.
+        self::assertMatchesRegularExpression('/' . preg_quote($entry, '/') . '/u', $output);
+        self::assertDoesNotMatchRegularExpression('/' . preg_quote($entry, '/') . '[^\n]*über Lagergrenze/u', $output);
     }
 
     /** @param list<string> $path */

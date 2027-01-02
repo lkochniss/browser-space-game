@@ -74,7 +74,7 @@ final class RefusalPagesTest extends WebTestCase
 
         $expected = sprintf('Gesperrt: Auf dem Planeten %s fehlt eine fertige Raumwerft.', ObjectLabel::planet($this->home()));
         $blockers = $crawler->filter('[data-option] [data-blocker]')->each(static fn (Crawler $b): string => $b->text());
-        self::assertSame(array_fill(0, count(ShipType::cases()) + count(ShipClass::OFFERED), $expected), $blockers);
+        self::assertSame(array_fill(0, count(ShipType::cases()) + count(ShipClass::cases()), $expected), $blockers);
         $this->assertReadable($expected);
     }
 

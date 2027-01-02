@@ -37,7 +37,7 @@ readonly class ShipOptionService
     public function forPlanet(Planet $planet): array
     {
         $options = [];
-        foreach ([...ShipType::cases(), ...ShipClass::OFFERED] as $type) {
+        foreach ([...ShipType::cases(), ...ShipClass::cases()] as $type) {
             $blocker = $this->buildService->findBlocker($planet, $type);
             $resources = [];
             $blueprint = $type instanceof ShipClass ? $this->blueprints->get($type) : null;

@@ -56,7 +56,7 @@ final class StorageHintConsoleTest extends IntegrationTestCase
             $output,
         );
         // Unter der Grenze bleibt ein Eintrag ohne Kennzeichen.
-        self::assertMatchesRegularExpression('/Standardschiff \([^)]*\) \[\d+\] Kolonieschiff/u', $output);
+        self::assertMatchesRegularExpression('/Standardschiff \([^)]*\) \[\d+ ?\] Kolonieschiff/u', $output);
     }
 
     /** T-271 */

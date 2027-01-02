@@ -1533,16 +1533,21 @@ class InteractiveDemoCommand extends Command
                 continue;
             }
             $costs = array_map(static fn (array $item): string => sprintf('%d %s', $item['amount'], $item['resource']->getLabel()), $option->resources);
-            $choices[$option->type->value] = sprintf(
+            $label = sprintf(
                 '%s (%s, %d Bevölkerung, 1 freier Captain, %s, Fracht %d m³)',
                 $option->type->getLabel(),
                 implode(', ', $costs),
                 $option->population,
                 $option->getDurationLabel(),
                 $option->cargoVolume,
-            ) . $this->storageMarker([$planet], $this->shipOptions->costOf($option->type));
+            );
+            // T-398: Der Grund steht schon vor der Wahl dabei, wie im Web.
+            if ($option->blocker !== null) {
+                $label = sprintf('🔒 %s — %s', $label, $option->blocker);
+            }
+            $choices[$option->type->value] = $label . $this->storageMarker([$planet], $this->shipOptions->costOf($option->type));
         }
-        $enumValue = $this->pick($io, 'Schiffstyp', $choices, $this->names([...ShipType::cases(), ...ShipClass::OFFERED]));
+        $enumValue = $this->pick($io, 'Schiffstyp', $choices, $this->names([...ShipType::cases(), ...ShipClass::cases()]));
         $this->lastActionParams = [
             'planet_id' => (string) $planet->getId(),
             'ship_type' => (string) $enumValue,

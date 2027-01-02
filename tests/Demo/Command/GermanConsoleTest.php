@@ -176,7 +176,7 @@ final class GermanConsoleTest extends IntegrationTestCase
             'Beenden',
         ]);
 
-        foreach ([...BuildingType::cases(), ...ShipType::cases(), ...ShipClass::OFFERED, ProbeType::SYSTEM, ...ResourceType::cases()] as $case) {
+        foreach ([...BuildingType::cases(), ...ShipType::cases(), ...ShipClass::cases(), ProbeType::SYSTEM, ...ResourceType::cases()] as $case) {
             self::assertStringContainsString('] ' . $case->getLabel(), str_replace(['] 🔒 ', '] ✓ '], '] ', $output));
         }
         foreach (self::getContainer()->get(ResearchTree::class)->all() as $node) {

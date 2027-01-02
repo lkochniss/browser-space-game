@@ -229,7 +229,7 @@ final class FleetPageTest extends WebTestCase
     {
         $home = $this->page()->filter(sprintf('[data-planet="%s"]', $this->homeId));
 
-        self::assertCount(count(ShipType::cases()) + count(ShipClass::OFFERED), $home->filter('[data-option]'));
+        self::assertCount(count(ShipType::cases()) + count(ShipClass::cases()), $home->filter('[data-option]'));
         foreach (ShipType::cases() as $type) {
             $option = $home->filter(sprintf('[data-option="%s"]', $type->value));
             self::assertSame(
