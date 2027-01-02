@@ -65,9 +65,11 @@ Spielstart mit ausgebauter Werft und Lagern.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2027-01-01 14:04 · created as Draft
 - 2027-01-01 14:04 · Draft → Ready · user decided 2027-01-01
+- 2027-01-02 11:55 · base b5097db
+- 2027-01-02 11:55 · Ready → In Progress · delivery started
