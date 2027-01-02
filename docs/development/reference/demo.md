@@ -244,6 +244,8 @@ Ein pendelndes Schiff fehlt im Block "Bergung", sein Stand steht auch an seiner 
   und Feld mit Knopf "Bergung beenden", sonst wählt man in einer Liste Feld und Rohstoff. Werte aus
   `SalvageOverviewService` (`SalvageStatus` an `ShipStatus::$salvage`).
 - Ohne Feld im System oder wenn nichts mehr in den Laderaum passt, steht der Grund statt des Formulars.
+- Vorschau und Grenze (T-405): Höchstbelegung, freier Platz am Entladeplaneten und fehlende Menge stehen vor dem Start. Fehlt Platz,
+  steht eine Warnung da, der Start bleibt möglich. Das Formular hat eine Mengengrenze, vorbelegt nur wenn nicht alles passt ([Vorschau und Grenze](ships.md#vorschau-und-grenze-t-405)).
 - 404 für fremde Schiffe und Schiffe, die nicht an einem eigenen Planeten liegen (wie die Auswahl der Konsole), 400 für ein
   unlesbares Ziel. Ablehnungen des Commands kommen als Meldung.
 
@@ -458,7 +460,7 @@ Seite `/stargate` (Menüpunkt "Sternentor"): Stufen ansehen, beginnen, pausieren
 | Flug abbrechen (T-307) | `AbortFlightCommand`: listet Flotten mit Route sowie am oder auf dem Weg zum oder vom Rand (T-333), Ziel je Eintrag. Ohne solche Flotte Hinweis auf Kolonieflug abbrechen. Ergebnis: Flotte bleibt am Start, oder erreicht den nächsten eigenen Planeten. Siehe [Zwischenstopps](fleets.md#abbruch-t-307) |
 | Fracht laden / entladen | `Load/UnloadCargoCommand` |
 | Fracht abwerfen (T-350) | `JettisonCargoCommand`, auch für Schiffe im Flug; zeigt je Rohstoff die Höchstmenge und fragt nach |
-| Bergung starten / beenden | `Start/StopSalvageCommand` (polymorph: Asteroid + Debris) |
+| Bergung starten / beenden | `Start/StopSalvageCommand` (polymorph: Asteroid + Debris). Nach dem Stoff fragt „Grenze“: Ohne Grenze (Vorgabe), Menge oder Dauer in Stunden Spielzeit (T-405). Vorschau zeigt Höchstbelegung, freien Platz und Warnung |
 | Pendelbergung starten / beenden | `Start/StopShuttleCommand` (T-397): Schiff, Feld aus allen erkundeten Systemen, Zielplanet. `Status` zeigt am Schiff Auftrag und Wartegrund |
 | Piratennest angreifen | `AttackNestCommand` ([Piratennester](#piratennester-t-074)) |
 | Planet kolonisieren | `ColonizePlanetCommand`; die Zielauswahl zeigt je Planet Flugzeit, Verbrauch und Ablehnungsgrund (T-294, T-295). Liegen Transporter am Planeten des Kolonieschiffs, fragt sie vorher nach Begleitern (Mehrfachauswahl, Vorgabe keine; T-328). `Status` zeigt die Antriebe |

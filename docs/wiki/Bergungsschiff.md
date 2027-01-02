@@ -6,6 +6,22 @@ Beim Bergen verbraucht es je Tick 1 [[Wasser]], 1 [[Nahrung]] und 1 [[Sauerstoff
 
 Stoppst du die Bergung, fliegt das Schiff ab oder wechselst du Ziel oder Rohstoff, bekommst du den Ertrag bis zu diesem Moment, begrenzt durch Feld, Frachtraum und Tank. Jeder angebrochene Tick kostet den vollen Vorrat.
 
+## Vorschau und Grenze
+
+Bevor du startest, siehst du, wie viel die Bergung höchstens in den Frachtraum bringt und wie viel Platz im [[Lager]] deines Heimatplaneten frei ist. Passt ein Stoff nicht ganz hinein, warnt dich die Vorschau mit dem Stoff und der fehlenden Menge. Die Warnung hält dich nicht auf, du kannst trotzdem starten. Der Tank ist dabei nicht eingerechnet.
+
+Du kannst die Bergung begrenzen, damit nichts verfällt und nichts im Feld zurückbleibt, was du nicht brauchst:
+
+| Grenze | Wirkung |
+|--------|---------|
+| Ohne Grenze | Die Bergung läuft, bis Feld, Frachtraum oder Tank erschöpft sind. Standard |
+| Menge | Das Schiff birgt genau so viele Einheiten und hört dann auf |
+| Dauer | Das Schiff birgt Stunden lang Spielzeit und hört dann auf, auch wenn du lange nicht gespielt hast |
+
+Was nicht mehr geborgen wird, bleibt im Feld. Die laufende Grenze siehst du am Schiff.
+
+Einen Pendelauftrag gibt es ohne Warnung und ohne Grenze.
+
 Ist die Bergung fertig, entlädst du das Schiff an einem eigenen Planeten wie einen Transporter. [[Trümmer]], Barren und Stahl brauchen dort einen [[Raumhafen]].
 
 ## Zwei Größen

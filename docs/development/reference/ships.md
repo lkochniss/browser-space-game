@@ -373,7 +373,7 @@ Aktiv-Salvage Polymorph (T-021):
 - `SalvageProcessor` (global, kein TickProcessor, läuft nur im Welt-Tick): pro Tick `extractable = floor(deltaMinutes × 50)`
   vs. Field-Bestand vs. Cargo-Frei
 - Tank (T-287): Start füllt ihn am eigenen Planeten für 48 Ticks (T-306), jeder Tick Arbeit kostet 1 Wasser, Nahrung und Sauerstoff
-- Stop-Conditions: Field empty, Cargo voll, Tank leer (an nicht eigenen Planeten: nur noch der [Heimweg](#heimweg) übrig), Abflug, oder explizit via `StopSalvageCommand`
+- Stop-Conditions: Field empty, Cargo voll, Tank leer (an nicht eigenen Planeten: nur noch der [Heimweg](#heimweg) übrig), Abflug, Grenze erreicht (T-405), oder explizit via `StopSalvageCommand`
 - Stoppen (T-281): `SalvageProcessor::settle()` rechnet bis zur Spielzeit ab, mit denselben Grenzen wie der Tick (Feld, Frachtraum,
   Tank). Überfällige Welt-Ticks werden dabei einzeln nachgerechnet, angebrochene Abschnitte kosten je 1 Vorrat. Läuft in einer
   Transaktion unter `WorldTickStore::lock()`, Schiff und Feld werden darin neu geladen (`SalvageSettlement`)
@@ -385,6 +385,27 @@ Aktiv-Salvage Polymorph (T-021):
 - `SalvageSettlement` speichert vor dem Neuladen, was der Aufrufer schon geändert hat, z. B. Fracht, die eine Handelsroute gerade
   geladen hat
 - Field-Cleanup bei `isEmpty()` (`em->remove`)
+
+### Vorschau und Grenze (T-405)
+
+Vor dem Start zeigen Konsole und Web, wie viel die Bergung höchstens in den Laderaum bringt und wie viel Platz der Heimatplanet
+frei hat. Die Rechnung gilt für den Planeten, an dem das Schiff entladen wird, je Stoff mit seinem Lageranteil (`SalvagePreviewService`, nur lesend).
+
+| Zeile | Inhalt |
+|-------|--------|
+| Höchstbelegung | Feldinhalt, begrenzt durch den freien Laderaum und die gewählte Grenze, in m³ |
+| Freier Platz | Was der Entladeplanet je Stoff noch aufnimmt, in m³ |
+| Fehlt | Menge, die nicht ins Lager passt; Fracht des gleichen Stoffs an Bord zählt dazu |
+
+- **Warnung:** passt ein Stoff nicht ganz, steht eine Warnung mit Stoff und fehlender Menge da. Sie blockiert nicht, der Start geht trotzdem.
+- **Tank:** zählt in der Vorschau nicht mit.
+- **Grenze:** wahlweise Menge (Einheiten) oder Dauer (Stunden Spielzeit), ohne Angabe wie bisher. Die Menge deckelt die Bergung, die Dauer
+  beendet sie nach dieser Spielzeit, auch bei einem langen Zeitsprung (`SalvageProcessor`). Was nicht geborgen wird, bleibt im Feld.
+- **Laufende Grenze:** Das Schiff zeigt die Restmenge und das Ende der Dauer (Spalten `ships.salvage_amount_left` und `ships.salvage_until`,
+  NULL: keine Grenze). Alte Spielstände ohne Grenze bergen wie bisher.
+- **Web:** Das Eingabefeld für die Menge ist nur vorbelegt, wenn nicht alles passt, mit dem, was ins Lager passt.
+- **Konsole:** nach dem Stoff fragt „Grenze“ (Vorgabe Ohne Grenze, Menge, Dauer). Passt nichts mehr in den Laderaum, lehnt der Start ab, bevor nach einer Grenze gefragt wird.
+- **Pendelbergung:** hat keine Warnung und keine Grenze ([Pendelbergung](#pendelbergung-t-397)).
 
 ### Pendelbergung (T-397)
 
