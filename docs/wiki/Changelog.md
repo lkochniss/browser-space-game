@@ -13,6 +13,7 @@ Die neueste Version steht oben. Zu jeder gibt es eine Seite mit allen Änderunge
 02.01.2027
 
 - Die Bergung sagt vorher, ob das Lager reicht, und lässt sich auf Menge oder Dauer begrenzen
+- Asteroiden geben ihr Erz langsam her, und leere Felder entstehen nach Wochen neu
 
 [[Version 0.10.0|Alle Änderungen in Version 0.10.0]]
 

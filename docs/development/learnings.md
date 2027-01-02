@@ -867,3 +867,5 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-02 | 406 | sonnet | tester | aha | POI | random world events: set a min/max stub Randomizer in the container before first use plus fixed SolarSystemIds makes target choice testable |
 | 2027-01-02 | 406 | sonnet | tester | gap | POI | 'fewer than two fields' does not say whether debris fields count; code counts only asteroid fields |
 | 2027-01-02 | 406 | sonnet | tester | fit | POI | right: edge cases follow from ticket rules |
+| 2027-01-02 | 406 | sonnet | qa | gap | POI | ranges for respawned fields (20k-500k) and start fields (200k-500k) were blurred in wiki and poi.md; say which field a number means |
+| 2027-01-02 | 406 | sonnet | qa | fit | POI | right: one rate change and one timed respawn |

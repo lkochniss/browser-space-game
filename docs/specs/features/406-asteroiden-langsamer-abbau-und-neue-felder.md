@@ -52,12 +52,12 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] An Asteroiden holt ein Bergungsschiff 5 je Minute, an Trümmerfeldern weiter 50 (Test)
-- [ ] Ein leer abgebautes Feld erscheint nach 14 bis 28 Tagen neu, nach der Regel unter "Einzelregeln" (Test)
-- [ ] Ein langer Zeitsprung und viele kurze ergeben denselben Stand (Test)
-- [ ] Neue Felder enthalten 20.000 bis 500.000 je Erz (Test)
-- [ ] Alte Spielstände laden (Test)
-- [ ] `poi.md`, `ships.md` und die Wiki nennen Tempo und Neuentstehen (Code-Durchsicht)
+- [x] An Asteroiden holt ein Bergungsschiff 5 je Minute, an Trümmerfeldern weiter 50 (Test)
+- [x] Ein leer abgebautes Feld erscheint nach 14 bis 28 Tagen neu, nach der Regel unter "Einzelregeln" (Test)
+- [x] Ein langer Zeitsprung und viele kurze ergeben denselben Stand (Test)
+- [x] Neue Felder enthalten 20.000 bis 500.000 je Erz (Test)
+- [x] Alte Spielstände laden (Test)
+- [x] `poi.md`, `ships.md` und die Wiki nennen Tempo und Neuentstehen (Code-Durchsicht)
 
 ## Manual Verification
 
@@ -80,7 +80,7 @@ System mit fast leerem Feld, Nachbarsystem mit Platz; feste Zufallsquelle.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -95,6 +95,8 @@ System mit fast leerem Feld, Nachbarsystem mit Platz; feste Zufallsquelle.
 - 2027-01-02 · tester · aha · random world events: set a min/max stub Randomizer in the container before first use plus fixed SolarSystemIds makes target choice testable
 - 2027-01-02 · tester · gap · 'fewer than two fields' does not say whether debris fields count; code counts only asteroid fields
 - 2027-01-02 · tester · fit · right: edge cases follow from ticket rules
+- 2027-01-02 · qa · gap · ranges for respawned fields (20k-500k) and start fields (200k-500k) were blurred in wiki and poi.md; say which field a number means
+- 2027-01-02 · qa · fit · right: one rate change and one timed respawn
 
 ## Progress Log
 
@@ -105,3 +107,6 @@ System mit fast leerem Feld, Nachbarsystem mit Platz; feste Zufallsquelle.
 - 2027-01-02 11:37 · dev done: rate per field (asteroid 5, debris 50), field_respawns table and tick, old demo saves upgraded
 - 2027-01-02 11:41 · tests: 20 new FieldRespawn tests, AC1-5; 679 targeted green
 - 2027-01-02 11:41 · In Progress → In QA
+- 2027-01-02 11:54 · QA pass: 3315/3315, js 47/47; PO: ACs met, wiki wording fixed
+- 2027-01-02 11:54 · In QA → In Acceptance · QA pass
+- 2027-01-02 11:54 · In Acceptance → Done

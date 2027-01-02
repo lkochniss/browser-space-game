@@ -7,3 +7,7 @@ Die Nummern in Klammern sind die Tickets im [Ticket-Index](https://github.com/lk
 ## Neu
 
 - Vor einer Bergung siehst du, wie viel Lagerplatz sie braucht, wirst gewarnt, wenn er fehlt, und kannst sie auf eine Menge oder Dauer begrenzen (405)
+
+## Geändert
+
+- Asteroidenfelder werden viel langsamer abgebaut (5 statt 50 je Minute), dafür entsteht für jedes leere Feld nach 14 bis 28 Tagen ein neues (406)

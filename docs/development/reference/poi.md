@@ -44,7 +44,7 @@ nicht mehr nur `AsteroidField`.
 - Nur **FINITE-Resources** (Erze) erlaubt
 - Galaxy-Init: 0-2 pro System, 1-3 zufällige Erze, je 200.000-500.000 Einheiten (T-255)
 - Bergungsrate: **5 je Minute** (`AsteroidField::SALVAGE_RATE_PER_MINUTE`, T-406). Ein Bergungsschiff braucht je Erz
-  28 bis 69 Tage Spielzeit, ein Feld mit drei Erzen bis etwa 7 Monate
+  in Startfeldern 28 bis 69 Tage Spielzeit, ein Feld mit drei Erzen bis etwa 7 Monate
 - Neu entstandene Felder haben 20.000-500.000 je Erz, siehe [Neuentstehen](#neuentstehen-t-406)
 
 ## DebrisField (T-021)
