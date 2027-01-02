@@ -78,9 +78,11 @@ Trümmerfeld mit mehr Inhalt als freiem Lagerplatz; Bergungsschiff am Feld.
 
 ## Status
 
-`Ready`
+`In Progress`
 
 ## Progress Log
 
 - 2027-01-01 16:52 · created as Draft
 - 2027-01-01 16:52 · Draft → Ready · user request 2027-01-01, deliver after 397
+- 2027-01-02 10:28 · base 5263f60
+- 2027-01-02 10:28 · Ready → In Progress · delivery started
