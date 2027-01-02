@@ -50,12 +50,12 @@ Keine
 
 ## Acceptance Criteria
 
-- [ ] Vor dem Start zeigen Konsole und Web die Höchstbelegung in m³ und den freien Platz am Entladeplaneten (Test)
-- [ ] Passt ein Stoff nicht vollständig, steht eine Warnung mit Stoff und fehlender Menge da; starten geht trotzdem (Test)
-- [ ] Mit Mengengrenze hört die Bergung bei genau dieser Menge auf, der Rest bleibt im Feld (Test)
-- [ ] Mit Zeitgrenze hört sie nach dieser Dauer auf, auch bei einem langen Zeitsprung (Test)
-- [ ] Alte Spielstände mit laufender Bergung laden und verhalten sich wie bisher (Test)
-- [ ] `ships.md` und die Wiki beschreiben Warnung und Grenze (Code-Durchsicht)
+- [x] Vor dem Start zeigen Konsole und Web die Höchstbelegung in m³ und den freien Platz am Entladeplaneten (Test)
+- [x] Passt ein Stoff nicht vollständig, steht eine Warnung mit Stoff und fehlender Menge da; starten geht trotzdem (Test)
+- [x] Mit Mengengrenze hört die Bergung bei genau dieser Menge auf, der Rest bleibt im Feld (Test)
+- [x] Mit Zeitgrenze hört sie nach dieser Dauer auf, auch bei einem langen Zeitsprung (Test)
+- [x] Alte Spielstände mit laufender Bergung laden und verhalten sich wie bisher (Test)
+- [x] `ships.md` und die Wiki beschreiben Warnung und Grenze (Code-Durchsicht)
 
 ## Manual Verification
 
@@ -78,7 +78,7 @@ Trümmerfeld mit mehr Inhalt als freiem Lagerplatz; Bergungsschiff am Feld.
 
 ## Status
 
-`In QA`
+`Done`
 
 ## Learnings
 
@@ -96,6 +96,10 @@ Trümmerfeld mit mehr Inhalt als freiem Lagerplatz; Bergungsschiff am Feld.
 - 2027-01-02 · tester · aha · tests/Demo/Service/RouteDepartureUpgradeTest.php is a short template for old-save and migration tests
 - 2027-01-02 · tester · gap · 'old saves load' in an AC means the DemoSession upgrade path, say so in the ticket
 - 2027-01-02 · tester · fit · right: four test files plus js; found the demo-save upgrade miss
+- 2027-01-02 · qa · gap · restarting an already running, limited salvage on the same target without a limit keeps the old limit but the console says 'Bergung gestartet'; say what 'no limit' means on restart
+- 2027-01-02 · qa · aha · salvage limits and stop conditions live in SalvageProcessor::processShip; tick, settle() and preview all go through it
+- 2027-01-02 · qa · pitfall · full suite takes about 12.5 min, longer than one 10 min foreground call: run it in the background
+- 2027-01-02 · qa · fit · right: two surfaces, one migration, contained processor change
 
 ## Progress Log
 
@@ -106,3 +110,6 @@ Trümmerfeld mit mehr Inhalt als freiem Lagerplatz; Bergungsschiff am Feld.
 - 2027-01-02 10:52 · dev done: preview, warning, amount/time limit in console and web; migration; AC6 left to docs
 - 2027-01-02 11:04 · tests: AC1-4 command/page/console, AC5 upgrade test, js preview; demo-save columns fixed
 - 2027-01-02 11:04 · In Progress → In QA
+- 2027-01-02 11:17 · QA pass: 3295/3295, js 47/47; PO: ACs met
+- 2027-01-02 11:17 · In QA → In Acceptance · QA pass
+- 2027-01-02 11:17 · In Acceptance → Done

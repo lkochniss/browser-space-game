@@ -852,3 +852,7 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-02 | 405 | sonnet | tester | aha | Ship | tests/Demo/Service/RouteDepartureUpgradeTest.php is a short template for old-save and migration tests |
 | 2027-01-02 | 405 | sonnet | tester | gap | Ship | 'old saves load' in an AC means the DemoSession upgrade path, say so in the ticket |
 | 2027-01-02 | 405 | sonnet | tester | fit | Ship | right: four test files plus js; found the demo-save upgrade miss |
+| 2027-01-02 | 405 | sonnet | qa | gap | Ship | restarting an already running, limited salvage on the same target without a limit keeps the old limit but the console says 'Bergung gestartet'; say what 'no limit' means on restart |
+| 2027-01-02 | 405 | sonnet | qa | aha | Ship | salvage limits and stop conditions live in SalvageProcessor::processShip; tick, settle() and preview all go through it |
+| 2027-01-02 | 405 | sonnet | qa | pitfall | Ship | full suite takes about 12.5 min, longer than one 10 min foreground call: run it in the background |
+| 2027-01-02 | 405 | sonnet | qa | fit | Ship | right: two surfaces, one migration, contained processor change |

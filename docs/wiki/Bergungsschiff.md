@@ -10,12 +10,12 @@ Stoppst du die Bergung, fliegt das Schiff ab oder wechselst du Ziel oder Rohstof
 
 Bevor du startest, siehst du, wie viel die Bergung höchstens in den Frachtraum bringt und wie viel Platz im [[Lager]] deines Heimatplaneten frei ist. Passt ein Stoff nicht ganz hinein, warnt dich die Vorschau mit dem Stoff und der fehlenden Menge. Die Warnung hält dich nicht auf, du kannst trotzdem starten. Der Tank ist dabei nicht eingerechnet.
 
-Du kannst die Bergung begrenzen, damit nichts verfällt und nichts im Feld zurückbleibt, was du nicht brauchst:
+Du kannst die Bergung begrenzen, damit nichts verfällt und im Feld bleibt, was du gerade nicht brauchst:
 
 | Grenze | Wirkung |
 |--------|---------|
 | Ohne Grenze | Die Bergung läuft, bis Feld, Frachtraum oder Tank erschöpft sind. Standard |
-| Menge | Das Schiff birgt genau so viele Einheiten und hört dann auf |
+| Menge | Das Schiff birgt höchstens so viele Einheiten und hört dann auf |
 | Dauer | Das Schiff birgt Stunden lang Spielzeit und hört dann auf, auch wenn du lange nicht gespielt hast |
 
 Was nicht mehr geborgen wird, bleibt im Feld. Die laufende Grenze siehst du am Schiff.

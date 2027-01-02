@@ -8,6 +8,14 @@ description: "Was in welcher Version dazugekommen ist"
 
 Die neueste Version steht oben. Zu jeder gibt es eine Seite mit allen Änderungen.
 
+## Version 0.10.0: Bergung mit Maß
+
+02.01.2027
+
+- Die Bergung sagt vorher, ob das Lager reicht, und lässt sich auf Menge oder Dauer begrenzen
+
+[[Version 0.10.0|Alle Änderungen in Version 0.10.0]]
+
 ## Version 0.9.1: Kampfregeln
 
 01.01.2027
