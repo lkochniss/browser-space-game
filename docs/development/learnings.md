@@ -846,3 +846,9 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-02 | 405 | sonnet | dev | fit | Ship | right: two surfaces plus one migration; most work was preview UI and console test scripts |
 | 2027-01-02 | 405 | sonnet | doc | gap | Ship | ticket did not state that cargo of the same resource already on board counts towards the missing amount |
 | 2027-01-02 | 405 | sonnet | doc | fit | Ship | right: three existing pages and a clear dev report |
+| 2027-01-02 | 405 | sonnet | tester | pitfall | Ship | a new column also has to go into DemoSession::ADDED_NULL_COLUMNS; a migration alone makes existing demo saves fail with OutdatedSaveException |
+| 2027-01-02 | 405 | sonnet | tester | pitfall | Ship | console tests: 0 at askAmount means back, use -5 for invalid amounts; a wrong choice label loops until memory runs out |
+| 2027-01-02 | 405 | sonnet | tester | pitfall | Ship | claimPlanet does not make a home planet; without markAsHome() there is no spaceport and the 80% entry loss changes the free room |
+| 2027-01-02 | 405 | sonnet | tester | aha | Ship | tests/Demo/Service/RouteDepartureUpgradeTest.php is a short template for old-save and migration tests |
+| 2027-01-02 | 405 | sonnet | tester | gap | Ship | 'old saves load' in an AC means the DemoSession upgrade path, say so in the ticket |
+| 2027-01-02 | 405 | sonnet | tester | fit | Ship | right: four test files plus js; found the demo-save upgrade miss |

@@ -78,7 +78,7 @@ Trümmerfeld mit mehr Inhalt als freiem Lagerplatz; Bergungsschiff am Feld.
 
 ## Status
 
-`In Progress`
+`In QA`
 
 ## Learnings
 
@@ -90,6 +90,12 @@ Trümmerfeld mit mehr Inhalt als freiem Lagerplatz; Bergungsschiff am Feld.
 - 2027-01-02 · dev · fit · right: two surfaces plus one migration; most work was preview UI and console test scripts
 - 2027-01-02 · doc · gap · ticket did not state that cargo of the same resource already on board counts towards the missing amount
 - 2027-01-02 · doc · fit · right: three existing pages and a clear dev report
+- 2027-01-02 · tester · pitfall · a new column also has to go into DemoSession::ADDED_NULL_COLUMNS; a migration alone makes existing demo saves fail with OutdatedSaveException
+- 2027-01-02 · tester · pitfall · console tests: 0 at askAmount means back, use -5 for invalid amounts; a wrong choice label loops until memory runs out
+- 2027-01-02 · tester · pitfall · claimPlanet does not make a home planet; without markAsHome() there is no spaceport and the 80% entry loss changes the free room
+- 2027-01-02 · tester · aha · tests/Demo/Service/RouteDepartureUpgradeTest.php is a short template for old-save and migration tests
+- 2027-01-02 · tester · gap · 'old saves load' in an AC means the DemoSession upgrade path, say so in the ticket
+- 2027-01-02 · tester · fit · right: four test files plus js; found the demo-save upgrade miss
 
 ## Progress Log
 
@@ -98,3 +104,5 @@ Trümmerfeld mit mehr Inhalt als freiem Lagerplatz; Bergungsschiff am Feld.
 - 2027-01-02 10:28 · base 5263f60
 - 2027-01-02 10:28 · Ready → In Progress · delivery started
 - 2027-01-02 10:52 · dev done: preview, warning, amount/time limit in console and web; migration; AC6 left to docs
+- 2027-01-02 11:04 · tests: AC1-4 command/page/console, AC5 upgrade test, js preview; demo-save columns fixed
+- 2027-01-02 11:04 · In Progress → In QA
