@@ -838,3 +838,9 @@ Von `learn.py` gepflegt, vom PO beim Refinement gelesen (`learn.py summary`). Ni
 | 2027-01-01 | 396 | opus | dev | fit | POI | right: decisions complete, several domains |
 | 2027-01-01 | 397 | opus | dev | pitfall | Ship | new ShipType: DriveTest::tanks() must list it; new waiting state needs an exception in StrandedFleetService; new WorldTickService dependency breaks WorldTickServiceTest |
 | 2027-01-01 | 397 | opus | dev | fit | Ship | right: many places, clear patterns |
+| 2027-01-02 | 405 | sonnet | dev | pitfall | Ship | a new console prompt breaks scripted console tests as an endless loop ending in 'Allowed memory size exhausted' (ScrapConsoleTest, RefusalConsoleTest), which also aborts paratest before it lists other failures |
+| 2027-01-02 | 405 | sonnet | dev | pitfall | Ship | SalvagePageTest selected every option in the salvage box; any further select breaks it |
+| 2027-01-02 | 405 | sonnet | dev | pitfall | Ship | SalvagePageTest fixtures: extra planets have no population, TimeAdvanceService treats the colony as dead and salvage stops early; use SalvageProcessor::runTick($at) for long jumps |
+| 2027-01-02 | 405 | sonnet | dev | aha | Ship | Planet::getUnloadableQuantity() with a huge quantity gives how much cargo can be unloaded there, incl. spaceport loss and bulk share |
+| 2027-01-02 | 405 | sonnet | dev | gap | Ship | ticket did not say whether cargo on board counts for the warning, or whether the suggested limit is prefilled (applied) or only a hint |
+| 2027-01-02 | 405 | sonnet | dev | fit | Ship | right: two surfaces plus one migration; most work was preview UI and console test scripts |

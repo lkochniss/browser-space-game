@@ -80,9 +80,19 @@ Trümmerfeld mit mehr Inhalt als freiem Lagerplatz; Bergungsschiff am Feld.
 
 `In Progress`
 
+## Learnings
+
+- 2027-01-02 · dev · pitfall · a new console prompt breaks scripted console tests as an endless loop ending in 'Allowed memory size exhausted' (ScrapConsoleTest, RefusalConsoleTest), which also aborts paratest before it lists other failures
+- 2027-01-02 · dev · pitfall · SalvagePageTest selected every option in the salvage box; any further select breaks it
+- 2027-01-02 · dev · pitfall · SalvagePageTest fixtures: extra planets have no population, TimeAdvanceService treats the colony as dead and salvage stops early; use SalvageProcessor::runTick($at) for long jumps
+- 2027-01-02 · dev · aha · Planet::getUnloadableQuantity() with a huge quantity gives how much cargo can be unloaded there, incl. spaceport loss and bulk share
+- 2027-01-02 · dev · gap · ticket did not say whether cargo on board counts for the warning, or whether the suggested limit is prefilled (applied) or only a hint
+- 2027-01-02 · dev · fit · right: two surfaces plus one migration; most work was preview UI and console test scripts
+
 ## Progress Log
 
 - 2027-01-01 16:52 · created as Draft
 - 2027-01-01 16:52 · Draft → Ready · user request 2027-01-01, deliver after 397
 - 2027-01-02 10:28 · base 5263f60
 - 2027-01-02 10:28 · Ready → In Progress · delivery started
+- 2027-01-02 10:52 · dev done: preview, warning, amount/time limit in console and web; migration; AC6 left to docs
